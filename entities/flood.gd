@@ -45,8 +45,22 @@ const BENCH_IRON := Color(0.12, 0.14, 0.16)
 const BIN_GREEN := Color(0.24, 0.40, 0.30)
 # the shade the wall throws ahead of itself, as in the film: this far past the
 # wash, dark at the wash and gone at the end
-const SHADE_REACH := 170.0
-const SHADE := Color(0.02, 0.06, 0.09, 0.32)
+const SHADE_REACH := 320.0
+const SHADE := Color(0.02, 0.06, 0.09, 0.55)
+# the face, from the light through its crest to the dark at its foot, and the
+# river behind it darkening further back (as the film's surge)
+const GLOW := Color(0.24, 0.52, 0.54)
+const FACE_FOOT := Color(0.09, 0.24, 0.30)
+const DEEP_BACK := Color(0.04, 0.12, 0.17, 0.98)
+# how far behind the foot the river is drawn: past anything the camera shows
+const DEEP_REACH := 1100.0
+# the wash: churned white at the wall's foot, clearer at its edge
+const WASH_FOOT := Color(0.78, 0.90, 0.89, 0.78)
+const WASH_EDGE := Color(0.52, 0.72, 0.72, 0.5)
+const WASH_STEP := 20.0
+# how far forward of the foot the lip's spray lands at most: out over the
+# wash, which is what the chase camera shows of the wall
+const SPRAY_REACH := 210.0
 
 var main: Node2D
 var speed := 128.0
@@ -241,36 +255,84 @@ func _draw() -> void:
 	var left := -half
 	var right := LevelBuild.BESOS_DEEP_X + LevelBuild.BESOS_DEEP_W - cx
 	var w := right - left
-	b.rect(Rect2(left, -340.0, w, 340.0), DEEP)
-	# rollers on the deep behind the wall, coming on with it
-	for r in range(4):
-		var ry := -WALL_H - 40.0 - fposmod(heading * 0.6 + float(r) * 60.0, 220.0)
+	# the river behind the wall, darkest furthest back, rollers coming on with it
+	b.shaded(PackedVector2Array([Vector2(left, -DEEP_REACH), Vector2(right, -DEEP_REACH), Vector2(right, -WALL_H + 10.0),
+		Vector2(left, -WALL_H + 10.0)]), PackedColorArray([DEEP_BACK, DEEP_BACK, DEEP, DEEP]))
+	for r in range(9):
+		var ry := -WALL_H - 40.0 - fposmod(heading * 0.6 + float(r) * 70.0, 630.0)
 		_wavy(b, left, right, ry, 5.0, PALE_DEEP, 3.0)
-	b.rect(Rect2(left, 0.0, w, SHALLOW_LEAD), SHALLOW)
-	b.band(PackedVector2Array([Vector2(left, SHALLOW_LEAD), Vector2(right, SHALLOW_LEAD),
-		Vector2(left, SHALLOW_LEAD + SHADE_REACH), Vector2(right, SHALLOW_LEAD + SHADE_REACH)]), 2, SHADE,
-		PackedFloat32Array([1.0, 0.0]))
-	# the wash out ahead of the wall: a scalloped foam edge that runs and draws back
-	var run := sin(rumble * 3.0) * 6.0
-	b.rect(Rect2(left, SHALLOW_LEAD - 8.0 + run, w, 6.0), FOAM)
-	var n_sc := int(w / 26.0) + 1
-	for i in range(n_sc):
-		var fx := left + float(i) * 26.0
-		b.circle(Vector2(fx, SHALLOW_LEAD - 4.0 + run + sin(rumble * 5.0 + float(i) * 1.3) * 3.0), 9.0, FOAM)
-	for r in range(2):
-		_wavy(b, left, right, SHALLOW_LEAD * (0.3 + 0.35 * float(r)) + run * 0.5, 4.0, Color(1, 1, 1, 0.35), 2.0)
+	# the wash out ahead of the wall: an uneven tongue of water that surges and
+	# draws back, the paving wet and the light gone a long way past it
+	var edge := PackedVector2Array()
+	var x := left
+	while x <= right + 0.1:
+		edge.append(Vector2(x, _wash(x)))
+		x += WASH_STEP
+	var shade := PackedVector2Array()
+	var shade_c := PackedColorArray()
+	for p in edge:
+		shade.append(p)
+		shade_c.append(SHADE)
+	for i in range(edge.size() - 1, -1, -1):
+		shade.append(Vector2(edge[i].x, edge[i].y + SHADE_REACH))
+		shade_c.append(Color(SHADE, 0.0))
+	b.shaded(shade, shade_c)
+	var wash := PackedVector2Array([Vector2(right, 0.0), Vector2(left, 0.0)])
+	var wash_c := PackedColorArray([WASH_FOOT, WASH_FOOT])
+	for p in edge:
+		wash.append(p)
+		wash_c.append(WASH_EDGE)
+	b.shaded(wash, wash_c)
+	# streaks of foam drawn back toward the wall as the wash runs out
+	for i in range(int(w / 46.0)):
+		var h := _hash(float(i))
+		var sx := left + (float(i) + h) * 46.0
+		var f := fposmod(rumble * 0.8 + h, 1.0)
+		var ey := _wash(sx)
+		var sy := ey * (0.2 + 0.5 * h)
+		b.line(Vector2(sx, sy), Vector2(sx + 4.0, sy + (ey - sy) * (0.5 + 0.4 * f)), Color(1, 1, 1, 0.28 * (1.0 - f) + 0.08), 2.0)
+	# the leading edge: a band of foam riding the tongue, lace clumped along it
+	for i in range(edge.size() - 1):
+		b.line(edge[i] + Vector2(0, -3), edge[i + 1] + Vector2(0, -3), FOAM, 6.0)
+		b.line(edge[i] + Vector2(0, -12), edge[i + 1] + Vector2(0, -12), Color(FOAM, 0.4), 3.0)
+	for i in range(int(w / 38.0)):
+		var h := _hash(float(i) + 31.0)
+		var fx := left + (float(i) + h) * 38.0
+		var fy := _wash(fx) - 6.0
+		var r := 5.0 + 7.0 * h + sin(rumble * 6.0 + float(i)) * 1.5
+		b.circle(Vector2(fx, fy + 2.0), r, Color(PALE, 0.9))
+		b.circle(Vector2(fx, fy), r, FOAM)
+		if h > 0.55:
+			b.circle(Vector2(fx + r, fy - r * 0.5), r * 0.6, FOAM)
+	# the river reaching in sideways off the channel into the path
 	var reach := swell()
 	if reach > 8.0:
-		var edge := half - reach
-		b.rect(Rect2(edge, 0.0, right - edge, SHALLOW_LEAD), DEEP)
-		for k in range(int(SHALLOW_LEAD / 18.0) + 1):
-			b.circle(Vector2(edge + sin(rumble * 6.0 + float(k)) * 3.0, float(k) * 18.0), 8.0, FOAM)
+		# deep water with a churning edge, the light through it at that edge
+		var side := half - reach
+		var tongue := PackedVector2Array([Vector2(right, SHALLOW_LEAD), Vector2(right, 0.0)])
+		var tongue_c := PackedColorArray([DEEP, DEEP])
+		var rim := PackedVector2Array()
+		var ty := 0.0
+		while ty <= SHALLOW_LEAD + 0.1:
+			var p := Vector2(side + sin(ty * 0.09 + rumble * 4.0) * 6.0 + sin(ty * 0.23 - rumble * 7.0) * 3.0, ty)
+			rim.append(p)
+			tongue.append(p)
+			tongue_c.append(GLOW)
+			ty += 11.0
+		b.shaded(tongue, tongue_c)
+		for i in range(rim.size() - 1):
+			b.line(rim[i], rim[i + 1], FOAM, 5.0)
+		for i in range(rim.size()):
+			var h := _hash(float(i) + 77.0)
+			if h > 0.45:
+				var r := 4.0 + 6.0 * h
+				b.circle(rim[i] + Vector2(r * 0.4, 0.0), r, FOAM)
 	_wall(b, left, right)
 	# the hold keeps the apron dry. This batch is drawn after the world's
 	# concrete, so paint that slab back over whatever water landed on it.
 	if (jam_t > 0.0 or (main != null and String(main.chase_phase) == "hold")) and apron.size.x > 1.0:
 		var local := Rect2(apron.position - global_position, apron.size)
-		var painted := Rect2(left, -340.0, right - left, 340.0 + SHALLOW_LEAD)
+		var painted := Rect2(left, -DEEP_REACH, right - left, DEEP_REACH + SHALLOW_LEAD + 30.0)
 		var cover := local.intersection(painted)
 		if cover.size.x > 1.0 and cover.size.y > 1.0:
 			b.rect(cover.grow(6.0), Color(0.62, 0.60, 0.56))
@@ -287,7 +349,9 @@ func _draw() -> void:
 		var along := fmod(heading + float(i) * DEBRIS_SPAN / 6.0, DEBRIS_SPAN)
 		var dx := sin(heading * 0.02 + float(i) * 1.7) * half * 0.45
 		# in the wash, where the water is carrying it, never out on the dry
-		var at := Vector2(dx, SHALLOW_LEAD * (0.15 + 0.7 * along / DEBRIS_SPAN))
+		var at := Vector2(dx, SHALLOW_LEAD * (0.15 + 0.6 * along / DEBRIS_SPAN))
+		# churned white round whatever it is carrying
+		b.circle(at + Vector2(-10.0, 4.0), 6.0, Color(FOAM, 0.5))
 		match i:
 			0:
 				b.polygon(PackedVector2Array([at + Vector2(-12, -6), at + Vector2(12, 0), at + Vector2(-12, 6)]), CONE_ORANGE)
@@ -328,42 +392,90 @@ func _draw() -> void:
 	b.flush()
 
 
-# the wall: its face from the foot up to a lumpy, rolling crest, streaked as
-# it falls, the dark barrel under the curl, and the lip itself a row of foam
-# heaps rolling over toward you, spray thrown off ahead
+# The wall, seen from above and in front as in the film: its face shading
+# from the light through the crest down to the dark at its foot, streaked as
+# it falls; the barrel's shadow under the curl; the lip a rough band of foam
+# heaped unevenly, spray thrown forward off it over the wash; and the boil
+# where the foot meets the wash
 func _wall(b: ShapeBatch, left: float, right: float) -> void:
 	var face := PackedVector2Array([Vector2(right, 0.0), Vector2(left, 0.0)])
+	var face_c := PackedColorArray([FACE_FOOT, FACE_FOOT])
 	var x := left
 	while x <= right + 0.1:
 		face.append(Vector2(x, _crest(x)))
+		face_c.append(GLOW)
 		x += 20.0
-	b.polygon(face, FACE)
+	b.shaded(face, face_c)
 	var n := int((right - left) / 34.0) + 1
 	for i in range(n):
 		var sx := left + float(i) * 34.0 + fposmod(heading * 0.3, 34.0)
 		var top := _crest(sx) + 22.0
 		var drop := fposmod(rumble * 1.6 + float(i) * 0.37, 1.0)
-		b.line(Vector2(sx, top), Vector2(sx - 6.0, top + (-top) * (0.4 + 0.6 * drop)), Color(PALE, 0.55), 2.5)
+		b.line(Vector2(sx, top), Vector2(sx - 6.0, top + (-top) * (0.4 + 0.6 * drop)), Color(PALE, 0.45), 2.5)
+	# the barrel's shadow under the curl, fading down the face
+	var barrel := PackedVector2Array()
+	var barrel_c := PackedColorArray()
 	x = left
-	while x < right:
-		var x2 := minf(x + 20.0, right)
-		b.polygon(PackedVector2Array([Vector2(x, _crest(x) + 10.0), Vector2(x2, _crest(x2) + 10.0),
-			Vector2(x2, _crest(x2) + 26.0), Vector2(x, _crest(x) + 26.0)]), Color(0.04, 0.10, 0.14, 0.85))
-		x = x2
-	for i in range(n * 2):
-		var fx := left + float(i) * 17.0
+	while x <= right + 0.1:
+		barrel.append(Vector2(x, _crest(x) + 8.0))
+		barrel_c.append(Color(0.02, 0.07, 0.10, 0.85))
+		x += 20.0
+	for i in range(barrel.size() - 1, -1, -1):
+		barrel.append(barrel[i] + Vector2(0.0, 30.0))
+		barrel_c.append(Color(0.02, 0.07, 0.10, 0.0))
+	b.shaded(barrel, barrel_c)
+	# the lip: one rough band riding the crest, then heaps on it, never a row
+	# of beads; each heap shaded pale underneath
+	var lip := PackedVector2Array()
+	var under := PackedVector2Array()
+	x = left
+	while x <= right + 0.1:
+		lip.append(Vector2(x, _crest(x) - 6.0 + sin(x * 0.07 + rumble * 5.0) * 3.0))
+		under.append(Vector2(x, _crest(x) + 12.0 + sin(x * 0.05 - rumble * 4.0) * 4.0))
+		x += 20.0
+	under.reverse()
+	lip.append_array(under)
+	b.polygon(lip, FOAM)
+	for i in range(int((right - left) / 22.0) + 1):
+		var h := _hash(float(i) + 11.0)
+		var fx := left + (float(i) + h * 0.8) * 22.0
 		var bob := sin(rumble * 7.0 + float(i) * 0.9) * 3.0
-		b.circle(Vector2(fx, _crest(fx) + 6.0 + bob), 13.0 + 4.0 * sin(float(i) * 2.3), FOAM)
-		b.circle(Vector2(fx + 6.0, _crest(fx) - 4.0 + bob), 8.0, FOAM)
-	for p in range(n):
-		var f := fposmod(rumble * 1.4 + float(p) * 0.29, 1.0)
-		var px := left + float(p) * 34.0 + sin(float(p) * 2.7) * 10.0
-		var at := Vector2(px, _crest(px) + 12.0 + f * (-_crest(px) + 30.0))
-		b.circle(at, 4.0 * (1.0 - f) + 1.5, Color(FOAM, 1.0 - f))
+		var r := 6.0 + 11.0 * h * h
+		var at := Vector2(fx, _crest(fx) + bob - r * 0.3)
+		b.circle(at + Vector2(0.0, r * 0.35), r, PALE)
+		b.circle(at, r, FOAM)
+	# spray flung forward off the lip, arcing out over the wash and gone
+	for p in range(int((right - left) / 30.0)):
+		var h := _hash(float(p) + 53.0)
+		var f := fposmod(rumble * 1.3 + h, 1.0)
+		var px := left + (float(p) + h) * 30.0
+		var from := _crest(px)
+		var at := Vector2(px + sin(h * 9.0) * 8.0, from + f * (-from + SPRAY_REACH * h))
+		b.circle(at, 4.5 * (1.0 - f) + 1.0, Color(FOAM, 0.9 * (1.0 - f)))
+	# the mist blown off it, a haze over the wall's foot and the wash
+	b.band(PackedVector2Array([Vector2(left, -30.0), Vector2(right, -30.0), Vector2(left, 20.0),
+		Vector2(right, 20.0), Vector2(left, SHALLOW_LEAD + 20.0), Vector2(right, SHALLOW_LEAD + 20.0)]), 2,
+		Color(0.92, 0.96, 0.97), PackedFloat32Array([0.0, 0.26, 0.0]))
 	# foam boiling at the foot, where it meets the wash
-	for i in range(n):
-		var fx := left + float(i) * 34.0 + 17.0
-		b.circle(Vector2(fx, sin(rumble * 6.0 + float(i)) * 3.0), 11.0, Color(FOAM, 0.85))
+	# in clumps that ride up and down the foot, not a row
+	for i in range(int((right - left) / 30.0) + 1):
+		var h := _hash(float(i) + 97.0)
+		var fx := left + (float(i) + h) * 30.0
+		var fy := (h - 0.5) * 14.0 + sin(rumble * 6.0 + float(i)) * 3.0
+		b.circle(Vector2(fx, fy), 3.0 + 8.0 * h * h, Color(FOAM, 0.6 + 0.3 * h))
+
+
+# how far ahead of the foot the wash's leading edge is at x: an uneven tongue
+# that rolls along, and the whole of it running out and drawing back
+func _wash(x: float) -> float:
+	return SHALLOW_LEAD - 8.0 + sin(rumble * 3.0) * 6.0 + sin(x * 0.013 + rumble * 1.3) * 10.0 \
+		+ sin(x * 0.041 - rumble * 2.6) * 5.0
+
+
+# a fixed fraction for the i'th of something, so heaps and lace stay put
+# between frames rather than shimmering
+func _hash(i: float) -> float:
+	return fposmod(sin(i * 12.9898) * 43758.5453, 1.0)
 
 
 # the crest's height over the foot at x: lumps that roll along as it comes

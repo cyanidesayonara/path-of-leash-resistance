@@ -5,7 +5,7 @@ extends SceneTree
 # both ways - the plain draw_* calls, then ShapeBatch - into offscreen
 # viewports and compares the images exactly: circles with odd radii and
 # fractional centres, filled rects (negative sizes too), wide lines at every
-# angle, concave polygons, all interleaved and overlapping with translucent
+# angle, concave polygons (some shaded, a colour at each corner), all interleaved and overlapping with translucent
 # colours, plus a draw_set_transform squash like contact_shadow's. The scene
 # is drawn a third time through the stand-in canvas (ShapeBatch.new(ci)),
 # with outlined rects and 1px lines that must fall through to the canvas.
@@ -55,7 +55,14 @@ func _shapes() -> Array:
 					# alternate radii, so some polygons are concave
 					var rad := rng.randf_range(4.0, 30.0) * (0.5 if k % 2 == 1 else 1.0)
 					pts.append(at + Vector2.from_angle(TAU * float(k) / float(n)) * rad)
-				out.append(["polygon", pts, col])
+				# every other one a colour at each corner, blended (shaded)
+				if i % 8 == 7:
+					var cols := PackedColorArray()
+					for k in range(n):
+						cols.append(Color(rng.randf(), rng.randf(), rng.randf(), rng.randf_range(0.2, 1.0)))
+					out.append(["shaded", pts, cols])
+				else:
+					out.append(["polygon", pts, col])
 	# the cone's own rings, where the case matters most
 	for k in [7.0, 9.5, 12.0]:
 		var c := Vector2(40.0 + k * 20.0, 200.0)
@@ -73,6 +80,7 @@ func _draw_scene(c: Object, extras: bool) -> void:
 			"rect": c.draw_rect(s[1], s[2])
 			"line": c.draw_line(s[1], s[2], s[3], s[4])
 			"polygon": c.draw_colored_polygon(s[1], s[2])
+			"shaded": c.draw_polygon(s[1], s[2])
 		n += 1
 		# what the stand-in cannot batch, in among what it can
 		if extras and n % 25 == 0:
@@ -108,6 +116,7 @@ func _draw_batched(ci: Node2D) -> void:
 			"rect": b.rect(s[1], s[2])
 			"line": b.line(s[1], s[2], s[3], s[4])
 			"polygon": b.polygon(s[1], s[2])
+			"shaded": b.shaded(s[1], s[2])
 	b.flush(ci)
 	ci.draw_set_transform(Vector2(160.5, 120.25), 0.3, Vector2(1.15, 0.5))
 	b.circle(Vector2.ZERO, 30.0, Color(0, 0, 0, 0.3))

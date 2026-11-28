@@ -26,6 +26,13 @@ const DEEP := Color(0.08, 0.20, 0.28)
 const WATER := Color(0.16, 0.34, 0.40)
 const PALE := Color(0.62, 0.80, 0.78)
 const FOAM := Color(0.93, 0.97, 0.96)
+# the light through the crest, and the dark at the body's base (entities/flood.gd)
+const GLOW := Color(0.24, 0.52, 0.54)
+const DEEP_BASE := Color(0.04, 0.12, 0.17)
+# the light going as the surge closes on the pair, and the one flash of
+# lightning on its roar (none with flashes turned off)
+const GLOOM := 0.34
+const FLASH_AT := 2.25
 const GRASS := Color(0.42, 0.56, 0.30)
 const CONCRETE := Color(0.62, 0.62, 0.60)
 const INK := IntroKit.INK
@@ -72,9 +79,35 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 	_park(c, t_real, rain)
 	FilmKit.pair(c, t_real, FEET)
 	_channel(c, t_real)
+	_gloom(c, t_real)
 	_surge(c, surge_x(t_real), t_real, FEET + 18.0)
 	_rain(c, t_real, rain)
+	_flash(c, t_real)
 	FilmKit.fades(c, t_real)
+
+
+# The light goes before the water comes: the park, the pair and the channel
+# darken as the surge rolls down, the wave itself drawn over it untouched
+static func _gloom(c: CanvasItem, t: float) -> void:
+	var a := GLOOM * Anim.span(t, 1.9, 3.9)
+	if a > 0.0:
+		c.draw_rect(Rect2(-1800, -900, 4800, 2200), Color(0.02, 0.05, 0.08, a))
+
+
+# One flash of lightning as the roar comes, the whole frame lit for an
+# instant, a second flicker after it. Skipped with flashes turned off.
+static func _flash(c: CanvasItem, t: float) -> void:
+	var ml := Engine.get_main_loop()
+	var gm: Node = ml.root.get_node_or_null("Game") if ml != null and ml is SceneTree else null
+	if gm != null and not bool(gm.flashes):
+		return
+	var a := 0.0
+	if t >= FLASH_AT and t < FLASH_AT + 0.1:
+		a = 0.42
+	elif t >= FLASH_AT + 0.16 and t < FLASH_AT + 0.22:
+		a = 0.2
+	if a > 0.0:
+		c.draw_rect(Rect2(-1800, -900, 4800, 2200), Color(0.86, 0.92, 1.0, a))
 
 
 # a heavy sky, Sant Adrià's three chimneys on the skyline, the embankment
@@ -150,30 +183,44 @@ static func _channel(c: CanvasItem, t: float) -> void:
 
 # the surge: a body of water up to `level` that rises CREST over it to a
 # curling lip at x, foam along the crest and round the lip, and what it carries
-static func _surge(c: CanvasItem, x: float, t: float, level: float, crest := CREST) -> void:
+static func _surge(c: CanvasItem, x: float, t: float, level: float, crest := CREST, shade := true) -> void:
 	if x < -1400.0:
 		return
 	var top := level - crest
 	var l := crest / LIP
-	_looming(c, x, top, l)
+	# the shade it throws needs ground to fall on: the card has none
+	if shade:
+		_looming(c, x, top, l)
 	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
 	var left := x - 2600.0
 	pts.append(Vector2(left, BANK + 600.0))
+	cols.append(DEEP_BASE)
 	var n := 48
-	for i in range(n + 1):
+	for i in range(n):
 		var px := left + (x - left) * float(i) / float(n)
+		var near := clampf(1.0 - (x - px) / (320.0 * sqrt(l)), 0.0, 1.0)
 		pts.append(Vector2(px, _surface(px, x, t, level, crest)))
-	# the lip curls over and hangs; the face falls away under it
-	var lip := PackedVector2Array([Vector2(34.0, -16.0), Vector2(84.0, 4.0), Vector2(104.0, 46.0), Vector2(84.0, 52.0),
-		Vector2(56.0, 34.0), Vector2(52.0, LIP * 0.45)])
-	for q in lip:
-		pts.append(Vector2(x, top) + q * l)
-	pts.append_array(PackedVector2Array([Vector2(x + 86.0 * l, level + 16.0), Vector2(x + 140.0 * l, BANK + 600.0)]))
-	c.draw_colored_polygon(pts, DEEP)
-	# the paler, lit face under the lip, and the dark barrel in its curl
-	c.draw_colored_polygon(PackedVector2Array([Vector2(x - 200.0 * l, level - crest * 0.25), Vector2(x - 10.0 * l, top + 24.0 * l),
+		cols.append(DEEP.lerp(GLOW, pow(near, 1.6)))
+	# the lip curls over and hangs; the face falls away under it, hollow, to
+	# the foot. One smooth curve through these, never a polygon's corners
+	var curl := _spline(PackedVector2Array([Vector2(0.0, 0.0), Vector2(34.0, -16.0), Vector2(84.0, 4.0),
+		Vector2(104.0, 46.0), Vector2(84.0, 52.0), Vector2(56.0, 34.0), Vector2(50.0, LIP * 0.45),
+		Vector2(58.0, LIP * 0.75), Vector2(86.0, LIP + 16.0 / l)]), 6)
+	for i in range(curl.size()):
+		var q := curl[i]
+		pts.append(Vector2(x + q.x * l, top + q.y * l + (_surface(x, x, t, level, crest) - top) * (1.0 if i == 0 else 0.0)))
+		# lit through the lip, darkening down the hollow face
+		cols.append(GLOW.lightened(0.12).lerp(WATER, clampf((q.y - 30.0) / LIP, 0.0, 1.0)))
+	pts.append(Vector2(x + 140.0 * l, BANK + 600.0))
+	cols.append(DEEP_BASE)
+	c.draw_polygon(pts, cols)
+	# the paler, lit face under the lip, shading out into the body all round
+	var clear := Color(WATER, 0.0)
+	c.draw_polygon(PackedVector2Array([Vector2(x - 200.0 * l, level - crest * 0.25), Vector2(x - 10.0 * l, top + 24.0 * l),
 		Vector2(x + 50.0 * l, top + 40.0 * l), Vector2(x + 48.0 * l, top + crest * 0.5), Vector2(x + 78.0 * l, level + 14.0),
-		Vector2(x - 200.0 * l, level + 24.0)]), WATER)
+		Vector2(x - 200.0 * l, level + 24.0)]), PackedColorArray([clear, Color(GLOW, 0.8), Color(GLOW.lightened(0.1), 0.85),
+		Color(WATER, 0.7), Color(DEEP, 0.0), clear]))
 	_barrel(c, x, top, l, level)
 	_tumbling(c, x, t, level, crest, l)
 	for k in range(6):
@@ -268,22 +315,37 @@ static func _looming(c: CanvasItem, x: float, top: float, l: float) -> void:
 		Color(0.02, 0.06, 0.09, 0.0), Color(0.02, 0.06, 0.09, a)]))
 
 
-# The hollow under the curl: the dark of the barrel between the face and the
-# sheet pouring off the lip, deepest at the back, its far side lit where the
-# sheet falls. A hollow the water wraps round, never a hole in it.
+# The hollow under the curl: a smooth tube of dark water between the face and
+# the sheet pouring off the lip, deepest at the back and lit where the sheet
+# falls, the sheet itself a pale curtain that closes it. A hollow the water
+# wraps round, never a hole in it or a shard of black.
 static func _barrel(c: CanvasItem, x: float, top: float, l: float, _level: float) -> void:
 	var o := Vector2(x, top)
-	var pocket := PackedVector2Array([o + Vector2(52.0, 34.0) * l, o + Vector2(70.0, 43.0) * l, o + Vector2(86.0, 53.0) * l,
-		o + Vector2(84.0, 68.0) * l, o + Vector2(72.0, 80.0) * l, o + Vector2(58.0, 76.0) * l, o + Vector2(49.0, 58.0) * l])
-	c.draw_colored_polygon(pocket, DEEP.darkened(0.4))
-	# deepest at the back of the curl, easing to the face's own dark below
-	c.draw_polygon(PackedVector2Array([o + Vector2(54.0, 38.0) * l, o + Vector2(74.0, 48.0) * l,
-		o + Vector2(70.0, 70.0) * l, o + Vector2(54.0, 62.0) * l]),
-		PackedColorArray([Color(0.0, 0.03, 0.05, 0.75), Color(0.0, 0.03, 0.05, 0.35),
-		Color(0.0, 0.03, 0.05, 0.0), Color(0.0, 0.03, 0.05, 0.0)]))
-	# the sheet falling off the lip closes the pocket, lit on its outside
-	c.draw_polyline(PackedVector2Array([o + Vector2(86.0, 53.0) * l, o + Vector2(86.0, 64.0) * l,
-		o + Vector2(80.0, 76.0) * l]), Color(PALE, 0.75), 4.0 * sqrt(l))
+	# inside the tube: water seen through the curl, bounded by the lip above,
+	# the face behind and the curtain in front; dark up under the lip, lighter
+	# lower down, so it reads as water wrapping round, never a mouth
+	var tube := _spline(PackedVector2Array([Vector2(102.0, 46.0), Vector2(86.0, 52.0), Vector2(62.0, 38.0),
+		Vector2(52.0, 56.0), Vector2(54.0, 80.0), Vector2(66.0, 92.0), Vector2(76.0, 90.0), Vector2(86.0, 76.0),
+		Vector2(96.0, 60.0), Vector2(102.0, 46.0)]), 4)
+	tube.remove_at(tube.size() - 1)
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	for q in tube:
+		pts.append(o + q * l)
+		cols.append(DEEP_BASE.darkened(0.25).lerp(WATER.darkened(0.05), clampf((q.y - 40.0) / 52.0, 0.0, 1.0)))
+	c.draw_polygon(pts, cols)
+	# the sheet falling off the lip, a curtain lit on its outside
+	var sheet := _spline(PackedVector2Array([Vector2(102.0, 46.0), Vector2(94.0, 60.0), Vector2(84.0, 78.0),
+		Vector2(74.0, 90.0)]), 4)
+	var curtain := PackedVector2Array()
+	var curtain_c := PackedColorArray()
+	for q in sheet:
+		curtain.append(o + q * l)
+		curtain_c.append(Color(PALE, 0.85))
+	for i in range(sheet.size() - 1, -1, -1):
+		curtain.append(o + (sheet[i] + Vector2(-7.0, 2.0)) * l)
+		curtain_c.append(Color(GLOW, 0.5))
+	c.draw_polygon(curtain, curtain_c)
 
 
 # What the surge has already taken off the plain, rolling over in its face:
@@ -314,6 +376,25 @@ static func _surface(px: float, x: float, t: float, level: float, crest: float) 
 	return level - crest * near * near - sin(px * 0.02 + t * 6.0) * 6.0
 
 
+# A Catmull-Rom curve through `pts`, `steps` points per span, ends included
+static func _spline(pts: PackedVector2Array, steps: int) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var n := pts.size()
+	for i in range(n - 1):
+		var p0 := pts[maxi(i - 1, 0)]
+		var p1 := pts[i]
+		var p2 := pts[i + 1]
+		var p3 := pts[mini(i + 2, n - 1)]
+		for k in range(steps):
+			var u := float(k) / float(steps)
+			var u2 := u * u
+			var u3 := u2 * u
+			out.append(0.5 * ((2.0 * p1) + (-p0 + p2) * u + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * u2
+				+ (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * u3))
+	out.append(pts[n - 1])
+	return out
+
+
 # rain: streaks slanting down the frame, thickening as it sets in
 static func _rain(c: CanvasItem, t: float, rain: float) -> void:
 	if rain <= 0.0:
@@ -333,7 +414,7 @@ static func _title(c: CanvasItem, t: float) -> void:
 	IntroKit.vgrad(c, Rect2(-200, 0.0, 1680, 720.0 + 104.0), Color(0.56, 0.62, 0.66), Color(0.30, 0.38, 0.44))
 	var d := t - TITLE_AT
 	c.draw_set_transform(Vector2(-300.0 + d * 120.0, -420.0 + sin(t * 9.0) * 4.0), 0.0, Vector2(1.6, 1.6))
-	_surge(c, 300.0, t, 700.0, 420.0)
+	_surge(c, 300.0, t, 700.0, 420.0, false)
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	_rain(c, t, 1.0)
 	FilmKit.slam(c, t, "RUN!", Vector2(880, 210))
