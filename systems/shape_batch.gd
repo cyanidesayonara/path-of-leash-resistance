@@ -268,6 +268,17 @@ func polygon(points: PackedVector2Array, color: Color) -> void:
 	_add_colors(color, tri.size())
 
 
+# draw_polygon(points, colors): a colour at each corner, blended across the
+# shape by the GPU, so a lit face can shade into its dark with no steps
+func shaded(points: PackedVector2Array, colors: PackedColorArray) -> void:
+	var tri := Geometry2D.triangulate_polygon(points)
+	if tri.is_empty():
+		return
+	for i in tri:
+		_points.append(points[i])
+		_colors.append(colors[i])
+
+
 # A shape built once as a triangle list round the origin, put down by `xf`:
 # one native multiply per copy, for a figure repeated by the hundred (a paving
 # tile's relief) that polygon() would triangulate again every time.
@@ -457,6 +468,15 @@ func draw_colored_polygon(points: PackedVector2Array, color: Color, uvs := Packe
 	if not _live("draw_colored_polygon", [points, color, uvs, texture]):
 		return
 	canvas.draw_colored_polygon(points, color, uvs, texture)
+
+
+func draw_polygon(points: PackedVector2Array, colors: PackedColorArray, uvs := PackedVector2Array(), texture: Texture2D = null) -> void:
+	if uvs.is_empty() and texture == null and colors.size() == points.size():
+		shaded(points, colors)
+		return
+	if not _live("draw_polygon", [points, colors, uvs, texture]):
+		return
+	canvas.draw_polygon(points, colors, uvs, texture)
 
 
 func draw_set_transform(pos: Vector2, rotation := 0.0, scale := Vector2.ONE) -> void:
