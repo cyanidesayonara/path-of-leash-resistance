@@ -7,6 +7,11 @@ extends SceneTree
 #  2. walking into a wide box across the path, they sidestep round it and
 #     carry on, instead of pressing against it for ever
 #  3. with nothing in the way they never sidestep
+#  4. held against a post by the rope, touching nothing on their own slide
+#     (La Neteja's chase, whipped dead centre onto a lamppost), they still
+#     count as blocked and step round on the dog's side, where the rope
+#     leaves the post; with no pole contact, standing over a post rather
+#     than against it, or on a slack leash, they do not
 
 var checks := 0
 var failures: Array[String] = []
@@ -101,6 +106,55 @@ func _run() -> void:
 	_check(m.human.global_position.y < y0 - 110.0,
 		"and get past it (%.0f px on, the box's far side is 75 px on)" % (y0 - m.human.global_position.y))
 	box.queue_free()
+
+	# 4) pinned by the rope against a post just below them. _check_stuck runs
+	# by hand inside one frame, so nothing else moves: a walk_intent far above
+	# their real speed is meaning to walk and getting nowhere
+	var h: CharacterBody2D = m.human
+	# the rope taut: the dog's end of it is hauling on them
+	var rest0: float = m.leash.rest_len
+	m.leash.rest_len = m.leash.used_length() / 1.2
+	for dog_dx: float in [60.0, -60.0]:
+		var pole: Vector2 = h.global_position + Vector2(0, 24)
+		m.dog.global_position = pole + Vector2(dog_dx, 200)
+		m.leash.human_contact_is_pole = true
+		m.leash.human_contact_pole = pole
+		h.sidestep_t = 0.0
+		h.sidestep_keep_t = 0.0
+		h.stuck_t = 0.0
+		h.walk_intent = Vector2(0, 2000)
+		for i in range(30):
+			if h.sidestep_t <= 0.0:
+				h._check_stuck(1.0 / 60.0, Vector2.DOWN, h.global_position.x)
+		_check(h.sidestep_t > 0.0, "pinned at a post with the dog at dx %d, they step round" % int(dog_dx))
+		_check(signf(h.sidestep_dir.x) == signf(dog_dx),
+			"round the dog's side of the post (dog dx %d, step %s)" % [int(dog_dx), str(h.sidestep_dir)])
+	# standing right over a post (one nobody bumps into) is no pin
+	m.leash.human_contact_pole = h.global_position + Vector2(0, 6)
+	h.sidestep_t = 0.0
+	h.stuck_t = 0.0
+	h.pin_mem_t = 0.0
+	for i in range(30):
+		h._check_stuck(1.0 / 60.0, Vector2.DOWN, h.global_position.x)
+	_check(h.sidestep_t <= 0.0, "standing over a post, not against it: no sidestep")
+	# and a slack leash pins nobody
+	m.leash.rest_len = rest0 * 4.0
+	m.leash.human_contact_pole = h.global_position + Vector2(0, 24)
+	h.stuck_t = 0.0
+	h.pin_mem_t = 0.0
+	for i in range(30):
+		h._check_stuck(1.0 / 60.0, Vector2.DOWN, h.global_position.x)
+	_check(h.sidestep_t <= 0.0, "against a post on a slack leash: no sidestep")
+	m.leash.rest_len = rest0
+	m.leash.human_contact_is_pole = false
+	m.leash.human_contact_pole = Vector2(INF, INF)
+	h.sidestep_t = 0.0
+	h.stuck_t = 0.0
+	h.pin_mem_t = 0.0
+	h.walk_intent = Vector2(0, 2000)
+	for i in range(30):
+		h._check_stuck(1.0 / 60.0, Vector2.DOWN, h.global_position.x)
+	_check(h.sidestep_t <= 0.0, "no rope on a post and nothing touched: no sidestep")
 
 	m.free()
 	print("test_owner_unstick: %d checks, %s" % [checks, "OK" if failures.is_empty() else "%d FAILED" % failures.size()])

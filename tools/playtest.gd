@@ -14,8 +14,14 @@ extends SceneTree
 #   wait:SECONDS   nothing held
 #   tap:ACTION     one press of an action (share is the tutorial's skip)
 #   shot           a screenshot, NN_shot.png in --out
-#   at:X,Y         put the pair there (the dog, the human 60 px behind)
+#   at:X,Y         put the pair there (the dog, the human 60 px behind);
+#                  at:X,Y,HX,HY puts your human at HX,HY instead
+#   home           turn the pair for home where they stand, as --shot-home
+#                  does, so a chase is played without the walk out first
 # --y=N starts the pair N px down the walk, like --shot-y.
+# --trace prints three lines a second: where the dog, your human and a
+# chase's threat are, the leash's stretch, your human's state and patience,
+# their velocity against what they meant, a sidestep, and their rope's pole.
 #
 # The watch, every frame, each reported once per place:
 #   DOG STUCK      a direction held, she stayed within 4 px for a second, and
@@ -73,6 +79,22 @@ func _arg(name: String, def: String) -> String:
 	return def
 
 
+var tracing := "--trace" in OS.get_cmdline_user_args()
+
+
+func _trace() -> void:
+	var line := "t=%.1f dog (%d, %d) human (%d, %d) %s patience %.2f leash %.2f of %d" % [
+		float(m.elapsed), int(m.dog.global_position.x), int(m.dog.global_position.y),
+		int(m.human.global_position.x), int(m.human.global_position.y),
+		m.human.HState.keys()[m.human.state], float(m.human.patience),
+		m.leash.used_length() / m.leash.rest_len, int(m.leash.rest_len)]
+	if m.chase_active and m.chase_sweeper != null and is_instance_valid(m.chase_sweeper):
+		line += " threat %s y %d" % [m.chase_kind, int(m.chase_sweeper.global_position.y)]
+	var h = m.human
+	line += " | hv %s intent %s side %.2f coll %d hpole %s(%s)" % [str(h.get_real_velocity().round()), str(h.walk_intent.round()), float(h.sidestep_t), h.get_slide_collision_count(), str(m.leash.get("human_contact_pole")), str(m.leash.get("human_contact_is_pole"))]
+	print("PLAYTEST trace " + line)
+
+
 func _note(kind: String, at: Vector2, detail := "") -> void:
 	# once per kind per 60 px cell, so a jam is one line, not a thousand
 	var key := "%s:%d:%d" % [kind, int(at.x / 60.0), int(at.y / 60.0)]
@@ -87,6 +109,8 @@ func _note(kind: String, at: Vector2, detail := "") -> void:
 
 
 func _watch() -> void:
+	if tracing and Engine.get_physics_frames() % 20 == 0:
+		_trace()
 	var touching: Array[Vector2] = []
 	for i in range(m.dog.get_slide_collision_count()):
 		touching.append(m.dog.get_slide_collision(i).get_normal())
@@ -285,11 +309,18 @@ func _run() -> void:
 			await physics_frame
 			Input.action_release(arg)
 			await _frames(0.1)
+		elif head == "home":
+			m.dog.global_position.y = m.human.global_position.y + 100.0
+			m.leash.resnap()
+			m._enter_home()
+			await _frames(0.2)
 		elif head == "at":
 			var xy := arg.split(",")
 			var at := Vector2(float(xy[0]), float(xy[1]))
 			m.dog.global_position = at
 			m.human.global_position = at + Vector2(0, 60)
+			if xy.size() >= 4:
+				m.human.global_position = Vector2(float(xy[2]), float(xy[3]))
 			m.leash.resnap()
 			await _frames(0.2)
 		else:
