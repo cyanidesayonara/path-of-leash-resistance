@@ -165,6 +165,17 @@ var sidestep_t := 0.0
 var sidestep_total := 0.0
 var sidestep_keep_t := 0.0
 var sidestep_dir := Vector2.ZERO
+# Held against a post by the rope rather than walking into it: their own slide
+# may touch nothing on most frames, so the hand's rope contact counts as
+# blocked too, and they step round on the dog's side (_check_stuck). Only
+# against its face (from PIN_TOUCH, a solid post's radius plus theirs, less
+# some give) with the leash taut: standing over a post nobody bumps into,
+# nothing is pressing them anywhere
+const PIN_TOUCH := 18.0
+const PIN_REACH := 40.0
+const PIN_MEMORY := 0.25
+var pin_pole := Vector2(INF, INF)
+var pin_mem_t := 0.0
 var drag_amt := 0.0
 var drag_dir := Vector2.DOWN
 var panic := false
@@ -823,7 +834,8 @@ func sidestep_round(side: Vector2) -> void:
 
 # Blocked while meaning to walk: after STUCK_T, a sidestep along whatever is in
 # the way (see STUCK_T). Reads the slide's own collisions, so it only ever
-# reacts to something they actually walked into.
+# reacts to something they actually walked into, or a post the rope pins them
+# against (PIN_REACH).
 func _check_stuck(delta: float, dir: Vector2, path_cx: float) -> void:
 	sidestep_keep_t = maxf(0.0, sidestep_keep_t - delta)
 	if sidestep_t > 0.0:
@@ -834,7 +846,19 @@ func _check_stuck(delta: float, dir: Vector2, path_cx: float) -> void:
 		if sidestep_t <= delta:
 			sidestep_keep_t = SIDESTEP_KEEP
 		return
-	if get_slide_collision_count() == 0:
+	# a post the rope holds them against: their hand's rope contact on a real
+	# pole, under PIN_REACH away, remembered for PIN_MEMORY so a contact that
+	# flickers frame to frame still counts as one
+	pin_mem_t = maxf(0.0, pin_mem_t - delta)
+	var lsh = main.leash if main != null else null
+	var pin_d := global_position.distance_to(lsh.human_contact_pole) if lsh != null else INF
+	if lsh != null and bool(lsh.human_contact_is_pole) \
+			and pin_d >= PIN_TOUCH and pin_d < PIN_REACH \
+			and lsh.taut_amount(lsh.used_length() / lsh.rest_len) >= 0.5:
+		pin_pole = lsh.human_contact_pole
+		pin_mem_t = PIN_MEMORY
+	var pinned := pin_mem_t > 0.0
+	if get_slide_collision_count() == 0 and not pinned:
 		stuck_t = 0.0
 		return
 	var meant := walk_intent.length()
@@ -845,10 +869,15 @@ func _check_stuck(delta: float, dir: Vector2, path_cx: float) -> void:
 	if stuck_t < STUCK_T:
 		return
 	stuck_t = 0.0
-	var normal := get_slide_collision(0).get_normal()
+	var normal := (global_position - pin_pole).normalized() if pinned \
+			else get_slide_collision(0).get_normal()
 	var side := normal.orthogonal()
 	var ahead := side.dot(dir)
-	if sidestep_keep_t > 0.0 and sidestep_dir != Vector2.ZERO:
+	if pinned:
+		# round the post the way the rope leaves it, toward the dog: the
+		# other way winds it on and pins them harder
+		ahead = side.dot(main.dog.global_position - pin_pole)
+	elif sidestep_keep_t > 0.0 and sidestep_dir != Vector2.ZERO:
 		ahead = side.dot(sidestep_dir)
 	elif absf(ahead) < 0.05:
 		ahead = side.x * (path_cx - global_position.x)
