@@ -57,6 +57,14 @@ const CHAIR_BLUE := Color(0.22, 0.45, 0.72)
 const CHAIR_ORANGE := Color(0.88, 0.45, 0.20)
 const CHAIR_FRAME := Color(0.40, 0.42, 0.45)
 const INK := IntroKit.INK
+# the glare over the masks, as on the walk (entities/vet_threat.gd)
+const EYE_WHITE := Color(0.98, 0.98, 0.96)
+# the corridor's light going as they come, the strip lights stuttering on the
+# door's bang (only with flashes on), and the shadows they throw ahead
+const GLOOM := 0.26
+const SHADOW := Color(0.04, 0.06, 0.10, 0.30)
+# the syringe raised, not levelled through whoever is in front
+const SYRINGE_TILT := -0.32
 # the sound cues: [time, sound, pitch, volume dB]
 const CUES := [
 	[1.30, "bell", 1.0, -6.0],
@@ -97,10 +105,27 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 		_title(c, t_real)
 		return
 	_corridor(c, t_real)
+	_gloom(c, t_real)
 	if t_real >= OUT_AT:
 		_assistants(c, Anim.twos(t_real), t_real)
 	FilmKit.pair(c, t_real, FEET)
 	FilmKit.fades(c, t_real)
+
+
+# The light goes as they come: the corridor dims behind the staff, so they
+# stand out, and on the door's bang the strip lights stutter (a steady dim
+# with flashes turned off)
+static func _gloom(c: CanvasItem, t: float) -> void:
+	var a := GLOOM * Anim.span(t, OUT_AT, 3.9)
+	var ml := Engine.get_main_loop()
+	var gm: Node = ml.root.get_node_or_null("Game") if ml != null and ml is SceneTree else null
+	var flashes_on := gm == null or bool(gm.flashes)
+	if flashes_on and t >= OUT_AT and t < OUT_AT + 0.6:
+		var f := fposmod((t - OUT_AT) * 11.0, 1.0)
+		if f < 0.35:
+			a += 0.22
+	if a > 0.0:
+		c.draw_rect(Rect2(-1600, -900, 4600, 2400), Color(0.02, 0.05, 0.06, a))
 
 
 # the clinic corridor: strip lights, tiled walls with a teal baseboard, the
@@ -230,6 +255,21 @@ static func _assistants(c: CanvasItem, t: float, t_real: float) -> void:
 	# the bodies first, then what they hold over all of them, so no tool is
 	# lost behind the next one along
 	var held := []
+	# the shadows first, thrown ahead along the floor toward her by the light
+	# from the open door behind them
+	for i in range(STAFF.size()):
+		var st: Array = STAFF[i]
+		var out := Anim.span(t, OUT_AT + float(st[4]) * 0.12, OUT_AT + float(st[4]) * 0.12 + 0.3)
+		if out <= 0.0:
+			continue
+		var far: bool = st[2]
+		var k := AS_K * (0.88 if far else 1.0) * lerpf(0.8, 1.0, out)
+		var feet := lerpf(WALL_FOOT + 4.0, FEET - (18.0 if far else 0.0), out)
+		var x := lerpf(DOOR_X, ax + float(st[1]), out)
+		var reach := 230.0 * k * out
+		c.draw_polygon(PackedVector2Array([Vector2(x - 14.0 * k, feet - 3.0 * k), Vector2(x + reach, feet - 1.0 * k),
+			Vector2(x + reach, feet + 9.0 * k), Vector2(x - 14.0 * k, feet + 6.0 * k)]),
+			PackedColorArray([SHADOW, Color(SHADOW, 0.0), Color(SHADOW, 0.0), SHADOW]))
 	for i in range(STAFF.size()):
 		var st: Array = STAFF[i]
 		var out := Anim.span(t, OUT_AT + float(st[4]) * 0.12, OUT_AT + float(st[4]) * 0.12 + 0.3)
@@ -268,7 +308,9 @@ static func _item(c: CanvasItem, item: String, hand: Vector2, t: float, k: float
 
 # a giant syringe held like a lance: the plunger behind the hand, the barrel
 # full of green, the needle out ahead with a drop on its tip
-static func _syringe(c: CanvasItem, hand: Vector2, k: float, t: float) -> void:
+static func _syringe(c: CanvasItem, at_hand: Vector2, k: float, t: float, tilt := SYRINGE_TILT) -> void:
+	c.draw_set_transform(at_hand, tilt, Vector2.ONE)
+	var hand := Vector2.ZERO
 	var back := hand - Vector2(34.0, 0.0) * k
 	c.draw_rect(Rect2(back - Vector2(16.0, 3.0) * k, Vector2(16.0, 6.0) * k), POLE)
 	c.draw_rect(Rect2(back - Vector2(20.0, 14.0) * k, Vector2(6.0, 28.0) * k), POLE)
@@ -284,6 +326,7 @@ static func _syringe(c: CanvasItem, hand: Vector2, k: float, t: float) -> void:
 	var drip := fposmod(t * 0.9, 1.0)
 	c.draw_circle(tip + Vector2(2.0, 4.0 + drip * 12.0) * k, 4.0 * k * (1.0 - drip * 0.5), Color(DOSE, 1.0 - drip))
 	c.draw_circle(tip, 3.0 * k, Color(1, 1, 1, 0.6 + 0.4 * sin(t * 9.0)))
+	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 # the nail clippers, raised and snipping at the air
@@ -310,6 +353,13 @@ static func _mask(c: CanvasItem, at: Vector2, k: float) -> void:
 	var face := at + (up * 94.0 * 1.0 + Vector2(0.0, -98.0) + Vector2(12.0, 6.0)) * k
 	c.draw_colored_polygon(IntroKit.rrect(Rect2(face - Vector2(10.0, 9.0) * k, Vector2(22.0, 18.0) * k), 4.0 * k), MASK)
 	c.draw_line(face + Vector2(-10.0, -6.0) * k, face + Vector2(-22.0, -12.0) * k, Color(0.95, 0.97, 0.98), 2.0 * k)
+	# the eye over it, narrowed under a brow drawn down toward the nose,
+	# fixed ahead on her
+	var eye := face + Vector2(5.0, -15.0) * k
+	c.draw_colored_polygon(PackedVector2Array([eye + Vector2(-7.0, 0.8) * k, eye + Vector2(0.0, -3.0) * k,
+		eye + Vector2(7.0, -0.8) * k, eye + Vector2(0.8, 3.4) * k]), EYE_WHITE)
+	c.draw_circle(eye + Vector2(3.0, 0.0) * k, 2.3 * k, INK)
+	c.draw_line(eye + Vector2(-8.0, -6.5) * k, eye + Vector2(8.0, -2.5) * k, INK, 3.2 * k)
 
 
 # the giant cone of shame side on, its mouth facing right, centred at
@@ -357,17 +407,23 @@ static func _net(c: CanvasItem, hand: Vector2, t: float, k: float) -> void:
 	_ring(c, hoop, Vector2(14.0, 42.0) * k, Color(0.3, 0.35, 0.40), 4.0 * k)
 
 
-# the card: the clinic gone white-hot behind RUN!, the giant syringe driving
-# in from the left of the frame, its drop trembling on the needle, and the
-# clippers snipping in over it
+# the card: the clinic gone dim and sickly behind RUN!, the lead of them
+# looming in from the left, glaring over the mask with the giant syringe
+# raised and its drop trembling on the needle, the clippers snipping behind
 static func _title(c: CanvasItem, t: float) -> void:
 	# one smooth gradient: flat bands showed their steps
-	IntroKit.vgrad(c, Rect2(-200, 0.0, 1680, 720.0 + 104.0), Color(0.92, 0.98, 0.96), Color(0.40, 0.72, 0.68))
+	IntroKit.vgrad(c, Rect2(-200, 0.0, 1680, 720.0 + 104.0), Color(0.80, 0.90, 0.86), Color(0.22, 0.42, 0.40))
 	var d := t - TITLE_AT
 	var bob := sin(t * 18.0) * 4.0
-	_clippers(c, Vector2(40.0 + d * 60.0, 330.0 - bob), 3.6, t)
-	var hand := Vector2(-60.0 + d * 160.0, 540.0 + bob)
-	_syringe(c, hand, 5.5, t)
-	c.draw_circle(hand, 40.0, GLOVE)
+	_clippers(c, Vector2(470.0 + d * 40.0, 300.0 - bob), 3.0, t)
+	var k := 3.6
+	var feet := Vector2(150.0 + d * 90.0, 1150.0 + bob)
+	var pose := _pose(t, Color(0.35, 0.22, 0.15))
+	pose["reach"] = 1.0
+	pose["stride_amp"] = 0.3
+	var hand := IntroKit.human(c, feet, k, 1.0, Vector2.ONE, pose, 0.0, feet.y)
+	_mask(c, feet, k)
+	_syringe(c, hand, k * 1.1, t, -0.5)
+	c.draw_circle(hand, 6.5 * k, GLOVE)
 	FilmKit.slam(c, t, "RUN!", Vector2(880, 210))
 	IntroKit.fade(c, 1.0 - Anim.span(t, TITLE_AT, TITLE_AT + 0.2), Color(1.0, 0.95, 0.85))
