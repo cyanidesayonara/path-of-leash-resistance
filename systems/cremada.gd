@@ -348,7 +348,8 @@ static func draw_live(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 	var t: float = AnimClock.msec() * 0.001
 	if m.chase_sweeper == null and parked_rect().end.y > vt - 120.0 and parked_rect().position.y < vb + 160.0:
 		var b := ShapeBatch.new()
-		DimoniThreat.paint_float(b, Vector2(PARKED_AT.x, PARKED_AT.y), HALF * DimoniThreat.CATCH_SPAN, t, false)
+		DimoniThreat.paint_float(b, Vector2(PARKED_AT.x, PARKED_AT.y), HALF * DimoniThreat.CATCH_SPAN, t, false,
+			(m.night_cm as CanvasModulate).color if m.get("night_cm") != null else Color.WHITE)
 		b.append_to(wc)
 	if m.churro_cart != null:
 		m.churro_cart.draw(m, wc, vt, vb)
