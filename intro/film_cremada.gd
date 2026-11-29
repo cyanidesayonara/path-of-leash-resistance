@@ -38,6 +38,7 @@ const SKIRT_GOLD := Color(0.95, 0.74, 0.22)
 const WHEEL := Color(0.10, 0.09, 0.08)
 const FLAME := Color(1.0, 0.56, 0.12)
 const FLAME_CORE := Color(1.0, 0.90, 0.46)
+const FLAME_DEEP := Color(0.92, 0.26, 0.06)
 const SPARK_YELLOW := Color(0.98, 0.94, 0.40)
 const SPARK_ORANGE := Color(0.96, 0.52, 0.12)
 const SAND := Color(0.52, 0.46, 0.40)
@@ -248,15 +249,29 @@ static func dimoni(c: CanvasItem, at: Vector2, k: float, t: float, lit: float, b
 		sparks(c, hd + Vector2(-10, -78) * hk, t, hk * 0.7, Vector2(0.2, -1.0), 12)
 	# the fire round the float
 	if burning > 0.0:
-		for i in range(9):
-			var fx := -w + 20.0 + float(i) * (w - 40.0) / 8.0
-			var flick := 0.6 + 0.4 * sin(t * 13.0 + float(i) * 2.1)
+		# the fire lights him from below: warm up his body from the deck
+		_glow(c, p.call(Vector2(0, -150)), 300.0 * k, Color(1.0, 0.55, 0.18, 0.38 * burning))
+		# tongues of fire along the deck, each in layers from deep orange out
+		# to a white-hot core, curling as they flicker, embers rising off them
+		for i in range(11):
+			# along the deck, as far as it runs (to -20 from its back end)
+			var fx := -w + 16.0 + float(i) * (w - 36.0) / 10.0
+			var flick := 0.6 + 0.4 * sin(t * 13.0 + float(i) * 2.1) * sin(t * 7.0 + float(i))
 			var base: Vector2 = p.call(Vector2(fx, -136))
-			var hgt := (50.0 + float(i % 3) * 22.0) * flick * burning
-			c.draw_colored_polygon(PackedVector2Array([base + Vector2(-18, 0) * k, base + Vector2(18, 0) * k,
-				base + Vector2(sin(t * 9.0 + float(i)) * 8.0, -hgt) * k]), FLAME)
-			c.draw_colored_polygon(PackedVector2Array([base + Vector2(-9, 0) * k, base + Vector2(9, 0) * k,
-				base + Vector2(0, -hgt * 0.55) * k]), FLAME_CORE)
+			var hgt := (60.0 + fposmod(float(i) * 0.37, 1.0) * 40.0) * flick * burning
+			var lean := sin(t * 6.0 + float(i) * 1.3) * 14.0
+			for layer in range(3):
+				var sc := 1.0 - float(layer) * 0.3
+				var col: Color = [FLAME_DEEP, FLAME, FLAME_CORE][layer]
+				c.draw_colored_polygon(PackedVector2Array([base + Vector2(-20.0 * sc, 0) * k,
+					base + Vector2(-16.0 * sc + lean * 0.2, -hgt * 0.4 * sc) * k, base + Vector2(-6.0 * sc + lean * 0.7, -hgt * 0.75 * sc) * k,
+					base + Vector2(lean, -hgt * sc) * k, base + Vector2(6.0 * sc + lean * 0.5, -hgt * 0.7 * sc) * k,
+					base + Vector2(16.0 * sc + lean * 0.1, -hgt * 0.35 * sc) * k, base + Vector2(20.0 * sc, 0) * k]), col)
+		for e in range(16):
+			var h := fposmod(sin(float(e) * 12.9898) * 43758.5453, 1.0)
+			var f := fposmod(t * 0.7 + h, 1.0)
+			var ember: Vector2 = p.call(Vector2(lerpf(-w, -20.0, h) + sin(t * 2.0 + float(e)) * 14.0, -170.0 - f * 260.0))
+			c.draw_circle(ember, (3.0 * (1.0 - f) + 1.0) * k, Color(FLAME_CORE, (1.0 - f) * burning))
 
 
 # the first rocket: off the fork, up over them, and its burst

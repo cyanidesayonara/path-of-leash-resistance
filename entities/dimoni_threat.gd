@@ -41,8 +41,13 @@ const HORN := Color(0.96, 0.80, 0.34)
 const TEETH := Color(0.98, 0.95, 0.86)
 const EYE := Color(1.0, 0.92, 0.30)
 const FORK := Color(0.22, 0.20, 0.20)
+const SkyLook := preload("res://systems/sky.gd")
 const FLAME := Color(1.0, 0.56, 0.12)
 const FLAME_CORE := Color(1.0, 0.90, 0.46)
+const FLAME_DEEP := Color(0.92, 0.26, 0.06)
+# how many tongues of fire round the burning deck, and embers off them
+const FLAMES := 16
+const EMBERS := 14
 const SPARK := Color(1.0, 0.94, 0.56)
 const SMOKE := Color(0.30, 0.28, 0.30, 0.34)
 const SHADOW := Color(0.02, 0.02, 0.05, 0.30)
@@ -328,7 +333,8 @@ func _draw() -> void:
 				at + Vector2.from_angle(a) * ROCKET_R * (0.55 + k * 1.1), Color(SPARK, 1.0 - k), 3.0)
 	# where it really is: home_chase keeps the node on the centre line, and
 	# the catch follows the sway
-	paint_float(b, Vector2(cx + sway, front_y) - global_position + drive.jolt(), half * CATCH_SPAN, t, true)
+	var tint: Color = (main.night_cm as CanvasModulate).color if main != null and main.get("night_cm") != null else Color.WHITE
+	paint_float(b, Vector2(cx + sway, front_y) - global_position + drive.jolt(), half * CATCH_SPAN, t, true, tint)
 	drive.draw_debris(b, global_position)
 	# rockets in flight, over everything: a spark streak and its smoke
 	for r: Dictionary in rockets:
@@ -350,9 +356,12 @@ func _draw() -> void:
 # The float and the Dimoni with the float's front edge at `c`, `w` either
 # side: the walk's parked figure on the beach and the chase's threat are the
 # same drawing. `burning`: flames round the deck (the fuse is lit).
-static func paint_float(b: ShapeBatch, c: Vector2, w: float, t: float, burning: bool) -> void:
-	# its glow on the paving ahead: the fireworks light the street
-	b.glow(c + Vector2(0.0, -FLOAT_DEPTH * 0.45), w * 1.5, Color(FLAME, 0.20 + 0.06 * sin(t * 9.0)), 0.2)
+static func paint_float(b: ShapeBatch, c: Vector2, w: float, t: float, burning: bool, tint := Color.WHITE) -> void:
+	# its glow on the paving ahead: the fireworks light the street, and once
+	# it burns, the fire lights it far brighter (drawn through the night's
+	# tint as the lamps are, so it shows as firelight)
+	var glow_a := (0.42 if burning else 0.20) + 0.06 * sin(t * 9.0)
+	b.glow(c + Vector2(0.0, -FLOAT_DEPTH * 0.45), w * (1.9 if burning else 1.5), SkyLook.light(Color(FLAME, glow_a), tint), 0.2)
 	b.rect(Rect2(c.x - w - 6.0, c.y - FLOAT_DEPTH + 10.0, w * 2.0 + 12.0, FLOAT_DEPTH), SHADOW)
 	# wheels, iron-shod, turning
 	for sx: float in [-1.0, 1.0]:
@@ -371,16 +380,33 @@ static func paint_float(b: ShapeBatch, c: Vector2, w: float, t: float, burning: 
 	for i in range(int(w * 2.0 / 14.0)):
 		var fx := c.x - w + 7.0 + float(i) * 14.0
 		b.circle(Vector2(fx, c.y - 3.0), 4.0, SKIRT_GOLD)
-	# flames licking up round the deck's edge: the float is burning
-	for i in range(12 if burning else 0):
-		var ang := float(i) / 12.0
-		var fx := c.x + lerpf(-w + 14.0, w - 14.0, ang)
-		var fy := c.y - FLOAT_DEPTH + 18.0 + (FLOAT_DEPTH - 48.0) * (0.5 + 0.5 * sin(float(i) * 1.7))
-		var flick := 0.6 + 0.4 * sin(t * 13.0 + float(i) * 2.1)
-		if i % 3 != 0:
-			continue
-		b.circle(Vector2(fx, fy), 13.0 * flick, Color(FLAME, 0.85))
-		b.circle(Vector2(fx, fy - 6.0), 7.0 * flick, FLAME_CORE)
+	# flames licking up all round the deck's edge: each a tongue in layers,
+	# deep orange out to a white-hot core, flickering, and embers rising off
+	# them into the night
+	if burning:
+		for i in range(FLAMES):
+			var u := float(i) / float(FLAMES - 1)
+			var side := i % 2 == 0
+			var fx := c.x + lerpf(-w + 12.0, w - 12.0, u)
+			var fy := c.y - (16.0 if side else FLOAT_DEPTH - 14.0) + sin(float(i) * 1.7) * 6.0
+			var flick := 0.65 + 0.35 * sin(t * 13.0 + float(i) * 2.1) * sin(t * 7.0 + float(i))
+			var hgt := (26.0 + 12.0 * fposmod(float(i) * 0.37, 1.0)) * flick
+			var lean := sin(t * 5.0 + float(i) * 1.3) * 5.0
+			var base := Vector2(fx, fy)
+			b.glow(base, 34.0, SkyLook.light(Color(FLAME, 0.5), tint), 0.3)
+			for layer in range(3):
+				var sc := 1.0 - float(layer) * 0.3
+				var col: Color = [FLAME_DEEP, FLAME, FLAME_CORE][layer]
+				b.polygon(PackedVector2Array([base + Vector2(-11.0 * sc, 0.0), base + Vector2(-8.0 * sc, -hgt * 0.45 * sc),
+					base + Vector2(lean, -hgt * sc), base + Vector2(8.0 * sc, -hgt * 0.45 * sc), base + Vector2(11.0 * sc, 0.0),
+					base + Vector2(0.0, 6.0 * sc)]), SkyLook.light(col, tint))
+			b.circle(base + Vector2(lean * 0.2, -3.0), 3.0, SkyLook.light(Color(1.0, 0.98, 0.88), tint))
+		for e in range(EMBERS):
+			var h := fposmod(sin(float(e) * 12.9898) * 43758.5453, 1.0)
+			var f := fposmod(t * 0.6 + h, 1.0)
+			var ex := c.x + lerpf(-w, w, h) + sin(t * 2.0 + float(e)) * 10.0
+			var ey := c.y - FLOAT_DEPTH * 0.5 - f * 160.0
+			b.circle(Vector2(ex, ey), 2.2 * (1.0 - f) + 0.8, SkyLook.light(Color(FLAME_CORE, 1.0 - f), tint))
 	_dimoni(b, c + Vector2(0.0, -FLOAT_DEPTH * 0.52), t)
 
 
