@@ -34,6 +34,8 @@ const ROCK_DEEP := Montserrat.ROCK_DEEP
 const TRAIL := Montserrat.TRAIL
 const PINE := Montserrat.PINE_NEEDLE
 const INK := IntroKit.INK
+# the light going as the herd comes down
+const GLOOM := 0.22
 # the herd, as the walk's line seen side on: [x behind the billy, far, scale,
 # coat (0 pale .. 1 dark), gallop phase, order off the crag]
 const HERD := [
@@ -85,6 +87,10 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 		return
 	_mountain(c)
 	_crag(c, t_real)
+	# the light going as the herd comes down on them
+	var gloom := GLOOM * Anim.span(t_real, OUT_AT, 3.9)
+	if gloom > 0.0:
+		c.draw_rect(Rect2(-1600, -900, 4600, 2400), Color(0.08, 0.05, 0.08, gloom))
 	if t_real >= OUT_AT:
 		_herd(c, Anim.twos(t_real), t_real)
 	FilmKit.pair(c, t_real, FEET)
@@ -138,6 +144,8 @@ static func _mountain(c: CanvasItem) -> void:
 		var h := 250.0 + sin(float(k) * 1.9) * 70.0 + sin(float(k) * 0.6) * 60.0
 		_needle(c, x, 620.0, 150.0, h, haze, haze.lightened(0.14), false)
 	c.draw_rect(Rect2(-1600, 470.0, 4600, 200.0), haze)
+	# mist lying between the far saw and the nearer needles
+	IntroKit.vgrad(c, Rect2(-1600, 300.0, 4600, 220.0), Color(0.94, 0.95, 0.97, 0.0), Color(0.94, 0.95, 0.97, 0.55))
 	# the nearer needles
 	for k in range(15):
 		var x := -1500.0 + float(k) * 300.0 + sin(float(k) * 2.3) * 60.0
@@ -175,17 +183,28 @@ static func _mountain(c: CanvasItem) -> void:
 		c.draw_colored_polygon(MillieSide.ellipse(Vector2(lx, ly), Vector2(8, 3.5)), Montserrat.PEBBLES[k % 5].lerp(TRAIL, 0.3))
 
 
-# a mountain pine side on: a leaning trunk and flat shelves of needles
+# a mountain pine side on, as the ones that cling to Montserrat's ledges: a
+# crooked trunk leaning out, two branches, and the crown in irregular clumps
+# of needles, dark underneath and lit along their sunward side
 static func _pine(c: CanvasItem, x: float, foot: float, k: float) -> void:
-	c.draw_colored_polygon(PackedVector2Array([Vector2(x - 11.0 * k, foot), Vector2(x + 11.0 * k, foot),
-		Vector2(x + 24.0 * k, foot - 250.0 * k), Vector2(x + 12.0 * k, foot - 250.0 * k)]), Montserrat.PINE_TRUNK.darkened(0.15))
-	for s in range(4):
-		var cy := foot - 200.0 * k - float(s) * 46.0 * k
-		var cw := (150.0 - float(s) * 26.0) * k
-		var cx := x + 16.0 * k + sin(float(s) * 2.0 + x) * 18.0 * k
-		c.draw_colored_polygon(MillieSide.ellipse(Vector2(cx, cy + 8.0 * k), Vector2(cw, 30.0 * k)), PINE.darkened(0.3))
-		c.draw_colored_polygon(MillieSide.ellipse(Vector2(cx - 6.0 * k, cy), Vector2(cw * 0.94, 26.0 * k)), PINE)
-		c.draw_colored_polygon(MillieSide.ellipse(Vector2(cx - 22.0 * k, cy - 8.0 * k), Vector2(cw * 0.6, 13.0 * k)), Montserrat.PINE_LIT)
+	var lean := 0.12 if fposmod(x, 2.0) < 1.0 else -0.1
+	var top := Vector2(x + 250.0 * k * lean + 10.0 * k, foot - 250.0 * k)
+	var mid := Vector2(x + 120.0 * k * lean - 8.0 * k, foot - 130.0 * k)
+	var bark := Montserrat.PINE_TRUNK.darkened(0.15)
+	c.draw_polyline(PackedVector2Array([Vector2(x, foot), mid, top]), bark, 20.0 * k)
+	var arm_l := top + Vector2(-90.0, -20.0) * k
+	var arm_r := top + Vector2(80.0, -36.0) * k
+	c.draw_line(mid + (top - mid) * 0.6, arm_l, bark, 9.0 * k)
+	c.draw_line(top, arm_r, bark, 9.0 * k)
+	for clump: Array in [[arm_l, 70.0, 0.0], [top + Vector2(0, -40) * k, 90.0, 1.3], [arm_r, 64.0, 2.6]]:
+		var cp: Vector2 = clump[0]
+		var cr: float = float(clump[1]) * k
+		for j in range(4):
+			var off := Vector2((float(j) - 1.5) * cr * 0.5, sin(float(j) * 2.1 + float(clump[2])) * cr * 0.15)
+			c.draw_colored_polygon(MillieSide.ellipse(cp + off + Vector2(0, 8.0 * k), Vector2(cr * 0.5, cr * 0.28)), PINE.darkened(0.32))
+			c.draw_colored_polygon(MillieSide.ellipse(cp + off, Vector2(cr * 0.46, cr * 0.24)), PINE)
+			c.draw_colored_polygon(MillieSide.ellipse(cp + off + Vector2(-cr * 0.12, -cr * 0.08), Vector2(cr * 0.24, cr * 0.1)),
+				Montserrat.PINE_LIT)
 
 
 # the crag behind them, and the billy on top of it against the sky until the
