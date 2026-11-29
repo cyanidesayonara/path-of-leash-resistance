@@ -35,6 +35,15 @@ const SPARK_ORANGE := Color(0.96, 0.52, 0.12)
 const DRUM_WOOD := Color(0.55, 0.38, 0.22)
 const SKIN := Color(0.90, 0.72, 0.58)
 const INK := IntroKit.INK
+# the night going darker round the correfoc and its firelight on the street,
+# the smoke it drags behind it, and the masks inside the devils' hoods
+const NIGHT := Color(0.02, 0.02, 0.07)
+const GLOOM := 0.30
+const FIRELIGHT := Color(1.0, 0.56, 0.18)
+const SMOKE := Color(0.42, 0.38, 0.42)
+const SMOKE_LIT := Color(0.96, 0.58, 0.30)
+const MASK_RED := Color(0.78, 0.12, 0.10)
+const EYE_WHITE := Color(0.99, 0.94, 0.72)
 # the devils, as the walk's line seen side on: [x behind the lead, far rank,
 # order round the corner]
 const DEVILS := [[-300.0, true, 3], [-110.0, true, 1], [-390.0, false, 4], [-200.0, false, 2], [0.0, false, 0]]
@@ -121,8 +130,7 @@ static func _street(c: CanvasItem, t: float) -> void:
 	# the correfoc's glow, up the street on the left, flickering, before it shows
 	var glow := Anim.span(t, FilmKit.HEAR_AT, OUT_AT) * (0.6 + 0.4 * sin(t * 23.0) * sin(t * 7.0))
 	if glow > 0.0:
-		for r in range(4):
-			c.draw_circle(Vector2(CORNER_X - 300.0, FEET - 200.0), 200.0 + float(r) * 90.0, Color(1.0, 0.55, 0.15, 0.10 * glow))
+		_glow(c, Vector2(CORNER_X - 300.0, FEET - 200.0), 520.0, Color(FIRELIGHT, 0.4 * glow))
 	# bunting and lanterns strung across
 	for line_y: float in [-40.0, 120.0]:
 		var xx := -1500.0
@@ -155,6 +163,13 @@ static func _corner(c: CanvasItem) -> void:
 # its turn
 static func _correfoc(c: CanvasItem, t: float, t_real: float) -> void:
 	var lx := lead_x(t)
+	# the street sinks into the night round them, and their fire lights it up
+	var come := Anim.span(t, OUT_AT, OUT_AT + 0.8)
+	c.draw_rect(Rect2(-1600, -900, 4600, 2400), Color(NIGHT, GLOOM * come))
+	var flick := 0.85 + 0.15 * sin(t_real * 21.0) * sin(t_real * 9.0)
+	_glow(c, Vector2(lx - 150.0, FEET - 220.0), 620.0, Color(FIRELIGHT, 0.42 * come * flick))
+	_glow(c, Vector2(lx - 150.0, FEET + 20.0), 420.0, Color(FIRELIGHT, 0.30 * come * flick))
+	_smoke(c, lx, t_real, come)
 	var drac_out := Anim.span(t, OUT_AT + 0.5, OUT_AT + 1.0)
 	if drac_out > 0.0:
 		drac(c, Vector2(lerpf(CORNER_X - 200.0, lx - 330.0, drac_out), FEET - 40.0), DRAC_K * 0.92, t_real)
@@ -184,8 +199,19 @@ static func devil(c: CanvasItem, at: Vector2, k: float, t: float) -> void:
 		var base := head + Vector2(s * 12.0 - 2.0, -16.0) * k
 		c.draw_colored_polygon(PackedVector2Array([base + Vector2(-5, 0) * k, base + Vector2(5, 0) * k,
 			base + Vector2(s * 12.0, -24.0) * k]), DEVIL_HORN)
-	c.draw_colored_polygon(MillieSide.ellipse(head + Vector2(10, 6) * k, Vector2(9, 10) * k), SKIN)
-	c.draw_line(head + Vector2(6, 2) * k, head + Vector2(15, 4) * k, INK, 2.5 * k)
+	# the mask in the hood's opening: red, a slanted eye under a brow drawn
+	# down, a wide grin of teeth
+	var face := head + Vector2(10, 6) * k
+	c.draw_colored_polygon(MillieSide.ellipse(face, Vector2(11, 13) * k), MASK_RED)
+	c.draw_colored_polygon(PackedVector2Array([face + Vector2(-1, -6) * k, face + Vector2(9, -9) * k,
+		face + Vector2(8, -4) * k, face + Vector2(1, -3) * k]), EYE_WHITE)
+	c.draw_circle(face + Vector2(6, -6) * k, 1.6 * k, INK)
+	c.draw_line(face + Vector2(-3, -9) * k, face + Vector2(11, -13) * k, INK, 2.6 * k)
+	c.draw_colored_polygon(PackedVector2Array([face + Vector2(-2, 3) * k, face + Vector2(11, 1) * k,
+		face + Vector2(8, 8) * k, face + Vector2(0, 7) * k]), EYE_WHITE)
+	for tth in range(3):
+		var tx := float(tth) * 3.6
+		c.draw_line(face + Vector2(1.0 + tx, 2.6 - tx * 0.15) * k, face + Vector2(1.0 + tx, 7.4 - tx * 0.1) * k, INK, 1.2 * k)
 	# the fork, up and forward, and the fountain off its wheel
 	var tip := hand + Vector2(64.0, -88.0) * k
 	c.draw_line(hand, tip, DRUM_WOOD, 6.0 * k)
@@ -196,14 +222,21 @@ static func devil(c: CanvasItem, at: Vector2, k: float, t: float) -> void:
 
 # a fountain of sparks off `at`, sprayed along `dir`, falling as they go
 static func sparks(c: CanvasItem, at: Vector2, t: float, k: float, dir: Vector2, n: int) -> void:
-	c.draw_circle(at, 12.0 * k, Color(1.0, 0.90, 0.50, 0.9))
-	c.draw_circle(at, 30.0 * k, Color(1.0, 0.65, 0.20, 0.25))
+	_glow(c, at, 70.0 * k, Color(1.0, 0.70, 0.25, 0.55))
+	# the wheel spinning on the fork, its burning spokes
+	for sp in range(4):
+		var a := t * 24.0 + float(sp) * TAU / 4.0
+		c.draw_line(at, at + Vector2.from_angle(a) * 12.0 * k, Color(1.0, 0.95, 0.70), 3.0 * k)
+	c.draw_circle(at, 6.0 * k, Color(1.0, 0.98, 0.85))
+	# the fountain: each spark a streak along its flight, falling and fading
 	var d := dir.normalized()
 	for p in range(n):
 		var f := fposmod(t * 1.9 + float(p) / float(n), 1.0)
 		var spread := d.rotated(sin(float(p) * 2.37) * 1.1)
 		var pos := at + spread * f * 150.0 * k + Vector2(0, f * f * 120.0) * k
-		c.draw_circle(pos, (4.0 * (1.0 - f) + 1.0) * k, SPARK_YELLOW if p % 2 == 0 else SPARK_ORANGE)
+		var vel := spread * 150.0 + Vector2(0, 2.0 * f * 120.0)
+		var col := SPARK_YELLOW if p % 2 == 0 else SPARK_ORANGE
+		c.draw_line(pos - vel.normalized() * (10.0 * (1.0 - f) + 3.0) * k, pos, Color(col, 1.0 - f * 0.6), (3.0 * (1.0 - f) + 1.0) * k)
 
 
 # the Drac de Gràcia side on, facing right, on its bearers' legs: the long
@@ -229,7 +262,13 @@ static func drac(c: CanvasItem, at: Vector2, k: float, t: float) -> void:
 	c.draw_polyline(tail, DRAGON_GREEN.darkened(0.1), 20.0 * k)
 	# the body and its skirt
 	c.draw_colored_polygon(MillieSide.ellipse(p.call(Vector2(-20, -130)), Vector2(190, 70) * k), INK)
-	c.draw_colored_polygon(MillieSide.ellipse(p.call(Vector2(-20, -130)), Vector2(184, 64) * k), DRAGON_GREEN)
+	# lit by the fire from above, dark underneath
+	var body := MillieSide.ellipse(p.call(Vector2(-20, -130)), Vector2(184, 64) * k)
+	var body_c := PackedColorArray()
+	var top_y: float = p.call(Vector2(0, -194)).y
+	for q in body:
+		body_c.append(DRAGON_GREEN.lightened(0.18).lerp(DRAGON_GREEN.darkened(0.3), clampf((q.y - top_y) / (128.0 * k), 0.0, 1.0)))
+	c.draw_polygon(body, body_c)
 	c.draw_colored_polygon(MillieSide.ellipse(p.call(Vector2(-20, -100)), Vector2(170, 30) * k), DRAGON_BELLY)
 	c.draw_rect(Rect2(p.call(Vector2(-180, -88)), Vector2(330, 22) * k), Color(0.80, 0.16, 0.16))
 	for i in range(9):
@@ -267,17 +306,69 @@ static func drac(c: CanvasItem, at: Vector2, k: float, t: float) -> void:
 	for s: float in [0.0, 1.0]:
 		c.draw_colored_polygon(PackedVector2Array([hd + Vector2(-26 + s * 18, -30) * k, hd + Vector2(-14 + s * 18, -30) * k,
 			hd + Vector2(-34 + s * 14, -70) * k]), DEVIL_HORN)
+	_glow(c, hd + Vector2(12, -18) * k, 30.0 * k, Color(DRAGON_EYE, 0.6))
 	c.draw_circle(hd + Vector2(12, -18) * k, 10.0 * k, INK)
 	c.draw_circle(hd + Vector2(12, -18) * k, 7.5 * k, DRAGON_EYE)
+	c.draw_circle(hd + Vector2(14, -20) * k, 2.6 * k, Color(1.0, 0.85, 0.5))
 	c.draw_line(hd + Vector2(-2, -32) * k, hd + Vector2(26, -26) * k, INK, 6.0 * k)
 	sparks(c, hd + Vector2(84, 10 + 20.0 * jaw) * k, t, k * 1.2, Vector2(1.0, 0.15), 28)
 
 
-# the card: the street gone white-hot behind RUN!, the Drac's head in from
-# the left, jaws wide, spraying its sparks across the frame
+# a round glow fading to nothing at `r`: one fan whose corner colours the GPU
+# blends, never a stack of discs
+static func _glow(c: CanvasItem, at: Vector2, r: float, col: Color) -> void:
+	var pts := PackedVector2Array([at])
+	var cols := PackedColorArray([col])
+	for i in range(25):
+		pts.append(at + Vector2.from_angle(TAU * float(i) / 24.0) * r)
+		cols.append(Color(col, 0.0))
+	for i in range(24):
+		c.draw_polygon(PackedVector2Array([pts[0], pts[i + 1], pts[i + 2]]),
+			PackedColorArray([cols[0], cols[i + 1], cols[i + 2]]))
+
+
+# the smoke the correfoc drags behind it: puffs rolling up and back off the
+# fire, lit orange underneath and grey on top, thinning as they climb
+static func _smoke(c: CanvasItem, lx: float, t: float, a: float) -> void:
+	if a <= 0.0:
+		return
+	for i in range(14):
+		var h := fposmod(sin(float(i) * 12.9898) * 43758.5453, 1.0)
+		var f := fposmod(t * 0.35 + h, 1.0)
+		var at := Vector2(lx - 520.0 + h * 560.0 - f * 160.0, FEET - 260.0 - f * 260.0)
+		var r := (60.0 + 60.0 * h) * (0.7 + f * 0.8)
+		var fade := a * (1.0 - f) * 0.55
+		c.draw_circle(at + Vector2(0, r * 0.2), r, Color(SMOKE_LIT, fade * 0.8))
+		c.draw_circle(at - Vector2(r * 0.1, r * 0.15), r * 0.85, Color(SMOKE, fade))
+
+
+# the card: the street gone dark and smoky behind RUN!, lit orange from the
+# fire below, the Drac's head in from the left, jaws wide, spraying its sparks
+# across the frame
 static func _title(c: CanvasItem, t: float) -> void:
 	# one smooth gradient: flat bands showed their steps
-	IntroKit.vgrad(c, Rect2(-200, 0.0, 1680, 720.0 + 104.0), Color(1.0, 0.86, 0.50), Color(0.80, 0.30, 0.14))
+	IntroKit.vgrad(c, Rect2(-200, 0.0, 1680, 720.0 + 104.0), Color(0.10, 0.07, 0.16), Color(0.86, 0.36, 0.14))
+	_glow(c, Vector2(500.0, 820.0), 700.0, Color(FIRELIGHT, 0.6))
+	# the street's roofs and balconies black against the glow
+	var x := -200.0
+	var k := 0
+	var house := Color(0.07, 0.05, 0.08)
+	while x < 1500.0:
+		var top := 380.0 + float(k % 3) * 36.0
+		c.draw_rect(Rect2(x, top, 230.0, 800.0), house)
+		c.draw_rect(Rect2(x - 6.0, top - 10.0, 242.0, 12.0), house)
+		for fl in range(2):
+			var wy := top + 50.0 + float(fl) * 150.0
+			if (k + fl) % 3 != 1:
+				c.draw_rect(Rect2(x + 80.0, wy, 64.0, 90.0), Color(1.0, 0.72, 0.36, 0.85))
+			# the balcony's rail across it, black
+			c.draw_line(Vector2(x + 66.0, wy + 62.0), Vector2(x + 158.0, wy + 62.0), house, 5.0)
+			for r in range(5):
+				c.draw_line(Vector2(x + 70.0 + float(r) * 21.0, wy + 62.0), Vector2(x + 70.0 + float(r) * 21.0, wy + 92.0), house, 3.0)
+			c.draw_rect(Rect2(x + 62.0, wy + 90.0, 100.0, 8.0), house)
+		x += 236.0
+		k += 1
+	_smoke(c, 620.0, t, 0.7)
 	var d := t - TITLE_AT
 	drac(c, Vector2(-520.0 + d * 120.0, 1140.0), 2.6, t)
 	FilmKit.slam(c, t, "RUN!", Vector2(900, 210))
