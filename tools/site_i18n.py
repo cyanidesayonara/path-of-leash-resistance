@@ -210,7 +210,7 @@ CHASE_FILMS = {
         "es": ("La seguridad del aeropuerto corre por la terminal tras el perro.", "L'Aeroport: la seguridad del aeropuerto"),
     }),
     "molina": ("molina", {
-        "en": ("A runaway snow groomer churns down the piste after them.", "La Molina: the runaway groomer"),
+        "en": ("A runaway snowcat churns down the piste after them.", "La Molina: the runaway snowcat"),
         "ca": ("Una trepitjaneu desbocada baixa per la pista darrere seu.", "La Molina: la trepitjaneu desbocada"),
         "es": ("Una pisanieves desbocada baja por la pista tras ellos.", "La Molina: la pisanieves desbocada"),
     }),

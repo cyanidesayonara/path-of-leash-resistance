@@ -245,13 +245,13 @@ You will smell of fireworks for a week.",
 		"groomer":
 			return {
 				"kind": "groomer", "speed": 128.0, "flee": false,
-				"warning": "THE GROOMER'S BRAKE IS OFF! RUN!",
-				"freed": "VROOM", "freed_sfx": "diesel", "caught_shout": "GROOMED!",
-				"jammed": "CLONK", "jammed_sfx": "crack", "jammed_shout": "THE GROOMER'S STUCK!",
-				"jammed_banner": "THE GROOMER'S STUCK! CATCH YOUR BREATH", "run_banner": "RUN! WATCH FOR ROLLING SNOWBALLS",
-				"warning_banner": "THE GROOMER'S LOOSE! HEAD DOWN THE PISTE", "hold_banner": "STILL STUCK! GO  %d",
+				"warning": "THE SNOWCAT'S BRAKE IS OFF! RUN!",
+				"freed": "VROOM", "freed_sfx": "diesel", "caught_shout": "PACKED FLAT!",
+				"jammed": "CLONK", "jammed_sfx": "crack", "jammed_shout": "THE SNOWCAT'S STUCK!",
+				"jammed_banner": "THE SNOWCAT'S STUCK! CATCH YOUR BREATH", "run_banner": "RUN! WATCH FOR ROLLING SNOWBALLS",
+				"warning_banner": "THE SNOWCAT'S LOOSE! HEAD DOWN THE PISTE", "hold_banner": "STILL STUCK! GO  %d",
 				"snowball_banner": "SNOWBALL! STEP OUT OF ITS TRACK",
-				"caught_human": "GROOMED\n\nYour human is now part of the piste.\nVery smooth. Corduroy finish.",
+				"caught_human": "PACKED FLAT\n\nYour human is now part of the piste.\nVery smooth. Corduroy finish.",
 				"caught_dog": "PACKED IN SNOW\n\nThe blade scooped you up with the berm.\nYou came out at the bottom as a snowdog.",
 			}
 		"mascots":

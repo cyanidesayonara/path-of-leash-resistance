@@ -90,7 +90,7 @@ La Diagonal, the avenue that cuts the grid, with its tram
 Carrer de Blai, the pintxos street, where everything on the floor is food
 Fira de Santa Llúcia, Christmas stalls and Caga Tió
 El Laberint d'Horta, the cypress maze
-La Molina, the ski slopes and a runaway snow groomer
+La Molina, the ski slopes and a runaway snowcat
 Plaça d'Espanya, the fountain avenue
 Sant Pau, the modernista hospital gardens
 El Poble Espanyol, the walled village of copied towns
@@ -109,7 +109,7 @@ La Ferralla, the junkyard
 Festa de Gràcia, the decorated festival street
 Rambla del Raval, the finale, with El Gat, a bronze cat
 
-Every walk ends off the leash: a dog park, a dog beach, a clearing in the woods, a yard, or a plaça with a fountain to jump in. Ten of them are chases: the street sweeper at dawn, the river flood on El Besòs, the clinic escape in El Veterinari, the wild boars of Els Senglars, the correfoc through Gràcia, the Dimoni float in La Cremada, airport security, the runaway snow groomer on La Molina, the mascots of Les Atraccions and the wild goats of Montserrat. Five of them feature statue bosses: El Mamut in La Ciutadella, El Drac in El Mosaic, Els Lleons at El Port, La Lleona in Girona and El Gat on the Rambla del Raval. There is a gentle first walk that teaches one trick at a time, and every walk can be played under any of nine skies, Sahara dust included, from dawn to night.
+Every walk ends off the leash: a dog park, a dog beach, a clearing in the woods, a yard, or a plaça with a fountain to jump in. Ten of them are chases: the street sweeper at dawn, the river flood on El Besòs, the clinic escape in El Veterinari, the wild boars of Els Senglars, the correfoc through Gràcia, the Dimoni float in La Cremada, airport security, the runaway snowcat on La Molina, the mascots of Les Atraccions and the wild goats of Montserrat. Five of them feature statue bosses: El Mamut in La Ciutadella, El Drac in El Mosaic, Els Lleons at El Port, La Lleona in Girona and El Gat on the Rambla del Raval. There is a gentle first walk that teaches one trick at a time, and every walk can be played under any of nine skies, Sahara dust included, from dawn to night.
 
 ALSO
 
@@ -208,7 +208,7 @@ CHANGELOG.md / changelog.d. The Store's What's new is the short form of this.
 
 ```
 - Eight new walks, fifty in all:
-  - La Molina, the first snow walk: a Catalan ski village and piste, with a runaway snow groomer chase and its own film.
+  - La Molina, the first snow walk: a Catalan ski village and piste, with a runaway snowcat chase and its own film.
   - Sant Pau, the modernista hospital gardens at dusk, with tiled pavilions, pine courtyards and quiet lawns.
   - Sitges, whitewashed streets along Passeig de la Ribera and La Punta in a crisp sea breeze.
   - Camí de Ronda, the Costa Brava cliff path above the coves in the tramuntana.

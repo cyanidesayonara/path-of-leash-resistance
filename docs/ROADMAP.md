@@ -52,7 +52,7 @@ Exactly 51 walks, no more, no less:
 | Camí de Ronda | walk | wind (tramuntana) | a Costa Brava cliff path, the first east-west scroller |
 | Tarragona | walk | dusk | the Roman amphitheatre over the sea |
 | Vic | walk | fog | the market square in winter fog; fog is a new weather |
-| La Molina | chase | snow | the first snow walk; a snow groomer chases her downhill |
+| La Molina | chase | snow | the first snow walk; a runaway snowcat chases her downhill |
 | A theme park | chase | day | an original Costa Daurada park, not a copy of a real one; the mascots chase her |
 | Girona | boss | rain, dusk | the Onyar houses and old-town steps; La Lleona de Girona pounces from her column |
 

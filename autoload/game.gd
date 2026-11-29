@@ -126,7 +126,7 @@ const LEVEL_SUBTITLES := {
 	"cremada": "Badalona's devil-burning night",
 	"aeroport": "Airport security on your tail",
 	"montserrat": "Mountain paths and loose goats",
-	"molina": "Ski slopes and a runaway groomer",
+	"molina": "Ski slopes and a runaway snowcat",
 	"raval": "Where the big bronze cat sits",
 	"eixample": "The grid of cut corners",
 	"sarria": "The village the city swallowed",

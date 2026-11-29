@@ -44,7 +44,12 @@ const BLADE_DARK := Color(0.30, 0.31, 0.35)
 const TOOTH := Color(0.94, 0.94, 0.96)
 const TILLER := Color(0.30, 0.30, 0.33)
 const LAMP := Color(1.0, 0.97, 0.80)
+const EAR_PINK := Color(0.96, 0.62, 0.66)
 const LAMP_GLOW := Color(1.0, 0.95, 0.70, 0.30)
+# each lamp's beam down the piste: how far, how wide at its end, its colour
+const BEAM_REACH := 280.0
+const BEAM_HALF := 90.0
+const BEAM_WARM := Color(1.0, 0.84, 0.42, 0.40)
 const BEACON := Color(1.0, 0.62, 0.10)
 const EXHAUST := Color(0.20, 0.20, 0.22, 0.30)
 const SNOW := Color(0.96, 0.97, 1.0)
@@ -449,6 +454,12 @@ static func paint_groomer(b: ShapeBatch, c: Vector2, w: float, t: float, heading
 	_quad(b, rot, Vector2(-cab_w + 3.0, -DEPTH + 28.0), Vector2(cab_w - 3.0, -48.0), CAB)
 	_quad(b, rot, Vector2(-cab_w * 0.70, -DEPTH + 40.0), Vector2(cab_w * 0.70, -96.0), ROOF)
 	_quad(b, rot, Vector2(-cab_w * 0.70, -DEPTH + 40.0), Vector2(-cab_w * 0.55, -96.0), ROOF.darkened(0.12))
+	# the snowcat's ears on the roof's front corners, pink inside, laid back
+	for sd: float in [-1.0, 1.0]:
+		b.polygon(PackedVector2Array([rot * Vector2(sd * cab_w * 0.40, -100.0), rot * Vector2(sd * cab_w * 0.78, -102.0),
+			rot * Vector2(sd * (cab_w * 0.74 + 10.0), -146.0)]), CAB_DARK)
+		b.polygon(PackedVector2Array([rot * Vector2(sd * cab_w * 0.48, -104.0), rot * Vector2(sd * cab_w * 0.72, -105.0),
+			rot * Vector2(sd * (cab_w * 0.70 + 6.0), -136.0)]), EAR_PINK)
 	# the windscreen: dark glass, nobody at the wheel, a glint
 	_quad(b, rot, Vector2(-cab_w * 0.66, -92.0), Vector2(cab_w * 0.66, -62.0), GLASS)
 	b.line(rot * Vector2(-cab_w * 0.4, -88.0), rot * Vector2(-cab_w * 0.1, -66.0), Color(GLASS_LIT, 0.6), 3.0)
@@ -460,10 +471,23 @@ static func paint_groomer(b: ShapeBatch, c: Vector2, w: float, t: float, heading
 	for sd: float in [-1.0, 1.0]:
 		var lp := rot * Vector2(sd * cab_w * 0.55, -38.0)
 		if on:
+			# the beam cut forward down the piste, fanned and fading, warm
+			# enough to show on the snow (the film's beams)
+			var tip := lp + rot.basis_xform(Vector2(sd * 30.0, BEAM_REACH))
+			var spread := rot.basis_xform(Vector2(BEAM_HALF, 0.0))
+			b.shaded(PackedVector2Array([lp, tip + spread, tip - spread]),
+				PackedColorArray([BEAM_WARM, Color(BEAM_WARM, 0.0), Color(BEAM_WARM, 0.0)]))
 			b.glow(lp + (rot.basis_xform(Vector2(0.0, 70.0))), 64.0, LAMP_GLOW, 0.2)
 		b.circle(lp, 10.0, CAB_DARK.darkened(0.4))
 		b.circle(lp, 8.0, LAMP if on else LAMP.darkened(0.5))
-		b.circle(lp + rot.basis_xform(Vector2(-sd * 2.0, 2.0)), 3.2, Color(0.2, 0.18, 0.12))
+		# a cat's slit pupil
+		b.polygon(PackedVector2Array([lp + rot.basis_xform(Vector2(-sd * 1.0, -6.0)), lp + rot.basis_xform(Vector2(-sd * 1.0 + 1.6, 0.0)),
+			lp + rot.basis_xform(Vector2(-sd * 1.0, 6.0)), lp + rot.basis_xform(Vector2(-sd * 1.0 - 1.6, 0.0))]), Color(0.2, 0.18, 0.12))
+		# whiskers out past the cab's side, twitching
+		for wi in range(3):
+			var twitch := sin(t * 11.0 + float(wi)) * 2.0
+			b.line(rot * Vector2(sd * (cab_w * 0.55 + 12.0), -40.0 + float(wi) * 5.0),
+				rot * Vector2(sd * (cab_w + 34.0), -48.0 + float(wi) * 9.0 + twitch), Color(0.12, 0.12, 0.14), 2.0)
 	# the beacon on the roof, going round
 	var bp := rot * Vector2(0.0, -DEPTH + 70.0)
 	var ba := t * 9.0
