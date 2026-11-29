@@ -34,6 +34,20 @@ const BIN_GREEN := Color(0.18, 0.45, 0.25)
 const BIN_DARK := Color(0.10, 0.28, 0.15)
 const DIRT := Color(0.52, 0.40, 0.28)
 const OAK := Color(0.16, 0.30, 0.18)
+# the dusk wood in depth: the hazy ridge with the Torre de Collserola on it,
+# the slope's pines and oaks between, the near trunks lit on their sunset
+# side, and the dust the sounder kicks up the colour of the trail
+const SKY_HIGH := Color(0.36, 0.26, 0.40)
+const SKY_LOW := Color(0.98, 0.64, 0.36)
+const SUN := Color(1.0, 0.80, 0.52)
+const RIDGE := Color(0.46, 0.38, 0.50)
+const SLOPE := Color(0.26, 0.30, 0.30)
+const MIST := Color(0.92, 0.70, 0.58)
+const BARK := Color(0.20, 0.15, 0.12)
+const RIM := Color(0.96, 0.60, 0.30)
+const DUST := Color(0.66, 0.52, 0.38)
+# the light going as they come on
+const GLOOM := 0.24
 const INK := IntroKit.INK
 # the sounder, as the walk's line seen side on: [x behind the mama, far,
 # scale, piglet, gallop phase, order out of the scrub]
@@ -87,36 +101,88 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 		return
 	_wood(c, t_real)
 	_scrub(c, t_real)
+	_gloom(c, t_real)
 	if t_real >= OUT_AT:
 		_sounder(c, Anim.twos(t_real), t_real)
 	FilmKit.pair(c, t_real, FEET)
 	FilmKit.fades(c, t_real)
 
 
-# dusk through the holm oaks: a low orange sky between dark trunks, the far
-# slope in shadow, the dirt trail with its ruts and fallen leaves, and the
-# tipped bin by the scrub
+# dusk through the holm oaks, in depth: a low sun under a violet sky, the
+# ridge with the Torre de Collserola hazy on it, the slope's umbrella pines
+# and oaks in mist, the near oaks framing the trail lit on their sunset side,
+# the dirt trail with its ruts, stones, roots and leaves, and the tipped bin
 static func _wood(c: CanvasItem, t: float) -> void:
 	# one smooth gradient: flat bands showed their steps
-	IntroKit.vgrad(c, Rect2(-1600, -900.0, 4600, 1100.0 + 130.0), Color(0.95, 0.62, 0.34), Color(0.30, 0.22, 0.30))
-	# the far slope, and the oaks on it
-	c.draw_rect(Rect2(-1600, 300, 4600, FEET), Color(0.14, 0.20, 0.14))
-	for k in range(26):
-		var ox := -1500.0 + float(k) * 170.0 + sin(float(k) * 2.3) * 40.0
-		var oy := 300.0 + sin(float(k) * 1.7) * 30.0
-		c.draw_rect(Rect2(ox - 8.0, oy - 40.0, 16.0, 200.0), Color(0.16, 0.12, 0.10))
-		c.draw_circle(Vector2(ox, oy - 90.0), 90.0 + sin(float(k)) * 18.0, OAK.darkened(0.35))
-		c.draw_circle(Vector2(ox - 40.0, oy - 60.0), 60.0, OAK.darkened(0.3))
-	# near oaks, framing the trail
+	IntroKit.vgrad(c, Rect2(-1600, -900.0, 4600, 1250.0), SKY_HIGH, SKY_LOW)
+	_glow(c, Vector2(1450.0, 250.0), 420.0, Color(SUN, 0.75))
+	c.draw_circle(Vector2(1450.0, 250.0), 46.0, Color(1.0, 0.90, 0.70))
+	# the ridge, and the tower on it
+	var ridge := PackedVector2Array([Vector2(-1600, 420)])
+	for i in range(47):
+		var rx := -1600.0 + float(i) * 100.0
+		ridge.append(Vector2(rx, 250.0 - sin(rx * 0.0016) * 60.0 - sin(rx * 0.006 + 1.0) * 18.0))
+	ridge.append(Vector2(3000, 420))
+	c.draw_colored_polygon(ridge, RIDGE)
+	var tower := Vector2(700.0, 250.0 - sin(700.0 * 0.0016) * 60.0 - sin(700.0 * 0.006 + 1.0) * 18.0)
+	# its shaft, the stack of decks two thirds up, the mast over them
+	var steel := RIDGE.darkened(0.12)
+	c.draw_rect(Rect2(tower.x - 4.0, tower.y - 170.0, 8.0, 170.0), steel)
+	for j in range(4):
+		var w := 30.0 + 10.0 * sin(float(j) / 3.0 * PI)
+		c.draw_rect(Rect2(tower.x - w, tower.y - 128.0 + float(j) * 7.0, w * 2.0, 5.0), steel)
+	c.draw_line(tower + Vector2(0, -170), tower + Vector2(0, -240), steel, 3.0)
+	# the slope: pines with flat crowns and oak clumps, hazed, mist over their feet
+	c.draw_rect(Rect2(-1600, 360, 4600, FEET), SLOPE)
+	for k in range(30):
+		var h := fposmod(sin(float(k) * 12.9898) * 43758.5453, 1.0)
+		var ox := -1550.0 + float(k) * 150.0 + h * 60.0
+		var oy := 380.0 + h * 50.0
+		if k % 3 == 0:
+			# an umbrella pine: a bare trunk leaning, a wide flat crown
+			var top := Vector2(ox + 20.0, oy - 170.0)
+			c.draw_line(Vector2(ox, oy + 20.0), top, SLOPE.darkened(0.35), 10.0)
+			c.draw_colored_polygon(MillieSide.ellipse(top + Vector2(0, -10), Vector2(90.0 + 30.0 * h, 34.0)), OAK.lerp(SLOPE, 0.5).darkened(0.2))
+			c.draw_colored_polygon(MillieSide.ellipse(top + Vector2(-10, -22), Vector2(70.0, 22.0)), OAK.lerp(SLOPE, 0.5))
+		else:
+			# a holm oak: a lumpy crown, darker underneath
+			for j in range(4):
+				var cr := 46.0 + 26.0 * fposmod(h * 7.0 + float(j) * 0.37, 1.0)
+				var cp := Vector2(ox + (float(j) - 1.5) * 34.0, oy - 70.0 - float(j % 2) * 30.0)
+				c.draw_circle(cp, cr, OAK.lerp(SLOPE, 0.45).darkened(0.25))
+				c.draw_circle(cp + Vector2(-6.0, -10.0), cr * 0.7, OAK.lerp(SLOPE, 0.45).darkened(0.08))
+	IntroKit.vgrad(c, Rect2(-1600, 300.0, 4600, 180.0), Color(MIST, 0.0), Color(MIST, 0.42))
+	IntroKit.vgrad(c, Rect2(-1600, 480.0, 4600, 120.0), Color(MIST, 0.42), Color(MIST, 0.0))
+	# the near oaks framing the trail, lit along their sunset side
 	for ox: float in [-900.0, 480.0, 1500.0, 2400.0]:
-		c.draw_rect(Rect2(ox - 22.0, -400.0, 44.0, FEET - 30.0 + 400.0), Color(0.22, 0.16, 0.12))
-		c.draw_circle(Vector2(ox, -300.0), 260.0, OAK)
-		c.draw_circle(Vector2(ox - 150.0, -200.0), 170.0, OAK.darkened(0.08))
-		c.draw_circle(Vector2(ox + 160.0, -220.0), 180.0, OAK.lightened(0.05))
-	# the trail
-	c.draw_rect(Rect2(-1600, FEET - 40.0, 4600, 600.0), DIRT)
-	c.draw_line(Vector2(-1600, FEET + 26.0), Vector2(3000, FEET + 26.0), DIRT.darkened(0.15), 6.0)
-	c.draw_line(Vector2(-1600, FEET + 70.0), Vector2(3000, FEET + 70.0), DIRT.darkened(0.12), 5.0)
+		c.draw_rect(Rect2(ox - 24.0, -400.0, 48.0, FEET - 30.0 + 400.0), BARK)
+		c.draw_rect(Rect2(ox + 12.0, -400.0, 10.0, FEET - 30.0 + 400.0), Color(RIM, 0.55))
+		c.draw_line(Vector2(ox - 6.0, 120.0), Vector2(ox - 90.0, -60.0), BARK, 16.0)
+		for j in range(6):
+			var h := fposmod(sin((ox + float(j)) * 7.13) * 917.3, 1.0)
+			var cp := Vector2(ox + (float(j) - 2.5) * 80.0, -280.0 + sin(float(j) * 2.1) * 70.0)
+			var cr := 120.0 + 70.0 * h
+			c.draw_circle(cp + Vector2(0, 24), cr, OAK.darkened(0.25))
+			c.draw_circle(cp, cr * 0.9, OAK)
+			c.draw_circle(cp + Vector2(cr * 0.3, -cr * 0.3), cr * 0.45, OAK.lerp(RIM, 0.18))
+	# the trail: lighter down its worn middle, ruts, stones, roots crossing,
+	# grass along its edges and fallen leaves
+	IntroKit.vgrad(c, Rect2(-1600, FEET - 40.0, 4600, 300.0), DIRT.darkened(0.12), DIRT.lightened(0.06))
+	c.draw_rect(Rect2(-1600, FEET + 260.0, 4600, 400.0), DIRT.lightened(0.06))
+	c.draw_line(Vector2(-1600, FEET + 26.0), Vector2(3000, FEET + 26.0), DIRT.darkened(0.18), 6.0)
+	c.draw_line(Vector2(-1600, FEET + 70.0), Vector2(3000, FEET + 70.0), DIRT.darkened(0.14), 5.0)
+	for k in range(40):
+		var h := fposmod(sin(float(k) * 78.233) * 12543.53, 1.0)
+		var gx := -1550.0 + float(k) * 115.0 + h * 40.0
+		for j in range(3):
+			c.draw_line(Vector2(gx + float(j) * 6.0, FEET - 38.0), Vector2(gx + float(j) * 8.0 - 4.0, FEET - 60.0 - h * 14.0),
+				Color(0.36, 0.42, 0.20), 3.0)
+		if k % 4 == 1:
+			c.draw_colored_polygon(MillieSide.ellipse(Vector2(gx + 30.0, FEET + 40.0 + h * 50.0), Vector2(11.0, 6.0)),
+				Color(0.62, 0.58, 0.52))
+		if k % 7 == 3:
+			c.draw_polyline(PackedVector2Array([Vector2(gx, FEET - 30.0), Vector2(gx + 40.0, FEET + 10.0),
+				Vector2(gx + 90.0, FEET + 18.0), Vector2(gx + 150.0, FEET + 50.0)]), BARK.lightened(0.15), 6.0)
 	for k in range(60):
 		var lx := -1500.0 + float(k) * 73.0
 		var ly := FEET - 20.0 + fposmod(float(k) * 37.0, 110.0)
@@ -140,6 +206,35 @@ static func _wood(c: CanvasItem, t: float) -> void:
 				var d := Vector2.from_angle(-PI * 0.5 + (float(k) - 2.0) * 0.45)
 				c.draw_line(Vector2(bx, FEET - 130.0) + d * (30.0 + bang * 40.0),
 					Vector2(bx, FEET - 130.0) + d * (70.0 + bang * 70.0), Color(INK, 1.0 - bang), 5.0)
+
+
+# a round glow fading to nothing at `r`: one fan whose corner colours the
+# GPU blends, never a stack of discs
+static func _glow(c: CanvasItem, at: Vector2, r: float, col: Color) -> void:
+	var pts := PackedVector2Array([at])
+	var cols := PackedColorArray([col])
+	for i in range(33):
+		pts.append(at + Vector2.from_angle(TAU * float(i) / 32.0) * r)
+		cols.append(Color(col, 0.0))
+	for i in range(32):
+		c.draw_polygon(PackedVector2Array([pts[0], pts[i + 1], pts[i + 2]]),
+			PackedColorArray([cols[0], cols[i + 1], cols[i + 2]]))
+
+
+# The light goes as they come on: the wood dims behind the sounder
+static func _gloom(c: CanvasItem, t: float) -> void:
+	var a := GLOOM * Anim.span(t, OUT_AT, 3.9)
+	if a > 0.0:
+		c.draw_rect(Rect2(-1600, -900, 4600, 2400), Color(0.06, 0.03, 0.06, a))
+
+
+# dust kicked up off the trail, its colour, thinning as it rises
+static func _dust(c: CanvasItem, at: Vector2, r: float, a: float) -> void:
+	if a <= 0.0:
+		return
+	var grow := 1.0 + (1.0 - a) * 0.8
+	c.draw_circle(at, r * grow, Color(DUST, 0.65 * a))
+	c.draw_circle(at + Vector2(-r * 0.25, -r * 0.25), r * grow * 0.55, Color(DUST.lightened(0.2), 0.5 * a))
 
 
 # the undergrowth at the trail's edge: it rustles at the sound, thrashes
@@ -176,7 +271,7 @@ static func _sounder(c: CanvasItem, t: float, t_real: float) -> void:
 		var x := lerpf(SCRUB_X, mx + float(st[0]), out)
 		for p in range(4):
 			var f := fposmod(t_real * 2.4 + float(p) * 0.25 + float(st[4]), 1.0)
-			IntroKit.puff(c, Vector2(x - 120.0 * k - f * 120.0, feet - 10.0 - f * 50.0), (14.0 + f * 22.0) * k,
+			_dust(c, Vector2(x - 120.0 * k - f * 120.0, feet - 10.0 - f * 50.0), (14.0 + f * 22.0) * k,
 				0.7 * (1.0 - f))
 		boar(c, Vector2(x, feet), k, t_real + float(st[4]), bool(st[3]))
 
@@ -394,15 +489,21 @@ static func _tusk(c: CanvasItem, h: Vector2, k: float, col: Color) -> void:
 	c.draw_polyline(pts, INK, 3.0 * k)
 
 
-# the card: the wood gone white-hot behind RUN!, the mama charging in from
-# the left of the frame, tusks first, dust boiling round her
+# the card: the sun going down behind RUN!, the wood's edge black against it,
+# the mama charging in from the left of the frame, tusks first, dust boiling
+# round her
 static func _title(c: CanvasItem, t: float) -> void:
 	# one smooth gradient: flat bands showed their steps
-	IntroKit.vgrad(c, Rect2(-200, 0.0, 1680, 720.0 + 104.0), Color(0.99, 0.82, 0.56), Color(0.62, 0.38, 0.22))
+	IntroKit.vgrad(c, Rect2(-200, 0.0, 1680, 720.0 + 104.0), SKY_HIGH.lightened(0.2), SKY_LOW)
+	_glow(c, Vector2(980.0, 470.0), 520.0, Color(SUN, 0.8))
+	# the wood's edge black against the sunset along the bottom
+	for j in range(9):
+		var cp := Vector2(-100.0 + float(j) * 190.0, 700.0 + sin(float(j) * 2.3) * 30.0)
+		c.draw_circle(cp, 120.0 + 40.0 * sin(float(j) * 1.7), Color(0.10, 0.08, 0.10))
 	var d := t - TITLE_AT
 	for p in range(8):
 		var f := fposmod(t * 1.6 + float(p) * 0.125, 1.0)
-		IntroKit.puff(c, Vector2(-80.0 + f * 200.0, 640.0 - f * 160.0 + sin(float(p) * 2.0) * 40.0), 40.0 + f * 60.0,
+		_dust(c, Vector2(-80.0 + f * 200.0, 640.0 - f * 160.0 + sin(float(p) * 2.0) * 40.0), 40.0 + f * 60.0,
 			0.8 * (1.0 - f))
 	boar(c, Vector2(-140.0 + d * 140.0, 700.0), 2.6, t, false)
 	FilmKit.slam(c, t, "RUN!", Vector2(900, 210))
