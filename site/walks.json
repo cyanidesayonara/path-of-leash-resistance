@@ -595,7 +595,7 @@
     ]
   },
   "molina": {
-    "about": "Fresh Pyrenees snow up the ski piste at La Molina, ducking roaring snow cannons, plump snowmen and tumbling snowballs on the climb toward the mountain chalet. When the tracked snow-groomer slips its brake at the top, it thunders right down the run behind you.",
+    "about": "Fresh Pyrenees snow up the ski piste at La Molina, ducking roaring snow cannons, plump snowmen and tumbling snowballs on the climb toward the mountain chalet. When the snowcat slips its brake at the top, it thunders right down the run behind you.",
     "shots": [
       {
         "file": "shot-molina.jpg",
@@ -604,8 +604,8 @@
       },
       {
         "file": "shot-molina-2.jpg",
-        "caption": "Outrunning the runaway snow-groomer",
-        "alt": "La Molina: an orange tracked snow-groomer roaring down the white piste behind the pair."
+        "caption": "Outrunning the runaway snowcat",
+        "alt": "La Molina: an orange snowcat roaring down the white piste behind the pair."
       },
       {
         "file": "shot-molina-3.jpg",

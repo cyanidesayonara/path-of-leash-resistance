@@ -48,7 +48,7 @@ you want to go; constant hauling wears their patience down until they say
   come down Els Senglars after you, the correfoc's fire devils chase
   you through Gràcia, the Dimoni's rolling firework float pursues you in
   La Cremada, airport security runs you out of L'Aeroport, a runaway snow
-  groomer barrels down La Molina, the theme park's mascots want a hug in Les
+  snowcat barrels down La Molina, the theme park's mascots want a hug in Les
   Atraccions, and the wild goats come down Montserrat after you.
 - **Seven dogs**, each with a knack and a skill goal of her own, opened with
   stars, with buried finds to sniff out and training to spend on her stats.
@@ -108,7 +108,7 @@ you want to go; constant hauling wears their patience down until they say
 | La Carretera de les Aigües | the hillside hike |
 | Festa de Gràcia | the decorated festival street |
 | El Laberint d'Horta | the cypress maze |
-| La Molina | ski slopes and a runaway groomer |
+| La Molina | ski slopes and a runaway snowcat |
 | El Port | the fishing wharf |
 | Plaça d'Espanya | the fountain avenue |
 | Sant Pau | the modernista hospital gardens |

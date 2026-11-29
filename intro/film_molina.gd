@@ -31,6 +31,10 @@ const SNOW := Groomer.SNOW
 const SNOW_SHADE := Groomer.SNOW_SHADE
 const SNOW_DEEP := Groomer.SNOW_DEEP
 const INK := IntroKit.INK
+# the light going as it comes over the crest, and its lamps' beams
+const GLOOM := 0.22
+const BEAM := Color(1.0, 0.95, 0.72)
+const EAR_PINK := Color(0.96, 0.62, 0.66)
 # the sound cues: [time, sound, pitch, volume dB]
 const CUES := [
 	[CLUNK_AT, "crack", 0.55, -3.0],
@@ -81,6 +85,9 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 		_title(c, t_real)
 		return
 	_mountain(c, t_real)
+	var gloom := GLOOM * Anim.span(t_real, OUT_AT - 0.3, 3.9)
+	if gloom > 0.0:
+		c.draw_rect(Rect2(-1600, -900, 4600, 2400), Color(0.06, 0.08, 0.16, gloom))
 	var gt := Anim.twos(t_real)
 	var gx := groomer_x(gt)
 	var slope := (ground_y(gx + 40.0) - ground_y(gx - 120.0)) / 160.0
@@ -197,8 +204,19 @@ static func machine(c: CanvasItem, at: Vector2, k: float, t: float, tilt: float,
 			IntroKit.puff(c, p.call(Vector2(-300 - f * 60.0, -40 - f * 40.0)), (10.0 + f * 16.0) * k, 0.8 * (1.0 - f))
 	# the cab: red body, white roof, glass
 	poly.call([Vector2(-210, -70), Vector2(-210, -190), Vector2(-150, -210), Vector2(-10, -210), Vector2(20, -150), Vector2(20, -70)], Groomer.CAB_DARK)
-	poly.call([Vector2(-200, -76), Vector2(-200, -184), Vector2(-146, -202), Vector2(-14, -202), Vector2(12, -150), Vector2(12, -76)], Groomer.CAB)
+	# the body lit along its top, darkening down to the tracks
+	var cab_pts := PackedVector2Array()
+	var cab_c := PackedColorArray()
+	for v: Vector2 in [Vector2(-200, -76), Vector2(-200, -184), Vector2(-146, -202), Vector2(-14, -202), Vector2(12, -150), Vector2(12, -76)]:
+		cab_pts.append(p.call(v))
+		cab_c.append(Groomer.CAB.lightened(0.14).lerp(Groomer.CAB.darkened(0.22), clampf((v.y + 202.0) / 126.0, 0.0, 1.0)))
+	c.draw_polygon(cab_pts, cab_c)
 	poly.call([Vector2(-150, -210), Vector2(-10, -210), Vector2(-14, -228), Vector2(-146, -228)], Groomer.ROOF)
+	# the snowcat's ears: two red points on the roof, pink inside, pricked forward
+	for ex: float in [-118.0, -44.0]:
+		poly.call([Vector2(ex - 16, -226), Vector2(ex + 18, -226), Vector2(ex + 8, -262)], Groomer.CAB_DARK)
+		poly.call([Vector2(ex - 10, -228), Vector2(ex + 12, -228), Vector2(ex + 6, -252)], Groomer.CAB)
+		poly.call([Vector2(ex - 4, -229), Vector2(ex + 8, -229), Vector2(ex + 5, -244)], EAR_PINK)
 	poly.call([Vector2(-60, -196), Vector2(-16, -196), Vector2(6, -152), Vector2(-60, -152)], Groomer.GLASS)
 	c.draw_line(p.call(Vector2(-40, -190)), p.call(Vector2(-20, -160)), Color(Groomer.GLASS_LIT, 0.7), 4.0 * k)
 	# the visor: a scowl across the front over the lamps
@@ -207,20 +225,33 @@ static func machine(c: CanvasItem, at: Vector2, k: float, t: float, tilt: float,
 	var eye: Vector2 = p.call(Vector2(14, -108))
 	if lit:
 		var flick := 1.0 if t > LAMPS_AT + 0.25 or int(t * 20.0) % 2 == 0 else 0.0
-		c.draw_circle(eye + Vector2(60.0, 10.0).rotated(tilt) * k, 70.0 * k, Color(1.0, 0.95, 0.70, 0.22 * flick))
+		# the beam cutting forward down the piste, fanned and fading
+		var fwd := Vector2.from_angle(tilt + 0.12)
+		var side := Vector2(-fwd.y, fwd.x)
+		var far := eye + fwd * 620.0 * k
+		c.draw_polygon(PackedVector2Array([eye, far + side * 170.0 * k, far - side * 110.0 * k]),
+			PackedColorArray([Color(BEAM, 0.42 * flick), Color(BEAM, 0.0), Color(BEAM, 0.0)]))
+		_glow(c, eye, 46.0 * k, Color(BEAM, 0.75 * flick))
 		c.draw_circle(eye, 14.0 * k, Groomer.CAB_DARK.darkened(0.5))
 		c.draw_circle(eye, 11.0 * k, Groomer.LAMP if flick > 0.0 else Groomer.LAMP.darkened(0.6))
-		c.draw_circle(eye + Vector2(3.0, 2.0) * k, 4.0 * k, Color(0.2, 0.16, 0.10))
+		# a cat's slit pupil, narrowed against its own glare
+		var slit := MillieSide.ellipse(eye + Vector2(2.0, 0.0) * k, Vector2(1.8, 7.5) * k)
+		c.draw_colored_polygon(slit, Color(0.2, 0.16, 0.10))
 	else:
 		c.draw_circle(eye, 14.0 * k, Groomer.CAB_DARK.darkened(0.5))
 		c.draw_circle(eye, 11.0 * k, Color(0.40, 0.38, 0.32))
+	# whiskers off the nose beside the lamps, steel wire, twitching as it rolls
+	var twitch := sin(t * 11.0) * 2.0 if rolling else 0.0
+	for wi in range(3):
+		var wy := -96.0 + float(wi) * 9.0
+		c.draw_line(p.call(Vector2(24, wy)), p.call(Vector2(66, wy - 10.0 + float(wi) * 10.0 + twitch)), INK, 2.2 * k)
 	# the beacon, going round once it wakes
 	var bc: Vector2 = p.call(Vector2(-80, -238))
 	c.draw_circle(bc, 10.0 * k, Groomer.BEACON.darkened(0.3))
 	if lit:
 		var ba := t * 9.0
 		c.draw_circle(bc + Vector2(cos(ba) * 6.0 * k, 0.0), 8.0 * k, Groomer.BEACON.lightened(0.3))
-		c.draw_circle(bc, 40.0 * k, Color(Groomer.BEACON, 0.18 + 0.12 * sin(ba)))
+		_glow(c, bc, 54.0 * k, Color(Groomer.BEACON, 0.45 + 0.25 * sin(ba)))
 	# the exhaust stack, coughing black once it wakes
 	poly.call([Vector2(-170, -228), Vector2(-160, -228), Vector2(-160, -270), Vector2(-170, -270)], Groomer.TRACK)
 	if t >= LAMPS_AT:
@@ -258,9 +289,27 @@ static func machine(c: CanvasItem, at: Vector2, k: float, t: float, tilt: float,
 		c.draw_circle(lp - Vector2(0.25, 0.30) * lr, lr * 0.66, SNOW_SHADE if i % 2 == 0 else SNOW)
 		c.draw_circle(lp - Vector2(0.38, 0.42) * lr, lr * 0.30, SNOW)
 	if rolling:
-		for j in range(6):
-			var f := fposmod(t * 2.6 + float(j) * 0.17, 1.0)
-			c.draw_circle(p.call(Vector2(140 + f * 120.0, -60 - sin(f * PI) * 90.0)), (9.0 - f * 5.0) * k, Color(1, 1, 1, 1.0 - f))
+		# snow flung up off the heap in a wide spray, falling ahead of it
+		for j in range(18):
+			var h := fposmod(sin(float(j) * 12.9898) * 43758.5453, 1.0)
+			var f := fposmod(t * 2.6 + h, 1.0)
+			var reach := 120.0 + h * 140.0
+			var lift := 90.0 + h * 110.0
+			c.draw_circle(p.call(Vector2(130 + f * reach, -60 - sin(f * PI) * lift)), (10.0 - f * 6.0) * k * (0.6 + h * 0.6),
+				Color(1, 1, 1, 0.95 * (1.0 - f)))
+
+
+# a round glow fading to nothing at `r`: one fan whose corner colours the GPU
+# blends, never a stack of discs
+static func _glow(c: CanvasItem, at: Vector2, r: float, col: Color) -> void:
+	var pts := PackedVector2Array([at])
+	var cols := PackedColorArray([col])
+	for i in range(25):
+		pts.append(at + Vector2.from_angle(TAU * float(i) / 24.0) * r)
+		cols.append(Color(col, 0.0))
+	for i in range(24):
+		c.draw_polygon(PackedVector2Array([pts[0], pts[i + 1], pts[i + 2]]),
+			PackedColorArray([cols[0], cols[i + 1], cols[i + 2]]))
 
 
 # a snowball, turning, shared with the card: a dark blue rim with packed lumps

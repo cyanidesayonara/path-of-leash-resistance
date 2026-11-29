@@ -39,7 +39,7 @@ Chapter three, the long way across town: the car-free Superilla, rush hour on th
 Chapter four, uphill and out along the coast: La Diagonal and its tram, Carrer de Blai's pintxos, the Christmas stalls at Fira de Santa Llúcia, Horta's cypress maze, La Molina's ski slopes, the fountains of Plaça d'Espanya, the gardens of Sant Pau, El Poble Espanyol, Sitges by the sea and the rides of Les Atraccions, ending in Girona, where the stone lioness climbs down off her column to look for you.
 Chapter five, all of it: a work site, Camí de Ronda's cliff path, the steep spice market of Santa Coloma, match day, Montserrat, Els Encants's mirrored flea market, Tarragona's Roman walls, the foggy arcades of Vic, a junkyard and Gràcia's festival, ending on the Rambla del Raval, where a fat bronze cat climbs down off his plinth.
 
-Ten walks are chases: the dawn street sweeper, the river surge on El Besòs, the vet clinic's assistants with their cones of shame, the wild boars down Els Senglars, the correfoc's fire devils through Gràcia, the Dimoni's rolling firework float in La Cremada, airport security, La Molina's runaway snow groomer, Les Atraccions' mascots, who only want a hug, and Montserrat's wild goats.
+Ten walks are chases: the dawn street sweeper, the river surge on El Besòs, the vet clinic's assistants with their cones of shame, the wild boars down Els Senglars, the correfoc's fire devils through Gràcia, the Dimoni's rolling firework float in La Cremada, airport security, La Molina's runaway snowcat, Les Atraccions' mascots, who only want a hug, and Montserrat's wild goats.
 
 Every walk ends off the leash, with tug-of-war, a frisbee and fetch, in a dog park, a dog beach, a clearing in the woods, a yard or a plaça with a fountain to jump in. There are pigeons to stalk, waves to outrun and squirrels to tree, and an agility course in El Barri.
 
@@ -74,7 +74,7 @@ Every walk ends off the leash, with agility, tug-of-war and a frisbee
 Goal lists on every walk, with stars that unlock new walks
 A dare-giver on every walk, each with their own tune
 Leash tricks: pole swings, figure eights, threading the needle, ledge and handrail rides
-Ten chase walks: the street sweeper, the flood, the vets, the wild boars, the correfoc, the Dimoni float, airport security, the snow groomer, the theme park mascots and the mountain goats
+Ten chase walks: the street sweeper, the flood, the vets, the wild boars, the correfoc, the Dimoni float, airport security, the snowcat, the theme park mascots and the mountain goats
 Five statue boss fights: El Mamut the mammoth, El Drac the mosaic salamander, Els Lleons the bronze lions, La Lleona the stone lioness, and El Gat, a bronze cat the size of a car
 Dog moods: scared, barky, zoomies and flat, each changing how you move and what you notice
 Ground you can feel: grass and mud hold scent, sand drags, wet ground and snow skid
@@ -429,7 +429,7 @@ As submitted, newest first. The current one is in "Current listing".
 ### What's new in 1.76 (tagged 2026-11-22)
 
 ```
-- Eight new walks, fifty in all: La Molina (our first snow walk, with a runaway snow groomer chase), Sant Pau, Sitges, Les Atraccions, Camí de Ronda, Els Encants, Tarragona and Vic.
+- Eight new walks, fifty in all: La Molina (our first snow walk, with a runaway snowcat chase), Sant Pau, Sitges, Les Atraccions, Camí de Ronda, Els Encants, Tarragona and Vic.
 - Two new dogs, seven in all: Perla the ratonero and Duna the podenco. Every dog now has a signature skill goal on every walk, buried finds to sniff out, training head starts and her own idle quirks and bark.
 - Full Catalan and Spanish translation across menus, HUD and walks; a five-chapter walk select, paged YOUR WALKS and a Credits screen.
 - Calima (Sahara dust), nine skies and six times of day in all, real wind gusts you can dig in against, and accessibility settings (screen shake, flashes, text size, remappable controls).
