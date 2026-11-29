@@ -42,6 +42,11 @@ const STAFF := [
 	["net", Color(0.16, 0.24, 0.42), COAT_WHITE],
 ]
 
+# the shadow thrown ahead of each, and the glare over the masks
+const SHADOW_REACH := 120.0
+const LONG_SHADOW := Color(0.04, 0.06, 0.10, 0.26)
+const EYE_WHITE := Color(0.98, 0.98, 0.96)
+const EYE_INK := Color(0.10, 0.08, 0.10)
 const STAFF_R := 24.0
 const STAFF_REACH := 54.0         # the cone's mouth, the needle, the net, ahead of the body
 const HELD_LINES := ["Excuse us!", "Mind the cone!", "Coming through!", "Hold still, pup!"]
@@ -160,6 +165,11 @@ func _draw() -> void:
 		var bob := sin(rumble * (31.0 if held else 13.0) + float(i) * 1.7) * 3.0
 		var at: Vector2 = (squad.members[i]["pos"] as Vector2) - global_position + Vector2(0.0, bob)
 		b.circle(at + Vector2(4.0, 8.0), 24.0, Color(0.04, 0.05, 0.08, 0.20))
+		# the shadow each throws ahead down the corridor, reaching for you
+		# before they do (the film's long shadows across the floor)
+		b.shaded(PackedVector2Array([at + Vector2(-20.0, 6.0), at + Vector2(20.0, 6.0), at + Vector2(28.0, SHADOW_REACH),
+			at + Vector2(-28.0, SHADOW_REACH)]), PackedColorArray([LONG_SHADOW, LONG_SHADOW, Color(LONG_SHADOW, 0.0),
+			Color(LONG_SHADOW, 0.0)]))
 		var st: Array = STAFF[i]
 		_draw_item(b, at + Vector2(0.0, 20.0), String(st[0]), float(i))
 		_draw_staff(b, at, st[1], st[2])
@@ -176,30 +186,40 @@ func _draw_staff(b: ShapeBatch, pos: Vector2, cap: Color, coat: Color) -> void:
 		b.line(pos + Vector2(s * 16.0, 2.0), pos + Vector2(s * 7.0, 20.0), coat, 8.0)
 		b.circle(pos + Vector2(s * 7.0, 21.0), 5.0, GLOVES_BLUE)
 	b.circle(pos + Vector2(0.0, -2.0), 12.0, SKIN_TONE)
-	b.circle(pos + Vector2(0.0, -5.0), 11.0, cap)
-	b.rect(Rect2(pos.x - 8.0, pos.y + 4.0, 16.0, 6.0), MASK_CYAN)
-	b.line(pos + Vector2(-11.0, 4.0), pos + Vector2(11.0, 4.0), Color(0.95, 0.97, 0.98), 1.5)
+	b.circle(pos + Vector2(0.0, -7.0), 10.0, cap)
+	# eyes over the mask, narrowed under brows drawn down: fixed on you
+	for s in [-1.0, 1.0]:
+		b.ellipse(pos + Vector2(s * 4.5, 2.4), 3.0, 2.0, EYE_WHITE)
+		b.circle(pos + Vector2(s * 4.2, 3.0), 1.4, EYE_INK)
+		b.line(pos + Vector2(s * 8.0, -0.6), pos + Vector2(s * 1.6, 1.4), EYE_INK, 1.6)
+	b.rect(Rect2(pos.x - 8.0, pos.y + 5.0, 16.0, 6.0), MASK_CYAN)
+	b.line(pos + Vector2(-11.0, 5.0), pos + Vector2(11.0, 5.0), Color(0.95, 0.97, 0.98), 1.5)
 
 
 # what one of them holds out ahead, from `at` (their hands) toward you
 func _draw_item(b: ShapeBatch, at: Vector2, item: String, seed: float) -> void:
 	match item:
 		"cone":
-			b.polygon(PackedVector2Array([at + Vector2(-9, 0), at + Vector2(9, 0), at + Vector2(26, 34), at + Vector2(-26, 34)]),
+			# the mouth breathes wider and back, as if about to drop over you
+			var gape := 32.0 + sin(rumble * 4.0 + seed) * 3.0
+			b.polygon(PackedVector2Array([at + Vector2(-9, 0), at + Vector2(9, 0), at + Vector2(gape, 34), at + Vector2(-gape, 34)]),
 				CONE_PLASTIC)
-			b.line(at + Vector2(-9, 0), at + Vector2(-26, 34), CONE_RIM, 2.5)
-			b.line(at + Vector2(9, 0), at + Vector2(26, 34), CONE_RIM, 2.5)
-			_ellipse(b, at + Vector2(0, 34), Vector2(26, 8), CONE_INSIDE)
-			_ring(b, at + Vector2(0, 34), Vector2(26, 8), CONE_RIM, 4.0)
+			b.line(at + Vector2(-9, 0), at + Vector2(-gape, 34), CONE_RIM, 2.5)
+			b.line(at + Vector2(9, 0), at + Vector2(gape, 34), CONE_RIM, 2.5)
+			_ellipse(b, at + Vector2(0, 34), Vector2(gape, 9), CONE_INSIDE)
+			_ring(b, at + Vector2(0, 34), Vector2(gape, 9), CONE_RIM, 4.0)
 		"syringe":
 			b.rect(Rect2(at.x - 3.0, at.y - 12.0, 6.0, 12.0), Color(0.85, 0.87, 0.90))
 			b.rect(Rect2(at.x - 10.0, at.y - 3.0, 20.0, 4.0), Color(0.85, 0.87, 0.90))
-			b.rect(Rect2(at.x - 8.0, at.y, 16.0, 40.0), Color(0.92, 0.96, 1.0, 0.85))
-			b.rect(Rect2(at.x - 6.0, at.y + 16.0, 12.0, 22.0), SYRINGE_DOSE)
+			b.rect(Rect2(at.x - 10.0, at.y, 20.0, 40.0), Color(0.92, 0.96, 1.0, 0.85))
+			b.rect(Rect2(at.x - 8.0, at.y + 16.0, 16.0, 22.0), SYRINGE_DOSE)
 			for k in range(4):
 				b.line(Vector2(at.x - 8.0, at.y + 8.0 + float(k) * 8.0), Vector2(at.x - 2.0, at.y + 8.0 + float(k) * 8.0),
 					STETH_GREY, 1.2)
 			b.line(at + Vector2(0, 40), at + Vector2(0, 62), Color(0.75, 0.78, 0.82), 2.0)
+			# a glint running down the needle to its point
+			var glint := fposmod(rumble * 1.4 + seed * 0.5, 1.0)
+			b.circle(at + Vector2(0, 42.0 + glint * 20.0), 2.2, Color(1, 1, 1, 0.9 * (1.0 - glint * 0.5)))
 			var drip := fposmod(rumble * 0.8 + seed * 0.3, 1.0)
 			b.circle(at + Vector2(0, 64.0 + drip * 8.0), 2.5, Color(SYRINGE_DOSE, 1.0 - drip))
 		"clippers":
@@ -210,7 +230,8 @@ func _draw_item(b: ShapeBatch, at: Vector2, item: String, seed: float) -> void:
 					Color(0.80, 0.82, 0.86), 4.0)
 			b.circle(at + Vector2(0, 14), 3.5, STETH_GREY)
 		"net":
-			var hoop := at + Vector2(14.0 + sin(rumble * 6.0 + seed) * 6.0, 46.0)
+			# swung side to side, sweeping for her
+			var hoop := at + Vector2(sin(rumble * 4.5 + seed) * 22.0, 46.0)
 			b.line(at, hoop, POLE_ALUMINUM, 4.0)
 			_ellipse(b, hoop + Vector2(0, 4), Vector2(20, 14), NET_MESH)
 			for k in range(3):
