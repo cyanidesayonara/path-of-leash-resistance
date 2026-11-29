@@ -57,6 +57,13 @@ const PLANE_WHITE := Color(0.96, 0.97, 0.98)
 const PLANE_SHADE := Color(0.82, 0.85, 0.90)
 const TEAL := Color(0.10, 0.52, 0.58)
 const INK := IntroKit.INK
+# the security alert: the hall dims, red beacons sweep the ceiling and the
+# red washes over it (steady with flashes off); the shadows the squad throws
+# ahead; the glint off the mirrored glasses
+const ALERT_RED := Color(1.0, 0.16, 0.12)
+const GLOOM := 0.22
+const SHADOW := Color(0.04, 0.06, 0.10, 0.28)
+const BEACONS := [-420.0, 180.0, 780.0, 1380.0]
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Threat := preload("res://entities/aeroport_threat.gd")
 # the sound cues: [time, sound, pitch, volume dB]
@@ -106,12 +113,59 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 		return
 	_terminal(c, t_real)
 	var cx := squad_x(t_real)
+	_alert(c, t_real)
 	_queue(c, t_real, cx)
+	_shadows(c, t_real, cx)
 	_squad(c, Anim.twos(t_real), t_real, cx)
 	FilmKit.pair(c, t_real, FEET)
 	_cases(c, t_real, cx)
 	_bing_bong(c, t_real)
 	FilmKit.fades(c, t_real)
+
+
+# The alert as they come through: the hall dims, red beacons on the soffit
+# turn and throw their beams, and the red washes over everything in time with
+# them. With flashes turned off the beacons glow steady and the wash holds.
+static func _alert(c: CanvasItem, t: float) -> void:
+	var on := Anim.span(t, OUT_AT - 0.2, OUT_AT + 0.4)
+	if on <= 0.0:
+		return
+	var ml := Engine.get_main_loop()
+	var gm: Node = ml.root.get_node_or_null("Game") if ml != null and ml is SceneTree else null
+	var flashes_on := gm == null or bool(gm.flashes)
+	c.draw_rect(Rect2(-1600, -900, 4600, 2400), Color(0.03, 0.04, 0.10, GLOOM * on))
+	var pulse := (0.5 + 0.5 * sin(t * 9.0)) if flashes_on else 0.6
+	c.draw_rect(Rect2(-1600, -900, 4600, 2400), Color(ALERT_RED, 0.10 * pulse * on))
+	for bx: float in BEACONS:
+		var at := Vector2(bx, CEILING + 40.0)
+		var a := t * 5.0 + bx * 0.01 if flashes_on else 1.2
+		var dir := Vector2.from_angle(a)
+		# the beam, fanned down from the lamp and fading out
+		var far := at + Vector2(dir.x * 520.0, 420.0 + absf(dir.y) * 120.0)
+		var side := Vector2(-(far - at).y, (far - at).x).normalized() * 120.0
+		c.draw_polygon(PackedVector2Array([at, far + side, far - side]),
+			PackedColorArray([Color(ALERT_RED, 0.34 * on), Color(ALERT_RED, 0.0), Color(ALERT_RED, 0.0)]))
+		_glow(c, at, 70.0, Color(ALERT_RED, 0.7 * on))
+		c.draw_rect(Rect2(at.x - 16.0, at.y - 26.0, 32.0, 12.0), FRAME)
+		c.draw_circle(at, 13.0, Color(1.0, 0.34, 0.26))
+		c.draw_circle(at + Vector2(-4, -4), 4.0, Color(1.0, 0.85, 0.80))
+
+
+# the long shadows each officer throws ahead along the polished floor
+static func _shadows(c: CanvasItem, t: float, lead_x: float) -> void:
+	var on := Anim.span(t, OUT_AT, OUT_AT + 0.5)
+	if on <= 0.0:
+		return
+	for i in range(SQUAD.size()):
+		var st: Array = SQUAD[i]
+		var far: bool = st[2]
+		var k := AS_K * (0.88 if far else 1.0)
+		var feet := FEET - (18.0 if far else 0.0)
+		var x := lead_x + float(st[1])
+		var reach := 230.0 * k * on
+		c.draw_polygon(PackedVector2Array([Vector2(x - 14.0 * k, feet - 3.0 * k), Vector2(x + reach, feet - 1.0 * k),
+			Vector2(x + reach, feet + 9.0 * k), Vector2(x - 14.0 * k, feet + 6.0 * k)]),
+			PackedColorArray([SHADOW, Color(SHADOW, 0.0), Color(SHADOW, 0.0), SHADOW]))
 
 
 # a soft round pool of light: a gradient, never stacked discs
@@ -430,7 +484,7 @@ static func _squad(c: CanvasItem, t: float, t_real: float, lead_x: float) -> voi
 		var pose := _pose(t_real + float(i) * 0.37, st[3], st[4])
 		pose["reach"] = 1.0
 		var hand := IntroKit.human(c, Vector2(x, feet), k, 1.0, Vector2.ONE, pose, 0.0, feet)
-		_cap(c, Vector2(x, feet), k)
+		_cap(c, Vector2(x, feet), k, t_real + float(i) * 0.7)
 		if String(st[0]) == "whistle" or String(st[0]) == "megaphone":
 			_mouth_item(c, String(st[0]), Vector2(x, feet), k, t_real + float(i))
 		held.append([String(st[0]), hand, t_real + float(i), k])
@@ -451,7 +505,7 @@ static func _face(at: Vector2, k: float) -> Vector2:
 
 
 # the peaked cap with its badge, and the mirrored glasses under the peak
-static func _cap(c: CanvasItem, at: Vector2, k: float) -> void:
+static func _cap(c: CanvasItem, at: Vector2, k: float, t := 0.0) -> void:
 	var f := _face(at, k)
 	c.draw_colored_polygon(PackedVector2Array([f + Vector2(-26, -14) * k, f + Vector2(14, -16) * k, f + Vector2(34, -10) * k,
 		f + Vector2(14, -22) * k, f + Vector2(8, -36) * k, f + Vector2(-22, -34) * k]), INK)
@@ -459,6 +513,13 @@ static func _cap(c: CanvasItem, at: Vector2, k: float) -> void:
 	c.draw_circle(f + Vector2(2, -25) * k, 4.0 * k, Color(0.96, 0.82, 0.30))
 	c.draw_colored_polygon(IntroKit.rrect(Rect2(f + Vector2(-2, -13) * k, Vector2(20, 10) * k), 3.0 * k), INK)
 	c.draw_line(f + Vector2(3, -9) * k, f + Vector2(13, -11) * k, Color(0.60, 0.84, 0.96), 2.4 * k)
+	# a glint running across the lenses, and a hard mouth turned down under them
+	var g := fposmod(t * 0.8, 1.0)
+	if g < 0.25:
+		var gp := f + Vector2(lerpf(0.0, 16.0, g * 4.0), -9.0) * k
+		c.draw_line(gp + Vector2(-4, 0) * k, gp + Vector2(4, 0) * k, Color(1, 1, 1, 0.9), 1.6 * k)
+		c.draw_line(gp + Vector2(0, -4) * k, gp + Vector2(0, 4) * k, Color(1, 1, 1, 0.9), 1.6 * k)
+	c.draw_polyline(PackedVector2Array([f + Vector2(4, 8) * k, f + Vector2(10, 6) * k, f + Vector2(16, 8) * k]), INK, 2.2 * k)
 
 
 # what goes to the mouth: the whistle and its shrill, the loudhailer and its roar

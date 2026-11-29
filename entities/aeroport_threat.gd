@@ -27,6 +27,11 @@ const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Squad := preload("res://systems/chase_squad.gd")
 
 const BEACON_AMBER := Color(1.0, 0.75, 0.15)
+# the alert's red on the floor round them, and the shadows thrown ahead
+const ALERT_RED := Color(1.0, 0.16, 0.12)
+const ALERT_POOL := 80.0
+const SHADOW_REACH := 110.0
+const LONG_SHADOW := Color(0.04, 0.06, 0.10, 0.24)
 const WHEEL_RUBBER := Color(0.12, 0.12, 0.14)
 const UNIFORM_NAVY := Color(0.14, 0.18, 0.28)
 const HIVIS_YELLOW := Color(0.90, 0.95, 0.20)
@@ -318,6 +323,14 @@ func _draw() -> void:
 		spots.append((squad.members[i]["pos"] as Vector2) - global_position)
 		held.append(float(squad.members[i]["stuck_t"]) > 0.4)
 		belts.append(squad.belt_held(i))
+	# the alert's red light pulsing on the floor round each officer (steady
+	# with flashes off) and the shadow each throws ahead, as in the film
+	var pulse := (0.5 + 0.5 * sin(rumble * 9.0)) if Game.flashes else 0.6
+	for sp in spots:
+		b.glow(sp, ALERT_POOL, Color(ALERT_RED, 0.16 + 0.16 * pulse), 0.2)
+		b.shaded(PackedVector2Array([sp + Vector2(-18.0, 6.0), sp + Vector2(18.0, 6.0), sp + Vector2(26.0, SHADOW_REACH),
+			sp + Vector2(-26.0, SHADOW_REACH)]), PackedColorArray([LONG_SHADOW, LONG_SHADOW, Color(LONG_SHADOW, 0.0),
+			Color(LONG_SHADOW, 0.0)]))
 	paint_squad(b, spots, held, belts, Vector2(cx + sway, front_y) - global_position, half * CATCH_SPAN, rumble, snag,
 		clampf(jam_t / JAM_SECS, 0.0, 1.0))
 	b.flush()
