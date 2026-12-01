@@ -847,6 +847,8 @@ const T := {
 	"boss_lleons_flinch": {"en": "THEY FLINCHED! {bark} AT THEIR NOSES", "ca": "S'HAN ESPANTAT! {bark} ALS NASSOS", "es": "¡SE HAN ASUSTADO! {bark} EN LAS NARICES"},
 	"boss_lleons_bump": {"en": "HEAD BUMP! {bark} AT THEIR NOSES", "ca": "TOC DE CAPS! {bark} ALS NASSOS", "es": "¡CABEZAZO! {bark} EN LAS NARICES"},
 	"boss_lleons_loop": {"en": "LOOP THE LEASH AROUND BOTH PLINTHS  %d/%d", "ca": "ENROTLLA LA CORRETJA ALS DOS PEDESTALS  %d/%d", "es": "ENROLLA LA CORREA EN LOS DOS PEDESTALES  %d/%d"},
+	"boss_lleons_prowl": {"en": "ELS LLEONS ARE CIRCLING — DODGE AND BAIT A RUSH", "ca": "ELS LLEONS T'ACORRALEN — ESQUIVA I PROVOCA LA CÀRREGA", "es": "ELS LLEONS TE ACECHAN — ESQUIVA Y PROVOCA LA CARGA"},
+	"boss_lleons_wrapped": {"en": "THEY'RE TANGLED! HOLD ON", "ca": "ESTAN EMBOLICATS! AGUANTA", "es": "¡ESTÁN ENREDADOS! AGUANTA"},
 	"boss_lleons_settle": {"en": "{bark} ON EACH NOSE TO SETTLE THEM", "ca": "{bark} A CADA NAS PER CALMAR-LOS", "es": "{bark} EN CADA NARIZ PARA CALMARLOS"},
 
 	# --- the chases home (systems/home_chase.gd): banners ----------------------------
