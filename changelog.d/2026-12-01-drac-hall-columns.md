@@ -15,3 +15,5 @@
   asks for a sitting in the middle of the hall.
 - `tools/boss_shots_drac.gd` photographs every beat of his fight without
   playing up to it.
+- No pickpocket starts work while a boss fight or a chase home is on: one
+  turned up on El Mosaic's stair in the middle of El Drac's fight.
