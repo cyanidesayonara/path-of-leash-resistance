@@ -50,6 +50,10 @@ func _run() -> void:
 	m.auto_walk = true
 	await physics_frame
 	if not bool(m.chase_active):
+		var boss := _boss_of(m)
+		if boss != null:
+			await _run_boss(level, boss, secs)
+			return
 		print("THREAT GHOSTS %s: no chase on this walk" % level)
 		quit(0)
 		return
@@ -133,8 +137,60 @@ func _log(kind: String, key: String, what: String, at: Vector2, t: float) -> voi
 	rows.append("%-8s %-22s at (%.0f, %.0f)  t=%.1f" % [kind, what, at.x, at.y, t])
 
 
+func _boss_of(mm: Node2D) -> RefCounted:
+	for k: String in ["mamut", "lleons", "drac", "lleona", "boss_gat"]:
+		var b = mm.get(k)
+		if b != null:
+			return b
+	return null
+
+
+func _boss_bodies(boss: RefCounted) -> Array:
+	var out: Array = []
+	var br: float = float(boss.get("BODY_R")) if boss.get("BODY_R") != null else 44.0
+	if boss.get("lion_a") != null and boss.get("lion_b") != null:
+		out.append({"c": boss.lion_a.pos, "r": br})
+		out.append({"c": boss.lion_b.pos, "r": br})
+	elif boss.get("pos") != null:
+		out.append({"c": boss.pos, "r": br})
+	return out
+
+
+func _run_boss(level: String, boss: RefCounted, secs: float) -> void:
+	var wy: float = float(boss.get("WAKE_Y")) if boss.get("WAKE_Y") != null else float(m.GATE_Y) + 400.0
+	m.dog.global_position = Vector2(m.walk_cx, wy - 40.0)
+	m.human.global_position = Vector2(m.walk_cx, wy + 20.0)
+	m.leash.resnap()
+	var t := 0.0
+	var dt := 1.0 / 60.0
+	while t < secs:
+		await physics_frame
+		t += dt
+		if boss.in_fight():
+			_audit_bodies(_boss_bodies(boss), null, null, null, t, boss)
+	print("THREAT GHOSTS %s (boss): %d ghost, %d standing, %d unlisted (%.0f s played)" % [
+		level, counts["GHOST"], counts["STANDING"], counts["UNLISTED"], t])
+	for r in rows:
+		print("  " + r)
+	var out := _arg("out", "")
+	if out != "":
+		var f := FileAccess.open(out, FileAccess.WRITE)
+		f.store_string("%s\n%s\n" % [level, "\n".join(rows)])
+	quit(0)
+
+
+static func _hits_blocker(body: Dictionary, bl: Dictionary) -> bool:
+	if body.has("c") and bl.has("center"):
+		var rr := float(body["r"]) + float(bl["radius"]) - 4.0
+		return (body["c"] as Vector2).distance_squared_to(bl["center"] as Vector2) < rr * rr
+	return _hits(body, _bl_rect(bl))
+
+
 func _audit(th: Node2D, t: float) -> void:
-	var bodies := _bodies(th)
+	_audit_bodies(_bodies(th), th.get("drive"), th.get("squad"), th.get("_plowed"), t)
+
+
+func _audit_bodies(bodies: Array, drive, sq, plowed, t: float, boss: RefCounted = null) -> void:
 	if bodies.is_empty():
 		return
 	var lo := INF
@@ -143,9 +199,6 @@ func _audit(th: Node2D, t: float) -> void:
 		var r: Rect2 = bd["rect"] if bd.has("rect") else Rect2(bd["c"] - Vector2(bd["r"], bd["r"]), Vector2(bd["r"], bd["r"]) * 2.0)
 		lo = minf(lo, r.position.y)
 		hi = maxf(hi, r.end.y)
-	var drive = th.get("drive")
-	var sq = th.get("squad")
-	var plowed = th.get("_plowed")
 	var listed: Array[Rect2] = []
 	for bl: Dictionary in m.bypasser_blockers:
 		var r := _bl_rect(bl)
@@ -160,8 +213,11 @@ func _audit(th: Node2D, t: float) -> void:
 			continue
 		if sq != null and bool(sq.get("leap_low")) and ChaseSquad.is_low(id):
 			continue
-		for bd: Dictionary in bodies:
-			if not _hits(bd, r):
+		for bi in range(bodies.size()):
+			var bd: Dictionary = bodies[bi]
+			if not _hits_blocker(bd, bl):
+				continue
+			if sq != null and bi < sq.members.size() and float(sq.members[bi].get("clamber_t", 0.0)) > 0.0:
 				continue
 			if drive != null and (drive._bonked.has(id) or drive._slammed.has(id)):
 				_log("STANDING", "s" + id, id, r.get_center(), t)
@@ -173,7 +229,12 @@ func _audit(th: Node2D, t: float) -> void:
 			break
 	# drawn as solid but not listed for anyone to steer round
 	var drawn: Array = []
+	var leg_pts: Array = []
+	if boss != null and boss.get("leg_poles") != null:
+		leg_pts = boss.get("leg_poles")
 	for i in range(m.poles.size()):
+		if boss != null and m.poles[i] in leg_pts:
+			continue
 		drawn.append(["post %d" % i, Rect2(m.poles[i] - Vector2(8, 8), Vector2(16, 16))])
 	for i in range(m.trees.size()):
 		drawn.append(["tree %d" % i, Rect2(m.trees[i] - Vector2(14, 14), Vector2(28, 28))])
