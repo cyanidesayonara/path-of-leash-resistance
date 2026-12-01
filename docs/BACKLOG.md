@@ -10,7 +10,7 @@ awaits acceptance.
 Each item says what done looks like. "Checks" are machine checks that must
 pass; "Feel" is what Santtu plays to accept it.
 
-Last updated 2026-12-01.
+Last updated 2026-12-01 (evening).
 
 ## Now: chases and bosses that live in their world
 
@@ -20,10 +20,15 @@ passing through solid things as if they were not there.
 
 1. **Rubber band (branch `chase/rubber-band`, committed, not pushed).** A
    threat left behind is pulled back to loom at the top of the screen
-   (`HomeChase.loom_pull`). Left: `test_home_chase.gd`'s "does not lean for a
-   machine far out of reach" now fails because the band pulls the machine in;
-   hold that check's threat in a jam or update it, then picks, playtest two
-   chases, PR.
+   (`HomeChase.loom_pull`, `LOOM_SHARE` 0.42 of the view, `LOOM_GAIN`,
+   `LOOM_PULL` 400 px/s). Left: `test_home_chase.gd`'s "does not lean for a
+   machine far out of reach" now fails because the band pulls the machine in
+   (it measures the camera lean with the machine far off); give that check's
+   threat a `jam_t` so the band leaves it where it is, or move the check
+   before the threat is advanced. Then the picks, a playtest of two chases
+   with `turbo+down` steps for feel (is the pull-in at the chase start too
+   abrupt?), and the PR. The branch also carries the engine decision in
+   `docs/polr2.md` and this file's refresh.
    Checks: `test_chase_loom.gd`, `test_home_chase.gd`. Feel: on any chase,
    zoomies away and the threat is back at the top of the screen within a few
    seconds; stuck on a jam it stays stuck.
@@ -85,4 +90,7 @@ passing through solid things as if they were not there.
 
 ## PoLR 2
 
-Planning: `docs/polr2.md`.
+Planning: `docs/polr2.md`. Decided: Godot 4. Still Santtu's: the shape of
+the game (3D corridors or a connected town), the tone, scope, co-op, when.
+Milestone 0 (the world registry and the sim/draw split) can start inside
+this game, and items 2 and 3 above are its first real use.
