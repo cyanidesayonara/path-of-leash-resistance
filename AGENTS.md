@@ -15,6 +15,13 @@ collision; repo renamed to match.)
 Core design pillars, roadmap, and open questions live in `PROJECT.md`. Read it
 before proposing features.
 
+**What to work on next is `docs/BACKLOG.md`**, one ordered list with what
+done looks like for each item. Read it at the start of a session, take the
+top item you can, and update it in the same pull request that finishes or
+finds work. It replaces handover files: write none. Recurring procedures (a
+boss pass, a chase pass, a walk pass) are skills in `.claude/skills/`; follow
+the skill rather than improvising the steps.
+
 ## Tech Stack
 
 - Godot 4.7 (GDScript only, no C#)

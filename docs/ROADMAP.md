@@ -1,10 +1,9 @@
 # Roadmap to the finish line
 
-Written 2026-11-07, after 1.69. This is the working plan: PROJECT.md keeps the
-design pillars and the release history, this file keeps what is left and in
-what order. Update it when a release ships or a decision changes; the board
-(https://github.com/users/cyanidesayonara/projects/4) carries the same items
-as issues.
+Written 2026-11-07, after 1.69; kept as the record of how the campaign was
+planned and shipped. **What is left now lives in `docs/BACKLOG.md`** (since
+2026-12-01, when the campaign grew to 55 walks and 1.78 shipped); this file
+is no longer updated as a plan.
 
 ## Where the game stands
 
