@@ -66,6 +66,8 @@ func _run() -> void:
 		t += dt
 		if m.phase != "home":
 			break
+		if String(m.chase_phase) != "chase":
+			continue
 		var th: Node2D = m.chase_sweeper
 		if th == null or not is_instance_valid(th):
 			continue
@@ -142,6 +144,7 @@ func _audit(th: Node2D, t: float) -> void:
 		lo = minf(lo, r.position.y)
 		hi = maxf(hi, r.end.y)
 	var drive = th.get("drive")
+	var plowed = th.get("_plowed")
 	var listed: Array[Rect2] = []
 	for bl: Dictionary in m.bypasser_blockers:
 		var r := _bl_rect(bl)
@@ -151,6 +154,8 @@ func _audit(th: Node2D, t: float) -> void:
 		listed.append(r)
 		var id := String(bl.get("id", "?"))
 		if id.begins_with("manhole_") or id.begins_with("cellar_"):
+			continue
+		if m.wrecked.has(id) or (plowed != null and plowed.has(id)):
 			continue
 		for bd: Dictionary in bodies:
 			if not _hits(bd, r):

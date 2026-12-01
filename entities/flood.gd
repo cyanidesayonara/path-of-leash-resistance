@@ -11,6 +11,8 @@ extends Node2D
 const LevelBuild := preload("res://world/level_build.gd")
 const HumanScript := preload("res://entities/human.gd")
 const CurrentFlow := preload("res://systems/current_flow.gd")
+const ChaseVehicle := preload("res://systems/chase_vehicle.gd")
+const ChaseWrecks := preload("res://systems/chase_wrecks.gd")
 
 const SHALLOW_LEAD := 110.0
 const PUSH := 220.0
@@ -84,6 +86,8 @@ var apron := Rect2()
 # a branch already committed to a body. Empty until the warning beat ends.
 var branch_who := ""
 var branch_warn := 0.0
+var _plowed := {}
+var _splash: Array[Dictionary] = []
 
 
 func setup(m: Node2D, start_front_y: float, corridor_cx: float, corridor_half: float, flood_speed: float) -> void:
@@ -111,6 +115,30 @@ func advance(delta: float, _gap := -1.0, _aim := 0.0) -> void:
 	cur_speed = speed * (1.0 + lurch)
 	front_y += cur_speed * delta
 	heading = fmod(heading + cur_speed * delta, DEBRIS_SPAN)
+	if main != null:
+		for si in range(_splash.size() - 1, -1, -1):
+			var sp: Dictionary = _splash[si]
+			sp["t"] = float(sp["t"]) - delta
+			sp["p"] = (sp["p"] as Vector2) + (sp["v"] as Vector2) * delta
+			sp["v"] = (sp["v"] as Vector2) * exp(-4.0 * delta)
+			if float(sp["t"]) <= 0.0:
+				_splash.remove_at(si)
+		var band := Rect2(cx - half - 30.0, front_y - 90.0, half * 2.0 + 60.0, 90.0)
+		for bl: Dictionary in main.bypasser_blockers:
+			var bid := String(bl.get("id", ""))
+			if ChaseVehicle._is(bid, ChaseVehicle.FLAT) or main.wrecked.has(bid) or _plowed.has(bid):
+				continue
+			var r := ChaseVehicle._rect(bl)
+			if not band.intersects(r):
+				continue
+			if ChaseVehicle._is(bid, ChaseVehicle.LIGHT) or bid.begins_with("fountain_"):
+				if ChaseWrecks.wreck(main, bl, Vector2(0.15, 1.0)):
+					var c := r.get_center()
+					for k in range(6):
+						var a := -PI * 0.5 + (float(k) / 5.0 - 0.5) * 2.2
+						_splash.append({"p": c, "v": Vector2.from_angle(a) * (110.0 + float(k % 3) * 45.0) + Vector2(0.0, 80.0), "t": 0.45})
+			elif bid.begins_with("tree_"):
+				_plowed[bid] = true
 	for i in range(jams.size()):
 		if front_y >= jams[i].y:
 			jam_side = signf(jams[i].x - cx)
@@ -389,6 +417,9 @@ func _draw() -> void:
 			b.circle(wp - global_position, 8.0, Color(1.0, 0.82, 0.28, pulse))
 		var ride := clampf(1.0 - float(main.chase_phase_t) / 1.2, 0.0, 1.0)
 		b.rect(Rect2(-18.0, 220.0 - ride * 180.0, 22.0, 10.0), Color(0.95, 0.78, 0.15))
+	for sp: Dictionary in _splash:
+		var a := clampf(float(sp["t"]) / 0.45, 0.0, 1.0)
+		b.circle((sp["p"] as Vector2) - global_position, 4.5 * a + 1.5, Color(FOAM, a * 0.85))
 	b.flush()
 
 

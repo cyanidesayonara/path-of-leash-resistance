@@ -4398,6 +4398,7 @@ static func build_walls(m: Node2D) -> void:
 		cs.shape = sh
 		sb.add_child(cs)
 		m.add_child(sb)
+		m.blocker_bodies["pole_%d" % i] = sb
 	# The grove in the off-leash area used to be pure decoration you could
 	# walk straight through - a flat texture, not an object. A tree is a
 	# solid trunk with real heft, so it blocks bodies and the leash wraps
@@ -4434,7 +4435,8 @@ static func build_walls(m: Node2D) -> void:
 			kcs.shape = ksh
 			kb.add_child(kcs)
 			m.add_child(kb)
-	for t in m.trees:
+	for ti in range(m.trees.size()):
+		var t: Vector2 = m.trees[ti]
 		var tb := StaticBody2D.new()
 		tb.collision_layer = 1
 		tb.position = t
@@ -4444,6 +4446,7 @@ static func build_walls(m: Node2D) -> void:
 		tcs.shape = tsh
 		tb.add_child(tcs)
 		m.add_child(tb)
+		m.blocker_bodies["tree_%d" % ti] = tb
 	# Buildings are solid, so you cannot stroll onto a roof. Only on the sides
 	# that really ARE buildings, and only along the walking legs - the
 	# off-leash area past the gate stays open. The boulevard and El Aguacero

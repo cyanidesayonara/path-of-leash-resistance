@@ -163,6 +163,7 @@ const MONTSERRAT_BANDS := [
 const EventFeed := preload("res://hud/event_feed.gd")
 const ChaseCheckpoint := preload("res://systems/chase_checkpoint.gd")
 const LevelBuild := preload("res://world/level_build.gd")
+const ChaseWrecks := preload("res://systems/chase_wrecks.gd")
 
 
 # The numbers and copy of one behavior kind ("sweeper", "bolt" or "both";
@@ -710,6 +711,8 @@ static func continue_run(m: Node2D) -> void:
 
 # Every physics frame of the home leg.
 static func tick(m: Node2D, delta: float) -> void:
+	if not m.wrecked.is_empty():
+		ChaseWrecks.tick(m, delta)
 	var sweeper: Node2D = m.chase_sweeper
 	if sweeper == null:
 		return
