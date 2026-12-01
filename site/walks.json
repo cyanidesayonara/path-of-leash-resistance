@@ -1,6 +1,6 @@
 {
   "tutorial": {
-    "about": "The familiar stretch of sidewalk outside your building and the fenced corner pipicà yard at the end of the block. Before your human picks up speed down the avenue, there is room to learn how slack works, when to dig in, how to wind the leash around a bollard, and how to turn small errands into a combo.",
+    "about": "The familiar stretch of sidewalk outside your building and the fenced corner pipicà yard at the end of the block. Before your human picks up speed down the avenue, there is room to learn how slack works, when to dig in, how to wind the leash around a bollard and how to turn small errands into a combo.",
     "shots": [
       {
         "file": "shot-tutorial.jpg",
@@ -530,7 +530,7 @@
     ]
   },
   "llucia": {
-    "about": "Barcelona's old Christmas market outside the cathedral at blue hour: timber booths piled with nativity moss and figurines under strung fairy garlands, potted winter pines, and a smiling striped Caga Tió log wrapped in a red barretina ready to shower torró across Plaça de la Catedral.",
+    "about": "Barcelona's old Christmas market outside the cathedral at blue hour: timber booths piled with nativity moss and figurines under strung fairy garlands, potted winter pines and a smiling striped Caga Tió log wrapped in a red barretina ready to shower torró across Plaça de la Catedral.",
     "shots": [
       {
         "file": "shot-llucia.jpg",
@@ -710,7 +710,7 @@
     ]
   },
   "girona": {
-    "about": "Girona in pouring rain at dusk: along the arcaded Rambla flagstones past a tempting bakery xuixo tray, out onto Eiffel's crimson iron Pont de les Peixateries Velles above the Onyar's hanging coloured houses, up the Barri Vell limestone steps as gargoyle spouts dump rain down the centre, and across Plaça de Sant Feliu where La Lleona clings to her column before running free in Jardins dels Alemanys.",
+    "about": "Girona in pouring rain at dusk: along the arcaded Rambla flagstones past a tempting bakery xuixo tray, out onto Eiffel's crimson iron Pont de les Peixateries Velles above the Onyar's hanging colored houses, up the Barri Vell limestone steps as gargoyle spouts dump rain down the center and across Plaça de Sant Feliu where La Lleona clings to her column before running free in Jardins dels Alemanys.",
     "shots": [
       {
         "file": "shot-girona.jpg",
@@ -840,7 +840,7 @@
     ]
   },
   "encants": {
-    "about": "Barcelona's old flea market at Glòries on a rainy morning: lanes of stalls heaped with junk, an auction ring, and a seller's tower of chairs that will not stay up. Steal a sock off a stall and bring it to your human on the way to Plaça dels Encants.",
+    "about": "Barcelona's old flea market at Glòries on a rainy morning: lanes of stalls heaped with junk, an auction ring and a seller's tower of chairs that will not stay up. Steal a sock off a stall and bring it to your human on the way to Plaça dels Encants.",
     "shots": [
       {
         "file": "shot-encants.jpg",
@@ -870,7 +870,7 @@
     ]
   },
   "vic": {
-    "about": "The inland market town on a winter morning in thick fog: narrow stone streets into the arcades of the Mercadal, where fuet hangs from the stalls, past the cathedral's bell tower and over the old bridge on the Mèder. When a fuet drops and rolls, carry it back to its stall, and find your human again in the fog.",
+    "about": "The inland market town on a winter morning in thick fog: narrow stone streets into the arcades of the Mercadal, where fuet hangs from the stalls, past the cathedral's bell tower and over the old bridge on the Mèder. When a fuet drops and rolls, carry it back to its stall and find your human again in the fog.",
     "shots": [
       {
         "file": "shot-vic.jpg",

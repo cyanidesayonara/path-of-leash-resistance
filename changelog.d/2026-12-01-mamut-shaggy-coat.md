@@ -18,3 +18,7 @@
   (the skater goal, the mascots' catch card, the edge and manhole loss
   lines, the dare offers and Carrer de Blai's subtitle, which the website
   repeats).
+- The same for the Store listing (all three languages), the itch page, the
+  README and the website: a list's last comma is gone everywhere, as are
+  the commas splitting short lines, kept only where a line would misread
+  without one. Girona's walk page says "colored" and "center".

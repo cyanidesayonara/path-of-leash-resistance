@@ -41,13 +41,13 @@ A physics comedy dog walk. Your human is glued to their phone. You hold the othe
 ## Body
 
 ```
-Your human is glued to their phone and walking on autopilot. You are on the other end of the leash. Get them home with the phone in one piece, and sneak in as much dog business on the way as you can get away with.
+Your human is glued to their phone and walking on autopilot. You are on the other end of the leash. Get them home with the phone in one piece and sneak in as much dog business on the way as you can get away with.
 
 HOW IT PLAYS
 
-Your human is four times your weight and wins every straight tug. So you win the way a dog does: dig in at the right moment, wind the leash around a lamppost to hold them fast, and bark to stop them dead at the curb. Wind them around a pole and keep pulling, and they whirl off it like a tetherball. Get the timing right as a bike whizzes past and it counts as a save.
+Your human is four times your weight and wins every straight tug. So you win the way a dog does: dig in at the right moment, wind the leash around a lamppost to hold them fast and bark to stop them dead at the curb. Wind them around a pole and keep pulling, and they whirl off it like a tetherball. Get the timing right as a bike whizzes past and it counts as a save.
 
-The leash is real rope. The one you see is the one doing the physics: it wraps, cinches, slips off under a hard wrench, and tangles with other people's leashes.
+The leash is real rope. The one you see is the one doing the physics: it wraps, cinches, slips off under a hard wrench and tangles with other people's leashes.
 
 Your human answers it like a person. A steady pull leads them where you want to go. Haul on them constantly and their patience runs out: a glance up from the phone, a mutter, then "Hey!" and a shorter leash. Walk nicely and the reel lets you out. Everything they are about to do, they announce first: "Ring ring!", "Ooh!". They are never smarter than that.
 
@@ -95,7 +95,7 @@ Plaça d'Espanya, the fountain avenue
 Sant Pau, the modernista hospital gardens
 El Poble Espanyol, the walled village of copied towns
 Sitges, the town by the sea
-Les Atraccions, coasters, queues and churros, and mascots who want a hug
+Les Atraccions, coasters, queues and churros and mascots who want a hug
 Girona, the Onyar's houses, the old-town steps and La Lleona, the stone lioness
 Les Obres, the work site
 Camí de Ronda, the cliff path above the coves
@@ -109,7 +109,7 @@ La Ferralla, the junkyard
 Festa de Gràcia, the decorated festival street
 Rambla del Raval, the finale, with El Gat, a bronze cat
 
-Every walk ends off the leash: a dog park, a dog beach, a clearing in the woods, a yard, or a plaça with a fountain to jump in. Ten of them are chases: the street sweeper at dawn, the river flood on El Besòs, the clinic escape in El Veterinari, the wild boars of Els Senglars, the correfoc through Gràcia, the Dimoni float in La Cremada, airport security, the runaway snowcat on La Molina, the mascots of Les Atraccions and the wild goats of Montserrat. Five of them feature statue bosses: El Mamut in La Ciutadella, El Drac in El Mosaic, Els Lleons at El Port, La Lleona in Girona and El Gat on the Rambla del Raval. There is a gentle first walk that teaches one trick at a time, and every walk can be played under any of nine skies, Sahara dust included, from dawn to night.
+Every walk ends off the leash: a dog park, a dog beach, a clearing in the woods, a yard or a plaça with a fountain to jump in. Ten of them are chases: the street sweeper at dawn, the river flood on El Besòs, the clinic escape in El Veterinari, the wild boars of Els Senglars, the correfoc through Gràcia, the Dimoni float in La Cremada, airport security, the runaway snowcat on La Molina, the mascots of Les Atraccions and the wild goats of Montserrat. Five of them feature statue bosses: El Mamut in La Ciutadella, El Drac in El Mosaic, Els Lleons at El Port, La Lleona in Girona and El Gat on the Rambla del Raval. There is a gentle first walk that teaches one trick at a time, and every walk can be played under any of nine skies, Sahara dust included, from dawn to night.
 
 ALSO
 
@@ -177,13 +177,13 @@ CHANGELOG.md. The Store's What's new is the short form of this.
 
 ```
 - Four new walks, fifty-five in all, balancing every chapter to 11 walks (4 walks, chase, 4 walks, chase, boss):
-  - Rambla del Poblenou (Chapter 2, morning breeze): plane-tree panot promenade, tiled horchata kiosks, Plaça de Prim planters, a telegraphed wobbling horchata tray & farton snatch, and the horchatero dare-giver out to Plaça del Poblenou.
-  - Les Tres Xemeneies (Chapter 3, dusk): Paral·lel graffiti walls, waxed skate ledges, three brick chimneys with echo barks, telegraphed spray-can bursts, and the muralist dare-giver out to Jardí de les Xemeneies.
-  - Fira de Santa Llúcia (Chapter 4, clear evening): Christmas market booths lit with fairy garlands, potted pines, telegraphed Caga Tió torró drops, and the caroler dare-giver out to Plaça de la Catedral.
-  - Santa Coloma (Chapter 5, clear day): steep hillside climb past Mercat del Fondo and barber poles to Plaça del Rellotge, telegraphed Capicua domino slams, clock chimes, and the barber dare-giver out to Mirador del Fondo.
+  - Rambla del Poblenou (Chapter 2, morning breeze): plane-tree panot promenade, tiled horchata kiosks, Plaça de Prim planters, a telegraphed wobbling horchata tray & farton snatch and the horchatero dare-giver out to Plaça del Poblenou.
+  - Les Tres Xemeneies (Chapter 3, dusk): Paral·lel graffiti walls, waxed skate ledges, three brick chimneys with echo barks, telegraphed spray-can bursts and the muralist dare-giver out to Jardí de les Xemeneies.
+  - Fira de Santa Llúcia (Chapter 4, clear evening): Christmas market booths lit with fairy garlands, potted pines, telegraphed Caga Tió torró drops and the caroler dare-giver out to Plaça de la Catedral.
+  - Santa Coloma (Chapter 5, clear day): steep hillside climb past Mercat del Fondo and barber poles to Plaça del Rellotge, telegraphed Capicua domino slams, clock chimes and the barber dare-giver out to Mirador del Fondo.
 - Everyone starts fresh again (`SAVE_VERSION = 2`) for the finished 55-walk route; preferences, audio, language and controls stay.
 - Per-action control rebinding for keyboard keys, gamepad buttons, sticks and analog triggers (with zoomies moved to RT/R2 by default) and automatic Xbox / PlayStation prompt detection.
-- Living streets past the edges: Barcelona rooftops beside city walks and off-leash yards (`world/city_roofs.gd`), El Veterinari's hospital rooms (`systems/vet_rooms.gd`), full streets round Plaça Reial and Rambla del Raval, multi-species woods (`world/woods.gd`), La Rambla redrawn crossings, a turning bronze El Gat and shaggy Fur-goneta van, and wider boss fight camera framing.
+- Living streets past the edges: Barcelona rooftops beside city walks and off-leash yards (`world/city_roofs.gd`), El Veterinari's hospital rooms (`systems/vet_rooms.gd`), full streets round Plaça Reial and Rambla del Raval, multi-species woods (`world/woods.gd`), La Rambla redrawn crossings, a turning bronze El Gat and shaggy Fur-goneta van and wider boss fight camera framing.
 - Fixed: up/down navigation reaches "Don't ask me again" on the first-time question, and La Molina's snow off-leash area.
 ```
 

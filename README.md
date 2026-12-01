@@ -3,7 +3,7 @@
 A top-down physics comedy about a dog walk. You play the dog. Your human is
 glued to their phone and walking on autopilot, and the only thing between
 them and the bike lane is you, on the other end of a leash. Get them home
-with the phone in one piece, and sneak in as much dog business on the way as
+with the phone in one piece and sneak in as much dog business on the way as
 you can get away with.
 
 Play it in the browser on [its website](https://cyanidesayonara.github.io/path-of-leash-resistance/)
@@ -35,8 +35,8 @@ you want to go; constant hauling wears their patience down until they say
   first walk that teaches one trick at a time. Every walk can be played in
   any weather, by day or at night.
 - **Off the leash at the end**: a dog park, a dog beach, a clearing in the
-  woods, a yard, or a plaça with a fountain to jump in.
-- **Goals on every walk**, stars that unlock the next walk, and bones to
+  woods, a yard or a plaça with a fountain to jump in.
+- **Goals on every walk**, stars that unlock the next walk and bones to
   spend on collars, bandanas and coats.
 - **Combo tricks**: swing around a pole, grind a ledge, fling your human,
   near misses.
@@ -103,7 +103,7 @@ you want to go; constant hauling wears their patience down until they say
 | La Cremada | Badalona's devil-burning night |
 | El Fòrum | the seaside esplanade |
 | La Diagonal | the avenue that cuts the grid |
-| Carrer de Blai | pintxos, and food on the floor |
+| Carrer de Blai | pintxos and food on the floor |
 | Fira de Santa Llúcia | Christmas stalls and Caga Tió |
 | La Carretera de les Aigües | the hillside hike |
 | Festa de Gràcia | the decorated festival street |

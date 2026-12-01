@@ -156,9 +156,9 @@ DOG_DESC = {
 BOSS = {
     "en": {
         "ciutadella": ("El Mamut", "The life-size stone mammoth by Parc de la Ciutadella's cascada steps off its plinth. Wrap it up or bait its charge into the boating lake."),
-        "guell": ("El Drac", "The trencadís mosaic dragon holds the grand stairway. Wind the leash round the stone columns, dodge the tail sweep, and trip the beast on the tiles."),
+        "guell": ("El Drac", "The trencadís mosaic dragon holds the grand stairway. Wind the leash round the stone columns, dodge the tail sweep and trip the beast on the tiles."),
         "port": ("Els Lleons", "Twin bronze harbor lions guard Columbus's column along the wharf. Lead their pincer charge round the iron mooring bollards and into one another."),
-        "girona": ("La Lleona", "Girona's stone lioness climbs down off her column and looks for you. Hide from her gaze, lead her under the rain spout, and kiss her where the whole town does."),
+        "girona": ("La Lleona", "Girona's stone lioness climbs down off her column and looks for you. Hide from her gaze, lead her under the rain spout and kiss her where the whole town does."),
         "raval": ("El Gat", "Rambla del Raval's plump bronze cat prowls beneath the palms, scattering pigeons and leaping across awnings until you fling your human straight into him."),
     },
     "ca": {
