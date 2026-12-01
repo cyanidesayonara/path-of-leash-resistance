@@ -11358,7 +11358,9 @@ func _bodily(delta: float) -> void:
 func under_pressure() -> bool:
 	if phase == "home" and chase_active and chase_sweeper != null:
 		return true
-	return (boss_gat != null and boss_gat.in_fight()) or (mamut != null and mamut.in_fight()) or (lleona != null and lleona.in_fight())
+	return (boss_gat != null and boss_gat.in_fight()) or (mamut != null and mamut.in_fight()) \
+		or (drac != null and drac.in_fight()) or (lleons != null and lleons.in_fight()) \
+		or (lleona != null and lleona.in_fight())
 
 
 # where she went, left lying because there was no time: for a chaser to step in

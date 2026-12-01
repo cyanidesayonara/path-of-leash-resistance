@@ -56,6 +56,11 @@ const SLITHER_SPEED := 220.0
 const SLITHER_COOLDOWN := 3.0
 const SLITHER_WAVE := 5.5
 const SLITHER_AMP := 70.0
+const SLITHER_CATCH := 2.5      # how much faster than the S he moves to catch it up
+# the hall's columns as he meets them: their drawn radius, and his body's half width
+const COLUMN_R := 25.0
+const BODY_HALF := 30.0
+const SPINE: Array[float] = [56.0, 0.0, -56.0]   # head, middle, hips along face_dir
 const CHIP_EVERY := 0.18
 const CHIP_LIFE := 3.0
 const CHIP_HALF := 18.0
@@ -399,6 +404,14 @@ func status() -> String:
 			return I18n.t("boss_wrap_legs") % [legs_tied, LEGS_TO_TIE]
 		State.SLIDE:
 			return Prompts.fill(I18n.t("boss_drac_down"))
+		State.ENRAGE:
+			return I18n.t("boss_drac_furious") if near else ""
+		State.STUNNED:
+			return I18n.t("boss_drac_dizzy") if near else ""
+	# between attacks the fight is still on: say what it asks, over the bladder
+	if in_fight() and not hush_banner():
+		var hint := spout_hint()
+		return hint if hint != "" else I18n.t("boss_drac_block")
 	return ""
 
 
@@ -812,6 +825,36 @@ func _clamp_hall() -> void:
 	pos.y = clampf(pos.y, LevelBuild.MOSAIC_HALL_Y1 + 40.0, LevelBuild.MOSAIC_HALL_Y0 - 40.0)
 
 
+# his body out of the hall's columns: he goes round them, never through
+func _push_from_columns() -> void:
+	if pos.y > LevelBuild.MOSAIC_HALL_Y0 + 80.0 or pos.y < LevelBuild.MOSAIC_HALL_Y1 - 80.0:
+		return
+	# his whole length, not just his middle: the head, the body and the
+	# tail each shove him clear, a few passes so one push cannot undo another
+	var f := face_dir.normalized() if face_dir.length_squared() > 0.01 else Vector2.DOWN
+	for _pass in range(3):
+		var moved := false
+		for along: float in SPINE:
+			var reach := COLUMN_R + (BODY_HALF if along == 0.0 else BODY_HALF * 0.75)
+			var p := pos + f * along
+			for y: float in LevelBuild.MOSAIC_HALL_ROWS:
+				if absf(y - p.y) > reach:
+					continue
+				for x: float in LevelBuild.MOSAIC_HALL_COLS:
+					var c := Vector2(x, y)
+					var d := p - c
+					if d.length_squared() >= reach * reach:
+						continue
+					if d.length() < 0.5:
+						d = f.orthogonal()
+					var push := d.normalized() * (reach - d.length())
+					pos += push
+					p += push
+					moved = true
+		if not moved:
+			break
+
+
 func _smooth_bench(raw: Array, sub: int = 4) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	var n := raw.size()
@@ -1091,9 +1134,14 @@ func tick_state(delta: float) -> void:
 		State.SLITHER:
 			state_t += delta
 			var side := slither_dir.orthogonal()
+			# the S is where he means to go; the hall's columns are in the way,
+			# so he squeezes round them and catches the S up past each one
+			var was := pos
 			pos = slither_from + slither_dir * (state_t * SLITHER_SPEED) \
 				+ side * sin(state_t * SLITHER_WAVE) * SLITHER_AMP
 			_clamp_hall()
+			pos = was.move_toward(pos, SLITHER_SPEED * SLITHER_CATCH * delta)
+			_push_from_columns()
 			face_dir = slither_dir
 			update_leg_positions()
 			chip_t += delta

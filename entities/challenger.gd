@@ -504,7 +504,10 @@ func _draw() -> void:
 func speech() -> Dictionary:
 	if main == null or main.pops == null:
 		return {}
-	var head := Vector2(0.0, -28.0) if who == "monkey" else _facing() * 26.0 + Vector2(0.0, -22.0)
+	# a boss fight or a chase home on: no dare on offer, so no patter about one
+	if main.has_method("under_pressure") and main.under_pressure() and main.challenge_giver != self:
+		return {}
+	var head :=Vector2(0.0, -28.0) if who == "monkey" else _facing() * 26.0 + Vector2(0.0, -22.0)
 	return {"tip": main.pops.to_local(to_global(head)), "text": _line(), "split": I18n.of_english(TAKE),
 		"paper": SpeechBubble.PAPER_WIN if result == "win" else SpeechBubble.PAPER}
 
