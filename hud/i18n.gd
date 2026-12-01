@@ -839,6 +839,8 @@ const T := {
 	"boss_lleona_furious": {"en": "LA LLEONA IS FURIOUS! GET CLEAR", "ca": "LA LLEONA ESTÀ FURIOSA! APARTA'T", "es": "¡LA LLEONA ESTÁ FURIOSA! APÁRTATE"},
 	"boss_lleona_retreat": {"en": "AFTER HER! TO HER COLUMN", "ca": "A PER ELLA! CAP A LA COLUMNA", "es": "¡A POR ELLA! A SU COLUMNA"},
 	"boss_lleona_legs": {"en": "WRAP THE LEASH AROUND HER LEGS  %d/%d", "ca": "ENROTLLA-LI LA CORRETJA A LES POTES  %d/%d", "es": "ENRÓLLALE LA CORREA EN LAS PATAS  %d/%d"},
+	"boss_lleona_wrapped": {"en": "GOT HER! STAND BACK", "ca": "ATRAPADA! APARTA'T", "es": "¡ATRAPADA! APÁRTATE"},
+	"boss_lleona_stalk": {"en": "LA LLEONA IS STALKING — DODGE AND BAIT HER", "ca": "LA LLEONA T'ACORRALA — ESQUIVA I PROVOCA-LA", "es": "LA LLEONA TE ACECHA — ESQUIVA Y PROVÓCALA"},
 	"boss_lleona_down": {"en": "SHE'S DOWN! {bark} ON HER NOSE", "ca": "HA CAIGUT! {bark} AL NAS", "es": "¡HA CAÍDO! {bark} EN LA NARIZ"},
 	"boss_lleons_pincer": {"en": "PINCER ATTACK! STEP OUT", "ca": "ATAC EN PINÇA! APARTA'T", "es": "¡ATAQUE EN PINZA! APÁRTATE"},
 	"boss_lleons_roar": {"en": "ROAR COMING! {plant} TO DIG IN", "ca": "VE UN RUGIT! {plant} PER PLANTAR-TE", "es": "¡VIENE UN RUGIDO! {plant} PARA PLANTARTE"},

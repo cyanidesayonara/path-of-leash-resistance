@@ -280,6 +280,28 @@ func _run() -> void:
 	_check(le.state == BL.State.CONTENT and m.lleona_settled, "a bark settles her")
 	_ticks(m, DT)
 	_check(m.human.tut_hold_y != BL.HOLD_Y and m.human.tut_hold_x == INF, "your human may walk on")
+	# 7b. Solids push-out and banner status coverage
+	le.state = BL.State.STALK
+	le.pos = BL.PLANTERS[0].get_center() + Vector2(10.0, 0.0)
+	le._step_to(le.pos + Vector2(1.0, 0.0), BL.STALK_SPEED, DT)
+	_check(not BL.PLANTERS[0].grow(BL.BODY_R - 1.0).has_point(le.pos),
+		"STALK _step_to pushes La Lleona clear of PLANTERS[0]")
+	le.pos = BL.PLANTERS[1].get_center() - Vector2(10.0, 0.0)
+	le._step_to(le.pos + Vector2(1.0, 0.0), BL.STALK_SPEED, DT)
+	_check(not BL.PLANTERS[1].grow(BL.BODY_R - 1.0).has_point(le.pos),
+		"STALK _step_to pushes La Lleona clear of PLANTERS[1]")
+	var keep_dog_pos: Vector2 = m.dog.global_position
+	m.dog.global_position = le.pos + Vector2(0.0, 120.0)
+	for st: int in [
+		BL.State.AWAKEN, BL.State.ENRAGE, BL.State.STALK, BL.State.RAKE,
+		BL.State.RIPPLE, BL.State.BOUND, BL.State.GAZE_WARN, BL.State.GAZE,
+		BL.State.SPENT, BL.State.STUNNED, BL.State.RETREAT, BL.State.STAND,
+		BL.State.WRAPPED, BL.State.SAT,
+	]:
+		le.state = st
+		_check(le.status().length() > 0, "status() non-empty in state %s" % BL.State.keys()[st])
+	m.dog.global_position = keep_dog_pos
+
 	m.queue_free()
 	await process_frame
 

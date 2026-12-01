@@ -914,6 +914,7 @@ func tick_state(delta: float) -> void:
 			pos = pos.move_toward(COLUMN, RETREAT_SPEED * delta)
 			_turn_to(COLUMN + (COLUMN - pos), delta)
 			hop_z = move_toward(hop_z, 0.0, 60.0 * delta)
+			_push_from_solids(true)
 			update_leg_positions()
 			if pos.distance_to(COLUMN) < 1.0:
 				transition_to(State.STAND)
@@ -952,7 +953,51 @@ func _step_to(want: Vector2, spd: float, delta: float) -> void:
 	off = pos - COLUMN
 	if off.length() < COLUMN_CLEAR:
 		pos = COLUMN + (off.normalized() if off.length() > 1.0 else Vector2.UP) * COLUMN_CLEAR
+	_push_from_solids(true, state == State.BOUND)
 	update_leg_positions()
+
+
+# Keep La Lleona clear of planters, walls and props on Plaça de Sant Feliu.
+func _push_from_solids(skip_column: bool = true, rects_only: bool = false) -> void:
+	if main == null:
+		return
+	for _pass in range(3):
+		var moved := false
+		for bl: Dictionary in main.bypasser_blockers:
+			var bid := String(bl.get("id", ""))
+			if bid.begins_with("manhole_") or bid.begins_with("cellar_"):
+				continue
+			if bl.has("rect"):
+				var raw: Rect2 = bl["rect"]
+				if skip_column and raw == COLUMN_RECT:
+					continue
+				var r: Rect2 = raw.grow(BODY_R)
+				if r.has_point(pos):
+					var dl := pos.x - r.position.x
+					var dr := r.end.x - pos.x
+					var dt := pos.y - r.position.y
+					var db := r.end.y - pos.y
+					var mn := minf(minf(dl, dr), minf(dt, db))
+					if mn == dl:
+						pos.x = r.position.x
+					elif mn == dr:
+						pos.x = r.end.x
+					elif mn == dt:
+						pos.y = r.position.y
+					else:
+						pos.y = r.end.y
+					moved = true
+			elif not rects_only:
+				var c: Vector2 = bl["center"]
+				var rr: float = float(bl["radius"]) + BODY_R
+				var d := pos - c
+				var l := d.length()
+				if l < rr:
+					pos = c + (d / l if l > 0.5 else Vector2.RIGHT) * rr
+					moved = true
+		if not moved:
+			break
+	pos = pos.clamp(Vector2(ARENA_L, ARENA_TOP), Vector2(ARENA_R, ARENA_BOT))
 
 
 func _turn_to(p: Vector2, delta: float) -> void:
@@ -1127,8 +1172,7 @@ func status() -> String:
 	var fight := fight_status()
 	if fight != "":
 		return fight
-	if in_fight() and main.human.tut_hold_y == HOLD_Y \
-			and main.human.global_position.y < HOLD_Y + 40.0:
+	if in_fight():
 		return I18n.t("boss_lleona_block")
 	return ""
 
@@ -1152,11 +1196,14 @@ func fight_status() -> String:
 			if last_rake_warning():
 				return I18n.t("boss_lleona_rake")
 			return I18n.t("boss_lleona_legs") % [legs_tied, LEGS_TO_TIE]
+		State.WRAPPED:
+			return I18n.t("boss_lleona_wrapped")
 		State.SAT:
 			return Prompts.fill(I18n.t("boss_lleona_down"))
 		State.STALK:
 			if near and spout_warning():
 				return I18n.t("boss_lleona_spout")
+			return I18n.t("boss_lleona_stalk")
 	return ""
 
 
