@@ -816,3 +816,6 @@
 
 # Accessibility settings: screen shake, flashes, text size, control rebinding
 --rendering-method gl_compatibility --path . --script res://tests/test_accessibility.gd
+
+# The chase rubber band: a threat left behind looms back into view
+--headless --path . --script res://tests/test_chase_loom.gd

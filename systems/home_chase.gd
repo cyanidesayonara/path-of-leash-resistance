@@ -54,6 +54,15 @@ const CLOSE_SHAVE_BONES := 2
 # The camera leans back up the street, at most this far, to keep the threat's
 # leading boundary LEAN_SHOW deep in the top of the screen. Never further, or
 # there is no road left to see ahead of the dog.
+# The rubber band: a threat left further behind than LOOM_SHARE of the
+# screen's height above the rearmost of you is pulled in, faster the further
+# back it is, up to LOOM_PULL more than its own speed, so it looms at the top
+# of the screen instead of dropping out of sight. Within the band it runs at
+# its own speed: the band never brings it closer, so it stays outrunnable for
+# a moment, never for good. A jam still holds it where it is.
+const LOOM_SHARE := 0.42
+const LOOM_GAIN := 2.2          # per second, of the gap beyond the band
+const LOOM_PULL := 400.0        # px/s at most on top of its own speed
 const LEAN_MAX := 186.0
 const LEAN_SHOW := 176.0
 const LEAN_RATE := 3.0
@@ -712,6 +721,7 @@ static func tick(m: Node2D, delta: float) -> void:
 		return
 	var rear: float = minf(sweeper.gap_to(m.dog.global_position), sweeper.gap_to(m.human.global_position))
 	sweeper.advance(delta, rear, m.dog.global_position.x - m.walk_cx)
+	sweeper.front_y += loom_pull(sweeper, rear, float(m.get_viewport_rect().size.y), float(m.cam.zoom.y)) * delta
 	sweeper.global_position = Vector2(m.walk_cx, sweeper.front_y)
 	sweeper.queue_redraw()
 	if sweeper.jammed_now:
@@ -771,6 +781,25 @@ static func tick(m: Node2D, delta: float) -> void:
 
 # How far the camera leans back up the street this frame: just enough to bring
 # the threat's authored boundary LEAN_SHOW into the top of the screen, eased.
+# The rubber band's reach: how far above the rearmost of you the threat may
+# fall before it is pulled in, a share of the screen's height in world px.
+static func loom_band(view_h: float, zoom_y: float) -> float:
+	return view_h / maxf(zoom_y, 0.01) * LOOM_SHARE
+
+
+# How much faster than its own speed the threat is pulled down the walk this
+# frame (px/s): none within the band or while it is jammed, ramping with how
+# far behind it has fallen beyond it.
+static func loom_pull(threat: Node2D, rear: float, view_h: float, zoom_y: float) -> float:
+	var jt = threat.get("jam_t")
+	if jt != null and float(jt) > 0.0:
+		return 0.0
+	var beyond := rear - loom_band(view_h, zoom_y)
+	if beyond <= 0.0:
+		return 0.0
+	return minf(LOOM_PULL, beyond * LOOM_GAIN)
+
+
 static func _lean(m: Node2D, sweeper: Node2D, delta: float) -> void:
 	var want := camera_target(threat_boundary(sweeper),
 		float(m.dog.global_position.y), float(m.human.global_position.y),
