@@ -238,9 +238,12 @@ func _run() -> void:
 	for i in range(60):
 		HomeChase.tick(cm, 0.1)
 	_check(absf(float(cm.chase_lean) - 50.0) < 2.0, "leans 50 to show a machine 50 out of shot (%.1f)" % float(cm.chase_lean))
+	# a jammed threat holds its place so the rubber band leaves it out of reach
+	csw.jam_t = 10.0
 	csw.front_y = cam_y - view_half - 600.0
 	for i in range(60):
 		HomeChase.tick(cm, 0.1)
+	csw.jam_t = 0.0
 	_check(float(cm.chase_lean) < 1.0, "does not lean for a machine far out of reach (%.1f)" % float(cm.chase_lean))
 	# The selected camera curve is the production target. It is bounded by
 	# rendered runway, not a desktop world-unit guess.
