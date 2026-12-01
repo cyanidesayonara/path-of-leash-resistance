@@ -10,3 +10,11 @@
   round him and his feet are under it, instead of him standing on the water.
 - `tools/boss_shots_mamut.gd` photographs every beat of his fight without
   playing up to it, as `tools/boss_shots.gd` does El Gat's.
+- The bosses' title cards say it plainly: "The stone mammoth has awoken",
+  and the same for the salamander, the bronze cat and the stone lioness, in
+  all three languages.
+- Unneeded commas before "and" and "or" are gone from the game's text: a
+  list's last comma in the dare help, and the ones splitting short lines
+  (the skater goal, the mascots' catch card, the edge and manhole loss
+  lines, the dare offers and Carrer de Blai's subtitle, which the website
+  repeats).

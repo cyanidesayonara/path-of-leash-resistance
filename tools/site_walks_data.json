@@ -974,9 +974,9 @@
       "clock_text": "3:05",
       "freedom_kind": "placa",
       "gate_text": "PLAÇA DEL SORTIDOR",
-      "gloss": "Pintxos, and food on the floor",
-      "gloss_ca": "Pintxos, i menjar per terra",
-      "gloss_es": "Pintxos, y comida por el suelo",
+      "gloss": "Pintxos and food on the floor",
+      "gloss_ca": "Pintxos i menjar per terra",
+      "gloss_es": "Pintxos y comida por el suelo",
       "goals": [
         {
           "id": "mark",
@@ -1800,7 +1800,7 @@
         },
         {
           "id": "skater",
-          "text": "Dodge the esplanade skater, or cheer him on"
+          "text": "Dodge the esplanade skater or cheer him on"
         },
         {
           "id": "pergola",

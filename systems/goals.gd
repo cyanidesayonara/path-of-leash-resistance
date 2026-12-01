@@ -249,7 +249,7 @@ static func defs(m: Node2D) -> Dictionary:
 		"gardener": {"text": "Bark good morning to the balcony gardener", "target": 1, "fn": func() -> int: return 1 if m.sarria != null and m.sarria.greeted else 0},
 		"pond": {"text": "Paddle in the pond by the basilica", "target": 1, "fn": func() -> int: return 1 if m.eixample_pond_paddled else 0},
 		"circles": {"text": "Sprint through %d painted circles", "target": 3, "fn": func() -> int: return m.superilla_circles_sprinted},
-		"skater": {"text": "Dodge the esplanade skater, or cheer him on", "target": 1, "fn": func() -> int: return 1 if (m.skater != null and (m.skater.dodge_done or m.skater.cheered or m.skater.booped)) else 0},
+		"skater": {"text": "Dodge the esplanade skater or cheer him on", "target": 1, "fn": func() -> int: return 1 if (m.skater != null and (m.skater.dodge_done or m.skater.cheered or m.skater.booped)) else 0},
 		"pergola": {"text": "Sprint under the pergola %d times", "target": 3, "fn": func() -> int: return m.forum_pergola_sprinted},
 		"rails": {"text": "Grind skate rails for %d style points", "target": 6, "fn": func() -> int: return m.forum_rails_grinded},
 		"bubble": {"text": "Pop giant soap bubbles from the street performer", "target": 1, "fn": func() -> int: return 1 if m.espanya_bubbles_popped >= 1 else 0},
