@@ -37,18 +37,28 @@ const SLIP_SECS := 0.9            # a member who runs through what she left is h
 const SLIP_R := 16.0
 const CLAMBER_AFTER := 2.5        # held up this long, a member clambers over whatever it is
 const CLAMBER_SECS := 0.5
+const LOW_BLOCKERS := ["bench_", "hydrant_", "prop_"]
+const LEAP_SECS := 0.35
 
-# one per member: {"pos", "vel", "slot", "stuck_t", "lag", "said", "slip_t", "slipped"}
+# one per member: {"pos", "vel", "slot", "stuck_t", "lag", "said", "slip_t", "slipped", "clamber_t", "leap_t"}
 var members: Array[Dictionary] = []
 # what they skid in: set by the threat each frame (where she went, left lying)
 var slip_points: Array[Vector2] = []
 var _slip_said := -1
+var leap_low := false
 var radius := 22.0                # a member's body
 var reach := 34.0                 # how far ahead of the body their catch reaches
 var spacing := 90.0
 var back := 70.0                  # the line stands this far behind the anchor
 var _blockers: Array = []         # the walk's blockers in a band round the line
 var _band := Vector2(INF, -INF)
+
+
+static func is_low(id: String) -> bool:
+	for k: String in LOW_BLOCKERS:
+		if id.begins_with(k):
+			return true
+	return false
 
 
 # `slots`: each member's x offset from the anchor, west to east
@@ -59,7 +69,7 @@ func setup(slots: Array, anchor: Vector2, body_r: float, catch_reach: float, lin
 	members.clear()
 	for sx: float in slots:
 		members.append({"pos": anchor + Vector2(sx, -back), "vel": Vector2.ZERO, "slot": sx,
-			"stuck_t": 0.0, "lag": 0.0, "said": false, "slip_t": 0.0, "slipped": [], "clamber_t": 0.0})
+			"stuck_t": 0.0, "lag": 0.0, "said": false, "slip_t": 0.0, "slipped": [], "clamber_t": 0.0, "leap_t": 0.0})
 	spacing = 90.0
 	if slots.size() > 1:
 		spacing = absf(float(slots[1]) - float(slots[0]))
@@ -96,7 +106,7 @@ func reseat(m: Node2D, anchor: Vector2) -> void:
 		var mb: Dictionary = members[i]
 		mb["pos"] = _resolve(m, target(i, anchor))
 		mb["vel"] = Vector2.ZERO
-		for k: String in ["stuck_t", "lag", "slip_t", "clamber_t"]:
+		for k: String in ["stuck_t", "lag", "slip_t", "clamber_t", "leap_t"]:
 			mb[k] = 0.0
 
 
@@ -165,6 +175,22 @@ func tick(m: Node2D, delta: float, anchor: Vector2, line_speed: float) -> void:
 		var moved := (p - before) / maxf(delta, 0.0001)
 		mb["vel"] = moved
 		mb["pos"] = p
+		if leap_low:
+			var over_low := false
+			for bl: Dictionary in _blockers:
+				if not is_low(String(bl.get("id", ""))):
+					continue
+				if bl.has("rect"):
+					if (bl["rect"] as Rect2).grow(radius + 14.0).has_point(p):
+						over_low = true
+						break
+				elif p.distance_to(bl["center"]) < float(bl["radius"]) + radius + 14.0:
+					over_low = true
+					break
+			if over_low:
+				mb["leap_t"] = maxf(float(mb.get("leap_t", 0.0)), LEAP_SECS)
+			else:
+				mb["leap_t"] = maxf(0.0, float(mb.get("leap_t", 0.0)) - delta)
 		# held up: far from the slot and not getting nearer to it
 		var lag := maxf(0.0, want.y - p.y)
 		mb["lag"] = lag
@@ -185,6 +211,8 @@ func _dodge(m: Node2D, p: Vector2, v: Vector2) -> float:
 	var best := 0.0
 	var best_d := INF
 	for bl: Dictionary in _blockers:
+		if leap_low and is_low(String(bl.get("id", ""))):
+			continue
 		var hit := false
 		var cx := 0.0
 		var half := 0.0
@@ -240,6 +268,8 @@ static func _segment_hits_rect(a: Vector2, b: Vector2, r: Rect2) -> bool:
 func _resolve(m: Node2D, p: Vector2) -> Vector2:
 	for _pass in range(2):
 		for bl: Dictionary in _blockers:
+			if leap_low and is_low(String(bl.get("id", ""))):
+				continue
 			if bl.has("rect"):
 				var r: Rect2 = (bl["rect"] as Rect2).grow(radius)
 				if r.has_point(p):
@@ -337,6 +367,15 @@ func newly_slipped() -> int:
 
 func clambering(i: int) -> bool:
 	return float(members[i].get("clamber_t", 0.0)) > 0.0
+
+
+func leap_height(i: int) -> float:
+	if i < 0 or i >= members.size():
+		return 0.0
+	var lt := float(members[i].get("leap_t", 0.0))
+	if lt <= 0.0:
+		return 0.0
+	return sin(clampf(lt / LEAP_SECS, 0.0, 1.0) * PI)
 
 
 func slipping(i: int) -> bool:

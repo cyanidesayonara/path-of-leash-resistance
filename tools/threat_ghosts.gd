@@ -144,6 +144,7 @@ func _audit(th: Node2D, t: float) -> void:
 		lo = minf(lo, r.position.y)
 		hi = maxf(hi, r.end.y)
 	var drive = th.get("drive")
+	var sq = th.get("squad")
 	var plowed = th.get("_plowed")
 	var listed: Array[Rect2] = []
 	for bl: Dictionary in m.bypasser_blockers:
@@ -156,6 +157,8 @@ func _audit(th: Node2D, t: float) -> void:
 		if id.begins_with("manhole_") or id.begins_with("cellar_"):
 			continue
 		if m.wrecked.has(id) or (plowed != null and plowed.has(id)):
+			continue
+		if sq != null and bool(sq.get("leap_low")) and ChaseSquad.is_low(id):
 			continue
 		for bd: Dictionary in bodies:
 			if not _hits(bd, r):

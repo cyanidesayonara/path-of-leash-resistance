@@ -16,6 +16,7 @@ extends Node2D
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const EventFeed := preload("res://hud/event_feed.gd")
+const ChaseSquadScript := preload("res://systems/chase_squad.gd")
 
 # The herd's colours; the film draws the same animals with them.
 const GOAT_FUR := Color(0.60, 0.47, 0.36)
@@ -47,6 +48,10 @@ const CATCH_UP_GAP := 650.0
 const JAM_SECS := 3.0
 const GOAT_DEPTH := 90.0
 const CATCH_SPAN := 0.70
+const GOAT_R := 18.0
+const GOAT_REACH := 26.0
+const GOAT_BACK := 38.0
+const HELD_SOUNDS := ["BLEAT!", "BAA!"]
 
 # Rolling boulder hazards
 const BOULDER_FIRST := 1.6
@@ -78,6 +83,7 @@ var jam_at := Vector2(INF, INF)
 var kerb_blocks: Array[Rect2] = []
 var jammed_now := false
 var freed_now := false
+var squad = ChaseSquadScript.new()
 
 # Rolling boulders in flight: {"from": Vector2, "at": Vector2, "target": Vector2, "t": float, "lead": float}
 var boulders: Array[Dictionary] = []
@@ -100,6 +106,12 @@ func setup(m: Node2D, start_front_y: float, corridor_cx: float, corridor_half: f
 	dust_puffs.clear()
 	boulder_t = BOULDER_FIRST
 	position = Vector2(cx, front_y)
+	var slots: Array = []
+	var mw := half * CATCH_SPAN - 22.0
+	for g: Array in HERD:
+		slots.append(float(g[0]) * mw)
+	squad.setup(slots, Vector2(cx, front_y), GOAT_R, GOAT_REACH, GOAT_BACK)
+	squad.leap_low = true
 
 
 func advance(delta: float, gap := -1.0, aim := 0.0) -> void:
@@ -113,6 +125,7 @@ func advance(delta: float, gap := -1.0, aim := 0.0) -> void:
 		cur_speed = 0.0
 		if jam_t <= 0.0:
 			freed_now = true
+		_run(delta)
 		queue_redraw()
 		return
 
@@ -120,7 +133,7 @@ func advance(delta: float, gap := -1.0, aim := 0.0) -> void:
 	var mult := 1.0 + SURGE * leap
 	if gap > CATCH_UP_GAP:
 		mult = maxf(mult, CATCH_UP)
-	cur_speed = speed * mult
+	cur_speed = speed * mult * squad.pace()
 	front_y += cur_speed * delta
 
 	for i in range(jams.size()):
@@ -137,9 +150,16 @@ func advance(delta: float, gap := -1.0, aim := 0.0) -> void:
 
 	var target_x := cx + clampf(aim, -half * 0.55, half * 0.55)
 	var steer: float = (target_x - position.x) * 2.2
-	position.x += steer * delta
+	position.x = clampf(position.x + steer * delta, cx - half * 0.55, cx + half * 0.55)
+	sway = position.x - cx
 	position.y = front_y
+	_run(delta)
 	queue_redraw()
+
+
+func _run(delta: float) -> void:
+	if main != null:
+		squad.run(main, delta, Vector2(position.x, front_y), cur_speed if jam_t <= 0.0 else 0.0, false, HELD_SOUNDS, false, "")
 
 
 func _tick_boulders(delta: float) -> void:
@@ -261,13 +281,11 @@ func boulder_warning() -> bool:
 
 
 func gap_to(p: Vector2) -> float:
-	return p.y - front_y
+	return p.y - squad.front()
 
 
 func caught(p: Vector2) -> bool:
-	if p.y <= front_y and p.y >= front_y - GOAT_DEPTH * 0.7:
-		return absf(p.x - position.x) <= half * CATCH_SPAN
-	return p.y < front_y - GOAT_DEPTH * 0.7
+	return squad.caught(p)
 
 
 func jammed() -> bool:
@@ -275,7 +293,7 @@ func jammed() -> bool:
 
 
 func threat_boundary() -> float:
-	return front_y
+	return squad.front()
 
 
 func sweep_junk(_junk: Array) -> int:
@@ -299,15 +317,17 @@ func _draw() -> void:
 		if i % 3 == 0:
 			b.coarse(Vector2(dx + 9.0, -96.0 - f * 120.0), 3.0 * (1.0 - f) + 1.0, Color(Montserrat.PEBBLES[i % 5], 1.0 - f))
 	var stuck := jam_t > 0.0
-	for i in range(HERD.size()):
+	for i in range(mini(HERD.size(), squad.members.size())):
 		var g: Array = HERD[i]
-		var x := float(g[0]) * (mw - 22.0)
 		var lead := i == LEAD
-		var nose := Vector2(x, -float(g[2]))
+		var nose := (squad.members[i]["pos"] as Vector2) - global_position + Vector2(0.0, -float(g[2]))
 		if stuck and lead:
 			# horns wedged: he heaves at it and goes nowhere
 			nose += Vector2(sin(rumble * 34.0) * 3.0, -8.0 + absf(sin(rumble * 9.0)) * 5.0)
-		_goat(b, nose, float(g[1]), rumble * (5.0 if stuck else 15.0) + float(i) * 1.7, lead, float(g[3]))
+		var hop: float = squad.leap_height(i)
+		if hop > 0.01:
+			b.circle(nose + Vector2(0.0, -6.0), 14.0 * float(g[1]) * (1.0 - 0.3 * hop), Color(0.06, 0.05, 0.08, 0.28 * (1.0 - 0.35 * hop)))
+		_goat(b, nose + Vector2(0.0, -hop * 22.0), float(g[1]) * (1.0 + 0.14 * hop), rumble * (5.0 if stuck else 15.0) + float(i) * 1.7, lead, float(g[3]))
 	b.flush()
 
 

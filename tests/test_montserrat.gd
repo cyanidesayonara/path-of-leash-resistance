@@ -192,6 +192,21 @@ func _run() -> void:
 	var ghits0: int = gt.hits
 	gt._resolve_boulder_impact({"target": m.human.global_position})
 	_check(gt.hits == ghits0 + 1 and m.human.state == m.human.HState.STUMBLE, "boulder can bump your human too")
+	_check(gt.squad.leap_low and gt.squad.members.size() == 5, "goat herd uses a 5-member leaping squad")
+	# Low obstacle triggers a leap instead of blocking; tall obstacle resolves round
+	var keep_bl: Array = m.bypasser_blockers.duplicate()
+	m.bypasser_blockers = [
+		{"id": "bench_probe", "rect": Rect2(m.walk_cx - 20.0, -2500.0, 40.0, 20.0)},
+		{"id": "pole_probe", "center": Vector2(m.walk_cx, -2400.0), "radius": 14.0},
+	] as Array[Dictionary]
+	gt.squad.reseat(m, Vector2(m.walk_cx, -2500.0))
+	gt.squad._gather(m, -2500.0)
+	gt.squad.tick(m, 0.05, Vector2(m.walk_cx, -2462.0), 138.0)
+	_check(gt.squad.leap_height(2) > 0.0, "goat leaps over a low bench (hop %.2f)" % gt.squad.leap_height(2))
+	var resolved: Vector2 = gt.squad._resolve(m, Vector2(m.walk_cx, -2400.0))
+	_check(resolved.distance_to(Vector2(m.walk_cx, -2400.0)) >= 14.0 + gt.GOAT_R - 0.5,
+		"tall obstacle still pushes the goat round it")
+	m.bypasser_blockers.assign(keep_bl)
 	gt.queue_free()
 
 	if failures.is_empty():
