@@ -119,23 +119,116 @@ fix is the missing check.
 - Art from code where it can be: Blender driven by Python, preview renders
   reviewed as contact sheets like the shots here.
 
+### Lessons from the 3D walk on the portfolio site
+
+`cyanidesayonara/portfolio-site`, `/walk` (`src/scripts/walk/`, handover
+`docs/3d-walk-handover.md`, specs in `docs/superpowers/specs/`): a 3D
+walkable miniature of Badalona in Three.js and TypeScript, built 2026-11-21
+to 2026-12-01. About 27,000 lines in 87 modules, 18 test files, a dozen
+districts streamed in and out, quests, chases and bosses. It is, in effect,
+PoLR 2's first prototype, and it already answers several of the hard parts
+above. Read it before building anything.
+
+**Proven, keep it:**
+- **The rope works in 3D.** `leash.ts` ports this game's verlet rope to
+  metres on the ground plane (68 px = 1 m, a 5 m leash, 120 Hz), and its
+  tests were ported from this repo's. Two fixes made it feel right: each
+  segment remembers which side of a thin pole it was on, so a sprint cannot
+  pull the rope through it, and that lock relaxes above 1.35x stretch and
+  during a whirl, so coils still slip off. The visible rope is one
+  preallocated tube rewritten in place (`ropeTube.ts`): one draw call.
+- **A camera that shows the leash.** `camera.ts` is pure, tested rules: it
+  recentres behind the dog only while she runs away from it, never in a
+  whirl, and the controls keep their yaw while a key is held. Circling a pole
+  used to spin the view 794 degrees in 8 s; now 39. Anything between camera
+  and dog dithers away (`fade.ts`), except the pair and the rope.
+- **Layout as data.** `data/seafront.json` (zones, streets, blocks with
+  heights and facade styles, landmarks, points of interest) drives geometry,
+  colliders, the minimap and distant stand-ins from one source: the "one
+  world registry" rule above, already working. Real positions come from
+  OpenStreetMap, projected onto the game's axes and squeezed to about a
+  quarter scale.
+- **Draw calls held flat.** Static geometry goes straight into merged,
+  vertex-coloured chunk buffers (`meshbuilder.ts DirectBuilder`), districts
+  stream in within 80 m and out past 170 m under a 4 ms per-frame budget
+  (`world.ts Streamer`), with plain stand-ins beyond; about 600 to 700 draw
+  calls on desktop against a budget of 770.
+- **Logic apart from looks, per feature.** Each chase, boss and set piece is
+  a `*Logic.ts` state machine with its own test, beside a `*.ts` that draws
+  it: the sim/presentation split, done feature by feature.
+- **A test API on the live game.** `?walktest` adds a frame-time and
+  draw-call readout and `window.__walk` (`key()`, `tick(frames)`,
+  `teleport()`), so the game can be driven and asserted on headlessly, plus
+  a CDP smoke check in CI.
+- **Recorded CC0 sound effects** with credits and positional panning, beside
+  the synthesized music (`public/audio/sfx/CREDITS.md`).
+
+**What hurt, avoid it:**
+- **Giant orchestrators again.** `game3d.ts` is 3,233 lines and `level.ts`
+  2,103: the same shape as this game's `main.gd`. Start with the split, not
+  after the pain.
+- **Placement spread over constants.** Districts each had a local frame and
+  an offset (`HILL_DX`, `MARINA_DX`, `RONDA_DZ`), and seams, clamps, minimap
+  markers and pickups lived in different files, so moving the map to match
+  the real town needed a prep step just to find every place a position was
+  written, then five migration PRs. Plan the whole map from real data first,
+  and keep every position in the layout data.
+- **The rope has no height.** It lies in loops for a moment after a teleport,
+  and a real fix needs simulated rope height. In 3D the rope should be 3D
+  from the start (over a bench, round a raised kerb).
+- **Budgets checked by hand.** Some wide views go over 770 draw calls; it
+  was found by looking. Make the budget a test over a set of camera
+  positions per district.
+- **Throwaway harnesses.** The stress test (random input from many spots,
+  checking for NaNs and leaving the bounds) was never saved. Save every
+  harness as a tool.
+- **Scenery that looks walkable but is not** (streets between new blocks,
+  the C-31): a player reads it as a bug. Everything that looks walkable is,
+  or is fenced.
+- **Never tested on a phone.**
+
+**Direction it suggests** (to confirm with Santtu, not decided):
+- **A connected town, not a row of corridors.** The walk is one place made
+  of districts with their own quests, a pipicà each, metro and train links,
+  and goals grouped by area. PoLR 2 could be a few such towns or
+  neighbourhoods rather than 55 separate walks.
+- **Grounded set pieces.** In the walk Santtu turned bosses into everyday
+  events: the Roman guardian into a school trip, the boat wake into a
+  Llevant swell, the boars into a sow and her young you give a wide berth,
+  the lane chases into a delivery rush, storm runoff, a trolley train and
+  delivery riders. A different tone from this game's statue bosses.
+- **Engine.** The walk shows that the web can carry it at about 700 draw
+  calls; its handover says the plan is to move to Godot if the town
+  outgrows the web. Deciding this early decides what carries over: GDScript
+  sim from this game, or TypeScript from the walk.
+- **Real places, made-up businesses** (the walk's rule): public places and
+  landmarks where they really are, shops and brands with parody names, and
+  nothing that identifies Santtu's home.
+
 ### Milestones
 
 0. **Groundwork inside PoLR 1, now.** The world registry and the sim/draw
    separation, as behaviour-preserving refactors proven by the behaviour
    snapshot. This also fixes PoLR 1's threats-through-solids class of bug at
    its root, so it is worth doing for this game alone.
-1. **Camera prototype** (a few days): the pair and the rope on one street in
-   3D, three cameras, answering whether a wound leash still reads.
-2. **Vertical slice** (a few weeks): one street with a chase, finished art
-   quality, scenario tests and audits in place, on Windows.
+1. **Learn from the walk** (a day or two): play `/walk` with PoLR 2 in mind,
+   list what is fun and what is not, and settle the engine. The 3D rope and
+   the follow camera are already answered there, so the camera prototype
+   this plan first called for is mostly done.
+2. **Vertical slice** (a few weeks): one district with a chase, finished art
+   quality, scenario tests, audits and budgets in place, built to the
+   architecture rules above.
 3. **Decide** with the slice in hand: go, rescope, or a 2D sequel instead.
 4. **Production** in seasons of levels, each shipped like a PoLR 1 release.
 
 ### Decisions for Santtu
 
-- Is it still the 3D corridor game above, or has the idea moved (a 2D
-  sequel with new mechanics; co-op first)?
+- Is it still the 3D corridor game above, or the connected town the
+  portfolio walk became, or something else (a 2D sequel; co-op first)?
+- Engine: Godot 4 (carry over this game's sim and tools) or Three.js and
+  TypeScript (carry over the walk, play in the browser)?
+- Tone: this game's cartoon statue bosses, the walk's everyday events, or a
+  mix?
 - Scope: how many walks, and which carry over from PoLR 1?
 - Co-op: local couch co-op only, or online too (online is a large extra)?
 - Platforms and price: Windows and Store first, Steam; web optional?
