@@ -4127,6 +4127,59 @@ static func build_bypasser_blockers(m: Node2D) -> void:
 		})
 
 
+# Trees and authored wrap_rects() furniture are built inside build_entities(),
+# after build_bypasser_blockers() (and the challenger prop in _spawn_challenger()).
+# Append them here so routes, junk placement and chase threats see every solid
+# the leash and bodies meet; small furniture is light (bonked) and big furniture
+# or trees are heavy. Safe to call more than once.
+static func append_entity_blockers(m: Node2D) -> void:
+	var existing: Array[Rect2] = []
+	var has_trees := false
+	var prop_i := 0
+	var furn_i := 0
+	for bl: Dictionary in m.bypasser_blockers:
+		var bid := String(bl.get("id", ""))
+		if bid.begins_with("tree_"):
+			has_trees = true
+		elif bid.begins_with("prop_"):
+			prop_i += 1
+		elif bid.begins_with("furniture_"):
+			furn_i += 1
+		if bl.has("rect"):
+			existing.append(bl["rect"])
+		else:
+			var c: Vector2 = bl["center"]
+			var rr: float = float(bl["radius"])
+			existing.append(Rect2(c - Vector2(rr, rr), Vector2(rr, rr) * 2.0))
+	if not has_trees:
+		for i in range(m.trees.size()):
+			var tp: Vector2 = m.trees[i]
+			m.bypasser_blockers.append({
+				"id": "tree_%d" % i,
+				"center": tp,
+				"radius": m.TREE_RADIUS,
+			})
+			existing.append(Rect2(tp - Vector2(m.TREE_RADIUS, m.TREE_RADIUS), Vector2(m.TREE_RADIUS, m.TREE_RADIUS) * 2.0))
+	for r: Rect2 in m.rope_rects:
+		if r.size.x <= 0.0 or r.size.y <= 0.0 or r.size.x >= 700.0 or r.size.y >= 500.0:
+			continue
+		var covered := false
+		for er: Rect2 in existing:
+			if er.grow(6.0).encloses(r):
+				covered = true
+				break
+		if covered:
+			continue
+		var is_light := maxf(r.size.x, r.size.y) <= 64.0 and r.size.x * r.size.y <= 2400.0
+		if is_light:
+			m.bypasser_blockers.append({"id": "prop_%d" % prop_i, "rect": r})
+			prop_i += 1
+		else:
+			m.bypasser_blockers.append({"id": "furniture_%d" % furn_i, "rect": r})
+			furn_i += 1
+		existing.append(r)
+
+
 # The stretches, as (top, bottom) in y, between lo and hi where the building
 # line on this side stays at or inside sw_l/sw_r: where the straight wall can
 # stand without standing on the path. Sampled every STRAIGHT_STEP px.
