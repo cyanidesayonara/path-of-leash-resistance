@@ -18,37 +18,34 @@ Santtu, 2026-12-01: polish gameplay and mechanics now the campaign is done;
 chases and bosses challenging but beatable with a bit of skill, and no threat
 passing through solid things as if they were not there.
 
-1. **The goats leap.** Montserrat's herd walks through 33 things. Goats
-   hop over or onto anything low and go round anything tall.
-   Checks: 0 GHOST on montserrat. Feel: the herd bounding over benches.
-2. **The five stray ghosts** (boars_3, aeroport_solid_2, cremada_solid_2,
+1. **The five stray ghosts** (boars_3, aeroport_solid_2, cremada_solid_2,
    one on atraccions, Els Senglars'), then **the bosses through the same
    audit**: extend `threat_ghosts.gd` to boss fights.
-3. **Boss passes, in campaign order:** Els Lleons (El Port), La Lleona
+2. **Boss passes, in campaign order:** Els Lleons (El Port), La Lleona
    (Girona), El Gat (Rambla del Raval). Use the `boss-pass` skill. El Mamut
    and El Drac are done (PRs 742, 743).
-4. **Chase passes where the audit or play finds more:** Les Atraccions'
+3. **Chase passes where the audit or play finds more:** Les Atraccions'
    mascots were looked at and left; revisit with the rubber band in.
-5. **Every goal on every walk is achievable and makes sense.** A tool that
+4. **Every goal on every walk is achievable and makes sense.** A tool that
    lists each walk's goals and whether the autowalk or a scripted playtest
    can meet them; fix the ones nobody can.
 
 ## Next: finish and ship
 
-6. **v1.79 release notes** once the items above land (Store "What's new",
+5. **v1.79 release notes** once the items above land (Store "What's new",
    itch notes; `release-notes-before-tag` in memory). Tag only on Santtu's
    word, after a manual full CI run on main.
-7. **Solid objects pass:** bollards solid, queue ropes topple; audit every
+6. **Solid objects pass:** bollards solid, queue ropes topple; audit every
    object a dog or human can walk through.
-8. **Text polish pass:** every subtitle, dare, goal and marketing line, in
+7. **Text polish pass:** every subtitle, dare, goal and marketing line, in
    the voice of AGENTS.md (no serial commas).
-9. **Website:** Santtu wants more work on the site; ask what first.
-10. **1.8 finishing pass:** city-map walk select, postcards, credits, the
-    Store accessibility declaration after a real pass, stars and bones
-    balanced over 55 walks.
-11. **2.0 product:** Steam groundwork (name check, page, GIF-first trailer),
+8. **Website:** Santtu wants more work on the site; ask what first.
+9. **1.8 finishing pass:** city-map walk select, postcards, credits, the
+   Store accessibility declaration after a real pass, stars and bones
+   balanced over 55 walks.
+10. **2.0 product:** Steam groundwork (name check, page, GIF-first trailer),
     the music pass, browser portals. No ads, no in-app purchases.
-12. **Google Play:** on hold until a developer account exists.
+11. **Google Play:** on hold until a developer account exists.
 
 ## Housekeeping
 
