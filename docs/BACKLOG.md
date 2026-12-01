@@ -18,45 +18,37 @@ Santtu, 2026-12-01: polish gameplay and mechanics now the campaign is done;
 chases and bosses challenging but beatable with a bit of skill, and no threat
 passing through solid things as if they were not there.
 
-1. **Wrecks for the plowing threats.** The sweeper, the Dimoni, the snowcat
-   and the flood run things over (the audit: 7, 26, 21 STANDING) and the
-   thing stays drawn standing. On impact it tips or breaks with debris, stops
-   being solid, and lies fallen until it scrolls off the top (a threat never
-   comes back, so nothing has to persist off screen). Trees, walls and
-   buildings still stop them (the jam). The flood plows everything light.
-   Checks: the audit shows 0 STANDING and 0 GHOST for these four. Feel: the
-   sweeper's path is a trail of knocked bins and bent posts.
-2. **The goats leap.** Montserrat's herd walks through 33 things. Goats
+1. **The goats leap.** Montserrat's herd walks through 33 things. Goats
    hop over or onto anything low and go round anything tall.
    Checks: 0 GHOST on montserrat. Feel: the herd bounding over benches.
-3. **The five stray ghosts** (boars_3, aeroport_solid_2, cremada_solid_2,
+2. **The five stray ghosts** (boars_3, aeroport_solid_2, cremada_solid_2,
    one on atraccions, Els Senglars'), then **the bosses through the same
    audit**: extend `threat_ghosts.gd` to boss fights.
-4. **Boss passes, in campaign order:** Els Lleons (El Port), La Lleona
+3. **Boss passes, in campaign order:** Els Lleons (El Port), La Lleona
    (Girona), El Gat (Rambla del Raval). Use the `boss-pass` skill. El Mamut
    and El Drac are done (PRs 742, 743).
-5. **Chase passes where the audit or play finds more:** Les Atraccions'
+4. **Chase passes where the audit or play finds more:** Les Atraccions'
    mascots were looked at and left; revisit with the rubber band in.
-6. **Every goal on every walk is achievable and makes sense.** A tool that
+5. **Every goal on every walk is achievable and makes sense.** A tool that
    lists each walk's goals and whether the autowalk or a scripted playtest
    can meet them; fix the ones nobody can.
 
 ## Next: finish and ship
 
-7. **v1.79 release notes** once the items above land (Store "What's new",
+6. **v1.79 release notes** once the items above land (Store "What's new",
    itch notes; `release-notes-before-tag` in memory). Tag only on Santtu's
    word, after a manual full CI run on main.
-8. **Solid objects pass:** bollards solid, queue ropes topple; audit every
+7. **Solid objects pass:** bollards solid, queue ropes topple; audit every
    object a dog or human can walk through.
-9. **Text polish pass:** every subtitle, dare, goal and marketing line, in
+8. **Text polish pass:** every subtitle, dare, goal and marketing line, in
    the voice of AGENTS.md (no serial commas).
-10. **Website:** Santtu wants more work on the site; ask what first.
-11. **1.8 finishing pass:** city-map walk select, postcards, credits, the
+9. **Website:** Santtu wants more work on the site; ask what first.
+10. **1.8 finishing pass:** city-map walk select, postcards, credits, the
     Store accessibility declaration after a real pass, stars and bones
     balanced over 55 walks.
-12. **2.0 product:** Steam groundwork (name check, page, GIF-first trailer),
+11. **2.0 product:** Steam groundwork (name check, page, GIF-first trailer),
     the music pass, browser portals. No ads, no in-app purchases.
-13. **Google Play:** on hold until a developer account exists.
+12. **Google Play:** on hold until a developer account exists.
 
 ## Housekeeping
 

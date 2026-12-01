@@ -237,6 +237,7 @@ const Outdoors := preload("res://systems/outdoors.gd")
 const NightFronts := preload("res://world/night_fronts.gd")
 const Arrival := preload("res://systems/arrival.gd")
 const HomeChase := preload("res://systems/home_chase.gd")
+const ChaseWrecks := preload("res://systems/chase_wrecks.gd")
 const CurrentFlow := preload("res://systems/current_flow.gd")
 const RunEvents := preload("res://systems/run_events.gd")
 const Goals := preload("res://systems/goals.gd")
@@ -545,6 +546,8 @@ var owner_wallet_lost := false       # and he got away with it, or it went down 
 var fountains: Array[Vector2] = []
 var body_pole_count := 0
 var bypasser_blockers: Array[Dictionary] = []
+var wrecked: Dictionary = {}
+var blocker_bodies: Dictionary = {}
 var drunk_amount := 0.0
 # what the "drink" goal asks for, and whether she has been told she managed it
 const DRINK_ENOUGH := 0.4
@@ -3011,6 +3014,8 @@ func canopy_trees() -> Array[Dictionary]:
 	var vt: float = view_lo(500.0)
 	var vb: float = view_hi(500.0)
 	for i in range(deco_pole_count):
+		if wrecked.has("pole_%d" % i):
+			continue
 		var p := poles[i]
 		if p.y < vt or p.y > vb:
 			continue
@@ -3018,6 +3023,8 @@ func canopy_trees() -> Array[Dictionary]:
 		if k != TREE_NONE:
 			_canopy.append({"p": p, "kind": k, "i": i, "r": _crown_r(k, i), "id": i})
 	for gi in range(trees.size()):
+		if wrecked.has("tree_%d" % gi):
+			continue
 		var t: Vector2 = trees[gi]
 		if t.y < vt or t.y > vb:
 			continue
@@ -3133,6 +3140,8 @@ func _build_overhead() -> void:
 	if lvl == "park":
 		_add_over(Over.BANDSTAND, 0, LevelBuild.PARK_BANDSTAND, LevelBuild.BANDSTAND_R + 14.0)
 	for i in range(deco_pole_count):
+		if wrecked.has("pole_%d" % i):
+			continue
 		if is_lamppost(i):
 			_add_over(Over.LAMP, i, poles[i], LAMP_HEAD_R)
 	for i in range(mini(stalls.size(), stall_kinds.size())):
@@ -3161,6 +3170,8 @@ func overhead_pieces() -> Array[Dictionary]:
 	var busking := Outdoors.busking(Game.weather, Game.hour)
 	for t: Dictionary in _over_all:
 		if float(t["bot"]) < vt or float(t["top"]) > vb:
+			continue
+		if int(t["over"]) == Over.LAMP and wrecked.has("pole_%d" % int(t["i"])):
 			continue
 		# a performer only puts an umbrella up in rain or snow
 		if int(t["over"]) == Over.BROLLY and busking:
@@ -3234,6 +3245,8 @@ func freedom_side_lamps(fracs: Array[float], inset: float, reach: float) -> Arra
 func street_night_lights() -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for i in range(deco_pole_count):
+		if wrecked.has("pole_%d" % i):
+			continue
 		if is_lamppost(i):
 			out.append(Vector3(poles[i].x, poles[i].y + 16.0, NIGHT_LAMP_R))
 	var side := -1.0
@@ -11089,7 +11102,10 @@ func _pickups(delta: float) -> void:
 	DogSkills.tick(self, delta)
 	var sniffing_now := false
 	var trough_drinking := false
-	for h in hydrants:
+	for hi in range(hydrants.size()):
+		if wrecked.has("hydrant_%d" % hi):
+			continue
+		var h = hydrants[hi]
 		if h.done:
 			continue
 		if dog.global_position.distance_to(h.pos) < 55.0 and dog.velocity.length() < 60.0:
@@ -11224,7 +11240,10 @@ func _bodily(delta: float) -> void:
 	# No free refills: the tank only refills at water - fountains,
 	# bowls, the beach shower - drunk standing still, like a lady.
 	var fountain_drinking := false
-	for f in fountains:
+	for fi in range(fountains.size()):
+		if wrecked.has("fountain_%d" % fi):
+			continue
+		var f := fountains[fi]
 		var reach := Reial.FOUNTAIN_DRINK_R if lvl == "reial" else 34.0
 		if dog.global_position.distance_to(f) < reach and dog.velocity.length() < 40.0:
 			fountain_drinking = true
@@ -11568,7 +11587,10 @@ const MARKABLE_PARK_KINDS := ["post", "shrub", "log", "rock", "driftwood", "tyre
 func _nearest_markable(pos: Vector2) -> Vector2:
 	var best := Vector2(INF, INF)
 	var best_d := 42.0
-	for h in hydrants:
+	for hi in range(hydrants.size()):
+		if wrecked.has("hydrant_%d" % hi):
+			continue
+		var h = hydrants[hi]
 		var hp: Vector2 = h.pos
 		if not marks.has(hp):
 			var d := pos.distance_to(hp)
@@ -12369,7 +12391,10 @@ func _nearest_pole_to(pos: Vector2, max_d: float) -> Vector2:
 func nearest_bench(pos: Vector2):
 	var best = null
 	var best_d := 380.0
-	for b in benches:
+	for bi in range(benches.size()):
+		if wrecked.has("bench_%d" % bi):
+			continue
+		var b := benches[bi]
 		var d := pos.distance_to(b)
 		if d < best_d:
 			best_d = d
@@ -12701,7 +12726,7 @@ func _draw_section(sec: String, key: Array, vt: float, vb: float, draw: Callable
 		draw.call(vt, vb)
 		return
 	var want_lod := _wc.lod if _wc != null else false
-	var full := [Game.weather, Game.hour, detour_active, tutorial_mode, want_lod] + key
+	var full := [Game.weather, Game.hour, detour_active, tutorial_mode, want_lod, wrecked.size()] + key
 	var cy: float = cam.position.y
 	if sc.rec == null or full != sc.key or absf(cy - sc.cam) > SECTION_BAND:
 		var rec := ShapeBatch.new()
@@ -12729,6 +12754,8 @@ func _draw_furniture(vt: float, vb: float) -> void:
 	# (same physics, different soul); at night their light is
 	# world/light_layer.gd's
 	for i in range(deco_pole_count):
+		if wrecked.has("pole_%d" % i):
+			continue
 		var p := poles[i]
 		if p.y < vt - 60.0 or p.y > vb + 60.0:
 			continue
@@ -12793,7 +12820,10 @@ func _draw_furniture(vt: float, vb: float) -> void:
 	# benches
 	# benches: three slats on cast-iron ends, each slat a soft plank lit on
 	# its upper-left, and the shadow of something knee high
-	for b in benches:
+	for bi in range(benches.size()):
+		if wrecked.has("bench_%d" % bi):
+			continue
+		var b := benches[bi]
 		if b.y < vt - 60.0 or b.y > vb + 60.0:
 			continue
 		if walk_mod != null and walk_mod.has_method("draw_bench"):
@@ -12824,7 +12854,10 @@ func _draw_furniture(vt: float, vb: float) -> void:
 		_wc.draw_circle(seat, 6.5, Color(0.58, 0.44, 0.3))
 		_wc.arc(seat, 6.5, PI * 1.15, PI * 1.85, 8, Color(0.4, 0.3, 0.2), 3.0)
 	# fountains: where the tank refills
-	for f in fountains:
+	for fi in range(fountains.size()):
+		if wrecked.has("fountain_%d" % fi):
+			continue
+		var f := fountains[fi]
 		if lvl == "trail":
 			break     # El Bosc drinks from the stream, which draws itself
 		if f.y < vt - 80.0 or f.y > vb + 80.0:
@@ -13221,7 +13254,10 @@ func _draw_world() -> void:
 	# city's cast-iron bollard, the most important object in the world if you
 	# are a dog; a walk with its own (draw_bollard) or a park, beach, hall or
 	# plaça draws what gets marked there.
-	for h in hydrants:
+	for hi in range(hydrants.size()):
+		if wrecked.has("hydrant_%d" % hi):
+			continue
+		var h = hydrants[hi]
 		var hp: Vector2 = h.pos
 		if hp.y < vt - 40.0 or hp.y > vb + 40.0:
 			continue
@@ -13354,6 +13390,8 @@ func _draw_world() -> void:
 	# the chairs by Dia de Partit's terrace jump when it is kicked
 	var kick := terrace_kick if lvl == "partit" else 0.0
 	_draw_section("furniture", [kick], vt, vb, _draw_furniture)
+	if not wrecked.is_empty():
+		ChaseWrecks.draw(self, _wc, vt, vb)
 	# parked service vans, half on the walkway, hazards blinking in spirit
 	# The service van: the biggest object in the game and, until now, a white
 	# rectangle with four black tabs. A van seen from above is a roof - so it

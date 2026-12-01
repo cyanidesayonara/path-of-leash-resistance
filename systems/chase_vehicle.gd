@@ -2,6 +2,7 @@ class_name ChaseVehicle
 extends RefCounted
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
+const ChaseWrecks := preload("res://systems/chase_wrecks.gd")
 
 # A chase threat that is one big cartoon machine (the street sweeper, the
 # Dimoni's float): it barrels down the walk and cares about what is in its
@@ -118,7 +119,7 @@ func bonk(m: Node2D, body: Rect2, delta: float) -> bool:
 	var hit := false
 	for bl: Dictionary in _blockers:
 		var id := String(bl.get("id", ""))
-		if not _is(id, LIGHT) or _bonked.has(id):
+		if not _is(id, LIGHT) or _bonked.has(id) or (m != null and m.wrecked.has(id)):
 			continue
 		var r := _rect(bl)
 		if not body.intersects(r):
@@ -127,6 +128,9 @@ func bonk(m: Node2D, body: Rect2, delta: float) -> bool:
 		bonk_t = BONK_SECS
 		bonk_at = r.get_center()
 		hit = true
+		if m != null:
+			var push_x := signf(r.get_center().x - body.get_center().x) * 0.4
+			ChaseWrecks.wreck(m, bl, Vector2(push_x, 1.0))
 		for k in range(10):
 			var a := -PI * 0.5 + (float(k) / 9.0 - 0.5) * 2.6
 			_debris.append({"p": bonk_at, "v": Vector2.from_angle(a) * (120.0 + float(k % 3) * 70.0) + Vector2(0.0, 90.0),
@@ -138,22 +142,27 @@ func bonk(m: Node2D, body: Rect2, delta: float) -> bool:
 # once each; throws the bits like a bonk. The threat holds it SLAM_SECS.
 # Returns the side the thing was on (-1 west, 1 east) or 0 for none.
 func slam(m: Node2D, body: Rect2, cx: float) -> float:
+	var hit_side := 0.0
 	for bl: Dictionary in _blockers:
 		var id := String(bl.get("id", ""))
-		if _is(id, LIGHT) or _slammed.has(id):
+		if _is(id, LIGHT) or _slammed.has(id) or (m != null and m.wrecked.has(id)):
 			continue
 		var r := _rect(bl)
-		if not body.grow(-8.0).intersects(r):
+		if not body.grow(-6.0).intersects(r):
 			continue
 		_slammed[id] = true
 		bonk_t = BONK_SECS
 		bonk_at = Vector2(r.get_center().x, body.end.y)
+		var side := signf(r.get_center().x - cx) if absf(r.get_center().x - cx) > 1.0 else 1.0
+		if m != null:
+			ChaseWrecks.wreck(m, bl, Vector2(side * 0.5, 1.0))
 		for k in range(16):
 			var a := -PI * 0.5 + (float(k) / 15.0 - 0.5) * 3.0
 			_debris.append({"p": bonk_at, "v": Vector2.from_angle(a) * (160.0 + float(k % 4) * 60.0) + Vector2(0.0, 120.0),
 				"t": 0.6 + float(k % 4) * 0.08, "c": k % 3})
-		return signf(r.get_center().x - cx) if absf(r.get_center().x - cx) > 1.0 else 1.0
-	return 0.0
+		if hit_side == 0.0:
+			hit_side = side
+	return hit_side
 
 
 # its speed share while it judders over something

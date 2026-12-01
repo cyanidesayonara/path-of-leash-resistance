@@ -129,6 +129,7 @@
 
 # Chase vehicle (swerves round heavy things, bonks over light ones) test
 --headless --path . --script res://tests/test_chase_vehicle.gd
+--headless --path . --script res://tests/test_chase_wrecks.gd
 
 # Home-leg chase wiring test
 # the autowalk steps cannot reach the chase's "caught" branch (the bot is
