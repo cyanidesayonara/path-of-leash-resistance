@@ -403,6 +403,19 @@ func _run() -> void:
 	_check(boss.state == BL.State.CONTENT, "settled into CONTENT")
 	_check(m.lleons_settled, "battle won recorded in main.lleons_settled")
 
+	# 10. Solids & banner coverage
+	for st: int in [BL.State.PROWL, BL.State.PINCER_STRIKE, BL.State.ROAR_BLAST, BL.State.RUSH_CHARGE, BL.State.WRAPPED]:
+		boss.state = st
+		_check(boss.status() != "", "status() has copy for state %d" % st)
+	boss.lion_a.pos = Vector2(640.0, -4380.0)
+	boss._push_from_solids(boss.lion_a)
+	var min_d := INF
+	for bl: Dictionary in m.bypasser_blockers:
+		var bid := String(bl.get("id", ""))
+		if bid == "hydrant_4":
+			min_d = (boss.lion_a.pos as Vector2).distance_to(bl["center"])
+	_check(min_d >= BL.BODY_R, "lion pushed clear of hydrant_4 (dist %.1f)" % min_d)
+
 	m.queue_free()
 	await process_frame
 	print("test_lleons: %d checks, %d failures" % [checks, failures.size()])

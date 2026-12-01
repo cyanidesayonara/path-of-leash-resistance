@@ -166,7 +166,7 @@ func _run_boss(level: String, boss: RefCounted, secs: float) -> void:
 	while t < secs:
 		await physics_frame
 		t += dt
-		if boss.in_fight():
+		if boss.in_fight() and int(boss.get("state")) != 1:
 			_audit_bodies(_boss_bodies(boss), null, null, null, t, boss)
 	print("THREAT GHOSTS %s (boss): %d ghost, %d standing, %d unlisted (%.0f s played)" % [
 		level, counts["GHOST"], counts["STANDING"], counts["UNLISTED"], t])

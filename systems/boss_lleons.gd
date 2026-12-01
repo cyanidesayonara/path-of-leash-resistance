@@ -481,6 +481,8 @@ func _tick_prowl(delta: float) -> void:
 	var target_b: Vector2 = dp + Vector2(120.0, -40.0)
 	lion_a.pos = (lion_a.pos as Vector2).move_toward(target_a, 110.0 * delta)
 	lion_b.pos = (lion_b.pos as Vector2).move_toward(target_b, 110.0 * delta)
+	_push_from_solids(lion_a)
+	_push_from_solids(lion_b)
 	lion_a.face_dir = (dp - (lion_a.pos as Vector2)).normalized()
 	lion_b.face_dir = (dp - (lion_b.pos as Vector2)).normalized()
 
@@ -520,6 +522,8 @@ func _tick_pincer_strike(delta: float) -> void:
 	_hold_human()
 	lion_a.pos = (lion_a.pos as Vector2).move_toward(pincer_targets[0], PINCER_SPEED * delta)
 	lion_b.pos = (lion_b.pos as Vector2).move_toward(pincer_targets[1], PINCER_SPEED * delta)
+	_push_from_solids(lion_a)
+	_push_from_solids(lion_b)
 
 	var dp: Vector2 = main.dog.global_position
 	var hp_pos: Vector2 = main.human.global_position
@@ -608,6 +612,8 @@ func _start_rush() -> void:
 	rush_hit = false
 	lion_a.pos = rush_starts[0]
 	lion_b.pos = rush_starts[1]
+	_push_from_solids(lion_a)
+	_push_from_solids(lion_b)
 	lion_a.face_dir = (rush_ends[0] - rush_starts[0]).normalized()
 	lion_b.face_dir = (rush_ends[1] - rush_starts[1]).normalized()
 	rush_cd = RUSH_COOLDOWN
@@ -624,6 +630,8 @@ func _tick_rush_charge(delta: float) -> void:
 	_hold_human()
 	lion_a.pos = lion_a.pos.move_toward(rush_ends[0], rush_speeds[0] * delta)
 	lion_b.pos = lion_b.pos.move_toward(rush_ends[1], rush_speeds[1] * delta)
+	_push_from_solids(lion_a)
+	_push_from_solids(lion_b)
 	var dp: Vector2 = main.dog.global_position
 	# run over on the way: once a rush
 	if _tether_bump_check():
@@ -753,6 +761,49 @@ func _tick_content(_delta: float) -> void:
 
 func _lion(k: int) -> Dictionary:
 	return lion_a if k == 0 else lion_b
+
+
+# Keep each bronze lion clear of bollards, plinths, crane and posts on the quay.
+func _push_from_solids(lion: Dictionary) -> void:
+	if main == null:
+		return
+	var p: Vector2 = lion.pos
+	for _pass in range(3):
+		var moved := false
+		for bl: Dictionary in main.bypasser_blockers:
+			var bid := String(bl.get("id", ""))
+			if bid.begins_with("manhole_") or bid.begins_with("cellar_"):
+				continue
+			if bl.has("rect"):
+				var r: Rect2 = (bl["rect"] as Rect2).grow(BODY_R)
+				if r.has_point(p):
+					var dl := p.x - r.position.x
+					var dr := r.end.x - p.x
+					var dt := p.y - r.position.y
+					var db := r.end.y - p.y
+					var mn := minf(minf(dl, dr), minf(dt, db))
+					if mn == dl:
+						p.x = r.position.x
+					elif mn == dr:
+						p.x = r.end.x
+					elif mn == dt:
+						p.y = r.position.y
+					else:
+						p.y = r.end.y
+					moved = true
+			else:
+				var c: Vector2 = bl["center"]
+				var rr: float = float(bl["radius"]) + BODY_R
+				var d := p - c
+				if d.length_squared() < rr * rr:
+					var dir := d.normalized() if d.length() > 0.5 else Vector2.DOWN
+					p = c + dir * rr
+					moved = true
+		p.x = clampf(p.x, ARENA_X.x - 40.0, ARENA_X.y + 40.0)
+		p.y = clampf(p.y, ARENA_Y.x - 40.0, ARENA_Y.y + 40.0)
+		if not moved:
+			break
+	lion.pos = p
 
 
 # --- The mooring bollards ------------------------------------------------------
@@ -1050,11 +1101,11 @@ func _update_fx(delta: float) -> void:
 
 func status() -> String:
 	match state:
-		State.PINCER_WARN:
+		State.PINCER_WARN, State.PINCER_STRIKE:
 			return I18n.t("boss_lleons_pincer")
-		State.ROAR_WARN:
+		State.ROAR_WARN, State.ROAR_BLAST:
 			return Prompts.fill(I18n.t("boss_lleons_roar"))
-		State.RUSH_WARN:
+		State.RUSH_WARN, State.RUSH_CHARGE:
 			return I18n.t("boss_lleons_rush")
 		State.STUNNED:
 			if stun_net:
@@ -1064,8 +1115,12 @@ func status() -> String:
 			return Prompts.fill(I18n.t("boss_lleons_bump"))
 		State.STAND:
 			return I18n.t("boss_lleons_loop") % [legs_tied, LEGS_TO_TIE]
+		State.WRAPPED:
+			return I18n.t("boss_lleons_wrapped")
 		State.SAT:
 			return Prompts.fill(I18n.t("boss_lleons_settle"))
+	if in_fight() and not hush_banner():
+		return I18n.t("boss_lleons_prowl")
 	return ""
 
 
