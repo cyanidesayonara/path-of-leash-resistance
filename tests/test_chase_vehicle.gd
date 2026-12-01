@@ -99,7 +99,50 @@ func _run() -> void:
 	_check(is_nan(d.dodge_sway(m, 640.0, 0.0, -1200.0, 80.0, 180.0)), "a bench it does not swerve for")
 	_check(d.bonk(m, Rect2(560.0, -1100.0, 160.0, 160.0), DT) and not d.bonk(m, Rect2(560.0, -1100.0, 160.0, 160.0), DT),
 		"it bonks over the bench, once")
+	_check(Vehicle._is("prop_0", Vehicle.LIGHT), "small furniture (prop_) is light")
+	_check(not Vehicle._is("furniture_0", Vehicle.LIGHT) and not Vehicle._is("tree_0", Vehicle.LIGHT),
+		"big furniture and trees are heavy")
 	m.bypasser_blockers.assign(keep)
+
+	# --- entity blockers: trees and wrap_rects() furniture are listed ---
+	for lv: String in ["neteja", "atraccions"]:
+		var mlv: Node2D = m
+		if lv != "neteja":
+			game.level_id = lv
+			mlv = load("res://main.tscn").instantiate()
+			root.add_child(mlv)
+			if not mlv.is_node_ready():
+				await mlv.ready
+			for k in range(3):
+				await physics_frame
+			mlv._skip_title()
+			await physics_frame
+		var seen_ids := {}
+		var tree_count := 0
+		var rects: Array[Rect2] = []
+		for bl: Dictionary in mlv.bypasser_blockers:
+			var bid := String(bl.get("id", ""))
+			_check(not seen_ids.has(bid), "%s: blocker id %s is unique" % [lv, bid])
+			seen_ids[bid] = true
+			if bid.begins_with("tree_"):
+				tree_count += 1
+			rects.append(Vehicle._rect(bl))
+		_check(tree_count == mlv.trees.size(), "%s: all %d trees are in bypasser_blockers (got %d)" % [lv, mlv.trees.size(), tree_count])
+		var missing_rects := 0
+		for rr: Rect2 in mlv.rope_rects:
+			if rr.size.x <= 0.0 or rr.size.y <= 0.0 or rr.size.x >= 700.0 or rr.size.y >= 500.0:
+				continue
+			var covered := false
+			for br: Rect2 in rects:
+				if br.grow(6.0).encloses(rr):
+					covered = true
+					break
+			if not covered:
+				missing_rects += 1
+		_check(missing_rects == 0, "%s: every non-wall rope_rect is covered in bypasser_blockers (missing %d)" % [lv, missing_rects])
+		if mlv != m:
+			mlv.queue_free()
+			await process_frame
 
 	if failures.is_empty():
 		print("test_chase_vehicle: %d checks, OK" % checks)

@@ -26,7 +26,7 @@ const BONK_SECS := 0.35           # the judder of running something over
 const BONK_SLOW := 0.78           # its speed while it judders
 const SLAM_SECS := 1.3            # how long a heavy thing it hits holds it
 # what it flattens rather than goes round, by blocker id
-const LIGHT := ["pole_", "hydrant_", "bench_"]
+const LIGHT := ["pole_", "hydrant_", "bench_", "prop_"]
 # what it neither goes round nor feels: flat on the ground
 const FLAT := ["manhole_", "cellar_"]
 

@@ -1453,7 +1453,6 @@ func _ready() -> void:
 	_build_entities()
 	if walk_mod != null and walk_mod.has_method("build_layer"):
 		walk_mod.build_layer(self)
-	_spawn_cones()
 	_spawn_stream_find()
 	TonyHawk.setup_walk(self)
 	_build_quests()
@@ -1467,6 +1466,8 @@ func _ready() -> void:
 	_spawn_challenger()
 	_spawn_wallcats()
 	_spawn_guards()
+	LevelBuild.append_entity_blockers(self)
+	_spawn_cones()
 	# Scripts first needed mid-walk are compiled now, while the level loads
 	# anyway: load() keeps them, so the later load() calls cost nothing.
 	# Compiling ball.gd, freedog.gd and rival.gd on the spot was a 36-49 ms
