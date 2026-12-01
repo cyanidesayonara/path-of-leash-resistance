@@ -831,6 +831,50 @@ func _step_wide(delta: float) -> void:
 		pos.y = maxf(pos.y, PEDESTAL_POS.y)
 
 
+# Keep El Gat clear of benches, terraces, palms, kiosk and plinths while on the ground.
+func _push_from_solids(skip_pedestal: bool = true) -> void:
+	if main == null:
+		return
+	for _pass in range(3):
+		var moved := false
+		for bl: Dictionary in main.bypasser_blockers:
+			var bid := String(bl.get("id", ""))
+			if bid.begins_with("manhole_") or bid.begins_with("cellar_"):
+				continue
+			if bl.has("rect"):
+				var raw: Rect2 = bl["rect"]
+				if skip_pedestal and raw.has_point(PEDESTAL_POS):
+					continue
+				var r: Rect2 = raw.grow(BODY_R)
+				if r.has_point(pos):
+					var dl := pos.x - r.position.x
+					var dr := r.end.x - pos.x
+					var dt := pos.y - r.position.y
+					var db := r.end.y - pos.y
+					var mn := minf(minf(dl, dr), minf(dt, db))
+					if mn == dl:
+						pos.x = r.position.x
+					elif mn == dr:
+						pos.x = r.end.x
+					elif mn == dt:
+						pos.y = r.position.y
+					else:
+						pos.y = r.end.y
+					moved = true
+			else:
+				var c: Vector2 = bl["center"]
+				var rr: float = float(bl["radius"]) + BODY_R
+				var d := pos - c
+				var l := d.length()
+				if l < rr:
+					pos = c + (d / l if l > 0.5 else Vector2.RIGHT) * rr
+					moved = true
+		if not moved:
+			break
+	pos.x = clampf(pos.x, CORRIDOR_L + 60.0, CORRIDOR_R - 60.0)
+	pos.y = maxf(pos.y, PEDESTAL_POS.y)
+
+
 # His bulk comes round at `rate`; his feet come with it.
 func _turn(want: Vector2, rate: float, delta: float) -> void:
 	if want.length_squared() < 1.0e-6:
@@ -1084,7 +1128,7 @@ func tick_state(delta: float) -> void:
 				main.human.notice(I18n.t("w_huh_big_cat_today"), 2.2)
 			# rears up, then hops down off the front of his plinth
 			var from := START_PLINTH
-			var to := START_PLINTH + Vector2(0.0, -PLINTH_HALF.y - 34.0)
+			var to := START_PLINTH + Vector2(0.0, -PLINTH_HALF.y - BODY_R - 4.0)
 			if act_t < AWAKEN_HOP:
 				hop_z = minf(act_t / AWAKEN_ROAR, 1.0) * 12.0
 			else:
@@ -1133,6 +1177,7 @@ func tick_state(delta: float) -> void:
 			if not against:
 				pos.x = move_toward(pos.x, want_x, DRIFT_SPEED * delta)
 			_step_wide(delta)
+			_push_from_solids(false)
 			# near, or winding up to spring, he squares up to her; otherwise
 			# he walks the way he is facing
 			var d := dog_p.distance_to(pos)
@@ -1221,6 +1266,7 @@ func tick_state(delta: float) -> void:
 			state_t -= delta
 			pos += pounce_dir * SKID_SPEED * (state_t / SKID_TIME) * delta
 			pos.x = clampf(pos.x, CORRIDOR_L + 60.0, CORRIDOR_R - 60.0)
+			_push_from_solids(false)
 			update_leg_positions()
 			if fmod(state_t, 0.06) < delta:
 				_burst(pos - pounce_dir * 40.0, 2, DUST_COLOR, 30.0, 90.0, 5.0, 0.5)
@@ -1249,6 +1295,7 @@ func tick_state(delta: float) -> void:
 			else:
 				_turn(Vector2.DOWN, TURN_STRIKE, delta)
 			pos = pos.move_toward(PEDESTAL_POS, RETREAT_SPEED * delta)
+			_push_from_solids(true)
 			update_leg_positions()
 			if pos.distance_to(PEDESTAL_POS) < 1.0:
 				transition_to(State.ROAR)
@@ -1391,6 +1438,7 @@ func _tick_yarn_chase(delta: float, dog_p: Vector2) -> void:
 	hop_z = absf(sin(act_t * 7.0)) * 6.0
 	pos.x = clampf(pos.x, CORRIDOR_L + 70.0, CORRIDOR_R - 70.0)
 	pos.y = maxf(pos.y, PEDESTAL_POS.y + 160.0)
+	_push_from_solids(false)
 	update_leg_positions()
 	if check_human_pummel():
 		hop_z = 0.0
@@ -1665,7 +1713,7 @@ func status() -> String:
 	var fight := fight_status()
 	if fight != "":
 		return fight
-	if not beaten() and main.human.tut_hold_y == HOLD_Y and main.human.global_position.y < HOLD_Y + 40.0:
+	if in_fight():
 		return I18n.t("boss_gat_block")
 	return ""
 
@@ -1675,6 +1723,8 @@ func status() -> String:
 func fight_status() -> String:
 	var near: bool = main.dog.global_position.distance_to(pos) < 600.0
 	match state:
+		State.PROWL, State.SKID:
+			return I18n.t("boss_gat_prowl")
 		State.SWAT:
 			return I18n.t("boss_gat_paw") if near else ""
 		State.POUNCE_WARN:
@@ -1693,6 +1743,8 @@ func fight_status() -> String:
 			return I18n.t("boss_gat_furious") if near else ""
 		State.ROAR:
 			return I18n.t("boss_wrap_legs") % [legs_tied, LEGS_TO_TIE]
+		State.WRAPPED:
+			return I18n.t("boss_gat_wrapped")
 		State.TOPPLED:
 			return Prompts.fill(I18n.t("boss_gat_down"))
 	return ""

@@ -391,6 +391,33 @@ func _run() -> void:
 	gat.tick_state(0.016)
 	_check(m.human.tut_hold_y != BG.HOLD_Y, "your human walks on into the plaça")
 
+	# solids push-out and fight banner coverage
+	var start_plinth := Rect2(BG.START_PLINTH - BG.PLINTH_HALF, BG.PLINTH_HALF * 2.0)
+	gat.pos = BG.START_PLINTH + Vector2(10.0, 0.0)
+	gat._push_from_solids(false)
+	_check(not start_plinth.grow(BG.BODY_R - 1.0).has_point(gat.pos),
+		"_push_from_solids pushes El Gat clear of START_PLINTH")
+	gat.pos = BG.PALMS[0] + Vector2(8.0, 0.0)
+	gat._push_from_solids(false)
+	_check(gat.pos.distance_to(BG.PALMS[0]) >= BG.BODY_R + float(m.POLE_RADIUS) - 1.0,
+		"_push_from_solids pushes El Gat clear of a palm")
+	gat.pos = BG.BENCHES[0] + Vector2(0.0, 6.0)
+	gat._push_from_solids(false)
+	_check(gat.pos.distance_to(BG.BENCHES[0]) >= BG.BODY_R - 1.0,
+		"_push_from_solids pushes El Gat clear of a bench")
+	var keep_dog: Vector2 = m.dog.global_position
+	m.dog.global_position = gat.pos + Vector2(0.0, 120.0)
+	for st: int in [
+		BG.State.AWAKEN, BG.State.ENRAGE, BG.State.PROWL, BG.State.SWAT,
+		BG.State.POUNCE_WARN, BG.State.POUNCE, BG.State.BOUNCE, BG.State.SKID,
+		BG.State.YARN, BG.State.STUNNED, BG.State.RETREAT, BG.State.ROAR,
+		BG.State.WRAPPED, BG.State.TOPPLED,
+	]:
+		gat.state = st
+		_check(gat.status().length() > 0, "status() non-empty in state %s" % BG.State.keys()[st])
+	m.dog.global_position = keep_dog
+	gat.state = BG.State.PURR
+
 	_check(game.persist == false, "no save was written")
 	m.queue_free()
 	await process_frame
