@@ -346,6 +346,30 @@ func _run() -> void:
 	_ticks(m, DT)
 	_check(m.human.tut_hold_y != BD.HOLD_Y, "your human may walk on")
 
+	# a slither through the hall goes round its columns: no part of his spine
+	# ever sits on one (they were drawn over him as he passed through them)
+	_clear_touch(m)
+	m.dog.global_position = Vector2(640.0, -1600.0)
+	m.human.global_position = Vector2(640.0, -1500.0)
+	m.leash.resnap()
+	dr.pos = Vector2(700.0, -1700.0)
+	dr.face_dir = Vector2(0.4, -1.0).normalized()
+	dr.update_leg_positions()
+	dr.transition_to(BD.State.SLITHER)
+	var closest := INF
+	var steps := 0
+	while dr.state == BD.State.SLITHER and steps < int(BD.SLITHER_TIME / DT):
+		_ticks(m, DT)
+		steps += 1
+		var f: Vector2 = dr.face_dir.normalized()
+		for along: float in BD.SPINE:
+			var p: Vector2 = dr.pos + f * along
+			for y: float in LevelBuild.MOSAIC_HALL_ROWS:
+				for x: float in LevelBuild.MOSAIC_HALL_COLS:
+					closest = minf(closest, p.distance_to(Vector2(x, y)))
+	_check(steps > 20, "the hall slither runs (%d steps)" % steps)
+	_check(closest >= BD.COLUMN_R + 12.0, "his spine stays off the hall's columns (closest %.0f)" % closest)
+
 	print("test_drac: %d checks, %d failures" % [checks, failures.size()])
 	for f in failures:
 		print("  " + f)

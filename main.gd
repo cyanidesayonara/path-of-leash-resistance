@@ -3971,8 +3971,11 @@ func _tick_crowd(delta: float) -> void:
 		_spawn_tourist(Vector2(crowd_rng.randf_range(e.x + 40.0, e.y - 40.0), y),
 			-1.0 if crowd_rng.randf() < 0.5 else 1.0)
 		n += 1
-	# a pickpocket, now and then, while none is at work
+	# a pickpocket, now and then, while none is at work; never on top of a
+	# boss fight or a chase home, where she has no hands free for him
 	if get_tree().get_nodes_in_group("pickpockets").size() > 0 or pp_spawned >= PP_MAX:
+		return
+	if under_pressure():
 		return
 	# El Mosaic's work the gate queue, so they start at the gate
 	if cy > START_Y - (100.0 if mosaic else 500.0) or cy < GATE_Y + 900.0:
@@ -11358,7 +11361,9 @@ func _bodily(delta: float) -> void:
 func under_pressure() -> bool:
 	if phase == "home" and chase_active and chase_sweeper != null:
 		return true
-	return (boss_gat != null and boss_gat.in_fight()) or (mamut != null and mamut.in_fight()) or (lleona != null and lleona.in_fight())
+	return (boss_gat != null and boss_gat.in_fight()) or (mamut != null and mamut.in_fight()) \
+		or (drac != null and drac.in_fight()) or (lleons != null and lleons.in_fight()) \
+		or (lleona != null and lleona.in_fight())
 
 
 # where she went, left lying because there was no time: for a chaser to step in
