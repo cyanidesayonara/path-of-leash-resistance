@@ -266,7 +266,8 @@ static func _segment_hits_rect(a: Vector2, b: Vector2, r: Rect2) -> bool:
 
 # out of anything solid, and inside the walk's edges
 func _resolve(m: Node2D, p: Vector2) -> Vector2:
-	for _pass in range(2):
+	for _pass in range(3):
+		var e: Vector2 = m.walk_edges(p.y)
 		for bl: Dictionary in _blockers:
 			if leap_low and is_low(String(bl.get("id", ""))):
 				continue
@@ -277,6 +278,10 @@ func _resolve(m: Node2D, p: Vector2) -> Vector2:
 					var dr := r.end.x - p.x
 					var dt := p.y - r.position.y
 					var db := r.end.y - p.y
+					if r.position.x < e.x + radius:
+						dl = INF
+					if r.end.x > e.y - radius:
+						dr = INF
 					var mn := minf(minf(dl, dr), minf(dt, db))
 					if mn == dl:
 						p.x = r.position.x
@@ -291,8 +296,14 @@ func _resolve(m: Node2D, p: Vector2) -> Vector2:
 				var rr: float = float(bl["radius"]) + radius
 				var d := p - c
 				if d.length() < rr:
-					p = c + (d.normalized() if d.length() > 0.01 else Vector2.UP) * rr
-	return _edges(m, p)
+					var np := c + (d.normalized() if d.length() > 0.01 else Vector2.UP) * rr
+					if np.x < e.x + radius and c.x + rr <= e.y - radius:
+						np.x = c.x + rr
+					elif np.x > e.y - radius and c.x - rr >= e.x + radius:
+						np.x = c.x - rr
+					p = np
+		p = _edges(m, p)
+	return p
 
 
 func _edges(m: Node2D, p: Vector2) -> Vector2:

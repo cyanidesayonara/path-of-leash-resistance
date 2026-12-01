@@ -205,6 +205,41 @@ above. Read it before building anything.
   landmarks where they really are, shops and brands with parody names, and
   nothing that identifies Santtu's home.
 
+### `TownMapV2` schema alignment (`portfolio-site`, 2026-12-01)
+
+`portfolio-site` locked in a Godot-portable JSON map schema (`TownMapV2` in
+`docs/superpowers/specs/2026-12-01-walk-v2-map-rework.md` and
+`src/scripts/walk/v2/schema.ts`), so PoLR 2 in Godot 4 can consume the same
+town data or mirror it 1:1:
+
+- **Coordinate frame and scale (~1.6x over v1, ~960 m x 740 m):** metres,
+  `+Y` up, sea toward `-Z`, inland toward `+Z`, southwest (Barcelona) `+X`,
+  northeast (Montgat) `-X`. Single world coordinate system across all
+  districts (no per-district `DX`/`DZ` offsets).
+- **Free city-wide walking:** no corridor clamps; walkers move freely across
+  streets, sidewalks, plazas, parks and beaches, bounded only by building and
+  furniture colliders, explicit linear `barriers` (`rail_fence`, `guardrail`,
+  `canal_wall`, `retaining_wall`, `perimeter`) and water depth. Urban
+  `parcels` with `walkAround: true` keep at least 1.5 m clearance on all four
+  sides so the dog and human can circle any building.
+- **Cross-section and street widths:** two-lane `roads` have a 6.5 m
+  carriageway, 2.5 to 3.0 m sidewalks on both sides and a 0.14 m curb
+  step-up, generated from road polylines (`carriagewayWidth`, `sidewalkLeft`,
+  `sidewalkRight`, `curbHeight`, `crosswalks`). Streets and sidewalks run on
+  both sides of the fenced R1 railway, linked by `crossings` (`underpass`,
+  `footbridge`, `bridge`, `stairs`, `ramp`) with `waypoints` for human-AI
+  routing.
+- **Schema primitives:** `MapManifestV2` (`version: 2`, `units: "meters"`,
+  `worldBounds`, `seaLevel`, `groundY`, `tracks`, `districtRefs`) and
+  `DistrictV2` (`id`, `label`, `bounds`, `resident?`, `surfaces`, `roads`,
+  `parcels`, `barriers`, `crossings`, `anchors`, `heightfield?`). Gameplay
+  and UI hooks bind to named `anchors` (`poi`, `pipica`, `metro`, `station`,
+  `booth`, `quest`, `spawn`, `fountain`, `home`) rather than hard-coded
+  coordinates.
+- **Naming and privacy:** public places and landmarks use real names; shops,
+  restaurants, hotels and brands use parody names only; the hilltop Home is a
+  generic door with no identifying street or house details.
+
 ### Milestones
 
 0. **Groundwork inside PoLR 1, now.** The world registry and the sim/draw
