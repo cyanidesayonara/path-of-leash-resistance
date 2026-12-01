@@ -263,7 +263,7 @@ You will smell of fireworks for a week.",
 				"jammed_banner": "THEY CAN'T RESIST A RIDE OR A QUEUE! BREATHE", "run_banner": "RUN! WATCH FOR BELLY FLOPS",
 				"warning_banner": "THE MASCOTS ARE COMING! HEAD FOR THE GATES", "hold_banner": "THEY'RE STILL BUSY! GO  %d",
 				"flop_banner": "BELLY FLOP! STEP OUT OF THE LANE",
-				"caught_human": "GROUP HUG\n\nFive of them, and not one let go.\nYour human is in the souvenir photo.",
+				"caught_human": "GROUP HUG\n\nFive of them and not one let go.\nYour human is in the souvenir photo.",
 				"caught_dog": "SOUVENIR PHOTO\n\nThe big foam dog held you up for the camera.\nYou are a fridge magnet now.",
 			}
 		"vet":

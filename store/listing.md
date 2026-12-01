@@ -26,11 +26,11 @@ What's new" with the date.
 ```
 Your human is glued to their phone and walking on autopilot. You are on the other end of the leash. Get them home in one piece, with the phone intact, while sneaking in as much dog business as you can get away with.
 
-The leash is real rope physics. Your human outweighs you four to one and wins every straight tug, so you win the way a dog does: dig in at the right moment, wind the leash around a lamppost to hold them fast, and bark to stop them dead at the curb. Wind them around a pole and keep pulling, and they whirl off it like a tetherball. Get the timing right as a bike whizzes past and it counts as a save.
+The leash is real rope physics. Your human outweighs you four to one and wins every straight tug, so you win the way a dog does: dig in at the right moment, wind the leash around a lamppost to hold them fast and bark to stop them dead at the curb. Wind them around a pole and keep pulling, and they whirl off it like a tetherball. Get the timing right as a bike whizzes past and it counts as a save.
 
 Your human answers the leash like a person. A steady pull leads them where you want to go. Haul on them constantly and their patience runs out: a glance up from the phone, a mutter, then "Hey!" and a shorter leash. Walk nicely and the reel lets you out. Everything they are about to do, they announce first: "Ring ring!", "Ooh!". They are never smarter than that.
 
-Seven dogs, each her own. Millie the mongrel has the best nose, Pipa the galgo sprints, Mochi the French bulldog plants like a tank, Bruna the sheepdog herds your human, Tito the chihuahua slips through gaps, Perla the ratonero digs anything up, and Duna the podenco clears a bench from standing. Each has a skill goal of her own on every walk. Sniff out the finds buried along the way and meet your skill goals to earn training, then spend it on her stats, a level at a time.
+Seven dogs, each her own. Millie the mongrel has the best nose, Pipa the galgo sprints, Mochi the French bulldog plants like a tank, Bruna the sheepdog herds your human, Tito the chihuahua slips through gaps, Perla the ratonero digs anything up and Duna the podenco clears a bench from standing. Each has a skill goal of her own on every walk. Sniff out the finds buried along the way and meet your skill goals to earn training, then spend it on her stats, a level at a time.
 
 Fifty-five walks and a tutorial, in five chapters through a sunny, slightly chaotic Barcelona and beyond.
 Chapter one, the neighborhood: El Barri's little park, La Rambla's crowds, the city park, Badalona's seafront, the old town alleys, Montjuïc, the market hall and a downpour, ending at La Ciutadella, where the stone mammoth steps off its plinth.
@@ -43,23 +43,23 @@ Ten walks are chases: the dawn street sweeper, the river surge on El Besòs, the
 
 Every walk ends off the leash, with tug-of-war, a frisbee and fetch, in a dog park, a dog beach, a clearing in the woods, a yard or a plaça with a fountain to jump in. There are pigeons to stalk, waves to outrun and squirrels to tree, and an agility course in El Barri.
 
-What happens on a walk changes how you feel, and how you feel changes how you move. A fright leaves you jumpy and half blind to smells, a good bark-off makes you barky, time off the leash brings on the zoomies, and running yourself empty leaves you flat. The ground matters too: grass and mud slow you down but hold far more scent than sidewalk, sand drags at your paws, and wet ground and snow make you skid.
+What happens on a walk changes how you feel, and how you feel changes how you move. A fright leaves you jumpy and half blind to smells, a good bark-off makes you barky, time off the leash brings on the zoomies and running yourself empty leaves you flat. The ground matters too: grass and mud slow you down but hold far more scent than sidewalk, sand drags at your paws and wet ground and snow make you skid.
 
 Other dogs have lives of their own. They sniff and mark the posts you pass, and you can read who was there; meet one and it comes over to say hello, unless it is the grumpy sort, who lunges and barks at the end of its leash. Their owners are people too: on a call, carrying a coffee, stopping to type.
 
-Every walk has its own list of goals: sniff the good spots, mark your territory, fetch, greet other dogs, herd a runaway friend home, take on dares from the characters you meet (each with their own tune), and pull off tricks: swing around a pole on the leash, run a figure eight, thread the needle between two people, and ride ledges and handrails with the zoomies. Earn stars to unlock new walks and dogs, and bones to spend on collars, bandanas and coats.
+Every walk has its own list of goals: sniff the good spots, mark your territory, fetch, greet other dogs, herd a runaway friend home, take on dares from the characters you meet (each with their own tune), and pull off tricks: swing around a pole on the leash, run a figure eight, thread the needle between two people and ride ledges and handrails with the zoomies. Earn stars to unlock new walks and dogs, and bones to spend on collars, bandanas and coats.
 
-Pick the sky and the hour for a walk: clear, breeze, fog, drizzle, downpour, storm, gale, snow or Sahara dust, from dawn to night. They change how it plays, and who is out.
+Pick the sky and the hour for a walk: clear, breeze, fog, drizzle, downpour, storm, gale, snow or Sahara dust, from dawn to night. They change how it plays and who is out.
 
-In English, Catalan and Spanish. Screen shake and flashes can be turned off, text made larger, and every control rebound. There is a three-part tutorial for anyone new.
+In English, Catalan and Spanish. Screen shake and flashes can be turned off, text made larger and every control rebound. There is a three-part tutorial for anyone new.
 
-Single player. No ads, no purchases, no account, and it plays offline. Keyboard or controller.
+Single player. No ads, no purchases, no account and it plays offline. Keyboard or controller.
 ```
 
 ### Short description
 
 ```
-A dog walk as a physics comedy. Your human walks on autopilot, glued to their phone, and the leash is real rope. Dig in, wrap lampposts and bark your way through fifty-five walks in and around Barcelona with any of seven dogs, and get them home with the phone intact.
+A dog walk as a physics comedy. Your human walks on autopilot, glued to their phone and the leash is real rope. Dig in, wrap lampposts and bark your way through fifty-five walks in and around Barcelona with any of seven dogs and get them home with the phone intact.
 ```
 
 ### Product features
@@ -69,21 +69,21 @@ The leash is real rope physics: wrap it around poles, dig in, win the tug of war
 A human who answers the leash: a steady pull leads them, constant hauling runs out their patience
 Fifty-five hand-built walks in and around Barcelona and a tutorial, in any weather, by day or at night
 Seven dogs, each with a skill and a skill goal of her own
-Buried finds to sniff out, and training to spend on her stats
+Buried finds to sniff out and training to spend on her stats
 Every walk ends off the leash, with agility, tug-of-war and a frisbee
 Goal lists on every walk, with stars that unlock new walks
 A dare-giver on every walk, each with their own tune
 Leash tricks: pole swings, figure eights, threading the needle, ledge and handrail rides
 Ten chase walks: the street sweeper, the flood, the vets, the wild boars, the correfoc, the Dimoni float, airport security, the snowcat, the theme park mascots and the mountain goats
-Five statue boss fights: El Mamut the mammoth, El Drac the mosaic salamander, Els Lleons the bronze lions, La Lleona the stone lioness, and El Gat, a bronze cat the size of a car
+Five statue boss fights: El Mamut the mammoth, El Drac the mosaic salamander, Els Lleons the bronze lions, La Lleona the stone lioness and El Gat, a bronze cat the size of a car
 Dog moods: scared, barky, zoomies and flat, each changing how you move and what you notice
 Ground you can feel: grass and mud hold scent, sand drags, wet ground and snow skid
 Other dogs and their people with lives of their own: they sniff, mark, greet and tangle
 Nine skies and six times of day that change how each walk plays
 Bones to spend on collars, bandanas and coats
 In English, Catalan and Spanish, with screen shake, flashes, text size and controls all adjustable
-Full controller support, and a three-part tutorial for new players
-No ads, no purchases, no account, and it plays offline
+Full controller support and a three-part tutorial for new players
+No ads, no purchases, no account and it plays offline
 ```
 
 ### Keywords
@@ -103,15 +103,15 @@ dog walking
 ```
 - Four new walks, fifty-five in all across five 11-walk chapters: Rambla del Poblenou (plane trees, horchata kiosks and Plaça de Prim), Les Tres Xemeneies (murals, skate ledges and three brick chimneys at dusk), Fira de Santa Llúcia (Christmas market booths and Caga Tió outside the cathedral) and Santa Coloma (steep hillside Mercat del Fondo and Plaça del Rellotge dominoes).
 - Everyone starts fresh for the finished 55-walk campaign, so every star, bone, dog and wardrobe piece is earned cleanly on the full route. Your settings and controls stay.
-- Per-action control rebinding for keyboard keys, gamepad buttons, sticks and analog triggers, right-trigger zoomies by default, and automatic Xbox and PlayStation prompt detection.
-- City streets, rooms and woods redrawn past their edges: Barcelona rooftops beside every city block and yard, El Veterinari's hospital rooms, full streets past Plaça Reial and Rambla del Raval, multi-species woods, a turning bronze El Gat and shaggy Fur-goneta van, and wider boss fight camera framing.
+- Per-action control rebinding for keyboard keys, gamepad buttons, sticks and analog triggers, right-trigger zoomies by default and automatic Xbox and PlayStation prompt detection.
+- City streets, rooms and woods redrawn past their edges: Barcelona rooftops beside every city block and yard, El Veterinari's hospital rooms, full streets past Plaça Reial and Rambla del Raval, multi-species woods, a turning bronze El Gat and shaggy Fur-goneta van and wider boss fight camera framing.
 - Fixed: reaching "Don't ask me again" on the first-time prompt with up/down keys, and La Molina's snow off-leash area.
 ```
 
 ### Notes for certification
 
 ```
-Update 1.78: four new walks (Rambla del Poblenou, Les Tres Xemeneies, Fira de Santa Llúcia, Santa Coloma; 55 total), a campaign save reset for the 55-walk route (settings and keybinds kept), per-action keyboard/gamepad/trigger rebinding and automatic Xbox/PlayStation prompts, rooftop/room/woodland scenery past edges, redrawn El Gat and Fur-goneta, and boss camera framing. Update 1.77: Girona (51st walk, La Lleona boss), Les Atraccions mascot chase, save reset. Update 1.76: eight walks (50 total), Perla/Duna, Catalan/Spanish localization, calima/gusts, accessibility. No change to capabilities, network use or data handling since 1.55.
+Update 1.78: four new walks (Rambla del Poblenou, Les Tres Xemeneies, Fira de Santa Llúcia, Santa Coloma; 55 total), a campaign save reset for the 55-walk route (settings and keybinds kept), per-action keyboard/gamepad/trigger rebinding and automatic Xbox/PlayStation prompts, rooftop/room/woodland scenery past edges, redrawn El Gat and Fur-goneta and boss camera framing. Update 1.77: Girona (51st walk, La Lleona boss), Les Atraccions mascot chase, save reset. Update 1.76: eight walks (50 total), Perla/Duna, Catalan/Spanish localization, calima/gusts, accessibility. No change to capabilities, network use or data handling since 1.55.
 
 Path of Leash Resistance is a single-player Win32 desktop game built with the Godot engine (4.7), packaged as MSIX.
 
@@ -137,7 +137,7 @@ El teu humà respon a la corretja com una persona. Una estirada constant el guia
 
 Set gossos, cadascun amb el seu caràcter. La Millie, mestissa, té el millor nas; la Pipa, una llebrera, és la més ràpida; la Mochi, una bulldog francesa, es planta com un tanc; la Bruna, una gossa d'atura, guia el teu humà; el Tito, un chihuahua, s'escola per tot arreu; la Perla, una ratonera, ho desenterra tot; i la Duna, una podenca, salta un banc sense agafar carrerilla. Cadascun té la seva pròpia fita d'habilitat a cada passeig. Ensuma els tresors enterrats pel camí i compleix les fites d'habilitat per guanyar entrenament, i gasta'l en les seves qualitats, nivell a nivell.
 
-Cinquanta-cinc passejos i un tutorial, en cinc capítols per una Barcelona assolellada, una mica caòtica, i més enllà.
+Cinquanta-cinc passejos i un tutorial, en cinc capítols per una Barcelona assolellada, una mica caòtica i més enllà.
 Capítol u, el barri: el parquet d'El Barri, les gentades de La Rambla, el parc de la ciutat, el passeig marítim de Badalona, els carrerons del barri vell, Montjuïc, el mercat cobert i un xàfec, i per acabar La Ciutadella, on el mamut de pedra baixa del seu pedestal.
 Capítol dos, amunt i enfora: la platja per a gossos de Llevant, els xamfrans de L'Eixample, l'orxata de la Rambla del Poblenou, la fira del Tibidabo, l'antic poble de Sarrià, un sender pel bosc, la plaça de patinadors d'Els Àngels i la castanyada, i per acabar el parc del mosaic, on El Drac cobra vida.
 Capítol tres, la volta llarga per la ciutat: La Superilla sense cotxes, l'hora punta al metro, les xemeneies i els murals de Les Tres Xemeneies, els búnquers a la posta, la nit del Dimoni a Badalona, l'estació de tren, la Plaça Reial, El Fòrum, el camí de les aigües per Collserola i l'aeroport, i per acabar el port pesquer, on els lleons de bronze d'El Port baixen a rebre't.
@@ -158,13 +158,13 @@ Tria el cel i l'hora de cada passeig: serè, brisa, boira, plugim, xàfec, tempe
 
 En anglès, català i castellà. Pots desactivar la vibració de pantalla i els flaixos, fer el text més gran i canviar tots els controls. Hi ha un tutorial en tres parts per a qui comenci de nou.
 
-Un jugador. Sense anuncis, sense compres, sense compte, i funciona sense connexió. Teclat o comandament.
+Un jugador. Sense anuncis, sense compres, sense compte i funciona sense connexió. Teclat o comandament.
 ```
 
 ### Short description
 
 ```
-Un passeig de gos en clau de comèdia física. El teu humà camina amb el pilot automàtic, enganxat al mòbil, i la corretja és corda de veritat. Planta't, enrotlla fanals i borda al llarg de cinquanta-cinc passejos per Barcelona i els voltants amb qualsevol dels set gossos, i torna'l a casa amb el mòbil intacte.
+Un passeig de gos en clau de comèdia física. El teu humà camina amb el pilot automàtic, enganxat al mòbil i la corretja és corda de veritat. Planta't, enrotlla fanals i borda al llarg de cinquanta-cinc passejos per Barcelona i els voltants amb qualsevol dels set gossos, i torna'l a casa amb el mòbil intacte.
 ```
 
 ### Product features
@@ -174,7 +174,7 @@ La corretja té física real de corda: enrotlla-la als pals, planta't i guanya l
 Un humà que respon a la corretja: una estirada constant el guia, estirar sense parar li esgota la paciència
 Cinquanta-cinc passejos fets a mà per Barcelona i els voltants i un tutorial, faci el temps que faci, de dia o de nit
 Set gossos, cadascun amb la seva habilitat i la seva fita d'habilitat
-Tresors enterrats per ensumar, i entrenament per gastar en les seves qualitats
+Tresors enterrats per ensumar i entrenament per gastar en les seves qualitats
 Cada passeig acaba sense corretja, amb agilitat, estira-i-arronsa i frisbi
 Llista de fites a cada passeig, amb estrelles que obren nous passejos
 Un personatge amb reptes a cada passeig, cadascun amb la seva melodia
@@ -187,8 +187,8 @@ Altres gossos i els seus humans amb vida pròpia: ensumen, marquen, saluden i s'
 Nou cels i sis hores del dia que canvien com es juga cada passeig
 Ossos per gastar en collars, mocadors i pelatges
 En anglès, català i castellà, amb la vibració de pantalla, els flaixos, la mida del text i els controls ajustables
-Compatibilitat total amb comandament, i un tutorial en tres parts per a nous jugadors
-Sense anuncis, sense compres, sense compte, i funciona sense connexió
+Compatibilitat total amb comandament i un tutorial en tres parts per a nous jugadors
+Sense anuncis, sense compres, sense compte i funciona sense connexió
 ```
 
 ### Keywords
@@ -208,8 +208,8 @@ passejar gossos
 ```
 - Quatre nous passejos, cinquanta-cinc en total en cinc capítols d'onze passejos: Rambla del Poblenou (plàtans, orxateries i Plaça de Prim), Les Tres Xemeneies (murals, baranes i tres xemeneies de maó al capvespre), Fira de Santa Llúcia (parades de Nadal i Caga Tió davant la catedral) i Santa Coloma (mercat en pujada del Fondo i dòmino a Plaça del Rellotge).
 - Tothom torna a començar per a la campanya completa de 55 passejos, per guanyar totes les estrelles, ossos, gossos i roba sobre el recorregut definitiu. La configuració i els controls es conserven.
-- Assignació de cada acció per separat per a tecles, botons, palanques i gallets del comandament, la bogeria al gallet dret per defecte, i detecció automàtica de comandaments Xbox i PlayStation.
-- Carrers, sales i boscos dibuixats més enllà dels marges: terrats de Barcelona vora cada illa urbana, les sales de la clínica d'El Veterinari, carrers sencers fora de Plaça Reial i Rambla del Raval, boscos de diverses espècies, un El Gat de bronze que gira i la Fur-goneta peluda redibuixats, i un enquadrament més ampli als combats contra caps.
+- Assignació de cada acció per separat per a tecles, botons, palanques i gallets del comandament, la bogeria al gallet dret per defecte i detecció automàtica de comandaments Xbox i PlayStation.
+- Carrers, sales i boscos dibuixats més enllà dels marges: terrats de Barcelona vora cada illa urbana, les sales de la clínica d'El Veterinari, carrers sencers fora de Plaça Reial i Rambla del Raval, boscos de diverses espècies, un El Gat de bronze que gira i la Fur-goneta peluda redibuixats i un enquadrament més ampli als combats contra caps.
 - Corregit: la casella de «No m'ho tornis a preguntar» ara és accessible amb amunt/avall, i la zona sense corretja nevada de La Molina.
 ```
 
@@ -226,7 +226,7 @@ Tu humano responde a la correa como una persona. Un tirón constante lo guía ad
 
 Siete perros, cada uno con su carácter. Millie, una mestiza, tiene el mejor olfato; Pipa, una galga, es la más rápida; Mochi, una bulldog francesa, se planta como un tanque; Bruna, una gos d'atura, guía a tu humano; Tito, un chihuahua, se cuela por todas partes; Perla, una ratonera, lo desentierra todo; y Duna, una podenca, salta un banco sin coger carrerilla. Cada uno tiene su propia meta de habilidad en cada paseo. Olfatea los tesoros enterrados por el camino y cumple tus metas de habilidad para ganar entrenamiento, y gástalo en sus cualidades, nivel a nivel.
 
-Cincuenta y cinco paseos y un tutorial, en cinco capítulos por una Barcelona soleada, algo caótica, y más allá.
+Cincuenta y cinco paseos y un tutorial, en cinco capítulos por una Barcelona soleada, algo caótica y más allá.
 Capítulo uno, el barrio: el parquecito de El Barri, el gentío de La Rambla, el parque de la ciudad, el paseo marítimo de Badalona, los callejones del casco antiguo, Montjuïc, el mercado cubierto y un chaparrón, y para acabar La Ciutadella, donde el mamut de piedra baja de su pedestal.
 Capítulo dos, arriba y afuera: la playa para perros de Llevant, los chaflanes de L'Eixample, la horchata de la Rambla del Poblenou, la feria del Tibidabo, el antiguo pueblo de Sarrià, un sendero por el bosque, la plaza de skaters de Els Àngels y la castañada, y para acabar el parque del mosaico, donde El Drac cobra vida.
 Capítulo tres, la vuelta larga por la ciudad: La Superilla sin coches, la hora punta en el metro, las chimeneas y murales de Les Tres Xemeneies, los búnkeres al atardecer, la noche del Dimoni en Badalona, la estación de tren, la Plaça Reial, El Fòrum, la carretera de las aguas por Collserola y el aeropuerto, y para acabar el puerto pesquero, donde los leones de bronce de El Port bajan a recibirte.
@@ -247,13 +247,13 @@ Elige el cielo y la hora de cada paseo: despejado, brisa, niebla, llovizna, chap
 
 En inglés, catalán y castellano. Puedes desactivar las sacudidas de pantalla y los destellos, agrandar el texto y cambiar todos los controles. Hay un tutorial en tres partes para quien empiece de cero.
 
-Un jugador. Sin anuncios, sin compras, sin cuenta, y funciona sin conexión. Teclado o mando.
+Un jugador. Sin anuncios, sin compras, sin cuenta y funciona sin conexión. Teclado o mando.
 ```
 
 ### Short description
 
 ```
-Un paseo de perro en clave de comedia física. Tu humano camina en piloto automático, pegado al móvil, y la correa es cuerda de verdad. Plántate, rodea farolas y ladra a lo largo de cincuenta y cinco paseos por Barcelona y sus alrededores con cualquiera de los siete perros, y llévalo a casa con el móvil intacto.
+Un paseo de perro en clave de comedia física. Tu humano camina en piloto automático, pegado al móvil y la correa es cuerda de verdad. Plántate, rodea farolas y ladra a lo largo de cincuenta y cinco paseos por Barcelona y sus alrededores con cualquiera de los siete perros, y llévalo a casa con el móvil intacto.
 ```
 
 ### Product features
@@ -263,7 +263,7 @@ La correa tiene física real de cuerda: enróllala en postes, plántate y gana e
 Un humano que responde a la correa: un tirón constante lo guía, tirar sin parar le agota la paciencia
 Cincuenta y cinco paseos hechos a mano por Barcelona y alrededores y un tutorial, haga el tiempo que haga, de día o de noche
 Siete perros, cada uno con su habilidad y su meta de habilidad
-Tesoros enterrados que olfatear, y entrenamiento para gastar en sus cualidades
+Tesoros enterrados que olfatear y entrenamiento para gastar en sus cualidades
 Cada paseo acaba sin correa, con agilidad, tira y afloja y frisbi
 Listas de metas en cada paseo, con estrellas que desbloquean nuevos paseos
 Un personaje con retos en cada paseo, cada uno con su melodía
@@ -276,8 +276,8 @@ Otros perros y sus humanos con vida propia: olfatean, marcan, saludan y se enred
 Nueve cielos y seis horas del día que cambian cómo se juega cada paseo
 Huesos para gastar en collares, bandanas y pelajes
 En inglés, catalán y castellano, con sacudidas de pantalla, destellos, tamaño del texto y controles ajustables
-Compatibilidad total con mando, y un tutorial en tres partes para nuevos jugadores
-Sin anuncios, sin compras, sin cuenta, y funciona sin conexión
+Compatibilidad total con mando y un tutorial en tres partes para nuevos jugadores
+Sin anuncios, sin compras, sin cuenta y funciona sin conexión
 ```
 
 ### Keywords
@@ -297,8 +297,8 @@ pasear perros
 ```
 - Cuatro nuevos paseos, cincuenta y cinco en total en cinco capítulos de once paseos: Rambla del Poblenou (plátanos, horchaterías y Plaça de Prim), Les Tres Xemeneies (murales, bordillos y tres chimeneas de ladrillo al atardecer), Fira de Santa Llúcia (puestos navideños y Caga Tió ante la catedral) y Santa Coloma (cuestas del Mercat del Fondo y dominó en Plaça del Rellotge).
 - Todos vuelven a empezar para la campaña completa de 55 paseos, para ganar cada estrella, hueso, perro y prenda en la ruta definitiva. Tus ajustes y controles se conservan.
-- Reasignación por acción para teclas, botones, palancas y gatillos del mando, la locura en el gatillo derecho por defecto, y detección automática de mandos Xbox y PlayStation.
-- Calles, salas y bosques dibujados más allá de los bordes: azoteas de Barcelona junto a cada manzana urbana, las salas de la clínica de El Veterinari, calles enteras tras Plaça Reial y Rambla del Raval, bosques variados, El Gat de bronce giratorio y la Fur-goneta peluda redibujados, y encuadre más amplio contra jefes.
+- Reasignación por acción para teclas, botones, palancas y gatillos del mando, la locura en el gatillo derecho por defecto y detección automática de mandos Xbox y PlayStation.
+- Calles, salas y bosques dibujados más allá de los bordes: azoteas de Barcelona junto a cada manzana urbana, las salas de la clínica de El Veterinari, calles enteras tras Plaça Reial y Rambla del Raval, bosques variados, El Gat de bronce giratorio y la Fur-goneta peluda redibujados y encuadre más amplio contra jefes.
 - Corregido: acceder a la casilla «No volver a preguntar» con arriba/abajo, y la zona sin correa nevada de La Molina.
 ```
 
@@ -362,14 +362,14 @@ order with these captions:
 1. Festa de Gràcia: the correfoc's dragon and fire devils, and a head start
    home
    (`--level=gracia --shot-y=-2000 --shot-home --shot-sweeper --shot-at=170`)
-2. Rambla del Raval: El Gat charges, and the leash is the answer
+2. Rambla del Raval: El Gat charges and the leash is the answer
    (`--resolution 1920x1080 --script res://tools/boss_shots.gd -- --no-films`, its
    `06_charge_run.png`; the waking shot showed his title card, which named a sculptor)
 3. Plaça d'Espanya: the cascade, lit up at night
    (`--level=espanya --shot-y=-3800 --shot-at=300`)
 4. La Neteja: the street sweeper at first light, coming your way
    (`--level=neteja --shot-y=-4300 --shot-home --shot-sweeper --shot-at=200`)
-5. L'Eixample: cut corners, a planter, and a dare on the bench
+5. L'Eixample: cut corners, a planter and a dare on the bench
    (`--level=eixample --shot-y=-1200 --shot-at=300`)
 6. El Parc: a swim in the pond, leash and all
    (`--level=park --shot-y=-2600 --shot-at=300`)

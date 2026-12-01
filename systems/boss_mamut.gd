@@ -1479,7 +1479,7 @@ func draw_mamut(b: ShapeBatch, t: float) -> void:
 	var hit_f := flash if flashes_on else 0.0
 	var stone := STONE.lerp(Color.WHITE, hit_f * 0.5)
 	# legs: the stone columns he stands on, seen from above as feet
-	if not sat:
+	if not sat and not in_lake:
 		for k in range(4):
 			var lp := c + LEG_OFFSETS[k].rotated(f.angle() - PI * 0.5)
 			if state in [State.PROWL, State.RETREAT, State.CHARGE]:
@@ -1495,25 +1495,62 @@ func draw_mamut(b: ShapeBatch, t: float) -> void:
 	var body_c := c - f * 10.0
 	if sat:
 		body_c = c - f * 22.0
+	# the tail: a short rope of stone with a tuft, out past the rump
+	var tail_sw := sin(t * 2.2) * (6.0 if awake else 0.0)
+	var tail0 := body_c - f * 62.0
+	var tail1 := tail0 - f * 22.0 + s * tail_sw
+	b.capsule(tail0, tail1, 5.0, STONE_DARK)
+	b.circle(tail1 - f * 3.0, 7.0, FUR.darkened(0.25))
+	# the outline: an egg, broad across the shoulder hump and narrowing to the
+	# rump, its edge the carved locks of hair hanging down the flanks
 	var rim := PackedVector2Array()
 	var rim_in := PackedVector2Array()
-	for i in range(30):
-		var a := float(i) * TAU / 30.0
-		var rr := 1.0 + 0.07 * sin(float(i) * 2.7) + (0.08 if i % 2 == 0 else 0.0)
-		var e := f * cos(a) * 68.0 * rr + s * sin(a) * 56.0 * rr
+	for i in range(36):
+		var a := float(i) * TAU / 36.0
+		var fwd := cos(a)
+		var wide := 1.0 + 0.16 * fwd           # broad at the front, narrow behind
+		var lock := 0.10 if i % 2 == 0 else -0.02
+		var rr := 1.0 + lock * (1.0 - 0.6 * maxf(0.0, fwd))
+		var e := f * fwd * 70.0 * rr + s * sin(a) * 54.0 * wide * rr
 		rim.append(body_c + e)
-		rim_in.append(body_c + e * 0.93)
+		rim_in.append(body_c + e * 0.90)
 	b.polygon(rim, STONE_DARK)
 	b.polygon(rim_in, stone)
-	# the hump over the shoulders, the light along the spine
-	b.polygon(_ellipse(body_c + f * 16.0 - Shade.light * 4.0, f, 40.0, 34.0, 18), STONE_LIT.lerp(stone, 0.45))
-	b.line(body_c - f * 56.0, body_c + f * 44.0, STONE_LIT, 5.0)
+	# the saddle of the back in shade, the hump over the shoulders in light
+	b.polygon(_ellipse(body_c - f * 26.0, f, 34.0, 36.0, 16), stone.darkened(0.10))
+	b.polygon(_ellipse(body_c + f * 22.0 - Shade.light * 4.0, f, 34.0, 38.0, 18), STONE_LIT.lerp(stone, 0.40))
+	b.polygon(_ellipse(body_c + f * 26.0 - Shade.light * 6.0, f, 16.0, 18.0, 12), STONE_LIT.lerp(stone, 0.10))
+	# the hair: carved locks falling from the spine, swept back and out down
+	# the flanks, the way the statue's coat hangs
+	# the back stays smooth; the hair shows where it falls over the flanks
 	for j in range(9):
-		var along := -48.0 + float(j) * 11.5
+		var a := 0.55 + float(j) * 0.27      # from the shoulder round to the rump
 		for sd: float in [-1.0, 1.0]:
-			var p0 := body_c + f * along + s * sd * 5.0
-			var reach := 50.0 * sqrt(maxf(0.0, 1.0 - pow(along / 68.0, 2.0)))
-			b.line(p0, p0 + s * sd * reach * 0.9 - f * 8.0, FUR, 2.0)
+			var dir := f * cos(a) + s * sd * sin(a)
+			var wide := 1.0 + 0.16 * cos(a)
+			var edge := body_c + f * cos(a) * 70.0 + s * sd * sin(a) * 54.0 * wide
+			var root := body_c + (edge - body_c) * 0.62
+			var hang := (edge - root) - f * 9.0
+			b.capsule(root, root + hang, 3.4, FUR)
+			b.capsule(root - dir * 2.0, root + hang * 0.55 - dir * 2.0, 1.6, STONE_LIT.lerp(stone, 0.5))
+	b.line(body_c - f * 50.0, body_c + f * 40.0, STONE_LIT.lerp(stone, 0.45), 3.0)
+	# wading: the lake round his flanks, his feet under it, a ring of foam
+	if in_lake:
+		var wcol := Color(WATER.r, WATER.g, WATER.b, 0.62)
+		for i in range(24):
+			var a0 := float(i) * TAU / 24.0
+			var a1 := float(i + 1) * TAU / 24.0
+			var w0 := 1.0 + 0.16 * cos(a0)
+			var w1 := 1.0 + 0.16 * cos(a1)
+			b.quad(body_c + f * cos(a0) * 80.0 + s * sin(a0) * 62.0 * w0,
+				body_c + f * cos(a1) * 80.0 + s * sin(a1) * 62.0 * w1,
+				body_c + f * cos(a1) * 58.0 + s * sin(a1) * 44.0 * w1,
+				body_c + f * cos(a0) * 58.0 + s * sin(a0) * 44.0 * w0, wcol)
+		for i in range(14):
+			var a := float(i) * TAU / 14.0 + t * 0.7
+			var wide := 1.0 + 0.16 * cos(a)
+			var fp := body_c + f * cos(a) * 66.0 + s * sin(a) * 50.0 * wide
+			b.circle(fp, 4.0 + 1.5 * sin(t * 5.0 + float(i)), Color(1.0, 1.0, 1.0, 0.55))
 	# the domed head, its crown peak, the hair over where the ears are
 	var head := c + f * 50.0
 	if sat:
@@ -1529,16 +1566,24 @@ func draw_mamut(b: ShapeBatch, t: float) -> void:
 	for j in range(6):
 		var a := f.angle() + PI + (float(j) - 2.5) * 0.42
 		b.line(head + Vector2.from_angle(a) * 12.0, head + Vector2.from_angle(a) * 30.0, FUR, 1.8)
-	# the eyes, on the sides of the head; red when he is enraged
+	# the eyes, on the sides of the head under a heavy carved brow that
+	# frowns down toward the trunk while he is awake; red when he is enraged
 	var eye_col := EYE_RED if enraged and hp > 0.0 else EYE_AMBER
+	var glare := awake and state != State.SAT and state != State.STUNNED
 	for sd: float in [-1.0, 1.0]:
 		var ep := head - f * 2.0 + s * sd * 26.0
 		if awake and state != State.SAT:
-			b.circle(ep, 5.0, Color(0.12, 0.08, 0.06))
-			b.circle(ep, 3.4, eye_col.lerp(Color.WHITE, 0.2 * sin(t * 6.0)))
+			if enraged and hp > 0.0:
+				b.glow(ep, 13.0, Color(EYE_RED.r, EYE_RED.g, EYE_RED.b, 0.45))
+			b.circle(ep, 5.4, Color(0.12, 0.08, 0.06))
+			b.circle(ep, 3.6, eye_col.lerp(Color.WHITE, 0.2 * sin(t * 6.0)))
+			b.circle(ep + f * 1.2, 1.5, Color(0.10, 0.06, 0.04))
 		else:
 			# closed: asleep as a statue, or content
 			b.line(ep - f * 4.0, ep + f * 4.0, Color(0.30, 0.20, 0.15), 2.0)
+		if glare:
+			var bw := 4.6 if enraged else 3.6
+			b.capsule(ep + s * sd * -10.0 + f * 2.0, ep + s * sd * 8.0 - f * 8.0, bw, STONE_DARK.darkened(0.15))
 	# the tusks: out of the face they sweep forward, then curl outward and back
 	# round into spirals that taper to points, the Ciutadella's great loops
 	for sd: float in [-1.0, 1.0]:
