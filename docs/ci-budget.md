@@ -26,7 +26,7 @@ nothing.
   `PICK=picks.txt WALKS=1 bash tools/run_tests.sh` before pushing, and the sweep
   (`tools/shot_sweep.sh`) and the soak (`tools/idle_soak.sh`) on your own machine.
   A push is for work believed done, never a way to find out.
-- **Few pull requests.** Batch related work: at most 4 a day, and 2 open at once.
+- **Few pull requests.** Batch related work: at most 8 a day, and 2 open at once.
   Open as a draft until it is ready. Push a branch once, not after every commit.
 - **Before tagging**, run CI by hand on main (Actions > CI > Run workflow) and tag
   only when it is green, so a tag is not the first to run everything.

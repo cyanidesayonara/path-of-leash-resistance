@@ -225,8 +225,10 @@ above. Read it before building anything.
 
 - Is it still the 3D corridor game above, or the connected town the
   portfolio walk became, or something else (a 2D sequel; co-op first)?
-- Engine: Godot 4 (carry over this game's sim and tools) or Three.js and
-  TypeScript (carry over the walk, play in the browser)?
+- **Engine: decided, Godot 4** (Santtu, 2026-12-01). Windows and the Store
+  first, heavier 3D than the walk, and this game's sim, tools, tests and
+  release pipeline carry over. The walk's lessons and layout data carry
+  over; its TypeScript is rewritten, not reused. A web build is optional.
 - Tone: this game's cartoon statue bosses, the walk's everyday events, or a
   mix?
 - Scope: how many walks, and which carry over from PoLR 1?

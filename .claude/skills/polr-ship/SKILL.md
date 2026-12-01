@@ -54,7 +54,7 @@ Santtu with SendUserFile.
 
 ## 5. Pull request
 
-- Push the branch once. At most 4 PRs a day and 2 open.
+- Push the branch once. At most 8 PRs a day and 2 open.
 - Body: what changed and why, what was verified (counts), and a
   `## Feel card`: 3 to 5 numbered checks, each a concrete action with the
   flags that get there fastest and what should happen.
