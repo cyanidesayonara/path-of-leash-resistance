@@ -1,0 +1,2 @@
+# Every walk's goals are defined, counted and not repeated (tools/goal_audit.gd --static)
+--headless --path . --script res://tests/test_goal_audit.gd

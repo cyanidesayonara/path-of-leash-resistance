@@ -524,7 +524,7 @@ const T := {
 	"goal_gaudi": {"en": "Wrap the leash around a Gaudí dragon lamppost", "ca": "Enrotlla la corretja a un fanal de drac de Gaudí", "es": "Enrolla la correa en una farola de Gaudí"},
 	"goal_fountain": {"en": "Drink fresh water from the Three Graces fountain", "ca": "Beu aigua fresca de la font de les Tres Gràcies", "es": "Bebe de la fuente de las Tres Gracias"},
 	"goal_scale": {"en": "Weigh in on the digital pet scale", "ca": "Pesa't a la bàscula digital", "es": "Pésate en la báscula digital"},
-	"goal_cone": {"en": "Escape the vet without getting bumped", "ca": "Escapa del veterinari sense cap cop", "es": "Escapa del veterinario sin un golpe"},
+	"goal_cone": {"en": "Stay a leash length ahead of the vet staff", "ca": "Avança't una corretja als infermers", "es": "Sácale una correa de ventaja al personal"},
 	"goal_funicular": {"en": "Watch the vintage funicular climb the mountain", "ca": "Mira com el funicular antic puja la muntanya", "es": "Mira cómo el funicular antiguo sube la montaña"},
 	"goal_bikes": {"en": "Let %d bikes squeak past your human", "ca": "Deixa passar %d bicis fregant el teu humà", "es": "Deja pasar %d bicis rozando a tu humano"},
 	"goal_view": {"en": "Get your human to look up at the view", "ca": "Fes que el teu humà miri la vista", "es": "Haz que tu humano mire las vistas"},
