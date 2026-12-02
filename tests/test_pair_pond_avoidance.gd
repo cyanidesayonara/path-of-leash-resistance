@@ -549,8 +549,13 @@ func _test_spawn_selection_and_rejection(world: Dictionary) -> void:
 		and pairs_source.find("walk_cx + walk_half - 30.0") >= 0,
 		"main supplies the full inset pair corridor"
 	)
+	# pairs route round the shared catalog less the chase threats' extra
+	# trees and furniture (main.route_blockers, built from bypasser_blockers)
+	var route_start := source.find("func route_blockers()")
 	_check(
-		pairs_source.find("bypasser_blockers") >= 0,
+		pairs_source.find("route_blockers()") >= 0
+		and route_start >= 0
+		and source.find("bypasser_blockers", route_start) > route_start,
 		"main supplies the shared blocker catalog"
 	)
 
