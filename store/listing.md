@@ -101,17 +101,17 @@ dog walking
 ### What's new in this version
 
 ```
-- Four new walks, fifty-five in all across five 11-walk chapters: Rambla del Poblenou (plane trees, horchata kiosks and Plaça de Prim), Les Tres Xemeneies (murals, skate ledges and three brick chimneys at dusk), Fira de Santa Llúcia (Christmas market booths and Caga Tió outside the cathedral) and Santa Coloma (steep hillside Mercat del Fondo and Plaça del Rellotge dominoes).
-- Everyone starts fresh for the finished 55-walk campaign, so every star, bone, dog and wardrobe piece is earned cleanly on the full route. Your settings and controls stay.
-- Per-action control rebinding for keyboard keys, gamepad buttons, sticks and analog triggers, right-trigger zoomies by default and automatic Xbox and PlayStation prompt detection.
-- City streets, rooms and woods redrawn past their edges: Barcelona rooftops beside every city block and yard, El Veterinari's hospital rooms, full streets past Plaça Reial and Rambla del Raval, multi-species woods, a turning bronze El Gat and shaggy Fur-goneta van and wider boss fight camera framing.
-- Fixed: reaching "Don't ask me again" on the first-time prompt with up/down keys, and La Molina's snow off-leash area.
+- All ten chases polished: the flood is a wall of water, the Dimoni's float and the correfoc burn and light up the street, La Molina's runaway snowcat has ears and whiskers, the vet staff glare over their masks, airport security comes through under a red alert and the boars' and goats' films are set in a real wood and on Montserrat's ledges.
+- Chases live in their world. The sweeper, the Dimoni, the snowcat and the flood knock over posts, benches and fountains and leave them lying, Montserrat's goats leap the low things and go round the tall ones, and nothing passes through anything solid. A threat left far behind comes back to loom at the top of the screen.
+- The five statue bosses: El Mamut wears his carved coat and wades into the lake, El Drac slithers round the hall's columns, Els Lleons and La Lleona keep clear of the bollards and planters and El Gat is Botero's fat bronze cat, in the fight and both films. The banner always says what the fight asks.
+- El Veterinari's second no-bump goal is now its chase goal: stay a leash length ahead of the staff.
+- Fixed: your human, pinned to a post by the leash, now steps round it, and no pickpocket starts work during a boss fight or a chase.
 ```
 
 ### Notes for certification
 
 ```
-Update 1.78: four new walks (Rambla del Poblenou, Les Tres Xemeneies, Fira de Santa Llúcia, Santa Coloma; 55 total), a campaign save reset for the 55-walk route (settings and keybinds kept), per-action keyboard/gamepad/trigger rebinding and automatic Xbox/PlayStation prompts, rooftop/room/woodland scenery past edges, redrawn El Gat and Fur-goneta and boss camera framing. Update 1.77: Girona (51st walk, La Lleona boss), Les Atraccions mascot chase, save reset. Update 1.76: eight walks (50 total), Perla/Duna, Catalan/Spanish localization, calima/gusts, accessibility. No change to capabilities, network use or data handling since 1.55.
+Update 1.79: chase and boss polish (threat looks, chase threats that knock over or go round solid things, bosses that keep clear of solids), one walk goal changed and two fixes; no new walks. Update 1.78: four new walks (Rambla del Poblenou, Les Tres Xemeneies, Fira de Santa Llúcia, Santa Coloma; 55 total), a campaign save reset for the 55-walk route (settings and keybinds kept), per-action keyboard/gamepad/trigger rebinding and automatic Xbox/PlayStation prompts, rooftop/room/woodland scenery past edges, redrawn El Gat and Fur-goneta and boss camera framing. Update 1.77: Girona (51st walk, La Lleona boss), Les Atraccions mascot chase, save reset. Update 1.76: eight walks (50 total), Perla/Duna, Catalan/Spanish localization, calima/gusts, accessibility. No change to capabilities, network use or data handling since 1.55.
 
 Path of Leash Resistance is a single-player Win32 desktop game built with the Godot engine (4.7), packaged as MSIX.
 
@@ -206,11 +206,11 @@ passejar gossos
 ### What's new in this version
 
 ```
-- Quatre nous passejos, cinquanta-cinc en total en cinc capítols d'onze passejos: Rambla del Poblenou (plàtans, orxateries i Plaça de Prim), Les Tres Xemeneies (murals, baranes i tres xemeneies de maó al capvespre), Fira de Santa Llúcia (parades de Nadal i Caga Tió davant la catedral) i Santa Coloma (mercat en pujada del Fondo i dòmino a Plaça del Rellotge).
-- Tothom torna a començar per a la campanya completa de 55 passejos, per guanyar totes les estrelles, ossos, gossos i roba sobre el recorregut definitiu. La configuració i els controls es conserven.
-- Assignació de cada acció per separat per a tecles, botons, palanques i gallets del comandament, la bogeria al gallet dret per defecte i detecció automàtica de comandaments Xbox i PlayStation.
-- Carrers, sales i boscos dibuixats més enllà dels marges: terrats de Barcelona vora cada illa urbana, les sales de la clínica d'El Veterinari, carrers sencers fora de Plaça Reial i Rambla del Raval, boscos de diverses espècies, un El Gat de bronze que gira i la Fur-goneta peluda redibuixats i un enquadrament més ampli als combats contra caps.
-- Corregit: la casella de «No m'ho tornis a preguntar» ara és accessible amb amunt/avall, i la zona sense corretja nevada de La Molina.
+- Les deu persecucions polides: la riuada és un mur d'aigua, la carrossa del Dimoni i el correfoc cremen i il·luminen el carrer, la màquina desbocada de La Molina té orelles i bigotis de gat, el personal del veterinari mira amenaçador per sobre de la mascareta, la seguretat de l'aeroport arriba sota una alerta vermella i les pel·lícules dels senglars i les cabres passen en un bosc de debò i a les cornises de Montserrat.
+- Les persecucions viuen al seu món. L'escombradora, el Dimoni, la màquina de neu i la riuada tomben pals, bancs i fonts i els deixen a terra, les cabres de Montserrat salten el que és baix i envolten el que és alt, i ja res no travessa res de sòlid. Una amenaça que queda molt enrere torna a treure el cap a dalt de la pantalla.
+- Els cinc caps estàtua: El Mamut llueix el pelatge esculpit i entra al llac, El Drac s'esmuny entre les columnes de la sala, Els Lleons i La Lleona s'aparten dels pilons i les jardineres i El Gat és el gat gras de bronze de Botero, al combat i a les dues pel·lícules. El rètol sempre diu què demana el combat.
+- La segona fita de no rebre cap cop d'El Veterinari ara és la de la persecució: avança't una corretja als infermers.
+- Corregit: el teu humà, clavat a un pal per la corretja, ara el rodeja, i cap carterista no comença a treballar durant un combat o una persecució.
 ```
 
 ## Current listing (es-ES)
@@ -295,11 +295,11 @@ pasear perros
 ### What's new in this version
 
 ```
-- Cuatro nuevos paseos, cincuenta y cinco en total en cinco capítulos de once paseos: Rambla del Poblenou (plátanos, horchaterías y Plaça de Prim), Les Tres Xemeneies (murales, bordillos y tres chimeneas de ladrillo al atardecer), Fira de Santa Llúcia (puestos navideños y Caga Tió ante la catedral) y Santa Coloma (cuestas del Mercat del Fondo y dominó en Plaça del Rellotge).
-- Todos vuelven a empezar para la campaña completa de 55 paseos, para ganar cada estrella, hueso, perro y prenda en la ruta definitiva. Tus ajustes y controles se conservan.
-- Reasignación por acción para teclas, botones, palancas y gatillos del mando, la locura en el gatillo derecho por defecto y detección automática de mandos Xbox y PlayStation.
-- Calles, salas y bosques dibujados más allá de los bordes: azoteas de Barcelona junto a cada manzana urbana, las salas de la clínica de El Veterinari, calles enteras tras Plaça Reial y Rambla del Raval, bosques variados, El Gat de bronce giratorio y la Fur-goneta peluda redibujados y encuadre más amplio contra jefes.
-- Corregido: acceder a la casilla «No volver a preguntar» con arriba/abajo, y la zona sin correa nevada de La Molina.
+- Las diez persecuciones pulidas: la riada es un muro de agua, la carroza del Dimoni y el correfoc arden e iluminan la calle, la máquina desbocada de La Molina tiene orejas y bigotes de gato, el personal del veterinario mira amenazante por encima de la mascarilla, la seguridad del aeropuerto llega bajo una alerta roja y las películas de los jabalíes y las cabras transcurren en un bosque de verdad y en las cornisas de Montserrat.
+- Las persecuciones viven en su mundo. La barredora, el Dimoni, la máquina de nieve y la riada tumban postes, bancos y fuentes y los dejan en el suelo, las cabras de Montserrat saltan lo bajo y rodean lo alto, y ya nada atraviesa nada sólido. Una amenaza que se queda muy atrás vuelve a asomar en lo alto de la pantalla.
+- Los cinco jefes estatua: El Mamut luce su pelaje esculpido y se mete en el lago, El Drac serpentea entre las columnas de la sala, Els Lleons y La Lleona esquivan bolardos y jardineras y El Gat es el gato gordo de bronce de Botero, en el combate y en las dos películas. El rótulo siempre dice lo que pide el combate.
+- El segundo objetivo de no recibir golpes de El Veterinari es ahora el de la persecución: sácale una correa de ventaja al personal.
+- Corregido: tu humano, clavado a un poste por la correa, ahora lo rodea, y ningún carterista empieza a trabajar durante un combate o una persecución.
 ```
 
 ## Properties
@@ -414,6 +414,16 @@ changed since the icon was last generated, so the icon is as it was.
 ## Past What's new
 
 As submitted, newest first. The current one is in "Current listing".
+
+### What's new in 1.78 (tagged 2026-11-27, submitted the same day)
+
+```
+- Four new walks, fifty-five in all across five 11-walk chapters: Rambla del Poblenou (plane trees, horchata kiosks and Plaça de Prim), Les Tres Xemeneies (murals, skate ledges and three brick chimneys at dusk), Fira de Santa Llúcia (Christmas market booths and Caga Tió outside the cathedral) and Santa Coloma (steep hillside Mercat del Fondo and Plaça del Rellotge dominoes).
+- Everyone starts fresh for the finished 55-walk campaign, so every star, bone, dog and wardrobe piece is earned cleanly on the full route. Your settings and controls stay.
+- Per-action control rebinding for keyboard keys, gamepad buttons, sticks and analog triggers, right-trigger zoomies by default and automatic Xbox and PlayStation prompt detection.
+- City streets, rooms and woods redrawn past their edges: Barcelona rooftops beside every city block and yard, El Veterinari's hospital rooms, full streets past Plaça Reial and Rambla del Raval, multi-species woods, a turning bronze El Gat and shaggy Fur-goneta van and wider boss fight camera framing.
+- Fixed: reaching "Don't ask me again" on the first-time prompt with up/down keys, and La Molina's snow off-leash area.
+```
 
 ### What's new in 1.77 (tagged 2026-11-24, live by 2026-11-27)
 

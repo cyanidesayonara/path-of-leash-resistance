@@ -170,6 +170,30 @@ Cincuenta y cinco paseos por Barcelona y sus alrededores (El Barri, La Rambla, E
 Teclado, mando o táctil. Un jugador. Sin anuncios, sin compras, sin cuenta. Hecho con Godot por Santtu Nykänen.
 ```
 
+## What's new in 1.79
+
+For a devlog post or the top of the body. Everything since v1.78, from
+changelog.d. The Store's What's new is the short form of this.
+
+```
+- All ten chases polished, threat and film:
+  - El Besòs: the flood is a wall of water, light through its crest and dark at its foot, foam heaped along its lip and spray blowing ahead; in the film one smooth curl with a curtain pouring off it.
+  - La Cremada and Festa de Gràcia: the Dimoni's float burns in layered tongues with embers rising, and every devil's fork and El Drac's jaws throw firelight on the night paving.
+  - La Molina: the runaway machine is a snowcat, with pointed ears, slit-pupil headlamps and twitching steel whiskers, its lamps throwing beams down the piste.
+  - El Veterinari: the staff glare over their masks and throw long shadows ahead of them; the strip lights stutter on the door's bang.
+  - L'Aeroport: security comes through under a red alert, beacons sweeping the hall.
+  - Els Senglars and Montserrat: the films are set in Collserola at sunset and among Montserrat's crooked ledge pines.
+- Chases live in their world. The sweeper, the Dimoni, the snowcat and the flood knock posts, benches, fountains and trees over and leave the wrecks lying; Montserrat's goats leap benches and bollards and go round posts and rocks; the squads on foot go round every solid thing. A threat left far behind is pulled back to loom at the top of the screen, and never closes in faster on its own account.
+- The five statue bosses:
+  - El Mamut wears the statue's carved coat, frowns under a stone brow and wades when he charges into the lake. La Ciutadella's palms and the Arc de Triomf's arms are redrawn.
+  - El Drac slithers round the hypostyle hall's columns instead of through them.
+  - Els Lleons and La Lleona keep clear of the quay's bollards and the plaça's planters.
+  - El Gat is Botero's fat bronze cat, in the fight and both Raval films.
+  - The banner always says what the fight asks, and she holds her bladder through every fight.
+- El Veterinari's "Escape the vet without getting bumped" was the same goal as "Get yourself home without a bump". It is now its chase goal, "Stay a leash length ahead of the vet staff"; anyone who had it keeps it. Every goal on every walk has been checked and can be met.
+- Fixed: your human, pinned to a post by the leash, steps round it within a second (on La Neteja that was long enough for the sweeper); no pickpocket or dare-giver starts up during a boss fight or a chase.
+```
+
 ## What's new in 1.78
 
 For a devlog post or the top of the body. Everything since v1.77, from
