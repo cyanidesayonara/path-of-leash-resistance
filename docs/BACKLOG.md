@@ -18,11 +18,10 @@ Santtu, 2026-12-01: polish gameplay and mechanics now the campaign is done;
 chases and bosses challenging but beatable with a bit of skill, and no threat
 passing through solid things as if they were not there.
 
-1. **Boss passes, in campaign order:** El Gat (Rambla del Raval). Use the
-   `boss-pass` skill. El Mamut, El Drac, Els Lleons and La Lleona are done
-   (PRs 742, 743, 752 and `polish/lleona-boss`). `threat_ghosts.gd --secs=60`
-   boss baselines (0 standing, 0 unlisted): `raval` 6 ghost (`port` 6 -> 0
-   ghost, `girona` 2 -> 0 ghost).
+1. **Boss passes, in campaign order:** Done. El Mamut, El Drac, Els Lleons,
+   La Lleona and El Gat are all done (PRs 742, 743, 752, 753 and
+   `polish/gat-boss`; `port` 6 -> 0 ghost, `girona` 2 -> 0 ghost, `raval`
+   6 -> 0 ghost; 0 standing, 0 unlisted across all five bosses).
 2. **Chase passes where the audit or play finds more:** Les Atraccions'
    mascots were looked at and left; revisit with the rubber band in.
 3. **Every goal on every walk is achievable and makes sense.** A tool that

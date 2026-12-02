@@ -808,6 +808,8 @@ const T := {
 	"boss_gat_yarn": {"en": "HE'S AFTER THE YARN! {bark} ON HIS TAIL", "ca": "VA DARRERE EL CABDELL! {bark} A LA CUA", "es": "¡VA A POR EL OVILLO! {bark} EN LA COLA"},
 	"boss_gat_retreat": {"en": "AFTER HIM! TO THE PLAÇA", "ca": "A PER ELL! CAP A LA PLAÇA", "es": "¡A POR ÉL! A LA PLAÇA"},
 	"boss_gat_furious": {"en": "EL GAT IS FURIOUS! GET CLEAR", "ca": "EL GAT ESTÀ FURIÓS! APARTA'T", "es": "¡EL GAT ESTÁ FURIOSO! APÁRTATE"},
+	"boss_gat_prowl": {"en": "EL GAT IS PROWLING — DODGE AND BAIT HIM", "ca": "EL GAT RONDA — ESQUIVA I PROVOCA'L", "es": "EL GAT MERODEA — ESQUIVA Y PROVÓCALO"},
+	"boss_gat_wrapped": {"en": "GOT HIM! STAND BACK", "ca": "ATRAPAT! APARTA'T", "es": "¡ATRAPADO! APÁRTATE"},
 	"boss_wrap_legs": {"en": "WRAP THE LEASH AROUND HIS LEGS  %d/%d", "ca": "ENROTLLA-LI LA CORRETJA A LES POTES  %d/%d", "es": "ENRÓLLALE LA CORREA EN LAS PATAS  %d/%d"},
 	"boss_gat_down": {"en": "HE'S DOWN! {bark} ON HIS SNOUT", "ca": "HA CAIGUT! {bark} AL MORRO", "es": "¡HA CAÍDO! {bark} EN EL HOCICO"},
 	"boss_mamut_block": {"en": "YOUR HUMAN WON'T PASS HIM. DEAL WITH EL MAMUT", "ca": "EL TEU HUMÀ NO EL PASSARÀ. ENCARREGA'T D'EL MAMUT", "es": "TU HUMANO NO PASARÁ. ENCÁRGATE DE EL MAMUT"},

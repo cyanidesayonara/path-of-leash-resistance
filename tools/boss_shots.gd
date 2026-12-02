@@ -36,6 +36,8 @@ func _run() -> void:
 	m.auto_walk = false
 	var BG: GDScript = load("res://systems/boss_gat.gd")
 	var gat = m.boss_gat
+	gat.film_shown = true
+	gat.plinth_film_shown = true
 
 	# the wake
 	_place(Vector2(640, -300), Vector2(640, -180))
@@ -43,6 +45,8 @@ func _run() -> void:
 	await _shot("wake_eyes", 0.45)
 	await _shot("wake_roar", 0.9)
 	await _shot("wake_hop", 0.7)
+	gat.card_t = -1.0
+	await _shot("prowl", 0.5)
 
 	# the enrage, out on the rambla
 	gat.pos = Vector2(640, -1500)
