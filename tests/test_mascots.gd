@@ -154,5 +154,42 @@ func _run() -> void:
 		_check(absf((mbr.pos as Vector2).y - (y0 - T.LINE_BACK)) < 120.0, "with its mascot in it, before the countdown (%s)" % mbr.pos)
 	_check(sw.flop.is_empty(), "and nobody mid-flop")
 
+	# 7. rubber band pulls both front_y and every mascot into the loom band
+	m.set_physics_process(true)
+	m.set_process(true)
+	var gy: float = float(m.GATE_Y) + 400.0
+	m.dog.global_position = Vector2(m.walk_cx, gy + 60.0)
+	m.human.global_position = Vector2(m.walk_cx, gy)
+	m.leash.resnap()
+	m.chase_phase = "chase"
+	m.chase_catch_t = 0.0
+	sw.jams.clear()
+	sw.jam_t = 0.0
+	sw.front_y = m.human.global_position.y - 2000.0
+	sw.squad.reseat(m, Vector2(m.walk_cx, sw.front_y))
+	var view_h: float = float(m.get_viewport_rect().size.y)
+	var band_live: float = HC.loom_band(view_h, float(m.cam.zoom.y))
+	for i in range(240):
+		m.dog.global_position = Vector2(m.walk_cx, gy + 60.0)
+		m.human.global_position = Vector2(m.walk_cx, gy)
+		m.dog.velocity = Vector2.ZERO
+		m.human.velocity = Vector2.ZERO
+		await physics_frame
+		if String(m.chase_phase) != "chase":
+			break
+	var rear: float = minf(sw.gap_to(m.dog.global_position), sw.gap_to(m.human.global_position))
+	_check(rear <= band_live + 80.0, "rubber band pulls mascots into loom band (gap %.0f, band %.0f)" % [rear, band_live])
+	# a member who sidestepped something may still be closing in, but none is
+	# left further behind than the squad's snap, and most of the line is in place
+	var in_slot := 0
+	for mbr: Dictionary in sw.squad.members:
+		var off := absf((mbr.pos as Vector2).y - (sw.front_y - T.LINE_BACK))
+		if off < 120.0:
+			in_slot += 1
+		_check(off <= ChaseSquad.SNAP,
+			"no mascot stranded under the rubber band (%s vs %.0f, lag %.0f)" % [mbr.pos, sw.front_y, float(mbr.lag)])
+	_check(in_slot * 2 > sw.squad.members.size(),
+		"most mascots keep up with front_y under the rubber band (%d of %d)" % [in_slot, sw.squad.members.size()])
+
 	print("test_mascots: %d checks, %d failures" % [checks, failures.size()])
 	quit(1 if failures.size() > 0 else 0)

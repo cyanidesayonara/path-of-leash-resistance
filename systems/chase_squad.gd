@@ -46,6 +46,7 @@ var members: Array[Dictionary] = []
 var slip_points: Array[Vector2] = []
 var _slip_said := -1
 var leap_low := false
+var pull_speed := 0.0
 var radius := 22.0                # a member's body
 var reach := 34.0                 # how far ahead of the body their catch reaches
 var spacing := 90.0
@@ -114,12 +115,12 @@ func reseat(m: Node2D, anchor: Vector2) -> void:
 # anchor is going (px/s, down the walk); 0 while the threat is jammed.
 func tick(m: Node2D, delta: float, anchor: Vector2, line_speed: float) -> void:
 	_gather(m, anchor.y)
-	var top := maxf(line_speed, 60.0) * SPEED_MULT
+	var top := maxf(line_speed, 60.0) * SPEED_MULT + pull_speed
 	for i in range(members.size()):
 		var mb: Dictionary = members[i]
 		var p: Vector2 = mb["pos"]
 		var want := target(i, anchor)
-		if p.distance_to(want) > SNAP:
+		if float(mb["slip_t"]) <= 0.0 and p.distance_to(want) > SNAP:
 			p = _resolve(m, want)
 			mb["pos"] = p
 			mb["stuck_t"] = 0.0
@@ -266,7 +267,8 @@ static func _segment_hits_rect(a: Vector2, b: Vector2, r: Rect2) -> bool:
 
 # out of anything solid, and inside the walk's edges
 func _resolve(m: Node2D, p: Vector2) -> Vector2:
-	for _pass in range(3):
+	for _pass in range(6):
+		var moved := false
 		var e: Vector2 = m.walk_edges(p.y)
 		for bl: Dictionary in _blockers:
 			if leap_low and is_low(String(bl.get("id", ""))):
@@ -291,6 +293,7 @@ func _resolve(m: Node2D, p: Vector2) -> Vector2:
 						p.y = r.position.y
 					else:
 						p.y = r.end.y
+					moved = true
 			else:
 				var c: Vector2 = bl["center"]
 				var rr: float = float(bl["radius"]) + radius
@@ -302,7 +305,10 @@ func _resolve(m: Node2D, p: Vector2) -> Vector2:
 					elif np.x > e.y - radius and c.x - rr >= e.x + radius:
 						np.x = c.x - rr
 					p = np
+					moved = true
 		p = _edges(m, p)
+		if not moved:
+			break
 	return p
 
 

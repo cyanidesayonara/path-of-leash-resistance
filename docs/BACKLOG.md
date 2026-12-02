@@ -22,8 +22,10 @@ passing through solid things as if they were not there.
    La Lleona and El Gat are all done (PRs 742, 743, 752, 753 and
    `polish/gat-boss`; `port` 6 -> 0 ghost, `girona` 2 -> 0 ghost, `raval`
    6 -> 0 ghost; 0 standing, 0 unlisted across all five bosses).
-2. **Chase passes where the audit or play finds more:** Les Atraccions'
-   mascots were looked at and left; revisit with the rubber band in.
+2. **Chase passes where the audit or play finds more:** Done. Les Atraccions'
+   mascots revisited with the rubber band in (`chase/mascots-rubber-band`):
+   `ChaseSquad` now sprints smoothly with `HomeChase.loom_pull` and resolves
+   compact queue-post mazes (`atraccions`: `0 ghost, 0 standing, 0 unlisted`).
 3. **Every goal on every walk is achievable and makes sense.** A tool that
    lists each walk's goals and whether the autowalk or a scripted playtest
    can meet them; fix the ones nobody can.
