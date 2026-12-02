@@ -13,12 +13,12 @@ extends RefCounted
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 
-const BASE := Color(0.25, 0.20, 0.17)
-const DARK := Color(0.10, 0.08, 0.08)
-const LIT := Color(0.56, 0.46, 0.36)
-const SPEC := Color(0.98, 0.88, 0.70)
-const GOLD := Color(0.82, 0.62, 0.30)
-const PATINA := Color(0.34, 0.52, 0.45)
+const BASE := Color(0.31, 0.22, 0.16)
+const DARK := Color(0.12, 0.08, 0.06)
+const LIT := Color(0.66, 0.50, 0.34)
+const SPEC := Color(0.98, 0.86, 0.62)
+const GOLD := Color(0.88, 0.66, 0.30)
+const PATINA := Color(0.30, 0.48, 0.40)
 const AMBER := Color(0.98, 0.78, 0.22)
 const HOT := Color(1.00, 0.30, 0.12)
 const PUPIL := Color(0.08, 0.05, 0.05)
@@ -72,8 +72,8 @@ static func vol(b: ShapeBatch, at: Vector2, half: Vector2, fwd: Vector2, tint: C
 		var sun := SUN.rotated(-TAU * float(bin) / float(BINS))
 		var h := Vector2(rx, ry)
 		rec.polygon(_oval(Vector2.ZERO, h, Vector2.RIGHT, n), Color.WHITE)
-		_wash(rec, Vector2.ZERO, h, Vector2.RIGHT, sun * 0.22, DARK, [0.0, 0.0, 0.18, 0.52, 0.90], n)
-		_wash(rec, Vector2.ZERO, h * 0.90, Vector2.RIGHT, sun * 0.42, LIT, [0.85, 0.60, 0.26, 0.06, 0.0], n)
+		_wash(rec, Vector2.ZERO, h, Vector2.RIGHT, sun * 0.22, DARK, [0.0, 0.0, 0.14, 0.44, 0.78], n)
+		_wash(rec, Vector2.ZERO, h * 0.90, Vector2.RIGHT, sun * 0.42, LIT, [0.88, 0.66, 0.32, 0.08, 0.0], n)
 		_wash(rec, sun * 0.48, h * 0.22, Vector2.RIGHT, sun * 0.50, SPEC, [0.75, 0.5, 0.22, 0.06, 0.0], n)
 		_shapes[key] = rec._points
 		if not _paints.has(raw_key):
@@ -138,7 +138,7 @@ static func _tail(b: ShapeBatch, pts: PackedVector2Array, w0: float, w1: float, 
 	rows.fill(1.0)
 	b.band(strip, 5, LIT, rows, PackedFloat32Array([0.0, 0.65, 0.0, 0.0, 0.0]))
 	b.band(strip, 5, DARK, rows, PackedFloat32Array([0.0, 0.0, 0.0, 0.25, 0.85]))
-	b.glow(pts[n - 1] + SUN * w1 * 0.2, w1 * 1.1, Color(GOLD, 0.75))
+	b.glow(pts[n - 1] + SUN * w1 * 0.2, w1 * 1.15, Color(GOLD, 0.85))
 
 
 # --- from above ------------------------------------------------------------------
@@ -156,25 +156,26 @@ static func top(b: ShapeBatch, at: Vector2, s: Dictionary, t: float) -> void:
 	# the paws: pillars' feet, splayed out from under the bulk
 	for paw: Vector2 in s.paws:
 		var out := (paw - at).normalized()
-		var p := paw + out * 22.0
-		vol(b, p, Vector2(20.0, 18.0), out, tint, 0.7)
+		var p := paw + out * 18.0
+		vol(b, p, Vector2(19.0, 17.0), out, tint, 0.7)
 		for k: float in [-0.5, 0.0, 0.5]:
 			var d := out.rotated(k)
-			b.line(p + d * 11.0, p + d * 18.0, DARK, 2.0)
-		b.glow(p + out * 12.0, 12.0, Color(GOLD, 0.55))
+			b.line(p + d * 10.0, p + d * 17.0, DARK, 2.0)
+		b.glow(p + out * 11.0, 12.0, Color(GOLD, 0.65))
 	# the tail: one thick sausage, up off the rump and over to a blunt end
 	var lash: float = s.get("lash", 0.0)
 	var tail := PackedVector2Array()
 	for i in range(7):
 		var u := float(i) / 6.0
-		tail.append(at + back * (52.0 + 44.0 * u - 14.0 * u * u) * sw + side * (u * u * (46.0 + lash)))
-	_tail(b, tail, 13.0, 12.0, tint)
-	# the body: haunches, barrel and chest, all one skin
-	var haunch := 34.0 * sw
+		tail.append(at + back * (54.0 + 46.0 * u - 14.0 * u * u) * sw + side * (u * u * (46.0 + lash)))
+	_tail(b, tail, 14.5, 13.0, tint)
+	# the body: haunches, barrel and chest, all one inflated Botero skin
+	var haunch := 32.0 * sw
 	for k: float in [-1.0, 1.0]:
-		vol(b, at + back * 28.0 * sw + side * k * 40.0 * sw, Vector2(haunch, haunch), face, tint, 0.55)
-	b.polygon(_oval(at + back * 4.0, Vector2(70.0, 62.0) * sw, face), tint)
-	vol(b, at + back * 4.0, Vector2(72.0, 64.0) * sw, face, tint)
+		vol(b, at + back * 30.0 * sw + side * k * 34.0 * sw, Vector2(haunch, haunch), face, tint, 0.55)
+	b.polygon(_oval(at + back * 2.0, Vector2(76.0, 58.0) * sw, face), tint)
+	vol(b, at + back * 2.0, Vector2(78.0, 60.0) * sw, face, tint)
+	vol(b, at + face * 20.0 * sw, Vector2(42.0, 48.0) * sw, face, tint, 0.65)
 	# the patina gathers where the chest meets the neck
 	b.arc(at + face * 6.0 * sw, 42.0 * sw, face.angle() - 0.75, face.angle() + 0.75, 12, Color(PATINA, 0.28), 3.0)
 	# the neck: a fold, no more
@@ -194,35 +195,39 @@ static func top(b: ShapeBatch, at: Vector2, s: Dictionary, t: float) -> void:
 
 
 static func _ear(b: ShapeBatch, hc: Vector2, sd: float, r: float, tint: Color, droop: float) -> void:
-	var c := hc + Vector2(sd * r * 0.62, -r * 0.74 + droop)
-	var up := Vector2(sd * 0.42, -0.9).normalized()
-	vol(b, c, Vector2(r * 0.40, r * 0.30), up, tint, 0.7)
-	b.polygon(_oval(c + up * r * 0.06, Vector2(r * 0.22, r * 0.14), up, 14), DARK)
+	var c := hc + Vector2(sd * r * 0.70, -r * 0.72 + droop)
+	var up := Vector2(sd * 0.45, -0.89).normalized()
+	vol(b, c, Vector2(r * 0.34, r * 0.25), up, tint, 0.7)
+	b.polygon(_oval(c + up * r * 0.05, Vector2(r * 0.18, r * 0.12), up, 14), DARK)
 	if sd > 0.0:
 		# torn, long ago, by someone
-		b.polygon(PackedVector2Array([c + up * r * 0.44 + Vector2(3.0, 0.0), c + up * r * 0.12, c + up * r * 0.40 + Vector2(-3.5, -1.0)]), DARK)
+		b.polygon(PackedVector2Array([c + up * r * 0.38 + Vector2(2.8, 0.0), c + up * r * 0.10, c + up * r * 0.34 + Vector2(-3.2, -1.0)]), DARK)
 
 
 # a moon of a face seen from the front: small features crowded in the middle
 static func _face_top(b: ShapeBatch, hc: Vector2, s: Dictionary, tint: Color, t: float) -> void:
-	var r := 34.0
+	var r := 36.0
 	var mood: String = s.get("mood", "")
 	var hot: bool = s.get("hot", false)
 	for sd: float in [-1.0, 1.0]:
 		_ear(b, hc, sd, r, tint, float(s.get("ear", 0.0)))
-	vol(b, hc, Vector2(r * 1.14, r), Vector2.RIGHT, tint)
+	vol(b, hc, Vector2(r * 1.16, r * 1.02), Vector2.RIGHT, tint)
 	# his face is on the side of the ball he is looking out of: full on as he
 	# comes down the screen, sliding round to a profile, gone as he goes up it
 	var look: Vector2 = s.get("look", Vector2.DOWN)
 	if look.y < -0.45:
 		for sd: float in [-1.0, 1.0]:
 			var w := hc + Vector2(look.x * 18.0 + sd * 27.0, -12.0)
-			b.line(w, w + Vector2(sd * 13.0, -8.0), Color(LIT, 0.9), 1.6)
+			b.line(w, w + Vector2(sd * 15.0, -9.0), DARK, 3.2)
+			b.line(w, w + Vector2(sd * 15.0, -9.0), Color(LIT.lightened(0.18), 0.95), 2.0)
 		return
 	hc += Vector2(look.x * 19.0, -13.0 * (1.0 - clampf(look.y, -0.45, 1.0)))
-	# the cheeks, swollen so the mouth is pinched between them
+	# subtle sculpted nose bridge between the eyes
+	vol(b, hc + Vector2(0.0, -1.0), Vector2(5.5, 8.5), Vector2.RIGHT, tint.lightened(0.05), 0.65)
+	# the cheeks, swollen Botero muzzle pads, and a tiny rounded chin beneath
 	for sd: float in [-1.0, 1.0]:
-		vol(b, hc + Vector2(sd * 11.5, 13.0), Vector2(13.5, 11.5), Vector2.RIGHT, tint.lightened(0.05), 0.75)
+		vol(b, hc + Vector2(sd * 13.0, 12.5), Vector2(15.5, 12.5), Vector2.RIGHT, tint.lightened(0.08), 0.85)
+	vol(b, hc + Vector2(0.0, 21.5), Vector2(7.5, 5.5), Vector2.RIGHT, tint.lightened(0.04), 0.7)
 	# the mouth, pursed; cross, it opens on two small fangs
 	var mouth := hc + Vector2(0.0, 13.0)
 	if mood == "cross":
@@ -230,21 +235,23 @@ static func _face_top(b: ShapeBatch, hc: Vector2, s: Dictionary, tint: Color, t:
 		for sd: float in [-1.0, 1.0]:
 			b.polygon(PackedVector2Array([mouth + Vector2(sd * 6.5, 3.0), mouth + Vector2(sd * 2.0, 2.0), mouth + Vector2(sd * 4.0, 10.0)]), Color(0.96, 0.93, 0.84))
 	else:
-		b.line(mouth, mouth + Vector2(0.0, 5.0), DARK, 2.0)
+		b.line(mouth, mouth + Vector2(0.0, 5.0), DARK, 2.2)
 		for sd: float in [-1.0, 1.0]:
-			b.line(mouth + Vector2(0.0, 5.0), mouth + Vector2(sd * 4.5, 7.5), DARK, 2.0)
+			b.line(mouth + Vector2(0.0, 5.0), mouth + Vector2(sd * 4.5, 7.5), DARK, 2.2)
 	# the nose, rubbed gold by every child in the Raval
-	b.polygon(PackedVector2Array([hc + Vector2(-5.5, 3.0), hc + Vector2(5.5, 3.0), hc + Vector2(0.0, 10.0)]), GOLD)
-	b.circle(hc + Vector2(-1.5, 4.6), 1.4, SPEC)
-	# whiskers: three cast ridges a side
+	b.polygon(PackedVector2Array([hc + Vector2(-6.0, 2.5), hc + Vector2(6.0, 2.5), hc + Vector2(0.0, 10.0)]), GOLD)
+	b.circle(hc + Vector2(-1.6, 4.4), 1.6, SPEC)
+	# whiskers: three stiff cast-bronze rods a side
 	for sd: float in [-1.0, 1.0]:
 		for k in range(3):
-			var w := hc + Vector2(sd * 18.0, 9.0 + 4.0 * float(k))
-			b.line(w, w + Vector2(sd * 20.0, -4.0 + 4.0 * float(k) + sin(t * 7.0) * 0.8), Color(LIT, 0.9), 1.6)
-	# the eyes: too small for him, close to the nose
+			var w := hc + Vector2(sd * 19.0, 8.5 + 4.0 * float(k))
+			var w_end := w + Vector2(sd * 23.0, -4.5 + 4.2 * float(k) + sin(t * 7.0) * 0.7)
+			b.line(w, w_end, DARK, 3.4)
+			b.line(w, w_end, Color(LIT.lightened(0.18), 0.95), 2.2)
+	# the eyes: too small for him, close to the nose, heavy-lidded
 	var open: float = s.get("eyes", 1.0)
 	for sd: float in [-1.0, 1.0]:
-		var e := hc + Vector2(sd * 10.5, -5.5)
+		var e := hc + Vector2(sd * 11.5, -5.5)
 		b.glow(e, 11.0, Color(DARK, 0.75))
 		if mood == "purr":
 			b.line(e + Vector2(-5, 1), e + Vector2(0, -2), PUPIL, 2.4)
@@ -258,13 +265,13 @@ static func _face_top(b: ShapeBatch, hc: Vector2, s: Dictionary, tint: Color, t:
 			var col := HOT if hot else AMBER
 			if hot:
 				b.glow(e, 17.0, Color(HOT, 0.7))
-			var h := 4.8 * open * (1.0 if hot else 0.62)
-			b.ellipse(e + Vector2(0.0, 0.0 if hot else 1.4), 5.6, h, col)
-			b.ellipse(e + Vector2(0.0, 0.0 if hot else 1.2), 1.5, h * 0.92, PUPIL)
-			b.circle(e + Vector2(-1.8, -0.6), 1.0, Color(1, 1, 0.94))
+			var h := 4.6 * open * (1.0 if hot else 0.56)
+			b.ellipse(e + Vector2(0.0, 0.0 if hot else 1.5), 5.2, h, col)
+			b.ellipse(e + Vector2(0.0, 0.0 if hot else 1.3), 1.4, h * 0.92, PUPIL)
+			b.circle(e + Vector2(-1.6, -0.5), 1.0, Color(1, 1, 0.94))
 			# the heavy lid, level when he is calm, down to the nose when he is not
 			var tilt := 5.0 if hot or mood == "cross" else 0.0
-			b.line(e + Vector2(sd * 8.0, -5.0 - tilt * 0.5), e + Vector2(-sd * 6.5, -4.0 + tilt * 0.6), DARK, 3.4)
+			b.line(e + Vector2(sd * 8.0, -5.0 - tilt * 0.5), e + Vector2(-sd * 6.5, -4.0 + tilt * 0.6), DARK, 3.6)
 
 
 # tied up and over on his side: the bulk of him like a dropped loaf, four
@@ -381,7 +388,8 @@ static func _face_side(b: ShapeBatch, h: Vector2, k: float, t: float, awake: flo
 	vol(b, h, Vector2(78, 70) * k, Vector2.RIGHT, BASE)
 	# the features, far out on the moon of it and much too small
 	for sd: float in [-1.0, 1.0]:
-		vol(b, q.call(Vector2(34.0 + sd * 21.0, 26.0)), Vector2(25, 21) * k, Vector2.RIGHT, BASE.lightened(0.05), 0.75)
+		vol(b, q.call(Vector2(34.0 + sd * 23.0, 26.0)), Vector2(28, 23) * k, Vector2.RIGHT, BASE.lightened(0.08), 0.85)
+	vol(b, q.call(Vector2(36.0, 44.0)), Vector2(14, 10) * k, Vector2.RIGHT, BASE.lightened(0.04), 0.7)
 	var m: Vector2 = q.call(Vector2(36, 28))
 	if cross > 0.05:
 		b.ellipse(m + Vector2(0, 20.0 * cross) * k, 19.0 * k, 19.0 * k * cross, INK)
@@ -393,12 +401,14 @@ static func _face_side(b: ShapeBatch, h: Vector2, k: float, t: float, awake: flo
 		b.line(m, m + Vector2(0, 11) * k, INK, 3.5 * k)
 		for sd: float in [-1.0, 1.0]:
 			b.line(m + Vector2(0, 11) * k, m + Vector2(sd * 10.0, 16.0) * k, INK, 3.5 * k)
-	b.polygon(PackedVector2Array([q.call(Vector2(23, 4)), q.call(Vector2(49, 4)), q.call(Vector2(36, 20))]), GOLD)
-	b.circle(q.call(Vector2(32, 8)), 3.0 * k, SPEC)
+	b.polygon(PackedVector2Array([q.call(Vector2(22, 3)), q.call(Vector2(50, 3)), q.call(Vector2(36, 20))]), GOLD)
+	b.circle(q.call(Vector2(32, 7)), 3.2 * k, SPEC)
 	for sd: float in [-1.0, 1.0]:
 		for n in range(3):
 			var w: Vector2 = q.call(Vector2(34.0 + sd * 30.0, 18.0 + 8.0 * float(n)))
-			b.line(w, w + Vector2(sd * 46.0, -10.0 + 9.0 * float(n) + sin(t * 6.0) * 1.5) * k, Color(LIT.lightened(0.15), 0.95), 3.0 * k)
+			var w_end := w + Vector2(sd * 48.0, -10.0 + 9.0 * float(n) + sin(t * 6.0) * 1.5) * k
+			b.line(w, w_end, DARK, 5.0 * k)
+			b.line(w, w_end, Color(LIT.lightened(0.18), 0.95), 3.2 * k)
 	for sd: float in [-1.0, 1.0]:
 		var e: Vector2 = q.call(Vector2(32.0 + sd * 23.0, -14.0))
 		b.glow(e, 24.0 * k, Color(DARK, 0.7))
@@ -447,13 +457,17 @@ static func lying(c: CanvasItem, at: Vector2, k: float, t: float) -> void:
 	b.polygon(_oval(h, Vector2(78, 70) * k, Vector2.RIGHT, 40), INK)
 	vol(b, h, Vector2(72, 64) * k, Vector2.RIGHT, BASE)
 	for sd: float in [-1.0, 1.0]:
-		vol(b, h + Vector2(-10.0 + sd * 19.0, 24.0) * k, Vector2(23, 19) * k, Vector2.RIGHT, BASE.lightened(0.05), 0.75)
+		vol(b, h + Vector2(-10.0 + sd * 21.0, 24.0) * k, Vector2(26, 21) * k, Vector2.RIGHT, BASE.lightened(0.08), 0.85)
 		var e := h + Vector2(-10.0 + sd * 22.0, -10.0) * k
 		b.line(e + Vector2(-11, 4) * k, e + Vector2(0, -4) * k, INK, 4.5 * k)
 		b.line(e + Vector2(0, -4) * k, e + Vector2(11, 4) * k, INK, 4.5 * k)
 		b.line(h + Vector2(-10, 37) * k, h + Vector2(-10.0 + sd * 11.0, 43.0) * k, INK, 3.5 * k)
 		for n in range(3):
 			var w := h + Vector2(-10.0 + sd * 28.0, 17.0 + 7.0 * float(n)) * k
-			b.line(w, w + Vector2(sd * 40.0, -8.0 + 8.0 * float(n)) * k, Color(LIT.lightened(0.15), 0.95), 2.6 * k)
-	b.polygon(PackedVector2Array([h + Vector2(-22, 4) * k, h + Vector2(2, 4) * k, h + Vector2(-10, 19) * k]), GOLD)
+			var w_end := w + Vector2(sd * 42.0, -8.0 + 8.0 * float(n)) * k
+			b.line(w, w_end, DARK, 4.5 * k)
+			b.line(w, w_end, Color(LIT.lightened(0.18), 0.95), 2.8 * k)
+	vol(b, h + Vector2(-10.0, 42.0) * k, Vector2(13, 9) * k, Vector2.RIGHT, BASE.lightened(0.04), 0.7)
+	b.polygon(PackedVector2Array([h + Vector2(-23, 3) * k, h + Vector2(3, 3) * k, h + Vector2(-10, 19) * k]), GOLD)
+	b.circle(h + Vector2(-14, 7) * k, 2.8 * k, SPEC)
 	b.flush()
