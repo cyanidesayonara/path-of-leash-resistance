@@ -1079,7 +1079,8 @@ func transition_to(new_state: State) -> void:
 
 
 func _hold_human() -> void:
-	if main.human == null:
+	# the autowalk bot cannot fight, so it passes, as it passes the other bosses
+	if main.human == null or main.auto_walk:
 		return
 	if main.human.global_position.y < HOLD_Y:
 		main.human.global_position.y = HOLD_Y
