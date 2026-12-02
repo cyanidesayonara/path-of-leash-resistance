@@ -28,8 +28,8 @@ const FLASH_AT := 3.6
 const TITLE_AT := FilmKit.TITLE_AT
 
 const INK := IntroKit.INK
-const BRONZE_DARK := Color(0.17, 0.13, 0.11)
-const BRONZE_LIT := Color(0.46, 0.37, 0.27)
+const BRONZE_DARK := BronzeCat.BASE
+const BRONZE_LIT := BronzeCat.GOLD
 const STONE := Color(0.74, 0.72, 0.68)
 const STONE_DARK := Color(0.56, 0.54, 0.50)
 const PANOT := Color(0.66, 0.64, 0.60)
