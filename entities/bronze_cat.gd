@@ -314,8 +314,8 @@ static func side(c: CanvasItem, at: Vector2, k: float, t: float, awake: float, w
 		var u := float(i) / 9.0
 		tail.append(up.call(Vector2(-152.0 - sin(u * 2.5) * 74.0 + sin(t * 3.0 + u * 2.0) * 10.0 * u * awake, -170.0 - u * 168.0)))
 	for q in tail:
-		b.circle(q, 25.0 * k, INK)
-	_tail(b, tail, 21.0 * k, 19.0 * k, BASE)
+		b.circle(q, 28.0 * k, INK)
+	_tail(b, tail, 24.0 * k, 21.0 * k, BASE)
 	# far legs, body, near legs: ink first, as one mass
 	var body: Vector2 = up.call(Vector2(-14, -188))
 	var bh := Vector2(186, 136) * k * swell
@@ -324,7 +324,7 @@ static func side(c: CanvasItem, at: Vector2, k: float, t: float, awake: float, w
 	var chest: Vector2 = up.call(Vector2(92, -190))
 	var ch := Vector2(96, 104) * k * swell
 	var far := [[Vector2(92, -110), Vector2(84 - stride, -16)], [Vector2(-84, -110), Vector2(-62 + stride, -16)]]
-	var near := [[Vector2(-106, -104), Vector2(-112 - stride, -16)], [Vector2(112, -104), Vector2(124 + stride, -16)]]
+	var near := [[Vector2(-106, -112), Vector2(-112 - stride, -16)], [Vector2(112, -112), Vector2(124 + stride, -16)]]
 	if swat > 0.0:
 		near[1][1] = (near[1][1] as Vector2).lerp(Vector2(226, -132), swat)
 	for leg: Array in far:
@@ -338,7 +338,7 @@ static func side(c: CanvasItem, at: Vector2, k: float, t: float, awake: float, w
 	for part: Array in [[body, bh], [rump, rh], [chest, ch]]:
 		b.polygon(_oval(part[0], part[1], Vector2.RIGHT, 48), BASE)
 	# one skin over the three: the dark low and behind, the light along the back
-	_wash(b, body, bh, Vector2.RIGHT, body + Vector2(-20, -60) * k, DARK, [0.0, 0.0, 0.15, 0.45, 0.75])
+	_wash(b, body, bh, Vector2.RIGHT, body + Vector2(-20, -60) * k, DARK, [0.0, 0.0, 0.12, 0.36, 0.65])
 	_wash(b, rump, rh, Vector2.RIGHT, rump + SUN * 40.0 * k, LIT, [0.50, 0.40, 0.22, 0.07, 0.0])
 	_wash(b, chest, ch * 0.96, Vector2.RIGHT, chest + SUN * 44.0 * k, LIT, [0.55, 0.42, 0.22, 0.06, 0.0])
 	_wash(b, body + Vector2(-10, -66) * k, Vector2(130, 46) * k, Vector2.RIGHT, body + Vector2(-30, -84) * k, LIT, [0.85, 0.65, 0.34, 0.10, 0.0])
@@ -346,8 +346,9 @@ static func side(c: CanvasItem, at: Vector2, k: float, t: float, awake: float, w
 	_wash(b, rump + Vector2(-34, -20) * k, Vector2(20, 34) * k, Vector2.RIGHT, rump + Vector2(-38, -26) * k, SPEC, [0.40, 0.30, 0.15, 0.05, 0.0])
 	for leg: Array in near:
 		_pillar(b, up.call(leg[0]), p.call(leg[1]), k, BASE, false)
-	# the thigh rolls over the leg with no line, only a shadow under it
+	# thigh and shoulder roll over the legs with no seam
 	_wash(b, up.call(Vector2(-104, -138)), Vector2(66, 62) * k, Vector2.RIGHT, up.call(Vector2(-114, -156)), LIT, [0.42, 0.30, 0.15, 0.04, 0.0])
+	_wash(b, up.call(Vector2(106, -134)), Vector2(56, 54) * k, Vector2.RIGHT, up.call(Vector2(98, -150)), LIT, [0.42, 0.30, 0.15, 0.04, 0.0])
 	if swat > 0.3:
 		var paw: Vector2 = p.call(near[1][1])
 		for n: float in [-1.0, 0.0, 1.0]:
@@ -355,7 +356,7 @@ static func side(c: CanvasItem, at: Vector2, k: float, t: float, awake: float, w
 			b.line(r, r + Vector2(24, n * 5.0) * k * swat, INK, 9.0 * k)
 			b.line(r, r + Vector2(21, n * 4.5) * k * swat, Color(0.95, 0.91, 0.80), 5.0 * k)
 	# the head: small on that bulk, and turned a little to us
-	_face_side(b, up.call(Vector2(190, -288)), k * swell, t, awake, cross)
+	_face_side(b, up.call(Vector2(182, -280)), k * swell, t, awake, cross)
 	b.flush()
 
 
@@ -375,17 +376,19 @@ static func _pillar(b: ShapeBatch, a: Vector2, f: Vector2, k: float, tint: Color
 
 static func _face_side(b: ShapeBatch, h: Vector2, k: float, t: float, awake: float, cross: float) -> void:
 	var q := func(v: Vector2) -> Vector2: return h + v * k
-	# ears: stubs, rounded; cross, they lie back
+	# ears: smaller, wider-set Botero stubs; cross, they lie back
 	for sd: float in [-1.0, 1.0]:
 		var d := Vector2(-0.35 + sd * 0.32, -0.9).normalized().rotated(-0.7 * cross)
-		var e: Vector2 = q.call(Vector2(-8.0 + sd * 36.0, -56.0))
-		b.polygon(_oval(e, Vector2(34, 25) * k, d), INK)
-		vol(b, e, Vector2(29, 20) * k, d, BASE if sd > 0.0 else BASE.darkened(0.3), 0.8)
-		b.polygon(_oval(e + d * 4.0 * k, Vector2(16, 9) * k, d, 16), DARK)
+		var e: Vector2 = q.call(Vector2(-8.0 + sd * 40.0, -56.0))
+		b.polygon(_oval(e, Vector2(30, 23) * k, d), INK)
+		vol(b, e, Vector2(25, 18) * k, d, BASE if sd > 0.0 else BASE.darkened(0.3), 0.8)
+		b.polygon(_oval(e + d * 4.0 * k, Vector2(14, 8) * k, d, 16), DARK)
 		if sd > 0.0:
-			b.polygon(PackedVector2Array([e + d * 36.0 * k + d.orthogonal() * 7.0 * k, e + d * 12.0 * k, e + d * 36.0 * k - d.orthogonal() * 5.0 * k]), INK)
+			b.polygon(PackedVector2Array([e + d * 32.0 * k + d.orthogonal() * 6.0 * k, e + d * 10.0 * k, e + d * 32.0 * k - d.orthogonal() * 5.0 * k]), INK)
 	b.polygon(_oval(h, Vector2(84, 76) * k, Vector2.RIGHT, 40), INK)
 	vol(b, h, Vector2(78, 70) * k, Vector2.RIGHT, BASE)
+	# subtle sculpted nose bridge between the eyes
+	vol(b, q.call(Vector2(36.0, -6.0)), Vector2(10.0, 14.0) * k, Vector2.RIGHT, BASE.lightened(0.05), 0.65)
 	# the features, far out on the moon of it and much too small
 	for sd: float in [-1.0, 1.0]:
 		vol(b, q.call(Vector2(34.0 + sd * 23.0, 26.0)), Vector2(28, 23) * k, Vector2.RIGHT, BASE.lightened(0.08), 0.85)
@@ -417,12 +420,12 @@ static func _face_side(b: ShapeBatch, h: Vector2, k: float, t: float, awake: flo
 			continue
 		if cross > 0.0:
 			b.glow(e, 38.0 * k, Color(HOT, 0.75 * cross))
-		var hh := (7.0 + 4.0 * cross) * awake * k
-		b.ellipse(e, 14.5 * k, hh + 3.0 * k, INK)
-		b.ellipse(e, 11.5 * k, hh, AMBER.lerp(HOT, cross))
-		b.ellipse(e, 3.0 * k, hh * 0.95, PUPIL)
-		b.circle(e + Vector2(-4, -2) * k, 2.2 * k, Color(1, 1, 0.94))
-		b.line(e + Vector2(sd * 17.0, -9.0 - 6.0 * cross) * k, e + Vector2(-sd * 14.0, -8.0 + 6.0 * cross) * k, INK, (5.0 + 3.0 * cross) * k)
+		var hh := (5.8 + 4.8 * cross) * awake * k
+		b.ellipse(e, 13.5 * k, hh + 3.0 * k, INK)
+		b.ellipse(e, 10.5 * k, hh, AMBER.lerp(HOT, cross))
+		b.ellipse(e, 2.8 * k, hh * 0.95, PUPIL)
+		b.circle(e + Vector2(-3.5, -1.8) * k, 2.0 * k, Color(1, 1, 0.94))
+		b.line(e + Vector2(sd * 16.0, -8.0 - 6.0 * cross) * k, e + Vector2(-sd * 13.0, -7.0 + 6.0 * cross) * k, INK, (5.2 + 3.0 * cross) * k)
 
 
 # lying along his plinth, beaten and delighted, facing left; his underside at
@@ -436,8 +439,8 @@ static func lying(c: CanvasItem, at: Vector2, k: float, t: float) -> void:
 		var u := float(i) / 8.0
 		tail.append(p.call(Vector2(138.0 + sin(u * 2.4) * 64.0, -54.0 - u * 110.0 + sin(t * 4.0) * 8.0 * u)))
 	for q in tail:
-		b.circle(q, 23.0 * k, INK)
-	_tail(b, tail, 19.0 * k, 17.0 * k, BASE)
+		b.circle(q, 25.0 * k, INK)
+	_tail(b, tail, 21.0 * k, 19.0 * k, BASE)
 	var bc: Vector2 = p.call(Vector2(10, -92))
 	b.polygon(_oval(bc, Vector2(172, 104) * k, Vector2.RIGHT, 48), INK)
 	vol(b, bc, Vector2(166, 98) * k, Vector2.RIGHT, BASE)
@@ -450,12 +453,13 @@ static func lying(c: CanvasItem, at: Vector2, k: float, t: float) -> void:
 	var h: Vector2 = p.call(Vector2(-136, -124))
 	for sd: float in [-1.0, 1.0]:
 		var d := Vector2(sd * 0.42, -0.9).normalized()
-		var e := h + Vector2(sd * 38.0, -50.0) * k
-		b.polygon(_oval(e, Vector2(30, 22) * k, d), INK)
-		vol(b, e, Vector2(25, 17) * k, d, BASE, 0.8)
-		b.polygon(_oval(e + d * 4.0 * k, Vector2(14, 8) * k, d, 16), DARK)
+		var e := h + Vector2(sd * 42.0, -50.0) * k
+		b.polygon(_oval(e, Vector2(27, 21) * k, d), INK)
+		vol(b, e, Vector2(22, 16) * k, d, BASE, 0.8)
+		b.polygon(_oval(e + d * 4.0 * k, Vector2(12, 7) * k, d, 16), DARK)
 	b.polygon(_oval(h, Vector2(78, 70) * k, Vector2.RIGHT, 40), INK)
 	vol(b, h, Vector2(72, 64) * k, Vector2.RIGHT, BASE)
+	vol(b, h + Vector2(-10.0, -5.0) * k, Vector2(9.0, 12.0) * k, Vector2.RIGHT, BASE.lightened(0.05), 0.65)
 	for sd: float in [-1.0, 1.0]:
 		vol(b, h + Vector2(-10.0 + sd * 21.0, 24.0) * k, Vector2(26, 21) * k, Vector2.RIGHT, BASE.lightened(0.08), 0.85)
 		var e := h + Vector2(-10.0 + sd * 22.0, -10.0) * k
