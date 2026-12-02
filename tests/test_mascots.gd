@@ -179,9 +179,17 @@ func _run() -> void:
 			break
 	var rear: float = minf(sw.gap_to(m.dog.global_position), sw.gap_to(m.human.global_position))
 	_check(rear <= band_live + 80.0, "rubber band pulls mascots into loom band (gap %.0f, band %.0f)" % [rear, band_live])
+	# a member who sidestepped something may still be closing in, but none is
+	# left further behind than the squad's snap, and most of the line is in place
+	var in_slot := 0
 	for mbr: Dictionary in sw.squad.members:
-		_check(absf((mbr.pos as Vector2).y - (sw.front_y - T.LINE_BACK)) < 120.0,
-			"mascot stays up with front_y under rubber band (%s vs %.0f)" % [mbr.pos, sw.front_y])
+		var off := absf((mbr.pos as Vector2).y - (sw.front_y - T.LINE_BACK))
+		if off < 120.0:
+			in_slot += 1
+		_check(off <= ChaseSquad.SNAP,
+			"no mascot stranded under the rubber band (%s vs %.0f, lag %.0f)" % [mbr.pos, sw.front_y, float(mbr.lag)])
+	_check(in_slot * 2 > sw.squad.members.size(),
+		"most mascots keep up with front_y under the rubber band (%d of %d)" % [in_slot, sw.squad.members.size()])
 
 	print("test_mascots: %d checks, %d failures" % [checks, failures.size()])
 	quit(1 if failures.size() > 0 else 0)

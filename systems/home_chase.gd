@@ -724,13 +724,13 @@ static func tick(m: Node2D, delta: float) -> void:
 		return
 	var rear: float = minf(sweeper.gap_to(m.dog.global_position), sweeper.gap_to(m.human.global_position))
 	var pull := loom_pull(sweeper, rear, float(m.get_viewport_rect().size.y), float(m.cam.zoom.y))
-	sweeper.front_y += pull * delta
 	var sq = sweeper.get("squad")
 	if sq != null:
 		sq.pull_speed = pull
 	sweeper.advance(delta, rear, m.dog.global_position.x - m.walk_cx)
 	if sq != null:
 		sq.pull_speed = 0.0
+	sweeper.front_y += pull * delta
 	sweeper.global_position = Vector2(m.walk_cx, sweeper.front_y)
 	sweeper.queue_redraw()
 	if sweeper.jammed_now:
