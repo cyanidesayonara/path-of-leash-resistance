@@ -6243,6 +6243,18 @@ func _build_bypasser_blockers() -> void:
 	LevelBuild.build_bypasser_blockers(self)
 
 
+# What walkers and riders route round: bypasser_blockers without the trees
+# and furniture LevelBuild.append_entity_blockers adds for chase threats and
+# bosses. A row of yard trees across the whole path left an arriving pair no
+# lane at all, and riders lost spawns the same way.
+func route_blockers() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for bl: Dictionary in bypasser_blockers:
+		if not bool(bl.get("entity", false)):
+			out.append(bl)
+	return out
+
+
 func _build_walls() -> void:
 	LevelBuild.build_walls(self)
 
@@ -8946,7 +8958,7 @@ func _vlane(delta: float) -> void:
 	# kids on scooters are out in fair weather by day, skaters whenever it
 	# is dry and light, road cyclists in the dry (Outdoors.rider_out); drawn
 	# and set up all the same, so the walk's sequence holds
-	if not b.configure_route(x, band_lo, band_hi, bypasser_blockers) or not Outdoors.rider_out(r_kind, b.style, Game.weather, Game.hour):
+	if not b.configure_route(x, band_lo, band_hi, route_blockers()) or not Outdoors.rider_out(r_kind, b.style, Game.weather, Game.hour):
 		b.free()
 		return
 	add_child(b)
@@ -9294,7 +9306,7 @@ func _make_pair(start: Vector2, direction: Vector2, activate := true) -> Node2D:
 		start.x,
 		walk_cx - walk_half + 30.0,
 		walk_cx + walk_half - 30.0,
-		bypasser_blockers
+		route_blockers()
 	):
 		pair.free()
 		return null

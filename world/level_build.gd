@@ -4158,6 +4158,7 @@ static func append_entity_blockers(m: Node2D) -> void:
 				"id": "tree_%d" % i,
 				"center": tp,
 				"radius": m.TREE_RADIUS,
+				"entity": true,
 			})
 			existing.append(Rect2(tp - Vector2(m.TREE_RADIUS, m.TREE_RADIUS), Vector2(m.TREE_RADIUS, m.TREE_RADIUS) * 2.0))
 	for r: Rect2 in m.rope_rects:
@@ -4172,10 +4173,10 @@ static func append_entity_blockers(m: Node2D) -> void:
 			continue
 		var is_light := maxf(r.size.x, r.size.y) <= 64.0 and r.size.x * r.size.y <= 2400.0
 		if is_light:
-			m.bypasser_blockers.append({"id": "prop_%d" % prop_i, "rect": r})
+			m.bypasser_blockers.append({"id": "prop_%d" % prop_i, "rect": r, "entity": true})
 			prop_i += 1
 		else:
-			m.bypasser_blockers.append({"id": "furniture_%d" % furn_i, "rect": r})
+			m.bypasser_blockers.append({"id": "furniture_%d" % furn_i, "rect": r, "entity": true})
 			furn_i += 1
 		existing.append(r)
 

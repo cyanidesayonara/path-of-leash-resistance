@@ -40,7 +40,7 @@ const CLAMBER_SECS := 0.5
 const LOW_BLOCKERS := ["bench_", "hydrant_", "prop_"]
 const LEAP_SECS := 0.35
 
-# one per member: {"pos", "vel", "slot", "stuck_t", "lag", "said", "slip_t", "slipped", "clamber_t", "leap_t"}
+# one per member: {"pos", "vel", "slot", "stuck_t", "lag", "said", "slip_t", "slipped", "clamber_t", "clamber_over", "leap_t"}
 var members: Array[Dictionary] = []
 # what they skid in: set by the threat each frame (where she went, left lying)
 var slip_points: Array[Vector2] = []
@@ -70,7 +70,7 @@ func setup(slots: Array, anchor: Vector2, body_r: float, catch_reach: float, lin
 	members.clear()
 	for sx: float in slots:
 		members.append({"pos": anchor + Vector2(sx, -back), "vel": Vector2.ZERO, "slot": sx,
-			"stuck_t": 0.0, "lag": 0.0, "said": false, "slip_t": 0.0, "slipped": [], "clamber_t": 0.0, "leap_t": 0.0})
+			"stuck_t": 0.0, "lag": 0.0, "said": false, "slip_t": 0.0, "slipped": [], "clamber_t": 0.0, "clamber_over": 0.0, "leap_t": 0.0})
 	spacing = 90.0
 	if slots.size() > 1:
 		spacing = absf(float(slots[1]) - float(slots[0]))
@@ -107,7 +107,7 @@ func reseat(m: Node2D, anchor: Vector2) -> void:
 		var mb: Dictionary = members[i]
 		mb["pos"] = _resolve(m, target(i, anchor))
 		mb["vel"] = Vector2.ZERO
-		for k: String in ["stuck_t", "lag", "slip_t", "clamber_t", "leap_t"]:
+		for k: String in ["stuck_t", "lag", "slip_t", "clamber_t", "clamber_over", "leap_t"]:
 			mb[k] = 0.0
 
 
@@ -169,10 +169,21 @@ func tick(m: Node2D, delta: float, anchor: Vector2, line_speed: float) -> void:
 			mb["clamber_t"] = float(mb["clamber_t"]) - delta
 			p = _edges(m, p + Vector2(to.x * 2.0, maxf(to.y * 2.0, top * 0.6)) * delta)
 			if float(mb["clamber_t"]) <= 0.0:
-				p = _resolve(m, p)
-				mb["stuck_t"] = 0.0
+				var landed := _resolve(m, p)
+				if _overlaps(landed) and float(mb.get("clamber_over", 0.0)) < CLAMBER_SECS * 2.0:
+					# still on top of it: over and clear, not down into it
+					mb["clamber_t"] = delta
+					mb["clamber_over"] = float(mb.get("clamber_over", 0.0)) + delta
+				else:
+					p = landed
+					mb["stuck_t"] = 0.0
+					mb["clamber_over"] = 0.0
 		else:
 			p = _resolve(m, p + v * delta)
+			# a nook the pushes cannot settle (a post hard by the edge and
+			# something beside it): never step into it; held up, she clambers
+			if _overlaps(p) and not _overlaps(before):
+				p = before
 		var moved := (p - before) / maxf(delta, 0.0001)
 		mb["vel"] = moved
 		mb["pos"] = p
@@ -310,6 +321,19 @@ func _resolve(m: Node2D, p: Vector2) -> Vector2:
 		if not moved:
 			break
 	return p
+
+
+# whether a member's body here overlaps anything solid she does not leap
+func _overlaps(p: Vector2) -> bool:
+	for bl: Dictionary in _blockers:
+		if leap_low and is_low(String(bl.get("id", ""))):
+			continue
+		if bl.has("rect"):
+			if (bl["rect"] as Rect2).grow(radius - 1.0).has_point(p):
+				return true
+		elif p.distance_to(bl["center"]) < float(bl["radius"]) + radius - 1.0:
+			return true
+	return false
 
 
 func _edges(m: Node2D, p: Vector2) -> Vector2:
