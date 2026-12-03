@@ -2,7 +2,8 @@
 
 - Hydrants, which many walks draw as bollards, were drawn standing with a
   shadow and walked through like paint: 265 of 351 on 51 walks. Every one is
-  solid now, and a chase that knocks one over takes its body with it.
+  solid now (Els Àngels' are skateboards lying on the plaza and stay
+  walkable), and a chase that knocks one over takes its body with it.
 - In the off-leash areas, posts (the plaça's cast-iron bollards), rocks and
   the water trough are solid too. Digs and shrubs stay walkable, and every
   dog still sniffs, marks and drinks at them from any side.
