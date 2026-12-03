@@ -4409,7 +4409,13 @@ static func build_walls(m: Node2D) -> void:
 	# with a shadow but walked through like paint. Solid now, under the same
 	# blocker ids as their routing entries, so a chase wreck takes the body
 	# with it (systems/chase_wrecks.gd).
+	# A walk that draws its marking spots lying flat says so in its own file
+	# (`const FLAT_HYDRANTS := true`): Els Àngels' are skateboards on the stone.
+	var consts: Dictionary = m.walk_mod.get_script_constant_map() if m.walk_mod != null else {}
+	var flat_spots := bool(consts.get("FLAT_HYDRANTS", false))
 	for hi in range(m.hydrants.size()):
+		if flat_spots:
+			break
 		var hb := StaticBody2D.new()
 		hb.collision_layer = 1
 		hb.position = m.hydrants[hi].pos

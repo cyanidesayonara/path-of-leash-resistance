@@ -10,7 +10,7 @@ awaits acceptance.
 Each item says what done looks like. "Checks" are machine checks that must
 pass; "Feel" is what Santtu plays to accept it.
 
-Last updated 2026-12-02.
+Last updated 2026-12-03.
 
 ## Now: chases and bosses that live in their world
 
@@ -46,8 +46,17 @@ passing through solid things as if they were not there.
    `test_pair_park_traffic` (broken by #748, fixed in #759) and
    `test_pair_pond_avoidance` (a source check #759 changed, fixed in #760).
    Once it is live, copy 1.79's What's new into Past in `store/listing.md`.
-5. **Solid objects pass:** bollards solid, queue ropes topple; audit every
-   object a dog or human can walk through.
+5. **Solid objects pass:** Done. `tools/solid_audit.gd` lists, per walk,
+   each kind of upright thing and how many bodies walk through it. Hydrants
+   (drawn as bollards on many walks: 265 of 351 walked through), off-leash
+   posts, rocks and troughs are solid; bins are solid where drawn (two on
+   L'Estació were not); Les Atraccions' queue belts and stanchions topple.
+   Left walkable on purpose: digs, shrubs, Els Àngels' skateboards
+   (`FLAT_HYDRANTS`), El Parc's slackline and pond rim, Camí de Ronda's
+   cliff rail points at the wall. Tests: `test_solid_props.gd`,
+   `test_queue_topple.gd`. Next in this vein, if play asks for it: a shove
+   for the strongest dog (memory: dog skills plan) and other things that
+   could give way (café chairs, signs).
 6. **Text polish pass:** every subtitle, dare, goal and marketing line, in
    the voice of AGENTS.md (no serial commas).
 7. **Website:** Santtu wants more work on the site; ask what first.

@@ -2,7 +2,8 @@ extends SceneTree
 # What stands up is solid (the solid objects pass, December 2026): hydrants,
 # which many walks draw as bollards, and the off-leash posts, rocks and
 # trough block the dog and your human, and every dog still reaches each of
-# them to sniff, mark or drink. Digs and shrubs stay walkable. A chase wreck
+# them to sniff, mark or drink. Digs stay walkable, and Els Àngels'
+# skateboards. A chase wreck
 # takes a hydrant's body with it. tools/solid_audit.gd lists the rest.
 
 # loaded at run time: level_build.gd needs the autoloads to compile
@@ -46,7 +47,7 @@ func _run() -> void:
 	_check(LB.PARK_ROCK_R + biggest < 34.0, "every dog sniffs a rock from against it")
 	_check(LB.PARK_TROUGH_BODY.x * 0.5 + biggest < 34.0 and LB.PARK_TROUGH_BODY.y * 0.5 + biggest < 34.0,
 		"every dog drinks at the trough from any side")
-	for lv: String in ["barri", "beach", "street"]:
+	for lv: String in ["barri", "beach", "street", "angels"]:
 		game.level_id = lv
 		var m: Node2D = load("res://main.tscn").instantiate()
 		root.add_child(m)
@@ -55,8 +56,12 @@ func _run() -> void:
 		for i in range(3):
 			await physics_frame
 		_check(m.HYDRANT_RADIUS + biggest < 42.0, "%s: every dog marks a hydrant from against it" % lv)
+		var flat := lv == "angels"
 		for hi in range(m.hydrants.size()):
 			var hp: Vector2 = m.hydrants[hi].pos
+			if flat:
+				_check(not _solid(m, hp, 1), "%s: the skateboard %d at %s is walked over" % [lv, hi, hp])
+				continue
 			_check(_solid(m, hp, 2) or _solid(m, hp, 1), "%s: hydrant %d at %s is solid" % [lv, hi, hp])
 			_check(m.blocker_bodies.has("hydrant_%d" % hi), "%s: hydrant %d's body is wreckable" % [lv, hi])
 		for pp: Dictionary in m.park_props:
@@ -64,10 +69,11 @@ func _run() -> void:
 			var solid := _solid(m, pp.pos, 1)
 			if k in ["post", "rock", "trough", "log", "planter"]:
 				_check(solid, "%s: the off-leash %s at %s is solid" % [lv, k, pp.pos])
-			elif k in ["dig", "shrub"]:
-				_check(not solid, "%s: the off-leash %s at %s stays walkable" % [lv, k, pp.pos])
+			elif k == "dig":
+				# (a shrub can stand against something solid; a dig never may)
+				_check(not solid, "%s: the off-leash dig at %s stays walkable" % [lv, pp.pos])
 		# a wrecked hydrant stops being solid
-		if m.hydrants.size() > 0:
+		if m.hydrants.size() > 0 and not flat:
 			var hp0: Vector2 = m.hydrants[0].pos
 			var CW: GDScript = load("res://systems/chase_wrecks.gd")
 			var bl0: Dictionary = {}
