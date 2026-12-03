@@ -86,10 +86,10 @@ func add(pos: Vector2, text: String, col: Color, kind := -1) -> Dictionary:
 	# the layer may be turned with the camera (to stay upright on screen):
 	# its own frame, not the world's
 	pos = to_local(pos)
-	var p := {"pos": pos, "text": text, "col": col, "kind": kind, "t": 0.0,
-		"tilt": (fmod(absf(sin(float(pops.size()) * 7.31 + pos.x * 0.13)) * 10.0, 1.0) - 0.5) * 0.24}
 	if kind == Kind.SFX:
 		text = capital(text)
+	var p := {"pos": pos, "text": text, "col": col, "kind": kind, "t": 0.0,
+		"tilt": (fmod(absf(sin(float(pops.size()) * 7.31 + pos.x * 0.13)) * 10.0, 1.0) - 0.5) * 0.24}
 	if kind == Kind.SCORE:
 		var parts := text.strip_edges().rsplit(" ", true, 1)
 		p["word"] = parts[0] if parts.size() > 1 else ""
