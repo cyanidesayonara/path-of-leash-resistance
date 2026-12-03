@@ -45,6 +45,8 @@ passing through solid things as if they were not there.
    full runs each caught a failure the PRs' picked tests had not run:
    `test_pair_park_traffic` (broken by #748, fixed in #759) and
    `test_pair_pond_avoidance` (a source check #759 changed, fixed in #760).
+   `tools/pick_tests.py` now picks every pair, rider and route test when a
+   diff touches the walkers' blocker lists or route code.
 5. **Solid objects pass:** Done. `tools/solid_audit.gd` lists, per walk,
    each kind of upright thing and how many bodies walk through it. Hydrants
    (drawn as bollards on many walks: 265 of 351 walked through), off-leash
