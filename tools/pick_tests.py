@@ -12,8 +12,10 @@ change the game never reads (docs, the site, the changelog).
 What is picked, in order, until the budget is spent:
  1. the changed tests, and the few every change runs (CORE);
  2. the walks whose module changed, or whose module uses a changed script;
- 3. the tests named after a changed script, then those that mention one;
- 4. for a change to what every walk stands on (WIDE), a few walks, which ones
+ 3. for a change whose diff touches a TOPIC (the walkers' blocker lists and
+    routes), every test of that topic;
+ 4. the tests named after a changed script, then those that mention one;
+ 5. for a change to what every walk stands on (WIDE), a few walks, which ones
     depending on the change, and the cheapest tests that are left.
 The whole list runs on a version tag before anything is released, weekly on
 main, and by hand (.github/workflows/ci.yml). It is the net; this is not.
@@ -33,6 +35,15 @@ CORE = ["res://tests/test_wrap.gd", "res://tests/test_leash_setup.gd",
 WIDE = re.compile(r"^(main\.gd|main\.tscn|project\.godot|autoload/|entities/(dog|human|leash|npc_figure)\.gd"
                   r"|world/(level_build|surfaces|edgelayer|vergelayer)\.gd|systems/(shape_batch|goals|shade|sky)\.gd"
                   r"|tools/(run_tests|godot_ci)\.sh|\.github/workflows/ci\.yml)")
+# What a diff's own lines can touch that no file name says: a change to these
+# words picks every test whose name or body is about them. #748 changed the
+# blocker list in world/level_build.gd and broke a pair-spawn test nothing
+# picked; #759 changed main.gd's pair spawn and broke a source check.
+TOPICS = [
+    (re.compile(r"bypasser_blockers|route_blockers|configure_route|configure_blockers|append_entity_blockers"
+                r"|_make_pair|_spawn_bike|BypasserRoute"),
+     re.compile(r"pair|rider|bike|route|bypass|block|traffic|walker|crowd")),
+]
 GAME = re.compile(r"\.(gd|tscn|godot|gdshader|ttf|import)$|^tests/ci|^tools/(run_tests|godot_ci)\.sh$"
                   r"|^\.github/workflows/ci\.yml$")
 
@@ -68,7 +79,7 @@ def walks() -> tuple:
     return names, {w: p for w, p in mods.items() if w in names}
 
 
-def pick(changed: list) -> list:
+def pick(changed: list, diff_text: str = "") -> list:
     game = [c for c in changed if GAME.search(c)]
     if not game:
         return []
@@ -85,6 +96,10 @@ def pick(changed: list) -> list:
     must = ["res://" + c for c in game if "res://" + c in cost] + CORE
     order = list(must)
     order += [f"walk {w}" for w, p in mods.items() if p in users]
+    for words, names_re in TOPICS:
+        if words.search(diff_text):
+            order += sorted((t for t in bodies if names_re.search(Path(t).stem) or words.search(bodies[t])),
+                            key=cost.get)
     order += [t for t in bodies if any(Path(t).stem == f"test_{s}" for s in stems)]
     order += [t for t in bodies if any(s in Path(t).stem for s in stems if len(s) > 3)]
     order += sorted((t for t in bodies if any("res://" + s in bodies[t] for s in scripts if s != "main.gd")),
@@ -111,7 +126,10 @@ def main() -> int:
     base = sys.argv[1] if len(sys.argv) > 1 else "origin/main"
     diff = subprocess.run(["git", "diff", "--name-only", f"{base}...HEAD"], cwd=ROOT,
                           capture_output=True, text=True, encoding="utf-8", check=True)
-    for item in pick(diff.stdout.split("\n")):
+    text = subprocess.run(["git", "diff", "-U0", f"{base}...HEAD"], cwd=ROOT,
+                          capture_output=True, text=True, encoding="utf-8", check=True)
+    lines = "\n".join(l for l in text.stdout.split("\n") if l[:1] in "+-" and l[:3] not in ("+++", "---"))
+    for item in pick(diff.stdout.split("\n"), lines):
         print(item)
     return 0
 
