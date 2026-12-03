@@ -719,6 +719,7 @@ const T := {
 	"hud_head_inside": {"en": "HEAD INSIDE", "ca": "CAP A DINS", "es": "PARA DENTRO"},
 	"walk_tarragona_gralla": {"en": "GRALLA! THE CROWD HUSHES", "ca": "GRALLA! LA COLLA CALLA", "es": "¡GRALLA! LA COLLA CALLA"},
 	"walk_tarragona_castell": {"en": "PULL AROUND THE EDGE — OR PLANT AND WAIT", "ca": "ESTIRA PEL COSTAT — O PLANTA'T I ESPERA", "es": "TIRA POR EL BORDE — O PLÁNTATE Y ESPERA"},
+	"w_queue_down": {"en": "QUEUE DOWN!", "ca": "CUA PER TERRA!", "es": "¡COLA AL SUELO!"},
 	"w_gralla_hush": {"en": "Shh... the gralla.", "ca": "Xuut... la gralla.", "es": "Chist... la gralla."},
 	"w_gralla_starts": {"en": "GRALLA!", "ca": "GRALLA!", "es": "¡GRALLA!"},
 	"w_castell_up": {"en": "CASTELL!", "ca": "CASTELL!", "es": "¡CASTELL!"},

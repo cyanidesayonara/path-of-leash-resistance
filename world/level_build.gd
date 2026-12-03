@@ -1343,6 +1343,9 @@ const LOG_INTO := 110.0        # how far a trunk reaches onto the trail
 const LOG_OUT := 70.0          # ...and back into the forest floor
 const LOG_THICK := 20.0
 const LOW_LAYER := 8           # collision bit for things the owner steps over
+const PARK_POST_R := 7.0       # an off-leash post or bollard, as drawn
+const PARK_ROCK_R := 13.0      # an off-leash rock, inside its facets
+const PARK_TROUGH_BODY := Vector2(30.0, 14.0)  # inside the drawn 46 x 26 rim
 
 
 static func trail_logs(m: Node2D) -> Array[Rect2]:
@@ -1712,8 +1715,8 @@ static func fit_props_to_corridor(m: Node2D) -> void:
 
 # The bins are copied into the body poles (solid, rope-wrapped, markable)
 # just before body_pole_count is set, so they are its last entries. The fit
-# pulls those copies in with every other pole; a walk that exempts its bins
-# from the fit (La Neteja) puts the copies back where the bins are.
+# pulls those copies in with every other pole; every walk then puts them back
+# where its bins are drawn.
 static func sync_bin_poles(m: Node2D) -> void:
 	var first: int = m.body_pole_count - m.bins.size()
 	for i in range(m.bins.size()):
@@ -2544,8 +2547,10 @@ static func build_level_data(m: Node2D) -> void:
 		m.lane_state.append({"t": randf_range(1.0, 2.5), "phase": 0, "dir": 1})
 	build_substance_zones(m)
 	fit_props_to_corridor(m)
-	if m.lvl == "neteja":
-		sync_bin_poles(m)
+	# a bin is solid where it is drawn: the fit had pulled L'Estació's copies
+	# off two bins (one onto the far side of the wall), leaving them walked
+	# through. Every walk now, not only La Neteja, which exempts its bins.
+	sync_bin_poles(m)
 	# after the fit, deliberately: the verge is the one place whose contents
 	# must NOT be pulled onto the pavement
 	build_verge(m)
@@ -4400,6 +4405,21 @@ static func build_walls(m: Node2D) -> void:
 		sb.add_child(cs)
 		m.add_child(sb)
 		m.blocker_bodies["pole_%d" % i] = sb
+	# Hydrants, which many walks draw as bollards, stood upright and drawn
+	# with a shadow but walked through like paint. Solid now, under the same
+	# blocker ids as their routing entries, so a chase wreck takes the body
+	# with it (systems/chase_wrecks.gd).
+	for hi in range(m.hydrants.size()):
+		var hb := StaticBody2D.new()
+		hb.collision_layer = 1
+		hb.position = m.hydrants[hi].pos
+		var hcs := CollisionShape2D.new()
+		var hsh := CircleShape2D.new()
+		hsh.radius = m.HYDRANT_RADIUS
+		hcs.shape = hsh
+		hb.add_child(hcs)
+		m.add_child(hb)
+		m.blocker_bodies["hydrant_%d" % hi] = hb
 	# The grove in the off-leash area used to be pure decoration you could
 	# walk straight through - a flat texture, not an object. A tree is a
 	# solid trunk with real heft, so it blocks bodies and the leash wraps
@@ -4519,11 +4539,13 @@ static func build_walls(m: Node2D) -> void:
 	if m.lvl == "besos":
 		var channel: Rect2 = besos_deep_rect(m)
 		add_rect_body(m, channel.get_center(), channel.size)
-	# the park's solid furniture: you go round a log, not through it. Digs,
-	# shrubs and troughs stay walkable so nosing about is never obstructed.
+	# the park's solid furniture: you go round a log, a post, a rock or the
+	# trough, not through them. Digs and shrubs stay walkable so nosing about
+	# is never obstructed; the trough's body sits inside its rim, so every dog
+	# still reaches the water from any side (main drinks within 34 px).
 	for pp in m.park_props:
 		var pk := String(pp.kind)
-		if pk != "log" and pk != "driftwood" and pk != "tyre" and pk != "planter":
+		if not pk in ["log", "driftwood", "tyre", "planter", "post", "rock", "trough"]:
 			continue
 		var lb := StaticBody2D.new()
 		lb.collision_layer = 1
@@ -4537,6 +4559,18 @@ static func build_walls(m: Node2D) -> void:
 			var psh := RectangleShape2D.new()
 			psh.size = Vector2(34.0, 34.0)
 			lcs.shape = psh
+		elif pk == "post":
+			var ash := CircleShape2D.new()
+			ash.radius = PARK_POST_R
+			lcs.shape = ash
+		elif pk == "rock":
+			var ksh := CircleShape2D.new()
+			ksh.radius = PARK_ROCK_R
+			lcs.shape = ksh
+		elif pk == "trough":
+			var tsh := RectangleShape2D.new()
+			tsh.size = PARK_TROUGH_BODY
+			lcs.shape = tsh
 		else:
 			var rsh := RectangleShape2D.new()
 			rsh.size = Vector2(62.0, 18.0)

@@ -1,0 +1,6 @@
+# Hydrants, off-leash posts, rocks, troughs and bins are solid where drawn,
+# and every dog still sniffs, marks and drinks at them
+--headless --path . --script res://tests/test_solid_props.gd
+
+# Les Atraccions' queue stanchions topple when run into
+--headless --path . --script res://tests/test_queue_topple.gd
