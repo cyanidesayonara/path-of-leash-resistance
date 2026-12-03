@@ -41,11 +41,10 @@ passing through solid things as if they were not there.
 
 4. **v1.79:** Done. Tagged 2026-12-03 on `e9e19c22` after the third hand-run
    full CI came back green, released to itch and committed to the Store
-   (certification started 2026-12-03, publishes on passing). The first two
+   (live on the Store 2026-12-03). The first two
    full runs each caught a failure the PRs' picked tests had not run:
    `test_pair_park_traffic` (broken by #748, fixed in #759) and
    `test_pair_pond_avoidance` (a source check #759 changed, fixed in #760).
-   Once it is live, copy 1.79's What's new into Past in `store/listing.md`.
 5. **Solid objects pass:** Done. `tools/solid_audit.gd` lists, per walk,
    each kind of upright thing and how many bodies walk through it. Hydrants
    (drawn as bollards on many walks: 265 of 351 walked through), off-leash
@@ -68,12 +67,6 @@ passing through solid things as if they were not there.
 10. **Google Play:** on hold until a developer account exists.
 
 ## Housekeeping
-
-- `tools/pick_tests.py` missed `test_pair_park_traffic` for #748 (which
-  changed `world/level_build.gd`'s blocker list) and `test_pair_pond_avoidance`
-  for #759 (which changed `main.gd`'s pair spawn): a change to
-  `bypasser_blockers` or the route callers should pick every pair, rider and
-  route test. Worth a look before the next release's full run.
 
 - 29 old worktrees hold commits that never reached main (or uncommitted
   changes): `git worktree list` from the main checkout. Santtu decides

@@ -415,6 +415,16 @@ changed since the icon was last generated, so the icon is as it was.
 
 As submitted, newest first. The current one is in "Current listing".
 
+### What's new in 1.79 (tagged 2026-12-03, live by 2026-12-03)
+
+```
+- All ten chases polished: the flood is a wall of water, the Dimoni's float and the correfoc burn and light up the street, La Molina's runaway snowcat has ears and whiskers, the vet staff glare over their masks, airport security comes through under a red alert and the boars' and goats' films are set in a real wood and on Montserrat's ledges.
+- Chases live in their world. The sweeper, the Dimoni, the snowcat and the flood knock over posts, benches and fountains and leave them lying, Montserrat's goats leap the low things and go round the tall ones, and nothing passes through anything solid. A threat left far behind comes back to loom at the top of the screen.
+- The five statue bosses: El Mamut wears his carved coat and wades into the lake, El Drac slithers round the hall's columns, Els Lleons and La Lleona keep clear of the bollards and planters and El Gat is Botero's fat bronze cat, in the fight and both films. The banner always says what the fight asks.
+- El Veterinari's second no-bump goal is now its chase goal: stay a leash length ahead of the staff.
+- Fixed: your human, pinned to a post by the leash, now steps round it, and no pickpocket starts work during a boss fight or a chase.
+```
+
 ### What's new in 1.78 (tagged 2026-11-27, submitted the same day)
 
 ```
