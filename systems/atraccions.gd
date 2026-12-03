@@ -36,6 +36,7 @@ const Panot := preload("res://world/panot.gd")
 const Outdoors := preload("res://systems/outdoors.gd")
 const SkyLook := preload("res://systems/sky.gd")
 const SignLetters := preload("res://world/sign_letters.gd")
+const ChaseWrecks := preload("res://systems/chase_wrecks.gd")
 const NightFronts := preload("res://world/night_fronts.gd")
 
 const HALF := 270.0
@@ -172,6 +173,15 @@ const QUEUE_POSTS: Array[Vector2] = [
 	Vector2(PATH_R - 152.0, -3800.0), Vector2(PATH_R - 152.0, -3880.0),
 ]
 const POST_R := 10.0
+# A belt run into topples a stanchion: it falls the way she was going, its
+# belts drop to the ground and the leash slips off it. Contact within the
+# body's radius plus this, moving at least TOPPLE_SPEED px/s.
+const TOPPLE_REACH := 3.0
+const TOPPLE_SPEED := 30.0
+const DOG_BODY_R := 14.0
+const HUMAN_BODY_R := 15.0
+# where a fallen stanchion's entry in main.poles goes: out of every rope's reach
+const FALLEN_AWAY := Vector2(-100000.0, -100000.0)
 
 # palms and jungle trees (poles + crowns)
 const PALMS: Array[Vector2] = [
@@ -293,6 +303,81 @@ static func tick(m: Node2D, delta: float) -> void:
 	if m.lvl != "atraccions":
 		return
 	_tick_flume(m, delta)
+	_tick_queues(m)
+	# a stanchion knocked over on the way out falls as a chase's wreck does
+	# (the home leg's chase ticks them itself)
+	if not m.wrecked.is_empty() and String(m.phase) != "home":
+		ChaseWrecks.tick(m, delta)
+
+
+# main.poles' index of each queue post, found once (build appends them)
+static func queue_pole_index(m: Node2D, k: int) -> int:
+	if not m.has_meta("queue_pole_idx"):
+		var idx: Array[int] = []
+		for p: Vector2 in QUEUE_POSTS:
+			idx.append(m.poles.find(p))
+		m.set_meta("queue_pole_idx", idx)
+	return int((m.get_meta("queue_pole_idx") as Array)[k])
+
+
+static func queue_post_down(m: Node2D, k: int) -> bool:
+	var i := queue_pole_index(m, k)
+	return i >= 0 and m.wrecked.has("pole_%d" % i)
+
+
+# A dog or your human running into a belt knocks the stanchion nearer the
+# contact over, and the belts it held drop with it; running into a stanchion
+# knocks that one over. The stanchions have no bodies: nothing in a maze is
+# walked through, it falls.
+static func _tick_queues(m: Node2D) -> void:
+	for body: Array in [[m.dog, DOG_BODY_R, false], [m.human, HUMAN_BODY_R, true]]:
+		var b: Node2D = body[0]
+		if b == null:
+			continue
+		var vel: Vector2 = b.velocity
+		if vel.length() < TOPPLE_SPEED:
+			continue
+		var p: Vector2 = b.global_position
+		var reach: float = float(body[1]) + TOPPLE_REACH
+		# a stanchion run into goes over, as a belt does
+		for k in range(QUEUE_POSTS.size()):
+			if p.distance_to(QUEUE_POSTS[k]) <= reach + POST_R and not queue_post_down(m, k):
+				topple_queue_post(m, k, vel, bool(body[2]))
+				return
+		for mz: Array in MAZES:
+			for run: Array in mz[0]:
+				for j in range(run.size() - 1):
+					var ka := int(run[j])
+					var kz := int(run[j + 1])
+					var a: Vector2 = QUEUE_POSTS[ka]
+					var z: Vector2 = QUEUE_POSTS[kz]
+					if p.y < minf(a.y, z.y) - reach or p.y > maxf(a.y, z.y) + reach:
+						continue
+					if queue_post_down(m, ka) or queue_post_down(m, kz):
+						continue
+					var on := Geometry2D.get_closest_point_to_segment(p, a, z)
+					if on.distance_to(p) > reach:
+						continue
+					topple_queue_post(m, ka if on.distance_to(a) <= on.distance_to(z) else kz, vel, bool(body[2]))
+					return
+
+
+static func topple_queue_post(m: Node2D, k: int, dir: Vector2, by_human := false) -> bool:
+	var i := queue_pole_index(m, k)
+	if i < 0 or m.wrecked.has("pole_%d" % i):
+		return false
+	var at: Vector2 = QUEUE_POSTS[k]
+	var bl := {"id": "pole_%d" % i, "center": at, "radius": POST_R}
+	if not ChaseWrecks.wreck(m, bl, dir):
+		return false
+	m.wrecked["pole_%d" % i]["kind"] = "stanchion"
+	m.poles[i] = FALLEN_AWAY
+	Sfx.play("gat_clang", 1.7, -8.0)
+	m.combo.add("TOPPLE", 2)
+	m.feed.say(I18n.t("w_queue_down"), EventFeed.Tone.GOOD)
+	if by_human:
+		m.float_text(m.human.global_position + Vector2(0.0, -32.0), I18n.t("w_oops_sorry"), Color(0.96, 0.94, 0.88), m.POP_SAY)
+	return true
 
 
 static func _tick_flume(m: Node2D, delta: float) -> void:
@@ -1839,7 +1924,7 @@ static func draw_cross_section(m: Node2D, wc: ShapeBatch, _top: float, _bottom: 
 	_draw_gates(wc, lo, hi)
 	_draw_canyon(wc, lo, hi)
 	_draw_picnic(wc, lo, hi)
-	_draw_queues(wc, lo, hi)
+	_draw_queues(m, wc, lo, hi)
 	_draw_carts(wc, lo, hi)
 	_draw_crowd(wc, lo, hi)
 	wc.lod = was
@@ -2198,9 +2283,17 @@ static func _draw_picnic(wc: ShapeBatch, lo: float, hi: float) -> void:
 		wc.circle(bpos - Vector2(2.0, 2.0), 2.0, Color(0.30, 0.56, 0.38))
 
 
+# where a fallen stanchion's top lies (ChaseWrecks draws it STANCHION_LEN long)
+static func _fallen_top(m: Node2D, k: int) -> Vector2:
+	var w: Dictionary = m.wrecked.get("pole_%d" % queue_pole_index(m, k), {})
+	if w.is_empty():
+		return QUEUE_POSTS[k]
+	return (w["pos"] as Vector2) + (w["dir"] as Vector2) * ChaseWrecks.STANCHION_LEN
+
+
 # the queue mazes: chrome stanchions, belts between them in each ride's
 # colour, and the visitors standing in the lanes, each a different person
-static func _draw_queues(wc: ShapeBatch, lo: float, hi: float) -> void:
+static func _draw_queues(m: Node2D, wc: ShapeBatch, lo: float, hi: float) -> void:
 	for mi in range(MAZES.size()):
 		var mz: Array = MAZES[mi]
 		var rope: Color = ROPE_COLS[mi]
@@ -2209,6 +2302,15 @@ static func _draw_queues(wc: ShapeBatch, lo: float, hi: float) -> void:
 				var a: Vector2 = QUEUE_POSTS[int(run[j])]
 				var z: Vector2 = QUEUE_POSTS[int(run[j + 1])]
 				if maxf(a.y, z.y) < lo - 40.0 or minf(a.y, z.y) > hi + 40.0:
+					continue
+				var a_down := queue_post_down(m, int(run[j]))
+				var z_down := queue_post_down(m, int(run[j + 1]))
+				if a_down or z_down:
+					# the belt lies on the ground, out to where its post fell
+					var fa := _fallen_top(m, int(run[j])) if a_down else a
+					var fz := _fallen_top(m, int(run[j + 1])) if z_down else z
+					wc.line(fa, fz, rope.darkened(0.35), 2.6)
+					wc.line(fa, fz, rope.darkened(0.1), 1.2)
 					continue
 				var mid := a.lerp(z, 0.5) + Vector2(3.0, 0.0)
 				wc.line(a + Shade.light * 5.0, z + Shade.light * 5.0, Color(SHADOW, 0.22), 3.0)
