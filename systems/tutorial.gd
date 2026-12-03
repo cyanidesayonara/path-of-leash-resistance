@@ -114,7 +114,7 @@ const STEPS: Array[Dictionary] = [
 	{
 		"id": "combo", "refill": true, "at": -4600.0, "hold": true, "bench": true, "yard": true,
 		"title": "Chain them.",
-		"body": "Land tricks back to back, a swing then a grind, and the combo multiplies your bones.",
+		"body": "Land a swing then a grind back to back and the combo multiplies your bones.",
 	},
 	{
 		"id": "dare", "refill": true, "at": -4600.0, "hold": true, "bench": true, "yard": true,
