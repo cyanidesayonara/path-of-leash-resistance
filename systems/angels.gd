@@ -21,6 +21,9 @@ extends RefCounted
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
 const CityRoofs := preload("res://world/city_roofs.gd")
+# its marking spots are skateboards lying on the plaza: walked over, not into
+# (LevelBuild.build_walls gives every other walk's hydrants a body)
+const FLAT_HYDRANTS := true
 const HOOKS := ["draw_bin", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_grove", "draw_live", "draw_overhead", "draw_snack", "night_fronts", "night_lights", "on_bark", "surface", "tick", "tree_kind"]
 
 

@@ -8,6 +8,7 @@ const ShapeBatch := preload("res://systems/shape_batch.gd")
 # fallen until it scrolls off the top of the screen.
 
 const FALL_RATE := 4.5
+const STANCHION_LEN := 30.0     # a queue stanchion lying down, foot to top
 
 
 static func kind_of(id: String) -> String:
@@ -101,6 +102,15 @@ static func draw(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 				for si in range(3):
 					var sp := tip + dir * (5.0 + float(si) * 4.0) + perp * (float(si - 1) * 5.0)
 					b.rect(Rect2(sp - Vector2(1.5, 1.5), Vector2(3.0, 3.0)), Color(0.92, 0.94, 0.88, 0.7))
+			"stanchion":
+				# a queue's chrome stanchion on its side, its round foot up
+				var tip := pos + dir * (STANCHION_LEN * k)
+				b.line(pos + Vector2(1.5, 2.5), tip + Vector2(2.0, 3.0), Color(0.05, 0.06, 0.09, 0.22), 4.0)
+				b.line(pos, tip, Color(0.46, 0.48, 0.52), 3.4)
+				b.line(pos, tip, Color(0.86, 0.88, 0.92), 1.4)
+				b.circle(pos, 6.5, Color(0.40, 0.42, 0.46))
+				b.circle(pos, 4.0, Color(0.80, 0.82, 0.86))
+				b.circle(tip, 3.2, Color(0.30, 0.32, 0.36))
 			"hydrant":
 				b.circle(pos, 6.5, Color(0.20, 0.21, 0.23, 0.55))
 				var tip := pos + dir * (22.0 * k)
