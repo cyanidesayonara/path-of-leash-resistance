@@ -61,6 +61,21 @@ static func classify(text: String) -> int:
 	return Kind.SFX
 
 
+# A sound or an exclamation over the world starts with a capital, wherever it
+# was written ("treed!" reads "Treed!"), past an opening ¡ or ¿. A score keeps
+# its lower-case word on its chip ("marked! +3").
+static func capital(text: String) -> String:
+	for i in range(text.length()):
+		var ch := text[i]
+		if ch == "¡" or ch == "¿" or ch == "." or ch == " " or ch == "\"":
+			continue
+		# a multiplier ("x3") or a number stays as it is
+		if ch.to_upper() == ch or (i + 1 < text.length() and text[i + 1].is_valid_int()):
+			return text
+		return text.substr(0, i) + ch.to_upper() + text.substr(i + 1)
+	return text
+
+
 func add_speaker(node: Node, fn: Callable) -> void:
 	speakers.append({"node": node, "fn": fn})
 
@@ -71,6 +86,8 @@ func add(pos: Vector2, text: String, col: Color, kind := -1) -> Dictionary:
 	# the layer may be turned with the camera (to stay upright on screen):
 	# its own frame, not the world's
 	pos = to_local(pos)
+	if kind == Kind.SFX:
+		text = capital(text)
 	var p := {"pos": pos, "text": text, "col": col, "kind": kind, "t": 0.0,
 		"tilt": (fmod(absf(sin(float(pops.size()) * 7.31 + pos.x * 0.13)) * 10.0, 1.0) - 0.5) * 0.24}
 	if kind == Kind.SCORE:

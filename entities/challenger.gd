@@ -232,7 +232,7 @@ const LINES := {
 	"gladiator": {"idle": "Ave, dog! Fancy a dare before the show?", "dare": "%d tricks in %d seconds, while I hold the line!",
 		"won": "Victoire! Come back for a harder one.", "lost": "Not this bout! Come back and try again.",
 		"done": "The crowd would love you."},
-	"snorkeler": {"idle": "Water's choppy today, waiting out the tramuntana. Want a dare?",
+	"snorkeler": {"idle": "Too choppy to swim. Want a dare?",
 		"dare": "%d tricks in %d seconds, before the next big gust!",
 		"won": "Sharp as a sea urchin! Want an even harder one?",
 		"lost": "Swept right off the rock! Catch your breath and try again.",

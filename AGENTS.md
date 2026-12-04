@@ -531,11 +531,16 @@ Each kind of text has one form, and its look comes from where it is drawn:
   instruction ("FULL TANK! GO MARK A SPOT").
 - **Speech** (`float_text(..., POP_SAY)`, speech bubbles): as people talk, but every
   line starts with a capital letter. No all-lower-case text anywhere a player reads it.
-- **Sounds**: whatever the noise is ("plop", "THUMP").
+- **Sounds**: whatever the noise is ("plop", "THUMP"); the pops layer draws
+  a sound or an exclamation over the world with a leading capital
+  (`PopsLayer.capital`), wherever it was written.
 - **Scores**: a lower-case word and the amount last ("marked! +3"), which
   world/pops_layer.gd puts on a chip.
 - **Menus**: headings in capitals; body text in plain sentences; button
   hints only through the prompt bar, never written into a sentence.
+`python tools/text_lint.py` (run by CI) holds every entry in `hud/i18n.gd`
+and every subtitle to what a machine can check: no serial comma, American
+spelling, a capital to start, Spanish opening marks.
 Say "leash" (never "lead"), "your human" for the owner, and name the place in Catalan, accents and all (PLAÇA, L'Estació; the
 stroke letters in `world/sign_letters.gd` have them), with an English gloss
 under it.
