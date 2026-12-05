@@ -1,0 +1,1 @@
+--headless --path . --script res://tests/test_character_life.gd

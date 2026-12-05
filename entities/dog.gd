@@ -250,10 +250,23 @@ func get_ear_dynamics() -> Dictionary:
 func _bandana_points(shoulder: Vector2, forward: Vector2) -> PackedVector2Array:
 	var side := forward.orthogonal()
 	var base := shoulder - forward
+	if preview_mode:
+		return PackedVector2Array([
+			base + side * 7.0,
+			base - side * 7.0,
+			shoulder - forward * 15.0,
+		])
+	var speed_ratio := clampf(_draw_speed() / base_speed(), 0.0, 1.8)
+	var turbo_f := 1.0 if turbo_active else 0.0
+	var wg := float(main.wind_gust) if main != null and main.get("wind_gust") != null else 0.0
+	var wd: Vector2 = main.wind_dir if main != null and main.get("wind_dir") != null else Vector2.RIGHT
+	var wk := Game.wind_amount()
+	var flutter := sin(AnimClock.msec() / 1000.0 * 24.0) * (1.1 * speed_ratio + 1.8 * turbo_f + 1.4 * wg)
+	var wind_push := wd * (1.2 * wk + 4.5 * wg)
 	return PackedVector2Array([
 		base + side * 7.0,
 		base - side * 7.0,
-		shoulder - forward * 15.0,
+		shoulder - forward * (15.0 + speed_ratio * 2.2 + turbo_f * 2.0) + side * flutter + wind_push,
 	])
 
 
@@ -1233,6 +1246,14 @@ func _draw_shapes() -> void:
 	var head_r := 5.5 if is_tito else (7.8 if is_gos else (8.2 if is_frenchie else (5.8 if is_galgo else 7.0)))
 	_b.draw_circle(head + rim * 0.7, head_r, fur_dark.darkened(0.25))
 	_b.draw_circle(head, head_r, fur)
+	if Game.weather == "snow" and not preview_mode:
+		var bc := fposmod(t, 2.1)
+		if bc < 0.85:
+			var bf := bc / 0.85
+			var ba := sin(bf * PI) * 0.32
+			var snout := head + hf * (head_r + 3.0)
+			_b.draw_circle(snout + hf * (bf * 9.0) + Vector2(0.0, -bf * 3.5), 2.1 + bf * 2.4, Color(0.95, 0.97, 1.0, ba))
+			_b.draw_circle(snout + hf * (bf * 5.0) + hs * 1.4 + Vector2(0.0, -bf * 2.0), 1.4 + bf * 1.8, Color(0.95, 0.97, 1.0, ba * 0.75))
 	if is_perla or is_duna:
 		# a white blaze up the middle of her face; the ratonero's tan
 		# eyebrow spots either side of it

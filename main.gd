@@ -3290,32 +3290,37 @@ const BROLLY_R := 24.0
 
 
 func _brolly_canopy(b: ShapeBatch, c: Vector2, col: Color, seed_f: float) -> void:
-	var rot := seed_f * 0.37
+	var t := AnimClock.msec() / 1000.0
+	var wg := wind_gust
+	var wk := Game.wind_amount()
+	var rot := seed_f * 0.37 + sin(t * (7.5 + wg * 4.0) + seed_f * 2.1) * (0.04 * wk + 0.11 * wg)
+	var lean := wind_dir * (1.8 * wk + 5.2 * wg) + Vector2(0.0, 0.6 * wg)
+	var cc := c + lean * 0.35
+	var crown := c + lean * 0.50
 	var tips := PackedVector2Array()
 	for k in range(8):
-		tips.append(c + Vector2.from_angle(rot + TAU * float(k) / 8.0) * BROLLY_R)
-	b.circle(c + Shade.light * 7.0, BROLLY_R, Color(SHADOW_COL.r, SHADOW_COL.g, SHADOW_COL.b, 0.22))
+		tips.append(cc + Vector2.from_angle(rot + TAU * float(k) / 8.0) * BROLLY_R)
+	b.circle(c + Shade.light * 7.0 + lean * 0.25, BROLLY_R, Color(SHADOW_COL.r, SHADOW_COL.g, SHADOW_COL.b, 0.22))
 	b.polygon(tips, col)
 	for k in range(8):
 		var a := tips[k]
 		var z := tips[(k + 1) % 8]
 		# the panels facing the light are lit, the far ones in shade
-		var facing := (a + z - c * 2.0).normalized().dot(-Shade.light)
+		var facing := (a + z - cc * 2.0).normalized().dot(-Shade.light)
 		if facing < 0.0:
-			b.polygon(PackedVector2Array([c, a, z]), col.darkened(0.22 * -facing))
+			b.polygon(PackedVector2Array([crown, a, z]), col.darkened(0.22 * -facing))
 		else:
-			b.polygon(PackedVector2Array([c, a, z]), col.lightened(0.18 * facing))
+			b.polygon(PackedVector2Array([crown, a, z]), col.lightened(0.18 * facing))
 	for k in range(8):
-		b.line(c, tips[k], col.darkened(0.38), 1.4)
+		b.line(crown, tips[k], col.darkened(0.38), 1.4)
 		b.circle(tips[k], 1.6, Color(0.20, 0.18, 0.18))
-	b.circle(c, 3.0, Color(0.18, 0.16, 0.16))
-	b.circle(c - Shade.light * 1.0, 1.4, Color(0.75, 0.75, 0.78))
+	b.circle(crown, 3.0, Color(0.18, 0.16, 0.16))
+	b.circle(crown - Shade.light * 1.0, 1.4, Color(0.75, 0.75, 0.78))
 	# drops running off two of the tips
-	var t := AnimClock.msec() / 1000.0
 	for k in range(2):
 		var tip := tips[(k * 4 + int(seed_f)) % 8]
 		var fall := fmod(t * 1.6 + seed_f * 0.3 + float(k) * 0.5, 1.0)
-		b.circle(tip + (tip - c).normalized() * (2.0 + fall * 5.0), 1.5 * (1.0 - fall * 0.5), Color(0.80, 0.88, 0.96, 0.8 * (1.0 - fall)))
+		b.circle(tip + (tip - cc).normalized() * (2.0 + fall * 5.0), 1.5 * (1.0 - fall * 0.5), Color(0.80, 0.88, 0.96, 0.8 * (1.0 - fall)))
 
 
 # the dog beach's lifeguard tower, on the sand above the sea

@@ -737,6 +737,17 @@ static func draw_owner(
 		_rect_points(screen_center, screen_half, origin, facing, side),
 		phone_screen_color
 	)
+	if night:
+		canvas.draw_circle(
+			_to_canvas(head_center + Vector2(head_radius * 0.48, 0.0), origin, facing, side),
+			head_radius * 0.46,
+			Color(phone_screen_color.r, phone_screen_color.g, phone_screen_color.b, 0.22 * glow)
+		)
+		canvas.draw_circle(
+			_to_canvas(screen_center, origin, facing, side),
+			phone_size.y * 0.72,
+			Color(phone_screen_color.r, phone_screen_color.g, phone_screen_color.b, 0.14 * glow)
+		)
 	if String(active_profile["phone_treatment"]) == "sticker":
 		canvas.draw_circle(
 			_to_canvas(
