@@ -31,7 +31,7 @@ const SNOW := Color(0.93, 0.97, 1.04)
 # does not name it leaves it at none.
 const NONE := {
 	"k_sat": 1.0, "k_con": 1.0, "k_exp": 1.0, "add_vig": 0.0, "add_lift": 0.0,
-	"k_tint": Vector3.ONE, "k_cool": Vector3.ONE, "k_warm": Vector3.ONE, "wet": 0.0,
+	"k_tint": Vector3.ONE, "k_cool": Vector3.ONE, "k_warm": Vector3.ONE, "wet": 0.0, "bloom": 0.0,
 	"sun": Vector3.ZERO, "shade": Vector3.ZERO, "sun_dir": Vector2.ZERO, "mist": 0.0, "haze": Vector3.ZERO,
 }
 # overcast: colour drains, the ground darkens and shines, the light goes grey-blue
@@ -56,12 +56,12 @@ const GRADE_SNOW := {
 # ground keeps its shape between the lamps
 const GRADE_NIGHT := {
 	"k_sat": 0.78, "k_con": 1.08, "k_exp": 1.0, "add_vig": 0.22, "add_lift": 0.015,
-	"k_tint": Vector3.ONE, "k_cool": Vector3(0.95, 0.98, 1.05), "k_warm": Vector3(1.08, 1.0, 0.90), "wet": 0.0,
+	"k_tint": Vector3.ONE, "k_cool": Vector3(0.95, 0.98, 1.05), "k_warm": Vector3(1.08, 1.0, 0.90), "wet": 0.0, "bloom": 0.42,
 	"sun": Vector3.ZERO, "shade": Vector3.ZERO, "sun_dir": Vector2.ZERO, "mist": 0.0,
 }
 const GRADE_STATION_NIGHT := {
 	"k_sat": 0.96, "k_con": 1.02, "k_exp": 1.0, "add_vig": 0.03, "add_lift": 0.0,
-	"k_tint": Vector3.ONE, "k_cool": Vector3(0.98, 0.99, 1.02), "k_warm": Vector3(1.02, 1.0, 0.98), "wet": 0.0,
+	"k_tint": Vector3.ONE, "k_cool": Vector3(0.98, 0.99, 1.02), "k_warm": Vector3(1.02, 1.0, 0.98), "wet": 0.0, "bloom": 0.12,
 	"sun": Vector3.ZERO, "shade": Vector3.ZERO, "sun_dir": Vector2.ZERO, "mist": 0.0,
 }
 # dawn: blue shadows, gold only where the low sun reaches (from the left,
@@ -69,14 +69,14 @@ const GRADE_STATION_NIGHT := {
 # the street that the sun has not burned off yet
 const GRADE_DAWN := {
 	"k_sat": 0.92, "k_con": 1.03, "k_exp": 0.98, "add_vig": 0.10, "add_lift": 0.01,
-	"k_tint": Vector3.ONE, "k_cool": Vector3(0.93, 0.96, 1.10), "k_warm": Vector3(1.10, 1.01, 0.86), "wet": 0.0,
+	"k_tint": Vector3.ONE, "k_cool": Vector3(0.93, 0.96, 1.10), "k_warm": Vector3(1.10, 1.01, 0.86), "wet": 0.0, "bloom": 0.16,
 	"sun": Vector3(0.42, 0.24, 0.02), "shade": Vector3(0.08, 0.07, 0.0), "sun_dir": Vector2(-1.0, 0.3), "mist": 1.0,
 }
 # dusk: golden hour, warm everywhere, the sun low from the right and the far
 # side going violet. Gentle: a walk's own warm ground does the rest.
 const GRADE_DUSK := {
 	"k_sat": 1.0, "k_con": 1.04, "k_exp": 1.0, "add_vig": 0.10, "add_lift": 0.0,
-	"k_tint": Vector3.ONE, "k_cool": Vector3(1.02, 0.95, 1.07), "k_warm": Vector3(1.08, 1.01, 0.90), "wet": 0.0,
+	"k_tint": Vector3.ONE, "k_cool": Vector3(1.02, 0.95, 1.07), "k_warm": Vector3(1.08, 1.01, 0.90), "wet": 0.0, "bloom": 0.22,
 	"sun": Vector3(0.20, 0.08, -0.03), "shade": Vector3(0.10, 0.12, 0.03), "sun_dir": Vector2(1.0, -0.25), "mist": 0.0,
 }
 
@@ -105,12 +105,12 @@ const GRADE_STORM := {
 }
 const GRADE_MORNING := {
 	"k_sat": 1.0, "k_con": 1.02, "k_exp": 1.01, "add_vig": 0.04, "add_lift": 0.0,
-	"k_tint": Vector3.ONE, "k_cool": Vector3(0.97, 0.99, 1.05), "k_warm": Vector3(1.05, 1.02, 0.95), "wet": 0.0,
+	"k_tint": Vector3.ONE, "k_cool": Vector3(0.97, 0.99, 1.05), "k_warm": Vector3(1.05, 1.02, 0.95), "wet": 0.0, "bloom": 0.06,
 	"sun": Vector3(0.20, 0.15, 0.06), "shade": Vector3(0.05, 0.05, 0.02), "sun_dir": Vector2(-1.0, 0.35), "mist": 0.0,
 }
 const GRADE_EVENING := {
 	"k_sat": 0.92, "k_con": 1.04, "k_exp": 1.02, "add_vig": 0.10, "add_lift": 0.02,
-	"k_tint": Vector3.ONE, "k_cool": Vector3(0.94, 0.98, 1.10), "k_warm": Vector3(1.10, 1.0, 0.88), "wet": 0.0,
+	"k_tint": Vector3.ONE, "k_cool": Vector3(0.94, 0.98, 1.10), "k_warm": Vector3(1.10, 1.0, 0.88), "wet": 0.0, "bloom": 0.28,
 	"sun": Vector3(0.16, 0.04, 0.12), "shade": Vector3(0.05, 0.06, 0.0), "sun_dir": Vector2(1.0, -0.2), "mist": 0.0,
 }
 # the calima: Sahara dust in the air. By day an ochre haze, the shadows lifted
@@ -249,7 +249,7 @@ static func _stack(a: Dictionary, b: Dictionary) -> Dictionary:
 			o[k] = (av as Vector3) + (bv as Vector3)
 		elif k == "sun_dir":
 			o[k] = bv if (bv as Vector2) != Vector2.ZERO else av
-		elif k == "wet" or k == "mist":
+		elif k == "wet" or k == "mist" or k == "bloom":
 			o[k] = maxf(float(av), float(bv))
 		else:
 			o[k] = av * bv
@@ -269,6 +269,7 @@ static func compose(g: Dictionary, s: Dictionary) -> Dictionary:
 		"cool": (g["cool"] as Vector3) * (s["k_cool"] as Vector3),
 		"warm": (g["warm"] as Vector3) * (s["k_warm"] as Vector3),
 		"wet": s["wet"],
+		"bloom": float(s.get("bloom", 0.0)),
 		"sun": s["sun"], "shade": s["shade"], "sun_dir": s["sun_dir"], "mist": s["mist"],
 		"haze": s.get("haze", Vector3.ZERO),
 	}
@@ -285,6 +286,7 @@ static func apply(gm: ShaderMaterial, g: Dictionary) -> void:
 	gm.set_shader_parameter("cool_shadows", g["cool"])
 	gm.set_shader_parameter("warm_light", g["warm"])
 	gm.set_shader_parameter("wet", g["wet"])
+	gm.set_shader_parameter("bloom", float(g.get("bloom", 0.0)))
 	var sd: Vector2 = g.get("sun_dir", Vector2.ZERO)
 	gm.set_shader_parameter("sun_dir", sd.normalized() if sd != Vector2.ZERO else Vector2.RIGHT)
 	gm.set_shader_parameter("sun_col", g.get("sun", Vector3.ZERO))
@@ -297,3 +299,14 @@ static func apply(gm: ShaderMaterial, g: Dictionary) -> void:
 # multiplies it: over 1.0 on the channels the tint takes away.
 static func light(col: Color, t: Color) -> Color:
 	return Color(col.r / maxf(t.r, 0.05), col.g / maxf(t.g, 0.05), col.b / maxf(t.b, 0.05), col.a)
+
+
+# Brief sheet-lightning double-pulse in a repeating 12 s storm cycle (0..1).
+static func storm_flash(t: float) -> float:
+	var p := fposmod(t, 12.0)
+	if p < 0.14:
+		return (1.0 - p / 0.14) * 0.72
+	if p >= 0.20 and p < 0.44:
+		var f := (p - 0.20) / 0.24
+		return (1.0 - f) * (1.0 - f)
+	return 0.0

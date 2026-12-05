@@ -7352,6 +7352,10 @@ func _process(_delta: float) -> void:
 		gm.set_shader_parameter("cam_off", cam.get_screen_center_position() - view_w * 0.5)
 		gm.set_shader_parameter("cam_rot", cam.rotation)
 		gm.set_shader_parameter("world_t", AnimClock.msec() / 1000.0)
+		var sf := 0.0
+		if Game.sky == "storm" and Game.flashes and not AnimClock.frame_clock:
+			sf = SkyLook.storm_flash(AnimClock.msec() / 1000.0)
+		gm.set_shader_parameter("flash", sf)
 
 
 func _tick_mood(delta: float) -> void:
