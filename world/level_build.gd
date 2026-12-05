@@ -2518,8 +2518,8 @@ static func build_level_data(m: Node2D) -> void:
 			if m.lvl == "beach":
 				clear = clear and not Passeig.HOTEL_RECT.grow(35.0).has_point(tree)
 				clear = clear and not Passeig.HOTEL_SIGN_RECT.grow(35.0).has_point(tree)
-				for pp in m.park_props:
-					clear = clear and tree.distance_to(pp.pos) > 60.0
+			for pp in m.park_props:
+				clear = clear and tree.distance_to(pp.pos) > 60.0
 			for w: Rect2 in m.water:
 				clear = clear and not w.grow(30.0).has_point(tree)
 			for si in range(m.PAIR_PARK_SPOTS.size()):
