@@ -102,7 +102,7 @@ dog walking
 
 ```
 - All ten chases polished: the flood is a wall of water, the Dimoni's float and the correfoc burn and light up the street, La Molina's runaway snowcat has ears and whiskers, the vet staff glare over their masks, airport security comes through under a red alert and the boars' and goats' films are set in a real wood and on Montserrat's ledges.
-- Chases live in their world. The sweeper, the Dimoni, the snowcat and the flood knock over posts, benches and fountains and leave them lying, Montserrat's goats leap the low things and go round the tall ones, and nothing passes through anything solid. A threat left far behind comes back to loom at the top of the screen.
+- Chases live in their world. The sweeper, the Dimoni, the snowcat and the flood knock over posts, benches and fountains and leave them lying. Montserrat's goats leap the low things and go round the tall ones, and nothing passes through anything solid. A threat left far behind comes back to loom at the top of the screen.
 - The five statue bosses: El Mamut wears his carved coat and wades into the lake, El Drac slithers round the hall's columns, Els Lleons and La Lleona keep clear of the bollards and planters and El Gat is Botero's fat bronze cat, in the fight and both films. The banner always says what the fight asks.
 - El Veterinari's second no-bump goal is now its chase goal: stay a leash length ahead of the staff.
 - Fixed: your human, pinned to a post by the leash, now steps round it, and no pickpocket starts work during a boss fight or a chase.
@@ -207,7 +207,7 @@ passejar gossos
 
 ```
 - Les deu persecucions polides: la riuada és un mur d'aigua, la carrossa del Dimoni i el correfoc cremen i il·luminen el carrer, la màquina desbocada de La Molina té orelles i bigotis de gat, el personal del veterinari mira amenaçador per sobre de la mascareta, la seguretat de l'aeroport arriba sota una alerta vermella i les pel·lícules dels senglars i les cabres passen en un bosc de debò i a les cornises de Montserrat.
-- Les persecucions viuen al seu món. L'escombradora, el Dimoni, la màquina de neu i la riuada tomben pals, bancs i fonts i els deixen a terra, les cabres de Montserrat salten el que és baix i envolten el que és alt, i ja res no travessa res de sòlid. Una amenaça que queda molt enrere torna a treure el cap a dalt de la pantalla.
+- Les persecucions viuen al seu món. L'escombradora, el Dimoni, la màquina de neu i la riuada tomben pals, bancs i fonts i els deixen a terra. Les cabres de Montserrat salten el que és baix i envolten el que és alt, i ja res no travessa res de sòlid. Una amenaça que queda molt enrere torna a treure el cap a dalt de la pantalla.
 - Els cinc caps estàtua: El Mamut llueix el pelatge esculpit i entra al llac, El Drac s'esmuny entre les columnes de la sala, Els Lleons i La Lleona s'aparten dels pilons i les jardineres i El Gat és el gat gras de bronze de Botero, al combat i a les dues pel·lícules. El rètol sempre diu què demana el combat.
 - La segona fita de no rebre cap cop d'El Veterinari ara és la de la persecució: avança't una corretja als infermers.
 - Corregit: el teu humà, clavat a un pal per la corretja, ara el rodeja, i cap carterista no comença a treballar durant un combat o una persecució.
@@ -296,7 +296,7 @@ pasear perros
 
 ```
 - Las diez persecuciones pulidas: la riada es un muro de agua, la carroza del Dimoni y el correfoc arden e iluminan la calle, la máquina desbocada de La Molina tiene orejas y bigotes de gato, el personal del veterinario mira amenazante por encima de la mascarilla, la seguridad del aeropuerto llega bajo una alerta roja y las películas de los jabalíes y las cabras transcurren en un bosque de verdad y en las cornisas de Montserrat.
-- Las persecuciones viven en su mundo. La barredora, el Dimoni, la máquina de nieve y la riada tumban postes, bancos y fuentes y los dejan en el suelo, las cabras de Montserrat saltan lo bajo y rodean lo alto, y ya nada atraviesa nada sólido. Una amenaza que se queda muy atrás vuelve a asomar en lo alto de la pantalla.
+- Las persecuciones viven en su mundo. La barredora, el Dimoni, la máquina de nieve y la riada tumban postes, bancos y fuentes y los dejan en el suelo. Las cabras de Montserrat saltan lo bajo y rodean lo alto, y ya nada atraviesa nada sólido. Una amenaza que se queda muy atrás vuelve a asomar en lo alto de la pantalla.
 - Los cinco jefes estatua: El Mamut luce su pelaje esculpido y se mete en el lago, El Drac serpentea entre las columnas de la sala, Els Lleons y La Lleona esquivan bolardos y jardineras y El Gat es el gato gordo de bronce de Botero, en el combate y en las dos películas. El rótulo siempre dice lo que pide el combate.
 - El segundo objetivo de no recibir golpes de El Veterinari es ahora el de la persecución: sácale una correa de ventaja al personal.
 - Corregido: tu humano, clavado a un poste por la correa, ahora lo rodea, y ningún carterista empieza a trabajar durante un combate o una persecución.
@@ -419,7 +419,7 @@ As submitted, newest first. The current one is in "Current listing".
 
 ```
 - All ten chases polished: the flood is a wall of water, the Dimoni's float and the correfoc burn and light up the street, La Molina's runaway snowcat has ears and whiskers, the vet staff glare over their masks, airport security comes through under a red alert and the boars' and goats' films are set in a real wood and on Montserrat's ledges.
-- Chases live in their world. The sweeper, the Dimoni, the snowcat and the flood knock over posts, benches and fountains and leave them lying, Montserrat's goats leap the low things and go round the tall ones, and nothing passes through anything solid. A threat left far behind comes back to loom at the top of the screen.
+- Chases live in their world. The sweeper, the Dimoni, the snowcat and the flood knock over posts, benches and fountains and leave them lying. Montserrat's goats leap the low things and go round the tall ones, and nothing passes through anything solid. A threat left far behind comes back to loom at the top of the screen.
 - The five statue bosses: El Mamut wears his carved coat and wades into the lake, El Drac slithers round the hall's columns, Els Lleons and La Lleona keep clear of the bollards and planters and El Gat is Botero's fat bronze cat, in the fight and both films. The banner always says what the fight asks.
 - El Veterinari's second no-bump goal is now its chase goal: stay a leash length ahead of the staff.
 - Fixed: your human, pinned to a post by the leash, now steps round it, and no pickpocket starts work during a boss fight or a chase.

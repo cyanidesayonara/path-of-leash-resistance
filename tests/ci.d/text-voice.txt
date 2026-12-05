@@ -1,0 +1,3 @@
+
+# Sounds over the world start with a capital (PopsLayer.capital)
+--headless --path . --script res://tests/test_pop_capital.gd

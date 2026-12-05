@@ -58,8 +58,13 @@ passing through solid things as if they were not there.
    `test_queue_topple.gd`. Next in this vein, if play asks for it: a shove
    for the strongest dog (memory: dog skills plan) and other things that
    could give way (café chairs, signs).
-6. **Text polish pass:** every subtitle, dare, goal and marketing line, in
-   the voice of AGENTS.md (no serial commas).
+6. **Text polish pass:** Done. `tools/text_lint.py` (in CI) checks all 2,400
+   entries and 165 subtitles: serial commas, British spelling, lower-case
+   starts, Spanish opening marks. Fixed what it found; sounds over the world
+   take their capital where drawn. New subtitles for Girona, Poblenou, Les
+   Tres Xemeneies, Santa Coloma and Els Encants (and the Spanish maze);
+   goals and dares read through, three lines rewritten. Marketing: the one
+   serial comma left (in 1.79's notes) gone; the rest are clause commas.
 7. **Website:** Santtu wants more work on the site; ask what first.
 8. **1.8 finishing pass:** city-map walk select, postcards, credits, the
    Store accessibility declaration after a real pass, stars and bones

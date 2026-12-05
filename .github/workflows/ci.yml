@@ -54,6 +54,10 @@ jobs:
       # as changelog.d/README.md says (tools/changelog.py)
       - name: Changelog fragments are well formed
         run: python3 tools/changelog.py --check
+      # every player-facing line holds to AGENTS.md's voice where a machine can
+      # tell: no serial comma, American spelling, a capital to start
+      - name: Game text holds to its voice
+        run: python3 tools/text_lint.py
 
   # The one test job on a pull request: what its change needs, and nothing more.
   smoke:

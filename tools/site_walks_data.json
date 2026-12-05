@@ -1590,9 +1590,9 @@
       "clock_text": "2:55",
       "freedom_kind": "yard",
       "gate_text": "PLAÇA DELS ENCANTS",
-      "gloss": "Flea-market junk under a mirror",
+      "gloss": "Flea market under a mirror roof",
       "gloss_ca": "Parades d'andròmines sota el mirall",
-      "gloss_es": "Trastos y puestos bajo el espejo",
+      "gloss_es": "El rastro bajo el techo de espejo",
       "goals": [
         {
           "id": "mark",
@@ -1854,9 +1854,9 @@
       "clock_text": "3:15",
       "freedom_kind": "clearing",
       "gate_text": "JARDINS DELS ALEMANYS",
-      "gloss": "Onyar houses, steps and lioness",
-      "gloss_ca": "Cases de l'Onyar, escales i lleona",
-      "gloss_es": "Casas del Onyar, escaleras y leona",
+      "gloss": "Painted houses along the Onyar",
+      "gloss_ca": "Les cases pintades de l'Onyar",
+      "gloss_es": "Las casas pintadas del Onyar",
       "goals": [
         {
           "id": "mark",
@@ -1880,7 +1880,7 @@
         },
         {
           "id": "girona_houses",
-          "text": "Sniff 3 Onyar fronts"
+          "text": "Sniff 3 houses along the Onyar"
         },
         {
           "id": "girona_steps",
@@ -1892,7 +1892,7 @@
         },
         {
           "id": "lleona_kiss",
-          "text": "Kiss the lioness behind"
+          "text": "Kiss the lioness's behind"
         },
         {
           "id": "lleona_trip",
@@ -2120,7 +2120,7 @@
       "gate_text": "COLLSEROLA",
       "gloss": "The cypress maze",
       "gloss_ca": "El laberint de xiprers",
-      "gloss_es": "El laberint de cipreses",
+      "gloss_es": "El laberinto de cipreses",
       "goals": [
         {
           "id": "mark",
@@ -3262,9 +3262,9 @@
       "clock_text": "3:00",
       "freedom_kind": "placa",
       "gate_text": "PLAÇA DEL POBLENOU",
-      "gloss": "Plane trees, horchata and breeze",
-      "gloss_ca": "Plàtans, orxata i brisa de mar",
-      "gloss_es": "Plátanos, horchata y brisa marina",
+      "gloss": "Horchata under the plane trees",
+      "gloss_ca": "Orxata sota els plàtans",
+      "gloss_es": "Horchata bajo los plátanos",
       "goals": [
         {
           "id": "mark",
@@ -3790,9 +3790,9 @@
       "clock_text": "3:05",
       "freedom_kind": "yard",
       "gate_text": "MIRADOR DEL FONDO",
-      "gloss": "Steep market, spices & dominoes",
-      "gloss_ca": "Mercat en pujada, espècies i dòmino",
-      "gloss_es": "Cuestas, especias, mercado y dominó",
+      "gloss": "A steep market and a domino game",
+      "gloss_ca": "Mercat costerut i partida de dòmino",
+      "gloss_es": "Mercado empinado y partida de dominó",
       "goals": [
         {
           "id": "mark",
@@ -5233,9 +5233,9 @@
       "clock_text": "3:05",
       "freedom_kind": "yard",
       "gate_text": "JARDÍ DE LES XEMENEIES",
-      "gloss": "Brick chimneys, murals and ramps",
-      "gloss_ca": "Xemeneies, murals i rampes",
-      "gloss_es": "Chimeneas, murales y rampas",
+      "gloss": "Skate ramps under the chimneys",
+      "gloss_ca": "Rampes sota les tres xemeneies",
+      "gloss_es": "Rampas bajo las tres chimeneas",
       "goals": [
         {
           "id": "mark",

@@ -117,15 +117,15 @@ func _run() -> void:
 	V.tick(m, 1.0 / 60.0)
 	_check(bool(m.vet_scale_weighed), "stepping on scale triggers weigh-in")
 	_check(_fed(m, "WEIGH-IN! 14.2 KG"), "the weigh-in is shouted in the feed")
-	_check(_popped(m, "beep!"), "the scale beeps")
+	_check(_popped(m, "Beep!"), "the scale beeps")
 
 	# 7b. A bark beside a cat carrier gets a hiss (main.on_bark), one away does not
 	var pops_before: int = m.pops.pops.size()
 	m.on_bark(V.CAT_CARRIERS[0] + Vector2(30.0, 0.0))
-	_check(_popped(m, "hisss!"), "a bark beside the carrier gets a hiss")
-	var hisses := _count_pops(m, "hisss!")
+	_check(_popped(m, "Hisss!"), "a bark beside the carrier gets a hiss")
+	var hisses := _count_pops(m, "Hisss!")
 	m.on_bark(V.CAT_CARRIERS[0] + Vector2(0.0, 400.0))
-	_check(_count_pops(m, "hisss!") == hisses, "a bark across the room gets none")
+	_check(_count_pops(m, "Hisss!") == hisses, "a bark across the room gets none")
 	_check(m.pops.pops.size() > pops_before, "the hiss is a pop on screen")
 
 	# 8. Chase threat profile integration
