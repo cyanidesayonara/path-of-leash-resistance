@@ -34,7 +34,7 @@ func setup(m: Node2D) -> void:
 func _process(_delta: float) -> void:
 	if main == null or main.cam == null:
 		return
-	var sky := "%s|%s" % [Game.weather, Game.hour]
+	var sky := "%s|%s|%s" % [Game.sky, Game.weather, Game.hour]
 	if sky != _drawn_sky or main.cam.position.distance_to(_drawn_at) > REDRAW_STEP:
 		_drawn_sky = sky
 		_drawn_at = main.cam.position
@@ -47,6 +47,8 @@ func _draw() -> void:
 		return
 	var tint: Color = main.night_cm.color
 	var wet: bool = Game.weather == "rain"
+	var fog_k: float = Game.fog_amount()
+	var dust_k: float = Game.dust_amount()
 	var c: Vector2 = _drawn_at
 	var half: Vector2 = get_viewport_rect().size * 0.5 / maxf(main.cam.zoom.x, 0.01) + Vector2(MARGIN, MARGIN)
 	var b := ShapeBatch.new(self)
@@ -59,7 +61,16 @@ func _draw() -> void:
 		var r := l.z
 		# one smooth falloff: stacked discs showed their edges as rings
 		b.glow(at, r, SkyLook.light(Color(WARM.r, WARM.g, WARM.b, POOL_A * lit), tint), POOL_CORE)
+		# warmer inner core for natural inverse-square falloff under the lamp
+		b.glow(at, r * 0.44, SkyLook.light(Color(1.0, 0.90, 0.66, 0.20 * lit), tint), 0.16)
+		if fog_k > 0.0 or dust_k > 0.0:
+			# wide hazy corona when fog or calima dust scatters lamp light
+			var corona_col := Color(1.0, 0.78, 0.50) if dust_k > fog_k else Color(1.0, 0.88, 0.70)
+			b.glow(at, r * 1.42, SkyLook.light(Color(corona_col.r, corona_col.g, corona_col.b, 0.14 * lit * maxf(fog_k, dust_k)), tint), 0.04)
 		if wet:
+			# soft sheen column behind the broken specular streaks on wet paving
+			b.rect(Rect2(at.x - 7.0, at.y + 4.0, 14.0, r * 0.88),
+				SkyLook.light(Color(1.0, 0.86, 0.58, 0.07 * lit), tint))
 			# the lamp in the wet paving: a long soft streak toward the viewer
 			# that breaks up and fades as it comes away from the lamp
 			for k in range(REFLECT_BITS):

@@ -70,6 +70,10 @@ uniform vec3 haze = vec3(0.0);
 // street, a rope) stepped in whole pixels. Flat areas leave after four
 // fetches; only edges pay for the blend along them.
 uniform float aa = 1.0;
+// warm halation/bloom on bright lamps, windows and sunlit highlights (night/dusk/dawn)
+uniform float bloom = 0.0;
+// brief sheet-lightning sky lift during storms (0..1, gated by Game.flashes)
+uniform float flash = 0.0;
 
 // arithmetic hash (no sin): software GL, which CI soaks under and some
 // players' browsers fall back to, pays dearly for transcendentals per pixel
@@ -166,17 +170,19 @@ void fragment() {
 
 		vec3 t = vec3(0.0);
 		// stone and paving: aggregate - sparse dark and light chips, not an
-		// even speckle - and broad stains of wear and weather
+		// even speckle - directional micro-bevel relief, and broad stains of wear
 		if (w_stone > 0.01) {
 			float chip = hash(floor(wp * 0.9));
 			float agg = (chip > 0.94 ? -0.06 : 0.0) + (chip < 0.035 ? 0.045 : 0.0);
-			t += w_stone * vec3(agg + fbm(wp / 95.0) * 0.075 + (vnoise(wp / 26.0) - 0.5) * 0.03
+			float bevel = (vnoise(wp / 4.5 + vec2(0.4, 0.6)) - vnoise(wp / 4.5 - vec2(0.4, 0.6))) * 0.025;
+			t += w_stone * vec3(agg + bevel + fbm(wp / 95.0) * 0.075 + (vnoise(wp / 26.0) - 0.5) * 0.03
 				+ (vnoise(wp / 7.0) - 0.5) * 0.022);
 		}
-		// grass: short blades (noise stretched one way), and clumps that lean
-		// yellow or blue-green
+		// grass: short blades (noise stretched one way, breathing gently), and clumps
+		// that lean yellow or blue-green
 		if (w_grass > 0.01) {
-			float blade = (vnoise(wp * vec2(1.1, 0.5)) - 0.5) * 0.7 + (hash(floor(wp * vec2(1.0, 0.5))) - 0.5) * 0.3;
+			vec2 gwp = wp + vec2(world_t * 0.14, 0.0);
+			float blade = (vnoise(gwp * vec2(1.1, 0.5)) - 0.5) * 0.7 + (hash(floor(wp * vec2(1.0, 0.5))) - 0.5) * 0.3;
 			float clump = vnoise(wp / 42.0) - 0.5;
 			float patch = vnoise(wp / 150.0) - 0.5;
 			t += w_grass * (vec3(blade * 0.05) + clump * vec3(0.06, 0.07, -0.015) + patch * vec3(0.05, 0.035, -0.02));
@@ -195,10 +201,12 @@ void fragment() {
 			float streak = vnoise(wp * vec2(0.07, 0.75)) - 0.5;
 			t += w_wood * vec3(streak * 0.05 + (vnoise(wp / 30.0) - 0.5) * 0.03);
 		}
-		// water: no tooth at all, a slow shimmer of light on it
+		// water: no tooth at all, a layered caustic web and slow shimmer of light on it
 		if (w_water > 0.01) {
 			float sh = vnoise(wp / 11.0 + vec2(world_t * 0.35, world_t * 0.12)) * vnoise(wp / 15.0 - vec2(world_t * 0.22, -world_t * 0.15));
-			t += w_water * vec3(0.7, 0.85, 1.0) * smoothstep(0.36, 0.6, sh) * 0.045;
+			float sh3 = vnoise(wp / 6.5 + vec2(-world_t * 0.28, world_t * 0.42));
+			float caustic = smoothstep(0.32, 0.58, sh) * 0.075 + smoothstep(0.46, 0.72, sh * sh3) * 0.065;
+			t += w_water * vec3(0.76, 0.90, 1.0) * caustic;
 		}
 		// anything else: a soft tonal drift
 		if (w_other > 0.01) {
@@ -210,10 +218,23 @@ void fragment() {
 	if (wet > 0.0) {
 		float mid = smoothstep(0.08, 0.35, lum) * (1.0 - smoothstep(0.65, 0.92, lum));
 		col *= 1.0 - 0.12 * wet * mid;
-		// standing water: long soft patches, stretched along the walk
+		// standing water: long soft patches, stretched along the walk, with drifting rain ripples
 		float pool = smoothstep(0.60, 0.78, vnoise(wp * vec2(1.0 / 70.0, 1.0 / 150.0)));
-		float rip = 0.75 + 0.25 * vnoise(wp / 9.0);
-		col += vec3(0.55, 0.62, 0.72) * pool * rip * mid * wet * 0.10;
+		float r1 = vnoise(wp / 9.0 + vec2(world_t * 0.45, -world_t * 0.30));
+		float r2 = vnoise(wp / 5.5 - vec2(world_t * 0.35, world_t * 0.55));
+		float rip = 0.65 + 0.35 * (r1 * 0.6 + r2 * 0.4);
+		col += vec3(0.58, 0.66, 0.76) * pool * rip * mid * wet * (0.13 + flash * 0.18);
+	}
+
+	// warm halation/bloom around bright lamps, lit windows and highlights (night/dusk/dawn)
+	if (bloom > 0.01) {
+		vec2 bpx = SCREEN_PIXEL_SIZE * 3.5;
+		vec3 t0 = max(texture(screen_tex, uv + vec2(-bpx.x, -bpx.y)).rgb - vec3(0.70), vec3(0.0));
+		vec3 t1 = max(texture(screen_tex, uv + vec2(bpx.x, -bpx.y)).rgb - vec3(0.70), vec3(0.0));
+		vec3 t2 = max(texture(screen_tex, uv + vec2(-bpx.x, bpx.y)).rgb - vec3(0.70), vec3(0.0));
+		vec3 t3 = max(texture(screen_tex, uv + vec2(bpx.x, bpx.y)).rgb - vec3(0.70), vec3(0.0));
+		vec3 halo = (t0 + t1 + t2 + t3) * 0.25;
+		col += halo * bloom * 0.42 * vec3(1.05, 0.98, 0.88);
 	}
 
 	// --- grade ---
@@ -226,11 +247,14 @@ void fragment() {
 	col += haze * (1.0 - col);
 
 	// the low sun: light from one side of the screen, shade on the other,
-	// eased so the middle, where the dog is, sits between the two
+	// eased so the middle, where the dog is, sits between the two, with
+	// drifting golden-hour light shafts across the sun's side
 	if (sun_col != vec3(0.0) || sun_shade != vec3(0.0)) {
 		float side = clamp(dot(uv - 0.5, sun_dir) * 1.25 + 0.5, 0.0, 1.0);
 		side = side * side * (3.0 - 2.0 * side);
-		col *= mix(vec3(1.0) - sun_shade, vec3(1.0) + sun_col * (0.4 + 0.6 * lum), side);
+		float across = dot(wp / 180.0, vec2(-sun_dir.y, sun_dir.x));
+		float shaft = smoothstep(0.35, 0.80, vnoise(vec2(across, world_t * 0.018)) * 0.65 + vnoise(vec2(across * 2.1 + 9.0, -world_t * 0.012)) * 0.35);
+		col *= mix(vec3(1.0) - sun_shade, vec3(1.0) + sun_col * (0.85 + 0.35 * shaft) * (0.4 + 0.6 * lum), side);
 	}
 
 	// mist: two slow noises, world-locked, a pale cool veil that thins near
@@ -252,6 +276,11 @@ void fragment() {
 	// closing the world in still darkens the tinted picture rather than
 	// fighting it
 	col *= tint * exposure;
+
+	// brief storm sheet-lightning lift across the sky
+	if (flash > 0.001) {
+		col += vec3(0.78, 0.86, 1.0) * flash * 0.22 * (1.0 - col * 0.5);
+	}
 
 	// vignette. Squared distance from the middle, so it stays soft at the
 	// centre however far it is wound up: the frame the player is actually
