@@ -101,15 +101,17 @@ dog walking
 ### What's new in this version
 
 ```
-- Smoother frame pacing and performance: steady-state HUD, goals card, event feed, weather overlay, floating text, gallery and cable-car layers now throttle unnecessary per-frame redraws while keeping input, toggles and effects instant, and daytime walks skip lamp-layer updates when lamps are off.
-- City Map and Postcards polish: click or tap directly on City Map pins to jump to a walk and click left or right in the Postcards album to flip pages.
-- Results callout: earning your first star on a walk now highlights the newly unlocked postcard right on the results card.
+- Tactile print-poster menu refresh: full-framed ceramic cards, solid offset print shadows and high-contrast saffron active buttons across every menu.
+- Faster jump into play: returning players get a one-click CONTINUE button on the title screen, and pressing Enter on Walk Select starts the walk immediately (press F / LB to customize dog, human, sky or time of day).
+- Smarter controls and restart safety: Enter works alongside Space to confirm menus, pressing R mid-walk now asks before restarting, Grab moved to F, holding Q while nature calls squats to poop and rope tug is now opt-in with Grab instead of auto-engaging.
+- Smoother frame pacing: steady-state HUD, goals card, event feed, weather overlay, floating text, gallery, cable-car and idle-menu layers throttle redundant per-frame redraws while keeping input and effects instant.
+- City Map and Postcards polish: click or tap City Map pins and Postcards pages directly, and see a "Postcard collected" callout on the results card when earning your first star on a walk.
 ```
 
 ### Notes for certification
 
 ```
-Update 1.81: performance pass (throttled steady-state HUD, weather, world-layer and idle-menu redraws for smoother frame pacing), mouse/touch click support for the City Map and Postcards album and a postcard-collected callout on the results card; no new walks (55 total). Update 1.80: 1.8 finishing pass and visual polish (city-map walk select, collectible postcards album, solid bollards/hydrants/off-leash props and toppling queue stanchions, atmosphere/lighting/surface shader upgrades, wind-tilted umbrellas, NPC night phone glow, snow breath puffs, text polish and completed accessibility pass); no new walks (55 total). Update 1.79: chase and boss polish, one walk goal changed and two fixes. No change to capabilities, network use or data handling since 1.55.
+Update 1.81: menu visual refresh (full-framed ceramic cards and solid saffron active buttons), one-click Continue and direct-start Walk Select, Enter menu confirm, mid-walk R restart confirmation, ergonomic Q/F controls, opt-in Grab rope tug, performance pass (throttled steady-state HUD/weather/world-layer/idle-menu redraws), City Map/Postcards mouse support and results postcard callout; no new walks (55 total). Update 1.80: 1.8 finishing pass and visual polish (city-map walk select, collectible postcards album, solid bollards/hydrants/off-leash props and toppling queue stanchions, atmosphere/lighting/surface shader upgrades, wind-tilted umbrellas, NPC night phone glow, snow breath puffs, text polish and completed accessibility pass); no new walks (55 total). Update 1.79: chase and boss polish, one walk goal changed and two fixes. No change to capabilities, network use or data handling since 1.55.
 
 Path of Leash Resistance is a single-player Win32 desktop game built with the Godot engine (4.7), packaged as MSIX.
 
@@ -204,9 +206,11 @@ passejar gossos
 ### What's new in this version
 
 ```
-- Rendiment més fluid: la interfície, la targeta de fites, els avisos, la pluja i la neu, els textos flotants, les galeries i el telefèric eviten redibuixats innecessaris cada fotograma mantenint la resposta immediata, i de dia s'ometen les comprovacions de fanals.
-- Mapa de la ciutat i postals: ara pots clicar o tocar directament les xinxetes del mapa per triar passeig i girar pàgines a l'àlbum de postals.
-- Avís de postal nova: en guanyar la primera estrella d'un passeig, la pantalla de resultats destaca la postal desbloquejada.
+- Menús renovats: targetes ceràmiques amb marc complet, ombres sòlides d'impressió i botons actius de safrà d'alt contrast.
+- Inici més ràpid: botó CONTINUA d'un sol clic al menú principal i inici directe des de la selecció de passeig amb Retorn (prem F / LB per personalitzar gos, humà, cel o hora).
+- Controls més còmodes: Retorn confirma menús juntament amb Espai, prémer R en mig d'un passeig ara demana confirmació, Agafar passa a F, mantenir Q quan toca fa caca i l'estira-i-arronsa amb la corda ara s'inicia voluntàriament amb Agafar.
+- Rendiment més fluid: la interfície, la pluja, la neu i les capes del món eviten redibuixats innecessaris cada fotograma mantenint la resposta immediata.
+- Mapa de la ciutat i postals: clic directe a les xinxetes i pàgines, i avís de postal nova a la pantalla de resultats.
 ```
 
 ## Current listing (es-ES)
@@ -291,9 +295,11 @@ pasear perros
 ### What's new in this version
 
 ```
-- Rendimiento más fluido: la interfaz, la tarjeta de objetivos, los avisos, la lluvia y la nieve, los textos flotantes, las galerías y el teleférico evitan redibujados innecesarios en cada fotograma manteniendo una respuesta inmediata, y de día se omiten las comprobaciones de farolas.
-- Mapa de la ciudad y postales: ahora puedes hacer clic o tocar directamente en los pines del mapa para elegir paseo y pasar de página en el álbum de postales.
-- Aviso de postal nueva: al conseguir tu primera estrella en un paseo, la pantalla de resultados destaca la postal desbloqueada.
+- Menús renovados: tarjetas cerámicas con marco completo, sombras sólidas de impresión y botones activos en azafrán de alto contraste.
+- Inicio más rápido: botón CONTINUAR de un solo clic en el menú principal e inicio directo desde la selección de paseo con Intro (pulsa F / LB para personalizar perro, humano, cielo u hora).
+- Controles más cómodos: Intro confirma menús junto con Espacio, pulsar R en mitad de un paseo ahora pide confirmación, Coger pasa a F, mantener Q cuando toca hace caca y el tira y afloja con la cuerda ahora se inicia voluntariamente con Coger.
+- Rendimiento más fluido: la interfaz, la lluvia, la nieve y las capas del mundo evitan redibujados innecesarios en cada fotograma manteniendo una respuesta inmediata.
+- Mapa de la ciudad y postales: clic directo en pines y páginas, y aviso de postal nueva en la pantalla de resultados.
 ```
 
 ## Properties

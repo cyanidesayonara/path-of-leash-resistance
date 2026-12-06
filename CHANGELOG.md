@@ -2,6 +2,23 @@
 
 Append-only session history, newest first.
 
+## 2026-12-06 - One-click Continue and direct-start Walk Select
+
+- Title screen: returning players now get a top `CONTINUE` button showing their current walk name for a single-press jump straight into play.
+- Walk Select: pressing `ENTER` / `SPACE` / `A` starts the selected walk immediately instead of detouring through Get Ready every time; press `F` / `LB` (`customize`) whenever you want to change dog, human, sky or time of day.
+- Fixed `tests/ci.d/hud-redraw-gating.txt` to pass `--headless --path . --script res://...` so full 3-shard CI runs cleanly.
+
+## 2026-12-06 - Tactile print-poster menu and website styling
+
+- Replaced generic thick left/top accent-bar card styling in `hud/ui_kit.gd`, `hud/menu_screen.gd` and `site/style.css` with full-framed ceramic cards, solid offset print shadows, subtle inner hairlines and chunky high-contrast saffron active buttons.
+
+## 2026-12-06 - Conventional menu controls, restart confirm and opt-in rope tug
+
+- Menu controls: Enter (`ui_accept`) now works alongside Space/A on every menu screen, and menu prompt bars show `ENTER` as the primary confirm key on keyboard.
+- Mid-walk Restart (`R`) now opens the pause confirmation dialog instead of instantly wiping your run.
+- Ergonomic default keys: Grab (`pickup`) moved from `G` to `F`, `poop` moved to `X`, and holding `Q` (`pee`) while nature calls now squats to poop so one key handles dog business.
+- Opt-in rope tug: walking near the tug dog no longer hijacks you into tug-of-war automatically; press Grab (`F` / `LB`) when prompted to bite the rope and start tugging.
+
 ## 2026-12-06 - World layer and idle menu redraw gating
 
 - Performance: throttle steady-state redraws in floating pops, detour gallery and cable-car layers to 30 Hz, skip daytime lamp-layer checks when lamps are off, and throttle settled idle menus to 20 Hz with instant input redraws.

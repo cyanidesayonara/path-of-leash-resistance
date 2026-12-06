@@ -176,9 +176,11 @@ For a devlog post or the top of the body. Everything since v1.80, from
 CHANGELOG.md. The Store's What's new is the short form of this.
 
 ```
-- Browser and frame-pacing optimization pass: steady-state HUD, goals card, event feed, screen-space weather overlay, floating text pops, detour galleries, cable-car layer and settled idle menus now throttle redundant per-frame redraws (30 Hz / 15 Hz / 20 Hz) while keeping input, toggles, effects and shot mode immediate, and daytime walks skip lamp-layer updates when lamps are off.
-- City Map and Postcards mouse/touch support: click or tap directly on City Map pins to jump to a walk and click left or right in the Postcards album to flip pages.
-- Results callout: earning your first star on a walk now highlights `"Postcard collected"` right on the results card (in English, Catalan and Spanish).
+- Tactile print-poster menu and website refresh: full-framed ceramic cards, solid offset print shadows, subtle inner hairlines and chunky high-contrast saffron active buttons.
+- One-click Continue and direct-start Walk Select: returning players get a top `CONTINUE` button showing their current walk name, and pressing `ENTER` / `SPACE` / `A` on Walk Select starts the walk immediately (press `F` / `LB` to customize dog, human, sky or time of day).
+- Conventional controls, restart safety and opt-in rope tug: `ENTER` confirms menus alongside `SPACE`, pressing `R` mid-walk opens a confirmation dialog instead of instantly restarting, Grab moved from `G` to `F`, holding `Q` while nature calls squats to poop and rope tug now requires pressing Grab (`F` / `LB`) when prompted instead of auto-engaging.
+- Browser and frame-pacing optimization pass: steady-state HUD, goals card, event feed, screen-space weather overlay, floating text pops, detour galleries, cable-car layer and settled idle menus throttle redundant per-frame redraws (30 Hz / 15 Hz / 20 Hz) while keeping input, toggles, effects and shot mode immediate.
+- City Map and Postcards polish: click or tap directly on City Map pins and Postcards pages, plus a `"Postcard collected"` callout on the results card (EN/CA/ES).
 - Separate optional `Web (CrazyGames)` portal build preset and SDK v3 bridge (itch.io, Microsoft Store and desktop builds remain 100% ad-free).
 ```
 
