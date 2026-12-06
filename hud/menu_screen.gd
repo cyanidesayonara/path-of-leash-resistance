@@ -49,6 +49,8 @@ const CREDITS_MANUAL_SPEED := 240.0
 
 var main: Node2D
 var _credits_clip: Control
+var _city_map_rect := Rect2()
+var _postcards_rect := Rect2()
 
 
 func setup(m: Node2D) -> void:
@@ -317,6 +319,7 @@ func _city_map(vs: Vector2) -> void:
 	draw_string(body, Vector2(r.position.x, r.position.y + 30.0), I18n.t("menu_chapter") % (ci + 1),
 		HORIZONTAL_ALIGNMENT_RIGHT, w - 24.0, 15, Kit.INK_SOFT)
 	var map_r := Rect2(r.position.x + 20.0, r.position.y + 44.0, r.size.x - 40.0, r.size.y - 116.0)
+	_city_map_rect = map_r
 	CityMap.draw_map(self, map_r, sel, AnimClock.msec() / 1000.0)
 	var info_y := map_r.end.y + 28.0
 	var nm: String = Game.LEVEL_NAMES.get(sel, sel)
@@ -352,6 +355,7 @@ func _postcards(vs: Vector2) -> void:
 	var w := minf(900.0, vs.x - 56.0)
 	var h := clampf(bar_top - top, 360.0, 560.0)
 	var r := Rect2(vs.x * 0.5 - w * 0.5, top, w, h)
+	_postcards_rect = r
 	Kit.card(self, r, acc, 16)
 	var disp := Kit.display()
 	var body := Kit.body()
@@ -378,6 +382,42 @@ func _postcards(vs: Vector2) -> void:
 		var cy := k / cols
 		var cr := Rect2(grid.position.x + float(cx) * (cw + pad), grid.position.y + float(cy) * (ch + pad), cw, ch)
 		Postcards.draw_card(self, cr, lv)
+
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if main == null or not (ev is InputEventMouseButton):
+		return
+	var mb := ev as InputEventMouseButton
+	if not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT:
+		return
+	var s := Flow.screen(main)
+	if s == "city_map" and _city_map_rect.has_point(mb.position):
+		var hit := CityMap.hit_pin(_city_map_rect, mb.position, Game.CAROUSEL, 20.0)
+		if hit == "":
+			return
+		var cur: String = String(main.city_map_sel) if String(main.city_map_sel) != "" else Game.level_id
+		if hit != cur:
+			main.city_map_sel = hit
+			Sfx.play("ui")
+		elif not Game.is_unlocked(hit):
+			main.locked_nudge = 0.35
+		else:
+			main.in_city_map = false
+			Sfx.play("ui")
+			if hit != Game.level_id:
+				Game.level_id = hit
+				Game.menu_step = 2
+				Flow.reload(main)
+			else:
+				main.details_idx = 0
+				Flow._go_step(main, 2)
+		get_viewport().set_input_as_handled()
+	elif s == "postcards" and _postcards_rect.has_point(mb.position):
+		var mid := _postcards_rect.get_center().x
+		var dir := 1 if mb.position.x >= mid else -1
+		main.postcards_page = wrapi(int(main.postcards_page) + dir, 0, Flow.postcards_page_count())
+		Sfx.play("ui")
+		get_viewport().set_input_as_handled()
 
 
 # Where this walk sits in the campaign: the chapter's heading (its number and

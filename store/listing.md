@@ -422,6 +422,17 @@ changed since the icon was last generated, so the icon is as it was.
 
 As submitted, newest first. The current one is in "Current listing".
 
+### What's new in 1.80 (tagged 2026-12-06, live by 2026-12-06)
+
+```
+- City-map walk select: browse all 55 Barcelona and Catalonia walks on a stylized Trencadís map with coastline, hills, chapter routes and boss or chase markers (press Tab/LB on walk select).
+- Collectible postcards: earn a Trencadís postcard for every walk you win a star on, with its sky, neighborhood motif, postage stamp and star pips, collected in a paged album under YOUR WALKS.
+- Solid world pass: hydrants, bollards, bins and off-leash posts, rocks and troughs are now solid (Els Àngels' skateboards stay walkable), and Les Atraccions' queue stanchions and belts topple when you run into them.
+- Atmosphere and world life: warm night and dusk lamp bloom, golden-hour light shafts, layered water caustics, animated wet-puddle ripples, storm sheet lightning (gated by FLASHES), hazy fog and calima lamp coronas, wind-tilted umbrellas, night phone glow on NPC owners, cold-weather breath puffs in snow and wind-reactive bandana flutter.
+- Text polish across all 2,400 lines in English, Catalan and Spanish: world sounds start with a capital letter, five newer walks got full descriptive subtitles and three goal and dare lines were rewritten.
+- Fixed: off-leash grove trees now stay clear of dig spots and park props on every walk.
+```
+
 ### What's new in 1.79 (tagged 2026-12-03, live by 2026-12-03)
 
 ```

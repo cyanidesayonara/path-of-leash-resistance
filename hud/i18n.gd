@@ -136,6 +136,7 @@ const T := {
 	"city_map_title": {"en": "BARCELONA & CATALONIA", "ca": "BARCELONA I CATALUNYA", "es": "BARCELONA Y CATALUÑA"},
 	"verb_postcards": {"en": "postcards", "ca": "postals", "es": "postales"},
 	"postcards_title": {"en": "POSTCARDS", "ca": "POSTALS", "es": "POSTALES"},
+	"results_postcard": {"en": "Postcard collected: %s", "ca": "Postal aconseguida: %s", "es": "Postal conseguida: %s"},
 	"verb_main_menu": {"en": "main menu", "ca": "menú", "es": "menú"},
 	"verb_change": {"en": "change", "ca": "canvia", "es": "cambiar"},
 	"verb_new_look": {"en": "new look", "ca": "un altre look", "es": "otro look"},
