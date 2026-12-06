@@ -63,6 +63,11 @@ const EXIT_TRIGGER_R := 44.0
 const ROOM_ENTRY := Vector2(380.0, 530.0)
 const ROOM_EXIT := Vector2(380.0, 95.0)
 const BONE_POS := Vector2(380.0, 310.0)
+# El Somni: the painted sky and sea she cannot walk onto, the plinth's solid
+# core (local to BONE_POS), and how near the bone she must get over it
+const SOMNI_SKY_DEPTH := 60.0
+const SOMNI_PLINTH := Rect2(-22.0, -20.0, 44.0, 28.0)
+const SOMNI_BONE_R := 44.0
 
 # 4 Melting Lamppost offsets inside El Somni gallery
 const LAMP_OFFSETS: Array[Vector2] = [
@@ -242,6 +247,18 @@ static func build_layer(m: Node2D) -> void:
 		tail.shape = tc
 		tail.position = o + DRAC_SALAMANDER_POS - DRAC_SALAMANDER_DIR * 105.0 - DRAC_SALAMANDER_DIR.orthogonal() * 45.0
 		walls.add_child(tail)
+	elif not is_colom and not is_estel:
+		# El Somni is a painting: its sky and sea are not for walking on (the
+		# door's trigger still reaches over the strip), and its plinth is stone
+		var plinth := SOMNI_PLINTH
+		plinth.position += o + BONE_POS
+		for r: Rect2 in [Rect2(o.x, o.y, ROOM_W, SOMNI_SKY_DEPTH), plinth]:
+			var cs := CollisionShape2D.new()
+			var sh := RectangleShape2D.new()
+			sh.size = r.size
+			cs.shape = sh
+			cs.position = r.position + r.size * 0.5
+			walls.add_child(cs)
 	m.add_child(walls)
 
 	# Add visual DetourLayer
@@ -375,7 +392,7 @@ static func tick(m: Node2D, delta: float) -> void:
 
 		# 2. Check secret Golden Dream Bone collection
 		var bp: Vector2 = o + BONE_POS
-		if not m.somni_bone_taken and dp.distance_to(bp) < 34.0:
+		if not m.somni_bone_taken and dp.distance_to(bp) < SOMNI_BONE_R:
 			m.somni_bone_taken = true
 			_play_sfx(m, "pickup", 1.25)
 			m.float_text(bp + Vector2(0.0, -32.0), I18n.t("w_dream_bone"), Color(1.0, 0.88, 0.2))

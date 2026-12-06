@@ -155,11 +155,38 @@ func _run() -> void:
 	for q: Dictionary in m.active_quests:
 		in_play = in_play or String(q.id) == "somni"
 	_check(in_play, "the somni goal is on the walk's list")
+	# the painted sky and sea are not for walking on
+	var o: Vector2 = Detour.DETOUR_ORIGIN
+	_place(m, o + Vector2(620.0, 160.0))
+	Input.action_press("move_up")
+	for _i in range(90):
+		await physics_frame
+	Input.action_release("move_up")
+	_check(m.dog.global_position.y >= o.y + Detour.SOMNI_SKY_DEPTH,
+		"she stops at the horizon, not in the sky (y %.0f, sky to %.0f)" % [m.dog.global_position.y - o.y, Detour.SOMNI_SKY_DEPTH])
+	_check(m.detour_active, "and walking up there away from the door does not leave the gallery")
+
+	# the plinth is stone, and the bone over it is still hers from its foot
 	var bones_before: int = m.bones
-	var bone_p: Vector2 = Detour.DETOUR_ORIGIN + Detour.BONE_POS
-	_place(m, bone_p)
+	var bone_p: Vector2 = o + Detour.BONE_POS
+	_place(m, bone_p + Vector2(0.0, 90.0))
+	Input.action_press("move_up")
+	var stood := Vector2.ZERO
+	for _i in range(120):
+		await physics_frame
+		stood = m.dog.global_position
+		if m.somni_bone_taken:
+			break
+	Input.action_release("move_up")
 	for _i in range(4):
 		await physics_frame
+	_check(stood.y > bone_p.y + Detour.SOMNI_PLINTH.end.y, "the bone is hers before she reaches the plinth (y %.0f)" % (stood.y - bone_p.y))
+	Input.action_press("move_up")
+	for _i in range(90):
+		await physics_frame
+	Input.action_release("move_up")
+	_check(m.dog.global_position.y > bone_p.y + Detour.SOMNI_PLINTH.end.y,
+		"walking on into it, the plinth stops her at its foot (y %.0f)" % (m.dog.global_position.y - bone_p.y))
 	# credited through the goal system like every other goal: the toast,
 	# the bones and the saved star, not a bare flag
 	_check(m.run_goals_hit.has("somni"), "the somni goal is credited")

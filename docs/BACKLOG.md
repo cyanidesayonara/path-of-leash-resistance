@@ -45,8 +45,10 @@ standard as the rest of the game.
 - **Art rooms, one at a time:** El Drac done (La Rambla; Gaudí hexagon floor,
   trencadís walls and bench, chimneys, the salamander solid on its stair).
   Every room now draws under the leash (`layer.z_index = 4`, the leash is 5)
-  and La Rambla's crowd stays out. Next El Somni, then El Colom; L'Estel needs
-  only polish. Done is a room that reads as its place in a `--level` shot
+  and La Rambla's crowd stays out. El Somni done (El Gòtic; the room is a
+  painting in a gilt frame with Figueres' eggs and bread, a twilight
+  Cap de Creus horizon, long shadows from a low sun, a free-standing door
+  out, the plinth and sky solid). Next El Colom; L'Estel needs only polish. Done is a room that reads as its place in a `--level` shot
   and a playtest, solids where drawn, and its `test_detour_*.gd` extended.
 - **v1.82 punch list** (from the audit of v1.81, 2026-12-06):
   - One selection style in every menu: the controls list still marks its
