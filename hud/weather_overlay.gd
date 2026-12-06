@@ -147,10 +147,23 @@ func _rain_slant(g: float) -> float:
 	return (-0.16 + 0.85 * wind_k * g) * wind_sign if wind_k > 0.25 else -0.16
 
 
+# Stepping and redrawing screen-space rain/snow/wind at 30 Hz halves both the
+# particle loop and the ShapeBatch vertex rebuild on 60 fps WebGL while staying
+# frame-locked in --shot mode (AnimClock.frame_clock).
+const REDRAW_STEP := 1.0 / 30.0
+var _step_dt := 0.0
+
+
 func _process(delta: float) -> void:
 	if mode == "clear" or not visible:
+		_step_dt = 0.0
 		return
-	t += delta
+	_step_dt += delta
+	if not AnimClock.frame_clock and _step_dt < REDRAW_STEP:
+		return
+	var dt := _step_dt
+	_step_dt = 0.0
+	t += dt
 	var g := gust()
 	for i in range(drops.size()):
 		var z := depth[i]
@@ -163,10 +176,10 @@ func _process(delta: float) -> void:
 				if _is_leaf(i) and sea:
 					# spray rides the wind faster than a leaf and sinks as it goes
 					v = Vector2((260.0 + 220.0 * g) * wind_sign, 22.0 + 18.0 * sin(t * 3.3 + float(i))) * (0.75 + z * 0.5)
-					spin[i] += delta * 4.0
+					spin[i] += dt * 4.0
 				elif _is_leaf(i):
 					v = Vector2((170.0 + 160.0 * g) * wind_sign, 30.0 + 40.0 * sin(t * 2.1 + float(i)))
-					spin[i] += delta * (2.0 + z * 3.0) * g
+					spin[i] += dt * (2.0 + z * 3.0) * g
 				else:
 					v = Vector2((240.0 + 220.0 * g) * wind_sign, 30.0 * sin(t * 1.4 + float(i))) * (0.7 + z * 0.6)
 			"dust":
@@ -176,7 +189,7 @@ func _process(delta: float) -> void:
 					5.0 + 4.0 * sin(t * 0.37 + spin[i] * 1.3)) * (0.6 + z * 0.7)
 			_:
 				v = Vector2(sin(t * (0.9 + z * 0.6) + spin[i]) * (12.0 + z * 26.0), 26.0 + z * 64.0)
-		drops[i] += v * delta
+		drops[i] += v * dt
 		var d := drops[i]
 		if d.y > view_size.y + 10.0 or d.x < -40.0 or d.x > view_size.x + 40.0:
 			if mode == "wind" or mode == "dust":
@@ -191,8 +204,8 @@ func _process(delta: float) -> void:
 			depth[i] = _rng.randf()
 	if mode == "rain":
 		for k in range(SPLASH_N):
-			splash_age[k] += delta
-		_splash_due += delta * SPLASH_RATE * (0.35 + 0.65 * rain_k) * clampf(view_size.x * view_size.y / (1280.0 * 720.0), 0.6, 1.8)
+			splash_age[k] += dt
+		_splash_due += dt * SPLASH_RATE * (0.35 + 0.65 * rain_k) * clampf(view_size.x * view_size.y / (1280.0 * 720.0), 0.6, 1.8)
 		while _splash_due >= 1.0:
 			_splash_due -= 1.0
 			splash_at[_splash_next] = Vector2(_rng.randf() * view_size.x, _rng.randf() * view_size.y)

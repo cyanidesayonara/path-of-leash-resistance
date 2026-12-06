@@ -201,30 +201,60 @@ func set_banner(text: String, col: Color = Kit.CREAM) -> void:
 	queue_redraw()
 
 
+# Continuous fade/rise/halo redraws tick at 30 Hz; new messages, clears and
+# expirations redraw immediately so feedback never feels delayed.
+const REDRAW_STEP := 1.0 / 30.0
+var _redraw_t := REDRAW_STEP
+var _had_cards := false
+
+
 func _process(delta: float) -> void:
+	var dirty := false
+	var was_flash := flash_t > 0.0
 	flash_t = maxf(0.0, flash_t - delta)
+	if was_flash and flash_t <= 0.0:
+		dirty = true
+	var was_took := _took_t > 0.0
 	_took_t = maxf(0.0, _took_t - delta)
+	if was_took and _took_t <= 0.0:
+		dirty = true
 	var ch: Node = main.challenge if main != null else null
 	var waiting_now: bool = ch != null and String(ch.phase) == "offer" and bool(ch.waiting)
 	if _dare_waiting and not waiting_now and ch != null and String(ch.phase) == "offer":
 		_took_t = TOOK_S
+		dirty = true
+	if waiting_now != _dare_waiting:
+		dirty = true
 	_dare_waiting = waiting_now
 	for i in range(toasts.size() - 1, -1, -1):
 		toasts[i].t = float(toasts[i].t) + delta
 		if float(toasts[i].t) > TOAST_S:
 			toasts.remove_at(i)
-	if not toasts.is_empty() or flash_t > 0.0 or _cards_up():
-		queue_redraw()
-	if lines.is_empty():
-		return
+			dirty = true
 	var i := lines.size() - 1
 	while i >= 0:
 		var l: Dictionary = lines[i]
 		l["t"] = float(l["t"]) + delta
 		if float(l["t"]) >= SHOW_S:
 			lines.remove_at(i)
+			dirty = true
 		i -= 1
-	queue_redraw()
+	var cards := _cards_up()
+	if cards != _had_cards:
+		_had_cards = cards
+		dirty = true
+	var animating := not toasts.is_empty() or not lines.is_empty() or _took_t > 0.0 or cards
+	if dirty or (animating and AnimClock.frame_clock):
+		_redraw_t = 0.0
+		queue_redraw()
+		return
+	if animating:
+		_redraw_t += delta
+		if _redraw_t >= REDRAW_STEP:
+			_redraw_t = 0.0
+			queue_redraw()
+	else:
+		_redraw_t = REDRAW_STEP
 
 
 func _cards_up() -> bool:

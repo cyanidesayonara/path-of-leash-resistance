@@ -1,0 +1,1 @@
+tests/test_hud_redraw_gating.gd

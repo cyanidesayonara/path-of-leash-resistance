@@ -57,6 +57,12 @@ func _ready() -> void:
 # Under a menu (the dim is up: pause, settings, a walk card) the card fades
 # out, so the menu is the only thing on screen; it fades back on resume.
 const DIM_FADE := 6.0
+# Vitals bars and counts read identically at 30 Hz while halving ShapeBatch
+# rebuilds on 60 fps WebGL; --shot mode (AnimClock.frame_clock) stays every frame.
+const REDRAW_STEP := 1.0 / 30.0
+
+var _redraw_t := REDRAW_STEP
+var _was_drawn := false
 
 
 func _process(delta: float) -> void:
@@ -64,7 +70,17 @@ func _process(delta: float) -> void:
 	var under_menu: bool = main != null and main.dim != null and main.dim.visible \
 		and String(main.confirm_id) != "basics"
 	modulate.a = move_toward(modulate.a, 0.0 if under_menu else 1.0, delta * DIM_FADE)
-	if visible:
+	if not visible or modulate.a <= 0.001:
+		_was_drawn = false
+		return
+	if not _was_drawn or AnimClock.frame_clock:
+		_was_drawn = true
+		_redraw_t = 0.0
+		queue_redraw()
+		return
+	_redraw_t += delta
+	if _redraw_t >= REDRAW_STEP:
+		_redraw_t = 0.0
 		queue_redraw()
 
 
