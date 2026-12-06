@@ -860,6 +860,7 @@ static func tick_end(m: Node2D) -> bool:
 		to_first_walk(m)
 		return true
 	if Input.is_action_just_pressed("restart"):
+		m._restart_consume_frame = Engine.get_process_frames() + 1
 		if HomeChase.can_continue(m):
 			Sfx.play("ui")
 			HomeChase.continue_run(m)

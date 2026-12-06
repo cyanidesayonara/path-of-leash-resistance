@@ -1302,6 +1302,7 @@ var first_idx := 0
 # a question the menus are waiting on ("restart", "exit"), and which pause
 # card is open over the grid ("walk"); empty when neither
 var confirm_id := ""
+var _restart_consume_frame := -1
 # the tutorial's halfway card has been answered "the tricks", and how long
 # the last card has been up (the tutorial ends itself after it)
 var tut_basics_seen := false
@@ -7298,7 +7299,7 @@ func _process(_delta: float) -> void:
 		# a result or a game-over: the walk has stopped
 		if MenuFlow.tick_end(self):
 			return
-	elif Input.is_action_just_pressed("restart"):
+	elif Input.is_action_just_pressed("restart") and Engine.get_process_frames() > _restart_consume_frame:
 		# R mid-walk asks before wiping the run; on the title it just reloads
 		if started:
 			MenuFlow.open_pause(self)
