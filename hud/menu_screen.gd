@@ -247,7 +247,7 @@ func _main(vs: Vector2) -> void:
 		draw_string(f, Vector2(rr.position.x + 40.0, rr.get_center().y + float(px) * 0.36), String(labels[i]),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, px, Kit.NAVY_DEEP if picked else Kit.INK_SOFT)
 		if i < ids.size() and String(ids[i]) == "continue":
-			var wname: String = Game.walk_name(Game.level_id)
+			var wname: String = String(main._walk_name())
 			var sub_px := 13
 			var sw := Kit.text_w(Kit.body(), wname, sub_px)
 			var sub_col := Color(Kit.NAVY_DEEP.r, Kit.NAVY_DEEP.g, Kit.NAVY_DEEP.b, 0.78) if picked else Kit.INK_FAINT
