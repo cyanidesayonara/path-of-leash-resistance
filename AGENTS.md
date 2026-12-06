@@ -557,6 +557,12 @@ under it.
  before committing (`git commit -e`), never with `--no-verify`.
 - Feel/tuning decisions are made by playtesting, not by argument. Tuning
   knobs live in named constants at the top of each script.
+- Visual design and prose (no generic AI/vibecoding tropes): keep the game and
+  `site/` faithful to the Trencadís Catalan mosaic / comic-zine aesthetic.
+  Avoid telltale AI-slop UI tropes (thick colored left- or top-borders on
+  rounded dark cards, glowing neon borders/dots, generic gradient-text headings,
+  cluttered pill-badge walls) and AI prose tropes (em-dash overuse, generic
+  buzzwords like "delve"/"seamless"/"elevate", "not just X, it's Y").
 - Every change gets a changelog entry, as its own fragment in `changelog.d/`
   (`YYYY-MM-DD-short-slug.md`, a `## YYYY-MM-DD - Title` heading and the
   bullets), never written into the top of `CHANGELOG.md`, where changes
