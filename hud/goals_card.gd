@@ -89,7 +89,9 @@ func _process(delta: float) -> void:
 	if not visible or modulate.a <= 0.001:
 		_was_drawn = false
 		return
-	var open_now: bool = Game.goals_expanded or (main != null and float(main.goals_peek) > 0.0)
+	var game: Node = get_tree().root.get_node_or_null("Game") if is_inside_tree() else null
+	var open_now: bool = (game != null and bool(game.goals_expanded)) \
+		or (main != null and float(main.goals_peek) > 0.0)
 	if not _was_drawn or open_now != _was_open or AnimClock.frame_clock:
 		_was_drawn = true
 		_was_open = open_now
