@@ -53,8 +53,7 @@ func _redraw() -> void:
 func _hits(rows: bool) -> Array:
 	var out: Array = []
 	var screen: String = Flow.screen(main)
-	for id: int in Ptr._hits:
-		var e: Dictionary = Ptr._hits[id]
+	for e: Dictionary in Ptr.entries():
 		if String(e.screen) != screen:
 			continue
 		for h: Array in e.list:
@@ -195,6 +194,8 @@ func _run() -> void:
 	game.language = keep[5]
 	game.persist = keep_persist
 	Ptr.set_pointing(false)
+	Flow.quit_hook = Callable()
+	Flow.reload_hook = Callable()
 	if failures.is_empty():
 		print("test_menu_pointer: OK (%d checks)" % checks)
 		quit(0)

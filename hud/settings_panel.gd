@@ -78,6 +78,10 @@ func _panel_height() -> float:
 	return float(_layout(get_viewport_rect().size).rect.size.y)
 
 
+func _exit_tree() -> void:
+	Ptr.forget(self)
+
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var acc := Kit.accent("settings")

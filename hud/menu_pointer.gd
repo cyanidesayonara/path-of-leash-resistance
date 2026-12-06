@@ -14,7 +14,11 @@ extends RefCounted
 
 const Flow := preload("res://hud/menu_flow.gd")
 
-# owner instance id -> {"screen", "owner" (weakref), "list": [[Rect2, hover, click]]}
+# owner instance id -> the screen it draws. The owner keeps its own list of
+# [Rect2, hover, click] in a meta, so no Callable lives in a static: the
+# handlers are lambdas bound to the owner, and a static holding them is freed
+# again after the owner at shutdown, which aborts the engine on exit.
+const META := &"menu_pointer_hits"
 static var _hits := {}
 # [action, the process frame to let go of it on]
 static var _held: Array = []
@@ -22,7 +26,17 @@ static var _pointing := false
 
 
 static func begin(owner: CanvasItem, screen: String) -> void:
-	_hits[owner.get_instance_id()] = {"screen": screen, "owner": weakref(owner), "list": []}
+	_hits[owner.get_instance_id()] = screen
+	owner.set_meta(META, [])
+
+
+# Owners call this as they leave the tree.
+static func forget(owner: CanvasItem) -> void:
+	_hits.erase(owner.get_instance_id())
+	if owner.has_meta(META):
+		owner.remove_meta(META)
+	if _hits.is_empty():
+		_held.clear()
 
 
 # r is in the owner's local drawing coordinates, under the extra transform xf
@@ -30,10 +44,9 @@ static func begin(owner: CanvasItem, screen: String) -> void:
 # takes the click's position in the same viewport coordinates as the rects.
 static func add(owner: CanvasItem, r: Rect2, hover: Callable, click: Callable,
 		xf := Transform2D.IDENTITY) -> void:
-	var e: Variant = _hits.get(owner.get_instance_id())
-	if e == null:
+	if not _hits.has(owner.get_instance_id()) or not owner.has_meta(META):
 		return
-	(e.list as Array).append([(owner.get_global_transform_with_canvas() * xf) * r, hover, click])
+	(owner.get_meta(META) as Array).append([(owner.get_global_transform_with_canvas() * xf) * r, hover, click])
 
 
 # A rect in viewport coordinates, as add() stores it: for a click handler
@@ -102,14 +115,21 @@ static func tick() -> void:
 	_held = keep
 
 
+# Every live owner's screen and hit list: [{"screen", "list"}].
+static func entries() -> Array:
+	var out: Array = []
+	for id: int in _hits:
+		var o := instance_from_id(id) as CanvasItem
+		if o == null or not o.has_meta(META):
+			continue
+		out.append({"screen": String(_hits[id]), "list": o.get_meta(META), "visible": o.is_visible_in_tree()})
+	return out
+
+
 static func _hit_at(screen: String, p: Vector2) -> Array:
 	var found: Array = []
-	for id: int in _hits:
-		var e: Dictionary = _hits[id]
-		if String(e.screen) != screen:
-			continue
-		var o: Object = (e.owner as WeakRef).get_ref()
-		if o == null or not (o as CanvasItem).is_visible_in_tree():
+	for e: Dictionary in entries():
+		if String(e.screen) != screen or not bool(e.visible):
 			continue
 		# later adds are drawn over earlier ones: the last one under the
 		# pointer is the one it is on

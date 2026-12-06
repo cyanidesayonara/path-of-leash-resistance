@@ -58,6 +58,10 @@ func setup(m: Node2D) -> void:
 	main = m
 
 
+func _exit_tree() -> void:
+	Ptr.forget(self)
+
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
