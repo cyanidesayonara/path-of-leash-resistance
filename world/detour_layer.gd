@@ -47,11 +47,16 @@ const C_SANDSTONE := Color(0.84, 0.78, 0.68)
 const C_ROOF_TILE := Color(0.68, 0.42, 0.32)
 
 
+const REDRAW_STEP := 1.0 / 30.0
+var _redraw_t := REDRAW_STEP
+var _was_visible := false
+
+
 func setup(m: Node2D) -> void:
 	main = m
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if main == null:
 		return
 	var cy: float = main.cam.position.y
@@ -60,7 +65,18 @@ func _process(_delta: float) -> void:
 	var o: Vector2 = DetourScript.origin_for(main)
 	var near_room := absf(cy - (o.y + DetourScript.ROOM_H * 0.5)) < 700.0
 	if main.detour_active or near_door or near_room:
-		queue_redraw()
+		if not _was_visible or AnimClock.frame_clock:
+			_was_visible = true
+			_redraw_t = 0.0
+			queue_redraw()
+			return
+		_redraw_t += delta
+		if _redraw_t >= REDRAW_STEP:
+			_redraw_t = 0.0
+			queue_redraw()
+	else:
+		_was_visible = false
+		_redraw_t = REDRAW_STEP
 
 
 func _draw() -> void:

@@ -25,6 +25,7 @@ const BULB := Color(1.0, 0.96, 0.84)
 var main: Node2D
 var _drawn_at := Vector2(INF, INF)
 var _drawn_sky := ""
+var _drawn_lit := -1.0
 
 
 func setup(m: Node2D) -> void:
@@ -34,8 +35,13 @@ func setup(m: Node2D) -> void:
 func _process(_delta: float) -> void:
 	if main == null or main.cam == null:
 		return
+	var lit: float = Game.lamp_glow()
+	if lit <= 0.0 and _drawn_lit <= 0.0:
+		return
 	var sky := "%s|%s|%s" % [Game.sky, Game.weather, Game.hour]
-	if sky != _drawn_sky or main.cam.position.distance_to(_drawn_at) > REDRAW_STEP:
+	if not is_equal_approx(lit, _drawn_lit) or sky != _drawn_sky \
+		or main.cam.position.distance_to(_drawn_at) > REDRAW_STEP:
+		_drawn_lit = lit
 		_drawn_sky = sky
 		_drawn_at = main.cam.position
 		queue_redraw()
