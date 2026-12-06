@@ -770,7 +770,7 @@ const T := {
 	"fg_show": {"en": "SHOW IT OFF", "ca": "LLUEIX-LO", "es": "PRESÚMELO"},
 	"fg_wave": {"en": "CHASE THE WAVE OUT, THEN RUN FOR IT!", "ca": "PERSEGUEIX L'ONA I DESPRÉS FUIG!", "es": "¡PERSIGUE LA OLA Y LUEGO HUYE!"},
 	"fg_pigeons": {"en": "PIGEONS! CREEP UP, THEN {bark} BARK", "ca": "COLOMS! ACOSTA'T A POC A POC I {bark} BORDA", "es": "¡PALOMAS! ACÉRCATE DESPACIO Y {bark} LADRA"},
-	"fg_rope": {"en": "A ROPE! GRAB THE END", "ca": "UNA CORDA! AGAFA LA PUNTA", "es": "¡UNA CUERDA! COGE LA PUNTA"},
+	"fg_rope": {"en": "A ROPE! PRESS {pickup} TO TUG", "ca": "UNA CORDA! PREM {pickup} PER ESTIRAR", "es": "¡UNA CUERDA! PULSA {pickup} PARA TIRAR"},
 	"fg_finish": {"en": "TO THE FINISH!", "ca": "CAP A LA META!", "es": "¡A LA META!"},
 	"fg_jump": {"en": "OVER THE JUMP!", "ca": "SALTA LA TANCA!", "es": "¡SALTA LA VALLA!"},
 	"fg_weave": {"en": "WEAVE: FOLLOW THE CHALK", "ca": "ESLÀLOM: SEGUEIX EL GUIX", "es": "ESLALON: SIGUE LA TIZA"},

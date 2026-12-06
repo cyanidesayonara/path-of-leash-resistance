@@ -289,10 +289,11 @@ static func _tick_tug(m: Node2D, delta: float) -> void:
 			fd._go_wander(1.0)      # got it: no sniffing the spot it lay on
 			m.rope_loose = Vector2(INF, INF)
 			m.games_cover.refresh()
-		# grabbing the free end starts it (not mid agility run; most walks have
-		# no course at all)
+		# grabbing the free end starts it on explicit Grab press (or auto_walk),
+		# so walking past the tug dog never hijacks you into an unwanted tug
+		var grab_tug: bool = m.auto_walk or Input.is_action_pressed("pickup")
 		if fd.rope and not m.dog_carrying and (m.agility == null or not m.agility.running) \
-				and mouth.distance_to(fd.rope_end()) < GRAB_R:
+				and grab_tug and mouth.distance_to(fd.rope_end()) < GRAB_R * 1.35:
 			m.tug = RopeTug.new(m.dog.global_position, fd.global_position)
 			m.tug_prev = m.dog.global_position
 			m.tug_phase_was = m.tug.phase
@@ -444,7 +445,7 @@ static func banner(m: Node2D) -> String:
 	var fd: Node2D = m.tug_dog
 	if is_instance_valid(fd) and fd.rope and fd.state == fd.S.OFFER \
 			and fd.global_position.distance_to(m.dog.global_position) < 160.0:
-		return I18n.t("fg_rope")
+		return Prompts.fill(I18n.t("fg_rope"))
 	return ""
 
 

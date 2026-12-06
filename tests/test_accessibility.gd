@@ -334,7 +334,7 @@ func _test_controls_rebinding() -> void:
 	Prompts.device = Prompts.KEYS
 	_check(Prompts.key("poop") == "V", "Prompts.key shows rebound key V (%s)" % Prompts.key("poop"))
 	_check(InputMap.event_is_action(_make_key(KEY_V, true), "poop"), "InputMap matches KEY_V to poop")
-	_check(not InputMap.event_is_action(_make_key(KEY_F, true), "poop"), "old KEY_F no longer triggers poop")
+	_check(not InputMap.event_is_action(_make_key(KEY_X, true), "poop"), "old KEY_X no longer triggers poop")
 
 	# Rebind utility action ("goals") -> KEY_K and verify Prompts & InputMap
 	var goals_i := acts.find("goals")
@@ -403,8 +403,8 @@ func _test_controls_rebinding() -> void:
 	Prompts.device = Prompts.PAD
 	_check(Prompts.key("turbo") == "RT", "reset restores RT trigger prompt for turbo")
 	Prompts.device = Prompts.KEYS
-	_check(game.key_binds.is_empty() and game.pad_binds.is_empty() and Prompts.key("poop") == "F"
-		and Prompts.key("goals") == "TAB" and Prompts.key("move_up") == "W",
+	_check(game.key_binds.is_empty() and game.pad_binds.is_empty() and Prompts.key("poop") == "X"
+		and Prompts.key("pickup") == "F" and Prompts.key("goals") == "TAB" and Prompts.key("move_up") == "W",
 		"reset row clears all rebinds and restores defaults")
 	Prompts.pad_style = was_style
 

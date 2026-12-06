@@ -1302,6 +1302,7 @@ var first_idx := 0
 # a question the menus are waiting on ("restart", "exit"), and which pause
 # card is open over the grid ("walk"); empty when neither
 var confirm_id := ""
+var _restart_consume_frame := -1
 # the tutorial's halfway card has been answered "the tricks", and how long
 # the last card has been up (the tutorial ends itself after it)
 var tut_basics_seen := false
@@ -7298,10 +7299,11 @@ func _process(_delta: float) -> void:
 		# a result or a game-over: the walk has stopped
 		if MenuFlow.tick_end(self):
 			return
-	elif Input.is_action_just_pressed("restart"):
-		# R mid-walk starts it again; on the title it just reloads
+	elif Input.is_action_just_pressed("restart") and Engine.get_process_frames() > _restart_consume_frame:
+		# R mid-walk asks before wiping the run; on the title it just reloads
 		if started:
-			MenuFlow.restart_walk(self)
+			MenuFlow.open_pause(self)
+			MenuFlow.open_confirm(self, "restart")
 		else:
 			get_tree().reload_current_scene()
 		return
@@ -11291,6 +11293,7 @@ func _bodily(delta: float) -> void:
 	# velocity gate is loose: being gently towed must not block the pee
 	# (a hard yank still interrupts it)
 	var going: bool = Input.is_action_pressed("pee") and pee > 0.02 \
+		and poop_state != 1 \
 		and not dog.is_tumbling() and dog.velocity.length() < 80.0
 	dog.peeing = going
 	if going:
@@ -11352,7 +11355,7 @@ func _bodily(delta: float) -> void:
 			var pressed := under_pressure()
 			if not pressed:
 				urge_timer -= delta
-			var squatting: bool = Input.is_action_pressed("poop") \
+			var squatting: bool = (Input.is_action_pressed("poop") or Input.is_action_pressed("pee")) \
 				and not dog.is_tumbling() and dog.velocity.length() < 90.0
 			if squatting:
 				if not _poop_sniffed:

@@ -106,32 +106,32 @@ static func prompts(m: Node2D, which := "") -> Array:
 static func _prompt_keys(m: Node2D, which: String) -> Array:
 	match which if which != "" else screen(m):
 		"title":
-			var out := [["up_down", "pick"], ["plant", "select"]]
+			var out := [["up_down", "pick"], ["confirm", "select"]]
 			if can_exit():
 				out.append(["back", "exit_game"])
 			return out
 		"confirm":
 			if String(m.confirm_id) == "basics":
-				return [["plant", "to_barri"], ["back", "teach_tricks"]]
+				return [["confirm", "to_barri"], ["back", "teach_tricks"]]
 			if String(m.confirm_id) == "first":
-				return [["up_down", "pick"], ["plant", "choose"], ["pee", "dont_ask"],
+				return [["up_down", "pick"], ["confirm", "choose"], ["pee", "dont_ask"],
 					["back", "back"]]
-			return [["plant", "yes"], ["back", "cancel"]]
+			return [["confirm", "yes"], ["back", "cancel"]]
 		"walkcard":
 			return [["back", "back"]]
 		"walk":
 			var open := Game.is_unlocked(Game.level_id)
-			return [["left_right", "browse"], ["up_down", "chapter"], ["plant", "choose_walk", open], ["pee", "wardrobe"],
+			return [["left_right", "browse"], ["up_down", "chapter"], ["confirm", "choose_walk", open], ["pee", "wardrobe"],
 				["goals", "city_map"], ["back", "main_menu"]]
 		"city_map":
 			var sel: String = String(m.city_map_sel) if String(m.city_map_sel) != "" else Game.level_id
 			var open := Game.is_unlocked(sel)
-			return [["left_right", "browse"], ["up_down", "browse"], ["plant", "choose_walk", open], ["back", "back"]]
+			return [["left_right", "browse"], ["up_down", "browse"], ["confirm", "choose_walk", open], ["back", "back"]]
 		"details":
 			var out := [["up_down", "pick"], ["left_right", "change"]]
 			if DETAIL_ROWS[clampi(int(m.details_idx), 0, DETAIL_ROWS.size() - 1)] == "walker":
 				out.append(["pee", "new_look"])
-			out.append_array([["plant", "lets_go"], ["back", "back"]])
+			out.append_array([["confirm", "lets_go"], ["back", "back"]])
 			return out
 		"shop":
 			var it: Dictionary = m.shop_items[m.shop_idx]
@@ -142,7 +142,7 @@ static func _prompt_keys(m: Node2D, which: String) -> Array:
 			elif st != "owned":
 				verb = "buy"
 			return [["left_right", "tab"], ["up_down", "browse_list"],
-				["plant", verb, st == "owned" or st == "afford"], ["back", "back"]]
+				["confirm", verb, st == "owned" or st == "afford"], ["back", "back"]]
 		"progress":
 			return [["left_right", "page"], ["goals", "postcards"], ["back", "back"]]
 		"postcards":
@@ -152,16 +152,16 @@ static func _prompt_keys(m: Node2D, which: String) -> Array:
 		"settings":
 			var keys := settings_keys(m)
 			if m.settings_idx >= 0 and m.settings_idx < keys.size() and String(keys[m.settings_idx]) == "controls":
-				return [["up_down", "pick"], ["plant", "rebind"], ["back", "back"]]
+				return [["up_down", "pick"], ["confirm", "rebind"], ["back", "back"]]
 			return [["up_down", "pick"], ["left_right", "change"], ["back", "back"]]
 		"controls":
 			if Game.rebind_step >= 0:
 				return [["back", "cancel"]]
 			if int(m.controls_idx) >= Game.REBIND_ACTIONS.size():
-				return [["up_down", "pick"], ["plant", "reset"], ["back", "back"]]
-			return [["up_down", "pick"], ["left_right", "pick"], ["plant", "rebind"], ["back", "back"]]
+				return [["up_down", "pick"], ["confirm", "reset"], ["back", "back"]]
+			return [["up_down", "pick"], ["left_right", "pick"], ["confirm", "rebind"], ["back", "back"]]
 		"pause":
-			return [["move", "pick"], ["plant", "select"], ["back", "resume"]]
+			return [["move", "pick"], ["confirm", "select"], ["back", "resume"]]
 		"results":
 			return _end_prompt_keys(m)
 		"notice":
@@ -171,7 +171,7 @@ static func _prompt_keys(m: Node2D, which: String) -> Array:
 
 static func _end_prompt_keys(m: Node2D) -> Array:
 	if m.tutorial_mode:
-		return [["plant", "to_barri"], ["back", "walk_select"], ["restart", "practice_again"]]
+		return [["confirm", "to_barri"], ["back", "walk_select"], ["restart", "practice_again"]]
 	if m.finished:
 		return [["restart", "walk_again"], ["back", "walk_select"]]
 	# lost on the walk home with a checkpoint held: retry picks up from it
@@ -180,12 +180,18 @@ static func _end_prompt_keys(m: Node2D) -> Array:
 	return [["restart", "try_again"], ["back", "walk_select"]]
 
 
-# BACK, the same on every screen: the bark action or the pause action.
+# CONFIRM in menus: Enter (ui_accept) or Space/A (plant).
+static func confirm_pressed() -> bool:
+	return Input.is_action_just_pressed("plant") or Input.is_action_just_pressed("ui_accept")
+
+
+# BACK, the same on every screen: Esc/pause, B/bark, or ui_cancel.
 static func back_pressed() -> bool:
 	if back_requested:
 		back_requested = false
 		return true
-	return Input.is_action_just_pressed("bark") or Input.is_action_just_pressed("pause")
+	return Input.is_action_just_pressed("bark") or Input.is_action_just_pressed("pause") \
+		or Input.is_action_just_pressed("ui_cancel")
 
 
 # --- the main menu ------------------------------------------------------------
@@ -248,7 +254,7 @@ static func tick_main(m: Node2D) -> bool:
 		main_move(m, 1)
 	elif Input.is_action_just_pressed("move_up"):
 		main_move(m, -1)
-	elif Input.is_action_just_pressed("plant"):
+	elif confirm_pressed():
 		main_activate(m)
 		return true
 	elif back_pressed() and can_exit():
@@ -487,7 +493,7 @@ static func tick_title(m: Node2D) -> bool:
 				Game.menu_step = 1
 				reload(m)
 				return true
-			if Input.is_action_just_pressed("plant"):
+			if confirm_pressed():
 				if not Game.is_unlocked(Game.level_id):
 					# a locked walk shakes its plaque instead of opening
 					m.locked_nudge = 0.35
@@ -514,7 +520,7 @@ static func tick_title(m: Node2D) -> bool:
 					m.dog.queue_redraw()
 				Sfx.play("ui")
 				_go_step(m, 1)
-			elif Input.is_action_just_pressed("plant"):
+			elif confirm_pressed():
 				if not Game.is_dog_unlocked(Game.dog):
 					m.locked_nudge = 0.35
 					return false
@@ -569,7 +575,7 @@ static func tick_pause(m: Node2D) -> void:
 		pause_move(m, 1, 0)
 	elif Input.is_action_just_pressed("move_left"):
 		pause_move(m, -1, 0)
-	elif Input.is_action_just_pressed("plant"):
+	elif confirm_pressed():
 		pause_activate(m)
 
 
@@ -724,7 +730,7 @@ static func tick_confirm(m: Node2D) -> void:
 	if String(m.confirm_id) == "basics":
 		tick_basics(m)
 		return
-	if Input.is_action_just_pressed("plant"):
+	if confirm_pressed():
 		confirm_accept(m)
 	elif back_pressed():
 		confirm_cancel(m)
@@ -758,9 +764,9 @@ static func tick_first(m: Node2D) -> void:
 	elif Input.is_action_just_pressed("move_up"):
 		m.first_idx = (clampi(int(m.first_idx), 0, FIRST_ROWS - 1) + FIRST_ROWS - 1) % FIRST_ROWS
 		Sfx.play("ui")
-	elif Input.is_action_just_pressed("plant") and int(m.first_idx) == FIRST_ROWS - 1:
+	elif confirm_pressed() and int(m.first_idx) == FIRST_ROWS - 1:
 		_toggle_ask()
-	elif Input.is_action_just_pressed("plant"):
+	elif confirm_pressed():
 		first_choose(m)
 	elif Input.is_action_just_pressed("pee"):
 		_toggle_ask()
@@ -784,7 +790,7 @@ static func open_basics(m: Node2D) -> void:
 
 
 static func tick_basics(m: Node2D) -> void:
-	if Input.is_action_just_pressed("plant"):
+	if confirm_pressed():
 		m.confirm_id = ""
 		Sfx.play("ui")
 		m.complete_tutorial()
@@ -846,14 +852,15 @@ static func tick_end(m: Node2D) -> bool:
 		# keys and pad buttons through their actions; a click or a tap is the
 		# epilogue's own _unhandled_input. "intro_skip" is a prompt label in
 		# hud/prompts.gd, not an input action.
-		if (Input.is_action_just_pressed("plant") or Input.is_action_just_pressed("restart") or
+		if (confirm_pressed() or Input.is_action_just_pressed("restart") or
 				back_pressed() or Input.is_action_just_pressed("pee")):
 			m.epilogue_stage.skip()
 			return true
-	if m.tutorial_mode and m.finished and Input.is_action_just_pressed("plant"):
+	if m.tutorial_mode and m.finished and confirm_pressed():
 		to_first_walk(m)
 		return true
 	if Input.is_action_just_pressed("restart"):
+		m._restart_consume_frame = Engine.get_process_frames() + 1
 		if HomeChase.can_continue(m):
 			Sfx.play("ui")
 			HomeChase.continue_run(m)
@@ -894,7 +901,7 @@ static func tick_shop(m: Node2D) -> void:
 		shop_tab(m, 1)
 	elif Input.is_action_just_pressed("move_left"):
 		shop_tab(m, -1)
-	elif Input.is_action_just_pressed("plant"):
+	elif confirm_pressed():
 		shop_select(m)
 
 
@@ -1090,7 +1097,7 @@ static func tick_city_map(m: Node2D) -> bool:
 			m.city_map_sel = nxt
 			Sfx.play("ui")
 		return true
-	if Input.is_action_just_pressed("plant"):
+	if confirm_pressed():
 		if not Game.is_unlocked(sel):
 			m.locked_nudge = 0.35
 			return true
@@ -1528,7 +1535,7 @@ static func tick_settings(m: Node2D) -> void:
 		settings_adjust(m, 1)
 	elif Input.is_action_just_pressed("move_left"):
 		settings_adjust(m, -1)
-	elif Input.is_action_just_pressed("plant"):
+	elif confirm_pressed():
 		# confirm flips a switch; on controls it opens the controls screen
 		var keys := settings_keys(m)
 		if m.settings_idx >= 0 and m.settings_idx < keys.size() and String(keys[m.settings_idx]) == "controls":
@@ -1570,7 +1577,7 @@ static func tick_controls(m: Node2D) -> void:
 				target = acts - 1
 			m.controls_idx = target
 			Sfx.play("ui")
-	elif Input.is_action_just_pressed("plant"):
+	elif confirm_pressed():
 		if m.controls_idx >= acts:
 			Game.clear_rebinds()
 			Sfx.play("ui")

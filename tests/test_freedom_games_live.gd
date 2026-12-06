@@ -127,7 +127,11 @@ func _run() -> void:
 		m.dog.facing = Vector2.LEFT
 		m.dog.global_position = fd.rope_end() - m.dog.facing * 22.0
 		m.freedom_games_tick(1.0 / 60.0)
-		_check(m.tug != null, "taking the rope's end starts a tug")
+		_check(m.tug == null, "walking near the rope does not auto-start a tug")
+		Input.action_press("pickup")
+		m.freedom_games_tick(1.0 / 60.0)
+		Input.action_release("pickup")
+		_check(m.tug != null, "pressing Grab at the rope's end starts a tug")
 		var fd0: Vector2 = fd.global_position
 		for i in range(30):
 			m.freedom_games_tick(1.0 / 60.0)
