@@ -153,10 +153,10 @@ h2 {
 .hero {
   margin: 30px auto 0;
   max-width: 720px;
-  border-radius: 14px;
+  border-radius: 10px;
   overflow: hidden;
-  border-top: 5px solid var(--saffron);
-  box-shadow: 0 10px 30px var(--navy-deep);
+  border: 2px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  box-shadow: 6px 7px 0 var(--navy-deep);
 }
 
 .hero img { width: 100%; }
@@ -231,14 +231,12 @@ ul.walks {
 
 ul.walks li {
   padding: 5px 12px;
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--navy);
-  border-left: 4px solid var(--turquoise);
+  border: 1.5px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  box-shadow: 2px 3px 0 var(--navy-deep);
   font-size: 0.95rem;
 }
-
-ul.walks li:nth-child(3n+2) { border-left-color: var(--saffron); }
-ul.walks li:nth-child(3n) { border-left-color: var(--magenta); }
 
 .grid {
   display: grid;
@@ -249,7 +247,9 @@ ul.walks li:nth-child(3n) { border-left-color: var(--magenta); }
 .grid figure {
   margin: 0;
   background: var(--navy);
-  border-radius: 12px;
+  border: 2px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  border-radius: 10px;
+  box-shadow: 4px 5px 0 var(--navy-deep);
   overflow: hidden;
 }
 
@@ -276,8 +276,9 @@ dl.facts dd { margin: 0; }
 
 .card {
   background: var(--navy);
-  border-top: 4px solid var(--turquoise);
-  border-radius: 12px;
+  border: 2px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  border-radius: 10px;
+  box-shadow: 5px 6px 0 var(--navy-deep);
   padding: 18px 22px;
 }
 
@@ -321,9 +322,9 @@ html, body {
 
 .beat {
   background: var(--navy-raised);
-  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
-  border-top: 3px solid var(--saffron);
+  border: 2px solid color-mix(in srgb, var(--ink) 16%, transparent);
   border-radius: 10px;
+  box-shadow: 4px 5px 0 var(--navy-deep);
   padding: 16px;
   min-width: 0;
 }
