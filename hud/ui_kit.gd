@@ -383,7 +383,9 @@ static func prompt_bar_top(c: CanvasItem, vs: Vector2, items: Array) -> float:
 # one place to look. items: [[action, verb], ...]; an item with a third entry
 # of false is shown dimmed (a thing you cannot do yet, like buying a coat you
 # cannot afford).
-static func prompt_bar(c: CanvasItem, vs: Vector2, items: Array, a := 1.0) -> void:
+# `caps`, when given, gets [Rect2, action] for each item, cap and verb
+# together, so the mouse can press them (hud/menu_pointer.gd).
+static func prompt_bar(c: CanvasItem, vs: Vector2, items: Array, a := 1.0, caps: Variant = null) -> void:
 	if items.is_empty():
 		return
 	var ins := UiScale.safe_insets(c.get_window() if c.is_inside_tree() else null)
@@ -399,7 +401,9 @@ static func prompt_bar(c: CanvasItem, vs: Vector2, items: Array, a := 1.0) -> vo
 		max_w = maxf(max_w, float(rw))
 	var back_h := BAR_CAP_H + 20.0 + float(rows.size() - 1) * row_step
 	var back := Rect2((vs.x - max_w) * 0.5 - 18.0, y_top - 9.0, max_w + 36.0, back_h)
-	c.draw_rect(back, Color(NAVY_DEEP.r, NAVY_DEEP.g, NAVY_DEEP.b, 0.62 * a))
+	# dark enough that a lit window or a parked car under it does not read
+	# as part of the bar
+	c.draw_rect(back, Color(NAVY_DEEP.r, NAVY_DEEP.g, NAVY_DEEP.b, 0.84 * a))
 	for r_i in range(rows.size()):
 		var row: Array = rows[r_i]
 		var rw := float(widths[r_i])
@@ -408,6 +412,8 @@ static func prompt_bar(c: CanvasItem, vs: Vector2, items: Array, a := 1.0) -> vo
 		for it: Array in row:
 			var on: bool = it.size() < 3 or bool(it[2])
 			var ia := a * (1.0 if on else 0.4)
+			if caps != null:
+				(caps as Array).append([Rect2(x - 4.0, y - 4.0, _item_w(it) + 8.0, BAR_CAP_H + 8.0), String(it[0])])
 			x += keycap(c, Vector2(x, y), Prompts.key(String(it[0])), BAR_PX, BAR_CAP_H, ia) + 8.0
 			c.draw_string(body(), Vector2(x, y + BAR_CAP_H * 0.5 + float(BAR_PX) * 0.36), String(it[1]),
 				HORIZONTAL_ALIGNMENT_LEFT, -1, BAR_PX, Color(INK.r, INK.g, INK.b, ia))

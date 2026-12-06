@@ -832,6 +832,12 @@ static func start_tutorial(m: Node2D) -> void:
 
 # Every menu that leaves for another walk or screen state reloads the scene
 # through here, and none of them keeps a chase checkpoint.
+# reload() by another name for scripts that hold this one as a preloaded
+# const: there `Flow.reload(m)` is GDScript's own reload(keep_state) and fails.
+static func reload_scene(m: Node2D) -> void:
+	reload(m)
+
+
 static func reload(m: Node2D) -> void:
 	ChaseCheckpoint.clear(m)
 	if reload_hook.is_valid():

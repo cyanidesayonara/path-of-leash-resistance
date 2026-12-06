@@ -20,6 +20,7 @@ const BAR_H := 13.0
 const Kit := preload("res://hud/ui_kit.gd")
 const Flow := preload("res://hud/menu_flow.gd")
 const UiScale := preload("res://hud/ui_scale.gd")
+const Ptr := preload("res://hud/menu_pointer.gd")
 
 var main: Node2D
 var sel: StyleBoxFlat
@@ -77,6 +78,10 @@ func _panel_height() -> float:
 	return float(_layout(get_viewport_rect().size).rect.size.y)
 
 
+func _exit_tree() -> void:
+	Ptr.forget(self)
+
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var acc := Kit.accent("settings")
@@ -128,6 +133,7 @@ func _draw() -> void:
 	var val_px := 15 if (two_col or row_h < 38.0) else 18
 	var box_h := clampf(row_h - 8.0, 22.0, 36.0)
 	var rows: Array = main.settings_rows()
+	Ptr.begin(self, "settings")
 	for i in range(rows.size()):
 		var row: Dictionary = rows[i]
 		var col := 0 if not two_col else (i / per_col)
@@ -148,6 +154,8 @@ func _draw() -> void:
 		var val_room := 52.0 if two_col else 64.0
 		var bar_x := cx + col_w - bar_w - val_room
 		var name_room := maxf(80.0, bar_x - cx - 10.0)
+		_add_row(Rect2(cx - 12.0, y - box_h * 0.5, col_w + 24.0, box_h), i, String(row.kind),
+			Rect2(bar_x, y - box_h * 0.5, bar_w + val_room, box_h), bar_w, float(row.get("v", 0.0)))
 		draw_string(Kit.display(), Vector2(cx, y + float(name_px) * 0.34), String(row.name), HORIZONTAL_ALIGNMENT_LEFT,
 			name_room, name_px, name_col)
 		if String(row.kind) == "slider":
@@ -159,6 +167,38 @@ func _draw() -> void:
 		else:
 			_toggle(f, bar_x, bar_w, y, bool(row.v), val_px, picked)
 	# the buttons are on the prompt bar along the bottom (menu_screen.gd)
+
+
+# A row under the mouse: hovering picks it; a click on its value steps it the
+# way left or right would (toward the click, on a slider), and a click on
+# CONTROLS opens that screen.
+func _add_row(rr: Rect2, i: int, kind: String, val: Rect2, bar_w: float, v: float) -> void:
+	var val_v := Ptr.to_view(self, val)
+	var fill_x := Ptr.to_view(self, Rect2(val.position.x + clampf(v, 0.0, 1.0) * bar_w, val.position.y, 1.0, 1.0)).position.x
+	var mid_x := val_v.get_center().x
+	Ptr.add(self, rr, func() -> void: _hover(i), func(p: Vector2) -> void: _click(p, kind, val_v, fill_x, mid_x))
+
+
+func _click(p: Vector2, kind: String, val_v: Rect2, fill_x: float, mid_x: float) -> void:
+	if not val_v.has_point(p):
+		return
+	match kind:
+		"submenu":
+			Ptr.confirm()
+		"slider":
+			Flow.settings_adjust(main, 1 if p.x > fill_x else -1)
+		"choice":
+			Flow.settings_adjust(main, 1 if p.x >= mid_x else -1)
+		_:
+			Flow.settings_adjust(main, 1)
+
+
+func _hover(i: int) -> void:
+	if int(main.settings_idx) == i:
+		return
+	main.settings_idx = i
+	Sfx.play("ui", 1.25, -10.0)
+	queue_redraw()
 
 
 func _slider(f: Font, bx: float, bw: float, y: float, v: float, px: int, picked: bool) -> void:
