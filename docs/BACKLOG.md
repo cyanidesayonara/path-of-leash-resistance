@@ -10,7 +10,7 @@ awaits acceptance.
 Each item says what done looks like. "Checks" are machine checks that must
 pass; "Feel" is what Santtu plays to accept it.
 
-Last updated 2026-12-03.
+Last updated 2026-12-06.
 
 ## Now: chases and bosses that live in their world
 
@@ -66,14 +66,16 @@ passing through solid things as if they were not there.
    goals and dares read through, three lines rewritten. Marketing: the one
    serial comma left (in 1.79's notes) gone; the rest are clause commas.
 7. **Website:** Santtu wants more work on the site; ask what first.
-8. **1.8 finishing pass:** Done. City-map walk select (`systems/city_map.gd`,
-   PR 768), collectible postcards (`systems/postcards.gd`, opened from YOUR
-   WALKS), Credits screen, Store accessibility pass recorded in
+8. **1.8 finishing pass (v1.80 live 2026-12-06):** Done. City-map walk select
+   (`systems/city_map.gd`, PR 768), collectible postcards (`systems/postcards.gd`,
+   opened from YOUR WALKS), Credits screen, Store accessibility pass recorded in
    `store/listing.md` (remappable controls, text size, screen shake and flash
    toggles, visual telegraphs for muted play) and 55-walk star/bone progression
-   verified (`STAR_GATE` 0 to 53 stars across 5 chapters).
+   verified (`STAR_GATE` 0 to 53 stars across 5 chapters). Tagged `v1.80`,
+   released to itch and live on the Microsoft Store 2026-12-06.
 9. **2.0 product:** Steam groundwork (name check, page, GIF-first trailer),
-   the music pass, browser portals. No ads, no in-app purchases.
+   the music pass, browser portals (CrazyGames/Poki as an optional separate
+   ad-supported portal build; itch, Store and Steam stay ad-free with no IAP).
 10. **Google Play:** on hold until a developer account exists.
 
 ## Housekeeping

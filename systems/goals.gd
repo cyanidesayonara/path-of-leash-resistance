@@ -536,6 +536,8 @@ static func finish_walk(m: Node2D) -> void:
 			head += I18n.t("results_best_time")
 		if head != "":
 			lines.append(head.strip_edges())
+		if m.run_pre_level_stars == 0 and Game.stars(m.lvl) >= 1 and not Game.free_play:
+			lines.append(I18n.t("results_postcard") % String(Game.LEVEL_NAMES.get(m.lvl, m.lvl)))
 		lines.append(I18n.t("results_tally")
 			% [lifetime, total, Game.total_stars(), Game.total_bones])
 		if m.lvl == "partit" and m.match_day != null and m.match_day.result != "":
