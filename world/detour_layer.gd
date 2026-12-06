@@ -1,6 +1,7 @@
 extends Node2D
 
 const DetourScript := preload("res://systems/detour.gd")
+const Panot := preload("res://world/panot.gd")
 
 var main: Node2D
 
@@ -706,169 +707,252 @@ func _draw_dragon_icon(b: ShapeBatch, p: Vector2, s: float) -> void:
 	b.circle(p + Vector2(-s * 0.7, -s * 0.4), s * 0.15, C_TRENCADIS_GOLD)
 
 
+# El Drac's gallery, after Gaudí: a room of his hexagonal floor tiles under
+# three skylights, its walls waving like a Passeig de Gràcia facade and
+# capped in broken tile, a serpentine trencadís bench down the east wall, the
+# salamander from Park Güell's stair (the boss's own drawing, awake and
+# friendly) on its own little stair with the basin at his mouth, four roof
+# chimneys of La Pedrera to wind the leash round, and the bone on a mosaic
+# medallion. The walls run on past the room so no grey shows round it. What
+# never moves is built once and replayed (_drac_static); only the salamander's
+# breath, the chimneys' glints and the bone are drawn each frame.
+const DRAC_MORTAR := Color(0.93, 0.91, 0.85)
+const DRAC_FLOOR := Color(0.50, 0.58, 0.57)
+const DRAC_FLOOR_INK := Color(0.04, 0.10, 0.10, 0.26)
+const DRAC_FLOOR_SHINE := Color(0.84, 0.95, 0.92, 0.20)
+const DRAC_WALL := Color(0.80, 0.70, 0.56)
+const DRAC_WALL_SHADE := Color(0.62, 0.52, 0.40)
+const DRAC_BEYOND := Color(0.30, 0.23, 0.19)
+const DRAC_WALL_T := 40.0
+const DRAC_SURROUND := 320.0
+const DRAC_GREENS := [Color(0.20, 0.52, 0.34), Color(0.36, 0.66, 0.40), Color(0.18, 0.46, 0.52), Color(0.97, 0.96, 0.92)]
+const DRAC_WARM := [Color(0.95, 0.78, 0.22), Color(0.92, 0.48, 0.18), Color(0.82, 0.24, 0.26), Color(0.97, 0.96, 0.92)]
+const DRAC_BLUES := [Color(0.12, 0.30, 0.70), Color(0.18, 0.62, 0.70), Color(0.97, 0.96, 0.92), Color(0.95, 0.78, 0.22)]
+const DRAC_EARTH := [Color(0.72, 0.38, 0.24), Color(0.88, 0.80, 0.64), Color(0.97, 0.96, 0.92), Color(0.55, 0.36, 0.26)]
+
+var _drac_static: ShapeBatch = null
+
+
 func _draw_drac_gallery(b: ShapeBatch, t: float) -> void:
 	var o: Vector2 = DetourScript.origin_for(main)
+	if _drac_static == null:
+		_drac_static = ShapeBatch.new()
+		_build_drac_static(_drac_static, o)
+	_drac_static.append_to(b)
+
+	# the salamander, awake and pleased to have visitors, breathing slowly
+	var sp: Vector2 = o + DetourScript.DRAC_SALAMANDER_POS
+	var f: Vector2 = DetourScript.DRAC_SALAMANDER_DIR
+	BossDrac.draw_salamander(b, sp, f, t, {"eye": 1.0, "wave": 0.35 + sin(t * 0.9) * 0.12, "phase": t * 0.25,
+		"tail_bend": BossDrac.CURL * 0.8, "tail_wag": sin(t * 1.3) * 0.08, "happy": main.drac_dragon_greeted > 0})
+	# the water from his mouth into the basin, a ripple where it lands
+	var mouth: Vector2 = sp + f * 96.0
+	var basin: Vector2 = sp + f * 128.0
+	b.line(mouth, basin, Color(0.62, 0.80, 0.88, 0.75), 3.0)
+	var rp := fmod(t * 0.9, 1.0)
+	b.arc(basin, 4.0 + rp * 11.0, 0.0, TAU, 20, Color(0.85, 0.95, 1.0, 0.5 * (1.0 - rp)), 1.4)
+
+	# the chimneys' glazed caps catch the skylights in turn
+	for i in range(DetourScript.DRAC_SCULPTURE_OFFSETS.size()):
+		var cp: Vector2 = o + DetourScript.DRAC_SCULPTURE_OFFSETS[i]
+		var g := 0.5 + 0.5 * sin(t * 1.4 + float(i) * 1.7)
+		b.circle(cp - Shade.light * 6.0, 2.0 + g * 1.5, Color(1.0, 1.0, 0.95, 0.35 + g * 0.45))
+
+	# the bone, over its medallion
+	var bp: Vector2 = o + DetourScript.BONE_POS
+	if not main.drac_bone_taken:
+		var bc := Vector2(bp.x, bp.y - 20.0 + sin(t * 3.4) * 4.5)
+		b.glow(bc, 34.0 + sin(t * 5.0) * 4.0, Color(1.0, 0.86, 0.30, 0.45))
+		b.circle(bc + Shade.light * 14.0, 9.0, Color(0.0, 0.0, 0.0, 0.16))
+		b.line(bc + Vector2(-10.0, 0.0), bc + Vector2(10.0, 0.0), C_GOLD, 5.5)
+		for c: Vector2 in [Vector2(-10.0, -3.5), Vector2(-10.0, 3.5), Vector2(10.0, -3.5), Vector2(10.0, 3.5)]:
+			b.circle(bc + c, 3.8, C_GOLD)
+		b.line(bc + Vector2(-8.0, -1.5), bc + Vector2(8.0, -1.5), Color(1.0, 0.97, 0.80), 1.4)
+		var sa := fmod(t * 2.8, 1.0) * PI
+		b.line(bc + Vector2(cos(sa), sin(sa)) * 7.0, bc - Vector2(cos(sa), sin(sa)) * 7.0, Color.WHITE, 1.8)
+
+
+func _build_drac_static(b: ShapeBatch, o: Vector2) -> void:
 	var rw: float = DetourScript.ROOM_W
 	var rh: float = DetourScript.ROOM_H
+	var s := DRAC_SURROUND
+	# beyond the walls: the building's dark stone, far enough out that the
+	# camera never finds the edge of the world
+	b.rect(Rect2(o.x - s, o.y - s, rw + s * 2.0, s), DRAC_BEYOND)
+	b.rect(Rect2(o.x - s, o.y + rh, rw + s * 2.0, s), DRAC_BEYOND)
+	b.rect(Rect2(o.x - s, o.y, s, rh), DRAC_BEYOND)
+	b.rect(Rect2(o.x + rw, o.y, s, rh), DRAC_BEYOND)
 
-	# 1. Gallery Room Backdrop (warm Catalan sandstone rooftop courtyard)
-	b.rect(Rect2(o, Vector2(rw, rh)), Color(0.18, 0.16, 0.15))
+	# the floor: Gaudí's hexagon from Passeig de Gràcia, in its sea green
+	b.rect(Rect2(o, Vector2(rw, rh)), DRAC_FLOOR)
+	Panot.gaudi(b, func(_y: float) -> Vector2: return Vector2(o.x + 2.0, o.x + rw - 2.0),
+		o.y + 14.0, o.y + rh - 14.0, DRAC_FLOOR_INK, DRAC_FLOOR_SHINE)
+	# daylight from three skylights, pooled on the tiles
+	for lp: Vector2 in [Vector2(200.0, 170.0), Vector2(560.0, 300.0), Vector2(330.0, 520.0)]:
+		b.glow(o + lp, 190.0, Color(1.0, 0.93, 0.74, 0.16))
 
-	# 2. Sandstone Paved Floor with undulating mosaic ribbons
-	var cols := 6
-	var rows := 5
-	var tw := rw / float(cols)
-	var th := rh / float(rows)
-	for cy in range(rows):
-		for cx in range(cols):
-			var tr := Rect2(o.x + float(cx) * tw, o.y + float(cy) * th, tw - 1.5, th - 1.5)
-			var base_c := C_SANDSTONE.lerp(C_CREAM, float((cx + cy) % 2) * 0.15)
-			b.rect(tr, base_c)
+	# the walls, their faces waving in and out, the shadow they throw on the
+	# floor, and a cap of broken tile along the top
+	var exit_lo := rw * 0.4
+	var exit_hi := rw * 0.6
+	_drac_wall(b, o, Vector2(0.0, 0.0), Vector2(exit_lo, 0.0), Vector2.DOWN, 1)
+	_drac_wall(b, o, Vector2(exit_hi, 0.0), Vector2(rw, 0.0), Vector2.DOWN, 2)
+	_drac_wall(b, o, Vector2(rw, 0.0), Vector2(rw, rh), Vector2.LEFT, 3)
+	_drac_wall(b, o, Vector2(0.0, rh), Vector2(rw, rh), Vector2.UP, 4)
+	_drac_wall(b, o, Vector2(0.0, 0.0), Vector2(0.0, rh), Vector2.RIGHT, 5)
 
-	# Serpentine trencadís mosaic ribbon across floor
-	for mi in range(12):
-		var mf := float(mi) / 11.0
-		var mx := o.x + 80.0 + mf * (rw - 160.0)
-		var my := o.y + 360.0 + sin(mf * 4.2 + t * 0.5) * 45.0
-		var col_idx := mi % 4
-		var mcol: Color = [C_TRENCADIS_BLUE, C_TRENCADIS_GREEN, C_TRENCADIS_GOLD, C_TRENCADIS_RED][col_idx]
-		b.circle(Vector2(mx, my), 14.0, mcol)
-		b.circle(Vector2(mx + 6.0, my - 4.0), 9.0, C_TRENCADIS_WHITE)
-
-	# 3. Parabolic Catenary Stone Arches along Walls
-	for ax in range(5):
-		var arch_x := o.x + 70.0 + float(ax) * 155.0
-		b.rect(Rect2(arch_x - 14.0, o.y + 4.0, 28.0, 32.0), C_SANDSTONE)
-		b.line(Vector2(arch_x - 12.0, o.y + 36.0), Vector2(arch_x + 12.0, o.y + 36.0), C_TRENCADIS_GOLD, 2.4)
-		b.rect(Rect2(arch_x - 14.0, o.y + rh - 36.0, 28.0, 32.0), C_SANDSTONE)
-		b.line(Vector2(arch_x - 12.0, o.y + rh - 36.0), Vector2(arch_x + 12.0, o.y + rh - 36.0), C_TRENCADIS_GOLD, 2.4)
-
-	# 4. 4 Fantastical Chimney-Pot Sculptures (Rope Poles)
-	for i in range(DetourScript.DRAC_SCULPTURE_OFFSETS.size()):
-		var sp: Vector2 = o + DetourScript.DRAC_SCULPTURE_OFFSETS[i]
-		# Soft ground shadow
-		b.circle(sp + Vector2(6.0, 8.0), 22.0, Color(0.0, 0.0, 0.0, 0.28))
-		# Main cylindrical chimney shaft with fluted terracotta ribs
-		b.circle(sp, 16.0, C_ROOF_TILE)
-		b.circle(sp, 13.5, C_SANDSTONE)
-
-		if i == 0:
-			# Spiral Helix Chimney with glazed emerald mosaic cap
-			b.circle(sp, 11.0, C_TRENCADIS_GREEN)
-			for sa in range(4):
-				var ang := float(sa) * 1.57 + t * 0.8
-				b.line(sp, sp + Vector2(cos(ang), sin(ang)) * 14.0, C_TRENCADIS_GOLD, 2.0)
-			b.circle(sp, 4.5, C_TRENCADIS_WHITE)
-		elif i == 1:
-			# Mushroom-Cap Chimney with sunflower yellow & cobalt mosaic
-			b.circle(sp, 12.0, C_TRENCADIS_GOLD)
-			b.circle(sp, 8.5, C_TRENCADIS_BLUE)
-			b.circle(sp, 5.0, C_TRENCADIS_WHITE)
-		elif i == 2:
-			# Conical Pyramid Chimney with terracotta & cream mosaic
-			b.circle(sp, 11.5, C_TERRACOTTA)
-			var poly := PackedVector2Array([
-				sp + Vector2(0.0, -14.0),
-				sp + Vector2(12.0, 10.0),
-				sp + Vector2(-12.0, 10.0),
-			])
-			b.polygon(poly, C_CREAM)
-			b.circle(sp, 4.0, C_TRENCADIS_RED)
-		else:
-			# Dragon-Spine Totem Chimney with crimson & gold crest
-			b.circle(sp, 12.0, C_TRENCADIS_RED)
-			b.circle(sp, 8.0, C_TRENCADIS_GOLD)
-			for da in range(5):
-				var dang := float(da) * 1.256
-				b.circle(sp + Vector2(cos(dang), sin(dang)) * 13.0, 3.2, C_TRENCADIS_GOLD)
-			b.circle(sp, 4.0, C_WROUGHT_IRON)
-
-	# 5. Serpentine Trencadís Bench & El Drac (The Mosaic Dragon / Salamander)
-	var drac_center: Vector2 = o + DetourScript.DRAC_SALAMANDER_POS
-	var bench_poly := PackedVector2Array([
-		drac_center + Vector2(-80.0, 24.0),
-		drac_center + Vector2(-30.0, -18.0),
-		drac_center + Vector2(30.0, -18.0),
-		drac_center + Vector2(80.0, 24.0),
-		drac_center + Vector2(74.0, 42.0),
-		drac_center + Vector2(24.0, 6.0),
-		drac_center + Vector2(-24.0, 6.0),
-		drac_center + Vector2(-74.0, 42.0),
-	])
-	b.polygon(bench_poly, C_SANDSTONE)
-	for bi in range(6):
-		var bf := float(bi) / 5.0
-		var bx := drac_center.x - 60.0 + bf * 120.0
-		var by := drac_center.y + sin(bf * 3.14) * -12.0 + 10.0
-		var bcol: Color = [C_TRENCADIS_BLUE, C_TRENCADIS_GOLD, C_TRENCADIS_GREEN, C_TRENCADIS_RED][bi % 4]
-		b.circle(Vector2(bx, by), 6.5, bcol)
-
-	# El Drac: The iconic mosaic salamander basking on the bench
-	var drac_breath := sin(t * 3.2) * 1.8
-	var dp := drac_center + Vector2(0.0, -2.0)
-	b.circle(dp + Vector2(4.0, 6.0), 18.0, Color(0.0, 0.0, 0.0, 0.22))
-	b.circle(dp + Vector2(-22.0, 4.0), 8.5 + drac_breath * 0.3, C_TRENCADIS_GREEN)
-	b.circle(dp + Vector2(-10.0, 0.0), 10.5 + drac_breath * 0.5, C_TRENCADIS_BLUE)
-	b.circle(dp + Vector2(4.0, -2.0), 11.5 + drac_breath * 0.5, C_TRENCADIS_GREEN)
-	b.circle(dp + Vector2(18.0, 2.0), 9.5 + drac_breath * 0.3, C_TRENCADIS_GOLD)
-	b.circle(dp + Vector2(-32.0, 6.0), 7.5, C_TRENCADIS_GREEN)
-	b.circle(dp + Vector2(-38.0, 8.0), 5.0, C_TRENCADIS_GOLD)
-	b.circle(dp + Vector2(-31.0, 3.0), 2.8, C_TRENCADIS_WHITE)
-	b.circle(dp + Vector2(-31.0, 3.0), 1.6, C_WROUGHT_IRON)
-	b.circle(dp + Vector2(28.0, 8.0), 6.5, C_TRENCADIS_BLUE)
-	b.circle(dp + Vector2(34.0, 16.0), 4.5, C_TRENCADIS_GOLD)
-	b.circle(dp + Vector2(32.0, 23.0), 3.0, C_TRENCADIS_GREEN)
-	for si in range(4):
-		var sx := dp.x - 18.0 + float(si) * 10.0
-		var sy := dp.y - 7.0 + float(si % 2) * 2.0
-		b.circle(Vector2(sx, sy), 2.8, C_TRENCADIS_RED)
-
-	# 6. Central Plinth & Golden Dragon Bone
-	var bp: Vector2 = o + DetourScript.BONE_POS
-	b.circle(bp + Vector2(4.0, 6.0), 24.0, Color(0.0, 0.0, 0.0, 0.28))
-	b.circle(bp, 20.0, C_SANDSTONE)
-	for pi in range(8):
-		var pang := float(pi) * 0.785
-		var pcol: Color = [C_TRENCADIS_BLUE, C_TRENCADIS_GOLD, C_TRENCADIS_GREEN][pi % 3]
-		b.circle(bp + Vector2(cos(pang), sin(pang)) * 14.0, 5.0, pcol)
-	b.circle(bp, 10.0, C_TRENCADIS_WHITE)
-
-	# Secret Golden Dragon Bone (floating & shimmering)
-	if not main.drac_bone_taken:
-		var bone_bob: float = sin(t * 3.4) * 4.5
-		var bone_y: float = bp.y - 20.0 + bone_bob
-		b.circle(Vector2(bp.x, bone_y), 16.0 + sin(t * 5.0) * 3.0, Color(1.0, 0.88, 0.25, 0.24))
-		var bc := Vector2(bp.x, bone_y)
-		b.line(bc + Vector2(-10.0, 0.0), bc + Vector2(10.0, 0.0), C_GOLD, 5.5)
-		b.circle(bc + Vector2(-10.0, -3.5), 3.8, C_GOLD)
-		b.circle(bc + Vector2(-10.0, 3.5), 3.8, C_GOLD)
-		b.circle(bc + Vector2(10.0, -3.5), 3.8, C_GOLD)
-		b.circle(bc + Vector2(10.0, 3.5), 3.8, C_GOLD)
-		var spark_a := fmod(t * 2.8, 1.0) * 3.14159
-		b.line(bc + Vector2(cos(spark_a), sin(spark_a)) * 7.0, bc - Vector2(cos(spark_a), sin(spark_a)) * 7.0, Color.WHITE, 1.8)
-
-	# 7. Exit Portal (North Wall - Rooftop Balustrade Exit)
+	# the way out: a gap in the north wall between two mosaic-capped piers,
+	# its iron gate folded back, daylight from the street on the threshold
 	var ep: Vector2 = o + DetourScript.ROOM_EXIT
-	var arch_poly := PackedVector2Array([
-		ep + Vector2(-38.0, 22.0),
-		ep + Vector2(-38.0, -18.0),
-		ep + Vector2(-22.0, -32.0),
-		ep + Vector2(22.0, -32.0),
-		ep + Vector2(38.0, -18.0),
-		ep + Vector2(38.0, 22.0),
-	])
-	b.polygon(arch_poly, C_SANDSTONE)
-	b.rect(Rect2(ep.x - 28.0, ep.y - 14.0, 56.0, 36.0), Color(0.12, 0.12, 0.14))
-	for bi in range(5):
-		var bx := ep.x - 22.0 + float(bi) * 11.0
-		b.line(Vector2(bx, ep.y + 12.0), Vector2(bx, ep.y + 22.0), C_TRENCADIS_GOLD, 2.0)
-	var exit_glow := PackedVector2Array([
-		ep + Vector2(-26.0, 20.0),
-		ep + Vector2(-42.0, 55.0),
-		ep + Vector2(42.0, 55.0),
-		ep + Vector2(26.0, 20.0),
-	])
-	b.polygon(exit_glow, Color(1.0, 0.95, 0.85, 0.22))
+	b.rect(Rect2(o.x + exit_lo, o.y - DRAC_WALL_T - 30.0, exit_hi - exit_lo, DRAC_WALL_T + 30.0), Color(0.16, 0.13, 0.12))
+	b.glow(Vector2(ep.x, o.y + 6.0), 120.0, Color(1.0, 0.95, 0.82, 0.30))
+	for px: float in [exit_lo, exit_hi]:
+		var pc := Vector2(o.x + px, o.y - DRAC_WALL_T * 0.5)
+		b.circle(pc + Shade.light * 6.0, 26.0, Color(0.0, 0.0, 0.0, 0.22))
+		b.circle(pc, 25.0, DRAC_WALL_SHADE)
+		b.circle(pc - Shade.light * 2.0, 22.0, DRAC_WALL)
+		_drac_shards(b, pc, 16.0, DRAC_BLUES, int(px))
+	for k in range(5):
+		var gx := o.x + exit_lo + 22.0 + float(k) * 5.0
+		b.line(Vector2(gx, o.y - 30.0), Vector2(gx + 10.0, o.y + 4.0), C_WROUGHT_IRON, 2.0)
+		var hx := o.x + exit_hi - 22.0 - float(k) * 5.0
+		b.line(Vector2(hx, o.y - 30.0), Vector2(hx - 10.0, o.y + 4.0), C_WROUGHT_IRON, 2.0)
+	b.arc(Vector2(o.x + exit_lo + 30.0, o.y - 14.0), 9.0, -PI * 0.5, PI * 0.9, 10, C_WROUGHT_IRON, 2.0)
+	b.arc(Vector2(o.x + exit_hi - 30.0, o.y - 14.0), 9.0, PI * 0.1, PI * 1.5, 10, C_WROUGHT_IRON, 2.0)
+
+	# where you came in: the doorway in the south wall, a mat of broken tile
+	var dn := Vector2(o.x + rw * 0.5, o.y + rh)
+	b.rect(Rect2(dn.x - 46.0, dn.y - 2.0, 92.0, DRAC_WALL_T + 2.0), Color(0.16, 0.13, 0.12))
+	b.rect(Rect2(dn.x - 40.0, dn.y - 30.0, 80.0, 26.0), DRAC_MORTAR)
+	for k in range(6):
+		_drac_shards(b, Vector2(dn.x - 33.0 + float(k) * 13.2, dn.y - 17.0), 7.0, DRAC_WARM, k * 3, 4)
+
+	# the serpentine bench down the east wall, seat of broken tile on a
+	# sandstone back, bellying out into the room and back
+	var prev := Vector2.ZERO
+	for k in range(41):
+		var u := float(k) / 40.0
+		var y := o.y + 120.0 + u * (rh - 220.0)
+		var x := o.x + rw - 24.0 - (0.5 - 0.5 * cos(u * TAU * 1.5)) * 16.0
+		var p := Vector2(x, y)
+		if k > 0:
+			b.line(prev + Shade.light * 6.0, p + Shade.light * 6.0, Color(0.0, 0.0, 0.0, 0.18), 26.0)
+			b.line(prev, p, DRAC_WALL_SHADE, 26.0)
+			Mosaic.trencadis_band(main, b, prev, p, 18.0, k)
+		prev = p
+
+	# the salamander's stair: two broad steps of stone and tile under him and
+	# the basin he fills, the steps' lips in broken tile
+	var sp: Vector2 = o + DetourScript.DRAC_SALAMANDER_POS
+	var f: Vector2 = DetourScript.DRAC_SALAMANDER_DIR
+	var side := f.orthogonal()
+	# the upper step first, the lower one over its foot: each lip a riser's
+	# shadow and a course of tile, so they read as steps going down to him
+	for step in range(2):
+		var c := sp + f * (30.0 + float(step) * 62.0)
+		var hw := 84.0 - float(step) * 14.0
+		var a := c - side * hw
+		var z := c + side * hw
+		b.line(a + Shade.light * 8.0, z + Shade.light * 8.0, Color(0.0, 0.0, 0.0, 0.16), 62.0)
+		b.line(a, z, DRAC_WALL.lerp(DRAC_WALL_SHADE, 0.15 + float(step) * 0.35), 60.0)
+		b.line(a + f * 28.0, z + f * 28.0, Color(0.0, 0.0, 0.0, 0.22), 5.0)
+		Mosaic.trencadis_band(main, b, a + f * 22.0, z + f * 22.0, 9.0, 40 + step)
+	var basin: Vector2 = sp + f * 128.0
+	b.circle(basin + Shade.light * 5.0, 26.0, Color(0.0, 0.0, 0.0, 0.2))
+	_drac_shards(b, basin, 25.0, DRAC_BLUES, 7, 14)
+	b.circle(basin, 16.0, Color(0.36, 0.58, 0.66))
+	b.circle(basin - Vector2(4.0, 4.0), 9.0, Color(0.56, 0.76, 0.84))
+
+	# the chimneys: La Pedrera's roof brought indoors, each its own shape
+	for i in range(DetourScript.DRAC_SCULPTURE_OFFSETS.size()):
+		_drac_chimney(b, o + DetourScript.DRAC_SCULPTURE_OFFSETS[i], i)
+
+	# the bone's medallion: a round plinth faced in gold and white tile
+	var bp: Vector2 = o + DetourScript.BONE_POS
+	b.circle(bp + Shade.light * 7.0, 30.0, Color(0.0, 0.0, 0.0, 0.24))
+	b.circle(bp, 30.0, DRAC_WALL_SHADE)
+	b.circle(bp - Shade.light * 2.0, 27.0, DRAC_WALL)
+	_drac_shards(b, bp, 21.0, DRAC_WARM, 11, 14)
+	b.circle(bp, 8.0, DRAC_MORTAR)
+
+
+# One wall from a to z (room-local), its face toward `inward`: a band of
+# sandstone out to the world's dark beyond, its inner edge waving, the shadow
+# it casts on the floor along that edge and a tile cap where it is thickest.
+func _drac_wall(b: ShapeBatch, o: Vector2, a: Vector2, z: Vector2, inward: Vector2, key: int) -> void:
+	var ln := a.distance_to(z)
+	var along := (z - a) / ln
+	var n := maxi(4, int(ln / 22.0))
+	var prev_in := Vector2.ZERO
+	var prev_out := Vector2.ZERO
+	for k in range(n + 1):
+		var u := float(k) / float(n)
+		var wave := sin(u * ln / 70.0 + float(key)) * 5.0 + 5.0
+		var p_in := o + a + along * (u * ln) + inward * (wave - 2.0)
+		var p_out := o + a + along * (u * ln) - inward * DRAC_WALL_T
+		if k > 0:
+			# shadow first, on the floor, then the wall over it
+			b.quad(prev_in, p_in, p_in + inward * 10.0, prev_in + inward * 10.0, Color(0.0, 0.0, 0.0, 0.14))
+			b.quad(prev_out, p_out, p_in, prev_in, DRAC_WALL)
+			b.quad(prev_in - inward * 6.0, p_in - inward * 6.0, p_in, prev_in, DRAC_WALL_SHADE)
+			Mosaic.trencadis_band(main, b, prev_out.lerp(prev_in, 0.45), p_out.lerp(p_in, 0.45), 12.0, key * 31 + k)
+		prev_in = p_in
+		prev_out = p_out
+
+
+# broken tile on white mortar, as a disc, in a palette of its own
+func _drac_shards(b: ShapeBatch, at: Vector2, r: float, pal: Array, key: int, n := 9) -> void:
+	b.circle(at, r, DRAC_MORTAR)
+	for k in range(n):
+		var a := float(k) * 2.39996 + float(key % 7)
+		var d := r * sqrt(fmod(float(k) * 0.37 + 0.13, 1.0)) * 0.78
+		var q := at + Vector2(cos(a), sin(a)) * d
+		var poly := PackedVector2Array()
+		for v in range(4):
+			var va := a + float(v) * 1.57 + float((key + k + v) % 5) * 0.2
+			poly.append(q + Vector2(cos(va), sin(va)) * r * (0.2 + 0.07 * float((k + v) % 3)))
+		b.polygon(poly, pal[(k + key) % pal.size()])
+
+
+# A roof chimney from above, a rope pole (DetourScript.DRAC_SCULPTURE_OFFSETS):
+# its shadow, a stone collar, then the top that makes it itself.
+func _drac_chimney(b: ShapeBatch, p: Vector2, i: int) -> void:
+	b.circle(p + Shade.light * 12.0, 22.0, Color(0.0, 0.0, 0.0, 0.16))
+	b.circle(p + Shade.light * 6.0, 21.0, Color(0.0, 0.0, 0.0, 0.18))
+	b.circle(p, 20.0, DRAC_WALL_SHADE)
+	b.circle(p - Shade.light * 2.0, 18.0, DRAC_WALL)
+	match i:
+		0:
+			# the twisted stack: green tile in a spiral of white mortar
+			_drac_shards(b, p, 15.0, DRAC_GREENS, 3, 12)
+			var prev := p
+			for k in range(1, 19):
+				var u := float(k) / 18.0
+				var q := p + Vector2.from_angle(u * TAU * 2.0) * (u * 14.0)
+				b.line(prev, q, DRAC_MORTAR, 2.2)
+				prev = q
+		1:
+			# the mushroom: a wide cap spotted in blue and gold
+			b.circle(p + Shade.light * 3.0, 21.0, Color(0.0, 0.0, 0.0, 0.18))
+			_drac_shards(b, p, 20.0, DRAC_BLUES, 5, 14)
+			b.circle(p, 5.0, Color(0.95, 0.78, 0.22))
+		2:
+			# the warrior: a helmet in the shape of a cross, a slit in each arm
+			for k in range(4):
+				var d := Vector2.from_angle(float(k) * PI * 0.5 + 0.4)
+				var sd := d.orthogonal()
+				var a := p + d * 4.0
+				var z := p + d * 19.0
+				b.quad(a - sd * 7.0, z - sd * 5.0, z + sd * 5.0, a + sd * 7.0, DRAC_EARTH[1])
+				b.line(p + d * 9.0, p + d * 16.0, Color(0.20, 0.14, 0.12), 2.0)
+			_drac_shards(b, p, 8.0, DRAC_EARTH, 9, 6)
+		_:
+			# the dragon's spine: red and gold tile under a fan of crest spikes
+			for k in range(8):
+				var d := Vector2.from_angle(float(k) * TAU / 8.0)
+				b.polygon(PackedVector2Array([p + d.rotated(-0.22) * 13.0, p + d * 22.0, p + d.rotated(0.22) * 13.0]),
+					Color(0.92, 0.48, 0.18) if k % 2 == 0 else Color(0.95, 0.78, 0.22))
+			_drac_shards(b, p, 14.0, DRAC_WARM, 13, 12)
 
 
 func _draw_dove_icon(b: ShapeBatch, p: Vector2, s: float) -> void:
@@ -1141,7 +1225,7 @@ func _draw_labels() -> void:
 		var ep: Vector2 = o + DetourScript.ROOM_EXIT
 		var bp: Vector2 = o + DetourScript.BONE_POS
 		if is_drac:
-			draw_string(f, ep + Vector2(-40.0, -26.0), "SORTIDA - A LA RAMBLA", HORIZONTAL_ALIGNMENT_CENTER, 80, 9, C_WROUGHT_IRON)
+			draw_string(f, Vector2(ep.x - 90.0, o.y + 26.0), "SORTIDA - A LA RAMBLA", HORIZONTAL_ALIGNMENT_CENTER, 180, 12, C_WROUGHT_IRON)
 			if main.drac_bone_taken:
 				draw_string(f, bp + Vector2(-30.0, 2.0), "COL·LECCIONAT", HORIZONTAL_ALIGNMENT_CENTER, 60, 8, C_TRENCADIS_GOLD)
 		elif is_colom:

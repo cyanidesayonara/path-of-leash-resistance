@@ -76,7 +76,11 @@ func _run() -> void:
 	for sp: Vector2 in Detour.lamp_points(m):
 		_check(m.poles.has(sp), "chimney-pot sculpture pole at %s is a rope pole" % sp)
 
-	# 3. Entering the Detour Gallery
+	# 3. Entering the Detour Gallery, once La Rambla's crowd is out round her
+	_place(m, m.detour_door_pos + Vector2(120.0, 0.0))
+	for _i in range(90):
+		await physics_frame
+	_check(m.get_tree().get_nodes_in_group("tourists").size() > 0, "La Rambla has its crowd out before she goes in")
 	_place(m, m.detour_door_pos)
 	await physics_frame
 	await physics_frame
@@ -90,13 +94,27 @@ func _run() -> void:
 	_check(m.surface_at(m.dog.global_position) == Surfaces.S.TILE, "ground underfoot shifts to museum tile")
 	_check(m.detour_layer.z_index < m.dog.z_index and m.detour_layer.z_index < m.human.z_index,
 		"the gallery is drawn under the pair (layer z %d, dog z %d)" % [m.detour_layer.z_index, m.dog.z_index])
+	_check(m.detour_layer.z_index < m.leash.z_index,
+		"the gallery is drawn under the leash (layer z %d, leash z %d)" % [m.detour_layer.z_index, m.leash.z_index])
 
 	# 4. El Drac Greeting
-	var drac_pos: Vector2 = Detour.DRAC_ORIGIN + Detour.DRAC_SALAMANDER_POS
+	var drac_pos: Vector2 = Detour.DRAC_ORIGIN + Detour.DRAC_GREET_POS
 	_place(m, drac_pos)
 	for _i in range(5):
 		await physics_frame
 	_check(m.drac_dragon_greeted >= 1, "stepping near El Drac greets him (%d greeted)" % m.drac_dragon_greeted)
+
+	# 4b. La Rambla's crowd stays out on La Rambla, however long she stays
+	for _i in range(240):
+		await physics_frame
+	var inside := 0
+	for tw: Node2D in m.get_tree().get_nodes_in_group("tourists"):
+		if Detour.DRAC_RECT.has_point(tw.global_position):
+			inside += 1
+	for pp: Node2D in m.get_tree().get_nodes_in_group("pickpockets"):
+		if Detour.DRAC_RECT.has_point(pp.global_position):
+			inside += 1
+	_check(inside == 0, "no tourist walks the gallery floor (%d inside)" % inside)
 
 	# 5. Human browsing inside gallery
 	var room: Rect2 = Detour.DRAC_RECT

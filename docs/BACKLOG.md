@@ -10,7 +10,7 @@ awaits acceptance.
 Each item says what done looks like. "Checks" are machine checks that must
 pass; "Feel" is what Santtu plays to accept it.
 
-Last updated 2026-12-06.
+Last updated 2026-12-07.
 
 ## Now: chases and bosses that live in their world
 
@@ -36,6 +36,26 @@ passing through solid things as if they were not there.
    flings, detours, live events) are proven by their walks' own tests; two
    have none yet, El Besòs' shallows and Sarrià's bread, and read fine in
    code. A goal added later should get a `PROBES` line or a test.
+
+## Now: the art rooms and v1.82
+
+Santtu, 2026-12-06: the art rooms are a side show but deserve the same
+standard as the rest of the game.
+
+- **Art rooms, one at a time:** El Drac done (La Rambla; Gaudí hexagon floor,
+  trencadís walls and bench, chimneys, the salamander solid on its stair).
+  Every room now draws under the leash (`layer.z_index = 4`, the leash is 5)
+  and La Rambla's crowd stays out. Next El Somni, then El Colom; L'Estel needs
+  only polish. Done is a room that reads as its place in a `--level` shot
+  and a playtest, solids where drawn, and its `test_detour_*.gd` extended.
+- **v1.82 punch list** (from the audit of v1.81, 2026-12-06):
+  - One selection style in every menu: the controls list still marks its
+    row with a left stripe; first-time, details and the shop use outlines.
+  - Grab (F) does little outside a few props: give it things to carry on
+    more walks.
+  - Profile the heaviest walks in the web build (`tools/web_perf.sh`).
+  - A `.gitattributes` for line endings (some files are CRLF).
+  - The wardrobe's dog is drawn too small to judge a collar by.
 
 ## Next: finish and ship
 
