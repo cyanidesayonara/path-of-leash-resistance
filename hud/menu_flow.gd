@@ -87,6 +87,8 @@ static func screen(m: Node2D) -> String:
 		return "progress"
 	if m.in_credits:
 		return "credits"
+	if m.in_city_map:
+		return "city_map"
 	return ["title", "walk", "details"][clampi(m.menu_step, 0, 2)]
 
 
@@ -118,7 +120,11 @@ static func _prompt_keys(m: Node2D, which: String) -> Array:
 		"walk":
 			var open := Game.is_unlocked(Game.level_id)
 			return [["left_right", "browse"], ["up_down", "chapter"], ["plant", "choose_walk", open], ["pee", "wardrobe"],
-				["back", "main_menu"]]
+				["goals", "city_map"], ["back", "main_menu"]]
+		"city_map":
+			var sel: String = String(m.city_map_sel) if String(m.city_map_sel) != "" else Game.level_id
+			var open := Game.is_unlocked(sel)
+			return [["left_right", "browse"], ["up_down", "browse"], ["plant", "choose_walk", open], ["back", "back"]]
 		"details":
 			var out := [["up_down", "pick"], ["left_right", "change"]]
 			if DETAIL_ROWS[clampi(int(m.details_idx), 0, DETAIL_ROWS.size() - 1)] == "walker":
@@ -254,7 +260,7 @@ static func apply_menu_step(m: Node2D) -> void:
 	# one screen, one choice: the walk HUD stays down until the walk begins
 	m.panel.visible = m.started
 	m.goals_card.visible = m.started and not m.tutorial_mode
-	m.dim.visible = (not m.started) and (m.in_shop or m.in_progress_view or m.in_credits)
+	m.dim.visible = (not m.started) and (m.in_shop or m.in_progress_view or m.in_credits or m.in_city_map)
 	# the name is part of the world, so the world redraws to add or drop it,
 	# and its pieces are laid for what this step says
 	m.build_signs()
@@ -436,6 +442,8 @@ static func tick_title(m: Node2D) -> bool:
 		if back_pressed():
 			close_credits(m)
 		return true
+	if m.in_city_map:
+		return tick_city_map(m)
 	if m.in_progress_view:
 		if back_pressed():
 			close_progress(m)
@@ -455,6 +463,9 @@ static func tick_title(m: Node2D) -> bool:
 				return true
 			if Input.is_action_just_pressed("pee"):
 				open_shop(m)
+				return true
+			if Input.is_action_just_pressed("goals"):
+				open_city_map(m)
 				return true
 			if Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("move_right"):
 				Game.cycle_level(1 if Input.is_action_just_pressed("move_right") else -1)
@@ -1019,6 +1030,62 @@ static func close_credits(m: Node2D) -> void:
 	m.in_credits = false
 	apply_menu_step(m)
 	Sfx.play("ui")
+
+
+static func open_city_map(m: Node2D) -> void:
+	m.in_city_map = true
+	m.city_map_sel = Game.level_id
+	apply_menu_step(m)
+	Sfx.play("ui")
+
+
+static func close_city_map(m: Node2D) -> void:
+	var sel: String = String(m.city_map_sel)
+	m.in_city_map = false
+	Sfx.play("ui")
+	if sel != "" and sel != Game.level_id and Game.CAROUSEL.has(sel):
+		Game.level_id = sel
+		Game.menu_step = 1
+		reload(m)
+		return
+	apply_menu_step(m)
+
+
+static func tick_city_map(m: Node2D) -> bool:
+	if back_pressed() or Input.is_action_just_pressed("goals"):
+		close_city_map(m)
+		return true
+	var sel: String = String(m.city_map_sel) if String(m.city_map_sel) != "" else Game.level_id
+	var dir := Vector2.ZERO
+	if Input.is_action_just_pressed("move_left"):
+		dir = Vector2.LEFT
+	elif Input.is_action_just_pressed("move_right"):
+		dir = Vector2.RIGHT
+	elif Input.is_action_just_pressed("move_up"):
+		dir = Vector2.UP
+	elif Input.is_action_just_pressed("move_down"):
+		dir = Vector2.DOWN
+	if dir != Vector2.ZERO:
+		var nxt := CityMap.nearest(sel, dir, Game.CAROUSEL)
+		if nxt != sel:
+			m.city_map_sel = nxt
+			Sfx.play("ui")
+		return true
+	if Input.is_action_just_pressed("plant"):
+		if not Game.is_unlocked(sel):
+			m.locked_nudge = 0.35
+			return true
+		m.in_city_map = false
+		Sfx.play("ui")
+		if sel != Game.level_id:
+			Game.level_id = sel
+			Game.menu_step = 2
+			reload(m)
+			return true
+		m.details_idx = 0
+		_go_step(m, 2)
+		return true
+	return true
 
 
 static func progress_rows(m: Node2D) -> Array:

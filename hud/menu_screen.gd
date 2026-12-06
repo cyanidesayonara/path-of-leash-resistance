@@ -166,6 +166,8 @@ func _draw() -> void:
 			_controls(vs)
 		"credits":
 			_credits(vs)
+		"city_map":
+			_city_map(vs)
 		"pause":
 			_pause(vs)
 		"walkcard":
@@ -293,6 +295,52 @@ func _walk(vs: Vector2) -> void:
 		draw_string(body, Vector2(r.position.x, row_y), "     ".join(info.lines),
 			HORIZONTAL_ALIGNMENT_CENTER, w, 16, Kit.INK_SOFT)
 	_chapter_strip(vs, r, info, shake)
+
+
+func _city_map(vs: Vector2) -> void:
+	_top(vs, 0)
+	var bar_top := Kit.prompt_bar_top(self, vs, Flow.prompts(main, "city_map")) - 14.0
+	var top := 64.0
+	var w := minf(900.0, vs.x - 56.0)
+	var h := clampf(bar_top - top, 320.0, 560.0)
+	var shake: float = sin(float(main.locked_nudge) * 60.0) * 10.0 * (float(main.locked_nudge) / 0.35) if Game.screen_shake else 0.0
+	var r := Rect2(vs.x * 0.5 - w * 0.5 + shake, top, w, h)
+	Kit.card(self, r, Kit.accent("city_map"), 12)
+	var disp := Kit.display()
+	var body := Kit.body()
+	var sel: String = String(main.city_map_sel) if String(main.city_map_sel) != "" else Game.level_id
+	var ci := Game.chapter_index(sel)
+	draw_string(disp, Vector2(r.position.x + 24.0, r.position.y + 30.0), I18n.t("city_map_title"),
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Kit.SAFFRON)
+	draw_string(body, Vector2(r.position.x, r.position.y + 30.0), I18n.t("menu_chapter") % (ci + 1),
+		HORIZONTAL_ALIGNMENT_RIGHT, w - 24.0, 15, Kit.INK_SOFT)
+	var map_r := Rect2(r.position.x + 20.0, r.position.y + 44.0, r.size.x - 40.0, r.size.y - 116.0)
+	CityMap.draw_map(self, map_r, sel, AnimClock.msec() / 1000.0)
+	var info_y := map_r.end.y + 28.0
+	var nm: String = Game.LEVEL_NAMES.get(sel, sel)
+	draw_string(disp, Vector2(r.position.x + 24.0, info_y), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Kit.INK)
+	var open := Game.is_unlocked(sel)
+	if not open:
+		var ch := Game.chase_gate_needed(sel)
+		var lock_txt := ""
+		if ch != "":
+			lock_txt = I18n.t("walk_chase_gate") % String(Game.LEVEL_NAMES.get(ch, ch))
+		else:
+			var short := maxi(1, int(Game.STAR_GATE.get(sel, 0)) - Game.total_stars())
+			lock_txt = I18n.t("walk_star_gate_one" if short == 1 else "walk_star_gate_other") % short
+		draw_string(body, Vector2(r.position.x, info_y), lock_txt, HORIZONTAL_ALIGNMENT_RIGHT, w - 24.0, 15, Kit.INK_SOFT)
+	elif sel != "tutorial":
+		var st := Game.stars(sel)
+		for i in range(3):
+			Icons.draw_star(self, Vector2(r.end.x - 84.0 + float(i) * 24.0, info_y - 7.0), 9.0, i < st)
+		var g_cnt := Game.goals_count(sel)
+		var g_tot := (main.LEVEL_GOAL_IDS.get(sel, []) as Array).size()
+		draw_string(body, Vector2(r.position.x, info_y), I18n.t("walk_goals") % [g_cnt, g_tot],
+			HORIZONTAL_ALIGNMENT_RIGHT, w - 112.0, 15, Kit.INK)
+	var sub: String = Game.gloss(sel)
+	if sub != "":
+		draw_string(body, Vector2(r.position.x + 24.0, info_y + 24.0), sub,
+			HORIZONTAL_ALIGNMENT_LEFT, w - 48.0, 14, Kit.INK_SOFT)
 
 
 # Where this walk sits in the campaign: the chapter's heading (its number and
