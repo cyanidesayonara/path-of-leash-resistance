@@ -224,6 +224,7 @@ func _name_at() -> Vector2:
 # to fit that band rather than run under the bar.
 func _main(vs: Vector2) -> void:
 	var acc := Kit.accent("title")
+	var ids := Flow.main_ids(main)
 	var labels := Flow.main_labels(main)
 	var n := labels.size()
 	var top := maxf(24.0, _name_at().y + 76.0)
@@ -245,6 +246,13 @@ func _main(vs: Vector2) -> void:
 			Kit.chevron(self, Vector2(rr.position.x + 22.0, rr.get_center().y), 8.0, Kit.NAVY_DEEP)
 		draw_string(f, Vector2(rr.position.x + 40.0, rr.get_center().y + float(px) * 0.36), String(labels[i]),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, px, Kit.NAVY_DEEP if picked else Kit.INK_SOFT)
+		if i < ids.size() and String(ids[i]) == "continue":
+			var wname: String = String(main._walk_name())
+			var sub_px := 13
+			var sw := Kit.text_w(Kit.body(), wname, sub_px)
+			var sub_col := Color(Kit.NAVY_DEEP.r, Kit.NAVY_DEEP.g, Kit.NAVY_DEEP.b, 0.78) if picked else Kit.INK_FAINT
+			draw_string(Kit.body(), Vector2(rr.end.x - 14.0 - sw, rr.get_center().y + float(sub_px) * 0.36), wname,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, sub_px, sub_col)
 	if Game.fresh_start:
 		_fresh_start(vs, r, bottom)
 	Kit.purse(self, Vector2(vs.x - 40.0, 48.0), Game.total_stars(), Game.total_bones)

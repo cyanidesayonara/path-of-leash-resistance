@@ -33,7 +33,7 @@ const Ach := preload("res://systems/achievements.gd")
 
 const MAIN_ITEMS := ["play", "tutorial", "shop", "progress", "settings", "credits", "exit"]
 # every name below is an I18n key; I18n.t gives the words
-const MAIN_LABELS := {"play": "menu_play", "tutorial": "menu_tutorial", "shop": "menu_shop",
+const MAIN_LABELS := {"continue": "menu_continue", "play": "menu_play", "tutorial": "menu_tutorial", "shop": "menu_shop",
 	"progress": "menu_progress", "settings": "menu_settings", "credits": "menu_credits",
 	"exit": "menu_exit"}
 # the first-time question's two answers, in list order
@@ -121,7 +121,8 @@ static func _prompt_keys(m: Node2D, which: String) -> Array:
 			return [["back", "back"]]
 		"walk":
 			var open := Game.is_unlocked(Game.level_id)
-			return [["left_right", "browse"], ["up_down", "chapter"], ["confirm", "choose_walk", open], ["pee", "wardrobe"],
+			return [["left_right", "browse"], ["up_down", "chapter"], ["confirm", "lets_go", open],
+				["pickup", "customize", open], ["pee", "wardrobe"],
 				["goals", "city_map"], ["back", "main_menu"]]
 		"city_map":
 			var sel: String = String(m.city_map_sel) if String(m.city_map_sel) != "" else Game.level_id
@@ -196,8 +197,14 @@ static func back_pressed() -> bool:
 
 # --- the main menu ------------------------------------------------------------
 
+static func has_continue() -> bool:
+	return Game.tutorial_done or Game.total_stars() > 0
+
+
 static func main_ids(m: Node2D = null) -> Array:
 	var out := MAIN_ITEMS.duplicate()
+	if has_continue():
+		out.push_front("continue")
 	if not can_exit():
 		out.erase("exit")
 	return out
@@ -227,6 +234,13 @@ static func main_activate(m: Node2D) -> void:
 	var ids := main_ids(m)
 	m.main_idx = clampi(int(m.main_idx), 0, ids.size() - 1)
 	match String(ids[m.main_idx]):
+		"continue":
+			Sfx.play("ui")
+			if not Game.is_unlocked(Game.level_id):
+				Game.level_id = Game.DEFAULT_LEVEL
+			if not Game.is_dog_unlocked(Game.dog):
+				Game.dog = Game.DEFAULT_DOG
+			start_walk(m)
 		"play":
 			if Game.ask_tutorial and not Game.tutorial_done:
 				open_first(m)
@@ -493,14 +507,24 @@ static func tick_title(m: Node2D) -> bool:
 				Game.menu_step = 1
 				reload(m)
 				return true
-			if confirm_pressed():
+			if Input.is_action_just_pressed("pickup"):
 				if not Game.is_unlocked(Game.level_id):
-					# a locked walk shakes its plaque instead of opening
 					m.locked_nudge = 0.35
 					return false
 				Sfx.play("ui")
 				m.details_idx = 0
 				_go_step(m, 2)
+				return true
+			if confirm_pressed():
+				if not Game.is_unlocked(Game.level_id):
+					# a locked walk shakes its plaque instead of opening
+					m.locked_nudge = 0.35
+					return false
+				if not Game.is_dog_unlocked(Game.dog):
+					Game.dog = Game.DEFAULT_DOG
+				Sfx.play("ui")
+				start_walk(m)
+				return true
 		2:
 			if Input.is_action_just_pressed("move_down"):
 				m.details_idx = wrapi(m.details_idx + 1, 0, DETAIL_ROWS.size())

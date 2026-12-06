@@ -122,7 +122,7 @@ func _run() -> void:
 		main.menu_step = 0
 		main.main_idx = 0
 		main._apply_menu_step()
-		_check(Flow.main_labels(main)[0] == I18n.t("menu_play") and I18n.language == lang,
+		_check(Flow.main_labels(main)[0] == I18n.t("menu_continue") and I18n.language == lang,
 			"%s: the main menu is in %s (%s)" % [lang, lang, Flow.main_labels(main)[0]])
 		for which: String in ["title", "walk", "details", "progress", "settings", "controls", "pause", "walkcard"]:
 			for it: Array in Flow.prompts(main, which):
@@ -140,8 +140,8 @@ func _run() -> void:
 			main.main_idx = 0
 			await _pick_main("play")
 			_check(_screen() == "walk", "PLAY opens the walk select")
-			await _press("plant")
-			_check(_screen() == "details", "plant on the walk select gets ready")
+			await _press("pickup")
+			_check(_screen() == "details", "pickup (customize) on the walk select gets ready")
 			await _press(back)
 			_check(_screen() == "walk", "%s on getting ready returns to the walk select" % back)
 			# the wardrobe from the walk select closes back to the walk select
