@@ -30,7 +30,7 @@ const NAMES := {
 	"move_left": ["A", "stick", "stick"],
 	"move_right": ["D", "stick", "stick"],
 	"plant": ["SPACE", "A", "DIG"],
-	"confirm": ["ENTER", "A", "TAP"],
+	"confirm": ["ENTER", "A", "DIG"],
 	"bark": ["E", "B", "BARK"],
 	"pee": ["Q", "X", "PEE"],
 	"poop": ["X", "Y", "POOP"],

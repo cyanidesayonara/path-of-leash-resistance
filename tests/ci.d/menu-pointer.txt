@@ -1,0 +1,1 @@
+--rendering-method gl_compatibility --path . --script res://tests/test_menu_pointer.gd

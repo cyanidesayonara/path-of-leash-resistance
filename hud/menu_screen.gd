@@ -26,6 +26,7 @@ const Icons := preload("res://hud/ui_icons.gd")
 const Flow := preload("res://hud/menu_flow.gd")
 const UiScale := preload("res://hud/ui_scale.gd")
 const Ach := preload("res://systems/achievements.gd")
+const Ptr := preload("res://hud/menu_pointer.gd")
 
 const MAIN_W := 300.0
 const MAIN_ROW_H := 44.0
@@ -71,6 +72,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if main == null:
 		return
+	Ptr.tick()
 	main.locked_nudge = maxf(0.0, float(main.locked_nudge) - delta)
 	var s := Flow.screen(main)
 	if s != _drawn and s != "walking":
@@ -145,7 +147,7 @@ func _process(delta: float) -> void:
 func _input(ev: InputEvent) -> void:
 	if _drawn == "walking" or _drawn == "":
 		return
-	if ev is InputEventKey or ev is InputEventJoypadButton or ev is InputEventMouseButton or ev is InputEventScreenTouch:
+	if ev is InputEventKey or ev is InputEventJoypadButton or ev is InputEventMouse or ev is InputEventScreenTouch:
 		_idle_t = 0.0
 		queue_redraw()
 
@@ -172,6 +174,8 @@ func _draw() -> void:
 		return
 	var vs := get_viewport_rect().size
 	var s := Flow.screen(main)
+	# what the mouse can pick is what this draw puts up (hud/menu_pointer.gd)
+	Ptr.begin(self, s)
 	if s == "walking" and _fade > 0.0:
 		s = _fade_from
 	match s:
@@ -201,7 +205,10 @@ func _draw() -> void:
 			_confirm(vs)
 		"notice":
 			_notice(vs)
-	Kit.prompt_bar(self, vs, Flow.prompts(main, s))
+	var caps: Array = []
+	Kit.prompt_bar(self, vs, Flow.prompts(main, s), 1.0, caps)
+	if s == Flow.screen(main):
+		Ptr.add_caps(self, caps)
 
 
 func _top(vs: Vector2, step: int) -> void:
@@ -240,6 +247,7 @@ func _main(vs: Vector2) -> void:
 	var picked_i := clampi(int(main.main_idx), 0, n - 1)
 	for i in range(n):
 		var rr := Rect2(r.position.x + 12.0, r.position.y + pad + row_h * float(i), r.size.x - 24.0, row_h)
+		Ptr.add(self, rr, func() -> void: _hover_set("main_idx", i), func(_p: Vector2) -> void: Ptr.confirm())
 		var picked := i == picked_i
 		if picked:
 			Kit.pick_pill(self, rr, acc, true)
@@ -300,6 +308,10 @@ func _walk(vs: Vector2) -> void:
 	# browse arrows at its two ends: the name on the ground is left whole
 	Kit.chevron(self, Vector2(r.position.x - 22.0, r.get_center().y), 18.0, Kit.GOLD, true)
 	Kit.chevron(self, Vector2(r.end.x + 22.0, r.get_center().y), 18.0, Kit.GOLD)
+	Ptr.add(self, Rect2(r.position.x - 46.0, r.position.y, 44.0, r.size.y), Callable(),
+		func(_p: Vector2) -> void: Ptr.press("move_left"))
+	Ptr.add(self, Rect2(r.end.x + 2.0, r.position.y, 44.0, r.size.y), Callable(),
+		func(_p: Vector2) -> void: Ptr.press("move_right"))
 	var body := Kit.body()
 	var row_y := r.position.y + 94.0
 	if bool(info.locked):
@@ -413,12 +425,15 @@ func _postcards(vs: Vector2) -> void:
 
 
 func _unhandled_input(ev: InputEvent) -> void:
-	if main == null or not (ev is InputEventMouseButton):
-		return
-	var mb := ev as InputEventMouseButton
-	if not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT:
+	if main == null or not (ev is InputEventMouse):
 		return
 	var s := Flow.screen(main)
+	var mb := ev as InputEventMouseButton
+	if mb == null or not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT \
+			or not (s == "city_map" or s == "postcards"):
+		if Ptr.handle(main, ev, s):
+			get_viewport().set_input_as_handled()
+		return
 	if s == "city_map" and _city_map_rect.has_point(mb.position):
 		var hit := CityMap.hit_pin(_city_map_rect, mb.position, Game.CAROUSEL, 20.0)
 		if hit == "":
@@ -435,7 +450,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 			if hit != Game.level_id:
 				Game.level_id = hit
 				Game.menu_step = 2
-				Flow.reload(main)
+				Flow.reload_scene(main)
 			else:
 				main.details_idx = 0
 				Flow._go_step(main, 2)
@@ -446,6 +461,44 @@ func _unhandled_input(ev: InputEvent) -> void:
 		main.postcards_page = wrapi(int(main.postcards_page) + dir, 0, Flow.postcards_page_count())
 		Sfx.play("ui")
 		get_viewport().set_input_as_handled()
+
+
+# The mouse resting on a row picks it, with the cursor's tick, as a key would.
+func _hover_set(field: String, i: int) -> void:
+	if int(main.get(field)) == i:
+		return
+	main.set(field, i)
+	Sfx.play("ui", 1.25, -10.0)
+	queue_redraw()
+
+
+func _hover_shop(i: int) -> void:
+	if int(main.shop_idx) == i:
+		return
+	main.shop_idx = i
+	Flow.refresh_shop(main)
+	Sfx.play("ui", 1.25, -10.0)
+	queue_redraw()
+
+
+# A walk's token on the walk select: the one in view starts it, as confirm
+# does; another brings that walk up, as browsing to it would.
+func _pick_walk(lv: String) -> void:
+	if lv == Game.level_id:
+		Ptr.confirm()
+		return
+	Sfx.play("ui")
+	Game.level_id = lv
+	Game.menu_step = 1
+	Flow.reload_scene(main)
+
+
+# A GET READY row: a click changes it the way right does, or left on its
+# left arrow.
+func _add_details_row(rr: Rect2, i: int, val_w: float) -> void:
+	var left := Ptr.to_view(self, Rect2(rr.end.x - 40.0 - val_w - 36.0, rr.position.y, 36.0, rr.size.y))
+	Ptr.add(self, rr, func() -> void: _hover_set("details_idx", i),
+		func(p: Vector2) -> void: Flow.details_change(main, -1 if left.has_point(p) else 1))
 
 
 # Where this walk sits in the campaign: the chapter's heading (its number and
@@ -476,6 +529,8 @@ func _chapter_strip(vs: Vector2, r: Rect2, info: Dictionary, shake: float) -> vo
 		var lv: String = walks[k]
 		var p := Vector2(x0 + dx * float(k), y)
 		var here := lv == String(info.id)
+		Ptr.add(self, Rect2(p - Vector2(dx * 0.5, 16.0), Vector2(dx, 32.0)), Callable(),
+			func(_p: Vector2) -> void: _pick_walk(lv))
 		var open := Game.is_unlocked(lv)
 		var col: Color = Kit.INK
 		if lv in Game.BOSS_WALKS:
@@ -539,6 +594,7 @@ func _details(vs: Vector2) -> void:
 		var rr := Rect2(r.position.x + 14.0, y, r.size.x - 28.0, row_h - 5.0)
 		if picked:
 			Kit.pick_pill(self, rr, acc, false)
+		_add_details_row(rr, i, Kit.text_w(f, String(row.value), 20))
 		var has_trait := row.has("trait")
 		var cy := rr.get_center().y
 		if has_trait and picked:
@@ -579,7 +635,13 @@ func _details(vs: Vector2) -> void:
 		draw_string(Kit.body(), Vector2(cx + kw + 8.0, cy + 13.0), String(it[1]), HORIZONTAL_ALIGNMENT_LEFT,
 			-1, 13, Kit.INK_SOFT)
 	if r.end.x + 14.0 + PORTRAIT_W <= vs.x - 16.0:
-		_portrait(Rect2(r.end.x + 14.0, r.position.y, PORTRAIT_W, r.size.y), acc)
+		# its top kept under the walk's gloss, which the ground draws beside
+		# this card (main._draw_gloss): the card used to cover its first words
+		var pr := Rect2(r.end.x + 14.0, r.position.y, PORTRAIT_W, r.size.y)
+		var gloss_y: float = (main.get_global_transform_with_canvas() * Vector2(0.0, main.gloss_baseline())).y + 14.0
+		if gloss_y > pr.position.y and gloss_y < pr.end.y - 240.0:
+			pr = Rect2(pr.position.x, gloss_y, PORTRAIT_W, pr.end.y - gloss_y)
+		_portrait(pr, acc)
 
 
 # the two of you, side on as the films draw you, beside GET READY: a new
@@ -640,9 +702,15 @@ func _shop(vs: Vector2) -> void:
 		Icons.draw_bone(self, Vector2(bx - 20.0, r.position.y + 44.0), 12.0)
 	# the tabs
 	var tx := r.position.x + 440.0
+	var shop_xf := Transform2D(0.0, Vector2(sk, sk), 0.0, sr.position)
+	var tab_at := Flow.SHOP_TABS.find(tab)
 	for k: String in Flow.SHOP_TABS:
 		var nm: String = I18n.t(Flow.SHOP_TAB_NAMES[k])
 		var on := k == tab
+		var steps: int = Flow.SHOP_TABS.find(k) - tab_at
+		if not on:
+			Ptr.add(self, Rect2(tx - 8.0, r.position.y + 80.0, Kit.text_w(f, nm, 17) + 16.0, 38.0), Callable(),
+				func(_p: Vector2) -> void: Flow.shop_tab(main, steps), shop_xf)
 		Kit.heading(self, Vector2(tx, r.position.y + 104.0), nm, 17, acc if on else Kit.INK_FAINT)
 		if on:
 			draw_rect(Rect2(tx, r.position.y + 112.0, Kit.text_w(f, nm, 17), 3.0), acc)
@@ -698,6 +766,7 @@ func _shop(vs: Vector2) -> void:
 		var d: Dictionary = Flow.shop_data(main, tab, key)
 		var picked: bool = i == int(main.shop_idx)
 		var rr := Rect2(lx, y, lw, SHOP_ROW_H - 6.0)
+		Ptr.add(self, rr, func() -> void: _hover_shop(i), func(_p: Vector2) -> void: Ptr.confirm(), shop_xf)
 		if picked:
 			Kit.pick_pill(self, rr, acc, false)
 		_swatch(Vector2(lx + 30.0, y + rr.size.y * 0.5), tab, key, d)
@@ -951,6 +1020,8 @@ func _controls(vs: Vector2) -> void:
 		var cx := r.position.x + pad_x + float(col) * (col_w + col_gap)
 		var ry := r.position.y + hdr_h + float(ri) * row_h
 		var rr := Rect2(cx - 8.0, ry + 1.0, col_w + 16.0, row_h - 2.0)
+		if Game.rebind_step < 0:
+			Ptr.add(self, rr, func() -> void: _hover_set("controls_idx", i), func(_p: Vector2) -> void: Ptr.confirm())
 		var picked: bool = i == int(main.controls_idx)
 		var listening := bool(row.listening)
 		if listening:
@@ -981,6 +1052,8 @@ func _controls(vs: Vector2) -> void:
 	var rst_y := r.position.y + hdr_h + float(per_col) * row_h + gap_y
 	var rst_r := Rect2(r.position.x + pad_x, rst_y, w - pad_x * 2.0, rst_h)
 	var rst_picked: bool = int(main.controls_idx) >= acts
+	if Game.rebind_step < 0:
+		Ptr.add(self, rst_r, func() -> void: _hover_set("controls_idx", acts), func(_p: Vector2) -> void: Ptr.confirm())
 	draw_rect(rst_r, Kit.pick_fill(acc) if rst_picked else Color(1, 1, 1, 0.04))
 	draw_rect(rst_r, acc if rst_picked else Color(1, 1, 1, 0.14), false, 2.0 if rst_picked else 1.0)
 	if rst_picked:
@@ -1227,6 +1300,7 @@ func _pause(vs: Vector2) -> void:
 		var row := i / Flow.PAUSE_COLS
 		var cell := Rect2(r.position.x + 24.0 + float(col) * (cw + PAUSE_GAP),
 			r.position.y + 100.0 + float(row) * (cell_h + PAUSE_GAP), cw, cell_h)
+		Ptr.add(self, cell, func() -> void: _hover_set("pause_idx", i), func(_p: Vector2) -> void: Ptr.confirm())
 		var picked: bool = i == int(main.pause_idx)
 		if picked:
 			Kit.pick_pill(self, cell, acc, true)
@@ -1322,6 +1396,7 @@ func _confirm(vs: Vector2) -> void:
 		var f := Kit.display()
 		for i in range(opts.size()):
 			var rr := Rect2(r.position.x + 28.0, oy + FIRST_ROW_H * float(i), cw - 56.0, FIRST_ROW_H - 6.0)
+			Ptr.add(self, rr, func() -> void: _hover_set("first_idx", i), func(_p: Vector2) -> void: Ptr.confirm())
 			var picked: bool = i == int(main.first_idx)
 			draw_rect(rr, Kit.pick_fill(acc) if picked else Color(1, 1, 1, 0.04))
 			draw_rect(rr, acc if picked else Color(1, 1, 1, 0.10), false, 2.0 if picked else 1.0)
@@ -1336,6 +1411,9 @@ func _confirm(vs: Vector2) -> void:
 		var box := 16.0
 		var x0 := r.position.x + cw * 0.5 - (box + 10.0 + tw) * 0.5
 		var by := oy + FIRST_ROW_H * float(opts.size()) + 12.0
+		var n_opts := opts.size()
+		Ptr.add(self, Rect2(x0 - 34.0, by - 9.0, box + 10.0 + tw + 50.0, box + 18.0),
+			func() -> void: _hover_set("first_idx", n_opts), func(_p: Vector2) -> void: Ptr.confirm())
 		if int(main.first_idx) == opts.size():
 			var br := Rect2(x0 - 34.0, by - 9.0, box + 10.0 + tw + 50.0, box + 18.0)
 			draw_rect(br, Kit.pick_fill(acc))
