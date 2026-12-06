@@ -168,6 +168,8 @@ func _draw() -> void:
 			_credits(vs)
 		"city_map":
 			_city_map(vs)
+		"postcards":
+			_postcards(vs)
 		"pause":
 			_pause(vs)
 		"walkcard":
@@ -341,6 +343,41 @@ func _city_map(vs: Vector2) -> void:
 	if sub != "":
 		draw_string(body, Vector2(r.position.x + 24.0, info_y + 24.0), sub,
 			HORIZONTAL_ALIGNMENT_LEFT, w - 48.0, 14, Kit.INK_SOFT)
+
+
+func _postcards(vs: Vector2) -> void:
+	var acc := Kit.accent("progress")
+	var bar_top := Kit.prompt_bar_top(self, vs, Flow.prompts(main, "postcards")) - 14.0
+	var top := 36.0
+	var w := minf(900.0, vs.x - 56.0)
+	var h := clampf(bar_top - top, 360.0, 560.0)
+	var r := Rect2(vs.x * 0.5 - w * 0.5, top, w, h)
+	Kit.card(self, r, acc, 16)
+	var disp := Kit.display()
+	var body := Kit.body()
+	var page := clampi(int(main.postcards_page), 0, Flow.postcards_page_count() - 1)
+	var head := "%s   %d / %d" % [I18n.t("postcards_title"), Postcards.collected_count(), Game.LEVELS.size()]
+	draw_string(disp, Vector2(r.position.x + 28.0, r.position.y + 38.0), head,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 22, acc)
+	var pg_txt := "%d / %d" % [page + 1, Flow.postcards_page_count()]
+	draw_string(body, Vector2(r.position.x, r.position.y + 36.0), pg_txt,
+		HORIZONTAL_ALIGNMENT_RIGHT, w - 28.0, 15, Kit.INK_SOFT)
+	var cols := 3
+	var rows := 2
+	var pad := 16.0
+	var grid := Rect2(r.position.x + 24.0, r.position.y + 56.0, r.size.x - 48.0, r.size.y - 76.0)
+	var cw := (grid.size.x - pad * float(cols - 1)) / float(cols)
+	var ch := (grid.size.y - pad * float(rows - 1)) / float(rows)
+	var start_idx := page * 6
+	for k in range(6):
+		var idx := start_idx + k
+		if idx >= Game.LEVELS.size():
+			break
+		var lv := String(Game.LEVELS[idx])
+		var cx := k % cols
+		var cy := k / cols
+		var cr := Rect2(grid.position.x + float(cx) * (cw + pad), grid.position.y + float(cy) * (ch + pad), cw, ch)
+		Postcards.draw_card(self, cr, lv)
 
 
 # Where this walk sits in the campaign: the chapter's heading (its number and

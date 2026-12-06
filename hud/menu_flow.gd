@@ -83,6 +83,8 @@ static func screen(m: Node2D) -> String:
 		return "walking"
 	if m.in_shop:
 		return "shop"
+	if m.in_postcards:
+		return "postcards"
 	if m.in_progress_view:
 		return "progress"
 	if m.in_credits:
@@ -142,6 +144,8 @@ static func _prompt_keys(m: Node2D, which: String) -> Array:
 			return [["left_right", "tab"], ["up_down", "browse_list"],
 				["plant", verb, st == "owned" or st == "afford"], ["back", "back"]]
 		"progress":
+			return [["left_right", "page"], ["goals", "postcards"], ["back", "back"]]
+		"postcards":
 			return [["left_right", "page"], ["back", "back"]]
 		"credits":
 			return [["up_down", "scroll"], ["back", "back"]]
@@ -260,7 +264,7 @@ static func apply_menu_step(m: Node2D) -> void:
 	# one screen, one choice: the walk HUD stays down until the walk begins
 	m.panel.visible = m.started
 	m.goals_card.visible = m.started and not m.tutorial_mode
-	m.dim.visible = (not m.started) and (m.in_shop or m.in_progress_view or m.in_credits or m.in_city_map)
+	m.dim.visible = (not m.started) and (m.in_shop or m.in_progress_view or m.in_credits or m.in_city_map or m.in_postcards)
 	# the name is part of the world, so the world redraws to add or drop it,
 	# and its pieces are laid for what this step says
 	m.build_signs()
@@ -444,9 +448,13 @@ static func tick_title(m: Node2D) -> bool:
 		return true
 	if m.in_city_map:
 		return tick_city_map(m)
+	if m.in_postcards:
+		return tick_postcards(m)
 	if m.in_progress_view:
 		if back_pressed():
 			close_progress(m)
+		elif Input.is_action_just_pressed("goals"):
+			open_postcards(m)
 		elif Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("move_right"):
 			# a chapter a page, then the achievements page
 			var dir := 1 if Input.is_action_just_pressed("move_right") else -1
@@ -1085,6 +1093,34 @@ static func tick_city_map(m: Node2D) -> bool:
 		m.details_idx = 0
 		_go_step(m, 2)
 		return true
+	return true
+
+
+static func postcards_page_count() -> int:
+	return maxi(1, int(ceil(float(Game.LEVELS.size()) / 6.0)))
+
+
+static func open_postcards(m: Node2D) -> void:
+	m.in_postcards = true
+	m.postcards_page = clampi(int(m.postcards_page), 0, postcards_page_count() - 1)
+	apply_menu_step(m)
+	Sfx.play("ui")
+
+
+static func close_postcards(m: Node2D) -> void:
+	m.in_postcards = false
+	apply_menu_step(m)
+	Sfx.play("ui")
+
+
+static func tick_postcards(m: Node2D) -> bool:
+	if back_pressed() or Input.is_action_just_pressed("goals"):
+		close_postcards(m)
+		return true
+	if Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("move_right"):
+		var dir := 1 if Input.is_action_just_pressed("move_right") else -1
+		m.postcards_page = wrapi(int(m.postcards_page) + dir, 0, postcards_page_count())
+		Sfx.play("ui")
 	return true
 
 

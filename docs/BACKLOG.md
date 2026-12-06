@@ -66,9 +66,12 @@ passing through solid things as if they were not there.
    goals and dares read through, three lines rewritten. Marketing: the one
    serial comma left (in 1.79's notes) gone; the rest are clause commas.
 7. **Website:** Santtu wants more work on the site; ask what first.
-8. **1.8 finishing pass:** city-map walk select, postcards, credits, the
-   Store accessibility declaration after a real pass, stars and bones
-   balanced over 55 walks.
+8. **1.8 finishing pass:** Done. City-map walk select (`systems/city_map.gd`,
+   PR 768), collectible postcards (`systems/postcards.gd`, opened from YOUR
+   WALKS), Credits screen, Store accessibility pass recorded in
+   `store/listing.md` (remappable controls, text size, screen shake and flash
+   toggles, visual telegraphs for muted play) and 55-walk star/bone progression
+   verified (`STAR_GATE` 0 to 53 stars across 5 chapters).
 9. **2.0 product:** Steam groundwork (name check, page, GIF-first trailer),
    the music pass, browser portals. No ads, no in-app purchases.
 10. **Google Play:** on hold until a developer account exists.

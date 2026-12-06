@@ -308,8 +308,12 @@ pasear perros
 - Privacy: collects no personal information. Policy text: see "Privacy
   policy" below.
 - Product declarations: alternate drives on, OneDrive backup on, Game Bar
-  recording on; everything else off. Accessibility stays off until there has
-  been a real accessibility pass (remappable controls, #9).
+  recording on. Accessibility pass completed (2026-12-06): custom input
+  remapping (keyboard and gamepad), adjustable text size (`TEXT SIZE`
+  normal/large), comfort toggles (`SCREEN SHAKE` and `FLASHES`, including storm
+  lightning) and playable without sound (all human events, gusts and chases are
+  telegraphed visually with speech bubbles and banners). Ready to declare those
+  accessibility tags in Partner Center on the next Store submission.
 - System requirements: Keyboard minimum, Xbox controller recommended,
   DirectX 11 minimum. Touch screen off: touch controls are untested on
   Windows. Memory, video memory and processor left unspecified (unmeasured).
