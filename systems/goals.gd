@@ -523,6 +523,9 @@ static func finish_walk(m: Node2D) -> void:
 		Ach.on_walk_finished(m, perfect)
 		var lines: Array = []
 		var star_gain: int = Game.stars(m.lvl) - m.run_pre_level_stars
+		PortalSdk.gameplay_stop()
+		if star_gain > 0 or perfect:
+			PortalSdk.happytime()
 		var head := ""
 		if Game.free_play:
 			head += I18n.t("results_free_play") + "   "
