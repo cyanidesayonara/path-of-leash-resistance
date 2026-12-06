@@ -412,6 +412,7 @@ static func start_walk(m: Node2D) -> void:
 		m.dog.apply_breed_shape()
 		m.dog.queue_redraw()
 	m.started = true
+	PortalSdk.gameplay_start()
 	m.begin_departure()
 	# the very first real walk, for a player who skipped the tutorial: the
 	# two buttons nobody would guess
@@ -537,6 +538,7 @@ static func open_pause(m: Node2D) -> void:
 	m.pause_view = ""
 	m.confirm_id = ""
 	m.dim.visible = true
+	PortalSdk.gameplay_stop()
 	Sfx.play("ui")
 
 
@@ -546,6 +548,7 @@ static func resume(m: Node2D) -> void:
 	m.pause_view = ""
 	m.confirm_id = ""
 	m.dim.visible = false
+	PortalSdk.gameplay_start()
 	Sfx.play("ui")
 
 
@@ -817,15 +820,23 @@ static func to_first_walk(m: Node2D) -> void:
 # Straight back into the same walk, skipping the menus: what "try again"
 # means. main._ready starts the walk when it finds this set.
 static func restart_walk(m: Node2D) -> void:
+	PortalSdk.gameplay_stop()
 	Game.quick_start = true
+	if (m.finished or m.failed) and not m.tutorial_mode:
+		PortalSdk.midgame_ad(func() -> void: reload(m))
+		return
 	reload(m)
 
 
 static func to_walk_select(m: Node2D) -> void:
+	PortalSdk.gameplay_stop()
 	Game.menu_step = 1
 	# out of the tutorial, the walk select opens on the first real walk
 	if m.tutorial_mode:
 		Game.level_id = "barri"
+	if (m.finished or m.failed) and not m.tutorial_mode:
+		PortalSdk.midgame_ad(func() -> void: reload(m))
+		return
 	reload(m)
 
 
