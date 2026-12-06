@@ -170,6 +170,21 @@ Cincuenta y cinco paseos por Barcelona y sus alrededores (El Barri, La Rambla, E
 Teclado, mando o táctil. Un jugador. Sin anuncios, sin compras, sin cuenta. Hecho con Godot por Santtu Nykänen.
 ```
 
+## What's new in 1.80
+
+For a devlog post or the top of the body. Everything since v1.79, from
+CHANGELOG.md. The Store's What's new is the short form of this.
+
+```
+- City-map walk select: press Tab / LB on the walk select screen to browse all 55 Barcelona and Catalonia walks on a stylized Trencadís map with coastline, Collserola hills, Besòs river, active-chapter routes and boss or chase markers.
+- Collectible postcards album: every walk where you earn at least one star unlocks a procedural Trencadís postcard with its campaign sky, neighborhood motif, postage stamp and star pips, collected in a paged album under YOUR WALKS (Tab / LB).
+- Solid objects pass: hydrants, bollards, waste bins and off-leash posts, rocks and water troughs are now solid across all 55 walks (Els Àngels' skateboards stay walkable on purpose), and Les Atraccions' queue stanchions and belts topple when you run into them (QUEUE DOWN!, TOPPLE combo).
+- Atmosphere, lighting and surface shader polish: warm night, dusk and dawn halation bloom around lamps and shopfronts, drifting golden-hour light shafts, layered water caustics, stone micro-bevel relief, animated wet-puddle ripples, storm sheet-lightning lift (gated by FLASHES), inner lamp-pool cores, hazy fog and calima lamp coronas and wet-paving reflection columns.
+- Character, NPC and world life polish: rain umbrellas tilt and wobble into wind gusts, NPC owners cast night phone-screen glow on their faces, dog and human puff breath in snow and your dog's bandana flutters with speed and wind gusts.
+- Text polish pass across all 2,400 entries and 165 subtitles in English, Catalan and Spanish: world sound pops start with a capital letter, five newer walks got full descriptive subtitles and three goal and dare lines were rewritten.
+- Fixed: off-leash grove trees now stay clear of dig spots and park props on every walk.
+```
+
 ## What's new in 1.79
 
 For a devlog post or the top of the body. Everything since v1.78, from

@@ -101,17 +101,18 @@ dog walking
 ### What's new in this version
 
 ```
-- All ten chases polished: the flood is a wall of water, the Dimoni's float and the correfoc burn and light up the street, La Molina's runaway snowcat has ears and whiskers, the vet staff glare over their masks, airport security comes through under a red alert and the boars' and goats' films are set in a real wood and on Montserrat's ledges.
-- Chases live in their world. The sweeper, the Dimoni, the snowcat and the flood knock over posts, benches and fountains and leave them lying. Montserrat's goats leap the low things and go round the tall ones, and nothing passes through anything solid. A threat left far behind comes back to loom at the top of the screen.
-- The five statue bosses: El Mamut wears his carved coat and wades into the lake, El Drac slithers round the hall's columns, Els Lleons and La Lleona keep clear of the bollards and planters and El Gat is Botero's fat bronze cat, in the fight and both films. The banner always says what the fight asks.
-- El Veterinari's second no-bump goal is now its chase goal: stay a leash length ahead of the staff.
-- Fixed: your human, pinned to a post by the leash, now steps round it, and no pickpocket starts work during a boss fight or a chase.
+- City-map walk select: browse all 55 Barcelona and Catalonia walks on a stylized Trencadís map with coastline, hills, chapter routes and boss or chase markers (press Tab/LB on walk select).
+- Collectible postcards: earn a Trencadís postcard for every walk you win a star on, with its sky, neighborhood motif, postage stamp and star pips, collected in a paged album under YOUR WALKS.
+- Solid world pass: hydrants, bollards, bins and off-leash posts, rocks and troughs are now solid (Els Àngels' skateboards stay walkable), and Les Atraccions' queue stanchions and belts topple when you run into them.
+- Atmosphere and world life: warm night and dusk lamp bloom, golden-hour light shafts, layered water caustics, animated wet-puddle ripples, storm sheet lightning (gated by FLASHES), hazy fog and calima lamp coronas, wind-tilted umbrellas, night phone glow on NPC owners, cold-weather breath puffs in snow and wind-reactive bandana flutter.
+- Text polish across all 2,400 lines in English, Catalan and Spanish: world sounds start with a capital letter, five newer walks got full descriptive subtitles and three goal and dare lines were rewritten.
+- Fixed: off-leash grove trees now stay clear of dig spots and park props on every walk.
 ```
 
 ### Notes for certification
 
 ```
-Update 1.79: chase and boss polish (threat looks, chase threats that knock over or go round solid things, bosses that keep clear of solids), one walk goal changed and two fixes; no new walks. Update 1.78: four new walks (Rambla del Poblenou, Les Tres Xemeneies, Fira de Santa Llúcia, Santa Coloma; 55 total), a campaign save reset for the 55-walk route (settings and keybinds kept), per-action keyboard/gamepad/trigger rebinding and automatic Xbox/PlayStation prompts, rooftop/room/woodland scenery past edges, redrawn El Gat and Fur-goneta and boss camera framing. Update 1.77: Girona (51st walk, La Lleona boss), Les Atraccions mascot chase, save reset. Update 1.76: eight walks (50 total), Perla/Duna, Catalan/Spanish localization, calima/gusts, accessibility. No change to capabilities, network use or data handling since 1.55.
+Update 1.80: 1.8 finishing pass and visual polish (city-map walk select, collectible postcards album, solid bollards/hydrants/off-leash props and toppling queue stanchions, atmosphere/lighting/surface shader upgrades, wind-tilted umbrellas, NPC night phone glow, snow breath puffs, text polish and completed accessibility pass); no new walks (55 total). Update 1.79: chase and boss polish, one walk goal changed and two fixes. Update 1.78: four new walks (55 total), campaign save reset, per-action keyboard/gamepad/trigger rebinding and automatic Xbox/PlayStation prompts. No change to capabilities, network use or data handling since 1.55.
 
 Path of Leash Resistance is a single-player Win32 desktop game built with the Godot engine (4.7), packaged as MSIX.
 
@@ -206,11 +207,12 @@ passejar gossos
 ### What's new in this version
 
 ```
-- Les deu persecucions polides: la riuada és un mur d'aigua, la carrossa del Dimoni i el correfoc cremen i il·luminen el carrer, la màquina desbocada de La Molina té orelles i bigotis de gat, el personal del veterinari mira amenaçador per sobre de la mascareta, la seguretat de l'aeroport arriba sota una alerta vermella i les pel·lícules dels senglars i les cabres passen en un bosc de debò i a les cornises de Montserrat.
-- Les persecucions viuen al seu món. L'escombradora, el Dimoni, la màquina de neu i la riuada tomben pals, bancs i fonts i els deixen a terra. Les cabres de Montserrat salten el que és baix i envolten el que és alt, i ja res no travessa res de sòlid. Una amenaça que queda molt enrere torna a treure el cap a dalt de la pantalla.
-- Els cinc caps estàtua: El Mamut llueix el pelatge esculpit i entra al llac, El Drac s'esmuny entre les columnes de la sala, Els Lleons i La Lleona s'aparten dels pilons i les jardineres i El Gat és el gat gras de bronze de Botero, al combat i a les dues pel·lícules. El rètol sempre diu què demana el combat.
-- La segona fita de no rebre cap cop d'El Veterinari ara és la de la persecució: avança't una corretja als infermers.
-- Corregit: el teu humà, clavat a un pal per la corretja, ara el rodeja, i cap carterista no comença a treballar durant un combat o una persecució.
+- Mapa de la ciutat per triar passeig: navega pels 55 passejos de Barcelona i Catalunya en un mapa estilitzat amb la costa, la serra, les rutes de capítol i les marques de caps i persecucions (Tab/LB a la selecció de passeig).
+- Àlbum de postals col·leccionables: guanya una postal per cada passeig on aconsegueixis almenys una estrella, amb el seu cel, el motiu del barri, el segell i les estrelles, dins ELS TEUS PASSEJOS.
+- Objectes sòlids: boques d'incendi, pilons, papereres i pals, roques i abeuradors sense corretja ara són sòlids (els monopatins d'Els Àngels continuen sent trepitjables) i els pals i cintes de les cues de Les Atraccions cauen en xocar-hi.
+- Atmosfera i vida al carrer: halo càlid als fanals de nit i al capvespre, raigs de sol daurats, càustiques a l'aigua, ones als bassals, llampecs llunyans en tempesta (subjectes a l'opció de llampecs), corones de boira i calitja, paraigües inclinats pel vent, llum de mòbil als amos de nit, baf a la neu i mocador que oneja amb el vent.
+- Poliment de textos en català, castellà i anglès: els sons del món comencen en majúscula, cinc passejos nous estrenen subtítols complets i tres línies de fites i reptes s'han reescrit.
+- Corregit: els arbres de les zones sense corretja ja no surten mai damunt dels punts per excavar.
 ```
 
 ## Current listing (es-ES)
@@ -295,11 +297,12 @@ pasear perros
 ### What's new in this version
 
 ```
-- Las diez persecuciones pulidas: la riada es un muro de agua, la carroza del Dimoni y el correfoc arden e iluminan la calle, la máquina desbocada de La Molina tiene orejas y bigotes de gato, el personal del veterinario mira amenazante por encima de la mascarilla, la seguridad del aeropuerto llega bajo una alerta roja y las películas de los jabalíes y las cabras transcurren en un bosque de verdad y en las cornisas de Montserrat.
-- Las persecuciones viven en su mundo. La barredora, el Dimoni, la máquina de nieve y la riada tumban postes, bancos y fuentes y los dejan en el suelo. Las cabras de Montserrat saltan lo bajo y rodean lo alto, y ya nada atraviesa nada sólido. Una amenaza que se queda muy atrás vuelve a asomar en lo alto de la pantalla.
-- Los cinco jefes estatua: El Mamut luce su pelaje esculpido y se mete en el lago, El Drac serpentea entre las columnas de la sala, Els Lleons y La Lleona esquivan bolardos y jardineras y El Gat es el gato gordo de bronce de Botero, en el combate y en las dos películas. El rótulo siempre dice lo que pide el combate.
-- El segundo objetivo de no recibir golpes de El Veterinari es ahora el de la persecución: sácale una correa de ventaja al personal.
-- Corregido: tu humano, clavado a un poste por la correa, ahora lo rodea, y ningún carterista empieza a trabajar durante un combate o una persecución.
+- Mapa de la ciudad para elegir paseo: recorre los 55 paseos de Barcelona y Cataluña en un mapa estilizado con la costa, la sierra, las rutas de capítulo y los iconos de jefes y persecuciones (Tab/LB en la selección de paseo).
+- Álbum de postales coleccionables: consigue una postal por cada paseo en el que ganes al menos una estrella, con su cielo, el motivo del barrio, el sello y las estrellas, dentro de TUS PASEOS.
+- Objetos sólidos: bocas de riego, bolardos, papeleras y postes, rocas y bebederos sin correa ahora son sólidos (los monopatines de Els Àngels siguen siendo pisables) y los postes y cintas de las colas de Les Atraccions se caen al chocar con ellos.
+- Atmósfera y vida en la calle: halo cálido en las farolas de noche y al atardecer, rayos de sol dorados, cáusticas en el agua, ondas en los charcos, relámpagos lejanos en tormenta (sujetos al ajuste de destellos), coronas en niebla y calima, paraguas inclinados por el viento, brillo de móvil en otros dueños de noche, vaho en la nieve y pañuelo que ondea con el viento.
+- Pulido de textos en español, catalán e inglés: los sonidos del mundo empiezan en mayúscula, cinco paseos nuevos estrenan subtítulos completos y tres líneas de objetivos y retos se han reescrito.
+- Corregido: los árboles de las zonas sin correa ya no aparecen nunca encima de los puntos para excavar.
 ```
 
 ## Properties
