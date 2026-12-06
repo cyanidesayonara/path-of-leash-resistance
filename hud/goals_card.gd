@@ -71,6 +71,14 @@ func _ready() -> void:
 # Under a menu (the dim is up: pause, settings, a walk card) the card fades
 # out, so the menu is the only thing on screen; it fades back on resume.
 const DIM_FADE := 6.0
+# Goal rows and the walk clock do not need 60 fps redraws; 15 Hz keeps meters
+# crisp while cutting card_data() + text layout work by 4x on WebGL. Toggling
+# open/closed or peaking redraws on the same frame.
+const REDRAW_STEP := 1.0 / 15.0
+
+var _redraw_t := REDRAW_STEP
+var _was_drawn := false
+var _was_open := false
 
 
 func _process(delta: float) -> void:
@@ -78,7 +86,19 @@ func _process(delta: float) -> void:
 	var under_menu: bool = main != null and main.dim != null and main.dim.visible \
 		and String(main.confirm_id) != "basics"
 	modulate.a = move_toward(modulate.a, 0.0 if under_menu else 1.0, delta * DIM_FADE)
-	if visible:
+	if not visible or modulate.a <= 0.001:
+		_was_drawn = false
+		return
+	var open_now: bool = Game.goals_expanded or (main != null and float(main.goals_peek) > 0.0)
+	if not _was_drawn or open_now != _was_open or AnimClock.frame_clock:
+		_was_drawn = true
+		_was_open = open_now
+		_redraw_t = 0.0
+		queue_redraw()
+		return
+	_redraw_t += delta
+	if _redraw_t >= REDRAW_STEP:
+		_redraw_t = 0.0
 		queue_redraw()
 
 
