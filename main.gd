@@ -1385,6 +1385,8 @@ var in_credits := false
 var credits_scroll := 0.0
 var in_city_map := false
 var city_map_sel := ""
+var in_postcards := false
+var postcards_page := 0
 var in_settings := false
 var in_controls := false
 var settings_idx := 0
@@ -7042,6 +7044,9 @@ func _shot_menu(which: String) -> void:
 		"city_map":
 			menu_step = 1
 			MenuFlow.open_city_map(self)
+		"postcards":
+			menu_step = 1
+			MenuFlow.open_postcards(self)
 		"pause":
 			_skip_title()
 			MenuFlow.open_pause(self)
