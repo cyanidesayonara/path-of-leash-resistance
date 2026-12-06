@@ -822,7 +822,7 @@ static func to_first_walk(m: Node2D) -> void:
 static func restart_walk(m: Node2D) -> void:
 	PortalSdk.gameplay_stop()
 	Game.quick_start = true
-	if (m.finished or m.failed) and not m.tutorial_mode:
+	if (m.finished or m.phone_hp <= 0) and not m.tutorial_mode:
 		PortalSdk.midgame_ad(func() -> void: reload(m))
 		return
 	reload(m)
@@ -834,7 +834,7 @@ static func to_walk_select(m: Node2D) -> void:
 	# out of the tutorial, the walk select opens on the first real walk
 	if m.tutorial_mode:
 		Game.level_id = "barri"
-	if (m.finished or m.failed) and not m.tutorial_mode:
+	if (m.finished or m.phone_hp <= 0) and not m.tutorial_mode:
 		PortalSdk.midgame_ad(func() -> void: reload(m))
 		return
 	reload(m)
