@@ -104,14 +104,21 @@ const COLOM_DOVE_OFFSETS: Array[Vector2] = [
 
 # 4 Fantastical Chimney-Pot Sculpture offsets inside El Drac gallery (rope poles)
 const DRAC_SCULPTURE_OFFSETS: Array[Vector2] = [
-	Vector2(240.0, 420.0), # Spiral Helix Chimney with glazed emerald mosaic
+	Vector2(300.0, 455.0), # Spiral Helix Chimney with glazed emerald mosaic
 	Vector2(520.0, 410.0), # Mushroom-Cap Chimney with sunflower yellow & cobalt mosaic
 	Vector2(260.0, 240.0), # Conical Pyramid Chimney with terracotta & cream mosaic
 	Vector2(500.0, 220.0), # Dragon-Spine Totem Chimney with crimson & gold crest
 ]
 
-# The Mosaic Dragon / Salamander ("El Drac") resting on curved trencadís bench
-const DRAC_SALAMANDER_POS := Vector2(380.0, 180.0)
+# The salamander on his stair in the west of the room, nose toward the middle:
+# solid, as a statue is (build_layer gives him a body), and greeted by
+# coming nose to nose with him at DRAC_GREET_POS
+const DRAC_SALAMANDER_POS := Vector2(140.0, 270.0)
+const DRAC_SALAMANDER_DIR := Vector2(0.3, 0.954)
+const DRAC_GREET_POS := DRAC_SALAMANDER_POS + DRAC_SALAMANDER_DIR * 165.0
+const DRAC_BODY_R := 40.0
+const DRAC_BODY_LEN := 210.0
+const DRAC_GREET_R := 46.0
 
 static var droop_t: Array[float] = [0.0, 0.0, 0.0, 0.0]
 static var ladder_cooldown: Array[float] = [0.0, 0.0, 0.0]
@@ -218,14 +225,32 @@ static func build_layer(m: Node2D) -> void:
 		cs.shape = sh
 		cs.position = r.position + r.size * 0.5
 		walls.add_child(cs)
+	if is_drac:
+		# the salamander is stone: nobody walks through him
+		var body := CollisionShape2D.new()
+		var cap := CapsuleShape2D.new()
+		cap.radius = DRAC_BODY_R
+		cap.height = DRAC_BODY_LEN
+		body.shape = cap
+		body.position = o + DRAC_SALAMANDER_POS + DRAC_SALAMANDER_DIR * 10.0
+		body.rotation = DRAC_SALAMANDER_DIR.angle() - PI * 0.5
+		walls.add_child(body)
+		# and the curl of his tail, off to the side of the body
+		var tail := CollisionShape2D.new()
+		var tc := CircleShape2D.new()
+		tc.radius = 30.0
+		tail.shape = tc
+		tail.position = o + DRAC_SALAMANDER_POS - DRAC_SALAMANDER_DIR * 105.0 - DRAC_SALAMANDER_DIR.orthogonal() * 45.0
+		walls.add_child(tail)
 	m.add_child(walls)
 
 	# Add visual DetourLayer
 	var layer := Node2D.new()
 	layer.name = "DetourLayer"
 	layer.set_script(load("res://world/detour_layer.gd"))
-	# the gallery's floor and its props, under the pair (z 10) and the rope
-	layer.z_index = 9
+	# the gallery's floor and its props, under the pair (z 10) and under the
+	# rope too (z 5, world/level_build.gd): at 9 every room's floor covered it
+	layer.z_index = 4
 	m.add_child(layer)
 	layer.setup(m)
 	m.detour_layer = layer
@@ -255,8 +280,8 @@ static func tick(m: Node2D, delta: float) -> void:
 		# 1. Update The Mosaic Dragon ("El Drac")
 		if drac_cooldown > 0.0:
 			drac_cooldown = maxf(0.0, drac_cooldown - delta)
-		var drac_p: Vector2 = o + DRAC_SALAMANDER_POS
-		if dp.distance_to(drac_p) < 42.0 and drac_cooldown <= 0.0:
+		var drac_p: Vector2 = o + DRAC_GREET_POS
+		if dp.distance_to(drac_p) < DRAC_GREET_R and drac_cooldown <= 0.0:
 			drac_cooldown = 1.0
 			m.drac_dragon_greeted += 1
 			_play_sfx(m, "star", 1.35)
@@ -371,6 +396,14 @@ static func enter(m: Node2D) -> void:
 
 	var o: Vector2 = origin_for(m)
 	var is_estel: bool = m.detour_kind == "estel"
+
+	# La Rambla's crowd steers by the walk's edges, which in here are the
+	# room's walls: left alone it would walk in after her. It stays out on
+	# the street (main skips the crowd while a room is open, and fills it in
+	# again round the camera once she is back out).
+	for g: String in ["tourists", "pickpockets"]:
+		for n: Node in m.get_tree().get_nodes_in_group(g):
+			n.queue_free()
 
 	# Move pair inside gallery
 	m.dog.global_position = o + ROOM_ENTRY

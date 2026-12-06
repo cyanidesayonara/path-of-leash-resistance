@@ -6896,7 +6896,9 @@ func _physics_process(delta: float) -> void:
 	_squirrels(delta)
 	if rambla():
 		_tick_rambla(delta)
-	if crowded():
+	# the crowd fills in round the camera: not inside an art room off La
+	# Rambla, where it would walk (and pick pockets) on the gallery floor
+	if crowded() and not detour_active:
 		_tick_crowd(delta)
 	if lvl == "spook" and not tutorial_mode:
 		_tick_castanyada_queue()
