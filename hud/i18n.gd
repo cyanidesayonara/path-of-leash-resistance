@@ -132,6 +132,8 @@ const T := {
 	"verb_browse": {"en": "browse", "ca": "passa", "es": "pasar"},
 	"verb_choose_walk": {"en": "choose", "ca": "tria", "es": "elegir"},
 	"verb_wardrobe": {"en": "wardrobe", "ca": "armari", "es": "armario"},
+	"verb_city_map": {"en": "map", "ca": "mapa", "es": "mapa"},
+	"city_map_title": {"en": "BARCELONA & CATALONIA", "ca": "BARCELONA I CATALUNYA", "es": "BARCELONA Y CATALUÑA"},
 	"verb_main_menu": {"en": "main menu", "ca": "menú", "es": "menú"},
 	"verb_change": {"en": "change", "ca": "canvia", "es": "cambiar"},
 	"verb_new_look": {"en": "new look", "ca": "un altre look", "es": "otro look"},

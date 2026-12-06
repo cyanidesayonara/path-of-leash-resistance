@@ -1383,6 +1383,8 @@ var in_progress_view := false
 var progress_chapter := 0        # the chapter YOUR WALKS shows
 var in_credits := false
 var credits_scroll := 0.0
+var in_city_map := false
+var city_map_sel := ""
 var in_settings := false
 var in_controls := false
 var settings_idx := 0
@@ -7037,6 +7039,9 @@ func _shot_menu(which: String) -> void:
 			for a in OS.get_cmdline_user_args():
 				if a.begins_with("--shot-scroll="):
 					credits_scroll = maxf(0.0, float(a.substr(14)))
+		"city_map":
+			menu_step = 1
+			MenuFlow.open_city_map(self)
 		"pause":
 			_skip_title()
 			MenuFlow.open_pause(self)
