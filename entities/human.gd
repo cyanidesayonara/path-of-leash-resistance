@@ -1524,6 +1524,12 @@ func _draw_shapes() -> void:
 			for sg2: float in [-1.0, 1.0]:
 				_b.draw_circle(head + fd * 5.9 + side * 3.2 * sg2, 2.4, Color(0.08, 0.08, 0.10))
 			_b.draw_line(head + fd * 5.9 + side * 1.0, head + fd * 5.9 - side * 1.0, Color(0.08, 0.08, 0.10), 1.0)
+		if Game.weather == "snow":
+			var hc := fposmod(t + 0.9, 2.7)
+			if hc < 0.95:
+				var hf2 := hc / 0.95
+				var bp := head + fd * (9.0 + hf2 * 11.0) + Vector2(0.0, -hf2 * 4.5)
+				_b.draw_circle(bp, 2.6 + hf2 * 3.2, Color(0.95, 0.97, 1.0, sin(hf2 * PI) * 0.28))
 		# the phone, held out front until an arrival puts it in the pocket
 		var away := clampf(phone_away, 0.0, 1.0)
 		var glow := (0.55 + 0.2 * sin(t * 7.3)) * (1.0 - away)
