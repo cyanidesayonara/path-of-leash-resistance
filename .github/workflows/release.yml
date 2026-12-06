@@ -129,6 +129,16 @@ jobs:
           ./Godot_v4.7-stable_linux.x86_64 --headless --path . --export-release "Web" build/web/index.html
           test -f build/web/index.wasm
 
+      # Optional separate portal build for CrazyGames (attached to GitHub release
+      # only; itch.io, website /play and Microsoft Store stay 100% ad-free).
+      - name: Export the CrazyGames web build
+        run: |
+          set -euo pipefail
+          mkdir -p build/crazygames
+          ./Godot_v4.7-stable_linux.x86_64 --headless --path . --export-release "Web (CrazyGames)" build/crazygames/index.html
+          test -f build/crazygames/index.wasm
+          grep -q "sdk.crazygames.com/crazygames-sdk-v3.js" build/crazygames/index.html
+
       # The downloadable build, which is what the itch app actually serves.
       # Built here rather than locally because the full export template pack
       # is ~1GB and CI already downloads it for the web export.
@@ -156,6 +166,7 @@ jobs:
         run: |
           set -euo pipefail
           cd build/web && zip -q -r ../../leash-resistance-web.zip . && cd ../..
+          cd build/crazygames && zip -q -r ../../leash-resistance-crazygames.zip . && cd ../..
           cd build/win && zip -q -r ../../leash-resistance-windows.zip . && cd ../..
 
       # itch goes FIRST: shipping the playable build is the point, and it
@@ -196,6 +207,7 @@ jobs:
         with:
           files: |
             leash-resistance-web.zip
+            leash-resistance-crazygames.zip
             leash-resistance-windows.zip
           generate_release_notes: true
 
