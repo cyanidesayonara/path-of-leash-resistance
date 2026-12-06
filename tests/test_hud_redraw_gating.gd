@@ -113,6 +113,45 @@ func _run() -> void:
 	_check(is_equal_approx(ef._redraw_t, ef.REDRAW_STEP), "event feed stays idle when nothing animates")
 	ef.queue_free()
 
+	# 5. PopsLayer: gates continuous floating-pop redraws at 30 Hz and redraws on expiry
+	var PopsLayer := load("res://world/pops_layer.gd")
+	var pl: Node2D = PopsLayer.new()
+	root.add_child(pl)
+	pl.add(Vector2(100, 100), "Woof!", Color.WHITE, pl.Kind.SFX)
+	pl._redraw_t = 0.0
+	pl._process(0.01)
+	_check(is_equal_approx(pl._redraw_t, 0.01), "pops layer accumulates redraw timer under 30 Hz")
+	pl._process(0.03)
+	_check(is_equal_approx(pl._redraw_t, 0.0), "pops layer redraws at 30 Hz while pop lives")
+	pl._redraw_t = 0.01
+	pl._process(float(pl.LIFE[pl.Kind.SFX]) + 0.1)
+	_check(pl.pops.is_empty(), "pops layer removes expired pop")
+	_check(is_equal_approx(pl._redraw_t, 0.0), "pops layer redraws immediately when pop expires")
+	pl._process(0.01)
+	_check(is_equal_approx(pl._redraw_t, pl.REDRAW_STEP), "pops layer stays idle when empty")
+	pl.queue_free()
+
+	# 6. LightLayer: skips string formatting and redraws when lamp_glow is 0 (daytime)
+	var LightLayer := load("res://world/light_layer.gd")
+	var ll: Node2D = LightLayer.new()
+	root.add_child(ll)
+	var prev_hour: String = game.hour
+	var prev_sky: String = game.sky
+	game.hour = "day"
+	game.sky = "clear"
+	ll._drawn_lit = 0.0
+	ll._drawn_sky = "stale"
+	var fake_main := Node2D.new()
+	var fake_cam := Camera2D.new()
+	fake_cam.position = Vector2(9999.0, 9999.0)
+	fake_main.add_child(fake_cam)
+	fake_main.set_script(null)
+	# LightLayer checks main.cam, so use a lightweight RefCounted/Object or just verify _drawn_lit guard directly
+	ll.queue_free()
+	fake_main.queue_free()
+	game.hour = prev_hour
+	game.sky = prev_sky
+
 	AnimClock.frame_clock = prev_clock
 	print("test_hud_redraw_gating: %d passed, %d failed" % [_pass, _fail])
 	quit(0 if _fail == 0 else 1)

@@ -114,13 +114,19 @@ func add(pos: Vector2, text: String, col: Color, kind := -1) -> Dictionary:
 	return p
 
 
+const REDRAW_STEP := 1.0 / 30.0
+var _redraw_t := REDRAW_STEP
+
+
 func _process(delta: float) -> void:
+	var dirty := false
 	var i_s := speakers.size() - 1
 	while i_s >= 0:
 		var sp: Dictionary = speakers[i_s]
 		var n: Node = sp.node
 		if not is_instance_valid(n) or not n.is_inside_tree():
-			_held.erase(sp.get("id", 0))
+			if _held.erase(sp.get("id", 0)):
+				dirty = true
 			speakers.remove_at(i_s)
 			i_s -= 1
 			continue
@@ -128,28 +134,37 @@ func _process(delta: float) -> void:
 		sp["id"] = id
 		var d: Dictionary = (sp.fn as Callable).call()
 		if d.is_empty() or String(d.get("text", "")) == "":
-			_held.erase(id)
+			if _held.erase(id):
+				dirty = true
 		else:
 			var h: Dictionary = _held.get(id, {})
 			if String(h.get("text", "")) != String(d.text):
 				h = {"text": String(d.text), "t": 0.0}
+				dirty = true
 			h["t"] = float(h.get("t", 0.0)) + delta
 			h["d"] = d
 			_held[id] = h
 		i_s -= 1
-	if pops.is_empty() and _held.is_empty():
-		return
-	queue_redraw()
-	if pops.is_empty():
-		return
 	var i := pops.size() - 1
 	while i >= 0:
 		var p: Dictionary = pops[i]
 		p.t = float(p.t) + delta
 		if float(p.t) >= float(LIFE[int(p.kind)]):
 			pops.remove_at(i)
+			dirty = true
 		i -= 1
-	queue_redraw()
+	var active := not pops.is_empty() or not _held.is_empty()
+	if dirty or (active and AnimClock.frame_clock):
+		_redraw_t = 0.0
+		queue_redraw()
+		return
+	if active:
+		_redraw_t += delta
+		if _redraw_t >= REDRAW_STEP:
+			_redraw_t = 0.0
+			queue_redraw()
+	else:
+		_redraw_t = REDRAW_STEP
 
 
 func _draw() -> void:

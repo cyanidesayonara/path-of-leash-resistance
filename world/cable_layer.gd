@@ -15,21 +15,35 @@ const STATION := Color(0.84, 0.80, 0.72)
 const ROOF := Color(0.42, 0.40, 0.38)
 const SHADOW := Color(0, 0, 0, 0.18)
 
+const REDRAW_STEP := 1.0 / 30.0
 var main: Node2D
+var _redraw_t := REDRAW_STEP
+var _was_visible := false
 
 
 func setup(m: Node2D) -> void:
 	main = m
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if main == null:
 		return
 	var cy: float = main.cam.position.y
 	var top: float = minf(main.cable_low.y, main.cable_top.y) - 500.0
 	var bottom: float = maxf(main.cable_low.y, main.cable_ticket_pos.y) + 500.0
 	if main.cable_riding or (cy > top and cy < bottom):
-		queue_redraw()
+		if not _was_visible or AnimClock.frame_clock:
+			_was_visible = true
+			_redraw_t = 0.0
+			queue_redraw()
+			return
+		_redraw_t += delta
+		if _redraw_t >= REDRAW_STEP:
+			_redraw_t = 0.0
+			queue_redraw()
+	else:
+		_was_visible = false
+		_redraw_t = REDRAW_STEP
 
 
 # the cable's sag at fraction f along it, the same curve the cabin rides

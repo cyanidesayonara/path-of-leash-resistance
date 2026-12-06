@@ -127,17 +127,38 @@ func _process(delta: float) -> void:
 			_credits_clip.scale = Vector2(sc, sc)
 			_credits_clip.queue_redraw()
 	if s != "walking" or _drawn != "walking" or fading:
-		queue_redraw()
+		var live_anim: bool = s != _drawn or fading or _open_t < 1.0 \
+			or s == "credits" or s == "shop" or AnimClock.frame_clock
+		if live_anim:
+			_idle_t = 0.0
+			queue_redraw()
+		else:
+			_idle_t += delta
+			if _idle_t >= IDLE_REDRAW:
+				_idle_t = 0.0
+				queue_redraw()
+	else:
+		_idle_t = IDLE_REDRAW
 	_drawn = s
+
+
+func _input(ev: InputEvent) -> void:
+	if _drawn == "walking" or _drawn == "":
+		return
+	if ev is InputEventKey or ev is InputEventJoypadButton or ev is InputEventMouseButton or ev is InputEventScreenTouch:
+		_idle_t = 0.0
+		queue_redraw()
 
 
 const FADE_S := 0.6
 const OPEN_S := 0.14
+const IDLE_REDRAW := 1.0 / 20.0
 var _drawn := ""
 var _fade := 0.0
 var _fade_from := ""
 var _open_t := 1.0
 var _shop_t := 0.45
+var _idle_t := IDLE_REDRAW
 
 
 func _card_pop(center: Vector2) -> void:
