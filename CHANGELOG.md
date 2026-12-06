@@ -2,6 +2,438 @@
 
 Append-only session history, newest first.
 
+## 2026-12-06 - Postcards album and 1.8 finishing pass
+
+- Added `systems/postcards.gd`, a collectible Trencadís postcard album for all 55 walks (unlocked at 1+ star, showing each walk's campaign sky, neighbourhood motif, postage stamp and star pips), opened from YOUR WALKS via `goals` (`--shot-menu=postcards`).
+- Recorded the completed accessibility pass in `store/listing.md` and marked Backlog item 8 Done in `docs/BACKLOG.md`.
+- Added `tests/test_postcards.gd` (registered in `tests/ci.d/postcards.txt`).
+
+## 2026-12-06 - PoLR 2 visual pipeline and distribution options
+
+- Updated `docs/polr2.md` with the Godot 4 Forward+, Blender-via-Python + PBR materials, rigged character + Mixamo/secondary-motion and `MultiMeshInstance3D`/LOD performance plan.
+- Documented distribution and monetization options (paid ad-free Store/Steam, HTML5 portals like CrazyGames/Poki and a native Roblox Studio/Luau 3D track).
+
+## 2026-12-06 - City-map walk select
+
+- Added `systems/city_map.gd`, a stylized Trencadís map of Barcelona and Catalonia with geographic pins for all 56 walks, Mediterranean coastline, Collserola ridge, Besòs river, active-chapter route trail, boss/chase/mastery markers and directional navigation.
+- Wired the City Map view into `hud/menu_flow.gd`, `hud/menu_screen.gd`, `main.gd` (including `--shot-menu=city_map`) and `hud/i18n.gd` (`en`/`ca`/`es`), toggled from walk select via the `goals` action.
+- Added `tests/test_city_map.gd` (1,665 checks, registered in `tests/ci.d/city-map.txt`).
+
+## 2026-12-06 - Character, NPC and world life polish
+
+- Tilted rain umbrellas into wind gusts with subtle gust wobble (`main.gd/_brolly_canopy`).
+- Added night phone-screen glow and face illumination to NPC owners (`entities/human_appearance.gd`).
+- Added cold-weather breath puffs in snow for both dog and human (`entities/dog.gd`, `entities/human.gd`).
+- Added speed- and wind-reactive bandana flutter while keeping `preview_mode` static (`entities/dog.gd/_bandana_points`).
+- Added `tests/test_character_life.gd` (registered in `tests/ci.d/character-life.txt`).
+
+## 2026-12-05 - Atmosphere, lighting and surface shader polish
+
+- Added warm night/dusk/dawn halation bloom, golden-hour light shafts, layered water caustics, stone micro-bevel relief, animated wet-puddle ripples and storm sheet-lightning lift (gated by `Game.flashes`) to `hud/grade.gdshader` and `systems/sky.gd`.
+- Added inner lamp-pool cores, hazy fog/calima coronas and soft wet-paving reflection columns to `world/light_layer.gd`.
+- Added `tests/test_atmosphere_polish.gd` (registered in `tests/ci.d/atmosphere-polish.txt`).
+
+## 2026-12-03 - Text polish: every line in the game's voice
+
+- Sounds and exclamations over the world start with a capital ("Treed!",
+  "Quack!", "¡Al árbol!"), in every language; scores keep their lower-case
+  word on the chip ("marked! +3").
+- New subtitles for five walks, a line about the place rather than a list:
+  Girona ("Painted houses along the Onyar"), Rambla del Poblenou ("Horchata
+  under the plane trees"), Les Tres Xemeneies ("Skate ramps under the
+  chimneys"), Santa Coloma ("A steep market and a domino game") and Els
+  Encants ("Flea market under a mirror roof"), in Catalan and Spanish too.
+  El Laberint d'Horta's Spanish subtitle was half Catalan.
+- Goals: "Kiss the lioness's behind" (it read as a preposition) and "Sniff
+  3 houses along the Onyar". The snorkeler's dare offer is short again.
+- The two off-leash signs whose gloss started in lower case, the walk
+  card's hints and the results card's Phone label start with a capital;
+  three Spanish lines gain their opening marks; the combo lesson loses a
+  serial comma, as does 1.79's What's new.
+- `tools/text_lint.py` checks every entry and subtitle for serial commas,
+  British spelling, lower-case starts, Spanish opening marks and stray
+  space, on every push (CI's attribution job). The website follows the new
+  subtitles and goals.
+
+## 2026-12-03 - Solid objects: what stands up is solid, or falls over
+
+- Hydrants, which many walks draw as bollards, were drawn standing with a
+  shadow and walked through like paint: 265 of 351 on 51 walks. Every one is
+  solid now (Els Àngels' are skateboards lying on the plaza and stay
+  walkable), and a chase that knocks one over takes its body with it.
+- In the off-leash areas, posts (the plaça's cast-iron bollards), rocks and
+  the water trough are solid too. Digs and shrubs stay walkable, and every
+  dog still sniffs, marks and drinks at them from any side.
+- Les Atraccions' queue mazes give way: run into a belt or a stanchion and
+  it goes over the way you were going, its belts drop to the ground, the
+  leash slips off it and someone shouts QUEUE DOWN! Your human can do it
+  too ("Oops! Sorry!").
+- L'Estació's bins are solid where they are drawn: two had their bodies
+  pulled off them, one onto the far side of the wall.
+- `tools/solid_audit.gd` lists, for every walk, each kind of upright thing
+  and how many of them the dog and your human walk through.
+
+## 2026-12-03 - Picked tests follow what a diff touches
+
+- `tools/pick_tests.py` reads the diff's own lines as well as its file
+  names: a change touching the walkers' blocker lists or route code
+  (`bypasser_blockers`, `route_blockers`, `configure_route` and the like)
+  picks every pair, rider and route test. Both failures the full CI caught
+  before 1.79 would have been picked on their pull requests.
+- 1.79 is live on the Store; its What's new is in Past What's new.
+
+## 2026-12-03 - 1.79 is out
+
+- AGENTS.md and README name v1.79 as the last tag. The backlog records the
+  release (itch, and the Store in certification) and the two failures the
+  full CI caught that the pull requests' picked tests had missed, with a
+  note to widen `tools/pick_tests.py` for changes to the walkers' routes.
+
+## 2026-12-02 - Release notes for 1.79
+
+- The Store's What's new (English, Catalan and Spanish), its certification
+  notes and the itch page's devlog notes describe 1.79: the chase and boss
+  polish, El Veterinari's chase goal and two fixes. 1.78's Store notes move to
+  Past What's new.
+- AGENTS.md names v1.78 as the last tag and v1.79 as the next.
+
+## 2026-12-02 - The pair-route test reads main.route_blockers
+
+- `tests/test_pair_pond_avoidance.gd` checked main's source for pairs
+  routing on `bypasser_blockers`; since they route on `route_blockers()`
+  (built from it, without the chase threats' extra trees and furniture), it
+  checks for that. Found by the second full CI run before 1.79.
+
+## 2026-12-02 - Walkers route as before, and a clamber ends clear
+
+- Walkers with their dogs and riders go back to routing round what they did
+  before the chase threats learned about every tree and piece of furniture.
+  A row of trees across El Barri's yard left a pair arriving through the
+  gate no lane at all, so it turned back; riders lost spawns the same way.
+  The chase threats and bosses still see every tree and piece of furniture.
+- A mascot, vet or goat that clambers over a post hard by the path's edge
+  carries on until she is clear of it, instead of coming down on top of it
+  and standing there.
+- Found by the full CI run before 1.79 (`test_pair_park_traffic`), which a
+  pull request's picked tests had not run.
+
+## 2026-12-02 - ChaseSquad rubber-band pull and mascots
+
+- `HomeChase.loom_pull` (`systems/home_chase.gd`) now passes `pull_speed` into
+  `ChaseSquad` (`systems/chase_squad.gd`) during `advance()`, and still moves
+  `front_y` after it, so jams and fear read as before, so foot-squad
+  chasers (Les Atraccions' mascots, Els Porcs, the vet, the goats) sprint
+  smoothly with the rubber band instead of lagging behind `front_y` and
+  teleporting.
+- Guarded `ChaseSquad.SNAP` against teleporting a flopping/slipped member and
+  gave `ChaseSquad._resolve()` six passes with early-out so compact queue-post
+  mazes converge cleanly (`atraccions`: `0 ghost, 0 standing, 0 unlisted`).
+- Added a live rubber-band squad test in `tests/test_mascots.gd`.
+
+## 2026-12-02 - Boss pass: La Lleona
+
+- La Lleona (`systems/boss_lleona.gd`) now pushes clear of the planters,
+  hydrant and other plaza solids while stalking, bounding and retreating
+  (`0 ghost, 0 standing, 0 unlisted` in `tools/threat_ghosts.gd`).
+- The boss banner now stays on the fight across stalking, attacks, tangles and
+  column hold in all three languages instead of falling back to dog chores.
+- Added `tools/boss_shots_lleona.gd` for capturing every beat of the fight.
+
+## 2026-12-02 - Goal audit
+
+- El Veterinari's "Escape the vet without getting bumped" was the same goal
+  as "Get yourself home without a bump" on the same walk. It is now the
+  vet's chase goal, as every chase walk has one: "Stay a leash length ahead
+  of the vet staff" (in Catalan and Spanish too). Anyone who already had it
+  keeps it.
+- The autowalk bot now passes Els Lleons as it passes the other statue
+  bosses, so El Port is played to the end by the walk checks.
+- `tools/goal_audit.gd`: whether every goal on every walk can be met. A
+  static pass (every walk has its own list, every goal is defined, every
+  counter a goal reads is raised somewhere, no walk asks for one goal twice),
+  a probe that stands the dog at each thing a counted goal counts and does
+  the goal's action (stalls, trees, poles, coves, lavender beds, hydrants,
+  dropped snacks), and a played pass with the autowalk bot. The static pass
+  runs in CI (`tests/test_goal_audit.gd`).
+
+## 2026-12-02 - El Gat cutscenes: Botero polish
+
+- Upgraded `BronzeCat.side()`, `BronzeCat._face_side()`, `BronzeCat.lying()`
+  (`entities/bronze_cat.gd`) and `intro/film_plinth.gd` so El Gat matches his
+  Botero look across both Raval cutscenes: softer bronze shadow wash, thicker
+  tail, seamless shoulder and thigh rolls over the pillar legs, smaller
+  wide-set stub ears, sculpted nose bridge, heavy-lidded eyes and matching
+  plinth plaque colors.
+
+## 2026-12-02 - Boss pass: El Gat
+
+- El Gat (`systems/boss_gat.gd`) now lands clear of his start plinth after
+  waking and pushes clear of benches, terraces, palms, the kiosk and his
+  plinths while prowling, skidding, chasing yarn and retreating (`0 ghost,
+  0 standing, 0 unlisted` in `tools/threat_ghosts.gd`).
+- Polished `entities/bronze_cat.gd` to match the real Gat de Botero: warm
+  burnished bronze shading, elongated barrel and chest, smaller stub ears,
+  fuller cheek pillows and chin, stiff cast-bronze whisker rods and a
+  rubbed-gold nose.
+- The boss banner now stays on the fight across prowling, skidding and
+  leg-wrapping in all three languages instead of falling back to dog chores.
+- Updated `tools/boss_shots.gd` to skip intro/victory films and added solids
+  and banner regression checks in `tests/test_boss_gat.gd`.
+
+## 2026-12-01 - Chases: zero stray ghosts across all ten chases, plus boss audit
+
+- Fixed `ChaseSquad._resolve` to resolve away from corridor edges instead of
+  being clamped back into edge-adjacent blockers, clearing the remaining stray
+  ghosts on `vet`, `aeroport` and `atraccions` (all ten chases now audit at
+  `0 ghost, 0 standing, 0 unlisted`).
+- Extended `tools/threat_ghosts.gd` to audit all five boss fights (`ciutadella`,
+  `port`, `guell`, `girona`, `raval`) and to use true circle-vs-circle checks
+  for circular blockers.
+- Recorded the `TownMapV2` schema alignment notes from `portfolio-site` in
+  `docs/polr2.md`.
+
+## 2026-12-01 - Eight pull requests a day, and Godot 4 for PoLR 2
+
+- `docs/ci-budget.md` and the `polr-ship` skill allow at most 8 pull
+  requests a day (was 4), still 2 open at once.
+- PoLR 2 will be built in Godot 4 (`docs/polr2.md`), and `docs/BACKLOG.md`
+  says where the rubber band stands.
+
+## 2026-12-01 - PoLR 2 plan: lessons from the portfolio's 3D walk
+
+- `docs/polr2.md` gains what the portfolio site's 3D Badalona walk proved
+  (the rope in 3D, a camera that shows it, layout as data, flat draw calls,
+  logic apart from looks, a test API on the live game) and what hurt there
+  (giant orchestrators, placements spread over constants, a rope with no
+  height, budgets checked by hand). The milestones and the decisions are
+  updated to match.
+
+## 2026-12-01 - La Ciutadella: El Mamut in his coat
+
+- El Mamut no longer reads as a ribbed shell from above. His back is a
+  smooth dome, broad over the shoulder hump and narrowing to the rump, and
+  the statue's carved hair hangs in locks over his flanks, with a tail and
+  its tuft that swing while he is awake.
+- Awake, a heavy stone brow frowns down over his eyes toward the trunk, and
+  enraged his red eyes glow under it.
+- Charged into the lake, he wades: the water rings his flanks, foam churns
+  round him and his feet are under it, instead of him standing on the water.
+- `tools/boss_shots_mamut.gd` photographs every beat of his fight without
+  playing up to it, as `tools/boss_shots.gd` does El Gat's.
+- The bosses' title cards say it plainly: "The stone mammoth has awoken",
+  and the same for the salamander, the bronze cat and the stone lioness, in
+  all three languages.
+- Unneeded commas before "and" and "or" are gone from the game's text: a
+  list's last comma in the dare help, and the ones splitting short lines
+  (the skater goal, the mascots' catch card, the edge and manhole loss
+  lines, the dare offers and Carrer de Blai's subtitle, which the website
+  repeats).
+- The same for the Store listing (all three languages), the itch page, the
+  README and the website: a list's last comma is gone everywhere, as are
+  the commas splitting short lines, kept only where a line would misread
+  without one. Girona's walk page says "colored" and "center".
+
+## 2026-12-01 - Boss pass: Els Lleons
+
+- Els Lleons (`systems/boss_lleons.gd`) now push clear of bollards, plinths,
+  posts and the crane while prowling, pincering and rushing (`0 ghost,
+  0 standing, 0 unlisted` in `tools/threat_ghosts.gd`).
+- The boss banner now stays on the fight across prowl, strikes, roars, rushes
+  and tangles in all three languages instead of falling back to dog chores.
+- Added `tools/boss_shots_lleons.gd` for capturing every beat of the fight.
+
+## 2026-12-01 - Chases: Montserrat's goats leap
+
+- Montserrat's wild goat herd (`entities/goat_threat.gd`) now runs through
+  `ChaseSquad` with `leap_low = true`: each goat bounds in a parabolic hop
+  over low obstacles (benches, bollards, small props) and steers round tall
+  ones (posts, trees, rocks).
+- `THREAT GHOSTS` audit on `montserrat` now reports `0 ghost, 0 standing, 0 unlisted`.
+
+## 2026-12-01 - Chases: every solid thing on the threats' list
+
+- Appended each walk's trees and authored `wrap_rects()` furniture (including
+  the challenger prop) to `bypasser_blockers` after entity setup, so chase
+  threats and routes see every solid the leash meets (`0 UNLISTED` across all
+  ten chase walks, down from 89).
+- Small furniture props (`prop_*`) are classified as light so chase machines
+  bonk straight through them, while big furniture (`furniture_*`) and trees
+  (`tree_*`) are heavy and swerved round.
+
+## 2026-12-01 - El Mosaic: El Drac goes round the columns
+
+- El Drac's slither through the hypostyle hall goes round its columns
+  instead of through them: his head, body and hips each squeeze past, and
+  he catches his S up beyond each one. Before, the column tops were drawn
+  over him, hiding his daze stars.
+- The banner always says what his fight asks: "EL DRAC IS FURIOUS! GET
+  CLEAR" as he enrages, "HE'S DIZZY! GET SET FOR THE NEXT ONE" while he is
+  stunned, and "YOUR HUMAN WON'T PASS HIM. DEAL WITH EL DRAC" between his
+  attacks, where "BURSTING! GO MARK A SPOT" used to show through.
+- She holds it through El Drac's and Els Lleons' fights, as she already did
+  through the other bosses': no urge running down, no chore banner.
+- Dare-givers keep their patter to themselves during a boss fight or a
+  chase home, when no dare can be offered: the portrait painter no longer
+  asks for a sitting in the middle of the hall.
+- `tools/boss_shots_drac.gd` photographs every beat of his fight without
+  playing up to it.
+- No pickpocket starts work while a boss fight or a chase home is on: one
+  turned up on El Mosaic's stair in the middle of El Drac's fight.
+
+## 2026-12-01 - Chases: wrecks for the plowing threats
+
+- Added `systems/chase_wrecks.gd`: posts, bollards, benches, fountains, trees
+  and props hit by the sweeper, Dimoni, snowcat or flood tip over with debris,
+  stop being solid and lie fallen until they scroll off the top.
+- The flood plows light obstacles and fountains in its path with foam splashes
+  and flows around tree trunks.
+- `THREAT GHOSTS` audit on `neteja`, `cremada`, `molina` and `besos` now
+  reports `0 ghost, 0 standing, 0 unlisted` on all four.
+
+## 2026-12-01 - Chases: the threat looms at the top of the screen
+
+- A chase threat left far behind is pulled back in until it looms at the
+  top of the screen, instead of dropping out of sight for the rest of the
+  chase. Within that band it runs at its own speed, so it never closes in
+  on its own account, and a jam still holds it where it is.
+- `tools/threat_ghosts.gd` plays a chase's home leg and lists every solid
+  thing a threat passes over without it mattering.
+
+## 2026-12-01 - One backlog, and skills for the recurring passes
+
+- `docs/BACKLOG.md` is the one ordered list of what is next, each item with
+  what done looks like; it replaces handover files, and `docs/ROADMAP.md`
+  is now the record of how the campaign was planned.
+- `.claude/skills/` holds the recurring procedures as skills: `boss-pass`,
+  `chase-pass` and `walk-pass`, each ending in `polr-ship`.
+
+## 2026-11-29 - El Veterinari: the staff come for her
+
+- On the walk, the staff glare over their masks under brows drawn down, each
+  throws a long shadow ahead down the corridor toward you, the cone's mouth
+  breathes wider, a glint runs down each needle and the net sweeps side to
+  side. Every prop still reaches exactly as far as the catch.
+- In the film, the same glare over every mask, the syringes raised instead
+  of levelled through whoever is in front, long shadows thrown ahead along
+  the floor toward the pair, and the corridor dimming as they come, the strip
+  lights stuttering on the door's bang (a steady dim with flashes turned
+  off). The RUN! card is the lead of them looming in close, syringe raised,
+  instead of a syringe and clippers floating on their own.
+
+## 2026-11-29 - Montserrat: the film's pines and the light going
+
+- The goats' film has pines like the ones that cling to Montserrat's ledges:
+  a crooked trunk leaning out, two branches and a crown of irregular clumps
+  lit along their sunward side, instead of a stack of green discs.
+- Mist lies between the far saw of needles and the nearer ones, and the
+  light goes as the herd comes down off the crag.
+
+## 2026-11-29 - La Molina: the runaway snowcat
+
+- La Molina's machine is a snowcat now, everywhere a player reads it: the
+  walk's subtitle, the warning, the banners, the shout and the catch card
+  (PACKED FLAT), and on the website, the Store listing and the itch page.
+  Catalan and Spanish already called it the machine.
+- It has a cat's look to match, in the walk and its film: two pointed ears
+  on the cab's roof, pink inside, slit pupils in its headlamp eyes, and
+  steel whiskers beside them that twitch as it rolls.
+- In the film, its headlamp throws a beam down the piste across the pair as
+  it tips over the crest, the cab is lit along its top and dark low down,
+  its beacon and lamp glow instead of stacked discs, snow sprays wide off
+  the heap in front of the blade, and the light goes as it comes. On the
+  walk, its two lamps throw warm beams down the piste ahead of it.
+
+## 2026-11-29 - Festa de Gràcia: the correfoc lights the street
+
+- On the walk, every devil's fork and El Drac's jaws throw a pool of
+  firelight on the night paving, the firework wheels spin with burning
+  spokes, and the sparks are streaks along their flight, drawn bright through
+  the night's tint as the lamps are.
+- In the film, the devils wear grinning red masks inside their hoods, their
+  forks spin wheels throwing streaking sparks, smoke rolls up behind them lit
+  orange from below, the street sinks into the dark round them while their
+  fire lights it, and El Drac is lit from above with a glowing eye. The RUN!
+  card is the street's balconies black against the firelight in smoke,
+  instead of a flat orange gradient.
+
+## 2026-11-29 - La Cremada: the Dimoni burns
+
+- On the walk, the burning float has tongues of fire all along its front and
+  back, each in layers from deep orange to a white-hot core, flickering, with
+  embers rising off them, and its firelight lights the street round it,
+  drawn through the night's tint as the lamps are. Before, four small circles
+  and a glow that barely showed.
+- In the film, the fire along the deck is the same layered tongues curling
+  as they flicker, the Dimoni is lit warm from below, and embers rise off
+  the fire, instead of a row of flat yellow spikes.
+
+## 2026-11-29 - Els Senglars: the film's wood at sunset
+
+- The boars' film is set in Collserola at sunset, in depth: a low sun under a
+  violet sky, the ridge hazy with the Torre de Collserola on it, the slope's
+  umbrella pines and holm oaks in mist, the near oaks lit along their sunset
+  side, and a trail with ruts, stones, roots and grass at its edges, instead
+  of lollipop trees on a flat green band.
+- The light goes as the sounder comes on, and the dust they kick up is the
+  colour of the trail, not grey-green. The RUN! card has the sun going down
+  behind it with the wood's edge black against it.
+
+## 2026-11-29 - L'Aeroport: a security alert
+
+- In the film, the squad comes through under a security alert: the terminal
+  dims, red beacons sweep their beams down from the soffit and a red wash
+  pulses over the hall (steady with flashes turned off). Each officer throws
+  a long shadow ahead along the polished floor, a glint runs across their
+  mirrored glasses, and their mouths are set hard under them.
+- On the walk, the alert's red pulses on the floor round the squad (steady
+  with flashes off), and each officer throws a shadow ahead toward you.
+
+## 2026-11-28 - Your human steps round a post the leash pins them to
+
+- Whipped dead centre onto a post with the leash just grazing it, your human
+  could stand pinned there for seconds, the swing not winding up and their
+  own "walked into something" step never firing. On La Neteja's chase that
+  was long enough for the sweeper. They now step round within a second, on
+  the side the leash leaves the post toward the dog.
+- The playtest tool gains a `home` step (turn for home where you stand), an
+  `at:X,Y,HX,HY` form that places your human too, and `--trace`.
+
+## 2026-11-28 - El Besòs: the flood looks like a wall of water
+
+- On the walk, the flood's face shades from the light through its crest down
+  to the dark at its foot, its lip is a rough band of foam heaped unevenly
+  instead of a row of beads, and spray and mist blow forward off it over the
+  wash. The wash is an uneven tongue that surges and draws back, milky at the
+  wall and clearer at its edge, with foam clumped along it, and the shade
+  thrown ahead of it reaches further and darker. The river reaching in from
+  the channel has a churning edge instead of a box, and the river behind the
+  wall no longer ends in a straight line.
+- In the film, the surge shades from its dark base up into the light through
+  its crest, its curl is one smooth curve with water seen inside the tube and
+  a curtain pouring off the lip, the park darkens as it comes, and one flash
+  of lightning lands on its roar (none with flashes turned off). The title
+  card's wave no longer stands on a flat grey slab.
+- `ShapeBatch.shaded` (and the stand-in's `draw_polygon`): a polygon with a
+  colour at each corner, in the same one draw call.
+
+## 2026-11-27 - Fix the full test run for the four new walks
+
+- The horchatero, caroler and barber now say what comes next like every other
+  dare-giver: a harder one after a win, try again after a loss.
+- Poblenou's and Santa Llúcia's squares keep their planters, posts and logs
+  clear of the fountain and of each other; Santa Coloma's yard no longer
+  repeats Les Xemeneies' layout prop for prop.
+- The YOUR WALKS card test sizes the card for its longest chapter, as the
+  screen draws it, not for all 55 walks at once.
+
+## 2026-11-27 - La Ciutadella: Arc crown and promenade palms
+
+- The Passeig de Lluís Companys palms keep their kerb pits and now use the
+  same fronded crown as the beach, instead of seven green sticks.
+- The Arc de Triomf's gold discs are Barcelona's arms: a pointed shield
+  quartered, Sant Jordi's red cross on white and the four red bars on gold,
+  under a bat with scalloped wings over the stone frieze.
+
 ## 2026-11-27 - 55-walk campaign (Poblenou, Xemeneies, Santa Llúcia, Santa Coloma)
 
 - Added four new campaign walks across Chapters 2–5 (`poblenou`, `xemeneies`, `llucia`, `santacoloma`) so every chapter follows a steady `4 walks -> chase -> 4 walks -> chase -> boss` rhythm (55 campaign walks total, 56 carousel entries with `tutorial`).
