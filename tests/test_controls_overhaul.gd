@@ -68,8 +68,8 @@ func _test_prompts_and_rebinds(game: Node) -> void:
 	Prompts.pad_style = Prompts.PadStyle.XBOX
 	game.clear_rebinds()
 	Prompts.device = Prompts.KEYS
-	_check(Prompts.key("poop") == "F", "poop key default is F (%s)" % Prompts.key("poop"))
-	_check(Prompts.key("pickup") == "G", "pickup key default is G (%s)" % Prompts.key("pickup"))
+	_check(Prompts.key("poop") == "X", "poop key default is X (%s)" % Prompts.key("poop"))
+	_check(Prompts.key("pickup") == "F", "pickup key default is F (%s)" % Prompts.key("pickup"))
 
 	Prompts.device = Prompts.PAD
 	_check(Prompts.key("poop") == "Y", "poop pad default is Y (%s)" % Prompts.key("poop"))
