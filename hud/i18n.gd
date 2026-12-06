@@ -96,6 +96,7 @@ static func _fill(key: String, args: Variant) -> String:
 const T := {
 	# --- the main menu, the steps, the pause grid -----------------------------
 	"menu_fresh_start": {"en": "All %d walks are in, so every dog starts over. Off you go.", "ca": "Ja hi són els %d passejos: tots els gossos tornen a començar. Som-hi!", "es": "Ya están los %d paseos: todos los perros empiezan de nuevo. ¡Vamos!"},
+	"menu_continue": {"en": "CONTINUE", "ca": "CONTINUA", "es": "CONTINUAR"},
 	"menu_play": {"en": "PLAY", "ca": "JUGA", "es": "JUGAR"},
 	"menu_tutorial": {"en": "TUTORIAL", "ca": "TUTORIAL", "es": "TUTORIAL"},
 	"menu_shop": {"en": "WARDROBE", "ca": "ARMARI", "es": "ARMARIO"},
@@ -131,6 +132,7 @@ const T := {
 	"verb_cancel": {"en": "cancel", "ca": "cancel·la", "es": "cancelar"},
 	"verb_browse": {"en": "browse", "ca": "passa", "es": "pasar"},
 	"verb_choose_walk": {"en": "choose", "ca": "tria", "es": "elegir"},
+	"verb_customize": {"en": "customize", "ca": "personalitza", "es": "personalizar"},
 	"verb_wardrobe": {"en": "wardrobe", "ca": "armari", "es": "armario"},
 	"verb_city_map": {"en": "map", "ca": "mapa", "es": "mapa"},
 	"city_map_title": {"en": "BARCELONA & CATALONIA", "ca": "BARCELONA I CATALUNYA", "es": "BARCELONA Y CATALUÑA"},
