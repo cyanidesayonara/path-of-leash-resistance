@@ -241,11 +241,10 @@ func _main(vs: Vector2) -> void:
 		var rr := Rect2(r.position.x + 12.0, r.position.y + pad + row_h * float(i), r.size.x - 24.0, row_h)
 		var picked := i == picked_i
 		if picked:
-			draw_rect(rr, Kit.pick_fill(acc))
-			draw_rect(Rect2(rr.position, Vector2(4.0, rr.size.y)), acc)
-			Kit.chevron(self, Vector2(rr.position.x + 22.0, rr.get_center().y), 8.0, acc)
+			Kit.pick_pill(self, rr, acc, true)
+			Kit.chevron(self, Vector2(rr.position.x + 22.0, rr.get_center().y), 8.0, Kit.NAVY_DEEP)
 		draw_string(f, Vector2(rr.position.x + 40.0, rr.get_center().y + float(px) * 0.36), String(labels[i]),
-			HORIZONTAL_ALIGNMENT_LEFT, -1, px, Kit.INK if picked else Kit.INK_SOFT)
+			HORIZONTAL_ALIGNMENT_LEFT, -1, px, Kit.NAVY_DEEP if picked else Kit.INK_SOFT)
 	if Game.fresh_start:
 		_fresh_start(vs, r, bottom)
 	Kit.purse(self, Vector2(vs.x - 40.0, 48.0), Game.total_stars(), Game.total_bones)
@@ -531,8 +530,7 @@ func _details(vs: Vector2) -> void:
 		var picked: bool = i == int(main.details_idx)
 		var rr := Rect2(r.position.x + 14.0, y, r.size.x - 28.0, row_h - 5.0)
 		if picked:
-			draw_rect(rr, Kit.pick_fill(acc))
-			draw_rect(Rect2(rr.position, Vector2(4.0, rr.size.y)), acc)
+			Kit.pick_pill(self, rr, acc, false)
 		var has_trait := row.has("trait")
 		var cy := rr.get_center().y
 		if has_trait and picked:
@@ -693,8 +691,7 @@ func _shop(vs: Vector2) -> void:
 		var picked: bool = i == int(main.shop_idx)
 		var rr := Rect2(lx, y, lw, SHOP_ROW_H - 6.0)
 		if picked:
-			draw_rect(rr, Kit.pick_fill(acc))
-			draw_rect(Rect2(rr.position, Vector2(4.0, rr.size.y)), acc)
+			Kit.pick_pill(self, rr, acc, false)
 		_swatch(Vector2(lx + 30.0, y + rr.size.y * 0.5), tab, key, d)
 		if tab == "stats":
 			var cur_stat := Game.get_dog_stat(Game.dog, key)
@@ -1223,12 +1220,14 @@ func _pause(vs: Vector2) -> void:
 		var cell := Rect2(r.position.x + 24.0 + float(col) * (cw + PAUSE_GAP),
 			r.position.y + 100.0 + float(row) * (cell_h + PAUSE_GAP), cw, cell_h)
 		var picked: bool = i == int(main.pause_idx)
-		draw_rect(cell, Kit.pick_fill(acc) if picked else Color(1, 1, 1, 0.04))
-		draw_rect(cell, acc if picked else Color(1, 1, 1, 0.10), false, 2.0 if picked else 1.0)
 		if picked:
-			Kit.chevron(self, Vector2(cell.position.x + 20.0, cell.get_center().y), 8.0, acc)
+			Kit.pick_pill(self, cell, acc, true)
+			Kit.chevron(self, Vector2(cell.position.x + 20.0, cell.get_center().y), 8.0, Kit.NAVY_DEEP)
+		else:
+			draw_rect(cell, Color(1, 1, 1, 0.04))
+			draw_rect(cell, Color(1, 1, 1, 0.12), false, 1.0)
 		draw_string(f, Vector2(cell.position.x + 36.0, cell.get_center().y + 7.0), String(labels[i]),
-			HORIZONTAL_ALIGNMENT_LEFT, cw - 44.0, 19, Kit.INK if picked else Kit.INK_SOFT)
+			HORIZONTAL_ALIGNMENT_LEFT, cw - 44.0, 19, Kit.NAVY_DEEP if picked else Kit.INK_SOFT)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

@@ -123,31 +123,60 @@ static func pick_fill(acc: Color) -> Color:
 	return Color(acc.r, acc.g, acc.b, 0.15)
 
 
-static func _card_box(acc: Color, radius: int, edge := 4) -> StyleBoxFlat:
+# Tactile selection highlight for buttons and rows: either a solid accent pill
+# (with dark ink text on top) or a full-outlined rounded highlight for data rows
+# that carry colored values/swatches. Never a thick left accent bar.
+static func pick_pill(c: CanvasItem, r: Rect2, acc: Color, solid := false, radius := 7) -> void:
+	var k := "pill/%s/%s/%d" % [acc.to_html(), "1" if solid else "0", radius]
+	if not _cards.has(k):
+		var sb := StyleBoxFlat.new()
+		sb.set_corner_radius_all(radius)
+		sb.anti_aliasing = true
+		if solid:
+			sb.bg_color = acc
+			sb.set_border_width_all(2)
+			sb.border_color = NAVY_DEEP
+			sb.shadow_color = Color(NAVY_DEEP.r, NAVY_DEEP.g, NAVY_DEEP.b, 0.85)
+			sb.shadow_size = 1
+			sb.shadow_offset = Vector2(2, 3)
+		else:
+			sb.bg_color = pick_fill(acc)
+			sb.set_border_width_all(2)
+			sb.border_color = Color(acc.r, acc.g, acc.b, 0.85)
+		_cards[k] = sb
+	c.draw_style_box(_cards[k], r)
+
+
+static func _card_box(acc: Color, radius: int, edge := 2) -> StyleBoxFlat:
 	var k := "%s/%d/%d" % [acc.to_html(), radius, edge]
 	if not _cards.has(k):
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = PANEL
 		sb.set_corner_radius_all(radius)
-		sb.border_width_top = edge
-		sb.border_color = Color(acc.r, acc.g, acc.b, 0.9)
-		sb.shadow_color = Color(0, 0, 0, 0.35)
-		sb.shadow_size = 10
-		sb.shadow_offset = Vector2(0, 4)
+		# Crisp full perimeter frame + solid offset print shadow (no thick
+		# colored top/left stripe or blurry SaaS drop shadow).
+		sb.set_border_width_all(edge)
+		sb.border_color = Color(INK.r, INK.g, INK.b, 0.22)
+		sb.shadow_color = Color(NAVY_DEEP.r, NAVY_DEEP.g, NAVY_DEEP.b, 0.88)
+		sb.shadow_size = 1
+		sb.shadow_offset = Vector2(5, 6)
 		sb.anti_aliasing = true
 		_cards[k] = sb
 	return _cards[k]
 
 
-# The panel every screen sits on: dark, rounded, lifted off the world by a
-# soft shadow, with the screen's accent along its top edge.
-static func card(c: CanvasItem, r: Rect2, acc: Color, radius := 14) -> void:
+# The panel every screen sits on: deep navy ceramic card with a crisp full
+# perimeter frame, subtle inner print hairline and solid offset shadow.
+static func card(c: CanvasItem, r: Rect2, acc: Color, radius := 10) -> void:
 	c.draw_style_box(_card_box(acc, radius), r)
+	var inset := r.grow(-6.0)
+	if inset.size.x > 12.0 and inset.size.y > 12.0:
+		c.draw_rect(inset, Color(INK.r, INK.g, INK.b, 0.06), false, 1.0)
 
 
-# A card whose top edge is the trencadis strip instead of the accent line.
-static func mosaic_card(c: CanvasItem, r: Rect2, acc: Color, radius := 14) -> void:
-	c.draw_style_box(_card_box(acc, radius, 0), r)
+# A card whose top edge is the trencadis strip instead of a plain frame.
+static func mosaic_card(c: CanvasItem, r: Rect2, acc: Color, radius := 10) -> void:
+	c.draw_style_box(_card_box(acc, radius, 2), r)
 	mosaic(c, r, radius)
 
 
