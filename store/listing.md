@@ -101,18 +101,15 @@ dog walking
 ### What's new in this version
 
 ```
-- City-map walk select: browse all 55 Barcelona and Catalonia walks on a stylized Trencadís map with coastline, hills, chapter routes and boss or chase markers (press Tab/LB on walk select).
-- Collectible postcards: earn a Trencadís postcard for every walk you win a star on, with its sky, neighborhood motif, postage stamp and star pips, collected in a paged album under YOUR WALKS.
-- Solid world pass: hydrants, bollards, bins and off-leash posts, rocks and troughs are now solid (Els Àngels' skateboards stay walkable), and Les Atraccions' queue stanchions and belts topple when you run into them.
-- Atmosphere and world life: warm night and dusk lamp bloom, golden-hour light shafts, layered water caustics, animated wet-puddle ripples, storm sheet lightning (gated by FLASHES), hazy fog and calima lamp coronas, wind-tilted umbrellas, night phone glow on NPC owners, cold-weather breath puffs in snow and wind-reactive bandana flutter.
-- Text polish across all 2,400 lines in English, Catalan and Spanish: world sounds start with a capital letter, five newer walks got full descriptive subtitles and three goal and dare lines were rewritten.
-- Fixed: off-leash grove trees now stay clear of dig spots and park props on every walk.
+- Smoother frame pacing and performance: steady-state HUD, goals card, event feed, weather overlay, floating text, gallery and cable-car layers now throttle unnecessary per-frame redraws while keeping input, toggles and effects instant, and daytime walks skip lamp-layer updates when lamps are off.
+- City Map and Postcards polish: click or tap directly on City Map pins to jump to a walk and click left or right in the Postcards album to flip pages.
+- Results callout: earning your first star on a walk now highlights the newly unlocked postcard right on the results card.
 ```
 
 ### Notes for certification
 
 ```
-Update 1.80: 1.8 finishing pass and visual polish (city-map walk select, collectible postcards album, solid bollards/hydrants/off-leash props and toppling queue stanchions, atmosphere/lighting/surface shader upgrades, wind-tilted umbrellas, NPC night phone glow, snow breath puffs, text polish and completed accessibility pass); no new walks (55 total). Update 1.79: chase and boss polish, one walk goal changed and two fixes. Update 1.78: four new walks (55 total), campaign save reset, per-action keyboard/gamepad/trigger rebinding and automatic Xbox/PlayStation prompts. No change to capabilities, network use or data handling since 1.55.
+Update 1.81: performance pass (throttled steady-state HUD, weather, world-layer and idle-menu redraws for smoother frame pacing), mouse/touch click support for the City Map and Postcards album and a postcard-collected callout on the results card; no new walks (55 total). Update 1.80: 1.8 finishing pass and visual polish (city-map walk select, collectible postcards album, solid bollards/hydrants/off-leash props and toppling queue stanchions, atmosphere/lighting/surface shader upgrades, wind-tilted umbrellas, NPC night phone glow, snow breath puffs, text polish and completed accessibility pass); no new walks (55 total). Update 1.79: chase and boss polish, one walk goal changed and two fixes. No change to capabilities, network use or data handling since 1.55.
 
 Path of Leash Resistance is a single-player Win32 desktop game built with the Godot engine (4.7), packaged as MSIX.
 
@@ -207,12 +204,9 @@ passejar gossos
 ### What's new in this version
 
 ```
-- Mapa de la ciutat per triar passeig: navega pels 55 passejos de Barcelona i Catalunya en un mapa estilitzat amb la costa, la serra, les rutes de capítol i les marques de caps i persecucions (Tab/LB a la selecció de passeig).
-- Àlbum de postals col·leccionables: guanya una postal per cada passeig on aconsegueixis almenys una estrella, amb el seu cel, el motiu del barri, el segell i les estrelles, dins ELS TEUS PASSEJOS.
-- Objectes sòlids: boques d'incendi, pilons, papereres i pals, roques i abeuradors sense corretja ara són sòlids (els monopatins d'Els Àngels continuen sent trepitjables) i els pals i cintes de les cues de Les Atraccions cauen en xocar-hi.
-- Atmosfera i vida al carrer: halo càlid als fanals de nit i al capvespre, raigs de sol daurats, càustiques a l'aigua, ones als bassals, llampecs llunyans en tempesta (subjectes a l'opció de llampecs), corones de boira i calitja, paraigües inclinats pel vent, llum de mòbil als amos de nit, baf a la neu i mocador que oneja amb el vent.
-- Poliment de textos en català, castellà i anglès: els sons del món comencen en majúscula, cinc passejos nous estrenen subtítols complets i tres línies de fites i reptes s'han reescrit.
-- Corregit: els arbres de les zones sense corretja ja no surten mai damunt dels punts per excavar.
+- Rendiment més fluid: la interfície, la targeta de fites, els avisos, la pluja i la neu, els textos flotants, les galeries i el telefèric eviten redibuixats innecessaris cada fotograma mantenint la resposta immediata, i de dia s'ometen les comprovacions de fanals.
+- Mapa de la ciutat i postals: ara pots clicar o tocar directament les xinxetes del mapa per triar passeig i girar pàgines a l'àlbum de postals.
+- Avís de postal nova: en guanyar la primera estrella d'un passeig, la pantalla de resultats destaca la postal desbloquejada.
 ```
 
 ## Current listing (es-ES)
@@ -297,12 +291,9 @@ pasear perros
 ### What's new in this version
 
 ```
-- Mapa de la ciudad para elegir paseo: recorre los 55 paseos de Barcelona y Cataluña en un mapa estilizado con la costa, la sierra, las rutas de capítulo y los iconos de jefes y persecuciones (Tab/LB en la selección de paseo).
-- Álbum de postales coleccionables: consigue una postal por cada paseo en el que ganes al menos una estrella, con su cielo, el motivo del barrio, el sello y las estrellas, dentro de TUS PASEOS.
-- Objetos sólidos: bocas de riego, bolardos, papeleras y postes, rocas y bebederos sin correa ahora son sólidos (los monopatines de Els Àngels siguen siendo pisables) y los postes y cintas de las colas de Les Atraccions se caen al chocar con ellos.
-- Atmósfera y vida en la calle: halo cálido en las farolas de noche y al atardecer, rayos de sol dorados, cáusticas en el agua, ondas en los charcos, relámpagos lejanos en tormenta (sujetos al ajuste de destellos), coronas en niebla y calima, paraguas inclinados por el viento, brillo de móvil en otros dueños de noche, vaho en la nieve y pañuelo que ondea con el viento.
-- Pulido de textos en español, catalán e inglés: los sonidos del mundo empiezan en mayúscula, cinco paseos nuevos estrenan subtítulos completos y tres líneas de objetivos y retos se han reescrito.
-- Corregido: los árboles de las zonas sin correa ya no aparecen nunca encima de los puntos para excavar.
+- Rendimiento más fluido: la interfaz, la tarjeta de objetivos, los avisos, la lluvia y la nieve, los textos flotantes, las galerías y el teleférico evitan redibujados innecesarios en cada fotograma manteniendo una respuesta inmediata, y de día se omiten las comprobaciones de farolas.
+- Mapa de la ciudad y postales: ahora puedes hacer clic o tocar directamente en los pines del mapa para elegir paseo y pasar de página en el álbum de postales.
+- Aviso de postal nueva: al conseguir tu primera estrella en un paseo, la pantalla de resultados destaca la postal desbloqueada.
 ```
 
 ## Properties

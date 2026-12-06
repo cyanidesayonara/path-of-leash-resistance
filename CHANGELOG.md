@@ -2,6 +2,26 @@
 
 Append-only session history, newest first.
 
+## 2026-12-06 - World layer and idle menu redraw gating
+
+- Performance: throttle steady-state redraws in floating pops, detour gallery and cable-car layers to 30 Hz, skip daytime lamp-layer checks when lamps are off, and throttle settled idle menus to 20 Hz with instant input redraws.
+
+## 2026-12-06 - HUD and weather redraw gating
+
+- Performance: throttle steady-state HUD, goals card, event feed and screen-space weather overlay redraws (30 Hz / 15 Hz) while keeping state changes and shot mode immediate, cutting per-frame ShapeBatch rebuilds on WebGL.
+
+## 2026-12-06 - CrazyGames portal export preset and SDK bridge
+
+- Added `systems/portal_sdk.gd` (`PortalSdk`), a CrazyGames SDK v3 bridge gated by `OS.has_feature("web") and OS.has_feature("crazygames")` so desktop, Microsoft Store, itch.io and Android builds remain 100% ad-free no-ops.
+- Wired `gameplay_start`, `gameplay_stop`, `happytime` and 3-minute-cooldown between-walk `midgame_ad` hooks into `hud/menu_flow.gd` and `systems/goals.gd`.
+- Added the separate `Web (CrazyGames)` export preset (`[preset.3]`) to `export_presets.cfg`, documented export and submission in `docs/crazygames.md` and added `tests/test_portal_sdk.gd` (registered in `tests/ci.d/portal-sdk.txt`).
+
+## 2026-12-06 - Record v1.80 live and polish City Map & Postcards
+
+- Recorded `v1.80` as live on the Microsoft Store (2026-12-06) in `store/listing.md`, `docs/BACKLOG.md` and `AGENTS.md`, and noted CrazyGames/Poki as an optional separate ad-supported portal build in `docs/BACKLOG.md`.
+- Added mouse/touch click support for City Map pins and Postcards page flipping (`hud/menu_screen.gd`).
+- Added a `"Postcard collected: %s"` callout (`en`/`ca`/`es`) on the results card when earning the first star on a walk (`systems/goals.gd`, `hud/i18n.gd`).
+
 ## 2026-12-06 - Postcards album and 1.8 finishing pass
 
 - Added `systems/postcards.gd`, a collectible Trencadís postcard album for all 55 walks (unlocked at 1+ star, showing each walk's campaign sky, neighbourhood motif, postage stamp and star pips), opened from YOUR WALKS via `goals` (`--shot-menu=postcards`).

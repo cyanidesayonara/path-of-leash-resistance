@@ -170,6 +170,18 @@ Cincuenta y cinco paseos por Barcelona y sus alrededores (El Barri, La Rambla, E
 Teclado, mando o táctil. Un jugador. Sin anuncios, sin compras, sin cuenta. Hecho con Godot por Santtu Nykänen.
 ```
 
+## What's new in 1.81
+
+For a devlog post or the top of the body. Everything since v1.80, from
+CHANGELOG.md. The Store's What's new is the short form of this.
+
+```
+- Browser and frame-pacing optimization pass: steady-state HUD, goals card, event feed, screen-space weather overlay, floating text pops, detour galleries, cable-car layer and settled idle menus now throttle redundant per-frame redraws (30 Hz / 15 Hz / 20 Hz) while keeping input, toggles, effects and shot mode immediate, and daytime walks skip lamp-layer updates when lamps are off.
+- City Map and Postcards mouse/touch support: click or tap directly on City Map pins to jump to a walk and click left or right in the Postcards album to flip pages.
+- Results callout: earning your first star on a walk now highlights `"Postcard collected"` right on the results card (in English, Catalan and Spanish).
+- Separate optional `Web (CrazyGames)` portal build preset and SDK v3 bridge (itch.io, Microsoft Store and desktop builds remain 100% ad-free).
+```
+
 ## What's new in 1.80
 
 For a devlog post or the top of the body. Everything since v1.79, from
