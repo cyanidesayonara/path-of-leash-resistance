@@ -7299,9 +7299,10 @@ func _process(_delta: float) -> void:
 		if MenuFlow.tick_end(self):
 			return
 	elif Input.is_action_just_pressed("restart"):
-		# R mid-walk starts it again; on the title it just reloads
+		# R mid-walk asks before wiping the run; on the title it just reloads
 		if started:
-			MenuFlow.restart_walk(self)
+			MenuFlow.open_pause(self)
+			MenuFlow.open_confirm(self, "restart")
 		else:
 			get_tree().reload_current_scene()
 		return
@@ -11291,6 +11292,7 @@ func _bodily(delta: float) -> void:
 	# velocity gate is loose: being gently towed must not block the pee
 	# (a hard yank still interrupts it)
 	var going: bool = Input.is_action_pressed("pee") and pee > 0.02 \
+		and poop_state != 1 \
 		and not dog.is_tumbling() and dog.velocity.length() < 80.0
 	dog.peeing = going
 	if going:
@@ -11352,7 +11354,7 @@ func _bodily(delta: float) -> void:
 			var pressed := under_pressure()
 			if not pressed:
 				urge_timer -= delta
-			var squatting: bool = Input.is_action_pressed("poop") \
+			var squatting: bool = (Input.is_action_pressed("poop") or Input.is_action_pressed("pee")) \
 				and not dog.is_tumbling() and dog.velocity.length() < 90.0
 			if squatting:
 				if not _poop_sniffed:

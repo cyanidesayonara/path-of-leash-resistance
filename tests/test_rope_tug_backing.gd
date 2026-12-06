@@ -54,7 +54,9 @@ func _run() -> void:
 	fd.face = Vector2.RIGHT
 	m.dog.facing = Vector2.LEFT
 	m.dog.global_position = fd.rope_end() - m.dog.facing * 22.0
+	Input.action_press("pickup")
 	m.freedom_games_tick(1.0 / 60.0)
+	Input.action_release("pickup")
 	_check(m.tug != null, "taking the rope's end starts a tug")
 	# pull: push away from the other dog (to the right)
 	Input.action_press("move_right")
