@@ -37,20 +37,29 @@ snapshot proves nothing changed) and it is exactly the part PoLR 2 reuses.
 - **The browser.** 3D in WebGL is far heavier than this game's 2D. Plan on
   Windows and the Microsoft Store first; treat a web build as optional.
 
-## Asset pipeline (for someone who does not do 3D)
+## Asset pipeline and visual target (2026-12-06)
 
-- **Blender, driven by scripts.** `blender --background --python script.py`
-  builds models from Python and exports glTF, which Godot imports directly -
-  the same "art from code" approach as this game. Scripts can also render
-  preview images, so models can be checked and iterated like screenshots.
-  Good for props, buildings, street furniture, the sweeper.
-- **The owner:** Mixamo (free, Adobe account) auto-rigs a humanoid and has a
-  large animation library - walking while looking at a phone, stumbling,
-  being yanked.
-- **The dog:** CC0 animated animal packs (Quaternius has dogs with run, idle
-  and jump cycles); Kenney has matching props and city kits.
-- **Style:** low-poly, toon-shaded. Achievable, and closer to the Crash and
-  Tony Hawk look than realism would be.
+- **Renderer: Godot 4 Forward+** (Windows, Microsoft Store and Steam first),
+  unlocking real-time directional shadows, SSAO, SDFGI/VoxelGI bounced light,
+  volumetric fog, glow/bloom and PBR materials. That lighting and material
+  stack is most of what makes a 3D world read as rich and near-photorealistic.
+- **Blender, driven by scripts + PBR materials.**
+  `blender --background --python script.py` builds architecture, street
+  furniture, bollards, benches, kiosks and vehicles with real bevels and UV
+  maps, exporting `.glb` directly into Godot - the same "art from code"
+  approach as this game. Scripts also render preview contact sheets for visual
+  review. Materials use PBR maps (albedo, normal, roughness/metallic) from CC0
+  libraries (AmbientCG, Poly Haven) or procedurally baked in Blender
+  (Barcelona panots, wet asphalt, stucco, terracotta and sea water).
+- **Characters:** do not generate rigged organic characters purely from code.
+  Use a sculpted, rigged humanoid base mesh with **Mixamo** animations (walking
+  while looking at a phone, stumbling, yanked, sprinting), and a high-quality
+  rigged dog mesh (or CC0 Quaternius base refined in Blender) with procedural
+  secondary motion for tail, ears and collar.
+- **Performance discipline (from `portfolio-site`):** keep static district
+  geometry merged or instanced (`MultiMeshInstance3D` for trees, lamps, panots
+  and litter), stream districts with LODs and enforce automated per-district
+  draw-call and frame-time budget tests from day one.
 
 ## Suggested order
 
@@ -269,4 +278,17 @@ town data or mirror it 1:1:
 - Scope: how many walks, and which carry over from PoLR 1?
 - Co-op: local couch co-op only, or online too (online is a large extra)?
 - Platforms and price: Windows and Store first, Steam; web optional?
+- Distribution and monetization options:
+  - **Paid, ad-free:** Microsoft Store (already live for PoLR 1) and Steam
+    (Next Fest demo and GIF-first trailer). Fits the current "no ads, no
+    in-app purchases" rule directly.
+  - **HTML5 portals (CrazyGames, Poki):** high player volume and revenue share
+    for PoLR 1's WebGL build, but both require integrating their JS SDK
+    (`gameplayStart`/`gameplayStop` and midroll/rewarded ad breaks) - only
+    viable if we ship an ad-supported portal-only build while keeping itch,
+    Store and Steam ad-free.
+  - **Roblox:** strong earning potential for a 3D physics-comedy multiplayer
+    dog-walking game (Robux gamepasses, cosmetics and engagement payouts),
+    but requires building natively in Roblox Studio and Luau rather than
+    porting Godot/GDScript - a separate 3D spin-off or PoLR 2 track.
 - When: after PoLR 1's 1.8 and 2.0, or the camera prototype alongside?
