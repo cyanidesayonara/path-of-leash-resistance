@@ -1308,9 +1308,16 @@ const GATE_SUB_H := 18.0
 const GATE_SUB_BASE := 104.0
 # how far inside each post the words stop
 const GATE_SIGN_MARGIN := 14.0
-# a material too fat to spell this small lies at the gate as something the
-# place also has: the works' cones give way to their rubble
-const GATE_SIGN_MATS := {"cones": "rubble"}
+# a material that cannot spell this small, or not readably, lies at the gate as
+# something the place also has: the works' cones give way to their rubble, the
+# fans' seed shells to the forest's pinecones
+const GATE_SIGN_MATS := {"cones": "rubble", "pipes": "pinecones"}
+# what the gate's words lie on, by the walk's own material, where it alone is
+# too pale to read on that ground: sand and shells on a boardwalk board, the
+# bunkers' rubble on a slate panel in the terracotta (Les Obres' rubble, its
+# cones', reads on the asphalt as it is)
+const GATE_SIGN_BACKINGS := {"sand": ["timber"], "shells": ["timber"],
+	"rubble": ["tiles", [Color(0.40, 0.40, 0.42), Color(0.32, 0.32, 0.34), Color(0.28, 0.28, 0.30)]]}
 var _name_baseline := 0.0
 # the gloss's cap line sits this far under the name's last baseline, the same
 # on every walk whatever size the name came out
@@ -5671,6 +5678,12 @@ func build_signs() -> void:
 	var gmat := String(GATE_SIGN_MATS.get(mat, mat))
 	signs.append(WorldSign.build(gate_text, Vector2(gm, GATE_Y - GATE_NAME_BASE), GATE_NAME_H, gmat, 11.0, gw))
 	signs.append(WorldSign.build(I18n.t("w_off_leash_gate"), Vector2(gm, GATE_Y - GATE_SUB_BASE), GATE_SUB_H, gmat, 12.0, gw))
+	if GATE_SIGN_BACKINGS.has(mat):
+		var gb: Array = GATE_SIGN_BACKINGS[mat]
+		for sg: Dictionary in [signs[signs.size() - 2], signs[signs.size() - 1]]:
+			sg.backing = gb[0]
+			if gb.size() > 1:
+				sg.tones = gb[1]
 	_share_bed(signs[signs.size() - 2], signs[signs.size() - 1])
 
 
@@ -5679,7 +5692,7 @@ func build_signs() -> void:
 # first, under both.
 func _share_bed(first: Dictionary, second: Dictionary) -> void:
 	var mat := String(first.mat)
-	if mat != "carnations" and not WorldSign.BACKINGS.has(mat):
+	if mat != "carnations" and WorldSign.backing_of(first) == "":
 		return
 	var bed := WorldSign.planter_rect(first).merge(WorldSign.planter_rect(second))
 	first.planter = bed
