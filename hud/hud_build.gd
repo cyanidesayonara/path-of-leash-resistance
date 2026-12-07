@@ -164,6 +164,11 @@ static func build(m: Node2D) -> void:
 	m.challenge_l.visible = false
 	# the dare's card is drawn by the feed; this holds whether it is up
 	m.challenge_l.self_modulate.a = 0.0
+	# under the dim, the epilogue and the card: the arrival's iris on the door
+	var iris := Node2D.new()
+	iris.set_script(load("res://hud/door_iris.gd"))
+	m.hud.add_child(iris)
+	iris.setup(m)
 	m.dim = ColorRect.new()
 	m.dim.color = Color(0, 0, 0, 0.55)
 	m.dim.set_anchors_preset(Control.PRESET_FULL_RECT)

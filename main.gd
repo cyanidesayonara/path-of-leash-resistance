@@ -954,6 +954,7 @@ var romp_target := 3
 var romp_done := false
 var tofu_quest_active := false
 var tofu_home := false
+const TOFU_STEP := 30.0
 var freedom_lo := GATE_Y - 620.0
 const HOME_Y := 320.0
 # the "outrun the sweeper" chase: a slow devourer that grinds down the
@@ -12109,6 +12110,13 @@ func on_tofu_home(pos: Vector2) -> void:
 	bones += 15
 	float_text(pos, I18n.t("w_tofu_s_coming_home_15"), Color(1, 0.85, 0.7))
 	_slowmo()
+
+
+# where Tofu waits for you, home: on the step, square in front of the door
+func tofu_doorstep() -> Vector2:
+	if arrival_at.x >= INF:
+		arrival_at = Arrival.fit(self)
+	return Arrival.walk_to(self) - Vector2(0.0, TOFU_STEP)
 
 
 func freedom_games_tick(delta: float) -> void:

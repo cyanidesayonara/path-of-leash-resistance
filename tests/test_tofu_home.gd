@@ -20,6 +20,12 @@ class StubMain extends Node2D:
 		home_pos = pos
 
 
+class DoorMain extends StubMain:
+	var door := Vector2(640.0, 400.0)
+	func tofu_doorstep() -> Vector2:
+		return door - Vector2(0.0, 30.0)
+
+
 func _spots() -> Array[Vector2]:
 	# a north -> south chain, home (last) at the bottom
 	var s: Array[Vector2] = []
@@ -81,6 +87,45 @@ func _initialize() -> void:
 		failures += 1
 	if m3.home_pos.distance_to(spots[spots.size() - 1]) > 8.0:
 		print("FAIL: Tofu should report home at the last spot, got %s" % m3.home_pos)
+		failures += 1
+
+	# 4) home, she trots to the doorstep, waits there looking back, and the
+	#    arrival takes her in through the door and out of sight
+	var m4 := DoorMain.new()
+	var dog4 := Node2D.new()
+	var tofu4 = TofuScript.new()
+	tofu4.setup(m4, dog4, spots)
+	for i in range(1200):
+		dog4.position = tofu4.position
+		tofu4._physics_process(DT)
+		if tofu4.home:
+			break
+	dog4.position = Vector2(640.0, -400.0)
+	for i in range(600):
+		tofu4._physics_process(DT)
+	var step: Vector2 = m4.tofu_doorstep()
+	if not tofu4.on_step or tofu4.global_position.distance_to(step) > 1.0:
+		print("FAIL: Tofu should wait on the doorstep, at %s" % tofu4.global_position)
+		failures += 1
+	if m4.home_calls != 1:
+		print("FAIL: the trot home should not report home again (%d)" % m4.home_calls)
+		failures += 1
+	var front := m4.door - Vector2(0.0, 40.0)
+	var inside := m4.door + Vector2(0.0, 28.0)
+	tofu4.go_in(0.5, front, inside, m4.door)
+	if not tofu4.visible or tofu4.global_position.y <= step.y:
+		print("FAIL: halfway in, Tofu should be on her way through the door")
+		failures += 1
+	tofu4.go_in(1.0, front, inside, m4.door)
+	if tofu4.visible or tofu4.global_position.distance_to(inside) > 1.0:
+		print("FAIL: all the way in, Tofu should be through the door and gone")
+		failures += 1
+	# a Tofu never brought home stays out of the arrival
+	var tofu5 = TofuScript.new()
+	tofu5.setup(StubMain.new(), Node2D.new(), spots)
+	tofu5.go_in(1.0, front, inside, m4.door)
+	if not tofu5.visible or tofu5.global_position != spots[0]:
+		print("FAIL: a Tofu still hiding should not go in with you")
 		failures += 1
 
 	if failures > 0:

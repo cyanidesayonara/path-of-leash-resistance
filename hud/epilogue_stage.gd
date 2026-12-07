@@ -32,6 +32,8 @@ func reset() -> void:
 	skipped = false
 	cued = 0
 	visible = true
+	# Tofu is on the sofa if you brought her home
+	Scene.tofu = main != null and bool(main.get("tofu_home"))
 	if DisplayServer.get_name() == "headless" or (main != null and bool(main.get("auto_walk"))):
 		skip()
 
