@@ -1110,229 +1110,325 @@ func _draw_dove_icon(b: ShapeBatch, p: Vector2, s: float) -> void:
 	b.circle(p + Vector2(-s * 0.7, -s * 0.2), s * 0.4, C_CHARCOAL)
 
 
+# El Colom's gallery: a Gothic palace courtyard off Carrer de Montcada made
+# over to cubism, after the style's general manner (no particular work).
+# Plain stone flags underfoot so the art and the leash read against them;
+# thick stone walls with the arcade's half-columns; faceted canvases hung
+# round the walls, each under its own lamp; four faceted sculptures to wind
+# the leash round; a faceted rosette let into the floor under a pedestal seen
+# from two sides at once; Plaça Reial's pigeons, who flap when greeted; and
+# a pointed Gothic doorway out, lamplight from the square through it. What
+# never moves is built once and replayed (_colom_static).
+const COLOM_BEYOND := Color(0.17, 0.14, 0.13)
+const COLOM_WALL := Color(0.58, 0.50, 0.42)
+const COLOM_WALL_SHADE := Color(0.42, 0.35, 0.29)
+const COLOM_WALL_T := 40.0
+const COLOM_SURROUND := 320.0
+const COLOM_FLAG := Color(0.74, 0.66, 0.55)
+const COLOM_MORTAR := Color(0.46, 0.39, 0.32)
+const COLOM_FACETS := [Color(0.82, 0.64, 0.38), Color(0.46, 0.32, 0.22), Color(0.36, 0.42, 0.46), Color(0.30, 0.50, 0.50),
+	Color(0.92, 0.88, 0.78), Color(0.72, 0.36, 0.24), Color(0.60, 0.56, 0.48)]
+const COLOM_LAMP := Color(1.0, 0.86, 0.62)
+
+var _colom_static: ShapeBatch = null
+
+
 func _draw_colom_gallery(b: ShapeBatch, t: float) -> void:
 	var o: Vector2 = DetourScript.origin_for(main)
-	var rw: float = DetourScript.ROOM_W
-	var rh: float = DetourScript.ROOM_H
+	if _colom_static == null:
+		_colom_static = ShapeBatch.new()
+		_build_colom_static(_colom_static, o)
+	_colom_static.append_to(b)
 
-	# 1. Gallery Room Backdrop
-	b.rect(Rect2(o, Vector2(rw, rh)), Color(0.16, 0.14, 0.13))
-
-	# 2. Faceted Analytical Cubist Floor Tiles
-	var tile_cols := [C_CREAM, C_OCHRE, C_SLATE, C_TERRACOTTA, C_UMBER]
-	var cols := 6
-	var rows := 5
-	var tw := rw / float(cols)
-	var th := rh / float(rows)
-	for rx in range(cols):
-		for ry in range(rows):
-			var tp := o + Vector2(float(rx) * tw, float(ry) * th)
-			var ci := (rx * 3 + ry * 2) % tile_cols.size()
-			var c1: Color = tile_cols[ci]
-			var c2: Color = tile_cols[(ci + 1) % tile_cols.size()]
-			# Diagonal split facet triangles
-			var t1 := PackedVector2Array([tp, tp + Vector2(tw, 0.0), tp + Vector2(0.0, th)])
-			var t2 := PackedVector2Array([tp + Vector2(tw, 0.0), tp + Vector2(tw, th), tp + Vector2(0.0, th)])
-			b.polygon(t1, c1)
-			b.polygon(t2, c2)
-			b.line(tp, tp + Vector2(tw, th), C_CHARCOAL, 1.2)
-			b.line(tp, tp + Vector2(tw, 0.0), C_CHARCOAL.darkened(0.2), 1.0)
-			b.line(tp, tp + Vector2(0.0, th), C_CHARCOAL.darkened(0.2), 1.0)
-
-	# 3. Wall Collaged Newsprint & Sheet Music Murals
-	# West wall: «LE JOURNAL» cubist headlines
-	var j_pos := o + Vector2(50.0, 180.0)
-	b.rect(Rect2(j_pos, Vector2(72.0, 96.0)), C_CREAM)
-	b.line(j_pos + Vector2(6.0, 16.0), j_pos + Vector2(66.0, 16.0), C_CHARCOAL, 3.2)
-	for li in range(6):
-		var ly: float = j_pos.y + 26.0 + float(li) * 11.0
-		b.line(Vector2(j_pos.x + 8.0, ly), Vector2(j_pos.x + 64.0, ly), C_SLATE, 1.4)
-
-	# East wall: Sheet music stave & notes
-	var m_pos := o + Vector2(rw - 120.0, 180.0)
-	b.rect(Rect2(m_pos, Vector2(72.0, 96.0)), C_CREAM.darkened(0.05))
-	for si in range(5):
-		var sy: float = m_pos.y + 20.0 + float(si) * 8.0
-		b.line(Vector2(m_pos.x + 6.0, sy), Vector2(m_pos.x + 66.0, sy), C_CHARCOAL, 1.2)
-	for ni in range(4):
-		var nx: float = m_pos.x + 16.0 + float(ni) * 14.0
-		var ny: float = m_pos.y + 28.0 + (ni % 3) * 8.0
-		b.circle(Vector2(nx, ny), 3.2, C_CHARCOAL)
-		b.line(Vector2(nx + 2.5, ny), Vector2(nx + 2.5, ny - 16.0), C_CHARCOAL, 1.5)
-
-	# 4. 4 Cubist Faceted Sculptures (wrapped as rope poles)
-	for i in range(DetourScript.COLOM_SCULPTURE_OFFSETS.size()):
-		var sp: Vector2 = o + DetourScript.COLOM_SCULPTURE_OFFSETS[i]
-		_draw_colom_sculpture(b, sp, i, t)
-
-	# 5. 3 Barcelona Pigeons ("Els Coloms")
+	# the pigeons, pecking about until she says hello
 	for i in range(DetourScript.COLOM_DOVE_OFFSETS.size()):
 		var dp: Vector2 = o + DetourScript.COLOM_DOVE_OFFSETS[i]
 		_draw_peace_dove(b, dp, i, t)
 
-	# 6. Central Faceted Pedestal & Golden Cubist Bone
+	# the bone over the pedestal, its facets turning in the light
 	var bp: Vector2 = o + DetourScript.BONE_POS
-	# Hexagonal faceted pedestal
-	var ped_pts := PackedVector2Array([
-		bp + Vector2(-22.0, -14.0),
-		bp + Vector2(0.0, -22.0),
-		bp + Vector2(22.0, -14.0),
-		bp + Vector2(22.0, 14.0),
-		bp + Vector2(0.0, 22.0),
-		bp + Vector2(-22.0, 14.0),
-	])
-	b.polygon(ped_pts, C_SLATE)
-	# Facet divisions
-	b.line(bp, ped_pts[0], C_CHARCOAL, 2.0)
-	b.line(bp, ped_pts[1], C_CHARCOAL, 2.0)
-	b.line(bp, ped_pts[2], C_CHARCOAL, 2.0)
-	b.line(bp, ped_pts[3], C_CHARCOAL, 2.0)
-	b.line(bp, ped_pts[4], C_CHARCOAL, 2.0)
-	b.line(bp, ped_pts[5], C_CHARCOAL, 2.0)
-	b.circle(bp, 6.0, C_OCHRE)
-
-	# Golden Cubist Bone
 	if not main.colom_bone_taken:
-		var bob: float = sin(t * 3.2) * 5.0
-		var bone_y: float = bp.y - 18.0 + bob
-		# Warm cubist aura
-		b.circle(Vector2(bp.x, bone_y), 19.0, Color(1.0, 0.88, 0.25, 0.28))
-		b.circle(Vector2(bp.x, bone_y), 12.0, Color(1.0, 0.96, 0.60, 0.45))
-		# Faceted bone body (angular polygons)
-		var b_shaft := PackedVector2Array([
-			Vector2(bp.x - 12.0, bone_y - 3.0),
-			Vector2(bp.x, bone_y - 4.5),
-			Vector2(bp.x + 12.0, bone_y - 3.0),
-			Vector2(bp.x + 12.0, bone_y + 3.0),
-			Vector2(bp.x, bone_y + 4.5),
-			Vector2(bp.x - 12.0, bone_y + 3.0),
-		])
-		b.polygon(b_shaft, C_GOLD)
-		b.line(Vector2(bp.x - 12.0, bone_y), Vector2(bp.x + 12.0, bone_y), Color(1.0, 0.98, 0.8), 1.5)
-		# Knobs
-		b.rect(Rect2(Vector2(bp.x - 16.0, bone_y - 7.0), Vector2(6.0, 6.0)), C_GOLD)
-		b.rect(Rect2(Vector2(bp.x - 16.0, bone_y + 1.0), Vector2(6.0, 6.0)), C_GOLD)
-		b.rect(Rect2(Vector2(bp.x + 10.0, bone_y - 7.0), Vector2(6.0, 6.0)), C_GOLD)
-		b.rect(Rect2(Vector2(bp.x + 10.0, bone_y + 1.0), Vector2(6.0, 6.0)), C_GOLD)
-		# Glimmer
-		var gl: float = sin(t * 5.0) * 6.0
-		b.line(Vector2(bp.x - gl, bone_y), Vector2(bp.x + gl, bone_y), Color(1, 1, 1, 0.8), 1.5)
-		b.line(Vector2(bp.x, bone_y - gl), Vector2(bp.x, bone_y + gl), Color(1, 1, 1, 0.8), 1.5)
+		var bc := Vector2(bp.x, bp.y - 34.0 + sin(t * 3.0) * 4.5)
+		b.glow(bc, 34.0 + sin(t * 5.0) * 4.0, Color(1.0, 0.86, 0.30, 0.45))
+		b.circle(bc + Shade.light * 18.0, 9.0, Color(0.0, 0.0, 0.0, 0.14))
+		var turn := sin(t * 1.6)
+		var shaft := PackedVector2Array([bc + Vector2(-11.0, -3.5), bc + Vector2(0.0, -5.0 * turn), bc + Vector2(11.0, -3.5),
+			bc + Vector2(11.0, 3.5), bc + Vector2(0.0, 5.0), bc + Vector2(-11.0, 3.5)])
+		b.polygon(shaft, C_GOLD)
+		b.polygon(PackedVector2Array([bc + Vector2(-11.0, -3.5), bc + Vector2(0.0, -5.0 * turn), bc + Vector2(0.0, 5.0), bc + Vector2(-11.0, 3.5)]), Color(1.0, 0.96, 0.66))
+		for c: Vector2 in [Vector2(-14.0, -4.0), Vector2(-14.0, 4.0), Vector2(14.0, -4.0), Vector2(14.0, 4.0)]:
+			b.polygon(PackedVector2Array([bc + c + Vector2(-4.0, 0.0), bc + c + Vector2(0.0, -4.0), bc + c + Vector2(4.0, 0.0), bc + c + Vector2(0.0, 4.0)]), C_GOLD)
+		var sa := fmod(t * 2.8, 1.0) * PI
+		b.line(bc + Vector2(cos(sa), sin(sa)) * 7.0, bc - Vector2(cos(sa), sin(sa)) * 7.0, Color.WHITE, 1.8)
 
-	# 7. Exit Portal Arch at North wall
+
+func _build_colom_static(b: ShapeBatch, o: Vector2) -> void:
+	var rw: float = DetourScript.ROOM_W
+	var rh: float = DetourScript.ROOM_H
+	var s := COLOM_SURROUND
+	var wt := COLOM_WALL_T
+	var exit_lo := rw * 0.4
+	var exit_hi := rw * 0.6
+
+	# the palace's dark stone, far enough out that no grey shows
+	b.rect(Rect2(o.x - s, o.y - s, rw + s * 2.0, s), COLOM_BEYOND)
+	b.rect(Rect2(o.x - s, o.y + rh, rw + s * 2.0, s), COLOM_BEYOND)
+	b.rect(Rect2(o.x - s, o.y, s, rh), COLOM_BEYOND)
+	b.rect(Rect2(o.x + rw, o.y, s, rh), COLOM_BEYOND)
+
+	# the courtyard floor: big stone flags in courses, each a shade of its own
+	b.rect(Rect2(o, Vector2(rw, rh)), COLOM_MORTAR)
+	var course_h := 66.0
+	var ry := 0
+	var y := 0.0
+	while y < rh - 1.0:
+		var x := -fmod(float(ry) * 47.0, 90.0)
+		var k := 0
+		while x < rw - 1.0:
+			var fw := 86.0 + fmod(float(ry * 7 + k * 13) * 9.7, 60.0)
+			var x0 := maxf(x, 0.0)
+			var x1 := minf(x + fw, rw)
+			if x1 - x0 > 4.0:
+				var shade := fmod(float(ry * 5 + k * 3) * 0.137, 1.0)
+				var col := COLOM_FLAG.darkened(0.04 + shade * 0.10)
+				var r := Rect2(o + Vector2(x0 + 1.5, y + 1.5), Vector2(x1 - x0 - 3.0, minf(course_h, rh - y) - 3.0))
+				b.rect(r, col)
+				b.rect(Rect2(r.position, Vector2(r.size.x, 2.0)), Color(1.0, 0.97, 0.90, 0.16))
+				b.rect(Rect2(r.position + Vector2(0.0, r.size.y - 2.0), Vector2(r.size.x, 2.0)), Color(0.0, 0.0, 0.0, 0.10))
+			x += fw
+			k += 1
+		y += course_h
+		ry += 1
+
+	# a faceted rosette let into the floor under the pedestal
+	var bp: Vector2 = o + DetourScript.BONE_POS
+	var petals := 16
+	for k in range(petals):
+		var a0 := TAU * float(k) / float(petals)
+		var a1 := TAU * float(k + 1) / float(petals)
+		var r_out := 92.0 if k % 2 == 0 else 80.0
+		var mid := bp + Vector2.from_angle((a0 + a1) * 0.5) * 46.0
+		var col: Color = COLOM_FACETS[(k * 3) % COLOM_FACETS.size()]
+		b.polygon(PackedVector2Array([bp, bp + Vector2.from_angle(a0) * r_out, mid]), col.lerp(COLOM_FLAG, 0.55))
+		b.polygon(PackedVector2Array([bp, mid, bp + Vector2.from_angle(a1) * (172.0 - r_out)]), col.lerp(COLOM_FLAG, 0.35))
+	b.arc(bp, 94.0, 0.0, TAU, 48, COLOM_MORTAR, 2.5)
+
+	# warm lamplight pooled on the floor
+	for lp: Vector2 in [Vector2(190.0, 330.0), Vector2(570.0, 330.0), Vector2(380.0, 520.0), Vector2(380.0, 200.0)]:
+		b.glow(o + lp, 200.0, Color(1.0, 0.86, 0.62, 0.12))
+
+	# the walls, their shadow on the flags, a lighter coping along the top
+	for r: Rect2 in [Rect2(o.x - wt, o.y - wt, exit_lo + wt, wt), Rect2(o.x + exit_hi, o.y - wt, rw - exit_hi + wt, wt),
+			Rect2(o.x - wt, o.y, wt, rh), Rect2(o.x + rw, o.y, wt, rh), Rect2(o.x - wt, o.y + rh, rw + wt * 2.0, wt)]:
+		b.rect(r, COLOM_WALL)
+		b.rect(r.grow(-6.0), COLOM_WALL.lightened(0.08))
+	b.rect(Rect2(o.x, o.y, rw, 10.0), Color(0.0, 0.0, 0.0, 0.18))
+	b.rect(Rect2(o.x, o.y, 10.0, rh), Color(0.0, 0.0, 0.0, 0.18))
+	b.rect(Rect2(o.x + rw - 4.0, o.y, 4.0, rh), Color(0.0, 0.0, 0.0, 0.10))
+
+	# the arcade's half-columns, standing out of the side walls
+	for k in range(5):
+		var cy := o.y + 70.0 + float(k) * 130.0
+		for cx: float in [o.x, o.x + rw]:
+			var c := Vector2(cx, cy)
+			b.circle(c + Shade.light * 5.0, 15.0, Color(0.0, 0.0, 0.0, 0.20))
+			b.circle(c, 14.0, COLOM_WALL_SHADE)
+			b.circle(c - Shade.light * 2.0, 11.0, COLOM_WALL.lightened(0.12))
+
+	# the way out: a pointed doorway, its leaves folded back, the square's
+	# lamplight on the threshold
 	var ep: Vector2 = o + DetourScript.ROOM_EXIT
-	var exit_glow := PackedVector2Array([
-		ep + Vector2(-36.0, -18.0),
-		ep + Vector2(-70.0, 48.0),
-		ep + Vector2(70.0, 48.0),
-		ep + Vector2(36.0, -18.0),
-	])
-	b.polygon(exit_glow, Color(1.0, 0.94, 0.76, 0.28))
-	b.rect(Rect2(ep + Vector2(-38.0, -22.0), Vector2(76.0, 44.0)), C_CHARCOAL)
-	b.rect(Rect2(ep + Vector2(-32.0, -16.0), Vector2(64.0, 36.0)), C_CREAM)
+	b.rect(Rect2(o.x + exit_lo, o.y - wt - 30.0, exit_hi - exit_lo, wt + 30.0), Color(0.10, 0.08, 0.07))
+	b.glow(Vector2(ep.x, o.y + 8.0), 130.0, Color(1.0, 0.82, 0.52, 0.32))
+	var arch := PackedVector2Array()
+	for k in range(13):
+		var u := float(k) / 12.0
+		var ax := lerpf(o.x + exit_lo - 8.0, o.x + exit_hi + 8.0, u)
+		var ay := o.y - wt - 4.0 - sin(u * PI) * 18.0 - (1.0 - absf(u - 0.5) * 2.0) * 12.0
+		arch.append(Vector2(ax, ay))
+	for k in range(arch.size() - 1):
+		b.line(arch[k], arch[k + 1], COLOM_WALL.lightened(0.2), 5.0)
+	for side: int in [0, 1]:
+		var hx := o.x + (exit_lo if side == 0 else exit_hi)
+		var dir := 1.0 if side == 0 else -1.0
+		b.quad(Vector2(hx, o.y - 2.0), Vector2(hx + dir * 10.0, o.y - 2.0), Vector2(hx + dir * 10.0, o.y + 34.0), Vector2(hx, o.y + 30.0), Color(0.40, 0.24, 0.14))
+		for k in range(3):
+			b.line(Vector2(hx + dir * 2.0, o.y + 4.0 + float(k) * 10.0), Vector2(hx + dir * 8.0, o.y + 4.0 + float(k) * 10.0), Color(0.22, 0.13, 0.08), 1.5)
+		b.circle(Vector2(hx, o.y - 4.0), 9.0, COLOM_WALL_SHADE)
+
+	# the canvases round the walls, each under a lamp
+	var hangs := [
+		[Rect2(70.0, 8.0, 130.0, 70.0), 0], [Rect2(560.0, 8.0, 130.0, 70.0), 1],
+		[Rect2(8.0, 150.0, 72.0, 120.0), 2], [Rect2(8.0, 410.0, 72.0, 120.0), 3],
+		[Rect2(680.0, 150.0, 72.0, 120.0), 4], [Rect2(680.0, 410.0, 72.0, 120.0), 5],
+		[Rect2(210.0, 582.0, 120.0, 70.0), 6], [Rect2(430.0, 582.0, 120.0, 70.0), 7],
+	]
+	for h: Array in hangs:
+		var r: Rect2 = h[0]
+		_colom_canvas(b, Rect2(o + r.position, r.size), int(h[1]))
+
+	# the pedestal, seen from the front and the side at once
+	b.polygon(PackedVector2Array([bp + Vector2(-22.0, 22.0), bp + Vector2(22.0, 22.0), bp + Vector2(22.0, 22.0) + Shade.light * 40.0,
+		bp + Vector2(-22.0, 22.0) + Shade.light * 40.0]), Color(0.0, 0.0, 0.0, 0.20))
+	b.rect(Rect2(bp + Vector2(-22.0, -22.0), Vector2(44.0, 44.0)), Color(0.92, 0.88, 0.78))
+	b.polygon(PackedVector2Array([bp + Vector2(-22.0, 22.0), bp + Vector2(22.0, 22.0), bp + Vector2(16.0, 34.0), bp + Vector2(-28.0, 34.0)]), Color(0.82, 0.64, 0.38))
+	b.polygon(PackedVector2Array([bp + Vector2(22.0, -22.0), bp + Vector2(32.0, -14.0), bp + Vector2(26.0, 28.0), bp + Vector2(22.0, 22.0)]), Color(0.36, 0.42, 0.46))
+	b.line(bp + Vector2(-22.0, -22.0), bp + Vector2(22.0, 22.0), Color(0.0, 0.0, 0.0, 0.18), 1.5)
+	for e: Array in [[Vector2(-22.0, -22.0), Vector2(22.0, -22.0)], [Vector2(22.0, -22.0), Vector2(22.0, 22.0)],
+			[Vector2(22.0, 22.0), Vector2(-22.0, 22.0)], [Vector2(-22.0, 22.0), Vector2(-22.0, -22.0)]]:
+		b.line(bp + (e[0] as Vector2), bp + (e[1] as Vector2), C_CHARCOAL, 1.6)
+
+	# the sculptures, each on its plinth under a lamp
+	for i in range(DetourScript.COLOM_SCULPTURE_OFFSETS.size()):
+		var sp: Vector2 = o + DetourScript.COLOM_SCULPTURE_OFFSETS[i]
+		b.glow(sp + Vector2(0.0, -10.0), 70.0, Color(1.0, 0.86, 0.62, 0.16))
+		_draw_colom_sculpture(b, sp, i, 0.0)
+
+
+# a cubist canvas: the picture cut into facets of a few earth colours, with
+# one thing to find in it (a sound hole, an eye seen two ways, a bottle, a
+# fan of strings), in a dark frame with the lamp's light on it
+func _colom_canvas(b: ShapeBatch, r: Rect2, key: int) -> void:
+	b.glow(r.get_center(), maxf(r.size.x, r.size.y) * 0.9, Color(1.0, 0.86, 0.62, 0.14))
+	b.rect(Rect2(r.position + Vector2(3.0, 4.0), r.size), Color(0.0, 0.0, 0.0, 0.30))
+	b.rect(r, Color(0.20, 0.13, 0.09))
+	var c := r.grow(-5.0)
+	b.rect(c, Color(0.90, 0.86, 0.76))
+	# a jittered grid, each cell split corner to corner: the facets
+	var nx := 4 if c.size.x > c.size.y else 3
+	var ny := 3 if c.size.x > c.size.y else 4
+	var pts: Array[Vector2] = []
+	for j in range(ny + 1):
+		for i in range(nx + 1):
+			var u := float(i) / float(nx)
+			var v := float(j) / float(ny)
+			var jx := 0.0 if i == 0 or i == nx else (fmod(float(key * 31 + i * 7 + j * 13) * 0.618, 1.0) - 0.5) * c.size.x / float(nx) * 0.7
+			var jy := 0.0 if j == 0 or j == ny else (fmod(float(key * 17 + i * 11 + j * 5) * 0.618, 1.0) - 0.5) * c.size.y / float(ny) * 0.7
+			pts.append(c.position + Vector2(u * c.size.x + jx, v * c.size.y + jy))
+	for j in range(ny):
+		for i in range(nx):
+			var a := pts[j * (nx + 1) + i]
+			var bq := pts[j * (nx + 1) + i + 1]
+			var cq := pts[(j + 1) * (nx + 1) + i + 1]
+			var d := pts[(j + 1) * (nx + 1) + i]
+			var ci := (key * 3 + i * 2 + j * 5) % COLOM_FACETS.size()
+			var c1: Color = COLOM_FACETS[ci]
+			var c2: Color = COLOM_FACETS[(ci + 2) % COLOM_FACETS.size()]
+			if (i + j + key) % 2 == 0:
+				b.polygon(PackedVector2Array([a, bq, cq]), c1)
+				b.polygon(PackedVector2Array([a, cq, d]), c2)
+				b.line(a, cq, Color(0.12, 0.10, 0.08, 0.7), 1.2)
+			else:
+				b.polygon(PackedVector2Array([a, bq, d]), c1)
+				b.polygon(PackedVector2Array([bq, cq, d]), c2)
+				b.line(bq, d, Color(0.12, 0.10, 0.08, 0.7), 1.2)
+	var m := c.get_center()
+	var s := minf(c.size.x, c.size.y)
+	match key % 4:
+		0:
+			b.circle(m, s * 0.16, Color(0.12, 0.10, 0.08))
+			for k in range(4):
+				var sx := m.x - s * 0.12 + float(k) * s * 0.08
+				b.line(Vector2(sx, c.position.y + 4.0), Vector2(sx, c.end.y - 4.0), Color(0.96, 0.92, 0.84, 0.8), 1.0)
+		1:
+			b.polygon(PackedVector2Array([m + Vector2(-s * 0.30, 0.0), m + Vector2(0.0, -s * 0.16), m + Vector2(s * 0.30, 0.0), m + Vector2(0.0, s * 0.16)]), Color(0.96, 0.92, 0.84))
+			b.circle(m + Vector2(-s * 0.05, 0.0), s * 0.09, Color(0.30, 0.50, 0.50))
+			b.circle(m + Vector2(-s * 0.05, 0.0), s * 0.04, Color(0.10, 0.08, 0.06))
+			b.line(m + Vector2(s * 0.06, -s * 0.24), m + Vector2(s * 0.14, s * 0.26), Color(0.10, 0.08, 0.06), 1.6)
+		2:
+			b.rect(Rect2(m + Vector2(-s * 0.10, -s * 0.10), Vector2(s * 0.20, s * 0.42)), Color(0.30, 0.50, 0.50))
+			b.rect(Rect2(m + Vector2(-s * 0.05, -s * 0.30), Vector2(s * 0.10, s * 0.20)), Color(0.30, 0.50, 0.50).darkened(0.25))
+			b.line(m + Vector2(s * 0.10, -s * 0.10), m + Vector2(s * 0.10, s * 0.32), Color(0.96, 0.92, 0.84), 1.4)
+		3:
+			for k in range(5):
+				var aa := -PI * 0.5 + (float(k) - 2.0) * 0.28
+				b.line(m + Vector2(0.0, s * 0.30), m + Vector2(0.0, s * 0.30) + Vector2.from_angle(aa) * s * 0.55, Color(0.10, 0.08, 0.06), 1.3)
+	b.rect(Rect2(r.position, Vector2(r.size.x, 2.0)), Color(0.55, 0.40, 0.26))
 
 
 func _draw_peace_dove(b: ShapeBatch, p: Vector2, i: int, t: float) -> void:
-	# "Barcelona pigeon" (original replacement for the old peace dove): a plump
-	# faceted plaza pigeon in slate, ochre and terracotta, a teal neck facet,
-	# and a bobbing head. No olive branch, no white dove.
-	b.rect(Rect2(p + Vector2(-16.0, 10.0), Vector2(32.0, 6.0)), C_UMBER)
-	b.line(p + Vector2(0.0, 16.0), p + Vector2(0.0, 24.0), C_CHARCOAL, 2.0)
-	var bob: float = sin(t * 4.0 + float(i) * 1.7) * 2.0
-	b.polygon(PackedVector2Array([p + Vector2(-8.0, -2.0), p + Vector2(14.0, -8.0), p + Vector2(18.0, 8.0), p + Vector2(0.0, 11.0)]), C_SLATE)
-	b.polygon(PackedVector2Array([p + Vector2(-8.0, -2.0), p + Vector2(0.0, 11.0), p + Vector2(-12.0, 8.0)]), C_OCHRE)
-	b.polygon(PackedVector2Array([p + Vector2(14.0, -8.0), p + Vector2(18.0, 8.0), p + Vector2(26.0, 12.0)]), C_UMBER)
-	b.line(p + Vector2(-8.0, -2.0), p + Vector2(18.0, 8.0), C_CHARCOAL, 1.2)
-	b.polygon(PackedVector2Array([p + Vector2(2.0, -4.0), p + Vector2(16.0, -6.0), p + Vector2(10.0, 6.0)]), C_TERRACOTTA)
-	# head: two facets (front and side, a cubist nod) with a teal collar
-	var hp := p + Vector2(-12.0, -8.0 + bob)
-	b.circle(hp, 6.0, C_CREAM)
-	b.polygon(PackedVector2Array([hp + Vector2(0.0, -6.0), hp + Vector2(6.0, 0.0), hp + Vector2(0.0, 6.0)]), C_SLATE)
-	b.polygon(PackedVector2Array([hp + Vector2(-5.0, 5.0), hp + Vector2(5.0, 5.0), hp + Vector2(3.0, 9.0), hp + Vector2(-3.0, 9.0)]), Color(0.18, 0.55, 0.52))
-	b.circle(hp + Vector2(-2.0, -1.0), 1.5, C_TERRACOTTA)
-	b.polygon(PackedVector2Array([hp + Vector2(-5.0, 0.0), hp + Vector2(-12.0, 2.0), hp + Vector2(-5.0, 3.0)]), C_UMBER)
+	# one of Plaça Reial's pigeons (an ordinary street pigeon, never a white
+	# dove, no olive branch), cut into facets: slate back, paler wing with its
+	# two dark bars, a neck that shines green and violet, pink feet. It pecks
+	# about, and when she greets it, it flaps.
+	var flap: float = DetourScript.dove_cooldown[i] if i < DetourScript.dove_cooldown.size() else 0.0
+	var dir := -1.0 if i % 2 == 0 else 1.0
+	var peck := maxf(0.0, sin(t * 2.2 + float(i) * 2.1)) if flap <= 0.0 else 0.0
+	var hop := sin(flap * TAU * 3.0) * 4.0 * flap
+	var c := p + Vector2(0.0, -absf(hop))
+	b.ellipse(p + Vector2(3.0, 9.0), 15.0, 6.0, Color(0.0, 0.0, 0.0, 0.22))
+	b.line(p + Vector2(-3.0, 6.0), p + Vector2(-4.0, 12.0), Color(0.86, 0.46, 0.50), 1.8)
+	b.line(p + Vector2(3.0, 6.0), p + Vector2(4.0, 12.0), Color(0.86, 0.46, 0.50), 1.8)
+	if flap > 0.0:
+		var w := 0.6 + 0.4 * sin(t * 30.0)
+		for side: float in [-1.0, 1.0]:
+			b.polygon(PackedVector2Array([c + Vector2(side * 4.0, -4.0), c + Vector2(side * 26.0 * w, -14.0), c + Vector2(side * 22.0 * w, 2.0)]), Color(0.62, 0.66, 0.72))
+			b.line(c + Vector2(side * 10.0 * w, -6.0), c + Vector2(side * 18.0 * w, -2.0), Color(0.22, 0.22, 0.26), 1.4)
+	# body: back and breast facets, the tail behind
+	b.polygon(PackedVector2Array([c + Vector2(-12.0 * dir, -2.0), c + Vector2(2.0 * dir, -8.0), c + Vector2(14.0 * dir, -2.0), c + Vector2(2.0 * dir, 8.0)]), Color(0.46, 0.50, 0.58))
+	b.polygon(PackedVector2Array([c + Vector2(-12.0 * dir, -2.0), c + Vector2(2.0 * dir, 8.0), c + Vector2(-8.0 * dir, 7.0)]), Color(0.60, 0.62, 0.68))
+	b.polygon(PackedVector2Array([c + Vector2(12.0 * dir, -3.0), c + Vector2(22.0 * dir, -1.0), c + Vector2(22.0 * dir, 4.0), c + Vector2(12.0 * dir, 3.0)]), Color(0.30, 0.32, 0.38))
+	if flap <= 0.0:
+		b.polygon(PackedVector2Array([c + Vector2(-2.0 * dir, -6.0), c + Vector2(12.0 * dir, -3.0), c + Vector2(4.0 * dir, 5.0)]), Color(0.70, 0.73, 0.78))
+		b.line(c + Vector2(3.0 * dir, -4.0), c + Vector2(7.0 * dir, 2.0), Color(0.18, 0.18, 0.22), 1.6)
+		b.line(c + Vector2(6.0 * dir, -4.0), c + Vector2(10.0 * dir, 1.0), Color(0.18, 0.18, 0.22), 1.6)
+	# neck and head, dipping to peck
+	var hp := c + Vector2(-14.0 * dir, -4.0 + peck * 7.0)
+	b.polygon(PackedVector2Array([c + Vector2(-8.0 * dir, -5.0), hp + Vector2(2.0 * dir, -3.0), hp + Vector2(2.0 * dir, 4.0), c + Vector2(-8.0 * dir, 3.0)]), Color(0.28, 0.56, 0.46))
+	b.polygon(PackedVector2Array([c + Vector2(-8.0 * dir, 3.0), hp + Vector2(2.0 * dir, 4.0), c + Vector2(-11.0 * dir, 5.0)]), Color(0.52, 0.34, 0.60))
+	b.circle(hp, 5.0, Color(0.44, 0.48, 0.56))
+	b.circle(hp + Vector2(-1.5 * dir, -1.5), 1.4, Color(0.92, 0.50, 0.20))
+	b.polygon(PackedVector2Array([hp + Vector2(-4.0 * dir, -1.0), hp + Vector2(-9.0 * dir, 1.0), hp + Vector2(-4.0 * dir, 2.0)]), Color(0.24, 0.22, 0.24))
 
 
 func _draw_colom_sculpture(b: ShapeBatch, p: Vector2, idx: int, _t: float) -> void:
-	# Cast shadow & circular base contact (rope wrap pole)
-	b.circle(p + Vector2(1.5, 2.5), 10.0, Color(0, 0, 0, 0.26))
-	b.circle(p, 8.0, C_CHARCOAL)
-	b.circle(p, 5.0, C_CREAM)
-
+	# lit from the upper left like the rest of the world: a light facet and a
+	# shade facet on every form, and a shadow thrown down and to the right
+	b.polygon(PackedVector2Array([p + Vector2(-14.0, 6.0), p + Vector2(14.0, 6.0), p + Vector2(40.0, 30.0), p + Vector2(12.0, 30.0)]), Color(0.0, 0.0, 0.0, 0.20))
+	b.rect(Rect2(p + Vector2(-16.0, -6.0), Vector2(32.0, 16.0)), Color(0.36, 0.30, 0.26))
+	b.rect(Rect2(p + Vector2(-16.0, -10.0), Vector2(32.0, 6.0)), Color(0.56, 0.48, 0.40))
 	match idx:
 		0:
-			# Sculpture 0: Guitar & Mandolin
-			# Faceted angular body
-			var g_pts := PackedVector2Array([
-				p + Vector2(-18.0, -8.0),
-				p + Vector2(-8.0, -34.0),
-				p + Vector2(14.0, -28.0),
-				p + Vector2(18.0, 6.0),
-				p + Vector2(0.0, 14.0),
-			])
-			b.polygon(g_pts, C_OCHRE)
-			b.line(p + Vector2(-8.0, -34.0), p + Vector2(0.0, 14.0), C_UMBER, 2.0)
-			# Soundhole
-			b.circle(p + Vector2(0.0, -12.0), 6.0, C_CHARCOAL)
-			# Strings
-			for si in range(3):
-				var sx: float = -3.0 + float(si) * 3.0
-				b.line(p + Vector2(sx, -32.0), p + Vector2(sx, 10.0), C_WHITE, 1.2)
+			# a guitar taken apart and put back in planes
+			b.polygon(PackedVector2Array([p + Vector2(-22.0, -14.0), p + Vector2(-10.0, -52.0), p + Vector2(4.0, -40.0), p + Vector2(0.0, -10.0)]), Color(0.86, 0.68, 0.40))
+			b.polygon(PackedVector2Array([p + Vector2(0.0, -10.0), p + Vector2(4.0, -40.0), p + Vector2(22.0, -34.0), p + Vector2(20.0, -8.0)]), Color(0.62, 0.44, 0.26))
+			b.circle(p + Vector2(0.0, -26.0), 7.0, Color(0.12, 0.10, 0.08))
+			b.rect(Rect2(p + Vector2(-3.0, -72.0), Vector2(6.0, 26.0)), Color(0.36, 0.24, 0.16))
+			for k in range(3):
+				var sx := -3.0 + float(k) * 3.0
+				b.line(p + Vector2(sx, -70.0), p + Vector2(sx, -14.0), Color(0.96, 0.94, 0.88, 0.85), 1.0)
 		1:
-			# Sculpture 1: Harlequin
-			# Lozenge diamond body
-			var h_pts := PackedVector2Array([
-				p + Vector2(0.0, -38.0),
-				p + Vector2(16.0, -16.0),
-				p + Vector2(0.0, 12.0),
-				p + Vector2(-16.0, -16.0),
-			])
-			b.polygon(h_pts, C_TERRACOTTA)
-			# Harlequin diamond facets
-			var inner_diamond := PackedVector2Array([
-				p + Vector2(0.0, -26.0),
-				p + Vector2(8.0, -16.0),
-				p + Vector2(0.0, -4.0),
-				p + Vector2(-8.0, -16.0),
-			])
-			b.polygon(inner_diamond, C_CREAM)
-			b.line(p + Vector2(-16.0, -16.0), p + Vector2(16.0, -16.0), C_CHARCOAL, 2.0)
-			b.line(p + Vector2(0.0, -38.0), p + Vector2(0.0, 12.0), C_CHARCOAL, 2.0)
-			# Bicorne hat
-			b.line(p + Vector2(-12.0, -36.0), p + Vector2(12.0, -36.0), C_CHARCOAL, 3.2)
+			# a harlequin in lozenges
+			var top := p + Vector2(0.0, -60.0)
+			b.polygon(PackedVector2Array([top, p + Vector2(18.0, -32.0), p + Vector2(0.0, -8.0)]), Color(0.62, 0.30, 0.20))
+			b.polygon(PackedVector2Array([top, p + Vector2(0.0, -8.0), p + Vector2(-18.0, -32.0)]), Color(0.84, 0.44, 0.30))
+			b.polygon(PackedVector2Array([p + Vector2(0.0, -46.0), p + Vector2(8.0, -32.0), p + Vector2(0.0, -20.0), p + Vector2(-8.0, -32.0)]), Color(0.30, 0.50, 0.50))
+			b.polygon(PackedVector2Array([p + Vector2(-14.0, -62.0), p + Vector2(14.0, -62.0), p + Vector2(0.0, -70.0)]), Color(0.14, 0.12, 0.12))
+			b.line(p + Vector2(-18.0, -32.0), p + Vector2(18.0, -32.0), Color(0.12, 0.10, 0.08), 1.6)
 		2:
-			# Sculpture 2: Cubist Hound (original; replaces the old horned bull head).
-			# One face seen from two sides: a front facet and a profile facet.
-			b.polygon(PackedVector2Array([p + Vector2(-14.0, -12.0), p + Vector2(-2.0, -34.0), p + Vector2(0.0, 10.0), p + Vector2(-10.0, 4.0)]), C_SLATE)
-			b.polygon(PackedVector2Array([p + Vector2(-2.0, -34.0), p + Vector2(16.0, -22.0), p + Vector2(22.0, -4.0), p + Vector2(0.0, 10.0)]), C_OCHRE)
-			b.polygon(PackedVector2Array([p + Vector2(-14.0, -12.0), p + Vector2(-24.0, -4.0), p + Vector2(-12.0, 2.0)]), C_UMBER)
-			b.rect(Rect2(p + Vector2(14.0, -8.0), Vector2(9.0, 8.0)), C_CHARCOAL)
-			b.line(p + Vector2(-2.0, -34.0), p + Vector2(0.0, 10.0), C_CHARCOAL, 2.0)
-			b.circle(p + Vector2(-7.0, -16.0), 2.4, C_CREAM)
-			b.circle(p + Vector2(-7.0, -16.0), 1.1, C_CHARCOAL)
-			b.circle(p + Vector2(9.0, -16.0), 2.2, C_TERRACOTTA)
+			# a hound, its face seen from the front and the side at once
+			b.polygon(PackedVector2Array([p + Vector2(-18.0, -24.0), p + Vector2(-4.0, -56.0), p + Vector2(-2.0, -10.0), p + Vector2(-14.0, -12.0)]), Color(0.58, 0.64, 0.68))
+			b.polygon(PackedVector2Array([p + Vector2(-4.0, -56.0), p + Vector2(18.0, -40.0), p + Vector2(26.0, -20.0), p + Vector2(-2.0, -10.0)]), Color(0.36, 0.42, 0.46))
+			b.polygon(PackedVector2Array([p + Vector2(-18.0, -24.0), p + Vector2(-30.0, -14.0), p + Vector2(-14.0, -10.0)]), Color(0.46, 0.32, 0.22))
+			b.polygon(PackedVector2Array([p + Vector2(-4.0, -56.0), p + Vector2(4.0, -66.0), p + Vector2(8.0, -48.0)]), Color(0.46, 0.32, 0.22))
+			b.rect(Rect2(p + Vector2(18.0, -24.0), Vector2(10.0, 8.0)), Color(0.12, 0.10, 0.08))
+			b.circle(p + Vector2(-9.0, -34.0), 3.0, Color(0.94, 0.90, 0.80))
+			b.circle(p + Vector2(-9.0, -34.0), 1.4, Color(0.10, 0.08, 0.06))
+			b.circle(p + Vector2(10.0, -34.0), 2.6, Color(0.30, 0.50, 0.50))
 		3:
-			# Sculpture 3: Pitcher & Palette
-			# Pitcher body
-			var pit := PackedVector2Array([
-				p + Vector2(-10.0, -28.0),
-				p + Vector2(10.0, -28.0),
-				p + Vector2(14.0, -6.0),
-				p + Vector2(-14.0, -6.0),
-			])
-			b.polygon(pit, C_TERRACOTTA)
-			# Palette intersecting
-			var pal := PackedVector2Array([
-				p + Vector2(-16.0, -4.0),
-				p + Vector2(16.0, -10.0),
-				p + Vector2(18.0, 12.0),
-				p + Vector2(-12.0, 14.0),
-			])
-			b.polygon(pal, C_CREAM)
-			b.circle(p + Vector2(10.0, 4.0), 3.0, C_CHARCOAL) # Thumbhole
-			b.circle(p + Vector2(-8.0, 2.0), 2.2, C_RED)
-			b.circle(p + Vector2(-2.0, 0.0), 2.2, C_YELLOW)
-			b.circle(p + Vector2(4.0, -2.0), 2.2, C_BLUE)
+			# a jug and a palette cutting through each other
+			b.polygon(PackedVector2Array([p + Vector2(-12.0, -56.0), p + Vector2(10.0, -56.0), p + Vector2(16.0, -24.0), p + Vector2(-16.0, -24.0)]), Color(0.78, 0.40, 0.26))
+			b.polygon(PackedVector2Array([p + Vector2(0.0, -56.0), p + Vector2(10.0, -56.0), p + Vector2(16.0, -24.0), p + Vector2(2.0, -24.0)]), Color(0.58, 0.28, 0.18))
+			b.arc(p + Vector2(16.0, -44.0), 7.0, -PI * 0.5, PI * 0.5, 8, Color(0.58, 0.28, 0.18), 3.0)
+			b.polygon(PackedVector2Array([p + Vector2(-22.0, -22.0), p + Vector2(18.0, -30.0), p + Vector2(22.0, -10.0), p + Vector2(-16.0, -8.0)]), Color(0.92, 0.88, 0.78))
+			b.circle(p + Vector2(12.0, -18.0), 3.4, Color(0.36, 0.30, 0.26))
+			b.circle(p + Vector2(-10.0, -16.0), 2.6, Color(0.82, 0.24, 0.18))
+			b.circle(p + Vector2(-3.0, -19.0), 2.6, Color(0.92, 0.74, 0.20))
+			b.circle(p + Vector2(4.0, -21.0), 2.6, Color(0.22, 0.38, 0.64))
+	# the base the leash winds round
+	b.circle(p + Shade.light * 2.0, 9.0, Color(0.0, 0.0, 0.0, 0.25))
+	b.circle(p, 8.0, Color(0.30, 0.25, 0.22))
+	b.circle(p - Shade.light * 1.5, 5.5, Color(0.56, 0.48, 0.40))
 
 
 func _draw_labels() -> void:
@@ -1376,7 +1472,7 @@ func _draw_labels() -> void:
 			if main.drac_bone_taken:
 				draw_string(f, bp + Vector2(-30.0, 2.0), "COL·LECCIONAT", HORIZONTAL_ALIGNMENT_CENTER, 60, 8, C_TRENCADIS_GOLD)
 		elif is_colom:
-			draw_string(f, ep + Vector2(-40.0, -26.0), "SORTIDA - A PLAÇA REIAL", HORIZONTAL_ALIGNMENT_CENTER, 80, 9, C_CHARCOAL)
+			draw_string(f, Vector2(ep.x - 90.0, o.y + 24.0), "SORTIDA - A PLAÇA REIAL", HORIZONTAL_ALIGNMENT_CENTER, 180, 12, Color(0.98, 0.90, 0.74))
 			if main.colom_bone_taken:
 				draw_string(f, bp + Vector2(-30.0, 2.0), "COL·LECCIONAT", HORIZONTAL_ALIGNMENT_CENTER, 60, 8, C_TERRACOTTA)
 		elif is_estel:

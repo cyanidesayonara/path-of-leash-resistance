@@ -58,6 +58,8 @@ const COLOM_DOOR_Y := -2050.0
 const DRAC_DOOR_Y := -1850.0
 const DOOR_TRIGGER_R := 46.0
 const EXIT_TRIGGER_R := 44.0
+# how far into the room the doorway itself counts as the way out
+const EXIT_GAP_DEPTH := 50.0
 
 # Room local coordinates (offset from room origin)
 const ROOM_ENTRY := Vector2(380.0, 530.0)
@@ -99,6 +101,11 @@ const COLOM_SCULPTURE_OFFSETS: Array[Vector2] = [
 	Vector2(260.0, 240.0), # Cubist Hound
 	Vector2(500.0, 220.0), # Pitcher & Palette
 ]
+
+# El Colom's pedestal is stone (its solid core, local to BONE_POS), and the
+# bone over it is hers from its foot
+const COLOM_PLINTH := Rect2(-22.0, -22.0, 44.0, 44.0)
+const COLOM_BONE_R := 44.0
 
 # 3 faceted Barcelona pigeons ("Els Coloms") inside El Colom gallery
 const COLOM_DOVE_OFFSETS: Array[Vector2] = [
@@ -247,6 +254,13 @@ static func build_layer(m: Node2D) -> void:
 		tail.shape = tc
 		tail.position = o + DRAC_SALAMANDER_POS - DRAC_SALAMANDER_DIR * 105.0 - DRAC_SALAMANDER_DIR.orthogonal() * 45.0
 		walls.add_child(tail)
+	elif is_colom:
+		var ped := CollisionShape2D.new()
+		var psh := RectangleShape2D.new()
+		psh.size = COLOM_PLINTH.size
+		ped.shape = psh
+		ped.position = o + BONE_POS + COLOM_PLINTH.get_center()
+		walls.add_child(ped)
 	elif not is_colom and not is_estel:
 		# El Somni is a painting: its sky and sea are not for walking on (the
 		# door's trigger still reaches over the strip), and its plinth is stone
@@ -314,8 +328,7 @@ static func tick(m: Node2D, delta: float) -> void:
 			Ach.on_gallery_bone(m, "drac")
 
 		# 3. Check exit portal
-		var ep: Vector2 = o + ROOM_EXIT
-		if dp.distance_to(ep) < EXIT_TRIGGER_R:
+		if at_exit(o, dp):
 			exit(m)
 	elif is_colom:
 		# El Colom gallery tick
@@ -332,7 +345,7 @@ static func tick(m: Node2D, delta: float) -> void:
 
 		# 2. Check secret Golden Cubist Bone collection
 		var bp: Vector2 = o + BONE_POS
-		if not m.colom_bone_taken and dp.distance_to(bp) < 34.0:
+		if not m.colom_bone_taken and dp.distance_to(bp) < COLOM_BONE_R:
 			m.colom_bone_taken = true
 			_play_sfx(m, "pickup", 1.25)
 			m.float_text(bp + Vector2(0.0, -32.0), I18n.t("w_cubist_bone"), Color(1.0, 0.88, 0.2))
@@ -340,8 +353,7 @@ static func tick(m: Node2D, delta: float) -> void:
 			Ach.on_gallery_bone(m, "colom")
 
 		# 3. Check exit portal
-		var ep: Vector2 = o + ROOM_EXIT
-		if dp.distance_to(ep) < EXIT_TRIGGER_R:
+		if at_exit(o, dp):
 			exit(m)
 	elif is_estel:
 		# L'Estel gallery tick
@@ -366,8 +378,7 @@ static func tick(m: Node2D, delta: float) -> void:
 			Ach.on_gallery_bone(m, "estel")
 
 		# 3. Check exit portal
-		var ep: Vector2 = o + ROOM_EXIT
-		if dp.distance_to(ep) < EXIT_TRIGGER_R:
+		if at_exit(o, dp):
 			exit(m)
 	else:
 		# El Somni gallery tick
@@ -400,14 +411,43 @@ static func tick(m: Node2D, delta: float) -> void:
 			Ach.on_gallery_bone(m, "somni")
 
 		# 3. Check exit portal
-		var ep: Vector2 = o + ROOM_EXIT
-		if dp.distance_to(ep) < EXIT_TRIGGER_R:
+		if at_exit(o, dp):
 			exit(m)
+
+
+# A gallery is indoors and lit: in here the walk's sky (the night's blue, a
+# storm's grey) gives way to warm lamplight and the weather stays outside,
+# as under the metro's roof (systems/metro.gd). Leaving puts the sky back.
+const INDOOR_TINT := Color(1.0, 0.97, 0.90)
+
+
+# The way out is the gap in the north wall, not just a circle in front of it:
+# she used to be able to walk up the gap's sides past the circle and stand in
+# the doorway, or on through it into nothing.
+static func at_exit(o: Vector2, dp: Vector2) -> bool:
+	if dp.distance_to(o + ROOM_EXIT) < EXIT_TRIGGER_R:
+		return true
+	return dp.y < o.y + EXIT_GAP_DEPTH and dp.x > o.x + ROOM_W * 0.4 - 20.0 and dp.x < o.x + ROOM_W * 0.6 + 20.0
+
+
+static func light_indoors(m: Node2D) -> void:
+	if m.night_cm != null:
+		m.night_cm.color = INDOOR_TINT
+	if m.weather_fx != null:
+		m.weather_fx.visible = false
+
+
+static func light_outdoors(m: Node2D) -> void:
+	if m.weather_fx != null:
+		m.weather_fx.visible = true
+		m.weather_fx.modulate.a = 1.0
+	m.apply_sky()
 
 
 static func enter(m: Node2D) -> void:
 	m.detour_active = true
 	m.detour_entered = true
+	light_indoors(m)
 	m.dog.velocity = Vector2.ZERO
 	m.human.velocity = Vector2.ZERO
 
@@ -449,6 +489,7 @@ static func enter(m: Node2D) -> void:
 
 static func exit(m: Node2D) -> void:
 	m.detour_active = false
+	light_outdoors(m)
 	m.dog.velocity = Vector2.ZERO
 	m.human.velocity = Vector2.ZERO
 
