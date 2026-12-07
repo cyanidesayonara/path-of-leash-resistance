@@ -1388,27 +1388,27 @@ func _colom_canvas(b: ShapeBatch, r: Rect2, key: int) -> void:
 				b.polygon(PackedVector2Array([a, bq, d]), c1)
 				b.polygon(PackedVector2Array([bq, cq, d]), c2)
 				b.line(bq, d, Color(0.12, 0.10, 0.08, 0.7), 1.2)
-	var m := c.get_center()
+	var mid := c.get_center()
 	var s := minf(c.size.x, c.size.y)
 	match key % 4:
 		0:
-			b.circle(m, s * 0.16, Color(0.12, 0.10, 0.08))
+			b.circle(mid, s * 0.16, Color(0.12, 0.10, 0.08))
 			for k in range(4):
-				var sx := m.x - s * 0.12 + float(k) * s * 0.08
+				var sx := mid.x - s * 0.12 + float(k) * s * 0.08
 				b.line(Vector2(sx, c.position.y + 4.0), Vector2(sx, c.end.y - 4.0), Color(0.96, 0.92, 0.84, 0.8), 1.0)
 		1:
-			b.polygon(PackedVector2Array([m + Vector2(-s * 0.30, 0.0), m + Vector2(0.0, -s * 0.16), m + Vector2(s * 0.30, 0.0), m + Vector2(0.0, s * 0.16)]), Color(0.96, 0.92, 0.84))
-			b.circle(m + Vector2(-s * 0.05, 0.0), s * 0.09, Color(0.30, 0.50, 0.50))
-			b.circle(m + Vector2(-s * 0.05, 0.0), s * 0.04, Color(0.10, 0.08, 0.06))
-			b.line(m + Vector2(s * 0.06, -s * 0.24), m + Vector2(s * 0.14, s * 0.26), Color(0.10, 0.08, 0.06), 1.6)
+			b.polygon(PackedVector2Array([mid + Vector2(-s * 0.30, 0.0), mid + Vector2(0.0, -s * 0.16), mid + Vector2(s * 0.30, 0.0), mid + Vector2(0.0, s * 0.16)]), Color(0.96, 0.92, 0.84))
+			b.circle(mid + Vector2(-s * 0.05, 0.0), s * 0.09, Color(0.30, 0.50, 0.50))
+			b.circle(mid + Vector2(-s * 0.05, 0.0), s * 0.04, Color(0.10, 0.08, 0.06))
+			b.line(mid + Vector2(s * 0.06, -s * 0.24), mid + Vector2(s * 0.14, s * 0.26), Color(0.10, 0.08, 0.06), 1.6)
 		2:
-			b.rect(Rect2(m + Vector2(-s * 0.10, -s * 0.10), Vector2(s * 0.20, s * 0.42)), Color(0.30, 0.50, 0.50))
-			b.rect(Rect2(m + Vector2(-s * 0.05, -s * 0.30), Vector2(s * 0.10, s * 0.20)), Color(0.30, 0.50, 0.50).darkened(0.25))
-			b.line(m + Vector2(s * 0.10, -s * 0.10), m + Vector2(s * 0.10, s * 0.32), Color(0.96, 0.92, 0.84), 1.4)
+			b.rect(Rect2(mid + Vector2(-s * 0.10, -s * 0.10), Vector2(s * 0.20, s * 0.42)), Color(0.30, 0.50, 0.50))
+			b.rect(Rect2(mid + Vector2(-s * 0.05, -s * 0.30), Vector2(s * 0.10, s * 0.20)), Color(0.30, 0.50, 0.50).darkened(0.25))
+			b.line(mid + Vector2(s * 0.10, -s * 0.10), mid + Vector2(s * 0.10, s * 0.32), Color(0.96, 0.92, 0.84), 1.4)
 		3:
 			for k in range(5):
 				var aa := -PI * 0.5 + (float(k) - 2.0) * 0.28
-				b.line(m + Vector2(0.0, s * 0.30), m + Vector2(0.0, s * 0.30) + Vector2.from_angle(aa) * s * 0.55, Color(0.10, 0.08, 0.06), 1.3)
+				b.line(mid + Vector2(0.0, s * 0.30), mid + Vector2(0.0, s * 0.30) + Vector2.from_angle(aa) * s * 0.55, Color(0.10, 0.08, 0.06), 1.3)
 	b.rect(Rect2(r.position, Vector2(r.size.x, 2.0)), Color(0.55, 0.40, 0.26))
 
 
