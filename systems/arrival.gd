@@ -16,7 +16,7 @@ const SKIP_LOCK := 0.5
 const PULL := 0.55
 const DOG_IN := 0.85
 const HUMAN_IN := 0.85
-const TAIL := 0.35
+const TAIL := 0.5
 const DURATION := PULL + DOG_IN + HUMAN_IN + TAIL
 const DEPART := 1.25
 const DEPART_HOLD := 0.45
@@ -30,6 +30,18 @@ const FADE_FROM := 0.6
 const HUMAN_STEP := 0.06
 const DOG_STEP := 0.055
 const TURN := 12.0
+# The way in is a curve, not a beeline to one point: it bends round to meet
+# the door square on from APPROACH in front of it and ends INSIDE past it, and
+# each of them fades only as they cross the threshold. Beelined, both slid
+# diagonally into one spot and shrank into it like water down a drain.
+const APPROACH := 40.0
+const INSIDE := 28.0
+const FADE_SPAN := 6.0
+# a cartoon iris closes on the door over the tail, and the hallway film opens
+# from its own door, so the street never cuts hard to the hallway
+const IRIS := 0.55
+# Tofu, waiting on the step, slips in first as the door opens
+const TOFU_IN := 0.6
 # The arrival starts this far north of HOME_Y, so they walk the last stretch
 # to the door in the cinematic. Started at HOME_Y itself, the door was 8 px
 # away and the walk in was a slide. The autowalk keeps HOME_Y: it finishes on
@@ -133,7 +145,8 @@ static func tick(m: Node2D, delta: float) -> void:
 	_hold_threat(m)
 	_apply(m, delta)
 	if float(m.arrival_t) >= SKIP_LOCK:
-		m.feed.set_banner(I18n.t("hud_head_inside"))
+		# the banner goes as the iris closes: nothing is drawn over the black
+		m.feed.set_banner(I18n.t("hud_head_inside") if iris(m) <= 0.0 else "")
 	m.dog.queue_redraw()
 	m.human.queue_redraw()
 	m.leash.queue_redraw()
@@ -261,45 +274,73 @@ static func _apply(m: Node2D, delta := 0.0) -> void:
 	var pull_u := clampf(t / PULL, 0.0, 1.0)
 	var dog_u := clampf((t - PULL) / DOG_IN, 0.0, 1.0)
 	var human_u := clampf((t - PULL - DOG_IN) / HUMAN_IN, 0.0, 1.0)
-	var mouth: Vector2 = walk_to(m)
+	var door: Vector2 = walk_to(m)
+	var front := door - Vector2(0.0, APPROACH)
+	var inside := door + Vector2(0.0, INSIDE)
 	var dog_from: Vector2 = m.dog.global_position
 	var human_from: Vector2 = m.human.global_position
 	# she leans in on the pull, then goes; he follows. Eased at both ends, so
 	# nobody starts or stops dead.
 	var dog_aim := smoothstep(0.0, 1.0, clampf(pull_u * 0.35 + dog_u * 0.65, 0.0, 1.0))
 	var human_aim := smoothstep(0.0, 1.0, human_u)
-	var dog_world := dog_from.lerp(mouth, dog_aim) - dog_from
-	var human_world := human_from.lerp(mouth, human_aim) - human_from
+	var dog_world := way_in(dog_from, front, inside, dog_aim) - dog_from
+	var human_world := way_in(human_from, front, inside, human_aim) - human_from
 	# their steps: the legs swing at the speed they are actually moved at
 	if delta > 0.0:
-		var dog_step: float = (dog_world - m.leash.presentation_dog_offset).length()
-		var human_step: float = (human_world - m.leash.presentation_human_offset).length()
+		var dog_move: Vector2 = dog_world - m.leash.presentation_dog_offset
+		var human_move: Vector2 = human_world - m.leash.presentation_human_offset
+		var dog_step := dog_move.length()
+		var human_step := human_move.length()
 		m.dog.presentation_speed = dog_step / delta
 		m.human.presentation_speed = human_step / delta
 		m.dog.gait += dog_step * DOG_STEP * m.dog._cadence()
 		m.human.hgait += human_step * HUMAN_STEP
-		# and they face where they are going
+		# and they face the way they are going, which ends square on the door
 		var k := minf(TURN * delta, 1.0)
-		var to_dog := mouth - (dog_from + dog_world)
-		if dog_step > 0.05 and to_dog.length() > 2.0:
-			m.dog.facing = m.dog.facing.slerp(to_dog.normalized(), k).normalized()
-		var to_human := mouth - (human_from + human_world)
-		var look := to_human if human_step > 0.05 and to_human.length() > 2.0 else (dog_from + dog_world) - (human_from + human_world)
-		if look.length() > 2.0:
+		if dog_step > 0.05:
+			m.dog.facing = m.dog.facing.slerp(dog_move.normalized(), k).normalized()
+		var look := human_move if human_step > 0.05 else (dog_from + dog_world) - (human_from + human_world)
+		if look.length() > 0.05:
 			m.human.face_dir = m.human.face_dir.slerp(look.normalized(), k).normalized()
 	m.dog.presentation_offset = dog_world.rotated(-float(m.dog.global_rotation))
 	m.human.presentation_offset = human_world.rotated(-float(m.human.global_rotation))
 	m.human.phone_away = pull_u
 	m.human.drag_amt = move_toward(float(m.human.drag_amt), 0.0, UNBRACE * delta)
-	m.dog.modulate.a = 1.0 - smoothstep(FADE_FROM, 1.0, dog_u)
-	m.human.modulate.a = 1.0 - smoothstep(FADE_FROM, 1.0, human_u)
+	m.dog.modulate.a = through(dog_from + dog_world, door, inside)
+	m.human.modulate.a = through(human_from + human_world, door, inside)
 	m.leash.presentation_dog_offset = dog_world
 	m.leash.presentation_human_offset = human_world
 	# she pulls the leash straight, and it follows him in
 	m.leash.presentation_straighten = pull_u
-	m.leash.modulate.a = 1.0 - smoothstep(FADE_FROM, 1.0, human_u)
+	m.leash.modulate.a = m.human.modulate.a
+	for tf in m.get_tree().get_nodes_in_group("tofu"):
+		if tf.has_method("go_in"):
+			tf.go_in(clampf(t / TOFU_IN, 0.0, 1.0), front, inside, door)
 	if _weather(m) == "rain" and dog_u > 0.0:
 		_stamp(m, dog_from + dog_world)
+
+
+# A point on the way in at u (0..1): a curve from where they stand that comes
+# round to meet the door square on, through it to INSIDE.
+# Someone already past the front of the door (a dog that ran ahead into the
+# doorway) is not turned back out to it: the bend is level with them.
+static func way_in(from: Vector2, front: Vector2, inside: Vector2, u: float) -> Vector2:
+	var bend := Vector2(front.x, maxf(front.y, minf(from.y, inside.y)))
+	var a := from.lerp(bend, u)
+	var b := bend.lerp(inside, u)
+	return a.lerp(b, u)
+
+
+# how much of someone is still on the street side of the threshold
+static func through(p: Vector2, door: Vector2, inside: Vector2) -> float:
+	return 1.0 - smoothstep(door.y - FADE_SPAN, inside.y, p.y)
+
+
+# 0 open, 1 shut: the iris over the last of the arrival
+static func iris(m: Node2D) -> float:
+	if not m.arriving:
+		return 0.0
+	return smoothstep(DURATION - IRIS, DURATION, float(m.arrival_t))
 
 
 static func _stamp(m: Node2D, p: Vector2) -> void:

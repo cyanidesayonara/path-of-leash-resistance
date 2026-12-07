@@ -6,10 +6,12 @@ const Clay := preload("res://entities/clay.gd")
 # this in real life) and turns up loose on the walk home. You cannot grab
 # her - she keeps her skittish distance - so you HERD her: get close and
 # she bolts to the next hiding spot further south, and you press her along
-# spot by spot until she is all the way home.
+# spot by spot until she is all the way home. Home, she trots down to the
+# doorstep, sits and looks back for you, and slips in first when the door opens.
 
 const FLEE_R := 145.0
 const DART_SPEED := 330.0
+const TROT_SPEED := 120.0
 
 var main: Node2D
 var my_dog: Node2D
@@ -22,6 +24,12 @@ var darting := false
 var home := false
 var seed_o := 0.0
 var alert_t := 0.0
+# home: where she waits for you, whether she is there yet, and how far in
+# through the door she is (0 on the step, 1 gone)
+var step := Vector2(INF, INF)
+var on_step := false
+var in_u := 0.0
+var in_from := Vector2.ZERO
 
 
 func setup(m: Node2D, mine: Node2D, hide_spots: Array[Vector2], dart_routes: Array = []) -> void:
@@ -36,7 +44,10 @@ func setup(m: Node2D, mine: Node2D, hide_spots: Array[Vector2], dart_routes: Arr
 
 
 func _physics_process(delta: float) -> void:
-	if main.frozen or home or spots.is_empty():
+	if main.frozen or spots.is_empty():
+		return
+	if home:
+		_trot_home(delta)
 		return
 	alert_t = maxf(0.0, alert_t - delta)
 	if darting:
@@ -48,8 +59,7 @@ func _physics_process(delta: float) -> void:
 			else:
 				darting = false
 				if idx >= spots.size() - 1:
-					home = true
-					main.on_tofu_home(global_position)
+					_go_home()
 	else:
 		# hiding: bolt to the next spot south when the dog closes in
 		if my_dog.global_position.distance_to(global_position) < FLEE_R:
@@ -59,10 +69,44 @@ func _physics_process(delta: float) -> void:
 				way_i = 0
 				darting = true
 			else:
-				home = true
-				main.on_tofu_home(global_position)
+				_go_home()
 	if Engine.get_physics_frames() % 2 == 0:
 		Redraw.later(self)
+
+
+func _go_home() -> void:
+	home = true
+	main.on_tofu_home(global_position)
+	if main.has_method("tofu_doorstep"):
+		step = main.tofu_doorstep()
+
+
+# down to the doorstep at a trot, then sit there and wait for you
+func _trot_home(delta: float) -> void:
+	if on_step or step.x >= INF:
+		if Engine.get_physics_frames() % 2 == 0:
+			Redraw.later(self)
+		return
+	global_position = global_position.move_toward(step, TROT_SPEED * delta)
+	if global_position.distance_to(step) < 1.0:
+		on_step = true
+	Redraw.later(self)
+
+
+# The arrival drives her in: u 0 where she stands, 1 through the door. Called
+# while the walk is frozen, so it moves her itself.
+func go_in(u: float, front: Vector2, inside: Vector2, door: Vector2) -> void:
+	if not home:
+		return
+	if in_u <= 0.0 and u > 0.0:
+		in_from = global_position
+	in_u = u
+	var e := smoothstep(0.0, 1.0, u)
+	var a := in_from.lerp(front, e)
+	global_position = a.lerp(front.lerp(inside, e), e)
+	modulate.a = 1.0 - smoothstep(door.y - 6.0, inside.y, global_position.y)
+	visible = u < 1.0
+	queue_redraw()
 
 
 func dart_target() -> Vector2:
@@ -90,10 +134,17 @@ func _draw() -> void:
 	var t := AnimClock.msec() / 1000.0
 	if Clay.offscreen(self, main):
 		return
-	var wag := sin(t * (2.0 if home else (10.0 if darting else 5.0)) + seed_o) * (0.2 if home else 0.45)
-	# she watches the dog from her hiding spot, and looks where she runs
+	var going := home and ((not on_step and step.x < INF) or (in_u > 0.0 and in_u < 1.0))
+	var wag := sin(t * (2.0 if home and not going else (10.0 if darting or going else 5.0)) + seed_o) * (0.2 if home and not going else 0.45)
+	# she watches the dog from her hiding spot, looks where she runs, and on
+	# the step looks back up the street for you
 	var face := Vector2.DOWN
-	if darting and idx < spots.size():
+	if going:
+		face = Vector2.DOWN if in_u > 0.0 else (step - global_position).normalized() if global_position.distance_to(step) > 0.5 else Vector2.DOWN
+	elif home and on_step and my_dog != null:
+		var back := my_dog.global_position - global_position
+		face = back.normalized() if back.length() > 0.5 else Vector2.UP
+	elif darting and idx < spots.size():
 		var to: Vector2 = dart_target() - global_position
 		if to.length() > 0.5:
 			face = to.normalized()
@@ -103,8 +154,8 @@ func _draw() -> void:
 			face = to.normalized()
 	var b := ShapeBatch.new(self)
 	Clay.ground_shadow(b, Vector2.ZERO, 9.0, 6.0, 4.0, 0.24)
-	draw_cat(b, Vector2.ZERO, face, TOFU_COAT, 1.0 if darting else 0.0, 0.0, wag, alert_t > 0.0 or darting, 1.1)
-	if home:
+	draw_cat(b, Vector2.ZERO, face, TOFU_COAT, 1.0 if darting else (0.6 if going else 0.0), 0.0, wag, alert_t > 0.0 or darting, 1.1)
+	if home and not going and in_u <= 0.0:
 		for i in range(2):
 			var a := t * 2.0 + i * 3.0
 			_heart(b, Vector2(0, -14) + Vector2.from_angle(a) * 8.0, 2.2, Color(0.95, 0.5, 0.6, 0.85))

@@ -20,6 +20,19 @@ const HOOK := Vector2(1010, 320)
 const LEASH_LEN := 300.0
 const CARRY_LEN := 120.0
 const WALK_AMP := 0.75         # your human's stride walking in
+const DoorIris := preload("res://hud/door_iris.gd")
+# the film opens from its own door, as the street closed on the walk's door
+const IRIS_OPEN := 0.7
+# Tofu, when you brought her home: she beat you in and is curled along the
+# top of the sofa's back, at the characters' scale, facing the room
+const TOFU_AT := Vector2(SOFA_X - 84.0, FLOOR - 226.0)
+const TOFU_S := 1.55
+const TOFU_BASE := Color(0.95, 0.93, 0.89)
+const TOFU_PATCH := Color(0.64, 0.46, 0.28)
+const TOFU_STRIPE := Color(0.42, 0.29, 0.17)
+const TOFU_EYE := Color(0.72, 0.88, 0.30)
+
+static var tofu := false
 
 
 static func camera(t: float) -> Array:
@@ -157,6 +170,11 @@ static func draw(c: CanvasItem, t: float) -> void:
 		# Hanging on hook
 		IntroKit.rope(c, t, hook_pt, hook_pt + Vector2(5, 0), true, LEASH_LEN, FLOOR - 4.0)
 
+	if tofu:
+		c.draw_set_transform(TOFU_AT, 0.0, Vector2(-TOFU_S, TOFU_S))
+		_tofu(c, t, Vector2.ZERO)
+		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
 	# Millie puppet
 	IntroKit.millie(c, mpos, MS, face, sq, pose, FLOOR if on_sofa <= 0.0 else FLOOR - 108.0)
 
@@ -188,5 +206,66 @@ static func draw(c: CanvasItem, t: float) -> void:
 	if door_open > 0.05:
 		SceneWalkies._door_front(c)
 
-	# Smooth scene fade-in at the beginning
-	IntroKit.fade(c, 1.0 - Anim.span(t, 0.0, 0.45))
+	# the iris opens from the door they come in by
+	var shut := 1.0 - smoothstep(0.0, 1.0, Anim.span(t, 0.0, IRIS_OPEN))
+	if shut > 0.0:
+		DoorIris.ring(c, DOOR.get_center(), Vector2(1280.0, 720.0), shut)
+
+
+static func _oval(at: Vector2, r: Vector2, a0 := 0.0, a1 := TAU, n := 20) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in n + 1:
+		var a := lerpf(a0, a1, float(i) / float(n))
+		pts.append(at + Vector2(cos(a) * r.x, sin(a) * r.y))
+	return pts
+
+
+# Tofu side on, curled into a loaf, facing -x (drawn mirrored onto the sofa).
+# She breathes, flicks an ear and opens one eye when the dog lands, and sleeps on.
+static func _tofu(c: CanvasItem, t: float, at: Vector2) -> void:
+	var line := SceneWalkies.LINE
+	var breathe := 1.0 + 0.035 * sin(t * 2.2)
+	var body_c := at + Vector2(3.0, -12.0 * breathe)
+	var body_r := Vector2(21.0, 13.0 * breathe)
+	var head_c := at + Vector2(-17.0, -13.0)
+	var hr := 10.0
+	var flick := Anim.span(t, 5.5, 5.62) * (1.0 - Anim.span(t, 5.7, 5.9))
+	var peek := Anim.span(t, 5.6, 5.75) * (1.0 - Anim.span(t, 6.6, 6.9))
+	# the tail hangs down behind her over the sofa's back, its tip curling
+	var tail := PackedVector2Array()
+	var lift := maxf(0.0, sin(t * 0.9)) * 5.0
+	for i in 9:
+		var f := float(i) / 8.0
+		tail.append(at + Vector2(22.0 + sin(f * PI * 0.8) * 7.0 - f * f * f * lift, -8.0 + f * 40.0))
+	c.draw_polyline(tail, line, 8.5)
+	c.draw_polyline(tail, TOFU_PATCH, 5.0)
+	for i in [2, 4, 6]:
+		c.draw_circle(tail[i], 2.2, TOFU_STRIPE)
+	c.draw_circle(tail[8], 2.6, TOFU_STRIPE)
+	# the body, then her saddle and its stripes
+	c.draw_colored_polygon(_oval(body_c, body_r + Vector2(2.5, 2.5), 0.0, TAU, 24), line)
+	c.draw_colored_polygon(_oval(body_c, body_r, 0.0, TAU, 24), TOFU_BASE)
+	c.draw_colored_polygon(_oval(body_c + Vector2(3.0, 0.0), body_r * Vector2(0.78, 0.92), PI * 1.08, PI * 1.92, 14), TOFU_PATCH)
+	for k in 3:
+		var sx := body_c.x - 6.0 + float(k) * 8.0
+		c.draw_line(Vector2(sx, body_c.y - body_r.y * 0.86), Vector2(sx + 2.0, body_c.y - body_r.y * 0.45), TOFU_STRIPE, 2.0)
+	# the head tucked low at the front: ears first, so the skull sits over them
+	for sd: float in [-1.0, 1.0]:
+		var base_x := head_c.x + sd * 5.5
+		var tip := Vector2(base_x + sd * 2.0 - flick * (6.0 if sd > 0.0 else 0.0), head_c.y - hr - 6.0 + flick * (3.0 if sd > 0.0 else 0.0))
+		var ear := PackedVector2Array([Vector2(base_x - 4.5, head_c.y - hr + 3.0), tip, Vector2(base_x + 4.5, head_c.y - hr + 3.0)])
+		c.draw_colored_polygon(ear, TOFU_PATCH)
+		c.draw_polyline(PackedVector2Array([ear[0], ear[1], ear[2]]), line, 2.0)
+		c.draw_colored_polygon(PackedVector2Array([ear[0].lerp(ear[1], 0.25) + Vector2(1.5, 0.0), ear[1].lerp(Vector2(base_x, head_c.y - hr + 3.0), 0.25), ear[2].lerp(ear[1], 0.25) - Vector2(1.5, 0.0)]), Color(0.90, 0.62, 0.62))
+	c.draw_circle(head_c, hr + 2.5, line)
+	c.draw_circle(head_c, hr, TOFU_BASE)
+	c.draw_colored_polygon(_oval(head_c, Vector2(hr * 0.9, hr * 0.9), PI * 1.1, PI * 1.9, 10), TOFU_PATCH)
+	# eyes shut in two soft curves, one opening when Millie lands
+	for sd: float in [-1.0, 1.0]:
+		var ep := head_c + Vector2(sd * 4.0, 1.5)
+		if sd > 0.0 and peek > 0.2:
+			c.draw_circle(ep, 2.0 * peek, TOFU_EYE)
+			c.draw_line(ep - Vector2(0.0, 1.6 * peek), ep + Vector2(0.0, 1.6 * peek), line, 0.9)
+		else:
+			c.draw_polyline(_oval(ep, Vector2(2.4, 1.4), 0.15, PI - 0.15, 6), line, 1.3)
+	c.draw_circle(head_c + Vector2(0.0, 5.0), 1.2, Color(0.88, 0.50, 0.55))

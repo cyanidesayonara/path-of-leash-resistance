@@ -17,7 +17,10 @@ extends SceneTree
 #   at:X,Y         put the pair there (the dog, the human 60 px behind);
 #                  at:X,Y,HX,HY puts your human at HX,HY instead
 #   home           turn the pair for home where they stand, as --shot-home
-#                  does, so a chase is played without the walk out first
+#                  does, so a chase is played without the walk out first;
+#                  home:tofu turns them with Tofu loose, to be herded home
+#   herd           press Tofu home spot by spot (the pair put behind her each
+#                  frame, up to forty seconds), to film her homecoming
 # --y=N starts the pair N px down the walk, like --shot-y.
 # --trace prints three lines a second: where the dog, your human and a
 # chase's threat are, the leash's stretch, your human's state and patience,
@@ -312,7 +315,20 @@ func _run() -> void:
 		elif head == "home":
 			m.dog.global_position.y = m.human.global_position.y + 100.0
 			m.leash.resnap()
+			if arg == "tofu":
+				m.tofu_quest_active = true
+				m.tofu_home = false
 			m._enter_home()
+			await _frames(0.2)
+		elif head == "herd":
+			for _i in range(2400):
+				var tfs := m.get_tree().get_nodes_in_group("tofu")
+				if tfs.is_empty() or tfs[0].home:
+					break
+				m.dog.global_position = tfs[0].global_position - Vector2(0, 60)
+				m.human.global_position = m.dog.global_position - Vector2(0, 60)
+				m.leash.resnap()
+				await physics_frame
 			await _frames(0.2)
 		elif head == "at":
 			var xy := arg.split(",")
