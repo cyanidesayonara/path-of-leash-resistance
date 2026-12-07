@@ -58,8 +58,9 @@ standard as the rest of the game.
   finished; next from the v1.82 punch list below. Done is a room that reads as its place in a `--level` shot
   and a playtest, solids where drawn, and its `test_detour_*.gd` extended.
 - **v1.82 punch list** (from the audit of v1.81, 2026-12-06):
-  - Grab (F) does little outside a few props: give it things to carry on
-    more walks.
+  - Grab (F) things to carry: done (PR 793). Every walk lays three finds
+    on the walk out (`systems/grab_finds.gd`); given to your human they are
+    a gift worth bones.
   - Web frame times: done. La Rambla was fixed earlier (18 ms, #482);
     El Barri's streets are drawn once in bands (31 to 17 ms in the
     browser); Rambla del Raval measures 12.7 ms on a quiet machine (its

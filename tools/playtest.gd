@@ -16,6 +16,8 @@ extends SceneTree
 #   shot           a screenshot, NN_shot.png in --out
 #   at:X,Y         put the pair there (the dog, the human 60 px behind);
 #                  at:X,Y,HX,HY puts your human at HX,HY instead
+#   find:N         stand her just short of Grab's find N (a run's finds move
+#                  with its seed), your human 200 px back
 #   home           turn the pair for home where they stand, as --shot-home
 #                  does, so a chase is played without the walk out first;
 #                  home:tofu turns them with Tofu loose, to be herded home
@@ -329,6 +331,15 @@ func _run() -> void:
 				m.human.global_position = m.dog.global_position - Vector2(0, 60)
 				m.leash.resnap()
 				await physics_frame
+			await _frames(0.2)
+		elif head == "find":
+			if m.grab_finds.is_empty():
+				m.grab_built = true
+				load("res://systems/grab_finds.gd").build(m)
+			var fnd: Node2D = m.grab_finds[clampi(int(arg), 0, m.grab_finds.size() - 1)]
+			m.dog.global_position = fnd.global_position + Vector2(0, 10)
+			m.human.global_position = fnd.global_position + Vector2(0, 200)
+			m.leash.resnap()
 			await _frames(0.2)
 		elif head == "at":
 			var xy := arg.split(",")
