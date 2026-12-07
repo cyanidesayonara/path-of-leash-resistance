@@ -87,6 +87,11 @@ const SCULPTURE_OFFSETS: Array[Vector2] = [
 	Vector2(500.0, 220.0), # Calligraphic Totem: Deep black totem with eye motif
 ]
 
+# L'Estel's white cube is solid (local to BONE_POS); the bone is hers from
+# its foot
+const ESTEL_PLINTH := Rect2(-22.0, -18.0, 44.0, 36.0)
+const ESTEL_BONE_R := 44.0
+
 # 3 Hop Trails (original stepping-blob chimes) inside L'Estel gallery
 const LADDER_OFFSETS: Array[Vector2] = [
 	Vector2(170.0, 320.0),
@@ -261,6 +266,13 @@ static func build_layer(m: Node2D) -> void:
 		ped.shape = psh
 		ped.position = o + BONE_POS + COLOM_PLINTH.get_center()
 		walls.add_child(ped)
+	elif is_estel:
+		var cube := CollisionShape2D.new()
+		var csh := RectangleShape2D.new()
+		csh.size = ESTEL_PLINTH.size
+		cube.shape = csh
+		cube.position = o + BONE_POS + ESTEL_PLINTH.get_center()
+		walls.add_child(cube)
 	elif not is_colom and not is_estel:
 		# El Somni is a painting: its sky and sea are not for walking on (the
 		# door's trigger still reaches over the strip), and its plinth is stone
@@ -370,7 +382,7 @@ static func tick(m: Node2D, delta: float) -> void:
 
 		# 2. Check secret Golden Star Bone collection
 		var bp: Vector2 = o + BONE_POS
-		if not m.estel_bone_taken and dp.distance_to(bp) < 34.0:
+		if not m.estel_bone_taken and dp.distance_to(bp) < ESTEL_BONE_R:
 			m.estel_bone_taken = true
 			_play_sfx(m, "pickup", 1.30)
 			m.float_text(bp + Vector2(0.0, -32.0), I18n.t("w_star_bone"), Color(1.0, 0.88, 0.2))
