@@ -2,6 +2,186 @@
 
 Append-only session history, newest first.
 
+## 2026-12-07 - A wardrobe dog you can see
+
+- The wardrobe's dog fills her spotlight: she was drawn at the menu's own
+  scale, a speck too small to tell a collar's color by, and is now over
+  three times larger, every breed's turn of the head inside the circle.
+
+## 2026-12-07 - Home through the door, and Tofu with you
+
+- The walk in at the end of a walk is a curve: she and your human each come
+  round to meet the door square on and walk through it, and fade only as
+  they cross the threshold. They used to slide diagonally into one point and
+  fade away into it, like water down a drain.
+- A cartoon iris closes on the door as they go in, and the hallway film
+  opens from its own door, so the street no longer cuts hard to the hallway.
+- Brought home, Tofu does not sit on her last hiding spot forever: she trots
+  down to the doorstep, sits and looks back up the street for you, and slips
+  in first as the door opens.
+- And she is home in the hallway film: curled up on the sofa's arm, where
+  she breathes, flicks an ear and opens one eye when the dog jumps up.
+
+## 2026-12-07 - Things to carry
+
+- Every walk leaves three things lying on the way out for her to carry: a
+  stick, a cone or a ball in a park, driftwood by the sea, a sock or a
+  newspaper in town. Grab picks one up when it is under her nose, and Grab
+  or a bark drops it.
+- Dropped at your human's feet it is a gift: three bones, and a word about
+  it from your human (not always a grateful one). Carried into the off-leash
+  space, your human takes it at the gate.
+- The banner offers what is under her nose, and while she carries it, says
+  to give it to your human.
+
+## 2026-12-07 - The card's keys come with the card
+
+- At the end of a walk the results card's keys (walk it again, walk select)
+  fade in with the card over the hallway film. They used to sit at full
+  strength under the film's opening, before there was a card to act on,
+  and could be clicked before it showed.
+
+## 2026-12-07 - One way to show what is picked, in every menu
+
+- Every menu marks its picked choice the same way: a thing you press (a
+  main menu entry, a pause button, the first-time answers, the controls'
+  reset) is a solid pill in the screen's colour with a chevron; a row that
+  holds a value (settings, controls, YOUR WALKS, GET READY, the wardrobe) is
+  outlined in it.
+- The controls list and YOUR WALKS lose their left stripe, settings its
+  caret, and the first-time question's box its chevron.
+
+## 2026-12-07 - The names on the ground, framed and clear
+
+- The words over every gate (the place's name and OFF LEASH) now lie inside
+  the gate's posts, in the band between the threshold and the bench your human
+  sits on: never over the threshold, the posts, the bench or the trough, and
+  centered in the gate as it is drawn. The trough stands beside the bench, in
+  line with it; a tree that would grow over the words is left out.
+- At Les Obres the gate's words are the works' rubble: traffic cones could
+  not spell that small, and spilled over everything.
+- The name at the far end of every off-leash space is on a board fixed to the
+  far fence, sized to its words: the city's cream street plaque on a plaça,
+  sea blue on a beach, the parks department's green everywhere else, and the
+  airline's slate in L'Aeroport's cabin. It was plain type over the trees and
+  roofs beyond, and on half the walks could not be read.
+- El Barri's leaves, and the game's own name on the title screen, are leaves
+  now: an almond shape with a dark edge, a midrib and a stalk, laid a little
+  closer. They were slivers that read as grass.
+- Vic's cheeses and Sarrià's pastries lie on a trader's wooden board, Les
+  Atraccions' ticket stubs on the dark tiles by the turnstiles: each was pale
+  on pale.
+- In snow, the paw prints a name is walked out in lie in a trodden blue track
+  and press deeper, so La Molina's name (and every walk's in snow) reads on
+  white.
+- Rambla del Raval's first palms stand down by the start, and the wire
+  between them is gone: they lay over the walk's name.
+- The off-leash glosses that started in lower case start with a capital.
+
+## 2026-12-07 - One line ending
+
+- A `.gitattributes` stores every text file with LF line endings and marks
+  the images and fonts binary. The eight files that were CRLF are LF now,
+  so a one-line change to them is a one-line diff on every machine.
+
+## 2026-12-07 - Gate names you can read
+
+- The words over four gates could barely be read at play size, and now
+  stand out: on the beach and at Platja dels Gossos the sand and the shells
+  lie on a boardwalk board, El Carmel's rubble on a slate panel set in the
+  terracotta, and Els Senglars' gate (El Mirador) is spelled in the forest's
+  pinecones: the fans' seed shells were pale specks on the grass at that
+  size.
+- Each walk's name at the start is unchanged.
+
+## 2026-12-07 - El Barri at full speed
+
+- El Barri's streets past the railings (the west street with its parked
+  cars, the east block's shops and roofs, the pavements, the railings and
+  the street trees) are drawn once, in bands of the walk that never redraw.
+  Rebuilt on every redraw, they were most of the frame: El Barri ran at
+  about 30 frames a second in the browser, and now runs at full speed.
+- The roof terraces behind the east block keep their places as you walk.
+  They were laid out from the top of the view, so each 600 px the roofs
+  reshuffled.
+
+## 2026-12-07 - El Somni's room, a painting to walk into
+
+- El Gòtic's art room is now a painting she walks into: a gilt frame studded
+  with loaves of bread and an egg on each corner, as on the museum in
+  Figueres, holding a twilight horizon with Cap de Creus' rocks and the sea.
+- A sun low on the sea throws every shadow long across the sand: the
+  lampposts', the plinth's and the door's.
+- The elephants on stilt legs cross the horizon small and far off, and the
+  melting lampposts are taller, lit at dusk, with their clocks draped over the
+  arm and running further when she leans the leash on them.
+- The way out is a door standing on its own in the sand, open, with daylight
+  through it, signed SORTIDA - AL GÒTIC.
+- The bone floats over a plinth with its drawer open; the plinth is solid
+  now, and the bone is hers from its foot. The sky and sea are no longer
+  walked on.
+
+## 2026-12-07 - L'Estel's room gets its building, and every exit sign fits
+
+- Montjuïc's art room keeps its primaries, eyes and stars, and gets a
+  building round them: white walls with a hand-drawn black line along them,
+  a faint grid of floor tiles, and the night full of small stars beyond, where
+  the park's gardens used to show round the room.
+- Its doorway has red and blue leaves folded back and the night through it;
+  the old exit was a bare black frame.
+- The pedestal is a white cube with one face in shade and three primaries let
+  in; it is solid now, and the bone is hers from its foot.
+- Every art room's SORTIDA sign is a small plaque sized to its words, clear of
+  the doorway: they were drawn over the gates and door leaves, and L'Estel's
+  was cut off at "A MON".
+
+## 2026-12-07 - El Colom's room, and every art room lit indoors
+
+- Plaça Reial's art room is now a Gothic palace courtyard made over to
+  cubism: calm stone flags (the leash reads against them, where the old
+  floor of loud triangles hid it), thick stone walls with the arcade's
+  half-columns, eight faceted canvases round the walls under their lamps, a
+  faceted rosette let into the floor, and a pointed doorway out with the
+  square's lamplight through it.
+- The sculptures are bigger, lit from one side with a shadow thrown, and the
+  pedestal is seen from the front and the side at once; it is solid now, and
+  the bone is hers from its foot.
+- The pigeons are Plaça Reial's own: grey, with a neck that shines green and
+  violet and pink feet. They peck about, and flap when she says hello.
+- Every art room is lit indoors: inside, the walk's night or storm gives way
+  to warm lamplight and the weather stays out, as in the metro.
+- Every art room's doorway is the way out, all of it: she could walk up its
+  sides, past the old exit spot, and stand in the doorway.
+- Plaça Reial's sellers no longer whistle and pack up while she is in the
+  gallery.
+
+## 2026-12-06 - The mouse works in every menu
+
+- Every menu takes the mouse (`hud/menu_pointer.gd`): hovering a row picks it, a click picks and confirms, a right click is BACK, the wheel steps a list, and the prompt bar's key caps press their actions. Clicking a walk's token on the walk select brings it up; clicking the one in view starts it. Settings step toward a click on a slider or choice. The pointer turns to a hand over anything it can press. A touch screen's emulated mouse is ignored, so a tap on DIG never also clicks the row under it.
+- Fixed: clicking another walk's pin on the city map failed (the menu screen called the script's own `reload()` instead of the menu's).
+- GET READY's portrait card no longer covers the start of the walk's subtitle.
+- The prompt bar's backing is darker, so a lit window or a car under it no longer reads as part of it.
+- On touch, the prompt bar names DIG for confirm rather than a TAP button that does not exist.
+
+## 2026-12-06 - El Drac's room, made in Gaudí's hand
+
+- La Rambla's art room is now a gallery that belongs in Park Güell: a floor of
+  Passeig de Gràcia's hexagon tiles under three skylights, wavy walls capped in
+  trencadís, a serpentine tiled bench along the east wall, four chimneys (the
+  helix, the mushroom, the warrior's cross and the dragon's spine) and the
+  salamander on its two-step stair over the basin, breathing, and happy once
+  she has greeted it.
+- The salamander and its stair are solid; she greets it from the foot of the
+  stair.
+- The way out is an iron gate between tiled piers, signed SORTIDA - A LA RAMBLA.
+- Every art room now draws under the leash: the room's floor had covered it,
+  so the leash seemed to vanish as soon as she went in.
+- La Rambla's tourists and pickpockets no longer wander into the room.
+
+## 2026-12-06 - Visual design and prose anti-slop convention
+
+- Documented UI and prose anti-slop guidelines in `AGENTS.md` alongside the Trencadís aesthetic.
+
 ## 2026-12-06 - One-click Continue and direct-start Walk Select
 
 - Title screen: returning players now get a top `CONTINUE` button showing their current walk name for a single-press jump straight into play.
