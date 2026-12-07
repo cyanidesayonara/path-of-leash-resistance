@@ -77,9 +77,12 @@ standard as the rest of the game.
     Gossos' shells on a board, El Carmel's rubble on slate, El Mirador in
     pinecones (`GATE_SIGN_BACKINGS`, `GATE_SIGN_MATS`). The v1.82 punch list
     is finished.
-- **v1.82 release notes:** written 2026-12-07 (Store What's new in three
-  languages, certification notes, itch notes; no new walks, 55 total).
-  Tag only when Santtu says.
+- **v1.82:** Tagged 2026-12-07 on `de899a2b` and released to itch (both
+  channels) with a GitHub release and the 1.82.0.0 MSIX. The first tag, on
+  `86f3fae0`, failed its full run (`test_members_exist` read a local `m` in
+  El Colom's canvases as main; fixed in PR 800) and published nothing; the
+  tag was moved after a hand-run full CI came back green. Next: the Store
+  submission (`store-submit.yml`, update_draft then submit) when Santtu says.
 
 ## Next: finish and ship
 
