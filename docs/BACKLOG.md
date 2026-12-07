@@ -70,6 +70,8 @@ standard as the rest of the game.
   - A `.gitattributes` for line endings (some files are CRLF).
   - The wardrobe's dog: done (PR for 2026-12-07), drawn 3.2 times the
     menu's scale (`SHOP_DOG_SCALE`).
+  - The results card's prompt bar: done (2026-12-07), it fades in with the
+    card over the hallway film (`MenuScreen.bar_alpha`).
 
 ## Next: finish and ship
 
