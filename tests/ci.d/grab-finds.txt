@@ -1,0 +1,3 @@
+# Grab's finds: placement on every walk, pick up, drop, gift (systems/grab_finds.gd)
+# cost 45
+--headless --path . --script res://tests/test_grab_finds.gd

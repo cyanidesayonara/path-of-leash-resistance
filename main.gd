@@ -231,6 +231,7 @@ const TangleGeom := preload("res://systems/tangle_geom.gd")
 const MoodWiring := preload("res://systems/mood_wiring.gd")
 const Gusts := preload("res://systems/gusts.gd")
 const BuriedFinds := preload("res://systems/buried_finds.gd")
+const GrabFinds := preload("res://systems/grab_finds.gd")
 const DogSkills := preload("res://systems/dog_skills.gd")
 const SkyLook := preload("res://systems/sky.gd")
 const Outdoors := preload("res://systems/outdoors.gd")
@@ -570,6 +571,11 @@ var park_props: Array[Dictionary] = []
 # tick once the walk's ground and solids are all known
 var finds: Array = []
 var finds_built := false
+# what she can pick up with Grab on the walk out (systems/grab_finds.gd), and
+# how many she has given your human
+var grab_finds: Array[Node2D] = []
+var grab_built := false
+var gifts := 0
 # finds dug up this walk, and the dog's skill goal and what she has done
 # toward it (systems/dog_skills.gd)
 var finds_dug := 0
@@ -6599,6 +6605,8 @@ func _update_hud() -> void:
 		hud_status = I18n.t("hud_uh_oh")
 	elif carry_state == 0 and carry_pickup.x < INF and dog.global_position.distance_to(carry_pickup) < 45.0:
 		hud_status = Prompts.fill(I18n.t("hud_pick_up") % I18n.of_english(carry_item).to_upper())
+	elif GrabFinds.status(self) != "":
+		hud_status = GrabFinds.status(self)
 	elif call_active:
 		# NOT "they are on the phone": he is on the phone for the whole walk, so
 		# saying so is never news. What is news is that he has stopped MOVING,
@@ -11158,7 +11166,7 @@ func _pickups(delta: float) -> void:
 		float_text(prize_pos, I18n.t("w_got_it_8"), Color(1, 0.9, 0.5))
 	# carry mission: grab it, then take it to the drop-off
 	if carry_pickup.x < INF:
-		if carry_state == 0 and not dog_carrying and dog.global_position.distance_to(carry_pickup) < 28.0:
+		if carry_state == 0 and not dog_carrying and GrabFinds.held(self) == null and dog.global_position.distance_to(carry_pickup) < 28.0:
 			if auto_walk or Input.is_action_pressed("pickup") or Input.is_action_just_pressed("pickup"):
 				carry_state = 1
 				dog_carrying = true
@@ -11174,6 +11182,10 @@ func _pickups(delta: float) -> void:
 			float_text(carry_drop, I18n.t("w_delivered_10"), Color(0.8, 1.0, 0.8))
 			_slowmo()
 			_update_hud()
+	if not grab_built:
+		grab_built = true
+		GrabFinds.build(self)
+	GrabFinds.tick(self, delta)
 	var digging_now := false
 	if not finds_built:
 		finds_built = true
