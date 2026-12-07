@@ -147,6 +147,24 @@ static func pick_pill(c: CanvasItem, r: Rect2, acc: Color, solid := false, radiu
 	c.draw_style_box(_cards[k], r)
 
 
+# The one way a menu marks what is picked. Something you press (a list entry,
+# a pause cell, an answer, a button) is a solid accent pill with a dark
+# chevron and dark ink; a row that holds a value (a setting, a binding, a
+# wardrobe item, a tick box) is the outlined pill with its value in light ink.
+# A button not picked is a faint cell, so a grid of them reads as a grid.
+static func choice_cell(c: CanvasItem, r: Rect2, acc: Color, picked: bool) -> void:
+	if picked:
+		pick_pill(c, r, acc, true)
+		chevron(c, Vector2(r.position.x + 20.0, r.get_center().y), 8.0, NAVY_DEEP)
+	else:
+		c.draw_rect(r, Color(1, 1, 1, 0.04))
+		c.draw_rect(r, Color(1, 1, 1, 0.12), false, 1.0)
+
+
+static func choice_ink(picked: bool) -> Color:
+	return NAVY_DEEP if picked else INK_SOFT
+
+
 static func _card_box(acc: Color, radius: int, edge := 2) -> StyleBoxFlat:
 	var k := "%s/%d/%d" % [acc.to_html(), radius, edge]
 	if not _cards.has(k):

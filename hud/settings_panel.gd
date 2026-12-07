@@ -23,7 +23,6 @@ const UiScale := preload("res://hud/ui_scale.gd")
 const Ptr := preload("res://hud/menu_pointer.gd")
 
 var main: Node2D
-var sel: StyleBoxFlat
 
 
 func setup(m: Node2D) -> void:
@@ -84,10 +83,6 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var acc := Kit.accent("settings")
-	sel = StyleBoxFlat.new()
-	sel.bg_color = Color(acc.r, acc.g, acc.b, 0.13)
-	sel.set_corner_radius_all(9)
 	# centred on the actual viewport, not the 1280x720 reference - aspect
 	# "expand" reveals more or less than that on most phone shapes
 	_recentre()
@@ -142,13 +137,8 @@ func _draw() -> void:
 		var y := first_y + float(ri) * row_h
 		var picked: bool = i == main.settings_idx
 		if picked:
-			draw_style_box(sel, Rect2(cx - 12.0, y - box_h * 0.5, col_w + 24.0, box_h))
-			# a small caret, and the arrows that say this row takes left/right
-			draw_colored_polygon(
-				PackedVector2Array([
-					Vector2(cx - 21.0, y - 5.5), Vector2(cx - 21.0, y + 5.5),
-					Vector2(cx - 13.0, y)
-				]), Kit.accent("settings"))
+			# a row that holds a value: the outlined pill, as in every menu
+			Kit.pick_pill(self, Rect2(cx - 12.0, y - box_h * 0.5, col_w + 24.0, box_h), Kit.accent("settings"), false)
 		var name_col := Kit.INK if picked else Kit.INK_DIM
 		var bar_w := 130.0 if two_col else minf(BAR_W, maxf(120.0, col_w - 270.0))
 		var val_room := 52.0 if two_col else 64.0
