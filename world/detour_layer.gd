@@ -340,13 +340,89 @@ func _draw_street_doorway(b: ShapeBatch, _t: float) -> void:
 
 
 # --- INSIDE L'ESTEL GALLERY (Joan Miró Homage) ---
+# L'Estel's building: white walls with a hand-drawn black line along them,
+# a faint grid of floor tiles, and beyond the walls Montjuic's night full of
+# small stars, so no garden shows round the room. The doorway out has its
+# leaves painted red and blue and the night through it. Built once and
+# replayed (_estel_static); the room's art is drawn over it each frame.
+const ESTEL_BEYOND := Color(0.06, 0.10, 0.26)
+const ESTEL_WALL_T := 40.0
+const ESTEL_SURROUND := 320.0
+
+var _estel_static: ShapeBatch = null
+
+
+func _build_estel_static(b: ShapeBatch, o: Vector2) -> void:
+	var rw: float = DetourScript.ROOM_W
+	var rh: float = DetourScript.ROOM_H
+	var s := ESTEL_SURROUND
+	var wt := ESTEL_WALL_T
+	var exit_lo := rw * 0.4
+	var exit_hi := rw * 0.6
+	b.rect(Rect2(o.x - s, o.y - s, rw + s * 2.0, s), ESTEL_BEYOND)
+	b.rect(Rect2(o.x - s, o.y + rh, rw + s * 2.0, s), ESTEL_BEYOND)
+	b.rect(Rect2(o.x - s, o.y, s, rh), ESTEL_BEYOND)
+	b.rect(Rect2(o.x + rw, o.y, s, rh), ESTEL_BEYOND)
+	for k in range(60):
+		var a := float(k) * 2.39996
+		var d := 60.0 + fmod(float(k) * 37.7, s - 70.0)
+		var sp := o + Vector2(rw, rh) * 0.5 + Vector2(cos(a) * (rw * 0.5 + d), sin(a) * (rh * 0.5 + d))
+		b.circle(sp, 1.0 + float(k % 3) * 0.5, Color(1.0, 0.97, 0.85, 0.65))
+
+	# the floor, and its tiles, barely there
+	b.rect(Rect2(o, Vector2(rw, rh)), C_WHITE)
+	var tile := 66.0
+	var x := tile
+	while x < rw:
+		b.line(o + Vector2(x, 0.0), o + Vector2(x, rh), Color(0.0, 0.0, 0.0, 0.045), 1.5)
+		x += tile
+	var y := tile
+	while y < rh:
+		b.line(o + Vector2(0.0, y), o + Vector2(rw, y), Color(0.0, 0.0, 0.0, 0.045), 1.5)
+		y += tile
+
+	# the walls, white, their shadow on the floor
+	for r: Rect2 in [Rect2(o.x - wt, o.y - wt, exit_lo + wt, wt), Rect2(o.x + exit_hi, o.y - wt, rw - exit_hi + wt, wt),
+			Rect2(o.x - wt, o.y, wt, rh), Rect2(o.x + rw, o.y, wt, rh), Rect2(o.x - wt, o.y + rh, rw + wt * 2.0, wt)]:
+		b.rect(r, Color(0.86, 0.85, 0.82))
+		b.rect(r.grow(-5.0), Color(0.97, 0.96, 0.93))
+	b.rect(Rect2(o.x, o.y, rw, 9.0), Color(0.0, 0.0, 0.0, 0.10))
+	b.rect(Rect2(o.x, o.y, 9.0, rh), Color(0.0, 0.0, 0.0, 0.10))
+	# one black line drawn by hand round the room, never quite straight
+	var ring: Array[Vector2] = [Vector2(o.x + exit_lo, o.y), Vector2(o.x, o.y), Vector2(o.x, o.y + rh),
+		Vector2(o.x + rw, o.y + rh), Vector2(o.x + rw, o.y), Vector2(o.x + exit_hi, o.y)]
+	for k in range(ring.size() - 1):
+		var a: Vector2 = ring[k]
+		var z: Vector2 = ring[k + 1]
+		var n := maxi(3, int(a.distance_to(z) / 40.0))
+		var nrm := (z - a).normalized().orthogonal()
+		var prev := a
+		for j in range(1, n + 1):
+			var u := float(j) / float(n)
+			var q := a.lerp(z, u) - nrm * (4.0 + sin(u * 9.0 + float(k)) * 2.5)
+			b.line(prev, q, C_BLACK, 2.4 + sin(u * 5.0 + float(k)) * 0.8)
+			prev = q
+
+	# the doorway: the night through it, its leaves painted red and blue
+	var ep: Vector2 = o + DetourScript.ROOM_EXIT
+	b.rect(Rect2(o.x + exit_lo, o.y - wt - 30.0, exit_hi - exit_lo, wt + 30.0), ESTEL_BEYOND)
+	_draw_miro_star(b, Vector2(ep.x + 26.0, o.y - 30.0), 8.0, C_YELLOW)
+	b.glow(Vector2(ep.x, o.y + 6.0), 110.0, Color(1.0, 0.92, 0.55, 0.22))
+	b.quad(Vector2(o.x + exit_lo, o.y - 2.0), Vector2(o.x + exit_lo + 12.0, o.y - 2.0),
+		Vector2(o.x + exit_lo + 12.0, o.y + 36.0), Vector2(o.x + exit_lo, o.y + 32.0), C_RED)
+	b.quad(Vector2(o.x + exit_hi, o.y - 2.0), Vector2(o.x + exit_hi - 12.0, o.y - 2.0),
+		Vector2(o.x + exit_hi - 12.0, o.y + 36.0), Vector2(o.x + exit_hi, o.y + 32.0), C_BLUE)
+	b.line(Vector2(o.x + exit_lo - 4.0, o.y - 4.0), Vector2(o.x + exit_hi + 4.0, o.y - 4.0), C_BLACK, 3.0)
+	b.circle(Vector2(o.x + exit_lo, o.y - 4.0), 6.0, C_YELLOW)
+	b.circle(Vector2(o.x + exit_hi, o.y - 4.0), 6.0, C_YELLOW)
+
+
 func _draw_estel_gallery(b: ShapeBatch, t: float) -> void:
 	var o: Vector2 = DetourScript.ESTEL_ORIGIN
-	var w: float = DetourScript.ROOM_W
-	var h: float = DetourScript.ROOM_H
-
-	# 1. Modernist white gallery floor
-	b.rect(Rect2(o, Vector2(w, h)), C_WHITE)
+	if _estel_static == null:
+		_estel_static = ShapeBatch.new()
+		_build_estel_static(_estel_static, o)
+	_estel_static.append_to(b)
 
 	# 2. Geometric primary field insets
 	# Cadmium yellow rectangular field
@@ -397,21 +473,22 @@ func _draw_estel_gallery(b: ShapeBatch, t: float) -> void:
 
 	# 6. Central Modernist Cube Pedestal & Golden Star Bone
 	var bp: Vector2 = o + DetourScript.BONE_POS
-	b.rect(Rect2(bp + Vector2(-22.0, -16.0), Vector2(44.0, 32.0)), C_WHITE)
-	b.rect(Rect2(bp + Vector2(-20.0, -14.0), Vector2(40.0, 28.0)), Color(0.92, 0.92, 0.90))
-	b.line(bp + Vector2(-22.0, -16.0), bp + Vector2(22.0, -16.0), C_BLACK, 2.5)
-	b.line(bp + Vector2(-22.0, 16.0), bp + Vector2(22.0, 16.0), C_BLACK, 2.5)
-	b.line(bp + Vector2(-22.0, -16.0), bp + Vector2(-22.0, 16.0), C_BLACK, 2.5)
-	b.line(bp + Vector2(22.0, -16.0), bp + Vector2(22.0, 16.0), C_BLACK, 2.5)
-	# Primary insets
-	b.rect(Rect2(bp + Vector2(-16.0, -8.0), Vector2(8.0, 16.0)), C_RED)
-	b.rect(Rect2(bp + Vector2(-4.0, -8.0), Vector2(8.0, 16.0)), C_YELLOW)
-	b.rect(Rect2(bp + Vector2(8.0, -8.0), Vector2(8.0, 16.0)), C_BLUE)
+	# a white cube with its shadow, one face in shade, three primaries let in
+	b.quad(bp + Vector2(-22.0, 18.0), bp + Vector2(22.0, 18.0), bp + Vector2(22.0, 18.0) + Shade.light * 30.0,
+		bp + Vector2(-22.0, 18.0) + Shade.light * 30.0, Color(0.0, 0.0, 0.0, 0.14))
+	b.rect(Rect2(bp + Vector2(-22.0, -18.0), Vector2(44.0, 36.0)), Color(0.98, 0.98, 0.96))
+	b.rect(Rect2(bp + Vector2(-22.0, 10.0), Vector2(44.0, 8.0)), Color(0.84, 0.84, 0.82))
+	for e: Array in [[Vector2(-22.0, -18.0), Vector2(22.0, -18.0)], [Vector2(22.0, -18.0), Vector2(22.0, 18.0)],
+			[Vector2(22.0, 18.0), Vector2(-22.0, 18.0)], [Vector2(-22.0, 18.0), Vector2(-22.0, -18.0)]]:
+		b.line(bp + (e[0] as Vector2), bp + (e[1] as Vector2), C_BLACK, 2.5)
+	b.rect(Rect2(bp + Vector2(-16.0, -10.0), Vector2(8.0, 16.0)), C_RED)
+	b.rect(Rect2(bp + Vector2(-4.0, -10.0), Vector2(8.0, 16.0)), C_YELLOW)
+	b.rect(Rect2(bp + Vector2(8.0, -10.0), Vector2(8.0, 16.0)), C_BLUE)
 
 	# Golden Star Bone
 	if not main.estel_bone_taken:
 		var bob: float = sin(t * 3.2) * 5.0
-		var bone_y: float = bp.y - 18.0 + bob
+		var bone_y: float = bp.y - 30.0 + bob
 		# Celestial aura
 		b.circle(Vector2(bp.x, bone_y), 19.0, Color(1.0, 0.88, 0.25, 0.28))
 		b.circle(Vector2(bp.x, bone_y), 12.0, Color(1.0, 0.96, 0.60, 0.45))
@@ -425,17 +502,6 @@ func _draw_estel_gallery(b: ShapeBatch, t: float) -> void:
 		_draw_miro_star(b, Vector2(bp.x - 22.0, bone_y - 8.0), 7.0, C_RED)
 		_draw_miro_star(b, Vector2(bp.x + 22.0, bone_y + 6.0), 7.0, C_BLUE)
 
-	# 7. Exit Portal Arch at North wall
-	var ep: Vector2 = o + DetourScript.ROOM_EXIT
-	var exit_glow := PackedVector2Array([
-		ep + Vector2(-36.0, -18.0),
-		ep + Vector2(-70.0, 48.0),
-		ep + Vector2(70.0, 48.0),
-		ep + Vector2(36.0, -18.0),
-	])
-	b.polygon(exit_glow, Color(1.0, 0.96, 0.85, 0.28))
-	b.rect(Rect2(ep + Vector2(-38.0, -22.0), Vector2(76.0, 44.0)), C_BLACK)
-	b.rect(Rect2(ep + Vector2(-32.0, -16.0), Vector2(64.0, 36.0)), C_WHITE)
 
 
 func _draw_miro_star(b: ShapeBatch, p: Vector2, r: float, dot_col: Color) -> void:
@@ -1431,6 +1497,23 @@ func _draw_colom_sculpture(b: ShapeBatch, p: Vector2, idx: int, _t: float) -> vo
 	b.circle(p - Shade.light * 1.5, 5.5, Color(0.56, 0.48, 0.40))
 
 
+# The way-out sign: a small plaque sized to its words, set clear of the
+# doorway (below the gates and leaves, which reach 36 px into the room; below
+# El Somni's door, which stands in the sand), so nothing is drawn over it.
+const EXIT_SIGN_Y := 60.0
+const SOMNI_SIGN_BELOW := 42.0
+const EXIT_SIGN_PX := 11
+
+
+func _exit_sign(f: Font, at: Vector2, text: String, plate: Color, ink: Color) -> void:
+	var sz := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, EXIT_SIGN_PX)
+	var r := Rect2(at - Vector2(sz.x * 0.5 + 8.0, 10.0), Vector2(sz.x + 16.0, 20.0))
+	draw_rect(Rect2(r.position + Vector2(2.0, 2.0), r.size), Color(0.0, 0.0, 0.0, 0.22))
+	draw_rect(r, plate)
+	draw_rect(r, ink, false, 1.2)
+	draw_string(f, Vector2(r.position.x + 8.0, at.y + float(EXIT_SIGN_PX) * 0.36), text, HORIZONTAL_ALIGNMENT_LEFT, -1, EXIT_SIGN_PX, ink)
+
+
 func _draw_labels() -> void:
 	var f := ThemeDB.fallback_font
 	var is_drac: bool = main.detour_kind == "drac" or main.lvl == "street"
@@ -1468,18 +1551,18 @@ func _draw_labels() -> void:
 		var ep: Vector2 = o + DetourScript.ROOM_EXIT
 		var bp: Vector2 = o + DetourScript.BONE_POS
 		if is_drac:
-			draw_string(f, Vector2(ep.x - 90.0, o.y + 26.0), "SORTIDA - A LA RAMBLA", HORIZONTAL_ALIGNMENT_CENTER, 180, 12, C_WROUGHT_IRON)
+			_exit_sign(f, Vector2(ep.x, o.y + EXIT_SIGN_Y), "SORTIDA - A LA RAMBLA", DRAC_MORTAR, C_WROUGHT_IRON)
 			if main.drac_bone_taken:
 				draw_string(f, bp + Vector2(-30.0, 2.0), "COL·LECCIONAT", HORIZONTAL_ALIGNMENT_CENTER, 60, 8, C_TRENCADIS_GOLD)
 		elif is_colom:
-			draw_string(f, Vector2(ep.x - 90.0, o.y + 24.0), "SORTIDA - A PLAÇA REIAL", HORIZONTAL_ALIGNMENT_CENTER, 180, 12, Color(0.98, 0.90, 0.74))
+			_exit_sign(f, Vector2(ep.x, o.y + EXIT_SIGN_Y), "SORTIDA - A PLAÇA REIAL", Color(0.24, 0.15, 0.10), Color(0.98, 0.90, 0.74))
 			if main.colom_bone_taken:
 				draw_string(f, bp + Vector2(-30.0, 2.0), "COL·LECCIONAT", HORIZONTAL_ALIGNMENT_CENTER, 60, 8, C_TERRACOTTA)
 		elif is_estel:
-			draw_string(f, ep + Vector2(-40.0, -26.0), "SORTIDA - A MONTJUÏC", HORIZONTAL_ALIGNMENT_CENTER, 80, 9, C_BLACK)
+			_exit_sign(f, Vector2(ep.x, o.y + EXIT_SIGN_Y), "SORTIDA - A MONTJUÏC", C_WHITE, C_BLACK)
 			if main.estel_bone_taken:
 				draw_string(f, bp + Vector2(-30.0, 2.0), "COL·LECCIONAT", HORIZONTAL_ALIGNMENT_CENTER, 60, 8, C_RED)
 		else:
-			draw_string(f, ep + Vector2(-60.0, -42.0), "SORTIDA - AL GÒTIC", HORIZONTAL_ALIGNMENT_CENTER, 120, 10, Color(1.0, 0.93, 0.80))
+			_exit_sign(f, ep + Vector2(0.0, SOMNI_SIGN_BELOW), "SORTIDA - AL GÒTIC", SOMNI_WALL, SOMNI_GILT_HI)
 			if main.somni_bone_taken:
 				draw_string(f, bp + Vector2(-30.0, 2.0), "COL·LECCIONAT", HORIZONTAL_ALIGNMENT_CENTER, 60, 8, C_CLOCK_GOLD)

@@ -122,7 +122,19 @@ func _run() -> void:
 
 	var bones_before: int = m.bones
 	var bone_p: Vector2 = Detour.ESTEL_ORIGIN + Detour.BONE_POS
-	_place(m, bone_p)
+	# the cube is solid: from its foot the bone is hers, and walking on she
+	# never passes through it
+	_place(m, bone_p + Vector2(0.0, 90.0))
+	var solid: Rect2 = Detour.ESTEL_PLINTH
+	solid.position += bone_p
+	var inside := 0
+	Input.action_press("move_up")
+	for _i in range(90):
+		await physics_frame
+		if solid.grow(-2.0).has_point(m.dog.global_position):
+			inside += 1
+	Input.action_release("move_up")
+	_check(inside == 0, "the white cube is solid: walking into it, she never passes through (%d frames inside)" % inside)
 	for _i in range(4):
 		await physics_frame
 	_check(m.run_goals_hit.has("estel"), "the estel goal is credited")
@@ -132,9 +144,16 @@ func _run() -> void:
 	_check("estel" in G.LEVEL_GOAL_IDS["montjuic"], "estel goal is part of montjuic goal roster")
 
 	# 7. Exit Portal & Return to Passeig de Montjuïc
-	var exit_p: Vector2 = Detour.ESTEL_ORIGIN + Detour.ROOM_EXIT
-	_place(m, exit_p)
-	await physics_frame
+	_check(m.night_cm.color.is_equal_approx(Detour.INDOOR_TINT), "inside, the gallery's own light")
+	# up the doorway's side, where the old circle in front of it never reached
+	var o: Vector2 = Detour.ESTEL_ORIGIN
+	_place(m, o + Vector2(Detour.ROOM_W * 0.4 + 4.0, 140.0))
+	Input.action_press("move_up")
+	for _i in range(90):
+		await physics_frame
+		if not m.detour_active:
+			break
+	Input.action_release("move_up")
 	await physics_frame
 
 	_check(not m.detour_active, "stepping into exit portal deactivates detour")
