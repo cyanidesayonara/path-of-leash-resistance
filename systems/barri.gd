@@ -9,7 +9,7 @@ extends RefCounted
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
 const CityRoofs := preload("res://world/city_roofs.gd")
-const HOOKS := ["draw_edge_layer", "draw_fountain", "draw_freedom_ground", "draw_gate_fence", "draw_live", "draw_overhead", "draw_performer", "draw_threshold", "grass_blocked", "night_fronts", "night_lights", "surface", "tree_kind"]
+const HOOKS := ["build_layer", "draw_edge_layer", "draw_fountain", "draw_freedom_ground", "draw_gate_fence", "draw_live", "draw_overhead", "draw_performer", "draw_threshold", "grass_blocked", "night_fronts", "night_lights", "surface", "tree_kind"]
 
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -258,6 +258,49 @@ static func grass_blocked(m: Node2D, p: Vector2) -> bool:
 
 # the square, up to the gate, and the neighbourhood round it; the tutorial
 # lays its stations out instead
+# The streets past the railings (the west street, the east block and their
+# pavements) do not move, and rebuilt every redraw they were most of the
+# frame: 9 ms of a 17 ms world draw on desktop, 81,000 vertices of panots
+# alone. They are drawn once, onto bands of the walk that never redraw, each
+# clipped to its own band so a shape that straddles two is drawn once. The
+# bands are main's first children: over main's ground, under everything else.
+const STREET_BAND := 512.0
+const TERRAT_ORIGIN := -6000.0
+# what a band asks for beyond its own edges, so a shape anchored just past
+# one still reaches in (the widest, a terrace or a shop, is under 200)
+const STREET_BAND_REACH := 320.0
+
+
+static func build_layer(m: Node2D) -> void:
+	if m.tutorial_mode:
+		return
+	var top := _rail_top(m)
+	var bot := _rail_bottom(m)
+	var y := top
+	var i := 0
+	while y < bot:
+		var y1 := minf(y + STREET_BAND, bot)
+		var band := Node2D.new()
+		band.name = "BarriStreets%d" % i
+		m.add_child(band)
+		m.move_child(band, i)
+		var clip := Rect2(-2000.0, y, 5280.0, y1 - y)
+		RenderingServer.canvas_item_set_custom_rect(band.get_canvas_item(), true, clip)
+		RenderingServer.canvas_item_set_clip(band.get_canvas_item(), true)
+		band.draw.connect(_draw_street_band.bind(m, band, y, y1))
+		band.queue_redraw()
+		y = y1
+		i += 1
+
+
+static func _draw_street_band(m: Node2D, band: Node2D, y0: float, y1: float) -> void:
+	var top := maxf(y0 - STREET_BAND_REACH, _rail_top(m))
+	var bot := minf(y1 + STREET_BAND_REACH, _rail_bottom(m))
+	var b := ShapeBatch.new(band)
+	_draw_streets(m, b, top, bot)
+	b.flush()
+
+
 static func draw_live(m: Node2D, _wc: ShapeBatch, vt: float, vb: float) -> void:
 	if m.tutorial_mode:
 		var tb := ShapeBatch.new()
@@ -776,6 +819,13 @@ static func _draw_neighbourhood(m: Node2D, top: float, bot: float) -> void:
 		return
 	var b := ShapeBatch.new()
 	_desire_paths(m, b, top, bot)
+	_draw_lawns(m, b, top, bot)
+	b.flush(m._wc)
+
+
+# what stands past the lawns and does not move: the streets, the railings and
+# their gates, and the street's plane trees (drawn once, see build_layer)
+static func _draw_streets(m: Node2D, b: ShapeBatch, top: float, bot: float) -> void:
 	_draw_west_street(m, b, top, bot)
 	_draw_east_block(m, b, top, bot)
 	for side: float in [-1.0, 1.0]:
@@ -808,7 +858,6 @@ static func _draw_neighbourhood(m: Node2D, top: float, bot: float) -> void:
 				b.circle(Vector2(g.x, gy), 4.5, RAILING)
 				b.circle(Vector2(g.x, gy), 2.0, RAILING.lightened(0.3))
 			b.line(Vector2(g.x, g.y - 20.0), Vector2(g.x + gside * 18.0, g.y - 6.0), RAILING, 2.0)
-	_draw_lawns(m, b, top, bot)
 	# the street's plane trees on the pavements, crowns over the railing's foot
 	for side: float in [-1.0, 1.0]:
 		var rail2: float = RAIL_E if side > 0.0 else RAIL_W
@@ -822,7 +871,6 @@ static func _draw_neighbourhood(m: Node2D, top: float, bot: float) -> void:
 				b.circle(tp - Shade.light * 8.0, 20.0, Color(0.32, 0.50, 0.28))
 				b.circle(tp - Shade.light * 13.0, 9.0, Color(0.42, 0.60, 0.34))
 			ty2 += STREET_TREE_STEP
-	b.flush(m._wc)
 
 
 static func _near_shop(y: float, d: float) -> bool:
@@ -1561,8 +1609,13 @@ static func _bicing(m: Node2D, b: ShapeBatch, at: Vector2) -> void:
 # washing line or pots of geraniums along the street front. On the west side,
 # a side street opens across the roofs at the west gate's crossing.
 static func _terrats(b: ShapeBatch, x0: float, side: float, top: float, bot: float) -> void:
-	var y := floorf(top / 600.0) * 600.0
-	var k := int(absf(y) / 600.0) * 7
+	# laid out from one fixed origin, so a roof is where it is whatever the
+	# view: from the view's own 600 px step the roofs reshuffled as you walked
+	var y := TERRAT_ORIGIN
+	var k := 0
+	while y + 70.0 + _h1(k, 1.0) * 60.0 <= top:
+		y += 70.0 + _h1(k, 1.0) * 60.0
+		k += 1
 	var s0 := SIDE_STREET_Y - SIDE_STREET_HALF
 	var s1 := SIDE_STREET_Y + SIDE_STREET_HALF
 	while y < bot:
