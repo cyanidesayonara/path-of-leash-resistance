@@ -21,6 +21,9 @@ extends Control
 #
 # and every one of them has its buttons in the same bar along the bottom.
 
+# the wardrobe's dog over the menu's own scale: large enough to judge a collar by,
+# her swing still inside the spotlight
+const SHOP_DOG_SCALE := 3.2
 const Kit := preload("res://hud/ui_kit.gd")
 const Icons := preload("res://hud/ui_icons.gd")
 const Flow := preload("res://hud/menu_flow.gd")
@@ -89,7 +92,7 @@ func _process(delta: float) -> void:
 		var sl := shop_layout(get_viewport_rect().size)
 		var sk := float(sl.scale)
 		main.shop_preview.position = (sl.rect as Rect2).position + Vector2(218.0, 262.0) * sk
-		main.shop_preview.scale = Vector2(sk, sk)
+		main.shop_preview.scale = Vector2(sk, sk) * SHOP_DOG_SCALE
 		var ang := -PI * 0.5 + sin(_shop_t * 0.85) * 0.68
 		main.shop_preview.facing = Vector2.from_angle(ang)
 		main.shop_preview.hip_dir = -main.shop_preview.facing.rotated(sin(_shop_t * 1.7) * 0.08)
