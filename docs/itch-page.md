@@ -170,6 +170,20 @@ Cincuenta y cinco paseos por Barcelona y sus alrededores (El Barri, La Rambla, E
 Teclado, mando o táctil. Un jugador. Sin anuncios, sin compras, sin cuenta. Hecho con Godot por Santtu Nykänen.
 ```
 
+## What's new in 1.82
+
+For a devlog post or the top of the body. Everything since v1.81, from
+changelog.d. The Store's What's new is the short form of this.
+
+```
+- Things to carry: every walk leaves three finds on the way out, by its ground (a stick, a cone or a ball in a park, driftwood by the sea, a sock or a newspaper in town). Grab (F / LB) picks one up when it is under her nose, Grab or a bark drops it, and dropped at your human's feet it is a gift: three bones and a word from your human, not always a grateful one.
+- Home through the front door: at the end of a walk you and your human each curve round to the door and walk through it square on, a cartoon iris closes on the door, and the hallway film opens from its own door. Tofu, herded home, trots to the doorstep, sits looking back for you, slips in first and is curled up on the sofa when you get there.
+- The art rooms: La Rambla's is a Gaudí gallery with trencadís walls and the salamander on its stair, El Gòtic's a painting to walk into with Cap de Creus at dusk, Plaça Reial's a cubist palace courtyard with the square's own pigeons and Montjuïc's a white room with the night full of stars. Every room is lit indoors, its whole doorway is the way out and the leash shows inside.
+- The mouse works in every menu: hover to pick, click to confirm, right click for back, the wheel steps a list and the prompt bar's keys press their actions. Every menu marks its picked choice the same way.
+- Names you can read: the gate's words lie between its posts, the far fence has a plaque sized to its words, the beach's, Platja dels Gossos', El Carmel's and Els Senglars' gate names lie on a board or panel (or in pinecones), and the wardrobe's dog is drawn over three times larger.
+- El Barri's streets are drawn once, so it runs at full speed in the browser (31 to 17 ms a frame), and the results card's keys fade in with the card instead of sitting over the hallway film.
+```
+
 ## What's new in 1.81
 
 For a devlog post or the top of the body. Everything since v1.80, from
