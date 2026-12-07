@@ -60,7 +60,15 @@ standard as the rest of the game.
 - **v1.82 punch list** (from the audit of v1.81, 2026-12-06):
   - Grab (F) does little outside a few props: give it things to carry on
     more walks.
-  - Profile the heaviest walks in the web build (`tools/web_perf.sh`).
+  - Web frame times (`tools/web_perf.sh`, 2026-12-07, headless Chrome,
+    1456x720): La Rambla is fixed (frame p50 18 ms, was 34; #482 closed),
+    Gràcia 11, El Parc 15. Two are slow: **El Barri** p50 31 ms with draw at
+    17 ms (other walks 1-5 ms: something on it redraws every frame), and
+    **Rambla del Raval** p50 51 ms, physics 14 ms and spikes of 20-27 ms in
+    the leash solve. Done is both under 20 ms p50 on the same tool, with
+    what each paid for named in the PR.
+  - The walk's ending: done (PR for 2026-12-07): the curve in through the
+    door, the iris into the hallway film, Tofu's homecoming.
   - A `.gitattributes` for line endings (some files are CRLF).
   - The wardrobe's dog is drawn too small to judge a collar by.
 
