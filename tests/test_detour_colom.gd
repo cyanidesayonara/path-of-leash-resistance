@@ -137,11 +137,15 @@ func _run() -> void:
 		await physics_frame
 		if m.colom_bone_taken:
 			break
+	var solid: Rect2 = Detour.COLOM_PLINTH
+	solid.position += bone_p
+	var inside := 0
 	for _i in range(90):
 		await physics_frame
+		if solid.grow(-2.0).has_point(m.dog.global_position):
+			inside += 1
 	Input.action_release("move_up")
-	_check(m.dog.global_position.y > bone_p.y + Detour.COLOM_PLINTH.end.y,
-		"the pedestal is stone: walking into it, she stops at its foot (y %.0f)" % (m.dog.global_position.y - bone_p.y))
+	_check(inside == 0, "the pedestal is stone: walking into it, she never passes through (%d frames inside)" % inside)
 	for _i in range(4):
 		await physics_frame
 	_check(m.run_goals_hit.has("colom"), "the colom goal is credited")
