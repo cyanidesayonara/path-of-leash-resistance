@@ -67,7 +67,8 @@ standard as the rest of the game.
     51 ms was a busy one).
   - The walk's ending: done (PR for 2026-12-07): the curve in through the
     door, the iris into the hallway film, Tofu's homecoming.
-  - A `.gitattributes` for line endings (some files are CRLF).
+  - A `.gitattributes` for line endings: done (2026-12-07), every text file
+    LF; the eight CRLF files renormalized.
   - The wardrobe's dog: done (PR for 2026-12-07), drawn 3.2 times the
     menu's scale (`SHOP_DOG_SCALE`).
 

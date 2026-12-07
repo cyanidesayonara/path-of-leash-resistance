@@ -1,0 +1,18 @@
+# Every text file is stored and checked out with LF line endings, on every
+# platform: Godot, bash, Python and the CI runners all read LF, and a CRLF
+# file turned whole-file diffs out of one-line changes.
+* text=auto eol=lf
+
+# Binary: never touched.
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.ttf binary
+*.otf binary
+*.wav binary
+*.ogg binary
+*.qoa binary
+*.zip binary
+*.pck binary
+*.msix binary
