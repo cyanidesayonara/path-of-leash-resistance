@@ -67,7 +67,8 @@ standard as the rest of the game.
   - The walk's ending: done (PR for 2026-12-07): the curve in through the
     door, the iris into the hallway film, Tofu's homecoming.
   - A `.gitattributes` for line endings (some files are CRLF).
-  - The wardrobe's dog is drawn too small to judge a collar by.
+  - The wardrobe's dog: done (PR for 2026-12-07), drawn 3.2 times the
+    menu's scale (`SHOP_DOG_SCALE`).
 
 ## Next: finish and ship
 
