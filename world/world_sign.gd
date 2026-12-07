@@ -61,7 +61,7 @@ const DROP_H := 0.9
 # take: how much of a body's speed a piece picks up; spring: pull back to
 # where it was laid (planted things); fixed: laid in, does not move at all.
 const FEEL := {
-	"leaves": {"spacing": 0.12, "r": 0.085, "drag": 5.0, "take": 1.1, "spin": 5.0},
+	"leaves": {"spacing": 0.105, "r": 0.09, "drag": 5.0, "take": 1.1, "spin": 5.0},
 	"casings": {"spacing": 0.08, "r": 0.10, "drag": 3.0, "take": 1.2, "spin": 7.0},
 	"feathers": {"spacing": 0.10, "r": 0.115, "drag": 3.5, "take": 1.3, "spin": 6.0, "align": true},
 	"pipes": {"spacing": 0.07, "r": 0.05, "drag": 6.0, "take": 1.3, "spin": 6.0},
@@ -92,7 +92,7 @@ const FEEL := {
 	"dominoes": {"spacing": 0.15, "r": 0.072, "drag": 4.2, "take": 1.1, "spin": 3.2, "align": true},
 	"pastries": {"spacing": 0.15, "r": 0.07, "drag": 4.0, "take": 1.1, "spin": 3.0, "align": true},
 	"bagtags": {"spacing": 0.16, "r": 0.07, "drag": 4.5, "take": 1.2, "spin": 5.0, "align": true},
-	"snowflakes": {"spacing": 0.2, "r": 0.11, "drag": 3.6, "take": 0.9, "spin": 2.0},
+	"snowflakes": {"spacing": 0.16, "r": 0.11, "drag": 3.6, "take": 0.9, "spin": 2.0},
 	"rosemary": {"spacing": 0.18, "r": 0.07, "drag": 5.2, "take": 0.8, "spin": 3.5, "segment": true},
 	"pebbles": {"spacing": 0.11, "r": 0.07, "drag": 1.8, "take": 1.0, "roll": true},
 	"cactus": {"spacing": 0.16, "r": 0.085, "drag": 7.0, "take": 0.6, "spring": 12.0},
@@ -669,16 +669,36 @@ static func _leaves(c: Object, sign: Dictionary, h: float) -> void:
 	# its own way
 	var cols := [Color(0.78, 0.46, 0.16), Color(0.86, 0.66, 0.22), Color(0.62, 0.34, 0.14),
 		Color(0.72, 0.56, 0.20), Color(0.55, 0.40, 0.18)]
+	# a leaf: an almond with a dark edge, its midrib and its stalk, so a word of
+	# them reads on pale sand as leaves, not as slivers
 	for pc: Dictionary in sign.pieces:
-		c.draw_circle((pc.p as Vector2) + Vector2(1.5, 1.5), float(pc.r) * 0.85, Color(0, 0, 0, 0.12))
+		var r: float = pc.r
+		c.draw_colored_polygon(_leaf(pc.p + Vector2(1.6, 2.0), float(pc.rot), r * 1.05), Color(0, 0, 0, 0.16))
 	for pc: Dictionary in sign.pieces:
 		var col := _pick(cols, float(pc["var"]))
 		var r: float = pc.r
-		c.draw_set_transform(pc.p, float(pc.rot), Vector2(1.0, 0.55))
-		c.draw_circle(Vector2.ZERO, r, col)
-		c.draw_circle(Vector2(r * 0.45, 0), r * 0.6, col.lightened(0.08))
-		c.draw_line(Vector2(-r * 1.2, 0), Vector2(r * 1.1, 0), col.darkened(0.35), 1.2)
-		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var p: Vector2 = pc.p
+		var rot: float = pc.rot
+		var ax := Vector2.from_angle(rot)
+		c.draw_colored_polygon(_leaf(p, rot, r * 1.08), col.darkened(0.42))
+		c.draw_colored_polygon(_leaf(p, rot, r), col)
+		c.draw_colored_polygon(_leaf(p + ax.orthogonal() * r * 0.12, rot, r * 0.62), col.lightened(0.10))
+		c.draw_line(p - ax * r * 0.95, p + ax * r * 0.95, col.darkened(0.40), maxf(1.0, r * 0.12))
+		c.draw_line(p - ax * r * 0.95, p - ax * r * 1.35 + ax.orthogonal() * r * 0.18, col.darkened(0.45), maxf(1.0, r * 0.12))
+
+
+# an almond-shaped leaf `r` long either side of `p`, turned to `rot`
+static func _leaf(p: Vector2, rot: float, r: float) -> PackedVector2Array:
+	var ax := Vector2.from_angle(rot)
+	var ay := ax.orthogonal()
+	var out := PackedVector2Array()
+	for i in range(9):
+		var t := float(i) / 8.0
+		out.append(p + ax * lerpf(-r, r * 1.1, t) - ay * r * 0.56 * pow(sin(PI * t), 0.75))
+	for i in range(7, 0, -1):
+		var t := float(i) / 8.0
+		out.append(p + ax * lerpf(-r, r * 1.1, t) + ay * r * 0.56 * pow(sin(PI * t), 0.75))
+	return out
 
 
 static func _feathers(c: Object, sign: Dictionary, _h: float) -> void:
@@ -823,7 +843,8 @@ static func _flower_planter(c: Object, sign: Dictionary, h: float) -> void:
 # backing is a thing the place would have: a patch of darker ground under a
 # name reads as a stain, not a frame.
 # Round the strokes' extent, as a flower bed is (planter_rect).
-const BACKINGS := {"bulbs": "board", "chestnuts": "newspaper", "pastries": "tiles",
+const BACKINGS := {"bulbs": "board", "chestnuts": "newspaper", "pastries": "timber", "cheeses": "timber",
+	"stubs": "tiles",
 	"bagtags": "tiles", "pebbles": "tiles", "pintxos": "tiles", "casings": "tiles", "cascade": "tiles",
 	"tickets": "tiles", "brollies": "tiles", "scarf": "tiles", "puddle": "tiles", "pegs": "tiles",
 	"fronds": "tiles", "seaglass": "tiles", "tesserae": "tiles"}
@@ -840,6 +861,8 @@ const TILE_TONES := {
 	"pastries": WARM_TILE, "pintxos": DARK_TILE, "casings": GRANITE_TILE, "tickets": GRANITE_TILE,
 	"brollies": PALE_TILE, "scarf": GRANITE_TILE, "puddle": GRANITE_TILE, "pegs": DARK_TILE,
 	"cascade": SANDSTONE_TILE, "fronds": SANDSTONE_TILE,
+	# the fairground's ticket stubs on the dark tiles by the turnstiles
+	"stubs": [Color(0.22, 0.27, 0.33), Color(0.17, 0.21, 0.26), Color(0.15, 0.18, 0.22)],
 	# pale pieces want a darker field: the terminal's terrazzo, the river
 	# path's slate, Sitges' terracotta
 	"bagtags": [Color(0.46, 0.48, 0.52), Color(0.37, 0.39, 0.43), Color(0.33, 0.35, 0.39)],
@@ -969,6 +992,28 @@ static func _backing(c: Object, sign: Dictionary, h: float) -> void:
 					var k := j * cols + i
 					c.rect(Rect2(r.position.x + tw * float(i) + 0.8, r.position.y + th * float(j) + 0.8, tw - 1.6, th - 1.6),
 						field.lerp(field.lightened(0.05), _h(k, key, 99.0)))
+		"timber":
+			# a trader's board laid down: Vic's cheese board, Sarrià's bakery
+			# board. Planks across, a darker rim, the grain faint, so the
+			# goods read on it as they do on the stall
+			var fr := maxf(3.0, h * 0.08)
+			var o := r.grow(fr)
+			_lying_shadow(c, o, h * 0.06, h)
+			_rr(c, o, h * 0.06, Color(0.27, 0.17, 0.10))
+			var n := maxi(2, int(round(r.size.y / (h * 0.42))))
+			var ph := r.size.y / float(n)
+			for j in range(n):
+				var pr := Rect2(r.position.x, r.position.y + ph * float(j) + 0.8, r.size.x, ph - 1.6)
+				var tone := Color(0.44, 0.29, 0.17).lerp(Color(0.52, 0.35, 0.21), _h(j, key, 120.0))
+				c.rect(pr, tone)
+				for g: float in [0.3, 0.72]:
+					var gy := pr.position.y + pr.size.y * g
+					var wob := (_h(j, key, 121.0 + g) - 0.5) * ph * 0.2
+					c.line(Vector2(pr.position.x + h * 0.15, gy), Vector2(pr.end.x - h * 0.15, gy + wob),
+						Color(0.33, 0.21, 0.12, 0.45), maxf(1.0, h * 0.02))
+				# a nail at each end of the plank
+				for nx: float in [pr.position.x + h * 0.12, pr.end.x - h * 0.12]:
+					c.circle(Vector2(nx, pr.get_center().y), maxf(1.2, h * 0.025), Color(0.62, 0.60, 0.56))
 		"newspaper":
 			# the chestnut seller's newspaper: two sheets, a little crooked, the
 			# print faint so the chestnuts read over it
@@ -1182,10 +1227,14 @@ static func _suds(c: Object, sign: Dictionary, h: float, t: float) -> void:
 
 
 static func _prints(c: Object, lines: Array, h: float, light: Vector2) -> void:
-	# snow: she has walked the letters out herself, left and right of the line
+	# snow: she has walked the letters out herself, left and right of the
+	# line, and trodden a shallow track along them: its blue shade is what
+	# makes the word read on white
+	_stroke(c, lines, h * 0.30, Color(0.56, 0.65, 0.82, 0.30))
+	_stroke(c, lines, h * 0.18, Color(0.48, 0.57, 0.78, 0.28))
 	var n := 0
 	for pl: PackedVector2Array in lines:
-		var pts := Letters.points([pl], h * 0.17)
+		var pts := Letters.points([pl], h * 0.15)
 		for i in range(pts.size()):
 			n += 1
 			var dir := Vector2.DOWN
@@ -1195,11 +1244,11 @@ static func _prints(c: Object, lines: Array, h: float, light: Vector2) -> void:
 				if a.distance_to(b) > 0.1:
 					dir = (b - a).normalized()
 			var side := 1.0 if n % 2 == 0 else -1.0
-			_paw(c, pts[i] + dir.orthogonal() * side * h * 0.05, dir, h * 0.075, light)
+			_paw(c, pts[i] + dir.orthogonal() * side * h * 0.05, dir, h * 0.085, light)
 
 
 static func _paw(c: Object, at: Vector2, dir: Vector2, s: float, light: Vector2) -> void:
-	var hollow := Color(0.40, 0.46, 0.60, 0.85)
+	var hollow := Color(0.30, 0.37, 0.54, 0.92)
 	var lip := Color(1, 1, 1, 0.8)
 	var side := dir.orthogonal()
 	c.draw_circle(at + light * s * 0.25, s * 0.55, lip)
@@ -2015,9 +2064,12 @@ static func _azulejos(c: Object, sign: Dictionary, _h: float, light: Vector2) ->
 		c.draw_circle(p, r * 0.36, Color(0.98, 0.96, 0.90))
 
 
-static func _snowflakes(c: Object, sign: Dictionary, _h: float) -> void:
+static func _snowflakes(c: Object, sign: Dictionary, h: float) -> void:
 	# snowflakes from La Molina's piste: six-armed, each arm with its barbs,
-	# ice blue with white tips, so they read on the snow
+	# ice blue with white tips, laid in a trench trodden along the letters, its
+	# blue shade what makes the word read on white snow
+	_stroke(c, sign.lines, h * 0.26, Color(0.50, 0.60, 0.80, 0.30))
+	_stroke(c, sign.lines, h * 0.16, Color(0.42, 0.52, 0.76, 0.30))
 	for pc: Dictionary in sign.pieces:
 		var r: float = pc.r
 		var p: Vector2 = pc.p

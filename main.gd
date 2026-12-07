@@ -1290,6 +1290,20 @@ const NAME_MAX_W := 400.0
 # on GET READY the panel covers the screen's left: the gloss keeps this far
 # from the screen's left edge (screen px at zoom 1)
 const GLOSS_CLEAR_X := 476.0
+# The words over the gate lie in the band between the threshold's course
+# (GATE_Y - 40, _draw_threshold) and the bench your human sits on (gate_bench, GATE_Y -
+# 150), inside the posts of the mouth: the place's name nearest the edge, OFF
+# LEASH above it. Baselines are measured up from GATE_Y; the backing a
+# material lies on keeps clear of the edge, the bench and the trough.
+const GATE_NAME_H := 26.0
+const GATE_NAME_BASE := 66.0
+const GATE_SUB_H := 18.0
+const GATE_SUB_BASE := 104.0
+# how far inside each post the words stop
+const GATE_SIGN_MARGIN := 14.0
+# a material too fat to spell this small lies at the gate as something the
+# place also has: the works' cones give way to their rubble
+const GATE_SIGN_MATS := {"cones": "rubble"}
 var _name_baseline := 0.0
 # the gloss's cap line sits this far under the name's last baseline, the same
 # on every walk whatever size the name came out
@@ -5162,13 +5176,43 @@ func _draw_freedom_benches(c: Object, r: Rect2, col: Color) -> void:
 	c.draw_rect(Rect2(gate_bench.x - 18, gate_bench.y - 6, 36, 11), Color(0.54, 0.4, 0.27))
 
 
+# The place's name at the far end of the off-leash space, on a board fixed to
+# its far fence and sized to its words, so they never lie over the trees or the
+# roofs beyond: the city's cream marble street plaque on a plaça, sea blue on
+# a beach, the parks department's green everywhere else. Inside
+# level_build.freedom_sign_rect, which the props keep clear of.
+const FSIGN_NAME_PX := 20
+const FSIGN_GLOSS_PX := 13
+const FSIGN_PAD_X := 16.0
+const FSIGN_LOOKS := {
+	# [board, rim, name ink, gloss ink]
+	"placa": [Color(0.93, 0.91, 0.86), Color(0.50, 0.47, 0.43), Color(0.13, 0.13, 0.15), Color(0.30, 0.29, 0.30)],
+	"beach": [Color(0.10, 0.30, 0.50), Color(0.90, 0.88, 0.80), Color(0.97, 0.95, 0.88), Color(0.80, 0.86, 0.90)],
+	"park": [Color(0.12, 0.29, 0.19), Color(0.86, 0.84, 0.74), Color(0.97, 0.95, 0.86), Color(0.78, 0.84, 0.74)],
+	# L'Aeroport's cabin: the airline's slate plaque over the forward bulkhead
+	"aeroport": [Color(0.20, 0.22, 0.28), Color(0.70, 0.72, 0.76), Color(0.95, 0.95, 0.97), Color(0.78, 0.80, 0.86)],
+}
 func _freedom_sign(c: Object, r: Rect2, txt: String, gloss := "") -> void:
-	# both lines above the far fence: the gloss used to sit on the fence line
-	c.draw_string(font, Vector2(0, r.position.y - 30), txt, HORIZONTAL_ALIGNMENT_CENTER, 1280,
-		22, Color(0.9, 0.9, 0.82))
+	var kit: GDScript = load("res://hud/ui_kit.gd")
+	var fd: Font = kit.body()
+	var nw: float = fd.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, FSIGN_NAME_PX).x
+	var gw := 0.0 if gloss == "" else fd.get_string_size(gloss, HORIZONTAL_ALIGNMENT_LEFT, -1, FSIGN_GLOSS_PX).x
+	var w := maxf(nw, gw) + FSIGN_PAD_X * 2.0
+	var bh := 46.0 if gloss != "" else 30.0
+	var cx := r.get_center().x
+	var board := Rect2(cx - w * 0.5, r.position.y - bh - 6.0, w, bh)
+	var kind := lvl if lvl in FSIGN_LOOKS else (freedom_kind if freedom_kind in FSIGN_LOOKS else "park")
+	var look: Array = FSIGN_LOOKS[kind]
+	# its two posts in the fence line, and its shadow on the ground beyond
+	for px: float in [board.position.x + 10.0, board.end.x - 10.0]:
+		c.draw_rect(Rect2(px - 3.0, board.end.y - 2.0, 6.0, 9.0), Color(0.16, 0.15, 0.15))
+	c.draw_rect(Rect2(board.position + Vector2(3.0, 4.0), board.size), Color(0.03, 0.03, 0.06, 0.30))
+	c.draw_rect(board, look[0])
+	c.draw_rect(board.grow(-3.0), look[1], false, 1.2)
+	var ny := board.position.y + (19.0 if gloss != "" else 21.0)
+	c.draw_string(fd, Vector2(board.position.x, ny), txt, HORIZONTAL_ALIGNMENT_CENTER, w, FSIGN_NAME_PX, look[2])
 	if gloss != "":
-		c.draw_string(font, Vector2(0, r.position.y - 12), gloss, HORIZONTAL_ALIGNMENT_CENTER, 1280,
-			14, Color(0.9, 0.9, 0.82, 0.8))
+		c.draw_string(fd, Vector2(board.position.x, ny + 18.0), gloss, HORIZONTAL_ALIGNMENT_CENTER, w, FSIGN_GLOSS_PX, look[3])
 
 
 
@@ -5610,15 +5654,16 @@ func build_signs() -> void:
 		_name_baseline = float(nm.baseline)
 		# (the walk select's browse arrows are on its card, hud/menu_screen.gd,
 		# so the name has its path to itself and one size on every screen)
-	# over the gate, what is through it and what that means, in the same stuff
-	var gm := (gate_l + gate_r) * 0.5
-	var gw := maxf(160.0, gate_r - gate_l - 20.0)
-	# traffic cones are fat pieces: small words in them are a pile of cones
-	var gk := 1.8 if mat == "cones" else 1.0
-	signs.append(WorldSign.build(gate_text, Vector2(gm, GATE_Y - 72.0 * gk), 36.0 * gk, mat, 11.0, gw))
-	# and the small line no smaller than the cones can still spell
-	var ok := 30.0 * gk if mat == "cones" else 24.0
-	signs.append(WorldSign.build(I18n.t("w_off_leash_gate"), Vector2(gm, GATE_Y - 124.0 * gk - 4.0), ok, mat, 12.0, gw))
+	# over the gate, what is through it and what that means, in the same stuff,
+	# centred in the mouth as its posts stand (_draw_gate) and no wider
+	var ge := walk_edges(GATE_Y - 16.0)
+	var gl := maxf(gate_l, ge.x)
+	var gr := minf(gate_r, ge.y)
+	var gm := (gl + gr) * 0.5
+	var gw := maxf(160.0, gr - gl - GATE_SIGN_MARGIN * 2.0)
+	var gmat := String(GATE_SIGN_MATS.get(mat, mat))
+	signs.append(WorldSign.build(gate_text, Vector2(gm, GATE_Y - GATE_NAME_BASE), GATE_NAME_H, gmat, 11.0, gw))
+	signs.append(WorldSign.build(I18n.t("w_off_leash_gate"), Vector2(gm, GATE_Y - GATE_SUB_BASE), GATE_SUB_H, gmat, 12.0, gw))
 	_share_bed(signs[signs.size() - 2], signs[signs.size() - 1])
 
 

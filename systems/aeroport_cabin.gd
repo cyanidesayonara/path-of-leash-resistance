@@ -140,10 +140,9 @@ static func draw(m: Node2D, c: Object) -> void:
 	_cache.append_to(out)
 	if not (c is ShapeBatch):
 		out.flush()
-	var top := f.position.y
-	# the place's name over the forward bulkhead, as every space has one
-	c.draw_string(m.font, Vector2(0.0, top - 44.0), String(m.gate_text), HORIZONTAL_ALIGNMENT_CENTER, 1280, 22, Color(0.20, 0.22, 0.28))
-	c.draw_string(m.font, Vector2(0.0, top - 26.0), I18n.t("w_the_cabin_off_leash"), HORIZONTAL_ALIGNMENT_CENTER, 1280, 14, Color(0.20, 0.22, 0.28, 0.8))
+	# the place's name over the forward bulkhead, on the board every off-leash
+	# space has (main._freedom_sign)
+	m._freedom_sign(c, Rect2(Vector2(0.0, f.position.y), Vector2(1280.0, f.size.y)), String(m.gate_text), I18n.t("w_the_cabin_off_leash"))
 
 
 # everything static, into a recording batch: hundreds of small round things,
