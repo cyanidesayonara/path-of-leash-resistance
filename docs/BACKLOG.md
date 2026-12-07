@@ -77,6 +77,9 @@ standard as the rest of the game.
     Gossos' shells on a board, El Carmel's rubble on slate, El Mirador in
     pinecones (`GATE_SIGN_BACKINGS`, `GATE_SIGN_MATS`). The v1.82 punch list
     is finished.
+- **v1.82 release notes:** written 2026-12-07 (Store What's new in three
+  languages, certification notes, itch notes; no new walks, 55 total).
+  Tag only when Santtu says.
 
 ## Next: finish and ship
 

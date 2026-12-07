@@ -101,17 +101,18 @@ dog walking
 ### What's new in this version
 
 ```
-- Tactile print-poster menu refresh: full-framed ceramic cards, solid offset print shadows and high-contrast saffron active buttons across every menu.
-- Faster jump into play: returning players get a one-click CONTINUE button on the title screen, and pressing Enter on Walk Select starts the walk immediately (press F / LB to customize dog, human, sky or time of day).
-- Smarter controls and restart safety: Enter works alongside Space to confirm menus, pressing R mid-walk now asks before restarting, Grab moved to F, holding Q while nature calls squats to poop and rope tug is now opt-in with Grab instead of auto-engaging.
-- Smoother frame pacing: steady-state HUD, goals card, event feed, weather overlay, floating text, gallery, cable-car and idle-menu layers throttle redundant per-frame redraws while keeping input and effects instant.
-- City Map and Postcards polish: click or tap City Map pins and Postcards pages directly, and see a "Postcard collected" callout on the results card when earning your first star on a walk.
+- Things to carry on every walk: a stick, a ball, driftwood or a sock lies in your way. Grab (F / LB) picks it up, and dropped at your human's feet it is a gift worth bones.
+- Home through the front door: you and your human curve in through it, an iris closes into the hallway film, and Tofu, brought home, waits on the doorstep and curls up on the sofa.
+- The four art rooms rebuilt in their artists' hands: a Gaudí gallery on La Rambla, a painting to walk into in El Gòtic, a cubist courtyard on Plaça Reial and a white room on Montjuïc, all lit indoors.
+- The mouse works in every menu: hover to pick, click to confirm, right click to go back. Every menu marks its choice the same way.
+- Names you can read: the gate words sit between the posts, the far fence has its own plaque, the faint gate names lie on a board or panel and the wardrobe's dog is drawn large enough to judge a collar by.
+- El Barri runs at full speed in the browser, and the results card's keys arrive with the card.
 ```
 
 ### Notes for certification
 
 ```
-Update 1.81: menu visual refresh (full-framed ceramic cards and solid saffron active buttons), one-click Continue and direct-start Walk Select, Enter menu confirm, mid-walk R restart confirmation, ergonomic Q/F controls, opt-in Grab rope tug, performance pass (throttled steady-state HUD/weather/world-layer/idle-menu redraws), City Map/Postcards mouse support and results postcard callout; no new walks (55 total). Update 1.80: 1.8 finishing pass and visual polish (city-map walk select, collectible postcards album, solid bollards/hydrants/off-leash props and toppling queue stanchions, atmosphere/lighting/surface shader upgrades, wind-tilted umbrellas, NPC night phone glow, snow breath puffs, text polish and completed accessibility pass); no new walks (55 total). Update 1.79: chase and boss polish, one walk goal changed and two fixes. No change to capabilities, network use or data handling since 1.55.
+Update 1.82: things to carry on every walk (Grab picks them up, a gift for bones), the walk's ending through the front door with an iris into the hallway film, the four art rooms rebuilt, mouse support in every menu, one style for the picked menu choice, clearer gate and fence names, a larger wardrobe preview and a faster El Barri; no new walks (55 total). Update 1.81: menu visual refresh (full-framed ceramic cards and solid saffron active buttons), one-click Continue and direct-start Walk Select, Enter menu confirm, mid-walk R restart confirmation, ergonomic Q/F controls, opt-in Grab rope tug, performance pass (throttled steady-state HUD/weather/world-layer/idle-menu redraws), City Map/Postcards mouse support and results postcard callout; no new walks (55 total). Update 1.80: city-map walk select, postcards album, solid props, lighting and text polish, accessibility pass; no new walks (55 total). No change to capabilities, network use or data handling since 1.55.
 
 Path of Leash Resistance is a single-player Win32 desktop game built with the Godot engine (4.7), packaged as MSIX.
 
@@ -206,11 +207,12 @@ passejar gossos
 ### What's new in this version
 
 ```
-- Menús renovats: targetes ceràmiques amb marc complet, ombres sòlides d'impressió i botons actius de safrà d'alt contrast.
-- Inici més ràpid: botó CONTINUA d'un sol clic al menú principal i inici directe des de la selecció de passeig amb Retorn (prem F / LB per personalitzar gos, humà, cel o hora).
-- Controls més còmodes: Retorn confirma menús juntament amb Espai, prémer R en mig d'un passeig ara demana confirmació, Agafar passa a F, mantenir Q quan toca fa caca i l'estira-i-arronsa amb la corda ara s'inicia voluntàriament amb Agafar.
-- Rendiment més fluid: la interfície, la pluja, la neu i les capes del món eviten redibuixats innecessaris cada fotograma mantenint la resposta immediata.
-- Mapa de la ciutat i postals: clic directe a les xinxetes i pàgines, i avís de postal nova a la pantalla de resultats.
+- Coses per portar a cada passeig: un pal, una pilota, una fusta de la platja o un mitjó al teu pas. Agafar (F / LB) l'agafa, i deixat als peus del teu humà és un regal que val ossos.
+- A casa per la porta: tu i el teu humà entreu fent una corba, un iris es tanca cap a la pel·lícula del rebedor, i la Tofu, si la portes a casa, espera al llindar i s'arrauleix al sofà.
+- Les quatre sales d'art refetes a mà dels seus artistes: una galeria de Gaudí a la Rambla, un quadre on entrar al Gòtic, un pati cubista a la Plaça Reial i una sala blanca a Montjuïc, totes il·luminades per dins.
+- El ratolí funciona a tots els menús: passa per sobre per triar, clica per confirmar, clic dret per tornar. Tots els menús marquen la tria de la mateixa manera.
+- Noms que es llegeixen: les paraules de la porta entre els pals, una placa a la tanca del fons, els noms febles sobre una post o un plafó i el gos de l'armari prou gran per jutjar un collar.
+- El Barri va a tota velocitat al navegador, i les tecles de la targeta de resultats arriben amb la targeta.
 ```
 
 ## Current listing (es-ES)
@@ -295,11 +297,12 @@ pasear perros
 ### What's new in this version
 
 ```
-- Menús renovados: tarjetas cerámicas con marco completo, sombras sólidas de impresión y botones activos en azafrán de alto contraste.
-- Inicio más rápido: botón CONTINUAR de un solo clic en el menú principal e inicio directo desde la selección de paseo con Intro (pulsa F / LB para personalizar perro, humano, cielo u hora).
-- Controles más cómodos: Intro confirma menús junto con Espacio, pulsar R en mitad de un paseo ahora pide confirmación, Coger pasa a F, mantener Q cuando toca hace caca y el tira y afloja con la cuerda ahora se inicia voluntariamente con Coger.
-- Rendimiento más fluido: la interfaz, la lluvia, la nieve y las capas del mundo evitan redibujados innecesarios en cada fotograma manteniendo una respuesta inmediata.
-- Mapa de la ciudad y postales: clic directo en pines y páginas, y aviso de postal nueva en la pantalla de resultados.
+- Cosas que llevar en cada paseo: un palo, una pelota, una madera de la playa o un calcetín a tu paso. Coger (F / LB) lo recoge, y dejado a los pies de tu humano es un regalo que vale huesos.
+- A casa por la puerta: tú y tu humano entráis trazando una curva, un iris se cierra hacia la película del recibidor, y Tofu, si la traes a casa, espera en el umbral y se acurruca en el sofá.
+- Las cuatro salas de arte rehechas a mano de sus artistas: una galería de Gaudí en la Rambla, un cuadro en el que entrar en el Gòtic, un patio cubista en la Plaça Reial y una sala blanca en Montjuïc, todas iluminadas por dentro.
+- El ratón funciona en todos los menús: pasa por encima para elegir, haz clic para confirmar, clic derecho para volver. Todos los menús marcan la elección del mismo modo.
+- Nombres que se leen: las palabras de la puerta entre los postes, una placa en la valla del fondo, los nombres tenues sobre una tabla o un panel y el perro del armario lo bastante grande para juzgar un collar.
+- El Barri va a toda velocidad en el navegador, y las teclas de la tarjeta de resultados llegan con la tarjeta.
 ```
 
 ## Properties
@@ -418,6 +421,16 @@ changed since the icon was last generated, so the icon is as it was.
 ## Past What's new
 
 As submitted, newest first. The current one is in "Current listing".
+
+### What's new in 1.81 (tagged 2026-12-06)
+
+```
+- Tactile print-poster menu refresh: full-framed ceramic cards, solid offset print shadows and high-contrast saffron active buttons across every menu.
+- Faster jump into play: returning players get a one-click CONTINUE button on the title screen, and pressing Enter on Walk Select starts the walk immediately (press F / LB to customize dog, human, sky or time of day).
+- Smarter controls and restart safety: Enter works alongside Space to confirm menus, pressing R mid-walk now asks before restarting, Grab moved to F, holding Q while nature calls squats to poop and rope tug is now opt-in with Grab instead of auto-engaging.
+- Smoother frame pacing: steady-state HUD, goals card, event feed, weather overlay, floating text, gallery, cable-car and idle-menu layers throttle redundant per-frame redraws while keeping input and effects instant.
+- City Map and Postcards polish: click or tap City Map pins and Postcards pages directly, and see a "Postcard collected" callout on the results card when earning your first star on a walk.
+```
 
 ### What's new in 1.80 (tagged 2026-12-06, live by 2026-12-06)
 
