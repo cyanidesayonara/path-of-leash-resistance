@@ -73,6 +73,10 @@ standard as the rest of the game.
     menu's scale (`SHOP_DOG_SCALE`).
   - The results card's prompt bar: done (2026-12-07), it fades in with the
     card over the hallway film (`MenuScreen.bar_alpha`).
+  - Faint gate names: done (2026-12-07). The beach's sand and Platja dels
+    Gossos' shells on a board, El Carmel's rubble on slate, El Mirador in
+    pinecones (`GATE_SIGN_BACKINGS`, `GATE_SIGN_MATS`). The v1.82 punch list
+    is finished.
 
 ## Next: finish and ship
 
