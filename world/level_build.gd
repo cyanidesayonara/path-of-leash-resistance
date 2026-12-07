@@ -2528,6 +2528,10 @@ static func build_level_data(m: Node2D) -> void:
 			if clear:
 				m.trees.append(tree)
 				break
+	# no crown over the words at the gate: a tree that grew there is left out,
+	# after the draws, so the rest of the grove and the walk replay as seeded
+	var band := gate_sign_band(m).grow(GATE_SIGN_CROWN)
+	m.trees.assign(m.trees.filter(func(t: Vector2) -> bool: return not band.has_point(t)))
 	# THE FUR-GONETA, where a mobile groomer would actually work: the
 	# boulevard (a trade in nervous poodles), the seafront promenade (washing
 	# sandy beach dogs), the Poblenou superblock (curbside by the rain gardens),
@@ -3640,11 +3644,24 @@ static func build_park_props(m: Node2D) -> void:
 		m.park_props.append({"pos": at, "kind": kind, "done": false, "prog": 0.0})
 	# one water trough near the gate, because a romp is thirsty work - by the
 	# shower on the beach, where the tap actually is
-	var trough_at := Vector2(m.gate_bench.x - 150.0, m.gate_bench.y + 24.0)
+	var trough_at := trough_spot(m)
 	if m.freedom_kind == "beach" or m.lvl == "beach":
 		if m.freedom_kind == "beach":
 			trough_at = Vector2(m.BEACH_SEA_R + 172.0, m.freedom_lo + 148.0)
 	m.park_props.append({"pos": trough_at, "kind": "trough", "done": false, "prog": 0.0})
+
+
+# where the words over the gate lie (main.build_signs: the name and OFF LEASH
+# between the threshold and the bench), across the whole mouth
+const GATE_SIGN_CROWN := 60.0
+static func gate_sign_band(m: Node2D) -> Rect2:
+	return Rect2(m.gate_l, m.GATE_Y - 136.0, m.gate_r - m.gate_l, 92.0)
+
+
+# the water trough's place: beside the owner's bench, in line with it, so
+# both stand clear of the words over the gate in front of them
+static func trough_spot(m: Node2D) -> Vector2:
+	return Vector2(m.gate_bench.x - 150.0, m.gate_bench.y - 8.0)
 
 
 # the plaça's plane trees: along the top and down both sides, never in the
@@ -3670,7 +3687,7 @@ static func placa_clear(m: Node2D, at: Vector2) -> bool:
 		if at.distance_to(t) < 66.0:
 			return false
 	# the trough goes in after them, by the bench, and the fountain is solid
-	if at.distance_to(Vector2(m.gate_bench.x - 150.0, m.gate_bench.y + 24.0)) < 64.0:
+	if at.distance_to(trough_spot(m)) < 64.0:
 		return false
 	return not placa_fountain(m).grow(34.0).has_point(at)
 

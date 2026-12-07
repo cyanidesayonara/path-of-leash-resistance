@@ -298,8 +298,9 @@ const FIRE_COLS: Array[Color] = [
 ]
 
 # --- Authoring Data ----------------------------------------------------------
+# the first pair stands down by the start, clear of the walk's name
 const PALMS: Array[Vector2] = [
-	Vector2(400.0, 100.0), Vector2(880.0, 100.0),
+	Vector2(400.0, 220.0), Vector2(880.0, 220.0),
 	Vector2(400.0, -300.0), Vector2(880.0, -300.0),
 	Vector2(400.0, -700.0), Vector2(880.0, -700.0),
 	Vector2(400.0, -1100.0), Vector2(880.0, -1100.0),
@@ -2577,7 +2578,8 @@ static func night_lights(m: Node2D) -> Array[Vector3]:
 
 static func _strung() -> Array[float]:
 	var out: Array[float] = []
-	var y := 100.0
+	# no wire over the start: it would run across the walk's name
+	var y := -300.0
 	while y > -4300.0:
 		out.append(y)
 		y -= 400.0
