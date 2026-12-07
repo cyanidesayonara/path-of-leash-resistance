@@ -2508,11 +2508,6 @@ static func build_level_data(m: Node2D) -> void:
 			var tree := Vector2(tx, randf_range(Passeig.HOTEL_RECT.end.y + 40.0, m.GATE_Y - 70.0)) if m.lvl == "beach" else Vector2(tx, m.GATE_Y - randf_range(120.0, 550.0))
 			if m.agility != null:
 				tree = m.agility.push_out(tree, 34.0)
-			# a crown never over the words at the gate: one that would be is
-			# planted just past them (the same draws, so the grove replays)
-			var band := gate_sign_band(m).grow(GATE_SIGN_CROWN)
-			if band.has_point(tree):
-				tree.y = band.position.y - 1.0
 			var clear := tree.distance_to(m.gate_bench) > 95.0
 			if m.lvl == "scrap":
 				clear = clear and not Ferralla.yard_wreck(m._freedom_rect()).grow(30.0).has_point(tree)
@@ -2533,6 +2528,10 @@ static func build_level_data(m: Node2D) -> void:
 			if clear:
 				m.trees.append(tree)
 				break
+	# no crown over the words at the gate: a tree that grew there is left out,
+	# after the draws, so the rest of the grove and the walk replay as seeded
+	var band := gate_sign_band(m).grow(GATE_SIGN_CROWN)
+	m.trees.assign(m.trees.filter(func(t: Vector2) -> bool: return not band.has_point(t)))
 	# THE FUR-GONETA, where a mobile groomer would actually work: the
 	# boulevard (a trade in nervous poodles), the seafront promenade (washing
 	# sandy beach dogs), the Poblenou superblock (curbside by the rain gardens),

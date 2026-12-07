@@ -4,8 +4,7 @@
   the gate's posts, in the band between the threshold and the bench your human
   sits on: never over the threshold, the posts, the bench or the trough, and
   centered in the gate as it is drawn. The trough stands beside the bench, in
-  line with it; a tree that would grow over the words is planted just past
-  them.
+  line with it; a tree that would grow over the words is left out.
 - At Les Obres the gate's words are the works' rubble: traffic cones could
   not spell that small, and spilled over everything.
 - The name at the far end of every off-leash space is on a board fixed to the
