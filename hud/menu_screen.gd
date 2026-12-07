@@ -902,8 +902,7 @@ func _progress(vs: Vector2) -> void:
 		var by := y + float(i) * rh
 		var current := String(row.id) == Game.level_id
 		if current:
-			draw_rect(Rect2(r.position.x + 20.0, by, w - 40.0, rh), Kit.pick_fill(acc))
-			draw_rect(Rect2(r.position.x + 20.0, by, 3.0, rh), acc)
+			Kit.pick_pill(self, Rect2(r.position.x + 20.0, by, w - 40.0, rh), acc, false, 5)
 		elif i % 2 == 0:
 			draw_rect(Rect2(r.position.x + 20.0, by, w - 40.0, rh), Color(1, 1, 1, 0.03))
 		var base := by + rh * 0.70
@@ -1032,8 +1031,7 @@ func _controls(vs: Vector2) -> void:
 			draw_rect(rr, Color(Kit.SAFFRON.r, Kit.SAFFRON.g, Kit.SAFFRON.b, 0.18))
 			draw_rect(rr, Kit.SAFFRON, false, 1.8)
 		elif picked:
-			draw_rect(rr, Kit.pick_fill(acc))
-			draw_rect(Rect2(rr.position, Vector2(3.5, rr.size.y)), acc)
+			Kit.pick_pill(self, rr, acc, false)
 		var k_x := cx + col_w - pad_slot_w - key_slot_w
 		var p_x := cx + col_w - pad_slot_w
 		var label_room := maxf(60.0, k_x - cx - 8.0)
@@ -1058,13 +1056,10 @@ func _controls(vs: Vector2) -> void:
 	var rst_picked: bool = int(main.controls_idx) >= acts
 	if Game.rebind_step < 0:
 		Ptr.add(self, rst_r, func() -> void: _hover_set("controls_idx", acts), func(_p: Vector2) -> void: Ptr.confirm())
-	draw_rect(rst_r, Kit.pick_fill(acc) if rst_picked else Color(1, 1, 1, 0.04))
-	draw_rect(rst_r, acc if rst_picked else Color(1, 1, 1, 0.14), false, 2.0 if rst_picked else 1.0)
-	if rst_picked:
-		Kit.chevron(self, Vector2(rst_r.position.x + 20.0, rst_r.get_center().y), 7.5, acc)
+	Kit.choice_cell(self, rst_r, acc, rst_picked)
 	var rst_px := 14 if compact else 16
 	draw_string(f, Vector2(rst_r.position.x, rst_r.get_center().y + float(rst_px) * 0.36), String(rst.name),
-		HORIZONTAL_ALIGNMENT_CENTER, rst_r.size.x, rst_px, Kit.INK if rst_picked else Kit.INK_SOFT)
+		HORIZONTAL_ALIGNMENT_CENTER, rst_r.size.x, rst_px, Kit.choice_ink(rst_picked))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -1306,12 +1301,7 @@ func _pause(vs: Vector2) -> void:
 			r.position.y + 100.0 + float(row) * (cell_h + PAUSE_GAP), cw, cell_h)
 		Ptr.add(self, cell, func() -> void: _hover_set("pause_idx", i), func(_p: Vector2) -> void: Ptr.confirm())
 		var picked: bool = i == int(main.pause_idx)
-		if picked:
-			Kit.pick_pill(self, cell, acc, true)
-			Kit.chevron(self, Vector2(cell.position.x + 20.0, cell.get_center().y), 8.0, Kit.NAVY_DEEP)
-		else:
-			draw_rect(cell, Color(1, 1, 1, 0.04))
-			draw_rect(cell, Color(1, 1, 1, 0.12), false, 1.0)
+		Kit.choice_cell(self, cell, acc, picked)
 		draw_string(f, Vector2(cell.position.x + 36.0, cell.get_center().y + 7.0), String(labels[i]),
 			HORIZONTAL_ALIGNMENT_LEFT, cw - 44.0, 19, Kit.NAVY_DEEP if picked else Kit.INK_SOFT)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -1402,12 +1392,9 @@ func _confirm(vs: Vector2) -> void:
 			var rr := Rect2(r.position.x + 28.0, oy + FIRST_ROW_H * float(i), cw - 56.0, FIRST_ROW_H - 6.0)
 			Ptr.add(self, rr, func() -> void: _hover_set("first_idx", i), func(_p: Vector2) -> void: Ptr.confirm())
 			var picked: bool = i == int(main.first_idx)
-			draw_rect(rr, Kit.pick_fill(acc) if picked else Color(1, 1, 1, 0.04))
-			draw_rect(rr, acc if picked else Color(1, 1, 1, 0.10), false, 2.0 if picked else 1.0)
-			if picked:
-				Kit.chevron(self, Vector2(rr.position.x + 20.0, rr.get_center().y), 8.0, acc)
+			Kit.choice_cell(self, rr, acc, picked)
 			draw_string(f, Vector2(rr.position.x + 38.0, rr.get_center().y + 6.5), String(opts[i]),
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Kit.INK if picked else Kit.INK_SOFT)
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Kit.choice_ink(picked))
 		# the "don't ask again" box: the third row, picked like the answers and
 		# ticked by confirm (or the prompt bar's key from either answer)
 		var label := I18n.t("confirm_dont_ask")
@@ -1420,9 +1407,7 @@ func _confirm(vs: Vector2) -> void:
 			func() -> void: _hover_set("first_idx", n_opts), func(_p: Vector2) -> void: Ptr.confirm())
 		if int(main.first_idx) == opts.size():
 			var br := Rect2(x0 - 34.0, by - 9.0, box + 10.0 + tw + 50.0, box + 18.0)
-			draw_rect(br, Kit.pick_fill(acc))
-			draw_rect(br, acc, false, 2.0)
-			Kit.chevron(self, Vector2(br.position.x + 16.0, br.get_center().y), 7.0, acc)
+			Kit.pick_pill(self, br, acc, false)
 		Icons.draw_check(self, Vector2(x0, by), box,
 			Icons.Check.DONE_NOW if not Game.ask_tutorial else Icons.Check.OPEN)
 		draw_string(Kit.body(), Vector2(x0 + box + 10.0, by + 13.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16,

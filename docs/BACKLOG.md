@@ -55,8 +55,6 @@ standard as the rest of the game.
   the way out (`Detour.at_exit`). Next L'Estel, which needs only polish. Done is a room that reads as its place in a `--level` shot
   and a playtest, solids where drawn, and its `test_detour_*.gd` extended.
 - **v1.82 punch list** (from the audit of v1.81, 2026-12-06):
-  - One selection style in every menu: the controls list still marks its
-    row with a left stripe; first-time, details and the shop use outlines.
   - Grab (F) does little outside a few props: give it things to carry on
     more walks.
   - Profile the heaviest walks in the web build (`tools/web_perf.sh`).
