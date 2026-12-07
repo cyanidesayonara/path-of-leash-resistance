@@ -551,151 +551,298 @@ func _draw_starry_ladder(b: ShapeBatch, lp: Vector2, idx: int, t: float) -> void
 	b.circle(spk, 2.4, C_YELLOW)
 
 
-# --- INSIDE EL SOMNI GALLERY (Salvador Dalí Homage) ---
+# El Somni's gallery, after Dalí's general manner: the room is a painting,
+# and she walks into it. A gilt frame holds it, studded with loaves of bread
+# and an egg on each corner as on his museum in Figueres; inside, a twilight
+# Empordà horizon with Cap de Creus' rocks and the sea, sand that runs to it,
+# and a sun so low that everything throws a long shadow at you. Elephants on
+# stilt legs cross the horizon, the lampposts melt when she leans on them,
+# the bone waits over a plinth with a drawer open, and the way out is a door
+# standing on its own in the sand. What never moves is built once and
+# replayed (_somni_static); the sun, the elephants, the lamps and the bone
+# are drawn each frame.
+const SOMNI_SURROUND := 320.0
+const SOMNI_FRAME_T := 34.0
+const SOMNI_HORIZON := 64.0
+const SOMNI_SUN := Vector2(250.0, 47.0)
+const SOMNI_WALL := Color(0.22, 0.10, 0.15)
+const SOMNI_SKY_TOP := Color(0.16, 0.12, 0.30)
+const SOMNI_SKY_LOW := Color(0.94, 0.56, 0.40)
+const SOMNI_SEA := Color(0.20, 0.30, 0.48)
+const SOMNI_ROCK := Color(0.24, 0.16, 0.28)
+const SOMNI_SAND := Color(0.91, 0.78, 0.55)
+const SOMNI_SAND_FAR := Color(0.97, 0.84, 0.64)
+const SOMNI_SAND_NEAR := Color(0.78, 0.60, 0.40)
+const SOMNI_SHADOW := Color(0.26, 0.14, 0.34, 0.34)
+const SOMNI_GILT := Color(0.80, 0.62, 0.24)
+const SOMNI_GILT_HI := Color(0.98, 0.86, 0.48)
+const SOMNI_GILT_LO := Color(0.46, 0.32, 0.12)
+const SOMNI_BREAD := Color(0.84, 0.60, 0.30)
+const SOMNI_EGG := Color(0.97, 0.94, 0.86)
+
+var _somni_static: ShapeBatch = null
+
+
+# where a thing at p throws its shadow: straight away from the low sun
+func _somni_shadow_dir(o: Vector2, p: Vector2) -> Vector2:
+	return (p - (o + SOMNI_SUN)).normalized()
+
+
 func _draw_somni_gallery(b: ShapeBatch, t: float) -> void:
 	var o: Vector2 = DetourScript.DETOUR_ORIGIN
+	if _somni_static == null:
+		_somni_static = ShapeBatch.new()
+		_build_somni_static(_somni_static, o)
+	_somni_static.append_to(b)
+
+	# the sun, breathing on the horizon
+	var sun: Vector2 = o + SOMNI_SUN
+	b.glow(sun, 150.0 + sin(t * 0.7) * 10.0, Color(1.0, 0.70, 0.42, 0.34))
+	b.circle(sun, 15.0, Color(1.0, 0.90, 0.66))
+
+	# elephants on stilt legs crossing the horizon, slow as a dream
 	var w: float = DetourScript.ROOM_W
-	var h: float = DetourScript.ROOM_H
-
-	# 1. Desert sand floor
-	b.rect(Rect2(o, Vector2(w, h)), C_SAND)
-
-	# Dunes & subtle diagonal surreal shadow bands
-	for i in range(5):
-		var dy := o.y + 120.0 + i * 110.0
-		var pts := PackedVector2Array([
-			Vector2(o.x, dy),
-			Vector2(o.x + w * 0.4, dy + 25.0),
-			Vector2(o.x + w, dy - 15.0),
-			Vector2(o.x + w, dy + 6.0),
-			Vector2(o.x + w * 0.4, dy + 32.0),
-			Vector2(o.x, dy + 8.0),
-		])
-		b.polygon(pts, C_DUNE)
-
-	# 2. Twilight horizon at the north end
-	var sky_rect := Rect2(o, Vector2(w, 140.0))
-	b.rect(sky_rect, Color(0.20, 0.15, 0.32)) # Twilight violet
-	var dawn_band := Rect2(o + Vector2(0.0, 90.0), Vector2(w, 50.0))
-	b.rect(dawn_band, Color(0.85, 0.55, 0.42, 0.55)) # Coral rose glow
-
-	# 3. Distant Stilt Elephants walking along the horizon
 	for ei in range(2):
-		var ex: float = o.x + 140.0 + ei * 420.0 + sin(t * 0.4 + ei * 2.0) * 45.0
-		var ey: float = o.y + 80.0
-		_draw_stilt_creature(b, ex, ey, t + ei * 1.5)
+		var span := w - 160.0
+		var u := fmod(t * 0.012 + float(ei) * 0.5, 1.0)
+		var ex: float = o.x + 80.0 + (u * span if ei == 0 else (1.0 - u) * span)
+		_draw_stilt_creature(b, ex, o.y + SOMNI_HORIZON + 2.0, t * 0.6 + float(ei) * 1.5, ei == 1)
 
-	# 4. Long dramatic raking dream shadows for gallery elements
-	var shadow_vec := Vector2(56.0, 34.0)
-
-	# Plinth shadow
+	# the bone, floating over the open drawer
 	var bp: Vector2 = o + DetourScript.BONE_POS
-	b.rect(Rect2(bp + Vector2(-22.0, -8.0) + shadow_vec * 0.5, Vector2(44.0, 16.0) + shadow_vec), C_SHADOW)
-
-	# 5. Obsidian plinth for the Golden Dream Bone
-	b.rect(Rect2(bp + Vector2(-20.0, -14.0), Vector2(40.0, 28.0)), C_PLINTH)
-	b.rect(Rect2(bp + Vector2(-16.0, -11.0), Vector2(32.0, 22.0)), C_VELVET)
-	b.rect(Rect2(bp + Vector2(-14.0, -9.0), Vector2(28.0, 2.0)), C_CLOCK_GOLD)
-
-	# Golden Dream Bone (if not taken)
 	if not main.somni_bone_taken:
-		var bob: float = sin(t * 3.2) * 5.0
-		var bone_y: float = bp.y - 18.0 + bob
-		# Golden glowing aura
-		b.circle(Vector2(bp.x, bone_y), 18.0, Color(1.0, 0.88, 0.25, 0.28))
-		b.circle(Vector2(bp.x, bone_y), 11.0, Color(1.0, 0.95, 0.55, 0.40))
-		# Bone shafts and knobby ends
-		b.line(Vector2(bp.x - 12.0, bone_y), Vector2(bp.x + 12.0, bone_y), C_GOLD, 4.5)
-		b.circle(Vector2(bp.x - 13.0, bone_y - 4.0), 3.8, C_GOLD)
-		b.circle(Vector2(bp.x - 13.0, bone_y + 4.0), 3.8, C_GOLD)
-		b.circle(Vector2(bp.x + 13.0, bone_y - 4.0), 3.8, C_GOLD)
-		b.circle(Vector2(bp.x + 13.0, bone_y + 4.0), 3.8, C_GOLD)
-		# Sparkle twinkle
-		var gl: float = sin(t * 5.0) * 6.0
-		b.line(Vector2(bp.x - gl, bone_y), Vector2(bp.x + gl, bone_y), Color(1, 1, 1, 0.8), 1.5)
-		b.line(Vector2(bp.x, bone_y - gl), Vector2(bp.x, bone_y + gl), Color(1, 1, 1, 0.8), 1.5)
+		var bc := Vector2(bp.x, bp.y - 30.0 + sin(t * 2.6) * 5.0)
+		b.glow(bc, 34.0 + sin(t * 5.0) * 4.0, Color(1.0, 0.86, 0.30, 0.45))
+		b.line(bc + Vector2(-10.0, 0.0), bc + Vector2(10.0, 0.0), C_GOLD, 5.5)
+		for c: Vector2 in [Vector2(-10.0, -3.5), Vector2(-10.0, 3.5), Vector2(10.0, -3.5), Vector2(10.0, 3.5)]:
+			b.circle(bc + c, 3.8, C_GOLD)
+		b.line(bc + Vector2(-8.0, -1.5), bc + Vector2(8.0, -1.5), Color(1.0, 0.97, 0.80), 1.4)
+		var sa := fmod(t * 2.8, 1.0) * PI
+		b.line(bc + Vector2(cos(sa), sin(sa)) * 7.0, bc - Vector2(cos(sa), sin(sa)) * 7.0, Color.WHITE, 1.8)
+		# its shadow on the sand, long like everything's here
+		var sd := _somni_shadow_dir(o, bp)
+		b.capsule(bp + sd * 30.0, bp + sd * 70.0, 4.0, SOMNI_SHADOW)
 
-	# 6. The 4 Melting Lampposts
+	# the lampposts, melting where she leans
 	for i in range(DetourScript.LAMP_OFFSETS.size()):
 		var lp: Vector2 = o + DetourScript.LAMP_OFFSETS[i]
-		var droop: float = DetourScript.droop_t[i]
-		_draw_melting_lamppost(b, lp, droop, t)
+		_draw_melting_lamppost(b, lp, DetourScript.droop_t[i], t, _somni_shadow_dir(o, lp), i)
 
-	# 7. Exit Portal Arch at the North wall
+
+func _build_somni_static(b: ShapeBatch, o: Vector2) -> void:
+	var rw: float = DetourScript.ROOM_W
+	var rh: float = DetourScript.ROOM_H
+	var s := SOMNI_SURROUND
+	var ft := SOMNI_FRAME_T
+	var hz := SOMNI_HORIZON
+
+	# the gallery wall the painting hangs on, lit from above the frame
+	b.rect(Rect2(o.x - s, o.y - s, rw + s * 2.0, s), SOMNI_WALL)
+	b.rect(Rect2(o.x - s, o.y + rh, rw + s * 2.0, s), SOMNI_WALL)
+	b.rect(Rect2(o.x - s, o.y, s, rh), SOMNI_WALL)
+	b.rect(Rect2(o.x + rw, o.y, s, rh), SOMNI_WALL)
+	b.glow(Vector2(o.x + rw * 0.5, o.y - ft - 30.0), 360.0, Color(1.0, 0.80, 0.55, 0.12))
+
+	# the sky, violet overhead to coral at the horizon
+	b.rect(Rect2(o, Vector2(rw, hz)), SOMNI_SKY_TOP)
+	var sky := PackedVector2Array()
+	var sky_a := PackedFloat32Array()
+	for r in range(5):
+		var y := o.y + hz * float(r) / 4.0
+		sky.append(Vector2(o.x, y))
+		sky.append(Vector2(o.x + rw, y))
+		sky_a.append(pow(float(r) / 4.0, 1.6))
+	b.band(sky, 2, SOMNI_SKY_LOW, sky_a)
+	for k in range(14):
+		var sp := Vector2(o.x + 30.0 + fmod(float(k) * 211.7, rw - 60.0), o.y + 6.0 + fmod(float(k) * 37.3, hz * 0.45))
+		b.circle(sp, 1.1 + float(k % 3) * 0.4, Color(1.0, 0.95, 0.85, 0.55))
+
+	# the sea, a strip of it under the sky, the sun's road across it
+	b.rect(Rect2(o.x, o.y + hz - 12.0, rw, 12.0), SOMNI_SEA)
+	b.rect(Rect2(o.x, o.y + hz - 12.0, rw, 1.5), Color(1.0, 0.80, 0.62, 0.55))
+	for k in range(4):
+		var rx := o.x + SOMNI_SUN.x - 30.0 + float(k) * 8.0
+		b.rect(Rect2(rx - float(k) * 6.0, o.y + hz - 9.0 + float(k) * 2.2, 44.0 + float(k) * 10.0, 1.4), Color(1.0, 0.85, 0.60, 0.6 - float(k) * 0.12))
+
+	# Cap de Creus: worn rocks at both ends of the bay
+	for side: int in [0, 1]:
+		var base_x := o.x if side == 0 else o.x + rw
+		var dir := 1.0 if side == 0 else -1.0
+		var pts := PackedVector2Array([Vector2(base_x, o.y + hz + 2.0), Vector2(base_x, o.y + hz - 40.0)])
+		var heights := [40.0, 44.0, 30.0, 36.0, 22.0, 26.0, 14.0, 9.0, 0.0]
+		for k in range(heights.size()):
+			var hx := base_x + dir * (16.0 + float(k) * 20.0)
+			pts.append(Vector2(hx, o.y + hz - float(heights[k]) - (4.0 if k % 2 == 0 else 0.0)))
+		pts.append(Vector2(base_x + dir * 190.0, o.y + hz + 2.0))
+		b.polygon(pts, SOMNI_ROCK)
+		# the last of the sun on their seaward faces
+		for k in range(3):
+			var cx := base_x + dir * (40.0 + float(k) * 44.0)
+			b.line(Vector2(cx, o.y + hz - 30.0 + float(k) * 8.0), Vector2(cx + dir * 14.0, o.y + hz - 6.0), Color(0.96, 0.58, 0.46, 0.45), 2.0)
+
+	# the sand, pale far off and warm near, ridged by the wind
+	b.rect(Rect2(o.x, o.y + hz, rw, rh - hz), SOMNI_SAND)
+	var sand := PackedVector2Array()
+	var far_a := PackedFloat32Array()
+	var near_a := PackedFloat32Array()
+	for r in range(6):
+		var u := float(r) / 5.0
+		var y := o.y + hz + (rh - hz) * u
+		sand.append(Vector2(o.x, y))
+		sand.append(Vector2(o.x + rw, y))
+		far_a.append(pow(1.0 - u, 2.0))
+		near_a.append(pow(u, 1.8))
+	b.band(sand, 2, SOMNI_SAND_FAR, far_a)
+	b.band(sand, 2, SOMNI_SAND_NEAR, near_a)
+	for k in range(7):
+		var y0 := o.y + hz + 40.0 + float(k) * 82.0
+		var prev := Vector2(o.x, y0)
+		for j in range(1, 17):
+			var x := o.x + rw * float(j) / 16.0
+			var p := Vector2(x, y0 + sin(float(j) * 0.7 + float(k) * 1.3) * 9.0)
+			b.line(prev, p, Color(1.0, 0.95, 0.82, 0.30), 2.0)
+			b.line(prev + Vector2(0.0, 3.0), p + Vector2(0.0, 3.0), Color(0.55, 0.36, 0.24, 0.16), 2.5)
+			prev = p
+
+	# the sun's light lying across the sand toward her
+	var sun: Vector2 = o + SOMNI_SUN
+	b.glow(sun + Vector2(0.0, 60.0), 220.0, Color(1.0, 0.82, 0.55, 0.16))
+
+	# the exit: a door standing on its own in the sand, open, the day through it
+	_somni_door(b, o)
+
+	# the plinth with its drawer open, under the bone
+	var bp: Vector2 = o + DetourScript.BONE_POS
+	var sd := _somni_shadow_dir(o, bp)
+	b.quad(bp + Vector2(-22.0, 10.0), bp + Vector2(22.0, 10.0), bp + Vector2(22.0, 10.0) + sd * 110.0, bp + Vector2(-22.0, 10.0) + sd * 110.0, SOMNI_SHADOW)
+	b.rect(Rect2(bp + Vector2(-24.0, -18.0), Vector2(48.0, 30.0)), Color(0.34, 0.24, 0.30))
+	b.rect(Rect2(bp + Vector2(-24.0, -24.0), Vector2(48.0, 8.0)), Color(0.52, 0.40, 0.44))
+	b.rect(Rect2(bp + Vector2(-24.0, -24.0), Vector2(48.0, 2.0)), Color(0.72, 0.60, 0.60))
+	b.rect(Rect2(bp + Vector2(-16.0, -6.0), Vector2(32.0, 18.0)), Color(0.12, 0.08, 0.12))
+	b.rect(Rect2(bp + Vector2(-18.0, 2.0), Vector2(36.0, 14.0)), Color(0.62, 0.44, 0.40))
+	b.rect(Rect2(bp + Vector2(-18.0, 14.0), Vector2(36.0, 2.0)), Color(0.40, 0.26, 0.26))
+	b.circle(bp + Vector2(0.0, 9.0), 2.6, C_CLOCK_GOLD)
+
+	# the frame, gilt, with its bread and its eggs
+	_somni_frame(b, o, rw, rh, ft)
+
+
+func _somni_door(b: ShapeBatch, o: Vector2) -> void:
 	var ep: Vector2 = o + DetourScript.ROOM_EXIT
-	var exit_glow := PackedVector2Array([
-		ep + Vector2(-36.0, -18.0),
-		ep + Vector2(-70.0, 48.0),
-		ep + Vector2(70.0, 48.0),
-		ep + Vector2(36.0, -18.0),
-	])
-	b.polygon(exit_glow, Color(1.0, 0.94, 0.70, 0.30))
-	b.rect(Rect2(ep + Vector2(-38.0, -22.0), Vector2(76.0, 44.0)), Color(0.94, 0.92, 0.86))
-	b.rect(Rect2(ep + Vector2(-30.0, -16.0), Vector2(60.0, 36.0)), Color(1.0, 0.95, 0.82))
+	var base := ep + Vector2(0.0, 18.0)
+	var sd := _somni_shadow_dir(o, base)
+	# the frame's long shadow, and the daylight it lets through
+	b.quad(base + Vector2(-30.0, 0.0), base + Vector2(30.0, 0.0), base + Vector2(30.0, 0.0) + sd * 150.0, base + Vector2(-30.0, 0.0) + sd * 150.0, SOMNI_SHADOW)
+	b.quad(base + Vector2(-22.0, 0.0), base + Vector2(22.0, 0.0), base + Vector2(64.0, 120.0), base + Vector2(-64.0, 120.0), Color(1.0, 0.96, 0.80, 0.26))
+	b.glow(base + Vector2(0.0, 30.0), 90.0, Color(1.0, 0.95, 0.78, 0.30))
+	# frame posts and lintel in dark wood, the opening full of light
+	b.rect(Rect2(ep + Vector2(-30.0, -34.0), Vector2(60.0, 54.0)), Color(0.30, 0.18, 0.12))
+	b.rect(Rect2(ep + Vector2(-24.0, -28.0), Vector2(48.0, 48.0)), Color(1.0, 0.95, 0.80))
+	b.glow(ep + Vector2(0.0, -4.0), 30.0, Color(1.0, 1.0, 0.95, 0.65))
+	b.rect(Rect2(ep + Vector2(-30.0, -34.0), Vector2(60.0, 3.0)), Color(0.50, 0.32, 0.20))
+	# the door itself, swung open on its hinge
+	b.quad(ep + Vector2(-24.0, -28.0), ep + Vector2(-42.0, -20.0), ep + Vector2(-42.0, 26.0), ep + Vector2(-24.0, 20.0), Color(0.44, 0.26, 0.18))
+	b.quad(ep + Vector2(-27.0, -22.0), ep + Vector2(-39.0, -17.0), ep + Vector2(-39.0, -2.0), ep + Vector2(-27.0, -6.0), Color(0.36, 0.20, 0.14))
+	b.circle(ep + Vector2(-38.0, 4.0), 2.2, C_CLOCK_GOLD)
 
 
-func _draw_stilt_creature(b: ShapeBatch, x: float, y: float, t: float) -> void:
-	var col := Color(0.12, 0.09, 0.20, 0.85)
+func _somni_frame(b: ShapeBatch, o: Vector2, rw: float, rh: float, ft: float) -> void:
+	var outer := Rect2(o.x - ft, o.y - ft, rw + ft * 2.0, rh + ft * 2.0)
+	# four sides as mitred quads: dark gilt base, a bright moulding, an inner lip
+	var oc: Array[Vector2] = [outer.position, Vector2(outer.end.x, outer.position.y), outer.end, Vector2(outer.position.x, outer.end.y)]
+	var ic: Array[Vector2] = [o, Vector2(o.x + rw, o.y), o + Vector2(rw, rh), Vector2(o.x, o.y + rh)]
+	for k in range(4):
+		var a: Vector2 = oc[k]
+		var z: Vector2 = oc[(k + 1) % 4]
+		var ai: Vector2 = ic[k]
+		var zi: Vector2 = ic[(k + 1) % 4]
+		var lit := k == 0 or k == 3
+		b.quad(a, z, zi, ai, SOMNI_GILT if lit else SOMNI_GILT.darkened(0.18))
+		b.quad(a.lerp(ai, 0.30), z.lerp(zi, 0.30), z.lerp(zi, 0.48), a.lerp(ai, 0.48), SOMNI_GILT_HI if lit else SOMNI_GILT)
+		b.quad(a.lerp(ai, 0.82), z.lerp(zi, 0.82), zi, ai, SOMNI_GILT_LO)
+	# the inner shadow the frame throws on the canvas
+	b.rect(Rect2(o.x, o.y, rw, 6.0), Color(0.0, 0.0, 0.0, 0.16))
+	b.rect(Rect2(o.x, o.y, 6.0, rh), Color(0.0, 0.0, 0.0, 0.16))
+	# loaves of bread along it, as on the museum's walls
+	for side in range(4):
+		var a: Vector2 = oc[side].lerp(ic[side], 0.5)
+		var z: Vector2 = oc[(side + 1) % 4].lerp(ic[(side + 1) % 4], 0.5)
+		var ln := a.distance_to(z)
+		var along := (z - a) / ln
+		var n := int(ln / 74.0)
+		for k in range(1, n):
+			var c := a + along * (ln * float(k) / float(n))
+			var q := along * 9.0
+			var w := along.orthogonal() * 5.5
+			b.capsule(c - q + Vector2(1.5, 2.0), c + q + Vector2(1.5, 2.0), 6.5, Color(0.0, 0.0, 0.0, 0.25))
+			b.capsule(c - q, c + q, 6.5, SOMNI_BREAD)
+			b.capsule(c - q * 0.7 - w * 0.3, c + q * 0.7 - w * 0.3, 3.0, Color(0.96, 0.78, 0.46))
+			b.line(c - q * 0.3 + w, c - q * 0.1 - w, Color(0.56, 0.36, 0.18), 1.4)
+			b.line(c + q * 0.2 + w, c + q * 0.4 - w, Color(0.56, 0.36, 0.18), 1.4)
+	# an egg on each corner, big as on the roof in Figueres
+	for k in range(4):
+		var c: Vector2 = oc[k].lerp(ic[k], 0.5)
+		b.ellipse(c + Vector2(10.0, 12.0), 24.0, 20.0, Color(0.0, 0.0, 0.0, 0.28))
+		b.ellipse(c, 22.0, 28.0, SOMNI_EGG)
+		b.ellipse(c + Vector2(5.0, 6.0), 15.0, 20.0, Color(0.86, 0.80, 0.70))
+		b.ellipse(c + Vector2(-7.0, -10.0), 7.0, 9.0, Color(1.0, 1.0, 0.98))
+
+
+func _draw_stilt_creature(b: ShapeBatch, x: float, y: float, t: float, flip: bool) -> void:
+	# y is where its feet meet the horizon; the body rides high on the legs
+	# far off, so small: the whole of it, obelisk and all, fits in the sky
+	var col := Color(0.20, 0.12, 0.26)
+	var dir := -1.0 if flip else 1.0
+	var body := Vector2(x, y - 34.0)
 	for li in range(4):
-		var phase: float = t * 1.8 + float(li) * 1.57
-		var foot_x: float = x - 18.0 + float(li) * 12.0 + sin(phase) * 8.0
-		var foot_y: float = y + 54.0 - maxf(0.0, sin(phase) * 6.0)
-		var knee_x: float = (x + foot_x) * 0.5 + sin(phase * 0.5) * 4.0
-		var knee_y: float = y + 26.0
-		b.line(Vector2(x - 12.0 + float(li) * 8.0, y), Vector2(knee_x, knee_y), col, 1.4)
-		b.line(Vector2(knee_x, knee_y), Vector2(foot_x, foot_y), col, 1.2)
-	b.circle(Vector2(x, y), 9.0, col)
-	b.circle(Vector2(x - 8.0, y + 2.0), 6.5, col)
-	b.line(Vector2(x - 12.0, y + 4.0), Vector2(x - 16.0, y + 14.0), col, 2.0)
-	var obelisk := PackedVector2Array([
-		Vector2(x - 4.0, y - 6.0),
-		Vector2(x, y - 32.0),
-		Vector2(x + 4.0, y - 6.0),
+		var phase: float = t * 1.6 + float(li) * 1.57
+		var hip := body + Vector2((-6.0 + float(li) * 4.0) * dir, 4.0)
+		var foot := Vector2(hip.x + sin(phase) * 3.0, y - maxf(0.0, sin(phase)) * 1.5)
+		var knee := hip.lerp(foot, 0.5) + Vector2(sin(phase * 0.5) * 1.2 * dir, 0.0)
+		b.line(hip, knee, col, 1.0)
+		b.line(knee, foot, col, 0.9)
+	b.ellipse(body, 9.0, 6.0, col)
+	b.circle(body + Vector2(8.0 * dir, -2.0), 4.5, col)
+	# the trunk, curling down, and the obelisk it carries on its back
+	b.line(body + Vector2(11.0 * dir, 0.0), body + Vector2(13.0 * dir, 5.0), col, 1.6)
+	b.line(body + Vector2(13.0 * dir, 5.0), body + Vector2(11.0 * dir, 8.0), col, 1.2)
+	b.rect(Rect2(body + Vector2(-5.0, -8.0), Vector2(10.0, 3.0)), Color(0.86, 0.44, 0.34))
+	b.polygon(PackedVector2Array([body + Vector2(-2.0, -8.0), body + Vector2(0.0, -22.0), body + Vector2(2.0, -8.0)]), col)
+
+
+func _draw_melting_lamppost(b: ShapeBatch, p: Vector2, droop: float, t: float, sd: Vector2, idx: int) -> void:
+	# a long shadow away from the sun, bending with the post
+	var head_h: float = 58.0 - droop * 20.0
+	var lean: float = droop * 22.0 + sin(t * 0.8 + float(idx)) * 1.5
+	b.capsule(p, p + sd * (96.0 + droop * 10.0) + sd.orthogonal() * lean * 0.6, 3.5, SOMNI_SHADOW)
+	b.ellipse(p + Vector2(2.0, 2.0), 12.0, 7.0, Color(0.0, 0.0, 0.0, 0.25))
+	b.circle(p, 9.0, C_BRONZE)
+	b.circle(p, 5.5, C_BRONZE_HI)
+	# the post, soft in the middle when she leans on it
+	var mid := p + Vector2(lean * 0.35, -head_h * 0.55)
+	var top := p + Vector2(lean, -head_h)
+	b.line(p, mid, C_BRONZE, 4.2)
+	b.line(mid, top, C_BRONZE, 3.6)
+	b.line(p + Vector2(-1.2, 0.0), mid + Vector2(-1.2, 0.0), C_BRONZE_HI, 1.2)
+	# the lantern, lit at dusk
+	b.glow(top, 34.0, Color(1.0, 0.82, 0.50, 0.30))
+	b.circle(top, 5.0, Color(1.0, 0.92, 0.70))
+	# the arm, and the clock draped over it, running off the end
+	var arm := top + Vector2(18.0, 4.0 + droop * 8.0)
+	b.line(top, arm, C_BRONZE_HI, 2.6)
+	var drip: float = 10.0 + droop * 16.0
+	var clock := PackedVector2Array([
+		arm + Vector2(-14.0, -6.0), arm + Vector2(2.0, -8.0), arm + Vector2(10.0, -2.0),
+		arm + Vector2(12.0, 8.0 + drip * 0.5), arm + Vector2(8.0, 10.0 + drip),
+		arm + Vector2(4.0, 6.0 + drip * 0.6), arm + Vector2(-6.0, 8.0), arm + Vector2(-15.0, 2.0),
 	])
-	b.polygon(obelisk, col)
-
-
-func _draw_melting_lamppost(b: ShapeBatch, p: Vector2, droop: float, t: float) -> void:
-	var s_len := 58.0 + droop * 12.0
-	var s_end := p + Vector2(1.6, 0.9).normalized() * s_len
-	b.line(p, s_end, C_SHADOW, 5.0)
-
-	b.circle(p + Vector2(1.0, 1.0), 9.0, Color(0, 0, 0, 0.25))
-	b.circle(p, 8.0, C_BRONZE)
-	b.circle(p, 5.0, C_BRONZE_HI)
-
-	var bend_x: float = sin(p.y + t) * 2.0 + droop * 16.0
-	var head_y: float = -38.0 + droop * 14.0
-	var mid := p + Vector2(bend_x * 0.5, head_y * 0.5)
-	var top := p + Vector2(bend_x, head_y)
-	b.line(p, mid, C_BRONZE, 3.8)
-	b.line(mid, top, C_BRONZE, 3.2)
-
-	b.line(top, top + Vector2(-16.0, 4.0), C_BRONZE_HI, 2.8)
-	b.line(top, top + Vector2(16.0, 4.0), C_BRONZE_HI, 2.8)
-
-	var cp := top + Vector2(4.0, 6.0 + droop * 4.0)
-	var clock_pts := PackedVector2Array([
-		cp + Vector2(-12.0, -8.0),
-		cp + Vector2(12.0, -6.0),
-		cp + Vector2(14.0, 12.0 + droop * 6.0),
-		cp + Vector2(6.0, 16.0 + droop * 10.0),
-		cp + Vector2(-8.0, 14.0 + droop * 8.0),
-		cp + Vector2(-14.0, 4.0),
-	])
-	b.polygon(clock_pts, C_CLOCK)
-	b.line(clock_pts[0], clock_pts[1], C_CLOCK_GOLD, 1.8)
-	b.line(clock_pts[1], clock_pts[2], C_CLOCK_GOLD, 1.8)
-	b.line(clock_pts[2], clock_pts[3], C_CLOCK_GOLD, 1.8)
-	b.line(clock_pts[3], clock_pts[4], C_CLOCK_GOLD, 1.8)
-	b.line(clock_pts[4], clock_pts[5], C_CLOCK_GOLD, 1.8)
-	b.line(clock_pts[5], clock_pts[0], C_CLOCK_GOLD, 1.8)
-
-	b.line(cp + Vector2(0.0, 2.0), cp + Vector2(1.0, -4.0), Color(0.15, 0.15, 0.15), 1.8)
-	b.line(cp + Vector2(0.0, 2.0), cp + Vector2(6.0, 4.0), Color(0.15, 0.15, 0.15), 1.6)
-	b.circle(cp + Vector2(0.0, 2.0), 1.4, C_CLOCK_GOLD)
-
-
+	b.polygon(clock, C_CLOCK)
+	for k in range(clock.size()):
+		b.line(clock[k], clock[(k + 1) % clock.size()], C_CLOCK_GOLD, 1.6)
+	var face := arm + Vector2(-3.0, 0.0)
+	b.line(face, face + Vector2(0.0, -5.0), C_CHARCOAL, 1.6)
+	b.line(face, face + Vector2(5.0, 2.0 + droop * 3.0), C_CHARCOAL, 1.4)
+	b.circle(face, 1.4, C_CLOCK_GOLD)
 
 
 func _draw_dragon_icon(b: ShapeBatch, p: Vector2, s: float) -> void:
@@ -1237,6 +1384,6 @@ func _draw_labels() -> void:
 			if main.estel_bone_taken:
 				draw_string(f, bp + Vector2(-30.0, 2.0), "COL·LECCIONAT", HORIZONTAL_ALIGNMENT_CENTER, 60, 8, C_RED)
 		else:
-			draw_string(f, ep + Vector2(-40.0, -26.0), "SORTIDA - A LA CIUTAT", HORIZONTAL_ALIGNMENT_CENTER, 80, 9, Color(0.20, 0.16, 0.12))
+			draw_string(f, ep + Vector2(-60.0, -42.0), "SORTIDA - AL GÒTIC", HORIZONTAL_ALIGNMENT_CENTER, 120, 10, Color(1.0, 0.93, 0.80))
 			if main.somni_bone_taken:
 				draw_string(f, bp + Vector2(-30.0, 2.0), "COL·LECCIONAT", HORIZONTAL_ALIGNMENT_CENTER, 60, 8, C_CLOCK_GOLD)
