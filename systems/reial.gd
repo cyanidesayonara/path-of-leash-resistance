@@ -750,7 +750,10 @@ static func tick(m: Node2D, delta: float) -> void:
 			m.float_text(m.dog.global_position + Vector2(0, -28), I18n.t("w_ole"), Color(0.96, 0.88, 0.35))
 			m.feed.say(I18n.t("w_a_duet_with_the_busker"), EventFeed.Tone.GOOD)
 
-	_tick_sellers(m, delta)
+	# the square's sellers wait outside while she is in El Colom: the gallery
+	# lies level with their blankets, and the whistle went off in there
+	if not m.detour_active:
+		_tick_sellers(m, delta)
 	Detour.tick(m, delta)
 
 

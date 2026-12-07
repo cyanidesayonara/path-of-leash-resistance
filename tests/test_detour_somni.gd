@@ -181,12 +181,18 @@ func _run() -> void:
 	for _i in range(4):
 		await physics_frame
 	_check(stood.y > bone_p.y + Detour.SOMNI_PLINTH.end.y, "the bone is hers before she reaches the plinth (y %.0f)" % (stood.y - bone_p.y))
+	# walking on into it, she never stands inside it (her human's tugs may
+	# slide her round a corner, which is fine; through is not)
+	var solid: Rect2 = Detour.SOMNI_PLINTH
+	solid.position += bone_p
+	var inside := 0
 	Input.action_press("move_up")
 	for _i in range(90):
 		await physics_frame
+		if solid.grow(-2.0).has_point(m.dog.global_position):
+			inside += 1
 	Input.action_release("move_up")
-	_check(m.dog.global_position.y > bone_p.y + Detour.SOMNI_PLINTH.end.y,
-		"walking on into it, the plinth stops her at its foot (y %.0f)" % (m.dog.global_position.y - bone_p.y))
+	_check(inside == 0, "walking on into it, she never passes through the plinth (%d frames inside)" % inside)
 	# credited through the goal system like every other goal: the toast,
 	# the bones and the saved star, not a bare flag
 	_check(m.run_goals_hit.has("somni"), "the somni goal is credited")

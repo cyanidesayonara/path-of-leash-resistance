@@ -48,7 +48,11 @@ standard as the rest of the game.
   and La Rambla's crowd stays out. El Somni done (El Gòtic; the room is a
   painting in a gilt frame with Figueres' eggs and bread, a twilight
   Cap de Creus horizon, long shadows from a low sun, a free-standing door
-  out, the plinth and sky solid). Next El Colom; L'Estel needs only polish. Done is a room that reads as its place in a `--level` shot
+  out, the plinth and sky solid). El Colom done (Plaça Reial; a Gothic
+  courtyard made over to cubism, canvases under lamps, Plaça Reial's
+  pigeons, the pedestal solid). Every room is lit indoors (the walk's night
+  and weather stay outside, `Detour.light_indoors`) and its whole doorway is
+  the way out (`Detour.at_exit`). Next L'Estel, which needs only polish. Done is a room that reads as its place in a `--level` shot
   and a playtest, solids where drawn, and its `test_detour_*.gd` extended.
 - **v1.82 punch list** (from the audit of v1.81, 2026-12-06):
   - One selection style in every menu: the controls list still marks its
