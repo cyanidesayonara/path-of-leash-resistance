@@ -137,7 +137,7 @@ func _process(delta: float) -> void:
 			_credits_clip.queue_redraw()
 	if s != "walking" or _drawn != "walking" or fading:
 		var live_anim: bool = s != _drawn or fading or _open_t < 1.0 \
-			or s == "credits" or s == "shop" or AnimClock.frame_clock
+			or s == "credits" or s == "shop" or AnimClock.frame_clock or bar_alpha(main, s) < 1.0
 		if live_anim:
 			_idle_t = 0.0
 			queue_redraw()
@@ -149,6 +149,14 @@ func _process(delta: float) -> void:
 	else:
 		_idle_t = IDLE_REDRAW
 	_drawn = s
+
+
+# the prompt bar's strength: the results card fades in over the hallway film,
+# and its bar comes with it, not over the film's opening
+static func bar_alpha(m: Node2D, s: String) -> float:
+	if s == "results" and m.results_card != null:
+		return clampf(m.results_card.modulate.a, 0.0, 1.0)
+	return 1.0
 
 
 func _input(ev: InputEvent) -> void:
@@ -213,8 +221,10 @@ func _draw() -> void:
 		"notice":
 			_notice(vs)
 	var caps: Array = []
-	Kit.prompt_bar(self, vs, Flow.prompts(main, s), 1.0, caps)
-	if s == Flow.screen(main):
+	var bar_a := bar_alpha(main, s)
+	if bar_a > 0.0:
+		Kit.prompt_bar(self, vs, Flow.prompts(main, s), bar_a, caps)
+	if s == Flow.screen(main) and bar_a >= 1.0:
 		Ptr.add_caps(self, caps)
 
 

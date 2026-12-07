@@ -112,6 +112,17 @@ func _test_epilogue_stage_and_game_flow() -> void:
 	_check(main.epilogue_stage.t >= 6.2, "manual skip advances timestamp >= 6.2")
 	_check(is_equal_approx(main.results_card.modulate.a, 1.0), "results_card is 100% opaque after skip")
 
+	# the prompt bar comes with the card, not over the film's opening
+	var Screen: GDScript = load("res://hud/menu_screen.gd")
+	main.results_card.visible = true
+	main.results_card.modulate.a = 0.0
+	_check(is_zero_approx(Screen.bar_alpha(main, "results")), "the results bar is hidden while the card is")
+	main.results_card.modulate.a = 0.5
+	_check(is_equal_approx(Screen.bar_alpha(main, "results"), 0.5), "the results bar fades in with the card")
+	_check(is_equal_approx(Screen.bar_alpha(main, "pause"), 1.0), "other screens' bars are at full strength")
+	main.results_card.modulate.a = 1.0
+	_check(is_equal_approx(Screen.bar_alpha(main, "results"), 1.0), "the results bar is full once the card is")
+
 	# Test Goals.finish_walk activates epilogue stage
 	main.finished = false
 	main.dog.global_position.y = main.HOME_Y + 10.0
