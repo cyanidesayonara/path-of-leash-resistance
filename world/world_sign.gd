@@ -930,8 +930,13 @@ static func _lying_shadow(c: Object, r: Rect2, rad: float, h: float, ang := 0.0)
 		Color(0.04, 0.04, 0.07, 0.26), ang)
 
 
+# what a sign lies on: its own (a gate's words, set by main) or its material's
+static func backing_of(sign: Dictionary) -> String:
+	return String(sign.get("backing", BACKINGS.get(String(sign.mat), "")))
+
+
 static func _backing(c: Object, sign: Dictionary, h: float) -> void:
-	var style := String(BACKINGS.get(String(sign.mat), ""))
+	var style := backing_of(sign)
 	if style == "" or bool(sign.get("bed_shared", false)):
 		return
 	var r := planter_rect(sign)
@@ -962,7 +967,7 @@ static func _backing(c: Object, sign: Dictionary, h: float) -> void:
 			var t := h * 0.95
 			var bw := maxf(4.0, h * 0.16)
 			var o := r.grow(bw)
-			var tones: Array = TILE_TONES.get(String(sign.mat), WARM_TILE)
+			var tones: Array = sign.get("tones", TILE_TONES.get(String(sign.mat), WARM_TILE))
 			var joint: Color = tones[2]
 			var edge: Color = tones[1]
 			var field: Color = tones[0]
