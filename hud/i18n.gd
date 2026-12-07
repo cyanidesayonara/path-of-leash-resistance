@@ -2036,6 +2036,7 @@ const T := {
 	"w_suitcase_dodge": {"en": "SUITCASE DODGE", "ca": "ESQUIVA MALETA", "es": "ESQUIVA MALETA"},
 	"w_boulder_dodge": {"en": "BOULDER DODGE", "ca": "ESQUIVA ROCA", "es": "ESQUIVA ROCA"},
 	"w_carousel_bark": {"en": "CAROUSEL BARK", "ca": "BUP AL CAVALLET", "es": "GUAU AL TIOVIVO"},
+	"w_gift_combo": {"en": "GIFT", "ca": "REGAL", "es": "REGALO"},
 	"w_gate_rush": {"en": "GATE RUSH", "ca": "EMBARCAMENT", "es": "EMBARQUE"},
 	"w_the_view": {"en": "THE VIEW", "ca": "LA VISTA", "es": "LAS VISTAS"},
 	"w_deck_inspector": {"en": "DECK INSPECTOR", "ca": "INSPECTOR SKATE", "es": "INSPECTOR SKATE"},
