@@ -329,6 +329,19 @@ html, body {
   min-width: 0;
 }
 
+/* a gameplay clip at the top of a beat card, edge to edge */
+.beat-clip {
+  display: block;
+  width: calc(100% + 32px);
+  max-width: none;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin: -16px -16px 14px;
+  border-radius: 8px 8px 0 0;
+  border-bottom: 2px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  background: var(--navy-deep);
+}
+
 .beat-num {
   display: block;
   font-size: 0.78rem;
