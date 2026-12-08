@@ -85,11 +85,12 @@ static func draw(ci: CanvasItem, box: Rect2, tip: Vector2, ls: Array[String], t:
 	ci.draw_style_box(_sb, box)
 	# cover the border where the tail joins
 	ci.draw_rect(Rect2(root.x - TAIL_W * 0.5 + 1.0, box.end.y - 2.0, TAIL_W - 2.0, 2.0), fill)
-	if t >= POP_S * 0.5:
-		var f := Kit.body()
-		var ink := Color(INK.r, INK.g, INK.b, a)
-		for i in ls.size():
-			var lw := Kit.text_w(f, ls[i], PX)
-			ci.draw_string(f, Vector2(box.get_center().x - lw * 0.5, box.position.y + PAD_Y + 13.0 + LINE_H * float(i)),
-				ls[i], HORIZONTAL_ALIGNMENT_LEFT, -1, PX, ink)
+	# the words pop with the bubble from its first frame: held back until the
+	# pop was half done, a bubble caught early read as an empty one
+	var f := Kit.body()
+	var ink := Color(INK.r, INK.g, INK.b, a)
+	for i in ls.size():
+		var lw := Kit.text_w(f, ls[i], PX)
+		ci.draw_string(f, Vector2(box.get_center().x - lw * 0.5, box.position.y + PAD_Y + 13.0 + LINE_H * float(i)),
+			ls[i], HORIZONTAL_ALIGNMENT_LEFT, -1, PX, ink)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

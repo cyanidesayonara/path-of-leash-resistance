@@ -225,6 +225,21 @@ const CORRECT_HAUL := 240.0    # px/s they step back with
 const CORRECT_REEL := 0.65     # the leash, cut to this much of its length
 const CORRECT_REST := 0.7      # patience after a correction
 const CORRECT_GRACE := 8.0     # s after a correction before patience drains again
+# their temper, on the ground round their feet: a ring that fills round them
+# as patience runs down, yellow turning red, then through the "Hey!" a red
+# ring closing in on them, the yank landing as it closes
+const ANNOY_SHOW := 0.8        # patience below which the ring begins
+const ANNOY_RED := 0.15        # patience at which it is full and red
+const ANNOY_R := 26.0          # px, the ring's radius round their feet
+const ANNOY_W := 2.5           # px, its width as it starts
+const ANNOY_W_FULL := 5.0      # px, its width when full
+const ANNOY_TRACK := 0.16      # alpha of the empty ring it fills
+const ANNOY_HEY_R := 46.0      # px, the closing ring's radius as the "Hey!" starts
+const ANNOY_FLASH := 9.0       # Hz of the closing ring's pulse
+const ANNOY_SEGS := 32         # segments in a full ring
+const ANNOY_Z := 4             # under the leash (z 5), over the ground
+const ANNOY_YELLOW := Color("ffb020")
+const ANNOY_HOT := Color(0.94, 0.20, 0.16)
 const WAIT_MAX := 4.0          # s they wait while she does her business
 const BROWSE_NEAR := 110.0     # px from the dog a detour gallery's browser stops
 const BROWSE_PACE := 0.55      # of WALK_SPEED, ambling after her in a gallery
@@ -255,6 +270,12 @@ func setup(m: Node2D) -> void:
 
 func _ready() -> void:
 	z_index = 10
+	# the temper ring lies on the ground, under the leash (z 5): its own node
+	_ground = Node2D.new()
+	_ground.z_as_relative = false
+	_ground.z_index = ANNOY_Z
+	_ground.draw.connect(_draw_ground)
+	add_child(_ground)
 	collision_layer = 4
 	collision_mask = 1
 	wobble_seed = randf() * 10.0
@@ -558,6 +579,62 @@ func _converse(delta: float) -> void:
 		correct_t = CORRECT_WARN
 		planted_at_hey = bool(main.dog.planted)
 		_show_bubble(I18n.t("w_hey"), I18n.t("owner_had_enough"))
+
+
+# How full the ring is for a patience (0 shows nothing, 1 is all the way
+# round). Pure, so a test can hold the ramp.
+static func annoyance_of(pat: float) -> float:
+	return clampf((ANNOY_SHOW - pat) / (ANNOY_SHOW - ANNOY_RED), 0.0, 1.0)
+
+
+# The ring's colour for a patience and a "Hey!" telegraph, alpha its strength.
+static func annoyance_tint(pat: float, hey_t: float, tsec: float) -> Color:
+	if hey_t > 0.0:
+		var f := 0.75 + 0.25 * sin(tsec * TAU * ANNOY_FLASH)
+		return Color(ANNOY_HOT.r, ANNOY_HOT.g, ANNOY_HOT.b, f)
+	var a := annoyance_of(pat)
+	if a <= 0.0:
+		return Color(ANNOY_YELLOW.r, ANNOY_YELLOW.g, ANNOY_YELLOW.b, 0.0)
+	# yellow through the first half, red by the end
+	var c := ANNOY_YELLOW.lerp(ANNOY_HOT, smoothstep(0.45, 1.0, a))
+	return Color(c.r, c.g, c.b, 0.55 + 0.4 * a)
+
+
+# The closing ring's radius through the "Hey!": from ANNOY_HEY_R as it starts
+# down to the gauge ring as the yank lands.
+static func hey_ring_radius(hey_t: float) -> float:
+	return lerpf(ANNOY_R, ANNOY_HEY_R, clampf(hey_t / CORRECT_WARN, 0.0, 1.0))
+
+
+func _draw_annoyance(gb: ShapeBatch) -> void:
+	var tc := AnimClock.msec() / 1000.0
+	var col := annoyance_tint(patience, correct_t, tc)
+	if col.a <= 0.0:
+		return
+	# angles fixed to the world, not to the way they face: it fills clockwise
+	# from twelve o'clock on screen
+	var a0 := -PI * 0.5 - rotation
+	if correct_t > 0.0:
+		# the gauge, full, and the ring closing onto it
+		_ring_arc(gb, ANNOY_R, ANNOY_W_FULL, a0, TAU, ANNOY_SEGS, Color(col.r, col.g, col.b, 0.5))
+		_ring_arc(gb, hey_ring_radius(correct_t), ANNOY_W_FULL + 1.0, a0, TAU, ANNOY_SEGS, col)
+		return
+	var fill := annoyance_of(patience)
+	var w := lerpf(ANNOY_W, ANNOY_W_FULL, fill)
+	_ring_arc(gb, ANNOY_R, ANNOY_W, a0, TAU, ANNOY_SEGS, Color(col.r, col.g, col.b, ANNOY_TRACK))
+	_ring_arc(gb, ANNOY_R, w, a0, TAU * fill, maxi(1, int(ceil(float(ANNOY_SEGS) * fill))), col)
+
+
+# An arc as quads sharing their edges, so it has no seams where lines would
+# leave notches: n quads from angle a0 through sweep.
+static func _ring_arc(gb: ShapeBatch, r: float, w: float, a0: float, sweep: float, n: int, col: Color) -> void:
+	var ri := r - w * 0.5
+	var ro := r + w * 0.5
+	var d := Vector2.from_angle(a0)
+	for k in range(n):
+		var e := Vector2.from_angle(a0 + sweep * float(k + 1) / float(n))
+		gb.quad(d * ri, d * ro, e * ro, e * ri, col)
+		d = e
 
 
 func _correct() -> void:
@@ -1399,10 +1476,25 @@ func halt(duration: float) -> void:
 
 func _process(_delta: float) -> void:
 	queue_redraw()
+	# the ground node draws only while there is a ring, and once more to clear it
+	var ring := state != HState.WHIRL and (correct_t > 0.0 or annoyance_of(patience) > 0.0)
+	if ring or _ground_drawn:
+		_ground.queue_redraw()
+	_ground_drawn = ring
+
+
+func _draw_ground() -> void:
+	if state == HState.WHIRL:
+		return
+	var gb := ShapeBatch.new(_ground)
+	_draw_annoyance(gb)
+	gb.flush()
 
 
 # the stand-in canvas for this node's drawing, made fresh each _draw
 var _b: ShapeBatch
+var _ground: Node2D
+var _ground_drawn := false
 
 
 func _draw() -> void:
@@ -1636,21 +1728,6 @@ func _draw_shapes() -> void:
 			for k in range(2):
 				_b.draw_arc(at, 9.0 + 7.0 * float(k) * wind, 0.0, TAU, 12,
 					Color(1.0, 0.95, 0.7, 0.34 * wind / (1.0 + float(k))), 2.0)
-	elif patience < PATIENCE_WARN and correct_t <= 0.0:
-		# the patience running out, over their head: a scribble of temper that
-		# grows as it goes
-		var g := clampf((PATIENCE_WARN - patience) / PATIENCE_WARN, 0.0, 1.0)
-		var tc := AnimClock.msec() / 1000.0
-		var gc := Color(0.95, 0.35, 0.30, 0.45 + 0.55 * g)
-		var n := 3 + int(g * 3.0)
-		var gx := Vector2(-4.5 * float(n), -44.0)
-		# a little storm cloud of temper, then the scribble under it
-		_b.draw_circle(Vector2(-6.0, -50.0), 6.0 + 2.0 * g, Color(0.30, 0.28, 0.32, 0.5 + 0.4 * g))
-		_b.draw_circle(Vector2(4.0, -51.0), 7.0 + 2.0 * g, Color(0.30, 0.28, 0.32, 0.5 + 0.4 * g))
-		for k in range(n):
-			var nx := gx + Vector2(9.0, -6.0 if k % 2 == 0 else 6.0) + Vector2(0.0, sin(tc * 14.0 + float(k)) * 1.5 * g)
-			_b.draw_line(gx, nx, gc, 3.0)
-			gx = nx
 	elif strain:
 		_b.draw_line(Vector2(16, -36), Vector2(16, -27), Color(1, 0.85, 0.3), 3.0)
 		_b.draw_circle(Vector2(16, -22), 2.0, Color(1, 0.85, 0.3))
