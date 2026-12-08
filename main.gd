@@ -183,6 +183,10 @@ const MAX_ACTIVE_PAIRS := 3
 const VLANE_LEVELS := ["street", "park", "beach", "market"]
 const LEASH_LENGTH := 340.0  # a proper 5-meter leash
 const LEASH_STRETCH_CAP := 1.15
+# how far into the leash's onset band (leash.taut_amount) the rope snaps
+# tight on a dug-in dog: your human running off at stumble speed is yanked
+# back there and then, not first slowed by the spring until the cap
+const SNAP_TIGHT := 0.5
 const LEASH_K := 32.0
 const DOG_MASS := 1.0
 const HUMAN_MASS := 4.0
@@ -8813,6 +8817,12 @@ func _leash_tug(delta: float) -> void:
 		human.feel_pull(h_dir, base_tension * tight)
 	if not dog.planted:
 		dog.velocity += d_dir * (base_tension * shield / dog_m) * delta
+	# The snap. Dug in as he runs off the end of the leash, the rope comes
+	# tight and he is yanked back (human.on_leash_yank decides on his speed):
+	# read before the damping below eases his speed away, or a well-timed
+	# dig-in only ever slowed him and a save almost never counted.
+	if dog.planted and not whirling and tight >= SNAP_TIGHT:
+		human.on_leash_yank(-h_dir, true, maxf(human.velocity.dot(-h_dir), 0.0))
 	# damp separating components so neither end bungees
 	var sep_h := human.velocity.dot(-h_dir)
 	if sep_h > 0.0 and not whirling:
@@ -12558,7 +12568,8 @@ func stumble_saved_phone(pos: Vector2) -> bool:
 		# a kid on a scooter bumps him, it never costs the phone
 		if String(b.get("kind")) != "bike" or bool(b.get("hit_done")):
 			continue
-		if Saves.threatens(b.global_position, b.get("vel"), pos, Saves.HORIZON, Saves.RADIUS):
+		var lane_vel: Vector2 = b.lane_vel() if b.has_method("lane_vel") else b.get("vel")
+		if Saves.threatens(b.global_position, lane_vel, pos, Saves.HORIZON, Saves.RADIUS):
 			return true
 	if has_meta("train"):
 		var tr = get_meta("train")
