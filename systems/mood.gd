@@ -109,9 +109,9 @@ const GRADE := {
 	# in close - not as far in as fright, because barky is a narrowing of
 	# ATTENTION onto the thing you have decided about, not a loss of nerve.
 	M.BARKY: {
-		"sat": 1.30, "con": 1.20, "vig": 0.66, "tight": 2.5, "exp": 0.94,
-		"lift": 0.040, "tint": Vector3(1.22, 0.66, 0.58),
-		"cool": Vector3(1.02, 0.90, 0.88), "warm": Vector3(1.18, 0.94, 0.84),
+		"sat": 1.22, "con": 1.16, "vig": 0.66, "tight": 2.5, "exp": 0.95,
+		"lift": 0.040, "tint": Vector3(1.10, 0.84, 0.90),
+		"cool": Vector3(1.02, 0.90, 0.95), "warm": Vector3(1.10, 0.94, 0.92),
 	},
 	# wide open and bright: the vignette lifts, which is what makes a burst
 	# feel like more room rather than more speed
@@ -147,10 +147,12 @@ const BADGE := {
 # the colour the line and the badge are said in, pulled from each mood's own
 # grade so the words agree with the picture behind them
 const TINT := {
-	M.SCARED: Color(0.72, 0.80, 1.00),
-	M.BARKY: Color(1.00, 0.72, 0.44),
+	M.SCARED: Color(0.42, 0.66, 1.00),
+	# magenta, not orange: orange is your human's temper on the ground
+	M.BARKY: Color("e5487a"),
 	M.ZOOMIES: Color(0.86, 1.00, 0.62),
-	M.TIRED: Color(0.80, 0.78, 0.72),
+	# lavender: a sleepy grey did not show on the pavement
+	M.TIRED: Color(0.72, 0.56, 0.95),
 }
 
 # How fast the picture follows the mood. Slower than the mood itself on
@@ -315,6 +317,34 @@ func tint() -> Color:
 
 # True once per mood arriving, so main can say the line without repeating it
 # every frame the mood is on.
+# Her mood on the ground under her (systems/ground_signs.gd): the mood that
+# is on, else the one brewing hardest once it shows, else HAPPY (nothing).
+const BREW_SHOW := 0.08
+
+
+func sign_mood() -> int:
+	if active != M.HAPPY:
+		return active
+	var best := M.HAPPY
+	var best_v := BREW_SHOW
+	for m: int in charge:
+		if float(charge[m]) > best_v:
+			best = m
+			best_v = float(charge[m])
+	return best
+
+
+# How full her ring is: brewing, the way to the mood taking over; on, how
+# much of it is left, emptying as it wears off.
+func sign_fill() -> float:
+	var m := sign_mood()
+	if m == M.HAPPY:
+		return 0.0
+	if active != M.HAPPY:
+		return intensity
+	return clampf(float(charge[m]) / ONSET, 0.0, 1.0)
+
+
 func take_onset() -> String:
 	if active == _last_said:
 		return ""

@@ -448,6 +448,7 @@
 # Patience scale (live events take a fraction of it)
 --headless --path . --script res://tests/test_patience_scale.gd
 --headless --path . --script res://tests/test_annoyance_tint.gd
+--headless --path . --script res://tests/test_ground_signs.gd
 
 # La Castanyada castanyera crossing test
 --headless --path . --script res://tests/test_castanyada_live_event.gd
