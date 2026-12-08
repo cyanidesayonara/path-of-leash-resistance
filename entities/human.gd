@@ -237,6 +237,7 @@ const ANNOY_TRACK := 0.16      # alpha of the empty ring it fills
 const ANNOY_HEY_R := 46.0      # px, the closing ring's radius as the "Hey!" starts
 const ANNOY_FLASH := 9.0       # Hz of the closing ring's pulse
 const ANNOY_SEGS := 32         # segments in a full ring
+const ANNOY_Z := 4             # under the leash (z 5), over the ground
 const ANNOY_YELLOW := Color("ffb020")
 const ANNOY_HOT := Color(0.94, 0.20, 0.16)
 const WAIT_MAX := 4.0          # s they wait while she does her business
@@ -269,6 +270,12 @@ func setup(m: Node2D) -> void:
 
 func _ready() -> void:
 	z_index = 10
+	# the temper ring lies on the ground, under the leash (z 5): its own node
+	_ground = Node2D.new()
+	_ground.z_as_relative = false
+	_ground.z_index = ANNOY_Z
+	_ground.draw.connect(_draw_ground)
+	add_child(_ground)
 	collision_layer = 4
 	collision_mask = 1
 	wobble_seed = randf() * 10.0
@@ -599,7 +606,7 @@ static func hey_ring_radius(hey_t: float) -> float:
 	return lerpf(ANNOY_R, ANNOY_HEY_R, clampf(hey_t / CORRECT_WARN, 0.0, 1.0))
 
 
-func _draw_annoyance() -> void:
+func _draw_annoyance(gb: ShapeBatch) -> void:
 	var tc := AnimClock.msec() / 1000.0
 	var col := annoyance_tint(patience, correct_t, tc)
 	if col.a <= 0.0:
@@ -608,30 +615,26 @@ func _draw_annoyance() -> void:
 	# from twelve o'clock on screen
 	var a0 := -PI * 0.5 - rotation
 	if correct_t > 0.0:
-		var r := hey_ring_radius(correct_t)
-		var step := TAU / float(ANNOY_SEGS)
-		for k in range(ANNOY_SEGS):
-			_b.draw_line(Vector2.from_angle(a0 + step * k) * r, Vector2.from_angle(a0 + step * (k + 1)) * r,
-				col, ANNOY_W_FULL + 1.0)
-		# the gauge, full, under it: where it is closing to
-		for k in range(ANNOY_SEGS):
-			_b.draw_line(Vector2.from_angle(a0 + step * k) * ANNOY_R, Vector2.from_angle(a0 + step * (k + 1)) * ANNOY_R,
-				Color(col.r, col.g, col.b, 0.5), ANNOY_W_FULL)
+		# the gauge, full, and the ring closing onto it
+		_ring_arc(gb, ANNOY_R, ANNOY_W_FULL, a0, TAU, ANNOY_SEGS, Color(col.r, col.g, col.b, 0.5))
+		_ring_arc(gb, hey_ring_radius(correct_t), ANNOY_W_FULL + 1.0, a0, TAU, ANNOY_SEGS, col)
 		return
 	var fill := annoyance_of(patience)
 	var w := lerpf(ANNOY_W, ANNOY_W_FULL, fill)
-	var track := Color(col.r, col.g, col.b, ANNOY_TRACK)
-	var n := maxi(1, int(ceil(float(ANNOY_SEGS) * fill)))
-	var full := TAU / float(ANNOY_SEGS)
-	var sweep := TAU * fill
-	for k in range(ANNOY_SEGS):
-		var b0 := a0 + full * k
-		var b1 := b0 + full
-		_b.draw_line(Vector2.from_angle(b0) * ANNOY_R, Vector2.from_angle(b1) * ANNOY_R, track, ANNOY_W)
+	_ring_arc(gb, ANNOY_R, ANNOY_W, a0, TAU, ANNOY_SEGS, Color(col.r, col.g, col.b, ANNOY_TRACK))
+	_ring_arc(gb, ANNOY_R, w, a0, TAU * fill, maxi(1, int(ceil(float(ANNOY_SEGS) * fill))), col)
+
+
+# An arc as quads sharing their edges, so it has no seams where lines would
+# leave notches: n quads from angle a0 through sweep.
+static func _ring_arc(gb: ShapeBatch, r: float, w: float, a0: float, sweep: float, n: int, col: Color) -> void:
+	var ri := r - w * 0.5
+	var ro := r + w * 0.5
+	var d := Vector2.from_angle(a0)
 	for k in range(n):
-		var b0 := a0 + sweep * float(k) / float(n)
-		var b1 := a0 + sweep * float(k + 1) / float(n)
-		_b.draw_line(Vector2.from_angle(b0) * ANNOY_R, Vector2.from_angle(b1) * ANNOY_R, col, w)
+		var e := Vector2.from_angle(a0 + sweep * float(k + 1) / float(n))
+		gb.quad(d * ri, d * ro, e * ro, e * ri, col)
+		d = e
 
 
 func _correct() -> void:
@@ -1473,10 +1476,25 @@ func halt(duration: float) -> void:
 
 func _process(_delta: float) -> void:
 	queue_redraw()
+	# the ground node draws only while there is a ring, and once more to clear it
+	var ring := state != HState.WHIRL and (correct_t > 0.0 or annoyance_of(patience) > 0.0)
+	if ring or _ground_drawn:
+		_ground.queue_redraw()
+	_ground_drawn = ring
+
+
+func _draw_ground() -> void:
+	if state == HState.WHIRL:
+		return
+	var gb := ShapeBatch.new(_ground)
+	_draw_annoyance(gb)
+	gb.flush()
 
 
 # the stand-in canvas for this node's drawing, made fresh each _draw
 var _b: ShapeBatch
+var _ground: Node2D
+var _ground_drawn := false
 
 
 func _draw() -> void:
@@ -1519,8 +1537,6 @@ func _draw_shapes() -> void:
 			_draw_xf(Vector2(5.0, 9.0), 0.0, Vector2(1.2 * spread, 0.52))
 			_b.draw_circle(Vector2.ZERO, 16.0, Color(0.06, 0.05, 0.08, 0.28))
 		_draw_xf()
-	if state != HState.WHIRL:
-		_draw_annoyance()
 	# your human's look (Game.human_look), the same person the films draw
 	var look: Dictionary = Game.human_look
 	var woman: bool = bool(look.get("her", false))
@@ -1712,21 +1728,6 @@ func _draw_shapes() -> void:
 			for k in range(2):
 				_b.draw_arc(at, 9.0 + 7.0 * float(k) * wind, 0.0, TAU, 12,
 					Color(1.0, 0.95, 0.7, 0.34 * wind / (1.0 + float(k))), 2.0)
-	elif patience < PATIENCE_WARN and correct_t <= 0.0:
-		# the patience running out, over their head: a scribble of temper that
-		# grows as it goes
-		var g := clampf((PATIENCE_WARN - patience) / PATIENCE_WARN, 0.0, 1.0)
-		var tc := AnimClock.msec() / 1000.0
-		var gc := Color(0.95, 0.35, 0.30, 0.45 + 0.55 * g)
-		var n := 3 + int(g * 3.0)
-		var gx := Vector2(-4.5 * float(n), -44.0)
-		# a little storm cloud of temper, then the scribble under it
-		_b.draw_circle(Vector2(-6.0, -50.0), 6.0 + 2.0 * g, Color(0.30, 0.28, 0.32, 0.5 + 0.4 * g))
-		_b.draw_circle(Vector2(4.0, -51.0), 7.0 + 2.0 * g, Color(0.30, 0.28, 0.32, 0.5 + 0.4 * g))
-		for k in range(n):
-			var nx := gx + Vector2(9.0, -6.0 if k % 2 == 0 else 6.0) + Vector2(0.0, sin(tc * 14.0 + float(k)) * 1.5 * g)
-			_b.draw_line(gx, nx, gc, 3.0)
-			gx = nx
 	elif strain:
 		_b.draw_line(Vector2(16, -36), Vector2(16, -27), Color(1, 0.85, 0.3), 3.0)
 		_b.draw_circle(Vector2(16, -22), 2.0, Color(1, 0.85, 0.3))
