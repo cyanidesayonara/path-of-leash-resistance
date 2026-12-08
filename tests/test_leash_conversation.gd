@@ -71,6 +71,35 @@ func _run() -> void:
 		h.strain = false
 		h._converse(dt)
 	_check(h.patience > low, "a slack leash builds it back")
+	# tugging on and off adds up: a moment's slack between tugs builds none back
+	h.patience = 1.0
+	h.easy_t = 0.0
+	for k in range(4):
+		for i in range(45):
+			h.felt_pull = Vector2(0.0, 1.0) * (h.PATIENCE_HARD * 1.3)
+			h.strain = true
+			h._converse(dt)
+		for i in range(30):
+			h.felt_pull = Vector2.ZERO
+			h.strain = false
+			h._converse(dt)
+	_check(h.patience < 0.5, "tug, ease, tug: their temper still climbs (%.2f)" % h.patience)
+	# a sustained haul back the way they came brings the "Hey!" in a few seconds
+	h.patience = 1.0
+	h.correct_t = 0.0
+	h.grace_t = 0.0
+	var hey_at := -1.0
+	var back_dir := Vector2(0.0, -1.0 if h.homeward else 1.0)
+	for i in range(60 * 8):
+		h.felt_pull = back_dir * 1100.0
+		h.strain = true
+		h._converse(dt)
+		if h.correct_t > 0.0:
+			hey_at = float(i) * dt
+			break
+	_check(hey_at > 2.5 and hey_at < 4.5, "hauled back hard, the Hey comes in 2.5 to 4.5 s (%.2f)" % hey_at)
+	h.correct_t = 0.0
+	h.bubble.visible = false
 	# run it out: the "Hey!" is telegraphed first, then the correction
 	h.patience = 0.01
 	h.felt_pull = Vector2(0.0, 1.0) * (h.PATIENCE_HARD * 1.6)

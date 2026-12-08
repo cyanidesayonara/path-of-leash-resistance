@@ -27,9 +27,10 @@ CrazyGames portal build.
    `test_annoyance_tint.gd`). A ring round their feet fills as patience
    runs down, saffron turning red, and through the 0.8 s "Hey!" a red ring
    closes in on them, the yank landing as it closes, so it can be seen coming
-   and planted against. Next, if
-   play asks: whether the drain is too gentle to ever reach red in an
-   ordinary walk (a real-input haul back took ten seconds to reach 0.4).
+   and planted against. The drain was retuned the same day so red comes
+   in play: it counts from 760 tension (leading is full at 520), a haul back
+   brings the "Hey!" in about three seconds, and patience only builds back
+   after 1.2 s of easy leash, so tugging on and off adds up.
 3. **Dog moods:** scared, barky, zoomies and flat each read at a glance and
    change play enough to matter.
 4. **The tutorial, to the standard of the walks:** it is often the first

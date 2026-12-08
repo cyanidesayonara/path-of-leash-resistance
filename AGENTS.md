@@ -174,9 +174,10 @@ explain every changed snapshot line; this does not relax the refactor rule.
   moderate pull LEADS them (their walk target moves across the path, their
   pace rises with a pull their way and drops with one back). Their motor is
   never weakened: the give changes where they mean to go, not how hard they
-  walk. Hard hauling (over `PATIENCE_HARD`) drains `patience`; a slack leash
-  refills it. Low patience shows (a glance at the dog, a temper cloud over
-  their head, "Ugh..."); empty, it is a telegraphed "Hey!" (`CORRECT_WARN`,
+  walk. Hard hauling (over `PATIENCE_HARD`) drains `patience`; a leash
+  easy for `PATIENCE_EASE` refills it, so tugging on and off adds up. Low
+  patience shows (a glance at the dog, a temper ring round their feet,
+  "Ugh..."); empty, it is a telegraphed "Hey!" (`CORRECT_WARN`,
   0.8 s like every owner event) and a correction: a step back and a shorter
   leash, then `CORRECT_GRACE` before patience drains again. A dog planted
   when it lands turns it into his stumble and a reward. They wait up to
