@@ -10,7 +10,7 @@ awaits acceptance.
 Each item says what done looks like. "Checks" are machine checks that must
 pass; "Feel" is what Santtu plays to accept it.
 
-Last updated 2026-12-07.
+Last updated 2026-12-08.
 
 ## Now: chases and bosses that live in their world
 
@@ -81,8 +81,8 @@ standard as the rest of the game.
   channels) with a GitHub release and the 1.82.0.0 MSIX. The first tag, on
   `86f3fae0`, failed its full run (`test_members_exist` read a local `m` in
   El Colom's canvases as main; fixed in PR 800) and published nothing; the
-  tag was moved after a hand-run full CI came back green. Next: the Store
-  submission (`store-submit.yml`, update_draft then submit) when Santtu says.
+  tag was moved after a hand-run full CI came back green. Submitted to the
+  Store 2026-12-07 and live by 2026-12-08.
 
 ## Next: finish and ship
 
