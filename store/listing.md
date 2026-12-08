@@ -422,6 +422,17 @@ changed since the icon was last generated, so the icon is as it was.
 
 As submitted, newest first. The current one is in "Current listing".
 
+### What's new in 1.82 (tagged 2026-12-07, live by 2026-12-08)
+
+```
+- Things to carry on every walk: a stick, a ball, driftwood or a sock lies in your way. Grab (F / LB) picks it up, and dropped at your human's feet it is a gift worth bones.
+- Home through the front door: you and your human curve in through it, an iris closes into the hallway film, and Tofu, brought home, waits on the doorstep and curls up on the sofa.
+- The four art rooms rebuilt in their artists' hands: a Gaudí gallery on La Rambla, a painting to walk into in El Gòtic, a cubist courtyard on Plaça Reial and a white room on Montjuïc, all lit indoors.
+- The mouse works in every menu: hover to pick, click to confirm, right click to go back. Every menu marks its choice the same way.
+- Names you can read: the gate words sit between the posts, the far fence has its own plaque, the faint gate names lie on a board or panel and the wardrobe's dog is drawn large enough to judge a collar by.
+- El Barri runs at full speed in the browser, and the results card's keys arrive with the card.
+```
+
 ### What's new in 1.81 (tagged 2026-12-06)
 
 ```
