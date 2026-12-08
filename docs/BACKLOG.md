@@ -24,9 +24,10 @@ CrazyGames portal build.
    this vein, if play asks for it: whether a wound pole should snap him back
    too (today only her dig-in does, and the hard cap as before).
 2. **Your human's annoyance, telegraphed:** Done (PR for 2026-12-08,
-   `test_annoyance_tint.gd`). Their face and a ring round their head flush
-   yellow below 0.8 patience, red by 0.15, and flash red through the 0.8 s
-   "Hey!", so the yank is seen coming and can be planted against. Next, if
+   `test_annoyance_tint.gd`). A ring round their feet fills as patience
+   runs down, saffron turning red, and through the 0.8 s "Hey!" a red ring
+   closes in on them, the yank landing as it closes, so it can be seen coming
+   and planted against. Next, if
    play asks: whether the drain is too gentle to ever reach red in an
    ordinary walk (a real-input haul back took ten seconds to reach 0.4).
 3. **Dog moods:** scared, barky, zoomies and flat each read at a glance and

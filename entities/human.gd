@@ -225,13 +225,18 @@ const CORRECT_HAUL := 240.0    # px/s they step back with
 const CORRECT_REEL := 0.65     # the leash, cut to this much of its length
 const CORRECT_REST := 0.7      # patience after a correction
 const CORRECT_GRACE := 8.0     # s after a correction before patience drains again
-# their temper, on their head: the face flushes yellow as patience runs down,
-# red near empty, and flashes red through the "Hey!" before the yank
-const ANNOY_SHOW := 0.8        # patience below which the flush begins
-const ANNOY_RED := 0.15        # patience at which it is fully red
-const ANNOY_SKIN := 0.6        # how far the skin goes toward the flush
-const ANNOY_HALO := 0.75       # alpha of the ring of it round the head
-const ANNOY_FLASH := 9.0       # Hz of the red flash during the "Hey!"
+# their temper, on the ground round their feet: a ring that fills round them
+# as patience runs down, yellow turning red, then through the "Hey!" a red
+# ring closing in on them, the yank landing as it closes
+const ANNOY_SHOW := 0.8        # patience below which the ring begins
+const ANNOY_RED := 0.15        # patience at which it is full and red
+const ANNOY_R := 26.0          # px, the ring's radius round their feet
+const ANNOY_W := 2.5           # px, its width as it starts
+const ANNOY_W_FULL := 5.0      # px, its width when full
+const ANNOY_TRACK := 0.16      # alpha of the empty ring it fills
+const ANNOY_HEY_R := 46.0      # px, the closing ring's radius as the "Hey!" starts
+const ANNOY_FLASH := 9.0       # Hz of the closing ring's pulse
+const ANNOY_SEGS := 32         # segments in a full ring
 const ANNOY_YELLOW := Color("ffb020")
 const ANNOY_HOT := Color(0.94, 0.20, 0.16)
 const WAIT_MAX := 4.0          # s they wait while she does her business
@@ -569,18 +574,64 @@ func _converse(delta: float) -> void:
 		_show_bubble(I18n.t("w_hey"), I18n.t("owner_had_enough"))
 
 
-# The flush for a patience and a "Hey!" telegraph: its colour, with alpha the
-# strength (0 shows nothing). Pure, so a test can hold the ramp.
+# How full the ring is for a patience (0 shows nothing, 1 is all the way
+# round). Pure, so a test can hold the ramp.
+static func annoyance_of(pat: float) -> float:
+	return clampf((ANNOY_SHOW - pat) / (ANNOY_SHOW - ANNOY_RED), 0.0, 1.0)
+
+
+# The ring's colour for a patience and a "Hey!" telegraph, alpha its strength.
 static func annoyance_tint(pat: float, hey_t: float, tsec: float) -> Color:
 	if hey_t > 0.0:
 		var f := 0.75 + 0.25 * sin(tsec * TAU * ANNOY_FLASH)
 		return Color(ANNOY_HOT.r, ANNOY_HOT.g, ANNOY_HOT.b, f)
-	if pat >= ANNOY_SHOW:
+	var a := annoyance_of(pat)
+	if a <= 0.0:
 		return Color(ANNOY_YELLOW.r, ANNOY_YELLOW.g, ANNOY_YELLOW.b, 0.0)
-	var a := clampf((ANNOY_SHOW - pat) / (ANNOY_SHOW - ANNOY_RED), 0.0, 1.0)
 	# yellow through the first half, red by the end
 	var c := ANNOY_YELLOW.lerp(ANNOY_HOT, smoothstep(0.45, 1.0, a))
-	return Color(c.r, c.g, c.b, smoothstep(0.0, 0.35, a))
+	return Color(c.r, c.g, c.b, 0.55 + 0.4 * a)
+
+
+# The closing ring's radius through the "Hey!": from ANNOY_HEY_R as it starts
+# down to the gauge ring as the yank lands.
+static func hey_ring_radius(hey_t: float) -> float:
+	return lerpf(ANNOY_R, ANNOY_HEY_R, clampf(hey_t / CORRECT_WARN, 0.0, 1.0))
+
+
+func _draw_annoyance() -> void:
+	var tc := AnimClock.msec() / 1000.0
+	var col := annoyance_tint(patience, correct_t, tc)
+	if col.a <= 0.0:
+		return
+	# angles fixed to the world, not to the way they face: it fills clockwise
+	# from twelve o'clock on screen
+	var a0 := -PI * 0.5 - rotation
+	if correct_t > 0.0:
+		var r := hey_ring_radius(correct_t)
+		var step := TAU / float(ANNOY_SEGS)
+		for k in range(ANNOY_SEGS):
+			_b.draw_line(Vector2.from_angle(a0 + step * k) * r, Vector2.from_angle(a0 + step * (k + 1)) * r,
+				col, ANNOY_W_FULL + 1.0)
+		# the gauge, full, under it: where it is closing to
+		for k in range(ANNOY_SEGS):
+			_b.draw_line(Vector2.from_angle(a0 + step * k) * ANNOY_R, Vector2.from_angle(a0 + step * (k + 1)) * ANNOY_R,
+				Color(col.r, col.g, col.b, 0.5), ANNOY_W_FULL)
+		return
+	var fill := annoyance_of(patience)
+	var w := lerpf(ANNOY_W, ANNOY_W_FULL, fill)
+	var track := Color(col.r, col.g, col.b, ANNOY_TRACK)
+	var n := maxi(1, int(ceil(float(ANNOY_SEGS) * fill)))
+	var full := TAU / float(ANNOY_SEGS)
+	var sweep := TAU * fill
+	for k in range(ANNOY_SEGS):
+		var b0 := a0 + full * k
+		var b1 := b0 + full
+		_b.draw_line(Vector2.from_angle(b0) * ANNOY_R, Vector2.from_angle(b1) * ANNOY_R, track, ANNOY_W)
+	for k in range(n):
+		var b0 := a0 + sweep * float(k) / float(n)
+		var b1 := a0 + sweep * float(k + 1) / float(n)
+		_b.draw_line(Vector2.from_angle(b0) * ANNOY_R, Vector2.from_angle(b1) * ANNOY_R, col, w)
 
 
 func _correct() -> void:
@@ -1468,6 +1519,8 @@ func _draw_shapes() -> void:
 			_draw_xf(Vector2(5.0, 9.0), 0.0, Vector2(1.2 * spread, 0.52))
 			_b.draw_circle(Vector2.ZERO, 16.0, Color(0.06, 0.05, 0.08, 0.28))
 		_draw_xf()
+	if state != HState.WHIRL:
+		_draw_annoyance()
 	# your human's look (Game.human_look), the same person the films draw
 	var look: Dictionary = Game.human_look
 	var woman: bool = bool(look.get("her", false))
@@ -1538,13 +1591,7 @@ func _draw_shapes() -> void:
 		elif hair_style == "long" and not hood:
 			_b.draw_colored_polygon(HumanLook._disc_points(head - fd * 8.0, Vector2(8.0, 9.5), fd), hair_col.darkened(0.1))
 		var top_style: String = top_style_of(hair_style)
-		var fume := annoyance_tint(patience, correct_t, AnimClock.msec() / 1000.0)
-		var head_skin := skin
-		if fume.a > 0.0:
-			# a ring of the flush round the head, then the face itself
-			_b.draw_circle(head, 11.5, Color(fume.r, fume.g, fume.b, fume.a * ANNOY_HALO))
-			head_skin = skin.lerp(Color(fume.r, fume.g, fume.b), fume.a * ANNOY_SKIN)
-		HumanLook.draw_head(_b, head, fd, 9.0, head_skin, hair_col, top_style, String(dress["headwear"]),
+		HumanLook.draw_head(_b, head, fd, 9.0, skin, hair_col, top_style, String(dress["headwear"]),
 			dress["headwear_col"])
 		if Game.night and phone_away < 0.7:
 			var face_glow := Color(0.68, 0.84, 1.0, 0.20 * (0.55 + 0.2 * sin(t * 7.3)) * (1.0 - phone_away))
