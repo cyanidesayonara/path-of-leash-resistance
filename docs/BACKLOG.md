@@ -112,7 +112,14 @@ standard as the rest of the game.
    Tres Xemeneies, Santa Coloma and Els Encants (and the Spanish maze);
    goals and dares read through, three lines rewritten. Marketing: the one
    serial comma left (in 1.79's notes) gone; the rest are clause commas.
-7. **Website:** Santtu wants more work on the site; ask what first.
+7. **Website:** Santtu wants more work on the site. First, chosen
+   2026-12-08: gameplay at the top of the landing page. The three beat cards
+   open on clips played with real input (`tools/site_clips.gd`: a mark, a
+   whirl and fling, a tug-of-war won). Next on this track: a bike save clip
+   (it needs your human moving faster than a walk when she digs in, so a
+   scene that stages an "Ooh!" lurch), the press kit built around the
+   clips, the walk pages and the Catalan and Spanish pages checked on a
+   phone, and a domain (Santtu's to buy).
 8. **1.8 finishing pass (v1.80 live 2026-12-06):** Done. City-map walk select
    (`systems/city_map.gd`, PR 768), collectible postcards (`systems/postcards.gd`,
    opened from YOUR WALKS), Credits screen, Store accessibility pass recorded in

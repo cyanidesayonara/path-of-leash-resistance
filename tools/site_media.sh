@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Regenerates every image on the website (site/img/) from the game itself:
 # two or three screenshots for every walk in the campaign, the intro's title
-# and every chase film as GIF clips, a portrait of every dog, and the icon.
+# and every chase film as GIF clips, three gameplay clips played with real
+# input (tools/site_clips.gd, animated WebP), a portrait of every dog, and
+# the icon.
 #
 # Run it from the repo root with Godot in the current directory (or point
 # GODOT=/path/to/godot). On Linux CI without a display it wraps Godot in
@@ -107,6 +109,32 @@ clip() {
     > "${TMP}/${name}.log" 2>&1 || true
   ls "${dir}"/f*.png >/dev/null 2>&1 || { echo "  FAILED"; cat "${TMP}/${name}.log"; exit 1; }
   "${PY}" tools/frames_to_gif.py "${dir}" "${STAGE}/${name}.gif" "${fps}" --colors=128 --no-dither "$@"
+}
+
+# play NAME SCENE [site_clips args...]: a scene played with real input at
+# 1280x720, every fourth frame, scaled to 480 wide as a lossy animated WebP.
+# Tried twice: a scene that misses its moment once (the tug's other dog has
+# its own rhythm) fails the run only if it misses again.
+play() {
+  local name="$1" scene="$2"
+  shift 2
+  local dir="${TMP}/frames-${name}"
+  local app="${TMP}/app-play-${name}"
+  mkdir -p "${app}"
+  echo "play ${name} (${scene})"
+  for attempt in 1 2; do
+    rm -rf "${dir}"
+    if APPDATA="$(native "${app}")" XDG_DATA_HOME="$(native "${app}")" \
+      timeout 300 "${RUN[@]}" "${GODOT}" --fixed-fps 60 --rendering-method gl_compatibility \
+      --resolution 1280x720 --path . --script res://tools/site_clips.gd -- \
+      --scene="${scene}" --out="$(native "${dir}")" --every=4 --seed=1 "$@" > "${TMP}/${name}.log" 2>&1; then
+      "${PY}" tools/frames_to_gif.py "${dir}" "${STAGE}/${name}.webp" 15 --width=480 --quality=60
+      return 0
+    fi
+    echo "  attempt ${attempt} failed"
+  done
+  cat "${TMP}/${name}.log"
+  exit 1
 }
 
 # Chapter 1 (12 walks)
@@ -256,6 +284,11 @@ if [ -z "${SHOTS_ONLY:-}" ]; then
     clip "${film}" "${film}" 8 320 --first=8 --colors=80
   done
 
+  # the walk itself, played: what the landing page's beat cards show
+  play play-mark mark --seed=2
+  play play-whirl whirl
+  play play-tug tug --at-freedom --shot-tug
+
   # every dog side on, as the films draw her, for the dog cards
   echo "dogs"
   APPDATA="$(native "${TMP}/app-dogs")" XDG_DATA_HOME="$(native "${TMP}/app-dogs")"     "${RUN[@]}" "${GODOT}" --rendering-method gl_compatibility --path .     --script res://tools/site_dogs.gd -- "$(native "${STAGE}")" 360 > "${TMP}/dogs.log" 2>&1 || true
@@ -269,7 +302,7 @@ if [ -z "${SHOTS_ONLY:-}" ]; then
     "${RUN[@]}" "${GODOT}" --rendering-method gl_compatibility --path . \
     --script res://tools/make_icon.gd -- --out="$(native "${STAGE}/icon.png")" > "${TMP}/icon.log" 2>&1 || true
   test -s "${STAGE}/icon.png" || { echo "  FAILED"; cat "${TMP}/icon.log"; exit 1; }
-  rm -f "${OUT}"/*.gif "${OUT}"/dog-*.png "${OUT}"/icon.png
+  rm -f "${OUT}"/*.gif "${OUT}"/play-*.webp "${OUT}"/dog-*.png "${OUT}"/icon.png
 fi
 
 rm -f "${OUT}"/shot-*.jpg

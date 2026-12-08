@@ -73,7 +73,21 @@ over the street at 480 px and 128 colors, and every chase walk's film at
 320 px, 8 fps and 80 colors, undithered, which keeps the nine of them near
 5 MB together), a portrait of every dog from `tools/site_dogs.gd` (the films'
 own side-on dog, on a transparent background) and the icon from
-`tools/make_icon.gd`. Set `JOBS=N` to run shots in parallel (default 4). Keep
+`tools/make_icon.gd`.
+
+The landing page's three beat cards each open on a gameplay clip
+(`img/play-mark.webp`, `play-whirl.webp`, `play-tug.webp`): the walk played
+through the real input actions by `tools/site_clips.gd` (a scene a run: she
+marks a tree, whirls your human off one, wins a tug-of-war), filmed at
+1280x720 with the interface off, every fourth frame, and written by
+`frames_to_gif.py` as a 480 px lossy animated WebP (about 300 KB each; as a
+GIF, grass under a moving camera came to 1 MB or more). The mark is filmed
+at `--seed=2`, the cleanest take; the others at the shots' `--seed=1`. To
+film one alone:
+
+```
+godot --path . --rendering-method gl_compatibility --fixed-fps 60 --resolution 1280x720 --script res://tools/site_clips.gd -- --scene=whirl --out=DIR
+``` Set `JOBS=N` to run shots in parallel (default 4). Keep
 the whole `site/img/` folder well under 15 MB. Rerun it after a visual change
 worth showing and commit `site/img/`.
 
