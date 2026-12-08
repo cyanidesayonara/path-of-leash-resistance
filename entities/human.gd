@@ -225,6 +225,15 @@ const CORRECT_HAUL := 240.0    # px/s they step back with
 const CORRECT_REEL := 0.65     # the leash, cut to this much of its length
 const CORRECT_REST := 0.7      # patience after a correction
 const CORRECT_GRACE := 8.0     # s after a correction before patience drains again
+# their temper, on their head: the face flushes yellow as patience runs down,
+# red near empty, and flashes red through the "Hey!" before the yank
+const ANNOY_SHOW := 0.8        # patience below which the flush begins
+const ANNOY_RED := 0.15        # patience at which it is fully red
+const ANNOY_SKIN := 0.6        # how far the skin goes toward the flush
+const ANNOY_HALO := 0.75       # alpha of the ring of it round the head
+const ANNOY_FLASH := 9.0       # Hz of the red flash during the "Hey!"
+const ANNOY_YELLOW := Color("ffb020")
+const ANNOY_HOT := Color(0.94, 0.20, 0.16)
 const WAIT_MAX := 4.0          # s they wait while she does her business
 const BROWSE_NEAR := 110.0     # px from the dog a detour gallery's browser stops
 const BROWSE_PACE := 0.55      # of WALK_SPEED, ambling after her in a gallery
@@ -558,6 +567,20 @@ func _converse(delta: float) -> void:
 		correct_t = CORRECT_WARN
 		planted_at_hey = bool(main.dog.planted)
 		_show_bubble(I18n.t("w_hey"), I18n.t("owner_had_enough"))
+
+
+# The flush for a patience and a "Hey!" telegraph: its colour, with alpha the
+# strength (0 shows nothing). Pure, so a test can hold the ramp.
+static func annoyance_tint(pat: float, hey_t: float, tsec: float) -> Color:
+	if hey_t > 0.0:
+		var f := 0.75 + 0.25 * sin(tsec * TAU * ANNOY_FLASH)
+		return Color(ANNOY_HOT.r, ANNOY_HOT.g, ANNOY_HOT.b, f)
+	if pat >= ANNOY_SHOW:
+		return Color(ANNOY_YELLOW.r, ANNOY_YELLOW.g, ANNOY_YELLOW.b, 0.0)
+	var a := clampf((ANNOY_SHOW - pat) / (ANNOY_SHOW - ANNOY_RED), 0.0, 1.0)
+	# yellow through the first half, red by the end
+	var c := ANNOY_YELLOW.lerp(ANNOY_HOT, smoothstep(0.45, 1.0, a))
+	return Color(c.r, c.g, c.b, smoothstep(0.0, 0.35, a))
 
 
 func _correct() -> void:
@@ -1515,7 +1538,13 @@ func _draw_shapes() -> void:
 		elif hair_style == "long" and not hood:
 			_b.draw_colored_polygon(HumanLook._disc_points(head - fd * 8.0, Vector2(8.0, 9.5), fd), hair_col.darkened(0.1))
 		var top_style: String = top_style_of(hair_style)
-		HumanLook.draw_head(_b, head, fd, 9.0, skin, hair_col, top_style, String(dress["headwear"]),
+		var fume := annoyance_tint(patience, correct_t, AnimClock.msec() / 1000.0)
+		var head_skin := skin
+		if fume.a > 0.0:
+			# a ring of the flush round the head, then the face itself
+			_b.draw_circle(head, 11.5, Color(fume.r, fume.g, fume.b, fume.a * ANNOY_HALO))
+			head_skin = skin.lerp(Color(fume.r, fume.g, fume.b), fume.a * ANNOY_SKIN)
+		HumanLook.draw_head(_b, head, fd, 9.0, head_skin, hair_col, top_style, String(dress["headwear"]),
 			dress["headwear_col"])
 		if Game.night and phone_away < 0.7:
 			var face_glow := Color(0.68, 0.84, 1.0, 0.20 * (0.55 + 0.2 * sin(t * 7.3)) * (1.0 - phone_away))

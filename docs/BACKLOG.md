@@ -23,13 +23,23 @@ CrazyGames portal build.
    purpose: "Ooh!", dig in, "Whoa there!", nice save, the bike past. Next in
    this vein, if play asks for it: whether a wound pole should snap him back
    too (today only her dig-in does, and the hard cap as before).
-2. **Your human's annoyance, telegraphed:** patience shown on them as it
-   runs down (PoLR 2's head going yellow, then red), so the "Hey!" correction
-   can be read coming and planted against, per the "predictable but dumb"
-   pillar. Done is a correction a player sees coming in a playtest.
+2. **Your human's annoyance, telegraphed:** Done (PR for 2026-12-08,
+   `test_annoyance_tint.gd`). Their face and a ring round their head flush
+   yellow below 0.8 patience, red by 0.15, and flash red through the 0.8 s
+   "Hey!", so the yank is seen coming and can be planted against. Next, if
+   play asks: whether the drain is too gentle to ever reach red in an
+   ordinary walk (a real-input haul back took ten seconds to reach 0.4).
 3. **Dog moods:** scared, barky, zoomies and flat each read at a glance and
    change play enough to matter.
-4. **CrazyGames portal build:** a separate export with their Godot SDK
+4. **The tutorial, to the standard of the walks:** it is often the first
+   walk a player sees. Santtu, 2026-12-08: pleasing to look at, polished
+   and working, clear instructions, enough time and room to practice each
+   move, a helpful introduction for a complete beginner; new tricks or
+   level changes where they help, nothing complicated. Done is a beginner's
+   playtest of every lesson with real input, each instruction read before it
+   is needed and each move tried more than once with room to spare, and
+   before/after strips of the whole walk.
+5. **CrazyGames portal build:** a separate export with their Godot SDK
    (gameplay start/stop, the Data module for saves, their mute setting), the
    first download under 50 MB (20 MB for their mobile homepage), covers at
    1920x1080, 800x1200 and 800x800, silent 15-20 s previews in 1080p
