@@ -9227,17 +9227,21 @@ func on_duck_disturbed(pos: Vector2) -> void:
 
 func on_critter_chase(pos: Vector2, kind: String) -> void:
 	squirrels_chased += 1
+	# barky already, a chase is what she is for: it scores double (read
+	# before this chase feeds the mood, so the first chase is never doubled)
+	var x2: bool = mood.active == Mood.M.BARKY
+	var k: int = Mood.BARKY_CHASE if x2 else 1
 	mood.bump(Mood.M.BARKY, 0.35)
 	if kind == "cat":
 		# not enemies - Tofu just prefers a respectful distance, and a
 		# nose boop is the closest Millie ever gets
-		bones += 4
-		combo.add("BOOP", 4)
-		float_text(pos, I18n.t("w_boop_4"), Color(1, 0.95, 0.7))
+		bones += 4 * k
+		combo.add("BOOP", 4 * k)
+		float_text(pos, I18n.t("w_boop_8" if x2 else "w_boop_4"), Color(1, 0.95, 0.7))
 	else:
-		bones += 2
-		combo.add("CHASE", 2)
-		float_text(pos, I18n.t("w_almost_got_it_2"), Color(1, 0.95, 0.7))
+		bones += 2 * k
+		combo.add("CHASE", 2 * k)
+		float_text(pos, I18n.t("w_almost_got_it_4" if x2 else "w_almost_got_it_2"), Color(1, 0.95, 0.7))
 	_update_hud()
 
 

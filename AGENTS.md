@@ -189,7 +189,12 @@ explain every changed snapshot line; this does not relax the refactor rule.
   ring that fills is something building (your human's temper, her mood
   brewing; a mood that is on empties as it wears off), a ring that closes is
   something about to land (the "Hey!", a phone event), chevrons where a dash
-  goes, a wide dashed circle the reel's next length. The colour says what
+  goes, a wide dashed circle the reel's next length. Her mood also shows what
+  answers or feeds it (`MoodWiring.draw_wants`): barky rings every critter
+  worth chasing (a chase scores double), scared rings your human's feet
+  (hiding there calms her), tired outlines the nearest shade and points
+  chevrons to it (every tree drawn on a walk throws shade,
+  `MoodWiring.shade_spots`). The colour says what
   kind; each lies at `GroundSigns.Z`, under the leash. A new telegraph uses
   these, not a new shape. Test: `tests/test_ground_signs.gd`.
 - **Human events** are telegraphed with a speech bubble 0.8s before firing.

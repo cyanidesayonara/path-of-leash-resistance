@@ -31,8 +31,14 @@ CrazyGames portal build.
    in play: it counts from 760 tension (leading is full at 520), a haul back
    brings the "Hey!" in about three seconds, and patience only builds back
    after 1.2 s of easy leash, so tugging on and off adds up.
-3. **Dog moods:** scared, barky, zoomies and flat each read at a glance and
-   change play enough to matter.
+3. **Dog moods:** Done (PR for 2026-12-08, `test_ground_signs.gd`). Each
+   mood shows on the ground what answers or feeds it and gives the player
+   something to do about it: barky rings every critter in reach and a chase
+   scores double; scared rings your human's feet, and hiding there calms her;
+   tired outlines the nearest shade (every tree on a walk throws it now, not
+   only the freedom area's) with chevrons pointing there. Zoomies keeps its
+   speed and wobble. Next, if play asks: moods are rare outside chases
+   (barky needs a critter, and critters are few on most walks).
 4. **The tutorial, to the standard of the walks:** it is often the first
    walk a player sees. Santtu, 2026-12-08: pleasing to look at, polished
    and working, clear instructions, enough time and room to practice each

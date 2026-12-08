@@ -288,10 +288,19 @@ func _eff(key: String) -> float:
 	return lerpf(1.0, float((EFFECT[active] as Dictionary)[key]), intensity)
 
 
-# BARKY is the one mood that adds information rather than taking it away:
-# every creature worth telling off gets picked out.
-func lights_targets() -> bool:
-	return active == M.BARKY and intensity > 0.25
+# Every mood shows on the ground what feeds or answers it, once it is
+# strong enough to matter (MoodWiring.draw_wants): barky, the creatures worth
+# chasing; scared, your human's feet, where hiding calms her; tired, the
+# nearest shade. Zoomies wants only room, and shows nothing more.
+const WANT_SHOW := 0.15
+# a critter chased while barky is worth this many times its score
+const BARKY_CHASE := 2
+# scared, hiding at your human's feet soothes this much charge a second
+const HIDE_SOOTHE := 0.25
+
+
+func shows_wants() -> bool:
+	return active in [M.BARKY, M.SCARED, M.TIRED] and intensity > WANT_SHOW
 
 
 # A steering wobble for the zoomies, in radians, to be added to wherever the
@@ -315,8 +324,6 @@ func tint() -> Color:
 	return TINT.get(active, Color.WHITE)
 
 
-# True once per mood arriving, so main can say the line without repeating it
-# every frame the mood is on.
 # Her mood on the ground under her (systems/ground_signs.gd): the mood that
 # is on, else the one brewing hardest once it shows, else HAPPY (nothing).
 const BREW_SHOW := 0.08
@@ -345,6 +352,8 @@ func sign_fill() -> float:
 	return clampf(float(charge[m]) / ONSET, 0.0, 1.0)
 
 
+# True once per mood arriving, so main can say the line without repeating it
+# every frame the mood is on.
 func take_onset() -> String:
 	if active == _last_said:
 		return ""

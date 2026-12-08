@@ -10,6 +10,8 @@ extends RefCounted
 #                       onto the gauge (the "Hey!", a phone event, 0.8 s)
 #   chevrons            where they are about to go (the "Ooh!" dash)
 #   a wide thin circle  the leash's next length, round your human (the reel)
+#   a ring on a place   what her mood wants, in its colour: a critter to
+#                       chase, your human's feet to hide at, shade to rest in
 #
 # The colour says what kind: temper saffron turning red, the correction red,
 # a phone event ink white, a mood its own colour (systems/mood.gd TINT). Every
@@ -132,3 +134,26 @@ static func reach(gb: ShapeBatch, c: Vector2, r: float, col: Color) -> void:
 	var step := TAU / float(REEL_DASHES)
 	for k in range(REEL_DASHES):
 		stroke(gb, c, r, REEL_W, step * float(k), step * 0.55, 2, col)
+
+
+# An axis-aligned ellipse outline, with the dark edge, half-axes h.
+static func ellipse(gb: ShapeBatch, c: Vector2, h: Vector2, w: float, col: Color) -> void:
+	var e := Color(0.05, 0.04, 0.08, EDGE * col.a)
+	for pass_col: Color in [e, col]:
+		var ww := w + EDGE_W * 2.0 if pass_col == e else w
+		var prev := c + Vector2(h.x, 0.0)
+		for k in range(1, SEGS + 1):
+			var ang := TAU * float(k) / float(SEGS)
+			var p := c + Vector2(cos(ang) * h.x, sin(ang) * h.y)
+			gb.line(prev, p, pass_col, ww)
+			prev = p
+
+
+# An axis-aligned box outline, with the dark edge, half-size h.
+static func box(gb: ShapeBatch, c: Vector2, h: Vector2, w: float, col: Color) -> void:
+	var e := Color(0.05, 0.04, 0.08, EDGE * col.a)
+	var pts := [c + Vector2(-h.x, -h.y), c + Vector2(h.x, -h.y), c + Vector2(h.x, h.y), c + Vector2(-h.x, h.y)]
+	for pass_col: Color in [e, col]:
+		var ww := w + EDGE_W * 2.0 if pass_col == e else w
+		for k in range(4):
+			gb.line(pts[k], pts[(k + 1) % 4], pass_col, ww)
