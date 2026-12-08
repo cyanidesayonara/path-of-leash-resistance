@@ -223,9 +223,11 @@ const GIVE_LAT := 150.0        # px across the path a full pull leads them
 const GIVE_FWD := 0.35         # pulled their way: up to this much quicker
 const GIVE_BACK := 0.65        # pulled back: up to this much slower
 const PULL_EASE := 2.5         # 1/s: how fast the felt pull follows the rope
-const PATIENCE_HARD := 900.0   # tension above which patience drains
-const PATIENCE_DRAIN := 0.14   # per second at a hard pull
-const PATIENCE_REFILL := 0.18  # per second with the leash slack
+const PATIENCE_HARD := 760.0   # tension above which patience drains (leading is full at GIVE_FULL)
+const PATIENCE_DRAIN := 0.17   # per second at a hard pull
+const PATIENCE_BACK := 1.25    # drain times this when she pulls them back the way they came
+const PATIENCE_REFILL := 0.12  # per second with the leash easy
+const PATIENCE_EASE := 1.2     # s the leash must stay easy before patience builds back, so tugging adds up
 const PATIENCE_WARN := 0.45    # below this they glance up and grumble
 const CORRECT_WARN := 0.8      # the "Hey!" telegraph, as every owner event
 const CORRECT_HAUL := 240.0    # px/s they step back with
@@ -246,6 +248,7 @@ const BROWSE_PACE := 0.55      # of WALK_SPEED, ambling after her in a gallery
 var felt_pull := Vector2.ZERO
 var _pull_now := Vector2.ZERO
 var patience := 1.0
+var easy_t := 0.0              # s the leash has been easy
 # the away column is carrying them south. Refreshed while they stand in it.
 var march_t := 0.0
 # on Montjuïc they wear a sunhat, until a gust takes it (montjuic.blow_hat)
@@ -557,10 +560,13 @@ func _converse(delta: float) -> void:
 	var t := felt_pull.length()
 	if t > PATIENCE_HARD and grace_t <= 0.0:
 		var fwd := Vector2(0.0, 1.0 if homeward else -1.0)
-		var back := 1.5 if felt_pull.dot(fwd) < 0.0 else 1.0
+		var back := PATIENCE_BACK if felt_pull.dot(fwd) < 0.0 else 1.0
 		patience -= PATIENCE_DRAIN * clampf(t / PATIENCE_HARD, 1.0, 2.0) * back * delta
+		easy_t = 0.0
 	elif not strain:
-		patience = minf(1.0, patience + PATIENCE_REFILL * delta)
+		easy_t += delta
+		if easy_t >= PATIENCE_EASE:
+			patience = minf(1.0, patience + PATIENCE_REFILL * delta)
 	if patience < PATIENCE_WARN:
 		# looking up from the phone: the first warning is a mutter, then a
 		# glance at her every couple of seconds
