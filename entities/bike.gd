@@ -166,6 +166,16 @@ static func keep_right(lo: float, hi: float, up: bool, h: float) -> float:
 	return lerpf(mid + inset * 0.5, hi - inset, h) if up else lerpf(lo + inset, mid - inset * 0.5, h)
 
 
+# Where the rider was going: along their line at their speed. A save reads
+# this, not `vel`: a rider swerving round your human was still coming at
+# them, and the swerve is the rider seeing it too (main.stumble_saved_phone).
+# One set down without a line (speed 0) has only its velocity.
+func lane_vel() -> Vector2:
+	if speed > 8.0:
+		return axis * speed
+	return vel
+
+
 func lane_keep(lo: float, hi: float) -> void:
 	# kids weave inside a band instead of holding a line
 	band_lo = lo

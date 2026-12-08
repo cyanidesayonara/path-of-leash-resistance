@@ -287,7 +287,7 @@ if [ -z "${SHOTS_ONLY:-}" ]; then
   # the walk itself, played: what the landing page's beat cards show
   play play-mark mark --seed=2
   play play-whirl whirl
-  play play-tug tug --at-freedom --shot-tug
+  play play-save save --level=street --zoom=2.0
 
   # every dog side on, as the films draw her, for the dog cards
   echo "dogs"

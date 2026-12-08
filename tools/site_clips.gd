@@ -7,11 +7,16 @@ extends SceneTree
 #
 #   godot --path . --rendering-method gl_compatibility --fixed-fps 60 \
 #     --resolution 1280x720 --script res://tools/site_clips.gd -- \
-#     --scene=whirl|mark|tug --out=DIR [--level=street] [--every=4] [--zoom=2.4]
+#     --scene=whirl|mark|tug|save --out=DIR [--level=park] [--every=4] [--zoom=2.4]
 #
 #   whirl  she winds the leash round a lamppost and pulls away until your
 #          human whirls off it and is flung
 #   mark   she leads your human off his line to a post and marks it
+#   save   (--level=street) your human, heading for one of La Rambla's bike
+#          crossings, says "Ooh!" and dashes into it as a bike comes along
+#          the lane; she digs in and yanks him back out of its way. His dash
+#          is put on cue (the same event, telegraph and dash a walk rolls) and
+#          the bike sent along on time; her part is real input
 #   tug    off the leash, a tug-of-war over a rope toy: dug in through the
 #          other dog's heave, pulling away while it rests (needs --at-freedom
 #          --shot-tug after the scene's own arguments)
@@ -80,6 +85,8 @@ func _run() -> void:
 			ok = await _mark()
 		"tug":
 			ok = await _tug()
+		"save":
+			ok = await _save()
 	_press(Vector2.ZERO, false)
 	print("CLIP %s %s frames=%d" % [scene, "ok" if ok else "FAILED", shots])
 	quit(0 if ok else 1)
@@ -206,9 +213,10 @@ func _mark() -> bool:
 	return marked
 
 
-# one frame of walking at heel: toward a spot just ahead of your human
-func _heel() -> void:
-	var spot: Vector2 = m.human.global_position + Vector2(0.0, -50.0)
+# one frame of walking at heel: toward a spot by your human (ahead of him
+# unless told otherwise)
+func _heel(at := Vector2(0.0, -50.0)) -> void:
+	var spot: Vector2 = m.human.global_position + at
 	var d: Vector2 = spot - m.dog.global_position
 	_press(d.normalized() * clampf(d.length() / 40.0, 0.0, 1.0), false)
 	await _frame()
@@ -228,6 +236,96 @@ func _post_ahead() -> Vector2:
 		if best.x == INF or ahead < at.y - best.y:
 			best = p
 	return best
+
+
+# --- save ------------------------------------------------------------------
+
+const SAVE_LEAD := 210.0      # px short of the crossing your human starts
+const SAVE_BIKE := 560.0      # px/s along the lane
+const SAVE_DASH := 260.0      # how far ahead he dashes, into the lane
+const SAVE_REEL := 230.0      # slack enough for his dash to get up to speed
+# where she trots, behind him, so the rope is slack when he goes
+const SAVE_HEEL := Vector2(18.0, 60.0)
+# the bike sets off when he dashes, this far along its lane short of him:
+# it reaches his line a moment after she has yanked him back
+const SAVE_BIKE_LEAD := 620.0
+const SAVE_REACT := 0.15     # s from his dash to her dig-in
+
+
+func _save() -> bool:
+	if m.lane_ys.is_empty():
+		print("CLIP no bike crossing on this walk")
+		return false
+	# the nearest crossing ahead of the start
+	var lane := -INF
+	for ly: float in m.lane_ys:
+		if ly < m.human.global_position.y and ly > lane:
+			lane = ly
+	if lane == -INF:
+		return false
+	# the lanes ride on cue for this scene, nothing else crossing
+	for ls: Dictionary in m.lane_state:
+		ls.t = 999.0
+		ls.phase = 0
+	for b in m.get_tree().get_nodes_in_group("bikes"):
+		b.queue_free()
+	var x: float = m._cam_x()
+	m.human.global_position = Vector2(x, lane + SAVE_LEAD)
+	m.dog.global_position = m.human.global_position + SAVE_HEEL
+	m.leash_len = SAVE_REEL
+	m.set_leash_target(SAVE_REEL)
+	m.leash.resnap()
+	m.human.event_timer = 999.0
+	# on him and the lane he is heading into, where the bike comes along
+	cam_human = 0.85
+	cam_lift = 55.0
+	# she trots at his heel, behind him
+	for k in range(50):
+		await _heel(SAVE_HEEL)
+	# "Ooh!": the walk's own dash event, 0.8 s telegraphed
+	m.human.pending_event = m.human.HState.DASH
+	m.human.pending_bench = false
+	m.human._show_bubble(I18n.t("w_ooh"))
+	m.human.telegraph_t = 0.8
+	var bike_sent := false
+	var react_t := 0.0
+	var dashed := false
+	var t := 0.0
+	while t < 3.0:
+		if not dashed and m.human.state == m.human.HState.DASH:
+			dashed = true
+			m.human.dash_target = m.human.global_position + Vector2(0.0, -SAVE_DASH)
+		if dashed and not bike_sent:
+			bike_sent = true
+			var b := Node2D.new()
+			b.set_script(load("res://entities/bike.gd"))
+			b.position = Vector2(m.human.global_position.x - SAVE_BIKE_LEAD, lane - 6.0)
+			b.z_index = 12
+			b.setup(m, m.dog, m.human, Vector2(SAVE_BIKE, 0.0), "bike")
+			m.add_child(b)
+		if dashed:
+			# she bolts the other way, and digs in as the rope comes tight:
+			# the snap is what yanks him back
+			# she digs in as he goes, a beat after the "Ooh!" fires
+			react_t += 1.0 / FPS
+			_press(Vector2.ZERO, false)
+			if react_t >= SAVE_REACT:
+				Input.action_press("plant")
+			if int(m.saves_done) > 0 or m.human.state == m.human.HState.FALLEN:
+				break
+		else:
+			await _heel(SAVE_HEEL)
+			t += 1.0 / FPS
+			continue
+		await _frame()
+		t += 1.0 / FPS
+	var saved: bool = int(m.saves_done) > 0 and m.human.state != m.human.HState.FALLEN
+	for k in range(40):
+		await _frame()
+	Input.action_release("plant")
+	for k in range(50):
+		await _heel(SAVE_HEEL)
+	return saved
 
 
 # --- tug -------------------------------------------------------------------

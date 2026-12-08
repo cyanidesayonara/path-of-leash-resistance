@@ -12,6 +12,30 @@ pass; "Feel" is what Santtu plays to accept it.
 
 Last updated 2026-12-08.
 
+## Now: 1.83, the core mechanics to the standard of the rest
+
+Santtu, 2026-12-08: the game is finished enough to release as a full game;
+bring the older core mechanics up to the same standard first, then the
+CrazyGames portal build.
+
+1. **Leash and saves:** the dug-in snap and saves read against the rider's
+   line (PR for 2026-12-08, `test_saves.gd`). Done is a save you can make on
+   purpose: "Ooh!", dig in, "Whoa there!", nice save, the bike past. Next in
+   this vein, if play asks for it: whether a wound pole should snap him back
+   too (today only her dig-in does, and the hard cap as before).
+2. **Your human's annoyance, telegraphed:** patience shown on them as it
+   runs down (PoLR 2's head going yellow, then red), so the "Hey!" correction
+   can be read coming and planted against, per the "predictable but dumb"
+   pillar. Done is a correction a player sees coming in a playtest.
+3. **Dog moods:** scared, barky, zoomies and flat each read at a glance and
+   change play enough to matter.
+4. **CrazyGames portal build:** a separate export with their Godot SDK
+   (gameplay start/stop, the Data module for saves, their mute setting), the
+   first download under 50 MB (20 MB for their mobile homepage), covers at
+   1920x1080, 800x1200 and 800x800, silent 15-20 s previews in 1080p
+   landscape and portrait (`tools/site_clips.gd` can film them). Basic
+   launch first; whether the Full launch carries their ads is Santtu's.
+
 ## Now: chases and bosses that live in their world
 
 Santtu, 2026-12-01: polish gameplay and mechanics now the campaign is done;
@@ -115,9 +139,8 @@ standard as the rest of the game.
 7. **Website:** Santtu wants more work on the site. First, chosen
    2026-12-08: gameplay at the top of the landing page. The three beat cards
    open on clips played with real input (`tools/site_clips.gd`: a mark, a
-   whirl and fling, a tug-of-war won). Next on this track: a bike save clip
-   (it needs your human moving faster than a walk when she digs in, so a
-   scene that stages an "Ooh!" lurch), the press kit built around the
+   whirl and fling, a tug-of-war won; the bike save replaced the tug in
+   1.83's leash fix). Next on this track: the press kit built around the
    clips, the walk pages and the Catalan and Spanish pages checked on a
    phone, and a domain (Santtu's to buy).
 8. **1.8 finishing pass (v1.80 live 2026-12-06):** Done. City-map walk select

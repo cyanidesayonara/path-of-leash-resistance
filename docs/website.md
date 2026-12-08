@@ -76,13 +76,16 @@ own side-on dog, on a transparent background) and the icon from
 `tools/make_icon.gd`.
 
 The landing page's three beat cards each open on a gameplay clip
-(`img/play-mark.webp`, `play-whirl.webp`, `play-tug.webp`): the walk played
+(`img/play-save.webp`, `play-whirl.webp`, `play-mark.webp`): the walk played
 through the real input actions by `tools/site_clips.gd` (a scene a run: she
-marks a tree, whirls your human off one, wins a tug-of-war), filmed at
+digs in and saves your human from a bike on La Rambla, whirls him off a
+tree, marks a tree; `tug` films a tug-of-war, not on the page), filmed at
 1280x720 with the interface off, every fourth frame, and written by
 `frames_to_gif.py` as a 480 px lossy animated WebP (about 300 KB each; as a
 GIF, grass under a moving camera came to 1 MB or more). The mark is filmed
-at `--seed=2`, the cleanest take; the others at the shots' `--seed=1`. To
+at `--seed=2`, the cleanest take; the others at the shots' `--seed=1`. In
+the save, your human's "Ooh!" dash is put on cue and the bike sent along on
+time; her dig-in is real input and the save is the game's own. To
 film one alone:
 
 ```
