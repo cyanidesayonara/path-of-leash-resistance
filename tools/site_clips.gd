@@ -248,7 +248,7 @@ const SAVE_REEL := 230.0      # slack enough for his dash to get up to speed
 const SAVE_HEEL := Vector2(18.0, 60.0)
 # the bike sets off when he dashes, this far along its lane short of him:
 # it reaches his line a moment after she has yanked him back
-const SAVE_BIKE_LEAD := 820.0
+const SAVE_BIKE_LEAD := 620.0
 const SAVE_REACT := 0.15     # s from his dash to her dig-in
 
 
@@ -276,8 +276,9 @@ func _save() -> bool:
 	m.set_leash_target(SAVE_REEL)
 	m.leash.resnap()
 	m.human.event_timer = 999.0
-	cam_human = 0.6
-	cam_lift = 30.0
+	# on him and the lane he is heading into, where the bike comes along
+	cam_human = 0.85
+	cam_lift = 55.0
 	# she trots at his heel, behind him
 	for k in range(50):
 		await _heel(SAVE_HEEL)
