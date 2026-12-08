@@ -226,10 +226,11 @@ func _test_effects_bounded() -> void:
 	_check(float(scared["vig"]) * float(scared["tight"])
 		> float((Mood.GRADE[Mood.M.HAPPY] as Dictionary)["vig"]) * 3.0,
 		"SCARED genuinely shortens how far you can see")
-	# and barky really must be red
+	# barky sees red leaning magenta, its ring's colour, never orange (the
+	# temper's): red well over green, blue over green
 	var barky_tint: Vector3 = (Mood.GRADE[Mood.M.BARKY] as Dictionary)["tint"]
-	_check(barky_tint.x > barky_tint.y * 1.3 and barky_tint.x > barky_tint.z * 1.3,
-		"BARKY sees red (%s)" % barky_tint)
+	_check(barky_tint.x > barky_tint.y * 1.25 and barky_tint.x > barky_tint.z and barky_tint.z > barky_tint.y,
+		"BARKY sees magenta-red (%s)" % barky_tint)
 	# and the multipliers actually interpolate rather than snapping on
 	var m := _fresh()
 	m.bump(Mood.M.TIRED, 1.0)
