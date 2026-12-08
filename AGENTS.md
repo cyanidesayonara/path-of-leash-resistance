@@ -183,6 +183,14 @@ explain every changed snapshot line; this does not relax the refactor rule.
   `WAIT_MAX` while she does her business, and the reel's random clicks are
   scaled by patience, so walking nicely earns slack. Test:
   `tests/test_leash_conversation.gd`.
+- **Ground signs** (`systems/ground_signs.gd`): what is about to happen to
+  the dog or your human, on the ground round their feet in one grammar: a
+  ring that fills is something building (your human's temper, her mood
+  brewing; a mood that is on empties as it wears off), a ring that closes is
+  something about to land (the "Hey!", a phone event), chevrons where a dash
+  goes, a wide dashed circle the reel's next length. The colour says what
+  kind; each lies at `GroundSigns.Z`, under the leash. A new telegraph uses
+  these, not a new shape. Test: `tests/test_ground_signs.gd`.
 - **Human events** are telegraphed with a speech bubble 0.8s before firing.
   Never add an untelegraphed hazard to the human - predictable-but-dumb is
   the design contract (see PROJECT.md pillars).

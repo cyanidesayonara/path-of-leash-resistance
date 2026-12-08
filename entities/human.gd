@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 const HumanLook := preload("res://entities/human_appearance.gd")
+const GroundSigns := preload("res://systems/ground_signs.gd")
 const SkyLook := preload("res://systems/sky.gd")
 
 # The human. Dead weight with a phone. Walks north on autopilot,
@@ -75,6 +76,11 @@ var state_t := 0.0
 var event_timer := 4.0
 var telegraph_t := 0.0
 var pending_event: HState = HState.STOPPED
+# a dash is decided as it is telegraphed, so the ground can show where to:
+# the offset from where they stand (or the bench) it bolts for
+var pending_dash_off := Vector2.ZERO
+var pending_dash_bench: Variant = null
+var pending_dash_set := false
 # A hazard may reserve the bubble for its warning beat. Owner events and the
 # reel wait, so the promised warning cannot be overwritten before it lands.
 var external_warning_t := 0.0
@@ -89,6 +95,7 @@ var reel_timer := 5.0
 # The reel is telegraphed like every other owner event: "Click!" first, and
 # the new length only REEL_WARN later, so the change never lands unseen.
 const REEL_WARN := 0.8
+const TELEGRAPH := 0.8         # s every event is telegraphed before it fires
 var reel_pending_t := 0.0
 var reel_pending_len := 0.0
 var whirl_pole := Vector2.ZERO
@@ -225,21 +232,14 @@ const CORRECT_HAUL := 240.0    # px/s they step back with
 const CORRECT_REEL := 0.65     # the leash, cut to this much of its length
 const CORRECT_REST := 0.7      # patience after a correction
 const CORRECT_GRACE := 8.0     # s after a correction before patience drains again
-# their temper, on the ground round their feet: a ring that fills round them
-# as patience runs down, yellow turning red, then through the "Hey!" a red
-# ring closing in on them, the yank landing as it closes
-const ANNOY_SHOW := 0.8        # patience below which the ring begins
+# their temper, on the ground round their feet (systems/ground_signs.gd): a
+# gauge that fills as patience runs down, saffron turning red, then through
+# the "Hey!" a red ring closing in, the yank landing as it closes
+const ANNOY_SHOW := 0.8        # patience below which the gauge begins
 const ANNOY_RED := 0.15        # patience at which it is full and red
 const ANNOY_R := 26.0          # px, the ring's radius round their feet
-const ANNOY_W := 2.5           # px, its width as it starts
-const ANNOY_W_FULL := 5.0      # px, its width when full
-const ANNOY_TRACK := 0.16      # alpha of the empty ring it fills
-const ANNOY_HEY_R := 46.0      # px, the closing ring's radius as the "Hey!" starts
-const ANNOY_FLASH := 9.0       # Hz of the closing ring's pulse
-const ANNOY_SEGS := 32         # segments in a full ring
-const ANNOY_Z := 4             # under the leash (z 5), over the ground
-const ANNOY_YELLOW := Color("ffb020")
-const ANNOY_HOT := Color(0.94, 0.20, 0.16)
+const ANNOY_FLASH := 9.0       # Hz of the closing red ring's pulse
+const REACH_ALPHA := 0.55      # the reel's next length, at its strongest
 const WAIT_MAX := 4.0          # s they wait while she does her business
 const BROWSE_NEAR := 110.0     # px from the dog a detour gallery's browser stops
 const BROWSE_PACE := 0.55      # of WALK_SPEED, ambling after her in a gallery
@@ -270,12 +270,8 @@ func setup(m: Node2D) -> void:
 
 func _ready() -> void:
 	z_index = 10
-	# the temper ring lies on the ground, under the leash (z 5): its own node
-	_ground = Node2D.new()
-	_ground.z_as_relative = false
-	_ground.z_index = ANNOY_Z
-	_ground.draw.connect(_draw_ground)
-	add_child(_ground)
+	# their signs lie on the ground, under the leash (z 5): their own node
+	_ground = GroundSigns.attach(self, _draw_ground)
 	collision_layer = 4
 	collision_mask = 1
 	wobble_seed = randf() * 10.0
@@ -587,54 +583,57 @@ static func annoyance_of(pat: float) -> float:
 	return clampf((ANNOY_SHOW - pat) / (ANNOY_SHOW - ANNOY_RED), 0.0, 1.0)
 
 
-# The ring's colour for a patience and a "Hey!" telegraph, alpha its strength.
+# The temper ring's colour for a patience and a "Hey!" telegraph, alpha its
+# strength.
 static func annoyance_tint(pat: float, hey_t: float, tsec: float) -> Color:
+	var hot := GroundSigns.TEMPER_RED
 	if hey_t > 0.0:
 		var f := 0.75 + 0.25 * sin(tsec * TAU * ANNOY_FLASH)
-		return Color(ANNOY_HOT.r, ANNOY_HOT.g, ANNOY_HOT.b, f)
+		return Color(hot.r, hot.g, hot.b, f)
 	var a := annoyance_of(pat)
 	if a <= 0.0:
-		return Color(ANNOY_YELLOW.r, ANNOY_YELLOW.g, ANNOY_YELLOW.b, 0.0)
+		return Color(hot.r, hot.g, hot.b, 0.0)
 	# yellow through the first half, red by the end
-	var c := ANNOY_YELLOW.lerp(ANNOY_HOT, smoothstep(0.45, 1.0, a))
+	var c := GroundSigns.TEMPER_YELLOW.lerp(hot, smoothstep(0.45, 1.0, a))
 	return Color(c.r, c.g, c.b, 0.55 + 0.4 * a)
 
 
-# The closing ring's radius through the "Hey!": from ANNOY_HEY_R as it starts
-# down to the gauge ring as the yank lands.
+# The closing red ring's radius through the "Hey!": wide as it starts, onto
+# the gauge as the yank lands.
 static func hey_ring_radius(hey_t: float) -> float:
-	return lerpf(ANNOY_R, ANNOY_HEY_R, clampf(hey_t / CORRECT_WARN, 0.0, 1.0))
+	return GroundSigns.closing_radius(ANNOY_R, hey_t, CORRECT_WARN)
 
 
-func _draw_annoyance(gb: ShapeBatch) -> void:
+# Whether anything is on the ground round them this frame.
+func has_ground_sign() -> bool:
+	if state == HState.WHIRL:
+		return false
+	return correct_t > 0.0 or telegraph_t > 0.0 or reel_pending_t > 0.0 or annoyance_of(patience) > 0.0
+
+
+func _draw_ground(gb: ShapeBatch) -> void:
+	if not has_ground_sign():
+		return
 	var tc := AnimClock.msec() / 1000.0
-	var col := annoyance_tint(patience, correct_t, tc)
-	if col.a <= 0.0:
-		return
-	# angles fixed to the world, not to the way they face: it fills clockwise
-	# from twelve o'clock on screen
-	var a0 := -PI * 0.5 - rotation
+	var a0 := GroundSigns.top(rotation)
+	# the reel's next length, under everything else: her reach once it lands
+	if reel_pending_t > 0.0:
+		var u := 1.0 - reel_pending_t / REEL_WARN
+		var ink := GroundSigns.PHONE
+		GroundSigns.reach(gb, Vector2.ZERO, reel_pending_len, Color(ink.r, ink.g, ink.b, REACH_ALPHA * smoothstep(0.0, 0.3, u)))
 	if correct_t > 0.0:
-		# the gauge, full, and the ring closing onto it
-		_ring_arc(gb, ANNOY_R, ANNOY_W_FULL, a0, TAU, ANNOY_SEGS, Color(col.r, col.g, col.b, 0.5))
-		_ring_arc(gb, hey_ring_radius(correct_t), ANNOY_W_FULL + 1.0, a0, TAU, ANNOY_SEGS, col)
+		GroundSigns.closing(gb, Vector2.ZERO, ANNOY_R, correct_t, CORRECT_WARN, annoyance_tint(patience, correct_t, tc))
 		return
-	var fill := annoyance_of(patience)
-	var w := lerpf(ANNOY_W, ANNOY_W_FULL, fill)
-	_ring_arc(gb, ANNOY_R, ANNOY_W, a0, TAU, ANNOY_SEGS, Color(col.r, col.g, col.b, ANNOY_TRACK))
-	_ring_arc(gb, ANNOY_R, w, a0, TAU * fill, maxi(1, int(ceil(float(ANNOY_SEGS) * fill))), col)
-
-
-# An arc as quads sharing their edges, so it has no seams where lines would
-# leave notches: n quads from angle a0 through sweep.
-static func _ring_arc(gb: ShapeBatch, r: float, w: float, a0: float, sweep: float, n: int, col: Color) -> void:
-	var ri := r - w * 0.5
-	var ro := r + w * 0.5
-	var d := Vector2.from_angle(a0)
-	for k in range(n):
-		var e := Vector2.from_angle(a0 + sweep * float(k + 1) / float(n))
-		gb.quad(d * ri, d * ro, e * ro, e * ri, col)
-		d = e
+	GroundSigns.gauge(gb, Vector2.ZERO, ANNOY_R, a0, annoyance_of(patience), annoyance_tint(patience, 0.0, tc))
+	if telegraph_t > 0.0:
+		# a phone event coming: the white ring closes on them, and a dash
+		# shows where they will bolt
+		var ink := GroundSigns.PHONE
+		GroundSigns.closing(gb, Vector2.ZERO, ANNOY_R, telegraph_t, TELEGRAPH, ink,
+			annoyance_of(patience) <= 0.0)
+		if pending_event == HState.DASH and pending_dash_set:
+			var to := (pending_dash_at() - global_position).rotated(-rotation)
+			GroundSigns.chevrons(gb, Vector2.ZERO, to, ANNOY_R + 8.0, 1.0 - telegraph_t / TELEGRAPH, ink)
 
 
 func _correct() -> void:
@@ -983,7 +982,7 @@ func _match_events(delta: float) -> void:
 		bar_done = true
 		bar_armed = true
 		_show_bubble(I18n.t("w_ooh_look_at_the_replay"))
-		telegraph_t = 0.8
+		telegraph_t = TELEGRAPH
 
 
 func _fire_bar() -> void:
@@ -1038,6 +1037,7 @@ func _events(delta: float) -> void:
 			_show_bubble(I18n.t("w_typing_a_reply"))
 		elif roll < 0.5:
 			pending_event = HState.DASH
+			_pick_dash()
 			_show_bubble(I18n.t("w_ooh"))
 		elif roll < 0.62:
 			pending_event = HState.SELFIE
@@ -1051,8 +1051,9 @@ func _events(delta: float) -> void:
 		else:
 			pending_event = HState.DASH
 			pending_bench = true
+			_pick_dash()
 			_show_bubble(I18n.t("w_so_tired"))
-		telegraph_t = 0.8
+		telegraph_t = TELEGRAPH
 
 
 func _fire_event() -> void:
@@ -1089,8 +1090,11 @@ func _fire_event() -> void:
 			var de: Vector2 = main.walk_edges(global_position.y)
 			var lo: float = de.x + 40.0
 			var hi: float = de.y - 40.0
+			if not pending_dash_set:
+				_pick_dash()
+			pending_dash_set = false
 			if pending_bench:
-				var b = main.nearest_bench(global_position)
+				var b = pending_dash_bench
 				if b == null:
 					state = HState.STOPPED
 					state_t = 2.0
@@ -1102,9 +1106,30 @@ func _fire_event() -> void:
 			else:
 				state = HState.DASH
 				state_t = 1.2
-				var off := Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, -0.3)).normalized() * randf_range(130.0, 210.0)
-				dash_target = global_position + off
+				dash_target = global_position + pending_dash_off
 				dash_target.x = clampf(dash_target.x, lo, hi)
+
+
+# Where a dash goes, decided as it is telegraphed: a bench for the tired
+# one, else a bolt up and to one side.
+func _pick_dash() -> void:
+	pending_dash_set = true
+	pending_dash_bench = null
+	if pending_bench:
+		pending_dash_bench = main.nearest_bench(global_position)
+		return
+	pending_dash_off = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, -0.3)).normalized() * randf_range(130.0, 210.0)
+
+
+# Where the telegraphed dash will end, from where they stand now.
+func pending_dash_at() -> Vector2:
+	if pending_bench:
+		return pending_dash_bench as Vector2 if pending_dash_bench != null else global_position
+	var at := global_position + pending_dash_off
+	if main != null and main.has_method("walk_edges"):
+		var de: Vector2 = main.walk_edges(global_position.y)
+		at.x = clampf(at.x, de.x + 40.0, de.y - 40.0)
+	return at
 
 
 func _end_dash() -> void:
@@ -1477,18 +1502,10 @@ func halt(duration: float) -> void:
 func _process(_delta: float) -> void:
 	queue_redraw()
 	# the ground node draws only while there is a ring, and once more to clear it
-	var ring := state != HState.WHIRL and (correct_t > 0.0 or annoyance_of(patience) > 0.0)
+	var ring := has_ground_sign()
 	if ring or _ground_drawn:
 		_ground.queue_redraw()
 	_ground_drawn = ring
-
-
-func _draw_ground() -> void:
-	if state == HState.WHIRL:
-		return
-	var gb := ShapeBatch.new(_ground)
-	_draw_annoyance(gb)
-	gb.flush()
 
 
 # the stand-in canvas for this node's drawing, made fresh each _draw

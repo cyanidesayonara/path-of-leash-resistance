@@ -6,6 +6,7 @@ extends CharacterBody2D
 const SPEED := 330.0
 const ACCEL := 2400.0
 const Surfaces := preload("res://world/surfaces.gd")
+const GroundSigns := preload("res://systems/ground_signs.gd")
 
 # what she is recoloured to as stone: shadow to light, by her own colours' value
 const STONE_LO := Color(0.66, 0.64, 0.60)
@@ -538,6 +539,36 @@ func is_tumbling() -> bool:
 func _process(_delta: float) -> void:
 	_tick_quirk()
 	queue_redraw()
+	# her mood on the ground under her: the player's dog only, its own node
+	# under the leash, drawn only while there is a ring and once to clear it
+	var ring := mood_sign_shown()
+	if ring and _ground == null:
+		_ground = GroundSigns.attach(self, _draw_ground)
+	if _ground != null and (ring or _ground_drawn):
+		_ground.queue_redraw()
+	_ground_drawn = ring
+
+
+const MOOD_R := 24.0           # px, her mood ring's radius
+const MOOD_BREW_A := 0.5       # alpha of a mood brewing
+const MOOD_ON_A := 0.9         # alpha of a mood that is on
+var _ground: Node2D
+var _ground_drawn := false
+
+
+func mood_sign_shown() -> bool:
+	return main != null and main.get("dog") == self and main.get("mood") != null 		and main.started and not main.tutorial_mode and int(main.mood.sign_mood()) != 0
+
+
+func _draw_ground(gb: ShapeBatch) -> void:
+	if not mood_sign_shown():
+		return
+	var md: int = main.mood.sign_mood()
+	var on: bool = int(main.mood.active) != 0
+	var tint: Color = main.mood.TINT.get(md, Color.WHITE)
+	var col := Color(tint.r, tint.g, tint.b, MOOD_ON_A if on else MOOD_BREW_A)
+	GroundSigns.gauge(gb, Vector2.ZERO, MOOD_R, GroundSigns.top(rotation), main.mood.sign_fill(), col,
+		GroundSigns.W_FULL if on else -1.0)
 
 
 # Where in its quirks a dog stood still for `still` seconds is: x the quirk's
