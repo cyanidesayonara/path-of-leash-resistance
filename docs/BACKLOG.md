@@ -48,7 +48,42 @@ CrazyGames portal build.
    play asks: the swing asks only once, because a second swing first needs
    the leash unwound from the post (the yard and "Chain them" practice it
    again); the path itself is still plain sand between flowerbeds.
-5. **CrazyGames portal build:** a separate export with their Godot SDK
+5. **A hop:** Santtu, 2026-12-09: a hop button. She hops up onto a ledge
+   rather than mounting it by running along it with the zoomies (the least
+   discoverable move in the First Walk), and hops a short distance over low
+   things: a kerb, a puddle, a bench's end, a bollard. Your human still goes
+   round or barrels through, so the rope catches on what she cleared, which
+   is the leash game working for it. How far and how high comes from each
+   dog (her agility stat and her size: a podenco clears a bench, a
+   chihuahua a kerb). First a short design note in `docs/` (which things
+   are hoppable and how a walk says so, the rope while she is in the air,
+   how a hop meets dig in and the zoomies, the key, pad and touch button),
+   then a prototype on one walk with a ledge and low furniture, played with
+   real input before it spreads. Done is the note agreed, and the prototype walk
+   played and accepted; every other walk's hoppables are their own items.
+6. **The tricks, reviewed:** Santtu, 2026-12-09: the brink, the grind and
+   the other tricks fun and a little challenging but doable, and any we no
+   longer need cut. Claude's critique to start from, settled by play:
+   - The brink (`systems/teeter.gd`) began as a fair warning before falling
+     into a hole; as a trick it is one press away from the water and mostly
+     happens by accident. Proposed: keep the save as hazard feedback, take
+     it out of the combo list and the First Walk's lessons.
+   - The ledge run (`systems/grind.gd`) keeps its balance, which is real
+     skill (a fixed wobble you learn), and gets the hop as its way on.
+   - The swing and tetherball are the rope's own tricks and the best of
+     them; their snag is the wrap a swing leaves on the post, which leaves
+     her a short rope until she backs round it. Make that quicker or
+     clearer, never fake the rope.
+   - Combos reward chains, but most walks have one or two trick spots, so a
+     combo rarely matters outside a dare: either more spots on the walks
+     that suit them or less weight on the combo.
+   - Beyond tricks, the same look at moods (rare outside chases, item 3),
+     leading your human (works, but few walks ask for it) and the reel's
+     "Click!" (random, and nothing to do about it).
+   Done is a playtest note per mechanic (kept, changed or cut, and why),
+   the changes landed one per PR, and the First Walk's lessons updated to
+   match.
+7. **CrazyGames portal build:** a separate export with their Godot SDK
    (gameplay start/stop, the Data module for saves, their mute setting), the
    first download under 50 MB (20 MB for their mobile homepage), covers at
    1920x1080, 800x1200 and 800x800, silent 15-20 s previews in 1080p
