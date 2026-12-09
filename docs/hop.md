@@ -15,8 +15,9 @@ One button: she hops a short way in the direction she is moving (or facing,
 standing still). A hop is a tap, never held, and always the same shape for
 the same dog, so it can be learned.
 
-- **Short and quick:** about 0.35 s in the air and 70 to 130 px along the
-  ground, depending on the dog. She cannot steer in the air; she lands where
+- **Short and quick:** about 0.35 s in the air and 55 to 95 px along the
+  ground, depending on the dog. Modest on purpose: most dogs are not big
+  leapers (Santtu, 2026-12-09). She cannot steer in the air; she lands where
   she meant to.
 - **Over low things:** while she is up, she passes over what a dog can clear
   (below). She lands on her feet and runs on.
@@ -36,15 +37,16 @@ things that stop both of them on foot, which she alone can hop. While she is
 in the air her collision mask drops `HOP_LAYER` (and `LOW_LAYER`); everything
 on layer 1 stays solid to her always.
 
-Hoppable (by height class, so a dog's reach decides):
+Hoppable, by height, so a dog's size decides (Santtu, 2026-12-09: about
+knee to waist height at most, and the small dogs not even that):
 
-| Class  | Things                                                             |
-|--------|--------------------------------------------------------------------|
-| low    | kerbs and path edges, puddles and mud patches, fallen trunks     |
-| medium | bollards and hydrants, a bench's end, planter rims, low walls, the agility course's jumps |
-| high   | a whole bench, café chairs                                         |
+| Class  | Things                                                         | Who clears it |
+|--------|----------------------------------------------------------------|---------------|
+| low    | kerbs and path edges, puddles and mud patches, fallen trunks   | every dog     |
+| medium | bollards and hydrants, planter rims, low walls, the agility course's jumps | medium and large dogs |
 
-Never hoppable: buildings and walls, stalls and vans, trees and lampposts
+Never hoppable: benches, chairs and anything else higher than a bollard,
+buildings and walls, stalls and vans, trees and lampposts
 (the rope's own poles: hopping them would make swings and tetherball
 pointless), fences, water wider than a puddle, people and animals, bikes and
 traffic. A hop into one of these is cut short against it, as a run is: a
@@ -78,8 +80,8 @@ rope and stumble over it, as on any walk. Things that already give way
 
 ## How it meets the other verbs
 
-- **Zoomies:** a hop with the zoomies on is a leap, 1.4 times as long. The
-  only way a small dog clears a medium thing.
+- **Zoomies:** a hop with the zoomies on goes 1.3 times as far, never
+  higher: a small dog still clears only low things.
 - **Dig in:** planted, she does not hop. A hop is the opposite of planting.
 - **Tumbling, a brink, a squat, a carry:** no hop while tumbling, teetering,
   squatting or with something big in her mouth (the tug rope).
@@ -96,21 +98,20 @@ rope and stumble over it, as on any walk. Things that already give way
 
 ## Each dog
 
-Reach is her size and her agility stat (`Game.STAT_NAMES`; training raises
-it, so a dog can learn to clear more). Starting points:
+Reach is her size, and a little of her agility stat (`Game.STAT_NAMES`):
+each agility level adds about 5 px of length, never height. Starting points:
 
-| Dog   | Breed              | Size   | Length | Clears  |
-|-------|--------------------|--------|--------|---------|
-| Tito  | Chihuahua          | small  | 70 px  | low; medium with the zoomies |
-| Mochi | French bulldog     | small  | 70 px  | low; medium with the zoomies |
-| Perla | Ratonero bodeguero | small  | 90 px  | low and medium |
-| Millie| Mongrel            | medium | 95 px  | low and medium |
-| Bruna | Gos d'atura        | medium | 105 px | low and medium |
-| Pipa  | Galgo              | large  | 120 px | low and medium; high with the zoomies |
-| Duna  | Podenco            | large  | 130 px | low, medium and high |
+| Dog    | Breed              | Size   | Length | Clears          |
+|--------|--------------------|--------|--------|-----------------|
+| Tito   | Chihuahua          | small  | 55 px  | low             |
+| Mochi  | French bulldog     | small  | 55 px  | low             |
+| Perla  | Ratonero bodeguero | small  | 65 px  | low             |
+| Millie | Mongrel            | medium | 75 px  | low and medium  |
+| Bruna  | Gos d'atura        | medium | 80 px  | low and medium  |
+| Pipa   | Galgo              | large  | 95 px  | low and medium  |
+| Duna   | Podenco            | large  | 95 px  | low and medium  |
 
-Each agility level adds about 8 px and, at level 3, one height class. The
-wardrobe's stats card shows the hop's reach beside agility.
+The wardrobe's stats card shows the hop's reach beside agility.
 
 ## How it reads
 
@@ -125,9 +126,6 @@ wardrobe's stats card shows the hop's reach beside agility.
   walks is a question for the prototype.
 
 ## Controls
-
-The pad's face buttons and the keyboard's left-hand keys are all taken, so
-this needs Santtu's choice (see the open questions). Recommended:
 
 - **Pad:** right shoulder (RB). LB is grab, so the two shoulders become the
   pair of "body" moves.
@@ -148,20 +146,16 @@ both long sides, it has 4 benches and 6 bollards, puddles when it rains
    hauled into it;
 3. a puddle is cleared dry, and a hop into a bench's back is cut short;
 4. the hop at the end of a tight leash is pulled up short;
-5. Tito and Duna are told apart by what they clear.
+5. Tito clears a puddle but not a bollard; Duna clears both.
 
 Tests: a headless `test_hop.gd` for the layer rule, the landing rule, the
 rope, the taut-leash cut and each dog's reach. Then the First Walk gets a hop
 lesson (on its ledge, replacing the zoomies mount) and every other walk's
 hoppables are their own backlog items, one walk at a time.
 
-## Open questions for Santtu
+## Decided (Santtu, 2026-12-09)
 
-1. **The button:** V and RB, or something else? (Swapping dig in off SPACE
-   would free the obvious key, but dig in is the game's oldest verb.)
-2. **The old grind mount:** remove it (one deliberate way on), or keep it
-   alongside the hop?
-3. **High things:** should any dog hop a whole bench, or is medium the cap,
-   so benches stay furniture the leash plays with?
-4. **Over traffic:** hopping a bike or a scooter as a dodge would be a
-   natural save, but this note keeps traffic solid. Later, or never?
+1. The button: RB on a pad, V on the keyboard, a HOP button on touch.
+2. The old grind mount goes: the hop is the one way onto a ledge.
+3. No dog hops a bench: knee to waist height at most, small dogs less.
+4. Traffic stays solid; a hop is never a dodge.
