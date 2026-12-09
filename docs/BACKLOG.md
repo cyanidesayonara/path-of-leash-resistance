@@ -66,9 +66,9 @@ CrazyGames portal build.
    poop to RB), HOP on touch; bollards hoppable on every walk by the medium
    and large dogs; the hop is the only way onto a ledge. Awaiting Santtu's
    play on El Parc. Next, if play asks: kerbs, planter rims and low walls
-   marked per walk; the agility course's jumps made the player's own hop;
-   whether Duna's bench leap (her skill) still fits a game where no dog hops
-   a bench.
+   marked per walk; the agility course's jumps made the player's own hop.
+   Duna's bench leap stays: it is her skill, the one exception to "no dog
+   hops a bench" (Santtu, 2026-12-09).
 6. **The tricks, reviewed:** Santtu, 2026-12-09: the brink, the grind and
    the other tricks fun and a little challenging but doable, and any we no
    longer need cut. Claude's critique to start from, settled by play:
