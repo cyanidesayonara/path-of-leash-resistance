@@ -6,7 +6,7 @@ extends SceneTree
 #   3. TEXT SIZE large => UiScale factor steps up cleanly; settings & controls fit above prompt bar
 #      across 1280x720, 844x390, and 390x844 in both normal and large
 #   4. CONTROLS screen rebinding => rebind_wait_release ignores confirm key release, binds key & pad
-#      actions across all 15 actions, updates InputMap and Prompts.key(), cancels cleanly on ESC, resets cleanly
+#      actions across all 16 actions, updates InputMap and Prompts.key(), cancels cleanly on ESC, resets cleanly
 #   5. Persistence => accessibility settings and rebinds survive save_records() / load_records().
 
 var Flow: GDScript
@@ -306,8 +306,8 @@ func _test_controls_rebinding() -> void:
 	_check(Flow.screen(main) == "controls" and main.in_controls, "plant on CONTROLS opens dedicated controls screen")
 
 	var acts: Array[String] = game.REBIND_ACTIONS
-	_check(acts.size() == 15, "all 15 input actions are registered in REBIND_ACTIONS (%d)" % acts.size())
-	_check(Flow.controls_rows(main).size() == 16, "controls screen lists 15 actions + reset row")
+	_check(acts.size() == 16 and acts.has("hop"), "all 16 input actions, the hop among them, are registered in REBIND_ACTIONS (%d)" % acts.size())
+	_check(Flow.controls_rows(main).size() == acts.size() + 1, "controls screen lists every action + reset row")
 
 	# Select "poop", enter listen mode, ignore stick noise, release SPACE cleanly via rebind_wait_release
 	var poop_i := acts.find("poop")
