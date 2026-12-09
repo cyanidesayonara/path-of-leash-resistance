@@ -89,12 +89,10 @@ static func _station_dressing(m: Node2D, b: ShapeBatch, i: int, vt: float, vb: f
 		return
 	var west := i % 2 == 0
 	# the nose lesson's snack and the poop lesson's grass are on the west
-	# lawn, the brink's pond on the east: the dressing goes the other way
+	# lawn: the dressing goes the other way
 	match String(st.id):
 		"nose", "poop":
 			west = false
-		"teeter":
-			west = true
 	var bx := BED_WEST if west else BED_EAST
 	var bed := Rect2(bx - 56.0, y - 30.0, 112.0, 60.0)
 	b.rect(Rect2(bed.position + Vector2(4.0, 5.0), bed.size), Color(0.0, 0.0, 0.0, 0.14))

@@ -205,7 +205,7 @@ static func tutorial_benches(m: Node2D) -> Array[Rect2]:
 
 
 static func tutorial_pond(m: Node2D) -> Rect2:
-	var y: float = TUT.at("teeter")
+	var y: float = TUT.POND_Y
 	var e: Vector2 = m.walk_edges(y)
 	return Rect2(e.y + 20.0, y - 90.0, TUT_POND_W, 150.0)
 

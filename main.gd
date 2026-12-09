@@ -11163,13 +11163,9 @@ func _hazards(delta: float) -> void:
 				bank_x = (w.position.x - 24.0
 					if absf(human.global_position.x - w.position.x) < absf(human.global_position.x - w.end.x)
 					else w.end.x + 24.0)
-			# A wobble at the water's edge, but ONLY when she arrives at a
-			# proper clip - a stumble, not a toll gate. It never blocks her
-			# getting in (she loves water) and losing it costs nothing but the
-			# combo, so this is pure comedy plus a chance to look graceful.
-			if not dog_wet and not auto_walk and dog.velocity.length() > 210.0:
-				if _dist_to_water_edge(w, dog.global_position) < 26.0:
-					_start_teeter("water", w.get_center())
+			# No brink at the water's edge (docs/trick-review.md): her trot
+			# alone set one off, so every run into the sea wobbled her first.
+			# She loves water; she runs straight in. Holes keep theirs.
 		var was_swim: bool = dog.swimming
 		dog.swimming = dog_wet
 		if dog_wet and not was_swim:

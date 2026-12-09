@@ -196,7 +196,7 @@ func _run() -> void:
 	_check(int(m.tut_step) == TUT.index_of("grind") and m.tut_label.text.ends_with("1/2"), "one ledge run is not the lesson")
 	m.grinds_landed += 1
 	m._tick_tutorial(0.1)
-	_check(int(m.tut_step) == TUT.index_of("teeter"), "two are")
+	_check(int(m.tut_step) == TUT.index_of("combo"), "two are")
 
 	# the poop lesson brings the urge on itself: it never comes on the path
 	_check(m.urge_y < -1.0e8, "on the First Walk the urge never comes by itself")
@@ -241,7 +241,7 @@ func _run() -> void:
 	if kid != null:
 		_check(kid.ladder() == TUT.YARD_LADDER and int(kid.ladder()[0][0]) < int(kid.LADDER[0][0]),
 			"and the First Walk's dares are easier than a walk's")
-	m.tut_step = TUT.index_of("teeter")
+	m.tut_step = TUT.index_of("combo")
 	_check(not m.tut_dares_open(), "no dares before the dare lesson")
 	m.tut_step = TUT.index_of("dare")
 	_check(m.tut_dares_open(), "dares from the dare lesson on")
