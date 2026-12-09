@@ -83,7 +83,7 @@ func _initialize() -> void:
 	_check(p4[1].mult() == 1, "business never raises the multiplier")
 	_tick(p4[1], 3.5)
 	_check(p4[1].active(), "but it keeps the chain alive")
-	p4[1].add("BALANCE", 4)
+	p4[1].add("SAVE", 4)
 	_tick(p4[1], 5.0)
 	_check(p4[0].banks.size() == 1 and p4[0].banks[0].mult == 2 and p4[0].banks[0].score == 92,
 		"banked x2 on 40 + 2 + 4 (got %s)" % [p4[0].banks])

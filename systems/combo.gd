@@ -11,7 +11,7 @@ extends Node
 
 const WINDOW := 4.0
 # the tricks: everything else that scores is business
-const TRICKS := ["POLE SWING", "FLING", "SLINGSHOT", "BALANCE", "SAVE", "BRACED", "AIR CATCH",
+const TRICKS := ["POLE SWING", "FLING", "SLINGSHOT", "SAVE", "BRACED", "AIR CATCH",
 	"AGILITY", "CLOSE SHAVE", "WALKWAY",
 	"LEDGE RUN", "HEDGE RUN", "BENCH GRIND", "WALL WALK", "HANDRAIL",
 	"FIGURE EIGHT", "THREAD THE NEEDLE"]

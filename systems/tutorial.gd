@@ -115,11 +115,6 @@ const STEPS: Array[Dictionary] = [
 		"body": "Tap {hop} by the stone ledge to hop up onto it. Steer against the wobble.",
 	},
 	{
-		"id": "teeter", "refill": true, "reps": 2, "at": -4270.0, "hold": true, "stand": 1,
-		"title": "The brink.",
-		"body": "Run at the pond's edge. When you wobble, steer away from the water.",
-	},
-	{
 		"id": "combo", "refill": true, "at": -4600.0, "hold": true, "bench": true, "yard": true,
 		"title": "Chain them.",
 		"body": "Land a swing then a grind back to back and the combo multiplies your bones.",
@@ -204,6 +199,9 @@ const YARD_EXIT_X := 150.0
 const VAULT_POST_AHEAD := 110.0
 # the grind lesson's ledge (systems/rails.gd)
 const LEDGE_X := 520.0
+# a pond beside the path after the ledge, to splash in: no lesson of its own
+# since the brink at water went (docs/trick-review.md)
+const POND_Y := -4270.0
 const LEDGE_HALF := 150.0
 # the kid's dares in the yard: easier than a walk's (entities/challenger.gd)
 const YARD_LADDER := [[2, 20.0], [3, 20.0], [5, 25.0]]
@@ -324,7 +322,6 @@ static func count_of(m: Node2D, id: String) -> int:
 		"vault": return int(m.vaults_landed)
 		"fling": return int(m.flings_done)
 		"grind": return int(m.grinds_landed)
-		"teeter": return int(m.saves_done)
 		"combo": return int(m.combo.links)
 	return -1
 

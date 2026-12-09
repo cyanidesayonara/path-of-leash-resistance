@@ -204,24 +204,6 @@ func _policy(id: String) -> Array:
 			if _dog().y < y0 - 170.0:
 				phase = 0
 			return ["move_up"] + (["move_right"] if _dog().x < x - 6.0 else []) + _hop_at(x)
-		"teeter":
-			var pond := Rect2()
-			for w: Rect2 in m.water:
-				if absf(w.get_center().y - float(TUT.at("teeter"))) < 300.0:
-					pond = w
-			if m.teeter.active:
-				return ["move_left"]
-			# saved one: step back from the bank and run at it again
-			if int(TUT.done_count(m)) > int(get_meta("brinks", 0)):
-				set_meta("brinks", int(TUT.done_count(m)))
-				phase = 1
-				phase_t = 0.0
-			if phase == 1:
-				var kb: Array = _toward(Vector2(pond.position.x - 160.0, pond.get_center().y), 20.0)
-				if kb.is_empty() or phase_t > 3.0:
-					phase = 0
-				return kb
-			return _toward(Vector2(pond.position.x - 4.0, pond.get_center().y), 2.0) + ["turbo"]
 		"combo":
 			var ps: Array = TUT.yard_poles(m)
 			var post2: Vector2 = ps[0]

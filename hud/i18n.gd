@@ -962,7 +962,7 @@ const T := {
 	# --- first-time tips (systems/tips.gd) ----------------------------------------------
 	"tip_start": {"en": "{plant} DIGS IN WHEN THEY PULL. {pee} MARKS A SPOT", "ca": "{plant} ET PLANTA QUAN ESTIRA. {pee} MARCA UN LLOC", "es": "{plant} TE PLANTA CUANDO TIRA. {pee} MARCA UN SITIO"},
 	"tip_crack": {"en": "KEEP YOUR HUMAN ON THEIR FEET. THREE CRACKS AND THE PHONE IS GONE", "ca": "QUE EL TEU HUMÀ NO CAIGUI. TRES ESQUERDES I ADEU MÒBIL", "es": "QUE TU HUMANO NO SE CAIGA. TRES GRIETAS Y ADIÓS MÓVIL"},
-	"tip_teeter": {"en": "WOBBLING! STEER AWAY FROM THE EDGE", "ca": "ET BALANCEGES! ALLUNYA'T DE LA VORA", "es": "¡TE TAMBALEAS! APÁRTATE DEL BORDE"},
+	"tip_teeter": {"en": "WOBBLING! STEER AWAY FROM THE HOLE", "ca": "ET BALANCEGES! ALLUNYA'T DEL FORAT", "es": "¡TE TAMBALEAS! APÁRTATE DEL AGUJERO"},
 	"tip_correct": {"en": "PULL GENTLY AND YOUR HUMAN FOLLOWS. HAUL AND THEY SNAP", "ca": "ESTIRA SUAU I EL TEU HUMÀ ET SEGUEIX. ESTIRA FORT I S'ENFADA", "es": "TIRA SUAVE Y TU HUMANO TE SIGUE. TIRA FUERTE Y SE ENFADA"},
 	"tip_whirl": {"en": "WOUND AROUND A POST! PULL AWAY TO SPIN THEM OFF", "ca": "ENROTLLAT A UN PAL! ESTIRA PER FER-LO GIRAR", "es": "¡ENROLLADO EN UN POSTE! TIRA PARA HACERLO GIRAR"},
 	"tip_swing": {"en": "HOLD {turbo} AS THE LEASH CATCHES A POST TO SWING AROUND IT", "ca": "MANTÉN {turbo} QUAN LA CORRETJA TOQUI UN PAL PER GIRAR-HI", "es": "MANTÉN {turbo} CUANDO LA CORREA TOQUE UN POSTE PARA GIRAR"},
@@ -2592,8 +2592,6 @@ const T := {
 	"w_your_human_is_waiting_by_the_post": {"en": "Your human is waiting by the post. Run around it twice to wind them up, then pull away.", "ca": "El teu humà t'espera al costat del pal. Fes-hi dues voltes per enrotllar-lo i després estira.", "es": "Tu humano espera junto al poste. Dale dos vueltas para enrollarlo y luego tira."},
 	"w_ride_the_ledge": {"en": "Ride the ledge.", "ca": "Per la vora.", "es": "Por el bordillo."},
 	"w_hold_and_run_along_the_stone_ledge": {"en": "Tap {hop} by the stone ledge to hop up onto it. Steer against the wobble.", "ca": "Toca {hop} al costat de la vora de pedra per pujar-hi. Compensa quan trontollis.", "es": "Pulsa {hop} junto al bordillo de piedra para subirte. Corrige el tambaleo."},
-	"w_the_brink": {"en": "The brink.", "ca": "Al límit.", "es": "Al borde."},
-	"w_run_at_the_pond_s_edge_when_you": {"en": "Run at the pond's edge. When you wobble, steer away from the water.", "ca": "Corre per la vora de l'estany. Quan trontollis, gira lluny de l'aigua.", "es": "Corre por el borde del estanque. Cuando te tambalees, aléjate del agua."},
 	"w_chain_them": {"en": "Chain them.", "ca": "Encadena'ls.", "es": "Encadénalos."},
 	"w_land_tricks_back_to_back_a_swing": {"en": "Land a swing then a grind back to back and the combo multiplies your bones.", "ca": "Encadena un gir i després una lliscada i el combo multiplica els teus ossos.", "es": "Encadena un giro y luego un deslizamiento y el combo multiplica tus huesos."},
 	"w_take_a_dare": {"en": "Take a dare.", "ca": "Accepta un repte.", "es": "Acepta un reto."},

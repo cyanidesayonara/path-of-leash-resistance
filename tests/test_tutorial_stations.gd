@@ -42,7 +42,7 @@ func _run() -> void:
 	var furnished: Array[float] = []
 	for st: Dictionary in TUT.STEPS:
 		var y := float(st["at"])
-		var has := bool(st.get("bench", false)) or String(st.id) in ["nose", "fling", "grind", "teeter"]
+		var has := bool(st.get("bench", false)) or String(st.id) in ["nose", "fling", "grind"]
 		if has and y > m.GATE_Y and not furnished.has(y):
 			furnished.append(y)
 	var apart := true
@@ -85,8 +85,8 @@ func _run() -> void:
 	var hold_at := float(TUT.at("fling")) + float(m.TUT_HOLD_BACK)
 	_check(absf(fling_pole.y - hold_at) < 200.0, "the owner waits close enough to the fling post to be wound round it")
 	var pond: Rect2 = LevelBuild.tutorial_pond(m)
-	_check(m.water.has(pond), "the brink lesson has its pond")
-	_check(m._grass_blocked(pond.get_center()), "no grass grows on the brink lesson's pond")
+	_check(m.water.has(pond), "the pond beside the path is there to splash in")
+	_check(m._grass_blocked(pond.get_center()), "no grass grows on the pond")
 	# the quiet lessons seat the owner on a bench (#162), the lesson's words
 	# say nothing about the skip button
 	var benches: Array = LevelBuild.tutorial_benches(m)
@@ -138,11 +138,6 @@ func _run() -> void:
 			for t: Vector2 in targets[id]:
 				far = maxf(far, s.distance_to(t))
 			_check(far <= reach, "the %s lesson's target is in reach from (%.0f, %.0f): %.0f > %.0f" % [id, s.x, s.y, far, reach] if far > reach else "the %s lesson's target is in reach" % id)
-	# the pond's near edge, from the brink lesson's spot
-	var tp: Vector2 = m.tut_hold_point(TUT.index_of("teeter"))
-	var near_pond := Vector2(clampf(tp.x, pond.position.x, pond.end.x), clampf(tp.y, pond.position.y, pond.end.y))
-	_check(tp.x < INF and tp.distance_to(near_pond) <= reach,
-		"the brink lesson's owner waits within reach of the pond (%.0f)" % tp.distance_to(near_pond))
 	# the snack is on grass, not pavement
 	var kp0: Vector2 = m.kebabs[0].pos
 	_check(m.surface_at(kp0) == Surfaces.S.GRASS, "the nose lesson's snack lies on grass")
