@@ -37,6 +37,9 @@ const STACK_GAP := 26.0
 const MAX_POPS := 14
 
 var pops: Array[Dictionary] = []
+# every pop this walk, for tools that measure how busy a walk is
+var added_total := 0
+var added_texts := {}
 # speakers that hold a bubble while they have something to say:
 # {"node": Node, "fn": Callable}. fn returns {} for nothing, or "tip" (the
 # speaker's head, in this layer's space), "text", and optionally "split" (a
@@ -81,6 +84,8 @@ func add_speaker(node: Node, fn: Callable) -> void:
 
 
 func add(pos: Vector2, text: String, col: Color, kind := -1) -> Dictionary:
+	added_total += 1
+	added_texts[text] = int(added_texts.get(text, 0)) + 1
 	if kind < 0:
 		kind = classify(text)
 	# the layer may be turned with the camera (to stay upright on screen):

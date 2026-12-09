@@ -1,0 +1,263 @@
+extends SceneTree
+
+# The walk bot: plays whole walks with real input, as a beginner would - up
+# the path, marking the bollards it passes, hopping what blocks it, a while
+# off the leash, then home - and writes down what a player would feel: how
+# long each leg took, how often she or your human got nowhere, how much text
+# was on screen at once, what went wrong (phone cracks, falls, a lost walk).
+# For the grand review (docs/BACKLOG.md 1.83 item 7).
+#
+#   godot --headless --path . --script res://tools/walk_bot.gd -- [--levels=a,b] [--json=PATH]
+#   godot --path . --rendering-method gl_compatibility --script res://tools/walk_bot.gd -- --levels=park --out=C:/tmp/bot
+#
+# Headless for numbers; rendered with --out for a shot every SHOT_EVERY s.
+
+const OUT_CAP := 160.0          # seconds to reach the gate before giving up
+const FREE_S := 10.0            # off the leash, before heading home
+const HOME_CAP := 160.0
+const AHEAD := 220.0            # how far up the path she aims
+const MARK_REACH := 150.0       # a bollard this near and ahead: go mark it
+const STUCK_WINDOW := 1.0       # headway is judged over this long
+const STUCK_SPEED := 25.0       # less headway than this, wanting to go: stuck
+const SHOT_EVERY := 15.0
+const BUSY := 4                 # this many texts on screen at once is busy
+
+var m: Node2D
+var game: Node
+var out_dir := ""
+var held: Array[String] = []
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _press(acts: Array) -> void:
+	for a: String in held:
+		if not acts.has(a):
+			Input.action_release(a)
+	for a: String in acts:
+		if not held.has(a):
+			Input.action_press(a)
+	held.assign(acts)
+
+
+func _dir_acts(v: Vector2) -> Array:
+	var acts: Array = []
+	if v.length() < 4.0:
+		return acts
+	var d := v.normalized()
+	if d.x > 0.38: acts.append("move_right")
+	if d.x < -0.38: acts.append("move_left")
+	if d.y > 0.38: acts.append("move_down")
+	if d.y < -0.38: acts.append("move_up")
+	return acts
+
+
+func _center(y: float) -> Vector2:
+	var e: Vector2 = m.walk_edges(y)
+	return Vector2((e.x + e.y) * 0.5, y)
+
+
+func _texts_on_screen() -> int:
+	var n := 0
+	var f: Node = m.feed
+	n += (f.lines as Array).size() + (f.toasts as Array).size()
+	if String(f.banner) != "":
+		n += 1
+	if m.pops != null:
+		n += (m.pops.pops as Array).size()
+	if m.human.bubble != null and m.human.bubble.visible:
+		n += 1
+	if float(m.tip_t) > 0.0:
+		n += 1
+	return n
+
+
+func _top(d: Dictionary, n: int) -> Array:
+	var keys := d.keys()
+	keys.sort_custom(func(a, b): return int(d[a]) > int(d[b]))
+	var out: Array = []
+	for k in keys.slice(0, n):
+		out.append("%s x%d" % [k, int(d[k])])
+	return out
+
+
+func _shot(name: String) -> void:
+	if out_dir == "" or DisplayServer.get_name() == "headless":
+		return
+	var img := root.get_viewport().get_texture().get_image()
+	img.save_png(out_dir.path_join(name + ".png"))
+
+
+func _run() -> void:
+	game = root.get_node("Game")
+	game.persist = false
+	game.ask_tutorial = false
+	root.get_node("Sfx").muted = true
+	var levels: Array = Array(game.LEVELS)
+	var json_path := ""
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--levels="):
+			levels = Array(a.substr(9).split(","))
+		elif a.begins_with("--out="):
+			out_dir = a.substr(6)
+			DirAccess.make_dir_recursive_absolute(out_dir)
+		elif a.begins_with("--json="):
+			json_path = a.substr(7)
+	var all: Array = []
+	for lv: String in levels:
+		var r: Dictionary = await _play(lv)
+		all.append(r)
+		print("BOT %s" % JSON.stringify(r))
+	if json_path != "":
+		var f := FileAccess.open(json_path, FileAccess.WRITE)
+		f.store_string(JSON.stringify(all, "  "))
+	quit()
+
+
+func _play(lv: String) -> Dictionary:
+	game.level_id = lv
+	# straight into the walk, as "try again" does: no title screen over it
+	game.quick_start = true
+	m = load("res://main.tscn").instantiate()
+	root.add_child(m)
+	if not m.is_node_ready():
+		await m.ready
+	await physics_frame
+	m.arriving = false
+	m.frozen = false
+	var r := {"walk": lv, "out_s": -1.0, "free_s": -1.0, "home_s": -1.0, "result": "timeout",
+		"dog_stuck_s": 0.0, "human_stuck_s": 0.0, "busy_s": 0.0, "texts_max": 0, "texts_avg": 0.0,
+		"shouts": 0, "pops": 0, "phone_lost": 0, "human_falls": 0, "dog_tumbles": 0,
+		"tangles": 0, "leash_caught": false, "marks": 0, "hops": 0, "combo_best": 0,
+		"stuck_at": []}
+	var hp0: int = m.phone_hp
+	var t := 0.0
+	var leg_t := 0.0
+	var dt := 1.0 / 60.0
+	var visited: Array = []
+	var pee_t := 0.0
+	var sample_at: Vector2 = m.dog.global_position
+	var sample_t := 0.0
+	var hum_at: Vector2 = m.human.global_position
+	var unstick_t := 0.0
+	var unstick_dir := 1.0
+	var texts_sum := 0.0
+	var frames := 0
+	var phase0 := String(m.phase)
+	var was_fallen := false
+	var was_tumbling := false
+	var next_shot := 2.0
+	var free_left := FREE_S
+	while true:
+		var ph := String(m.phase)
+		if ph != phase0:
+			if phase0 == "out":
+				r["out_s"] = snappedf(leg_t, 0.1)
+			elif phase0 == "freedom":
+				r["free_s"] = snappedf(leg_t, 0.1)
+			phase0 = ph
+			leg_t = 0.0
+		if bool(m.finished) or bool(m.arriving):
+			r["home_s"] = snappedf(leg_t, 0.1)
+			r["result"] = "finished"
+			break
+		if m.msg_label.visible:
+			r["result"] = "lost: " + String(m.msg_label.text).split("\n")[0]
+			break
+		if (ph == "out" and leg_t > OUT_CAP) or (ph == "home" and leg_t > HOME_CAP) or (ph == "freedom" and leg_t > FREE_S + 50.0) or t > OUT_CAP + HOME_CAP + 60.0:
+			r["result"] = "timeout in " + ph
+			break
+		var dog: Vector2 = m.dog.global_position
+		var acts: Array = []
+		var target: Vector2
+		if ph == "out":
+			target = _center(dog.y - AHEAD)
+			for i in range((m.hydrants as Array).size()):
+				var hp: Vector2 = m.hydrants[i].pos
+				if visited.has(i) or hp.y > dog.y + 20.0 or dog.distance_to(hp) > MARK_REACH:
+					continue
+				target = hp
+				if dog.distance_to(hp) < 40.0:
+					pee_t = 1.2
+					visited.append(i)
+				break
+		elif ph == "freedom":
+			free_left -= dt
+			target = _center(float(m.GATE_Y) - 260.0) if free_left > 0.0 else _center(float(m.GATE_Y) + 200.0)
+		else:
+			# home: to the door, past the finish line
+			var door: Vector2 = m.arrival_at
+			target = door + Vector2(0, 60) if door.x < INF and dog.y > door.y - AHEAD else _center(dog.y + AHEAD)
+		if pee_t > 0.0:
+			pee_t -= dt
+			acts = ["pee"]
+		else:
+			var want := target - dog
+			if unstick_t > 0.0:
+				unstick_t -= dt
+				want = Vector2(unstick_dir, 0.0) * 100.0 + Vector2(0, -40.0 if ph != "home" else 40.0)
+			acts = _dir_acts(want)
+		# stuck: wanting to go and getting nowhere, judged over a window
+		sample_t += dt
+		if sample_t >= STUCK_WINDOW:
+			var headway: float = dog.distance_to(sample_at) / sample_t
+			var hum_way: float = (m.human.global_position as Vector2).distance_to(hum_at) / sample_t
+			if pee_t <= 0.0 and not acts.is_empty() and headway < STUCK_SPEED and ph != "freedom":
+				r["dog_stuck_s"] = float(r["dog_stuck_s"]) + sample_t
+				if (r["stuck_at"] as Array).size() < 12:
+					(r["stuck_at"] as Array).append([int(dog.x), int(dog.y)])
+				unstick_t = 0.6
+				unstick_dir = -unstick_dir
+				acts.append("hop")
+			if m.human.state == m.human.HState.WALK and hum_way < 8.0 and ph != "freedom":
+				r["human_stuck_s"] = float(r["human_stuck_s"]) + sample_t
+			sample_at = dog
+			hum_at = m.human.global_position
+			sample_t = 0.0
+		_press(acts)
+		await physics_frame
+		t += dt
+		leg_t += dt
+		frames += 1
+		var n := _texts_on_screen()
+		texts_sum += n
+		r["texts_max"] = maxi(int(r["texts_max"]), n)
+		if n >= BUSY:
+			r["busy_s"] = float(r["busy_s"]) + dt
+		var fallen: bool = m.human.is_fallen()
+		if fallen and not was_fallen:
+			r["human_falls"] = int(r["human_falls"]) + 1
+		was_fallen = fallen
+		var tumbling: bool = m.dog.is_tumbling()
+		if tumbling and not was_tumbling:
+			r["dog_tumbles"] = int(r["dog_tumbles"]) + 1
+		was_tumbling = tumbling
+		r["combo_best"] = maxi(int(r["combo_best"]), int(m.combo.mult()))
+		if t >= next_shot:
+			_shot("%s_%03d" % [lv, int(t)])
+			next_shot += SHOT_EVERY
+	_press([])
+	r["texts_avg"] = snappedf(texts_sum / maxf(frames, 1.0), 0.1)
+	r["dog_stuck_s"] = snappedf(float(r["dog_stuck_s"]), 0.1)
+	r["human_stuck_s"] = snappedf(float(r["human_stuck_s"]), 0.1)
+	r["busy_s"] = snappedf(float(r["busy_s"]), 0.1)
+	r["total_s"] = snappedf(t, 0.1)
+	r["shouts"] = int(m.feed.said_total)
+	r["pops"] = int(m.pops.added_total) if m.pops != null else 0
+	r["phone_lost"] = hp0 - int(m.phone_hp)
+	r["tangles"] = int(m.tangles)
+	r["leash_caught"] = m.get("caught_said") == true
+	r["marks"] = (m.marks as Array).size()
+	r["hops"] = int(m.hops)
+	r["per_min_shouts"] = snappedf(float(r["shouts"]) / maxf(t / 60.0, 0.1), 0.1)
+	r["per_min_pops"] = snappedf(float(r["pops"]) / maxf(t / 60.0, 0.1), 0.1)
+	r["top_pops"] = _top(m.pops.added_texts if m.pops != null else {}, 6)
+	r["top_shouts"] = _top(m.feed.said_texts, 6)
+	r["end_state"] = "human %s at %s, dog at %s" % [m.human.HState.keys()[m.human.state], m.human.global_position.round(), m.dog.global_position.round()]
+	_shot("%s_end" % lv)
+	m.queue_free()
+	await physics_frame
+	await physics_frame
+	return r
