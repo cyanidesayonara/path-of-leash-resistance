@@ -114,7 +114,13 @@ func _initialize() -> void:
 	_check(p7[1].points == 62, "a doubled trick counts double, business does not (got %d)" % p7[1].points)
 	for t: String in ["LEDGE RUN", "HEDGE RUN", "BENCH GRIND", "WALL WALK", "HANDRAIL"]:
 		_check(ComboScript.is_trick(t), "%s is a trick" % t)
-	for b: String in ["SNIFF", "MARK", "HELLO", "SNACK", "DIG"]:
+	for t: String in ["DODGE", "BALCONY DODGE", "SUITCASE DODGE", "WAVE DODGED", "FLUME DODGED"]:
+		_check(ComboScript.is_trick(t), "%s is a trick: a dodge starts a chain" % t)
+	var p8 := _fresh()
+	p8[1].add("DODGE", 2)
+	p8[1].add("BALCONY DODGE", 3)
+	_check(p8[1].active() and p8[1].mult() == 2, "two dodges in a row are a x2 chain")
+	for b: String in ["SNIFF", "MARK", "HELLO", "SNACK", "DIG", "SPLASH"]:
 		_check(not ComboScript.is_trick(b), "%s is business" % b)
 
 	if failures > 0:
