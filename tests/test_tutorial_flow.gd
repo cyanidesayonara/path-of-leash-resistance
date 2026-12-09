@@ -172,6 +172,67 @@ func _run() -> void:
 	m._tick_tutorial(0.1)
 	_check(int(m.tut_step) == TUT.index_of("dare"), "a grind then a swing is")
 
+	# a lesson counts only what is done under its card: a sniff she finished
+	# at the pee bollard is not the sniff lesson, the next bollard's is
+	m.tut_step = TUT.index_of("sniff")
+	m.tut_card_t = 5.0
+	m.hydrants[0].done = true
+	m.sniffs_done += 1
+	m._tick_tutorial(0.1)
+	_check(int(m.tut_step) == TUT.index_of("sniff"), "the pee bollard's sniff does not pass the sniff lesson")
+	m.hydrants[1].done = true
+	m.sniffs_done += 1
+	m._tick_tutorial(0.1)
+	_check(int(m.tut_step) == TUT.index_of("nose"), "the next bollard's does")
+
+	# a trick lesson asks twice and counts on its card
+	m.tut_step = TUT.index_of("grind")
+	m.tut_card_t = 5.0
+	m._tick_tutorial(0.0)
+	m._update_tut_card()
+	_check(m.tut_label.text.ends_with("0/2"), "the ledge card counts its two (%s)" % m.tut_label.text)
+	m.grinds_landed += 1
+	m._tick_tutorial(0.1)
+	m._update_tut_card()
+	_check(int(m.tut_step) == TUT.index_of("grind") and m.tut_label.text.ends_with("1/2"), "one ledge run is not the lesson")
+	m.grinds_landed += 1
+	m._tick_tutorial(0.1)
+	_check(int(m.tut_step) == TUT.index_of("teeter"), "two are")
+
+	# the poop lesson brings the urge on itself: it never comes on the path
+	_check(m.urge_y < -1.0e8, "on the First Walk the urge never comes by itself")
+	m.poop_state = 0
+	m.tut_step = TUT.index_of("poop")
+	m.tut_card_t = 5.0
+	m._tick_tutorial(0.1)
+	_check(int(m.poop_state) == 1, "the poop lesson's card brings the urge on")
+	m.urge_timer = 0.5
+	m._tick_tutorial(0.1)
+	_check(float(m.urge_timer) >= TUT.POOP_URGE_KEEP - 0.01, "and it does not run out while the card is up")
+	m.poop_state = 0
+
+	# the hold lesson stages an "Ooh!" at your human, aimed away from her
+	m.tut_step = TUT.index_of("hold")
+	m.tut_card_t = 5.0
+	h.global_position = Vector2(float(m.walk_cx), m.tut_hold_point(m.tut_step).y)
+	h.state = h.HState.WALK
+	h.telegraph_t = 0.0
+	m.dog.global_position = h.global_position + Vector2(0.0, 200.0)
+	for f in range(int((TUT.OOH_FIRST + 0.5) * 60.0)):
+		m._tick_tutorial(1.0 / 60.0)
+		if float(h.telegraph_t) > 0.0:
+			break
+	_check(float(h.telegraph_t) > 0.0 and int(h.pending_event) == h.HState.DASH, "your human says Ooh! at the hold lesson")
+	_check(h.pending_dash_off.y < 0.0, "and the bolt is aimed away from her")
+	var before := int(m.skill_stumbles)
+	m.skill_stumbles += 1
+	h.telegraph_t = 0.0
+	m._tick_tutorial(0.1)
+	_check(int(m.tut_step) == TUT.index_of("hold") and m.skill_stumbles == before + 1, "one stumble is half the hold lesson")
+	m.skill_stumbles += 1
+	m._tick_tutorial(0.1)
+	_check(int(m.tut_step) == TUT.index_of("patience"), "two land it")
+
 	# the yard: the kid sits there, and dares only once the dare lesson is up
 	var kid: Node2D = m.challenge_giver if is_instance_valid(m.challenge_giver) else null
 	for c in m.get_children():

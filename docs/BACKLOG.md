@@ -39,14 +39,15 @@ CrazyGames portal build.
    only the freedom area's) with chevrons pointing there. Zoomies keeps its
    speed and wobble. Next, if play asks: moods are rare outside chases
    (barky needs a critter, and critters are few on most walks).
-4. **The tutorial, to the standard of the walks:** it is often the first
-   walk a player sees. Santtu, 2026-12-08: pleasing to look at, polished
-   and working, clear instructions, enough time and room to practice each
-   move, a helpful introduction for a complete beginner; new tricks or
-   level changes where they help, nothing complicated. Done is a beginner's
-   playtest of every lesson with real input, each instruction read before it
-   is needed and each move tried more than once with room to spare, and
-   before/after strips of the whole walk.
+4. **The tutorial, to the standard of the walks:** Done (PR for
+   2026-12-09, `tools/tutorial_play.gd`, `test_tutorial_flow.gd`). Played
+   through by a beginner bot with real input, every lesson landing: a new
+   "Hold them back" lesson (dig in against a staged "Ooh!"), tricks asked
+   for twice and counted on the card, each lesson counting only what is done
+   under its card, and the poop lesson made doable at its station. Next, if
+   play asks: the swing asks only once, because a second swing first needs
+   the leash unwound from the post (the yard and "Chain them" practice it
+   again); the path itself is still plain sand between flowerbeds.
 5. **CrazyGames portal build:** a separate export with their Godot SDK
    (gameplay start/stop, the Data module for saves, their mute setting), the
    first download under 50 MB (20 MB for their mobile homepage), covers at

@@ -35,6 +35,9 @@ extends RefCounted
 # close to the post and windable.
 # "free" marks the practice steps, which are not lessons and have no check:
 # their skip is "finish".
+# "reps" asks for the move that many times before the lesson lands (the card
+# counts them), so a trick is practiced, not stumbled into once. A lesson only
+# counts what is done while its card is up (count_of, against main.tut_base).
 const STEPS: Array[Dictionary] = [
 	{
 		"id": "walk", "at": 60.0, "hold": false,
@@ -57,9 +60,14 @@ const STEPS: Array[Dictionary] = [
 		"body": "Hold {plant} while the leash is tight. Your human can't budge you.",
 	},
 	{
+		"id": "hold", "at": -1000.0, "hold": true, "back": 0.0, "reps": 2,
+		"title": "Hold them back.",
+		"body": "Your human spots things and bolts where the arrows point. Hold {plant} before they go.",
+	},
+	{
 		"id": "patience", "at": -1150.0, "hold": true, "mind": true,
 		"title": "Easy does it.",
-		"body": "Hauling wears out your human. Pull until a cloud shows, then ease off.",
+		"body": "Hauling fills a ring at your human's feet. Pull until it's half full, then ease off.",
 	},
 	{
 		"id": "pee", "at": -1400.0, "hold": true, "bench": true, "meter": "tank", "ghost": "hydrant",
@@ -89,25 +97,25 @@ const STEPS: Array[Dictionary] = [
 	{
 		"id": "poop", "at": -2850.0, "hold": true, "bench": true, "ghost": "grass",
 		"title": "Nature calls.",
-		"body": "Grass, earth or a tree's pit is a good spot. Stand still on one and hold {poop}.",
+		"body": "Grass or earth is a good spot. Stand on it, hold {poop}, then let your human bag it.",
 	},
 	{
 		"id": "vault", "refill": true, "at": -3200.0, "hold": true, "bench": true, "ghost": "swing",
 		"title": "Swing around a post.",
-		"body": "Hold {turbo} and run past the lamppost. The leash catches and slings you around it.",
+		"body": "Hold {turbo} and run around the far side of the lamppost, along the arrows.",
 	},
 	{
-		"id": "fling", "refill": true, "at": -3550.0, "hold": true, "ghost": "wind", "loose": true, "back": 90.0,
+		"id": "fling", "refill": true, "reps": 2, "at": -3550.0, "hold": true, "ghost": "wind", "loose": true, "back": 90.0,
 		"title": "Tetherball.",
 		"body": "Your human is waiting by the post. Run around it twice to wind them up, then pull away.",
 	},
 	{
-		"id": "grind", "refill": true, "at": -3900.0, "hold": true, "ghost": "ledge",
+		"id": "grind", "refill": true, "reps": 2, "at": -3900.0, "hold": true, "ghost": "ledge",
 		"title": "Ride the ledge.",
 		"body": "Hold {turbo} and run along the stone ledge to hop up. Steer against the wobble.",
 	},
 	{
-		"id": "teeter", "refill": true, "at": -4270.0, "hold": true, "stand": 1,
+		"id": "teeter", "refill": true, "reps": 2, "at": -4270.0, "hold": true, "stand": 1,
 		"title": "The brink.",
 		"body": "Run at the pond's edge. When you wobble, steer away from the water.",
 	},
@@ -156,6 +164,22 @@ const LEAD_STEP := 120.0
 const ZOOM_REFILL := 0.3
 # the dig-in lesson: this long dug in on a tight leash
 const PLANT_S := 1.0
+# the hold lesson stages an "Ooh!" this long after its card comes up, and
+# again this long after each one is over; the bolt is aimed away from her and
+# long enough to reach the end of the leash (OOH_REACH past it), so a dog dug
+# in anywhere on the leash catches it
+const OOH_FIRST := 2.5
+const OOH_EVERY := 3.0
+const OOH_REACH := 110.0
+const OOH_MIN := 150.0
+const OOH_MAX := 420.0
+# the swing lesson: caught round the post this long, this close, without a
+# swing, she is told to back round it; then not again for a while
+const CAUGHT_S := 2.0
+const CAUGHT_R := 170.0
+const CAUGHT_AGAIN := 6.0
+# a poop lesson's urge never runs out while its card is up
+const POOP_URGE_KEEP := 4.0
 # the practice yard, around the bench your human waits on (practice_bench):
 # two lampposts, a hydrant, a stone ledge and the kid with the dares, each in
 # reach of a full leash from the bench
@@ -179,7 +203,7 @@ const YARD_EXIT_X := 150.0
 # (the yard's posts keep the same 250 px or more from its bench)
 const VAULT_POST_AHEAD := 110.0
 # the grind lesson's ledge (systems/rails.gd)
-const LEDGE_X := 760.0
+const LEDGE_X := 520.0
 const LEDGE_HALF := 150.0
 # the kid's dares in the yard: easier than a walk's (entities/challenger.gd)
 const YARD_LADDER := [[2, 20.0], [3, 20.0], [5, 25.0]]
@@ -277,7 +301,44 @@ static func dares_open(m: Node2D) -> bool:
 # One check per lesson, each written against what the game already tracks,
 # so the tutorial teaches the REAL mechanics rather than a scripted imitation
 # of them.
+static func reps_of(i: int) -> int:
+	return int(step(i).get("reps", 1))
+
+
+# The counter a counted lesson reads, as the game already keeps it; -1 for a
+# lesson that checks something else.
+static func count_of(m: Node2D, id: String) -> int:
+	match id:
+		"pee": return m.marks.size()
+		"sniff":
+			# a bollard read past the pee lesson's: the one she was just at
+			# finishes its sniff under the next card, which is not this lesson
+			var n := 0
+			for k in range(1, m.hydrants.size()):
+				if bool(m.hydrants[k].done):
+					n += 1
+			return n
+		"nose": return int(m.kebabs_eaten)
+		"bark": return int(m.barks_done)
+		"hold": return int(m.skill_stumbles)
+		"vault": return int(m.vaults_landed)
+		"fling": return int(m.flings_done)
+		"grind": return int(m.grinds_landed)
+		"teeter": return int(m.saves_done)
+		"combo": return int(m.combo.links)
+	return -1
+
+
+# How many times the lesson up has been done since its card came up.
+static func done_count(m: Node2D) -> int:
+	var c := count_of(m, String(step(int(m.tut_step)).id))
+	return maxi(0, c - int(m.tut_base)) if c >= 0 else 0
+
+
 static func step_done(m: Node2D, id: String) -> bool:
+	var c := count_of(m, id)
+	if c >= 0 and id != "combo":
+		return c - int(m.tut_base) >= reps_of(index_of(id))
 	match id:
 		"walk": return float(m.tut_start_y) - m.dog.global_position.y > 240.0
 		"pull": return m.leash.taut and m.leash.used_length() > float(m.leash_len) * 0.98
@@ -285,17 +346,11 @@ static func step_done(m: Node2D, id: String) -> bool:
 		"plant": return float(m.tut_plant_t) >= PLANT_S
 		"patience": return bool(m.tut_clouded) and (float(m.human.patience) > m.human.PATIENCE_WARN + 0.15 \
 			or float(m.human.grace_t) > 0.0)
-		"pee": return m.marks.size() >= 1
-		"sniff": return int(m.sniffs_done) >= 1
-		"nose": return int(m.kebabs_eaten) >= 1
-		"bark": return int(m.barks_done) >= 1
 		"turbo": return m.dog.turbo_active and float(m.dog.energy) < 0.94
+		# done once your human has bagged it, as the card asks her to let them:
+		# walked on before, they would be hauled away from a job they go back to
 		"poop": return int(m.poop_state) == 2 and not bool(m.bag_pending)
-		"vault": return int(m.vaults_landed) >= 1
-		"fling": return int(m.flings_done) >= 1
-		"grind": return int(m.grinds_landed) >= 1
-		"teeter": return bool(m.tut_teetered) and not m.teeter.active
-		"combo": return m.combo.mult() >= 2
+		"combo": return m.combo.mult() >= 2 and int(m.combo.links) - int(m.tut_base) >= 2
 		"dare": return String(m.challenge.phase) == "live"
 	# the free practice has no check: it ends when she goes through the gate
 	# (practice) or when the player says so
@@ -332,6 +387,17 @@ static func tick(m: Node2D, delta: float) -> void:
 	m.tut_card_t = float(m.tut_card_t) + delta
 	var st := step(int(m.tut_step))
 	var id := String(st.id)
+	# a lesson counts from when its card came up
+	if int(m.tut_base_step) != int(m.tut_step):
+		m.tut_base_step = int(m.tut_step)
+		# the sniff lesson's bollard is read under its card, even if she read
+		# it on the way past
+		if id == "sniff" and m.hydrants.size() > 1:
+			m.hydrants[1].done = false
+			m.hydrants[1].progress = 0.0
+		m.tut_base = maxi(0, count_of(m, id))
+		m.tut_rep = 0
+		m.tut_ooh_t = OOH_FIRST
 	m.hud_point = String(st.get("meter", ""))
 	# your human waits at a lesson that wants them still, just short of it
 	var hp := hold_point(m, int(m.tut_step))
@@ -352,8 +418,21 @@ static func tick(m: Node2D, delta: float) -> void:
 		m.tut_clouded = true
 	if id == "lead":
 		_tick_lead(m)
-	if m.teeter.active:
-		m.tut_teetered = true
+	if id == "hold":
+		_tick_hold(m, delta)
+	if id == "poop":
+		_tick_poop(m)
+	# a chain that banked while the card was up starts again from nothing
+	if id == "combo" and int(m.combo.links) < int(m.tut_base):
+		m.tut_base = 0
+	if id == "vault":
+		_tick_caught(m, delta)
+	# a counted move landed short of its reps: say so, and go again
+	var n := done_count(m)
+	if n > int(m.tut_rep):
+		m.tut_rep = n
+		if n < reps_of(int(m.tut_step)):
+			m.feed.say(I18n.t("w_tut_once_more"), m.EventFeed.Tone.GOOD)
 	if id == "" or bool(m.finished):
 		return
 	if Input.is_action_just_pressed("share"):
@@ -403,6 +482,62 @@ static func _tick_lead(m: Node2D) -> void:
 	h.tut_hold_x = clampf(h.global_position.x + step, e.x + 30.0, e.y - 30.0)
 
 
+# The hold lesson: your human waits at the station, and every few seconds
+# spots something and bolts, telegraphed like any walk's "Ooh!" (the bubble
+# and the chevrons of systems/ground_signs.gd). The bolt is aimed away from
+# her and long enough to reach the end of the leash, so a dog dug in catches
+# it wherever she stands: that is the stumble (human.on_leash_yank) it counts.
+static func _tick_hold(m: Node2D, delta: float) -> void:
+	var h: Node2D = m.human
+	# no phone events of their own while this lesson stages them
+	h.event_timer = maxf(float(h.event_timer), 2.0)
+	if int(h.state) in [h.HState.DASH, h.HState.STUMBLE]:
+		# bolting (or caught): off their spot for now; they come back after
+		h.tut_hold_y = -INF
+		m.tut_ooh_t = OOH_EVERY
+		return
+	if float(h.telegraph_t) > 0.0 or not h.tut_holding() or int(h.state) != h.HState.WALK:
+		return
+	m.tut_ooh_t = float(m.tut_ooh_t) - delta
+	if float(m.tut_ooh_t) > 0.0:
+		return
+	m.tut_ooh_t = OOH_EVERY
+	var away: Vector2 = h.global_position - m.dog.global_position
+	var d := away.length()
+	var dir := away / d if d > 1.0 else Vector2.UP
+	h.pending_event = h.HState.DASH
+	h.pending_bench = false
+	h.pending_dash_bench = null
+	h.pending_dash_set = true
+	h.pending_dash_off = dir * clampf(float(m.leash_len) - d + OOH_REACH, OOH_MIN, OOH_MAX)
+	h._show_bubble(I18n.t("w_ooh"))
+	h.telegraph_t = h.TELEGRAPH
+
+
+# The swing lesson: a leash wound round the post without a swing leaves her a
+# short rope and no run-up. Caught that way for a while, she is told how out:
+# back round the post the way she came.
+static func _tick_caught(m: Node2D, delta: float) -> void:
+	var post: Vector2 = vault_post()
+	var caught: bool = m.leash.static_contacts > 0 and m.leash.contact_pole.distance_to(post) < 4.0 		and float(m.vault_t) <= 0.0 and m.dog.global_position.distance_to(post) < CAUGHT_R
+	m.tut_caught_t = float(m.tut_caught_t) + delta if caught else 0.0
+	if float(m.tut_caught_t) >= CAUGHT_S:
+		m.tut_caught_t = -CAUGHT_AGAIN
+		m.feed.say(I18n.t("w_tut_leash_caught"), m.EventFeed.Tone.LOUD)
+
+
+# The poop lesson brings the urge on as its card comes up (on a walk it comes
+# at a spot up the path, which the station's grass was short of), and keeps
+# it from running out while the lesson is learned.
+static func _tick_poop(m: Node2D) -> void:
+	if int(m.poop_state) == 0:
+		m.poop_state = 1
+		m.urge_timer = m.POOP_URGE_S
+		m.float_text(m.dog.global_position, I18n.t("w_uh_oh"), Color(1, 0.9, 0.6))
+	elif int(m.poop_state) == 1:
+		m.urge_timer = maxf(float(m.urge_timer), POOP_URGE_KEEP)
+
+
 # The prompt bar's button: skippable, always. A lesson is moved on from; in
 # the free practice the same button finishes the First Walk.
 static func skip(m: Node2D) -> void:
@@ -423,6 +558,7 @@ static func advance(m: Node2D, earned: bool) -> void:
 	if earned:
 		m.get_node("/root/Sfx").play("star", 1.15)
 		m.bones = int(m.bones) + 2
+		m.float_text(m.dog.global_position + Vector2(0.0, -30.0), I18n.t("w_tut_learned_2"), Color(0.7, 1.0, 0.75))
 	else:
 		m.get_node("/root/Sfx").play("ui", 0.9)
 	m._update_hud()
@@ -439,6 +575,9 @@ static func update_card(m: Node2D) -> void:
 	m.tut_label.visible = true
 	m.tut_hint.visible = true
 	m.tut_label.text = I18n.of_english(String(st.title))
+	var reps := reps_of(int(m.tut_step))
+	if reps > 1:
+		m.tut_label.text += "  %d/%d" % [mini(done_count(m), reps), reps]
 	# the skip button is offered in the card's own prompt bar (event_feed.gd),
 	# never written into the sentence
 	m.tut_skippable = true
