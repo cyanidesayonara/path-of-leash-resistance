@@ -7,6 +7,7 @@ const SPEED := 330.0
 const ACCEL := 2400.0
 const Surfaces := preload("res://world/surfaces.gd")
 const GroundSigns := preload("res://systems/ground_signs.gd")
+const MoodWiring := preload("res://systems/mood_wiring.gd")
 
 # what she is recoloured to as stone: shadow to light, by her own colours' value
 const STONE_LO := Color(0.66, 0.64, 0.60)
@@ -545,6 +546,8 @@ func _process(_delta: float) -> void:
 	if ring and _ground == null:
 		_ground = GroundSigns.attach(self, _draw_ground)
 	if _ground != null and (ring or _ground_drawn):
+		# the ground does not turn with her: its signs lie on the pavement
+		_ground.rotation = -rotation
 		_ground.queue_redraw()
 	_ground_drawn = ring
 
@@ -557,7 +560,8 @@ var _ground_drawn := false
 
 
 func mood_sign_shown() -> bool:
-	return main != null and main.get("dog") == self and main.get("mood") != null 		and main.started and not main.tutorial_mode and int(main.mood.sign_mood()) != 0
+	return main != null and main.get("dog") == self and main.get("mood") != null \
+		and main.started and not main.tutorial_mode and int(main.mood.sign_mood()) != 0
 
 
 func _draw_ground(gb: ShapeBatch) -> void:
@@ -567,8 +571,10 @@ func _draw_ground(gb: ShapeBatch) -> void:
 	var on: bool = int(main.mood.active) != 0
 	var tint: Color = main.mood.TINT.get(md, Color.WHITE)
 	var col := Color(tint.r, tint.g, tint.b, MOOD_ON_A if on else MOOD_BREW_A)
-	GroundSigns.gauge(gb, Vector2.ZERO, MOOD_R, GroundSigns.top(rotation), main.mood.sign_fill(), col,
+	GroundSigns.gauge(gb, Vector2.ZERO, MOOD_R, GroundSigns.top(0.0), main.mood.sign_fill(), col,
 		GroundSigns.W_FULL if on else -1.0)
+	# and what the mood wants, on the ground round her
+	MoodWiring.draw_wants(main, gb)
 
 
 # Where in its quirks a dog stood still for `still` seconds is: x the quirk's

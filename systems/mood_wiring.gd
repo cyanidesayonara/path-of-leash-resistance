@@ -13,6 +13,29 @@ const Mood := preload("res://systems/mood.gd")
 const EventFeed := preload("res://hud/event_feed.gd")
 const HomeChase := preload("res://systems/home_chase.gd")
 const SkyLook := preload("res://systems/sky.gd")
+const GroundSigns := preload("res://systems/ground_signs.gd")
+
+# Shade: a tree's crown shadow and a parasol's, squashed ellipses (squared
+# half-axes) offset along Shade.light, as main draws them; in_shade and the
+# tired dog's sign read the same list (shade_spots).
+const TREE_SHADE_OFF := 46.0
+const TREE_SHADE_RX2 := 1450.0
+const TREE_SHADE_RY2 := 365.0
+# a walk's own trees (main.pole_tree) throw the same crown shadow at their
+# own scale; a palm throws too little to rest in
+const POLE_SHADE_SCALE := {1: 1.0, 2: 0.85, 4: 0.72, 5: 0.8, 6: 1.08}
+const PARASOL_SHADE_OFF := 30.0
+const PARASOL_SHADE_RX2 := 900.0
+const PARASOL_SHADE_RY2 := 230.0
+# What a mood wants, on the ground (Mood.shows_wants)
+const HIDE_R := 80.0           # px round your human's feet where a scared dog hides
+const WANT_W := 3.0            # px, the stroke of a want
+const WANT_A := 0.75           # alpha of a want at full strength
+const WANT_NEAR := 1.6         # brighter by this while she is in it
+const TARGET_REACH := 520.0    # px a barky dog marks critters within
+const SHADE_REACH := 1600.0    # px a tired dog looks for shade within
+const SHADE_POINT := 150.0     # px of chevrons toward shade that is further off
+const SHADE_HERE := 60.0       # px from shade inside which no chevrons point
 
 
 static func tick(m: Node2D, delta: float) -> void:
@@ -82,6 +105,9 @@ static func _ambient(m: Node2D, delta: float) -> void:
 	# most need to be able to come out of.
 	if m.mood.active == Mood.M.ZOOMIES and spd > 240.0:
 		m.mood.bump(Mood.M.ZOOMIES, delta * 0.30)
+	# scared, the answer is your human: hiding at their feet calms her
+	if m.mood.active == Mood.M.SCARED and hiding(m):
+		m.mood.soothe(Mood.M.SCARED, delta * Mood.HIDE_SOOTHE)
 	# ...and the other half of the model: the things that genuinely ANSWER a
 	# mood shorten it. Being tired is the mood a dog can actually do something
 	# about, and all three answers are real ones rather than a button - stop
@@ -122,18 +148,111 @@ static func in_shade(m: Node2D, p: Vector2) -> bool:
 	# plane tree sits clear of the trunk on the far side - standing on the tree
 	# does nothing, standing in its shadow is the thing. Costs nothing to agree
 	# with the picture, and it is the kind of detail a dog owner would notice.
-	var light: Vector2 = Shade.light
-	for t: Vector2 in m.trees:
-		var d := p - (t + light * 46.0)
-		# the same squashed ellipse _draw_broadleaf lays its crown shadow on
-		if (d.x * d.x) / 1450.0 + (d.y * d.y) / 365.0 <= 1.0:
-			return true
-	for u: Vector2 in m.parasols:
-		var q := p - (u + light * 30.0)
-		if (q.x * q.x) / 900.0 + (q.y * q.y) / 230.0 <= 1.0:
+	for s: Array in shade_spots(m):
+		# the same squashed ellipse main lays the shadow on
+		var d: Vector2 = p - s[0]
+		var h2: Vector2 = s[1]
+		if (d.x * d.x) / h2.x + (d.y * d.y) / h2.y <= 1.0:
 			return true
 	# the terrace awnings are proper roofs: under one is simply under it
 	for cn: Rect2 in m.canopies:
 		if cn.has_point(p):
 			return true
 	return false
+
+
+# Scared, at your human's feet.
+static func hiding(m: Node2D) -> bool:
+	return m.dog.global_position.distance_to(m.human.global_position) <= HIDE_R
+
+
+# The nearest shade to p within reach: [kind, centre, half-axes] with kind
+# "ellipse" or "rect" (a canopy: centre and half-size), or [] for none.
+static func nearest_shade(m: Node2D, p: Vector2, reach: float) -> Array:
+	var best: Array = []
+	var best_d := reach
+	for s: Array in shade_spots(m):
+		var c: Vector2 = s[0]
+		var d := c.distance_to(p)
+		if d < best_d:
+			best_d = d
+			var h2: Vector2 = s[1]
+			best = ["ellipse", c, Vector2(sqrt(h2.x), sqrt(h2.y))]
+	for cn: Rect2 in m.canopies:
+		var c := cn.get_center()
+		var d := c.distance_to(p)
+		if d < best_d:
+			best_d = d
+			best = ["rect", c, cn.size * 0.5]
+	return best
+
+
+# What her mood wants, on the ground, into gb in a frame centred on her and
+# not turned with her: barky, a ring on every critter worth chasing; scared,
+# a ring round your human's feet; tired, the nearest shade outlined and
+# chevrons from her toward it. Each brightens while she is in it, and fades in
+# with the mood.
+static func draw_wants(m: Node2D, gb: ShapeBatch) -> void:
+	if m.mood == null or not m.mood.shows_wants():
+		return
+	var mood: int = m.mood.active
+	var tint: Color = Mood.TINT.get(mood, Color.WHITE)
+	var a: float = WANT_A * clampf((float(m.mood.intensity) - Mood.WANT_SHOW) / 0.25, 0.0, 1.0)
+	var o: Vector2 = m.dog.global_position
+	match mood:
+		Mood.M.BARKY:
+			for s in m.critters_cache:
+				if not is_instance_valid(s) or int(s.state) == 2:
+					continue
+				var d: float = o.distance_to(s.global_position)
+				if d > TARGET_REACH:
+					continue
+				var fall := clampf((TARGET_REACH - d) / 160.0, 0.0, 1.0)
+				var r := 19.0 if String(s.kind) == "cat" else 15.0
+				GroundSigns.stroke(gb, s.global_position - o, r, WANT_W, 0.0, TAU, 20,
+					Color(tint.r, tint.g, tint.b, a * fall))
+		Mood.M.SCARED:
+			var k := WANT_NEAR if hiding(m) else 1.0
+			GroundSigns.stroke(gb, m.human.global_position - o, HIDE_R, WANT_W, 0.0, TAU, 40,
+				Color(tint.r, tint.g, tint.b, minf(a * k, 1.0)))
+		Mood.M.TIRED:
+			var sh := nearest_shade(m, o, SHADE_REACH)
+			if sh.is_empty():
+				return
+			var k := WANT_NEAR if in_shade(m, o) else 1.0
+			var col := Color(tint.r, tint.g, tint.b, minf(a * k, 1.0))
+			if sh[0] == "ellipse":
+				GroundSigns.ellipse(gb, sh[1] - o, sh[2], WANT_W, col)
+			else:
+				GroundSigns.box(gb, sh[1] - o, sh[2], WANT_W, col)
+			var to: Vector2 = sh[1] - o
+			if k == 1.0 and to.length() > SHADE_HERE + SHADE_POINT * 0.5:
+				GroundSigns.chevrons(gb, Vector2.ZERO, to.limit_length(SHADE_POINT), 34.0, 1.0, col)
+
+
+# Every shadow on the walk worth resting in, as [centre, squared half-axes],
+# built once a walk (rebuilt if its trees, parasols or wrecks change count).
+static func shade_spots(m: Node2D) -> Array:
+	var key := Vector4i(int(m.deco_pole_count), m.trees.size(), m.parasols.size(), m.wrecked.size())
+	if m.has_meta("shade_key") and m.get_meta("shade_key") == key:
+		return m.get_meta("shade_spots")
+	var light: Vector2 = Shade.light
+	var out: Array = []
+	for t: Vector2 in m.trees:
+		out.append([t + light * TREE_SHADE_OFF, Vector2(TREE_SHADE_RX2, TREE_SHADE_RY2)])
+	for u: Vector2 in m.parasols:
+		out.append([u + light * PARASOL_SHADE_OFF, Vector2(PARASOL_SHADE_RX2, PARASOL_SHADE_RY2)])
+	if m.has_method("pole_tree"):
+		# the posts drawn as trees, as main's ground pass picks them
+		for i in range(int(m.deco_pole_count)):
+			if m.wrecked.has("pole_%d" % i):
+				continue
+			var kind: int = m.pole_tree(i)
+			if not POLE_SHADE_SCALE.has(kind):
+				continue
+			var sc: float = POLE_SHADE_SCALE[kind]
+			out.append([m.poles[i] + light * (TREE_SHADE_OFF * sc),
+				Vector2(TREE_SHADE_RX2 * sc * sc, TREE_SHADE_RY2 * sc * sc)])
+	m.set_meta("shade_key", key)
+	m.set_meta("shade_spots", out)
+	return out

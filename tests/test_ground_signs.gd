@@ -99,6 +99,51 @@ func _run() -> void:
 	_check(h.get_node_or_null("GroundSigns") != null, "your human has a ground node")
 	var gn: Node2D = h.get_node("GroundSigns")
 	_check(not gn.z_as_relative and gn.z_index < m.leash.z_index, "under the leash (z %d < %d)" % [gn.z_index, m.leash.z_index])
+
+	# 4. what a mood wants, on the ground
+	var MW: GDScript = load("res://systems/mood_wiring.gd")
+	var d = m.dog
+	d.energy = 1.0
+	m.mood.reset()
+	m.mood.bump(Mood.M.SCARED, 1.0)
+	m.mood.tick(0.016)
+	d.rotation = 1.0
+	d._process(0.016)
+	var dg: Node2D = d.get_node_or_null("GroundSigns")
+	_check(dg != null and is_equal_approx(dg.rotation, -1.0), "her signs lie flat as she turns")
+	for pair: Array in [[Mood.M.BARKY, true], [Mood.M.SCARED, true], [Mood.M.TIRED, true], [Mood.M.ZOOMIES, false]]:
+		m.mood.reset()
+		m.mood.bump(pair[0], 1.0)
+		m.mood.tick(0.016)
+		_check(m.mood.shows_wants() == pair[1], "%s %s what it wants" % [Mood.M.keys()[pair[0]], "shows" if pair[1] else "needs no sign of"])
+	# barky, a chase scores double, but not the chase that made her barky
+	m.mood.reset()
+	m.mood.tick(0.016)
+	var b0: int = m.bones
+	m.on_critter_chase(d.global_position, "squirrel")
+	_check(m.bones - b0 == 2, "a chase, not yet barky: +2 (%d)" % (m.bones - b0))
+	m.mood.bump(Mood.M.BARKY, 0.6)
+	m.mood.tick(0.016)
+	_check(m.mood.active == Mood.M.BARKY, "chasing makes her barky")
+	b0 = m.bones
+	m.on_critter_chase(d.global_position, "squirrel")
+	_check(m.bones - b0 == 4, "barky, a chase scores double (%d)" % (m.bones - b0))
+	# scared, hiding at your human's feet calms her faster than standing off
+	var left: Array[float] = []
+	for near: bool in [true, false]:
+		m.mood.reset()
+		m.mood.bump(Mood.M.SCARED, 1.0)
+		m.mood.tick(0.016)
+		d.global_position = m.human.global_position + Vector2(0.0, 30.0 if near else 300.0)
+		_check(MW.hiding(m) == near, "hiding is at their feet (%s)" % near)
+		for i in range(60):
+			MW._ambient(m, 1.0 / 60.0)
+		left.append(float(m.mood.charge[Mood.M.SCARED]))
+	_check(left[0] < left[1] - 0.15, "hiding by your human calms her (%.2f vs %.2f)" % [left[0], left[1]])
+	# tired, the shade she is shown is shade she would be in
+	if not m.trees.is_empty():
+		var sh: Array = MW.nearest_shade(m, m.trees[0], 400.0)
+		_check(not sh.is_empty() and MW.in_shade(m, sh[1]), "the shade outlined is shade")
 	m.free()
 
 	print("test_ground_signs: %d checks, %s" % [checks, "OK" if failures.is_empty() else "%d FAILED" % failures.size()])
