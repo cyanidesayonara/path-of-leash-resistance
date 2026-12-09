@@ -10,7 +10,7 @@ awaits acceptance.
 Each item says what done looks like. "Checks" are machine checks that must
 pass; "Feel" is what Santtu plays to accept it.
 
-Last updated 2026-12-08.
+Last updated 2026-12-09.
 
 ## Now: 1.83, the core mechanics to the standard of the rest
 
@@ -131,6 +131,12 @@ CrazyGames portal build.
    Santtu, every finding ranked by how much it hurts play and given a
    recommendation (keep, fix or cut), agreed with Santtu and turned into
    item 8's list.
+   Report written (`docs/grand-review.md`, published as a page for
+   Santtu; numbers from `tools/walk_bot.gd`, which plays every walk with
+   real input as a beginner would). Its first finding, your human stuck
+   fetching an unreachable poop (8 of 50 walks never finished), is fixed in
+   PR 819. Awaiting Santtu's read, his hand sessions and agreement on the
+   ranked list, which then becomes item 8.
 8. **The final round:** item 7's list, worked through in its ranked order,
    one change per pull request, each played with real input before and
    after. Cutting is as welcome as fixing. Long and unhurried: it ends when

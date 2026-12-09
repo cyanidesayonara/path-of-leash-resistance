@@ -126,6 +126,9 @@ var banner := ""
 var banner_col := Kit.CREAM
 # newest last; each is {"text": String, "tone": int, "t": float}
 var lines: Array[Dictionary] = []
+# every shout this walk, for tools that measure how busy a walk is
+var said_total := 0
+var said_texts := {}
 # the owner's news, holding the banner for a moment
 var flash_text := ""
 var flash_t := 0.0
@@ -148,6 +151,8 @@ func _ready() -> void:
 func say(text: String, tone: int = Tone.PLAIN) -> void:
 	if text == "":
 		return
+	said_total += 1
+	said_texts[text] = int(said_texts.get(text, 0)) + 1
 	text = I18n.of_english(text)
 	# the same line twice running is a stutter, not news - refresh it instead;
 	# and the score for a shout already up ("POLE SWING!" then "POLE SWING!

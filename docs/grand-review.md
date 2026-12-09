@@ -1,0 +1,308 @@
+# The grand review (1.83, backlog item 7)
+
+December 2026. A critical look at the whole game before the final round of
+fixes (item 8) and the CrazyGames build (item 9). Santtu's brief: the game
+looks really nice, but playing it can feel like a chaotic mess, sometimes
+fun, sometimes frustrating; anything that does not work can change or go.
+
+Every finding is ranked by how much it hurts play, and each gets a
+recommendation: **keep**, **fix** or **cut**. Once agreed, the list becomes
+item 8, worked through in this order, one pull request per change.
+
+## How it was played
+
+- **`tools/walk_bot.gd`** plays every walk with real input, as a beginner
+  would. It walks up the path, marks the posts it passes, hops what blocks
+  it, spends ten seconds off the leash, then walks home to the door. It does
+  not chase goals, trick or fight bosses. For each walk it writes down how
+  long each leg took, how long she or your human was stuck while wanting to
+  go, how much text was on screen at once, every shout and pop, phone
+  cracks, falls, and how the walk ended. Two full passes were run over all
+  55 walks: one before the soft-lock fix and one after.
+- Rendered runs of the same bot, with a shot every 15 seconds, to judge the
+  screen by eye.
+- Shots at CrazyGames' smallest iframe size (821x462).
+- The trick inventory (`tools/trick_inventory.gd`, `docs/trick-review.md`)
+  and the tutorial bot (`tools/tutorial_play.gd`) from items 4 to 6.
+- Reading: the CrazyGames requirements (technical, gameplay and quality
+  pages), reviews of the games named in the brief, and the closest
+  leash-physics game on Steam.
+
+Not covered here: long sessions by hand, for feel. They are Santtu's part
+of this review, and the findings below say what to look at in them.
+
+### The numbers (first pass, 50 walks without the five boss walks)
+
+| | |
+|---|---|
+| Finished by a beginner who never steers | 34 of 50 |
+| Never finished: your human stuck fetching a poop (fixed, PR 819) | 8 |
+| Lost: manholes (3), Besòs flood, the boars, Ronda's gusts, the mascots' group hug | 7 |
+| Other stalls: Tarragona's gate plinth, L'Estació's walkway | 2 |
+| Median whole walk, out and home | 88 s (par timers say 2:45 to 3:10) |
+| Share of the walk with 4 or more texts on screen | median 17%, Sarrià 38% |
+| Texts on screen on average, at every moment | 2.3 |
+| Pops per minute | median 22, La Cremada 48 |
+| "YOU TANGLED THEM! +3" | 187 times, about 4 a walk, without trying |
+| "Oh, sorry!" (a passer-by bumped) | 177 times |
+| Walks where the combo went past x1 | 0 |
+
+## Ranked findings
+
+### 1. Your human could get stuck fetching a poop forever (fix: done)
+
+When the poop landed where your human could not reach it (by the door past
+the finish line, inside a stall, behind the leash), they walked at it
+forever, and the walk could not be finished. It hit 8 of 50 walks in the
+first pass. PR 819 has them give up after 2.5 seconds without getting
+closer: "Forget it.", and the poop stays where it lies.
+
+### 2. Too much text, most of it noise (fix)
+
+This is the biggest cause of the "chaotic mess." There is text on screen at
+every moment of every walk, and for a sixth of it four or more compete at
+once. The most common texts over 50 walks are all ambient: "Oh, sorry!"
+177, "sniff! hi" 119, "WOOF!" 87, "good sniff +2" 84, "yipe!" 51, "grrr"
+50. None of them asks the player for anything, and they bury the few texts
+that do (a telegraph, an urge, a goal met).
+
+Untitled Goose Game is the yardstick here: almost no UI, and every reaction
+is the punchline of something the player did.
+
+Recommendation, a text budget:
+- **One shout at a time.** Shouts already have one lane; the banner,
+  toasts, speech and pops do not take turns with it.
+- **Passers-by speak only when it is about the player or a warning.** Their
+  ambient lines are cut by at least half, and a bump makes a sound, not a
+  speech bubble.
+- **Small scores merge into one chip.** "good sniff +2" and "snack +1" add
+  up on one chip by the dog instead of each getting its own.
+- **The budget is enforced in code.** The pops layer keeps a cap (for
+  example three at once), with priority order telegraph > goal >
+  your-human speech > score > ambient.
+
+Measure it with the bot: on-screen texts on average under 1.5, and "busy"
+(4 or more) under 5% of the walk.
+
+### 3. Rewards for things the player did not do (fix)
+
+"YOU TANGLED THEM! +3" fired about four times a walk for a bot walking a
+straight line, and passer-by bumps are constant. Tangling another pair is a
+good gag when you set it up. When it happens by itself it is noise that
+pays out, which teaches nothing and devalues the shouts that matter.
+
+Recommendation:
+- Pay and shout only when her own path made the tangle: she circled the
+  other pair, or the tangle came from a swing or a dodge.
+- Otherwise it is a silent physical gag, with a sound and no score.
+- Thin the crowds on the narrowest pavements, so bumping is an event rather
+  than the texture of every walk.
+
+### 4. Losses a new player cannot see coming (fix)
+
+The soft-failure pillar says the phone breaks and nobody dies. In practice
+a player who just walks loses whole walks early and fast:
+- Manholes took three walks (La Rambla, Sant Andreu, El Solar); on Sant
+  Andreu it took the dog herself.
+- Ronda's Tramuntana shoved your human to the rail three times in 44
+  seconds, a phone crack each time, and the walk was over.
+- The Besòs flood, the boars and the mascots' group hug are chases and
+  bosses, where losing is expected.
+
+Recommendation:
+- **Manholes.** The first one on a walk trips your human (a crack, a
+  stumble, a laugh) rather than ending it; only a second, or one walked
+  into while already cracked, ends the walk. The telegraph is checked at
+  821x462: can you see the open manhole a second before it matters?
+- **Gusts.** One crack per gust, at most one gust-crack every 10 seconds,
+  and none in a walk's first 20 seconds. Ronda keeps its wind, as a hazard
+  you plant against, not a timer.
+- **The first ten campaign walks lose only to the phone running out**, not
+  to a single event.
+
+### 5. Fifteen goals on every walk, including the first (fix)
+
+All 55 walks have exactly 15 goals. That is 765 across the campaign, and a
+beginner meets 15 of them, a par timer and an urge ("BURSTING! GO MARK A
+SPOT" at 0:01) the moment El Barri starts. Tony Hawk, where the goal list
+comes from, gives about ten per level but plays them over many two-minute
+runs. Here the walk is long, the list is long, and many goals repeat from
+walk to walk (mark, sniff, phone, paws, bag, fetch, snack, combo).
+
+Recommendation:
+- Five goals on El Barri, rising to ten by the middle of the campaign.
+- Cut the generic goals that appear on every walk to the three that teach
+  something; keep each walk's own goals, which are the good ones.
+- No urge in the first 15 seconds of a walk.
+- The par timer shows only once it is close.
+
+### 6. The combo is invisible to most players (fix, or cut from the HUD)
+
+Over 50 walks the beginner's combo never went past x1. That is not
+surprising: tricks start chains, and most walks have one or two trick spots
+(ledges on only 12 walks, holes on 3). The combo meter is HUD space and a
+system the majority of players never see work.
+
+Recommendation, one of the two:
+- **Fix:** business (marking, sniffing) can start a small chain as well as
+  extend one, so an ordinary walk reaches x2 or x3 on its own, and tricks
+  are what push it high.
+- **Cut from the HUD:** it appears only once a chain is going, and walks
+  with no trick spots never show it.
+
+Claude's pick is the first. A Tony Hawk-like chain is the game's best
+"one more go" hook, and it should be felt on every walk.
+
+### 7. Eight play buttons (fix)
+
+Plant, hop, bark, pee, poop, pick up, turbo and take-a-dare, plus share,
+goals, restart and pause. On a pad that is every face button and both
+bumpers; on touch, five buttons round the stick. CrazyGames' quality
+guidelines ask for consistent, intuitive controls and an onboarding that
+shows them. Most of its audience plays with a keyboard they have never
+seen the game on.
+
+Recommendation:
+- **One business button:** pee and poop merged; she poops when the poop
+  urge is on and pees otherwise.
+- **Pick up folded into bark/plant by context**, or done by walking over
+  the item.
+- **The dare taken by walking into its ring**, so it needs no button.
+
+That leaves five: plant, hop, bark, business and turbo.
+
+### 8. Getting into the game (fix, for CrazyGames)
+
+A new web player today sees the intro film, the main menu, PLAY, the
+first-time question, then a 20-lesson First Walk. CrazyGames' full launch
+asks that new players land in gameplay with at most one click, with a short,
+skippable onboarding in play.
+
+Recommendation, on the portal build:
+- **First launch goes straight into the First Walk.** No film and no menus;
+  the film stays on the title for anyone who opens it.
+- **The First Walk cut to the essentials**: move, plant, the swing, mark,
+  hop, about eight lessons. The rest is taught on the walks where it first
+  matters, by their own cards.
+- **Then straight on to El Barri** (this already happens).
+
+### 9. CrazyGames technical fit (fix)
+
+- **Size:** the v1.80 web build is 70 MB unpacked: the engine (wasm) is
+  39.5 MB and the pack 30.1 MB, most of it the baked soundtrack. CrazyGames
+  allows 50 MB before the first gameplay start, and 20 MB to appear on the
+  mobile homepage. Recommendation: the baked music is fetched after gameplay
+  starts (only the menu and first walk's tracks are in the initial pack),
+  and the wasm is the size-optimized build. Measure the result against
+  20 MB.
+- **Escape** pauses; CrazyGames asks games to avoid it because it leaves
+  fullscreen. Recommendation: on the web, P pauses and Escape does
+  nothing in play.
+- **Keyboard layouts:** keys are bound by physical position, so AZERTY
+  plays correctly, but the prompts name the QWERTY letters. Recommendation:
+  prompts show the label of the key at that position
+  (`DisplayServer.keyboard_get_label_from_physical`).
+- **Small iframes:** at 821x462 Mercat's dare card covers a third of the
+  screen, and the kid's speech bubble repeats it. Recommendation: the dare
+  card becomes a one-line banner with the reward; the speech is the only
+  place its pitch is said.
+- **Fullscreen:** already hidden on the web. Keep.
+
+### 10. Smaller mechanics left from item 6 (fix, small)
+
+- **Moods are rare outside chases.** Either give each walk one mood trigger
+  of its own, or let moods go and keep zoomies.
+- **The reel's random "Click!"** is a hazard you can do nothing about. Tie
+  it to patience only (it already scales with patience), and never fire it
+  mid-swing.
+- **Leading your human** works but few walks ask for it. One goal per
+  chapter that needs it.
+- **The bench jam** (El Barri: rope jammed on a bench with your human wound
+  on the same bench, both held for seconds). Recommendation: furniture
+  grips less than posts, slipping at a lower tension, so a bench catches
+  the rope but never holds a pair still. The rope stays honest. The "LEASH
+  CAUGHT" shout already names the case.
+
+### 11. Single walks (fix, small)
+
+- **L'Estació:** the home leg ("GET THE CAT HOME! FOLLOW HER") runs down
+  the moving walkway, and a player who stays on it is held in place. Make
+  the walkway's pull read (chevrons on the belt, her paws slipping) or
+  start the leg beside it.
+- **Tarragona:** the monument's plinth sits just under the off-leash
+  space's gate, so walking straight down the middle to leave stops you a
+  few pixels short of the line. Move the line or the plinth.
+- **Horta (the maze):** about 100 seconds a leg for a beginner, against 36
+  on a typical walk. Keep the maze, but give it a visible way through.
+- **Santa Llúcia:** a 122-second home leg in the fair's crowd, with your
+  human held 40 seconds. Thin the crowd on the way home.
+- **Els Encants:** 84 and 66 seconds, stalls blocking. Check the lane.
+
+### 12. What to keep
+
+- **The rope.** The honest verlet leash, the swing and the whirl are the
+  game. Nothing else in the genre has them. Ruffed Up, the closest game on
+  Steam (co-op dogs leashed to a passed-out walker), makes the leash the
+  whole game too, but as a co-op drag. Here it is a single-player
+  instrument you learn.
+- **The look and the place.** Trencadis colors, panots, Catalan names in
+  three languages. No mischief game is rooted this specifically, and it
+  reads in every screenshot.
+- **Your human as payload:** telegraphed, dumb and predictable. The
+  conversation (leading, patience, "Hey!") is the best-designed system in
+  the game. It needs fewer other things talking over it.
+- **The films, the chases and the statue bosses.** They give the campaign
+  a shape that goose and cat games do not have.
+- **Soft failure and instant retry**, once losses are rarer early (item 4).
+
+## Comparison
+
+- **Untitled Goose Game.** One theme held throughout, almost no UI, a
+  to-do list per area, and every interaction a punchline. Criticized for
+  being short. This game has far more content and far more text; it should
+  borrow the restraint, not the length.
+- **Little Kitty, Big City.** Loved for its charm, faulted for "flailing"
+  controls and a repetitive loop. The warning for us is the controls: the
+  dog must never feel like it is fighting the player. Items 2, 3 and 7 are
+  that warning applied.
+- **Human: Fall Flat and Goat Simulator.** Chaos is fun when stakes are low
+  and the goal is readable; frustration comes from controls and unclear
+  goals. That matches the "fun mess / frustrating mess" split exactly:
+  chaos you caused is fun (the whirl, a fling), and chaos that happens to
+  you is frustration (a manhole you did not see, a gust, a screen full of
+  speech).
+- **Tony Hawk.** Short runs, a goal list, and a combo you feel in every
+  run. Here the runs are long, the lists longer, and the combo invisible
+  (items 5 and 6).
+- **What sells on CrazyGames.** Quick to start, one clear verb, sessions of
+  a few minutes, and playable in a small iframe. A walk is the right length
+  (1.5 to 3 minutes). The first thirty seconds (item 8), the size (item 9)
+  and the noise (item 2) are what stand between this and that.
+
+## Release fit, store by store
+
+- **CrazyGames:** items 2, 7, 8 and 9 above, then the SDK work in item 9 of
+  the backlog. PEGI 12 fits; there is no chat and no login.
+- **Steam:** a complete pad scheme (it has one), legible at 1280x800 for
+  Steam Deck (check after item 2), a trailer built from the films, and a
+  price set against a campaign of about three hours. A walk is played more
+  than once, so length is not the worry; the noise is. The genre's Steam
+  audience expects co-op (Ruffed Up), which is PoLR 2's.
+- **itch and Microsoft Store:** fit today. The Store notes ship with each
+  release.
+
+## Proposed item 8 order
+
+1. The poop chore soft-lock (done, PR 819).
+2. The text budget (item 2).
+3. Tangles and bumps that pay for nothing (item 3).
+4. Early losses: manholes and gusts (item 4).
+5. Fewer goals, no early urge (item 5).
+6. The combo felt on every walk (item 6).
+7. Five buttons (item 7).
+8. The portal's first launch and a shorter First Walk (item 8).
+9. Size, Escape, key labels, dare card (item 9).
+10. The small mechanics (item 10), then the single walks (item 11).
+
+Each is played with real input before and after; the walk bot's numbers are
+the before and after for items 2 to 5.
