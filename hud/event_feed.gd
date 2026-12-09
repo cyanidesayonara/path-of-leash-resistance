@@ -29,9 +29,10 @@ extends Control
 #   thing that is true until it stops being true. A slack countdown, a chase,
 #   what this leg of the walk wants from you. It replaces the old status line.
 #
-#   THE FEED is up to two transient lines under it. They QUEUE rather than
-#   overlap, which is the whole point: a vault landing at the same moment a
-#   mood arrives now reads as two lines in order instead of one illegible pile.
+#   THE FEED is one transient line under it: one shout at a time. A newer
+#   shout replaces it, except that a warning or a loss holds its place for
+#   HOLD_S against a reward, which waits its turn (one waits; a later one
+#   takes its place), so a hazard's telegraph is never covered by praise.
 #
 # Placed centre-screen and a little low, because the camera keeps the dog near
 # the middle: close to where the eyes already are, and always the same place,
@@ -92,7 +93,8 @@ const MAX_TOASTS := 2
 
 const SHOW_S := 2.4          # how long a transient line lives
 const FADE_S := 0.55         # ...and how much of that it spends fading
-const MAX_LINES := 2         # more than this is a wall of text, not a signal
+const MAX_LINES := 1         # more than this is a wall of text, not a signal
+const HOLD_S := 1.0          # a warning keeps the line this long against a reward
 # the shout and the standing instruction, which should not be the same weight:
 # a banner is on screen for twenty seconds and must not dominate the picture
 const SIZE_SAY := 34
@@ -126,6 +128,8 @@ var banner := ""
 var banner_col := Kit.CREAM
 # newest last; each is {"text": String, "tone": int, "t": float}
 var lines: Array[Dictionary] = []
+# a reward that arrived while a warning held the line; shown when it lets go
+var queued := {}
 # every shout this walk, for tools that measure how busy a walk is
 var said_total := 0
 var said_texts := {}
@@ -166,10 +170,27 @@ func say(text: String, tone: int = Tone.PLAIN) -> void:
 			l["t"] = 0.0
 			queue_redraw()
 			return
-	lines.append({"text": text, "tone": tone, "t": 0.0})
+	var entry := {"text": text, "tone": tone, "t": 0.0}
+	if not lines.is_empty():
+		var cur: Dictionary = lines[lines.size() - 1]
+		if float(cur["t"]) < HOLD_S and rank(int(cur["tone"])) > rank(tone):
+			queued = entry
+			return
+	lines.append(entry)
 	while lines.size() > MAX_LINES:
 		lines.remove_at(0)
 	queue_redraw()
+
+
+# How hard a shout holds the line: a loss or a warning over news, news over
+# a reward.
+static func rank(tone: int) -> int:
+	match tone:
+		Tone.BAD:
+			return 2
+		Tone.GOOD:
+			return 0
+	return 1
 
 
 # The owner's news ("TEXTING! NOT LOOKING") is about the walk
@@ -193,6 +214,7 @@ func toast(side: String, title: String, text: String, col: Color) -> void:
 
 func clear() -> void:
 	lines.clear()
+	queued = {}
 	toasts.clear()
 	flash_t = 0.0
 	queue_redraw()
@@ -244,6 +266,11 @@ func _process(delta: float) -> void:
 			lines.remove_at(i)
 			dirty = true
 		i -= 1
+	if not queued.is_empty() and (lines.is_empty() or float(lines[lines.size() - 1]["t"]) >= HOLD_S):
+		lines.clear()
+		lines.append(queued)
+		queued = {}
+		dirty = true
 	var cards := _cards_up()
 	if cards != _had_cards:
 		_had_cards = cards

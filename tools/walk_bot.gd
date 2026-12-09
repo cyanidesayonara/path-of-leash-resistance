@@ -59,18 +59,20 @@ func _center(y: float) -> Vector2:
 	return Vector2((e.x + e.y) * 0.5, y)
 
 
-func _texts_on_screen() -> int:
-	var n := 0
+# What is on screen, by kind, added into parts when given.
+func _texts_on_screen(parts := {}) -> int:
 	var f: Node = m.feed
-	n += (f.lines as Array).size() + (f.toasts as Array).size()
-	if String(f.banner) != "":
-		n += 1
+	var c := {"shout": (f.lines as Array).size(), "toast": (f.toasts as Array).size(),
+		"banner": 1 if String(f.banner) != "" else 0, "say": 0, "sound": 0, "score": 0,
+		"human": 1 if m.human.bubble != null and m.human.bubble.visible else 0,
+		"tip": 1 if float(m.tip_t) > 0.0 else 0}
 	if m.pops != null:
-		n += (m.pops.pops as Array).size()
-	if m.human.bubble != null and m.human.bubble.visible:
-		n += 1
-	if float(m.tip_t) > 0.0:
-		n += 1
+		for p: Dictionary in m.pops.pops:
+			c[["say", "sound", "score"][int(p.kind)]] += 1
+	var n := 0
+	for k: String in c:
+		n += int(c[k])
+		parts[k] = float(parts.get(k, 0.0)) + float(c[k])
 	return n
 
 
@@ -144,6 +146,7 @@ func _play(lv: String) -> Dictionary:
 	var unstick_t := 0.0
 	var unstick_dir := 1.0
 	var texts_sum := 0.0
+	var parts := {}
 	var frames := 0
 	var phase0 := String(m.phase)
 	var was_fallen := false
@@ -221,7 +224,7 @@ func _play(lv: String) -> Dictionary:
 		t += dt
 		leg_t += dt
 		frames += 1
-		var n := _texts_on_screen()
+		var n := _texts_on_screen(parts)
 		texts_sum += n
 		r["texts_max"] = maxi(int(r["texts_max"]), n)
 		if n >= BUSY:
@@ -240,6 +243,10 @@ func _play(lv: String) -> Dictionary:
 			next_shot += SHOT_EVERY
 	_press([])
 	r["texts_avg"] = snappedf(texts_sum / maxf(frames, 1.0), 0.1)
+	var avg := {}
+	for k: String in parts:
+		avg[k] = snappedf(float(parts[k]) / maxf(frames, 1.0), 0.01)
+	r["texts_parts"] = avg
 	r["dog_stuck_s"] = snappedf(float(r["dog_stuck_s"]), 0.1)
 	r["human_stuck_s"] = snappedf(float(r["human_stuck_s"]), 0.1)
 	r["busy_s"] = snappedf(float(r["busy_s"]), 0.1)
