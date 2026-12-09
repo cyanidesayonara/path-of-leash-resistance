@@ -159,3 +159,5 @@ hoppables are their own backlog items, one walk at a time.
 2. The old grind mount goes: the hop is the one way onto a ledge.
 3. No dog hops a bench: knee to waist height at most, small dogs less.
 4. Traffic stays solid; a hop is never a dodge.
+5. Duna's bench leap (`systems/dog_skills.gd`) stays: it is her skill, the
+   one exception to the rule above.
