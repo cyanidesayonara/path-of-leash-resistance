@@ -19,6 +19,7 @@ extends RefCounted
 # park, the trail, the seafront) have no building line. See main.frontage.
 const TUT := preload("res://systems/tutorial.gd")
 const Detour := preload("res://systems/detour.gd")
+const Hop := preload("res://systems/hop.gd")
 const Boars := preload("res://systems/boars.gd")
 const Gracia := preload("res://systems/gracia.gd")
 const BossGat := preload("res://systems/boss_gat.gd")
@@ -4404,6 +4405,7 @@ static func build_walls(m: Node2D) -> void:
 		for lr: Rect2 in trail_logs(m):
 			var lb := StaticBody2D.new()
 			lb.collision_layer = LOW_LAYER
+			Hop.mark(lb, Hop.LOW)
 			lb.position = lr.get_center()
 			var lcs := CollisionShape2D.new()
 			var lsh := RectangleShape2D.new()
@@ -4441,6 +4443,8 @@ static func build_walls(m: Node2D) -> void:
 		hsh.radius = m.HYDRANT_RADIUS
 		hcs.shape = hsh
 		hb.add_child(hcs)
+		# knee high: a medium or large dog hops it (systems/hop.gd)
+		Hop.mark(hb, Hop.MEDIUM)
 		m.add_child(hb)
 		m.blocker_bodies["hydrant_%d" % hi] = hb
 	# The grove in the off-leash area used to be pure decoration you could

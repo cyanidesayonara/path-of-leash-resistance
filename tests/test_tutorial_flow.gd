@@ -156,13 +156,12 @@ func _run() -> void:
 	m.tut_step = TUT.index_of("combo")
 	m.tut_card_t = 5.0
 	m.dog.global_position = Vector2(yl[0].x + 6.0, yl[0].y - 50.0)
-	m.dog.velocity = Vector2(0, -420)
-	m.dog.turbo_active = true
+	m.dog.global_position = Vector2(yl[0].x, yl[0].y - 50.0)
+	m.dog.air_vel = Vector2(0, -420)
 	m.grind_cd = 0.0
-	m._tick_grind(1.0 / 60.0)
-	_check(m.grind.active, "zoomies along the yard's ledge: she is up on it")
+	load("res://systems/hop.gd").land(m)
+	_check(m.grind.active, "a hop onto the yard's ledge: she is up on it")
 	m.grind.active = false
-	m.dog.turbo_active = false
 	m.combo.add("SNIFF", 2)
 	m.combo.add("MARK", 3)
 	m._tick_tutorial(0.1)

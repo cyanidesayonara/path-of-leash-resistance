@@ -59,17 +59,15 @@ func _run() -> void:
 	var on := Vector2(R.TUT_LEDGE_X + 6.0, at + R.TUT_LEDGE_HALF - 50.0)
 	m.dog.global_position = on
 	m.dog.velocity = Vector2(0, -420)
-	m.dog.turbo_active = false
+	m.dog.turbo_active = true
 	m.grind_cd = 0.0
 	m._tick_grind(1.0 / 60.0)
-	_check(not m.grind.active, "without the zoomies she runs past it")
-	m.dog.turbo_active = true
-	m.dog.velocity = Vector2(420, 0)
-	m._tick_grind(1.0 / 60.0)
-	_check(not m.grind.active, "running across it is not riding it")
-	m.dog.velocity = Vector2(0, -420)
-	m._tick_grind(1.0 / 60.0)
-	_check(m.grind.active, "zoomies on, along it: she is up")
+	_check(not m.grind.active, "running along it, zoomies and all, she stays down: the way up is a hop")
+	# a hop that comes down on its line puts her up (systems/hop.gd)
+	m.dog.turbo_active = false
+	m.dog.air_vel = Vector2(0, -420)
+	load("res://systems/hop.gd").land(m)
+	_check(m.grind.active and m.dog.velocity.y < 0.0, "a hop landing on it: she is up, riding the way she hopped")
 	# the stick works the balance and cannot push her off sideways
 	m.dog.input_dir = Vector2(1, 0)
 	m.dog.velocity = Vector2(300, -420)

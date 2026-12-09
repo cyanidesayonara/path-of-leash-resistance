@@ -572,7 +572,7 @@ var language := "en":
 		I18n.set_language(v)
 const REBIND_ACTIONS: Array[String] = [
 	"move_up", "move_down", "move_left", "move_right",
-	"plant", "bark", "pee", "poop", "pickup", "turbo",
+	"plant", "hop", "bark", "pee", "poop", "pickup", "turbo",
 	"goals", "restart", "share", "mute_music", "pause",
 ]
 const REBIND_NAMES := {
@@ -581,6 +581,7 @@ const REBIND_NAMES := {
 	"move_left": "MOVE LEFT",
 	"move_right": "MOVE RIGHT",
 	"plant": "DIG IN",
+	"hop": "HOP",
 	"bark": "BARK",
 	"pee": "PEE",
 	"poop": "POOP",
@@ -1218,6 +1219,7 @@ func apply_control_layout() -> void:
 	_add_key_events("move_up", [KEY_W, KEY_UP])
 	_add_key_events("move_down", [KEY_S, KEY_DOWN])
 	_add_key_events("plant", [KEY_SPACE])
+	_add_key_events("hop", [KEY_V])
 	_add_key_events("bark", [KEY_E])
 	_add_key_events("pee", [KEY_Q])
 	_add_key_events("poop", [KEY_X])
@@ -1231,8 +1233,12 @@ func apply_control_layout() -> void:
 
 	_add_pad_button("plant", JOY_BUTTON_A)
 	_add_pad_button("bark", JOY_BUTTON_B)
-	_add_pad_button("pee", JOY_BUTTON_X)
-	_add_pad_button("poop", JOY_BUTTON_Y)
+	# X is the hop: the thumb's other face button, so a run (RT) and a hop
+	# go together. Pee, the frequent one, sits above it; poop, once a walk,
+	# on the right shoulder
+	_add_pad_button("hop", JOY_BUTTON_X)
+	_add_pad_button("pee", JOY_BUTTON_Y)
+	_add_pad_button("poop", JOY_BUTTON_RIGHT_SHOULDER)
 	_add_pad_button("pickup", JOY_BUTTON_LEFT_SHOULDER)
 	_add_pad_axis("turbo", JOY_AXIS_TRIGGER_RIGHT, 1.0)
 	InputMap.action_set_deadzone("turbo", 0.3)

@@ -72,7 +72,9 @@ func _test_prompts_and_rebinds(game: Node) -> void:
 	_check(Prompts.key("pickup") == "F", "pickup key default is F (%s)" % Prompts.key("pickup"))
 
 	Prompts.device = Prompts.PAD
-	_check(Prompts.key("poop") == "Y", "poop pad default is Y (%s)" % Prompts.key("poop"))
+	_check(Prompts.key("hop") == "X", "hop pad default is X (%s)" % Prompts.key("hop"))
+	_check(Prompts.key("pee") == "Y", "pee pad default is Y (%s)" % Prompts.key("pee"))
+	_check(Prompts.key("poop") == "RB", "poop pad default is RB (%s)" % Prompts.key("poop"))
 	_check(Prompts.key("pickup") == "LB", "pickup pad default is LB (%s)" % Prompts.key("pickup"))
 	_check(Prompts.key("turbo") == "RT", "turbo pad default is RT (%s)" % Prompts.key("turbo"))
 	_check(InputMap.event_is_action(_make_motion(JOY_AXIS_TRIGGER_RIGHT, 0.8), "turbo"),

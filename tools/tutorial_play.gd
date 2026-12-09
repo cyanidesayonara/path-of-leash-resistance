@@ -203,7 +203,7 @@ func _policy(id: String) -> Array:
 				return k5
 			if _dog().y < y0 - 170.0:
 				phase = 0
-			return ["turbo", "move_up"] + (["move_right"] if _dog().x < x - 6.0 else [])
+			return ["move_up"] + (["move_right"] if _dog().x < x - 6.0 else []) + _hop_at(x)
 		"teeter":
 			var pond := Rect2()
 			for w: Rect2 in m.water:
@@ -242,7 +242,7 @@ func _policy(id: String) -> Array:
 				return k7 + ["turbo"]
 			if _dog().y < l[1].y:
 				phase = 0
-			return ["turbo", "move_up"] + (["move_right"] if _dog().x < l[0].x - 6.0 else [])
+			return ["move_up"] + (["move_right"] if _dog().x < l[0].x - 6.0 else []) + _hop_at(l[0].x)
 		"dare":
 			var kid: Vector2 = TUT.yard_kid(m)
 			if _dog().distance_to(kid) < 120.0:
@@ -251,6 +251,14 @@ func _policy(id: String) -> Array:
 		"practice":
 			return _toward(Vector2(640.0, m.GATE_Y - 200.0), 30.0)
 	return []
+
+
+# A beginner's hop at a ledge at x: tapped (pressed every other frame, so
+# the press is new) once she is beside it and not up yet.
+func _hop_at(x: float) -> Array:
+	if m.grind.active or m.dog.is_airborne() or absf(_dog().x - x) > 40.0:
+		return []
+	return ["hop"] if int(Engine.get_physics_frames()) % 2 == 0 else []
 
 
 func _nearest_hydrant() -> Vector2:

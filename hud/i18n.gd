@@ -191,6 +191,7 @@ const T := {
 	"ctl_poop": {"en": "poop", "ca": "caca", "es": "caca"},
 	"ctl_bark": {"en": "bark", "ca": "borda", "es": "ladra"},
 	"ctl_pickup": {"en": "pick up", "ca": "agafa", "es": "coge"},
+	"ctl_hop": {"en": "hop", "ca": "salta", "es": "salta"},
 	"ctl_turbo": {"en": "zoomies", "ca": "bogeria", "es": "locura"},
 	"ctl_pause": {"en": "pause", "ca": "pausa", "es": "pausa"},
 	"dog_trait_millie": {"en": "Balanced", "ca": "Tot terreny", "es": "Todoterreno"},
@@ -382,6 +383,7 @@ const T := {
 	"rebind_pee": {"en": "PEE", "ca": "PIPÍ", "es": "PIS"},
 	"rebind_poop": {"en": "POOP", "ca": "CACA", "es": "CACA"},
 	"rebind_bark": {"en": "BARK", "ca": "BORDAR", "es": "LADRAR"},
+	"rebind_hop": {"en": "HOP", "ca": "SALTAR", "es": "SALTAR"},
 	"rebind_pickup": {"en": "PICK UP", "ca": "AGAFAR", "es": "COGER"},
 	"rebind_turbo": {"en": "ZOOMIES", "ca": "BOGERIA", "es": "LOCURA"},
 	"rebind_goals": {"en": "GOAL LIST", "ca": "LLISTA DE FITES", "es": "LISTA DE METAS"},
@@ -964,7 +966,7 @@ const T := {
 	"tip_correct": {"en": "PULL GENTLY AND YOUR HUMAN FOLLOWS. HAUL AND THEY SNAP", "ca": "ESTIRA SUAU I EL TEU HUMÀ ET SEGUEIX. ESTIRA FORT I S'ENFADA", "es": "TIRA SUAVE Y TU HUMANO TE SIGUE. TIRA FUERTE Y SE ENFADA"},
 	"tip_whirl": {"en": "WOUND AROUND A POST! PULL AWAY TO SPIN THEM OFF", "ca": "ENROTLLAT A UN PAL! ESTIRA PER FER-LO GIRAR", "es": "¡ENROLLADO EN UN POSTE! TIRA PARA HACERLO GIRAR"},
 	"tip_swing": {"en": "HOLD {turbo} AS THE LEASH CATCHES A POST TO SWING AROUND IT", "ca": "MANTÉN {turbo} QUAN LA CORRETJA TOQUI UN PAL PER GIRAR-HI", "es": "MANTÉN {turbo} CUANDO LA CORREA TOQUE UN POSTE PARA GIRAR"},
-	"tip_grind": {"en": "HOLD {turbo} RUNNING ALONG A LEDGE TO RIDE IT", "ca": "MANTÉN {turbo} CORRENT PER UNA VORA PER LLISCAR-HI", "es": "MANTÉN {turbo} CORRIENDO POR UN BORDILLO PARA DESLIZARTE"},
+	"tip_grind": {"en": "TAP {hop} BY A LEDGE TO HOP ONTO IT", "ca": "TOCA {hop} AL COSTAT D'UNA VORA PER PUJAR-HI", "es": "PULSA {hop} JUNTO A UN BORDILLO PARA SUBIRTE"},
 
 	# --- the live dare's hint (main.gd dare_hint) ----------------------------------------
 	"dare_counts": {"en": "%s counts!", "ca": "%s compta!", "es": "¡%s cuenta!"},
@@ -2589,7 +2591,7 @@ const T := {
 	"w_tetherball": {"en": "Tetherball.", "ca": "Cavallets.", "es": "El tiovivo."},
 	"w_your_human_is_waiting_by_the_post": {"en": "Your human is waiting by the post. Run around it twice to wind them up, then pull away.", "ca": "El teu humà t'espera al costat del pal. Fes-hi dues voltes per enrotllar-lo i després estira.", "es": "Tu humano espera junto al poste. Dale dos vueltas para enrollarlo y luego tira."},
 	"w_ride_the_ledge": {"en": "Ride the ledge.", "ca": "Per la vora.", "es": "Por el bordillo."},
-	"w_hold_and_run_along_the_stone_ledge": {"en": "Hold {turbo} and run along the stone ledge to hop up. Steer against the wobble.", "ca": "Mantén {turbo} i corre per la vora de pedra per pujar-hi. Compensa quan trontollis.", "es": "Mantén {turbo} y corre junto al bordillo de piedra para subirte. Corrige el tambaleo."},
+	"w_hold_and_run_along_the_stone_ledge": {"en": "Tap {hop} by the stone ledge to hop up onto it. Steer against the wobble.", "ca": "Toca {hop} al costat de la vora de pedra per pujar-hi. Compensa quan trontollis.", "es": "Pulsa {hop} junto al bordillo de piedra para subirte. Corrige el tambaleo."},
 	"w_the_brink": {"en": "The brink.", "ca": "Al límit.", "es": "Al borde."},
 	"w_run_at_the_pond_s_edge_when_you": {"en": "Run at the pond's edge. When you wobble, steer away from the water.", "ca": "Corre per la vora de l'estany. Quan trontollis, gira lluny de l'aigua.", "es": "Corre por el borde del estanque. Cuando te tambalees, aléjate del agua."},
 	"w_chain_them": {"en": "Chain them.", "ca": "Encadena'ls.", "es": "Encadénalos."},
