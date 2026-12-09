@@ -83,7 +83,43 @@ CrazyGames portal build.
    Done is a playtest note per mechanic (kept, changed or cut, and why),
    the changes landed one per PR, and the First Walk's lessons updated to
    match.
-7. **CrazyGames portal build:** a separate export with their Godot SDK
+7. **The grand review:** Santtu, 2026-12-09: the game looks really nice,
+   but playing it can feel like a chaotic mess, sometimes fun, sometimes
+   frustrating. Anything that does not work, or has been a problem through
+   development, can still change or go. A deep, critical review of every
+   aspect of the game, after items 5 and 6:
+   - every mechanic and system: the leash and tug, your human's events and
+     temper, saves, the tricks (as item 6 left them), moods, goals, dares,
+     chases, bosses, the freedom areas and their games, the wardrobe, stats
+     and skills, the campaign's progression and its 51 walks;
+   - readability: how much is on screen at once, what competes for the eye,
+     which signals say the same thing two ways or contradict, the HUD,
+     shouts, pops and banners;
+   - difficulty and pacing across the campaign, and what happens to a new
+     player in the first five minutes after the First Walk;
+   - controls on keyboard, pad and touch, small screens, the browser's
+     frame rate, audio, the text and its voice;
+   - fit for release on CrazyGames, Steam, itch and the Microsoft Store:
+     what each asks for (session length, the first thirty seconds, mobile,
+     store pages, length and price against expectations, Steam Deck) and
+     what is missing;
+   - comparison with games that could be called similar (mischief and
+     physics comedy such as Untitled Goose Game, Goat Simulator, Human: Fall
+     Flat and Little Kitty Big City, the Tony Hawk trick-and-combo model the
+     tricks borrow, and what does well in the same niche on CrazyGames):
+     what they do that this does not, and what this does that they do not.
+   Played, not read: every walk with real input (the bots for coverage,
+   long sessions by hand for feel), strips and recordings as evidence.
+   Done is a written report in `docs/`, also published as a page for
+   Santtu, every finding ranked by how much it hurts play and given a
+   recommendation (keep, fix or cut), agreed with Santtu and turned into
+   item 8's list.
+8. **The final round:** item 7's list, worked through in its ranked order,
+   one change per pull request, each played with real input before and
+   after. Cutting is as welcome as fixing. Long and unhurried: it ends when
+   Santtu calls the game ready, then the release notes and a tag (only
+   when he says).
+9. **CrazyGames portal build:** a separate export with their Godot SDK
    (gameplay start/stop, the Data module for saves, their mute setting), the
    first download under 50 MB (20 MB for their mobile homepage), covers at
    1920x1080, 800x1200 and 800x800, silent 15-20 s previews in 1080p
