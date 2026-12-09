@@ -41,6 +41,8 @@ func _initialize() -> void:
 	var main := FakeMain.new()
 	root.add_child(main)
 	var pair := _make_pair(main)
+	# she wove through them (tests/test_tangle_weave.gd covers when she did not)
+	pair.weave_t = 99.0
 
 	_check(pair.update_tangle_state(true, 0.016), "first crossing is a new event")
 	_check(is_equal_approx(pair.tangled_t, 0.4), "crossing refreshes the root timer")

@@ -501,7 +501,7 @@ const T := {
 	"goal_close": {"en": "Scrape past traffic %d times", "ca": "Passa fregant el trànsit %d cops", "es": "Pasa rozando el tráfico %d veces"},
 	"goal_save": {"en": "Haul your human clear %d times", "ca": "Aparta el teu humà del perill %d cops", "es": "Aparta a tu humano del peligro %d veces"},
 	"goal_fling": {"en": "Tetherball your human around a pole", "ca": "Fes voltar el teu humà al voltant d'un pal", "es": "Haz girar a tu humano alrededor de un poste"},
-	"goal_tangle": {"en": "Tangle leashes with a stranger", "ca": "Embolica corretges amb un desconegut", "es": "Enreda correas con un desconocido"},
+	"goal_tangle": {"en": "Weave between a stranger and their dog", "ca": "Passa entre un desconegut i el seu gos", "es": "Pasa entre un desconocido y su perro"},
 	"goal_snack": {"en": "Scarf down %d dropped snacks", "ca": "Cruspeix-te %d menjars caiguts", "es": "Zámpate %d comidas caídas"},
 	"goal_cats": {"en": "Chase off %d cats on the walls", "ca": "Fes fugir %d gats dels murs", "es": "Espanta a %d gatos de los muros"},
 	"goal_somni": {"en": "Claim the dream bone in El Somni", "ca": "Queda't l'os dels somnis a El Somni", "es": "Llévate el hueso del sueño en El Somni"},

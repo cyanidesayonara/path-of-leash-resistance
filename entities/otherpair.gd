@@ -14,6 +14,13 @@ const TANGLE_REARM_S := 0.5
 # freeze the lane forever. 90 frames at 60 Hz = ordinary recovery target.
 const TANGLE_ROOT_S := 0.4
 const TANGLE_PAUSE_MAX_S := 1.5
+# A tangle is hers when she crossed this pair's leash line, between owner
+# and dog, this recently: she wove through them or circled them. Only then
+# does it pay and does their owner apologise; one that just happens to her is
+# a sound and nothing more.
+const WEAVE_S := 3.0
+# how far either side of their leash line counts as being at it
+const WEAVE_REACH := 40.0
 # Mercy ramp begins at the taut-escape budget (180 frames); hard release at
 # 300 frames so every supported single-pair encounter frees in time.
 const TANGLE_MERCY_RAMP_S := 3.0
@@ -135,6 +142,10 @@ var my_dog: Node2D
 var npc_owner: Node2D
 var npc_dog: Node2D
 var leash: Node2D
+var weave_t := 0.0
+var _weave_side := 0.0
+# this tangle has paid (she wove it); a tangle pays once at most
+var tangle_paid := false
 var vel := Vector2.ZERO
 var owner_col := Color(0.5, 0.45, 0.55)
 var dog_col := Color(0.6, 0.5, 0.4)
@@ -963,6 +974,41 @@ func _raw_clear_dog_offset() -> Vector2:
 	return lead + Vector2(wander.x * WANDER_ACROSS, signf(lead.y) * wander.y * WANDER_ALONG) + curious
 
 
+# Her leash usually touches theirs before she is through them, so a tangle
+# already on pays when she finishes the weave: once, with the apology.
+func claim_weave() -> bool:
+	if not tangle_active or tangle_paid or weave_t <= 0.0:
+		return false
+	tangle_paid = true
+	main.float_text(npc_owner.position, I18n.t("w_oh_sorry"), Color(1, 0.9, 0.8), main.POP_SAY)
+	return true
+
+
+# Watches for her crossing this pair's leash line, between owner and dog.
+func track_weave(dog_pos: Vector2, delta: float) -> void:
+	weave_t = maxf(0.0, weave_t - delta)
+	if npc_owner == null or npc_dog == null or leash == null or not leash.visible:
+		_weave_side = 0.0
+		return
+	var a: Vector2 = npc_owner.global_position
+	var ab: Vector2 = npc_dog.global_position - a
+	var l2 := ab.length_squared()
+	if l2 < 1.0:
+		return
+	var rel := dog_pos - a
+	var u := rel.dot(ab) / l2
+	var cr := ab.cross(rel)
+	if u < -0.1 or u > 1.1 or absf(cr) / sqrt(l2) > WEAVE_REACH:
+		_weave_side = 0.0
+		return
+	var side := signf(cr)
+	if side == 0.0:
+		return
+	if _weave_side != 0.0 and side != _weave_side:
+		weave_t = WEAVE_S
+	_weave_side = side
+
+
 func update_tangle_state(crossing: bool, delta: float) -> bool:
 	tangle_touching = crossing
 	if mercy_hold:
@@ -1008,7 +1054,9 @@ func update_tangle_state(crossing: bool, delta: float) -> bool:
 		if tangle_active:
 			return false
 		tangle_active = true
-		main.float_text(npc_owner.position, I18n.t("w_oh_sorry"), Color(1, 0.9, 0.8), main.POP_SAY)
+		tangle_paid = weave_t > 0.0
+		if tangle_paid:
+			main.float_text(npc_owner.position, I18n.t("w_oh_sorry"), Color(1, 0.9, 0.8), main.POP_SAY)
 		return true
 	tangle_root_acc = maxf(0.0, tangle_root_acc - delta * 2.0)
 	tangle_hold_t = maxf(0.0, tangle_hold_t - delta)
