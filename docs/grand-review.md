@@ -120,21 +120,17 @@ Recommendation:
 - **The first ten campaign walks lose only to the phone running out**, not
   to a single event.
 
-### 5. Fifteen goals on every walk, including the first (fix)
+### 5. Fifteen goals on every walk (keep)
 
-All 55 walks have exactly 15 goals. That is 765 across the campaign, and a
-beginner meets 15 of them, a par timer and an urge ("BURSTING! GO MARK A
-SPOT" at 0:01) the moment El Barri starts. Tony Hawk, where the goal list
-comes from, gives about ten per level but plays them over many two-minute
-runs. Here the walk is long, the list is long, and many goals repeat from
-walk to walk (mark, sniff, phone, paws, bag, fetch, snack, combo).
+All 55 walks have exactly 15 goals, 765 across the campaign. Claude's draft
+proposed cutting them to five on El Barri rising to ten. Santtu, 2026-12-09:
+keep them. A walk is not meant to be cleared in one go: half to three
+quarters of its list in about three runs is enough to move on, and the rest
+is there for a completionist.
 
-Recommendation:
-- Five goals on El Barri, rising to ten by the middle of the campaign.
-- Cut the generic goals that appear on every walk to the three that teach
-  something; keep each walk's own goals, which are the good ones.
-- No urge in the first 15 seconds of a walk.
-- The par timer shows only once it is close.
+Kept as a small fix (item 10): no urge in a walk's first 15 seconds
+("BURSTING! GO MARK A SPOT" at 0:01 on El Barri, before anything else has
+happened).
 
 ### 6. The combo is invisible to most players (fix, or cut from the HUD)
 
@@ -153,23 +149,23 @@ Recommendation, one of the two:
 Claude's pick is the first. A Tony Hawk-like chain is the game's best
 "one more go" hook, and it should be felt on every walk.
 
-### 7. Eight play buttons (fix)
+### 7. Seven play buttons (look again after play)
 
-Plant, hop, bark, pee, poop, pick up, turbo and take-a-dare, plus share,
-goals, restart and pause. On a pad that is every face button and both
-bumpers; on touch, five buttons round the stick. CrazyGames' quality
-guidelines ask for consistent, intuitive controls and an onboarding that
-shows them. Most of its audience plays with a keyboard they have never
-seen the game on.
+Plant, hop, bark, pee, poop, pick up and turbo, plus share, goals, restart
+and pause. A dare is taken with a bark, so it needs no button of its own.
+On a pad that is every face button and both bumpers; on touch, five
+buttons round the stick.
 
-Recommendation:
-- **One business button:** pee and poop merged; she poops when the poop
-  urge is on and pees otherwise.
-- **Pick up folded into bark/plant by context**, or done by walking over
-  the item.
-- **The dare taken by walking into its ring**, so it needs no button.
-
-That leaves five: plant, hop, bark, business and turbo.
+Claude's draft merged pee and poop and took a dare by walking into it.
+Santtu, 2026-12-09: one button meaning two things is confusing too, and a
+dare must not start too easily, so pee and poop stay apart and the dare
+stays on a bark. What is left to look at, after the other fixes and only if
+play asks for it:
+- **Pick up.** It could happen by walking over the thing, or by bark when
+  something is in reach, freeing a button.
+- **Turbo.** Whether a held run is a button or a double tap of a direction.
+- **The controls card.** The First Walk and the pause menu show the seven
+  in one picture, so a new player never has to guess.
 
 ### 8. Getting into the game (fix, for CrazyGames)
 
@@ -263,7 +259,7 @@ Recommendation, on the portal build:
   borrow the restraint, not the length.
 - **Little Kitty, Big City.** Loved for its charm, faulted for "flailing"
   controls and a repetitive loop. The warning for us is the controls: the
-  dog must never feel like it is fighting the player. Items 2, 3 and 7 are
+  dog must never feel like it is fighting the player. Items 2 and 3 are
   that warning applied.
 - **Human: Fall Flat and Goat Simulator.** Chaos is fun when stakes are low
   and the goal is readable; frustration comes from controls and unclear
@@ -273,7 +269,7 @@ Recommendation, on the portal build:
   speech).
 - **Tony Hawk.** Short runs, a goal list, and a combo you feel in every
   run. Here the runs are long, the lists longer, and the combo invisible
-  (items 5 and 6).
+  (item 6).
 - **What sells on CrazyGames.** Quick to start, one clear verb, sessions of
   a few minutes, and playable in a small iframe. A walk is the right length
   (1.5 to 3 minutes). The first thirty seconds (item 8), the size (item 9)
@@ -281,7 +277,7 @@ Recommendation, on the portal build:
 
 ## Release fit, store by store
 
-- **CrazyGames:** items 2, 7, 8 and 9 above, then the SDK work in item 9 of
+- **CrazyGames:** items 2, 8 and 9 above, then the SDK work in item 10 of
   the backlog. PEGI 12 fits; there is no chat and no login.
 - **Steam:** a complete pad scheme (it has one), legible at 1280x800 for
   Steam Deck (check after item 2), a trailer built from the films, and a
@@ -291,18 +287,23 @@ Recommendation, on the portal build:
 - **itch and Microsoft Store:** fit today. The Store notes ship with each
   release.
 
-## Proposed item 8 order
+## Item 8, agreed
+
+Santtu, 2026-12-09: the goals stay (item 5) and the buttons are only looked
+at again if play asks (item 7); the rest as proposed, then a second grand
+review once these fixes are in, for issues still hidden and bugs they
+bring.
 
 1. The poop chore soft-lock (done, PR 819).
 2. The text budget (item 2).
 3. Tangles and bumps that pay for nothing (item 3).
 4. Early losses: manholes and gusts (item 4).
-5. Fewer goals, no early urge (item 5).
-6. The combo felt on every walk (item 6).
-7. Five buttons (item 7).
-8. The portal's first launch and a shorter First Walk (item 8).
-9. Size, Escape, key labels, dare card (item 9).
-10. The small mechanics (item 10), then the single walks (item 11).
+5. The combo felt on every walk (item 6).
+6. The portal's first launch and a shorter First Walk (item 8).
+7. Size, Escape, key labels, dare card (item 9).
+8. The small mechanics (item 10, with no urge in a walk's first 15
+   seconds), then the single walks (item 11).
+9. If play asks: pick up and turbo (item 7).
 
 Each is played with real input before and after; the walk bot's numbers are
-the before and after for items 2 to 5.
+the before and after for items 2 to 4.

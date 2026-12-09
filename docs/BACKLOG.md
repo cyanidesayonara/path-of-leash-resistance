@@ -135,14 +135,28 @@ CrazyGames portal build.
    Santtu; numbers from `tools/walk_bot.gd`, which plays every walk with
    real input as a beginner would). Its first finding, your human stuck
    fetching an unreachable poop (8 of 50 walks never finished), is fixed in
-   PR 819. Awaiting Santtu's read, his hand sessions and agreement on the
-   ranked list, which then becomes item 8.
-8. **The final round:** item 7's list, worked through in its ranked order,
-   one change per pull request, each played with real input before and
-   after. Cutting is as welcome as fixing. Long and unhurried: it ends when
-   Santtu calls the game ready, then the release notes and a tag (only
-   when he says).
-9. **CrazyGames portal build:** a separate export with their Godot SDK
+   PR 819. Agreed with Santtu 2026-12-09: the 15 goals a walk stay (half to
+   three quarters in about three runs is enough to move on, the rest is
+   for completionists), pee and poop stay two buttons and a dare stays on a
+   bark; the rest as proposed.
+8. **The final round:** item 7's list, worked through in its order, one
+   change per pull request, each played with real input before and after,
+   the walk bot's numbers the before and after where they measure it.
+   Cutting is as welcome as fixing. The order (`docs/grand-review.md`,
+   "Item 8, agreed"): the text budget (one shout at a time, ambient
+   passer-by lines halved, small scores on one chip, a cap on pops); tangles
+   and bumps pay only when she caused them; early losses (the first manhole
+   a stumble, gusts spaced, no single-event loss in the first ten walks);
+   the combo started by business; the portal's first launch and a shorter
+   First Walk; size, Escape, key labels and the dare card; the small
+   mechanics (no urge in a walk's first 15 seconds among them) and the
+   single walks; pick up and turbo only if play asks.
+9. **A second grand review:** Santtu, 2026-12-09: once item 8 is in, the
+   same review again (the walk bot over every walk, the shots, the page),
+   for issues still hidden and bugs the fixes brought. Its findings are
+   worked through the same way; then Santtu calls the game ready, the
+   release notes are written, and a tag (only when he says).
+10. **CrazyGames portal build:** a separate export with their Godot SDK
    (gameplay start/stop, the Data module for saves, their mute setting), the
    first download under 50 MB (20 MB for their mobile homepage), covers at
    1920x1080, 800x1200 and 800x800, silent 15-20 s previews in 1080p
