@@ -34,7 +34,15 @@ const SFX_PX := 22
 const SCORE_PX := 15
 # pops closer than this to a live one stack above it
 const STACK_GAP := 26.0
-const MAX_POPS := 14
+# How much text floats over the world at once. Past it the lowest kind goes
+# first, oldest first: a passer-by's line, then a sound, then a score.
+const MAX_POPS := 4
+const EVICT := [Kind.SAY, Kind.SFX, Kind.SCORE]
+# A passer-by line while another is still fresh is dropped: one at a time.
+const SAY_FRESH := 1.5
+# A score this close to a young score chip adds onto it rather than stacking.
+const MERGE_PX := 160.0
+const MERGE_S := 0.6
 
 var pops: Array[Dictionary] = []
 # every pop this walk, for tools that measure how busy a walk is
@@ -95,10 +103,18 @@ func add(pos: Vector2, text: String, col: Color, kind := -1) -> Dictionary:
 		text = capital(text)
 	var p := {"pos": pos, "text": text, "col": col, "kind": kind, "t": 0.0,
 		"tilt": (fmod(absf(sin(float(pops.size()) * 7.31 + pos.x * 0.13)) * 10.0, 1.0) - 0.5) * 0.24}
+	if kind == Kind.SAY:
+		for q: Dictionary in pops:
+			if int(q.kind) == Kind.SAY and float(q.t) < SAY_FRESH:
+				return q
 	if kind == Kind.SCORE:
 		var parts := text.strip_edges().rsplit(" ", true, 1)
 		p["word"] = parts[0] if parts.size() > 1 else ""
 		p["amount"] = parts[parts.size() - 1]
+		var merged := _merge_score(p)
+		if not merged.is_empty():
+			queue_redraw()
+			return merged
 	# stack clear of whatever is already there (speech is laid out as it is
 	# drawn, in _draw)
 	for _pass in range(4 if kind != Kind.SAY else 0):
@@ -114,9 +130,40 @@ func add(pos: Vector2, text: String, col: Color, kind := -1) -> Dictionary:
 			break
 	pops.append(p)
 	while pops.size() > MAX_POPS:
-		pops.remove_at(0)
+		pops.remove_at(_evict_index())
 	queue_redraw()
 	return p
+
+
+# A young score chip near this one takes it: the newest word, the amounts
+# added ("good sniff +2" then "marked! +3" reads "marked! +5").
+func _merge_score(p: Dictionary) -> Dictionary:
+	var amt := String(p.amount)
+	if not amt.begins_with("+"):
+		return {}
+	for i in range(pops.size() - 1, -1, -1):
+		var q: Dictionary = pops[i]
+		if int(q.kind) != Kind.SCORE or float(q.t) >= MERGE_S:
+			continue
+		var qa := String(q.amount)
+		if not qa.begins_with("+") or (q.pos as Vector2).distance_to(p.pos) > MERGE_PX:
+			continue
+		q["amount"] = "+%d" % (int(qa.substr(1)) + int(amt.substr(1)))
+		q["word"] = p.word
+		q["col"] = p.col
+		q["text"] = "%s %s" % [String(p.word), String(q.amount)]
+		q["t"] = 0.0
+		return q
+	return {}
+
+
+# The oldest pop of the lowest kind on screen.
+func _evict_index() -> int:
+	for k: int in EVICT:
+		for i in range(pops.size()):
+			if int(pops[i].kind) == k:
+				return i
+	return 0
 
 
 const REDRAW_STEP := 1.0 / 30.0

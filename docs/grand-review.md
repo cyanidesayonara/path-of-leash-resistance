@@ -307,3 +307,26 @@ bring.
 
 Each is played with real input before and after; the walk bot's numbers are
 the before and after for items 2 to 4.
+
+### After the poop fix (second bot pass)
+
+Of the 50 walks without a boss: 35 finished, 8 timed out, 7 lost (the first
+pass: 34, 10, 6). No walk ended with your human stuck going for a poop. Every
+timeout left your human walking normally: the bot losing its way (Carmel,
+Market out; Eixample, Horta, Oldtown, Poble, Station home; Tarragona's
+plinth in the freedom area). Walks do not replay exactly, so a single walk
+can flip either way between passes.
+
+### The text budget
+
+One shout at a time (a warning holds its line against a reward), one
+passer-by line at a time, close scores on one chip, and at most four pops
+over the world. Over every walk without a boss the median went from 2.4
+texts on screen to 2.2, and the share of time with four or more from 18% to
+13%. The bot now splits the count by kind, which shows the 1.5 target was
+set against the wrong thing: the banner (up all walk, the standing
+instruction) and your human's bubble (up about half of it, the call or the
+text that tells the player what state they are in) are about 1.5 on their
+own and stay. The passing text the cap is about, shouts, pops and toasts,
+is now about 0.6 on screen on average; passer-by lines fell the most (0.3
+to under 0.1 on El Barri).
