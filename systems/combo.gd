@@ -3,8 +3,9 @@ extends Node
 # The combo / multiplier meter (Tony Hawk style). A chain starts with a
 # TRICK - a grind, a pole swing, a fling, a save, a dodge, an air catch
 # (TRICKS, plus every dodge and every grindable's name) - and only tricks
-# raise the multiplier. Dog business (a sniff, a mark, a hello) adds its points and keeps a chain that
-# is already going alive, but never starts one or multiplies it: walking
+# raise the multiplier. Dog business (a sniff, a mark, a hello) adds its
+# points and keeps a chain that is already going alive, but never starts
+# one or multiplies it: walking
 # about is not a combo. Land another trick within WINDOW and the chain
 # grows; when the window lapses it BANKS a style score of points x links,
 # plus a bones bonus that scales with the multiplier. A bail drops it all.
