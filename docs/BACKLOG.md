@@ -61,6 +61,14 @@ CrazyGames portal build.
    then a prototype on one walk with a ledge and low furniture, played with
    real input before it spreads. Done is the note agreed, and the prototype walk
    played and accepted; every other walk's hoppables are their own items.
+   Note agreed (`docs/hop.md`, modest: knee high at most). Prototype in a PR
+   for 2026-12-09 (`systems/hop.gd`, `test_hop.gd`): V, X on a pad (pee to Y,
+   poop to RB), HOP on touch; bollards hoppable on every walk by the medium
+   and large dogs; the hop is the only way onto a ledge. Awaiting Santtu's
+   play on El Parc. Next, if play asks: kerbs, planter rims and low walls
+   marked per walk; the agility course's jumps made the player's own hop;
+   whether Duna's bench leap (her skill) still fits a game where no dog hops
+   a bench.
 6. **The tricks, reviewed:** Santtu, 2026-12-09: the brink, the grind and
    the other tricks fun and a little challenging but doable, and any we no
    longer need cut. Claude's critique to start from, settled by play:
