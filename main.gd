@@ -9237,11 +9237,13 @@ func on_critter_chase(pos: Vector2, kind: String) -> void:
 		# nose boop is the closest Millie ever gets
 		bones += 4 * k
 		combo.add("BOOP", 4 * k)
-		float_text(pos, I18n.t("w_boop_8" if x2 else "w_boop_4"), Color(1, 0.95, 0.7))
+		var boop_key := "w_boop_8" if x2 else "w_boop_4"
+		float_text(pos, I18n.t(boop_key), Color(1, 0.95, 0.7))
 	else:
 		bones += 2 * k
 		combo.add("CHASE", 2 * k)
-		float_text(pos, I18n.t("w_almost_got_it_4" if x2 else "w_almost_got_it_2"), Color(1, 0.95, 0.7))
+		var chase_key := "w_almost_got_it_4" if x2 else "w_almost_got_it_2"
+		float_text(pos, I18n.t(chase_key), Color(1, 0.95, 0.7))
 	_update_hud()
 
 
