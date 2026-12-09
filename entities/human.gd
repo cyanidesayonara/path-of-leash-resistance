@@ -10,6 +10,8 @@ const SkyLook := preload("res://systems/sky.gd")
 enum HState { WALK, STOPPED, DRIFT, DASH, SELFIE, FILM, SIGNAL, CALL, WHIRL, GO_POOP, BAG, GO_BIN, TOSS, STUMBLE, FALLEN, GOAL }
 
 const WALK_SPEED := 92.0
+# seconds without getting closer to the poop before they let it lie
+const POOP_GIVE_UP := 2.5
 # the whirl's orbit radius, and how fast it tightens onto it from wherever
 # the owner was when it began (px/s)
 const WHIRL_R := 38.0
@@ -129,6 +131,9 @@ var phone_away := 0.0
 var chain_target := Vector2.ZERO
 var carrying_bag := false
 var bin_stuck_t := 0.0
+# seconds heading for the poop without getting any closer to it
+var poop_stuck_t := 0.0
+var poop_last_d := INF
 # THE PHONE CALL: once a walk the owner takes a call and stops dead for an
 # age. Their obliviousness stops being an obstacle and becomes the dog's
 # window - see main.gd, which lets the leash right out for the duration.
@@ -415,7 +420,21 @@ func tick(delta: float) -> void:
 		HState.GO_POOP:
 			# duty overrides doomscrolling: walk to the scene
 			var to_poop := chain_target - global_position
-			if to_poop.length() < 22.0:
+			# wedged, or held off by the leash: judged frame to frame, after
+			# the leash has had its say, and they let it lie rather than walk
+			# at it forever
+			if to_poop.length() > poop_last_d - 0.2:
+				poop_stuck_t += delta
+			else:
+				poop_stuck_t = maxf(0.0, poop_stuck_t - delta)
+			poop_last_d = to_poop.length()
+			if poop_stuck_t > POOP_GIVE_UP:
+				poop_stuck_t = 0.0
+				state = HState.WALK
+				main.on_poop_unreachable()
+				_show_bubble(I18n.t("w_forget_it"))
+			elif to_poop.length() < 22.0:
+				poop_stuck_t = 0.0
 				state = HState.BAG
 				state_t = 2.0
 				velocity = Vector2.ZERO
@@ -1397,6 +1416,8 @@ func fetch_poop(spot: Vector2) -> void:
 	if state in [HState.FALLEN, HState.WHIRL, HState.GO_POOP, HState.BAG, HState.GO_BIN, HState.TOSS]:
 		return
 	state = HState.GO_POOP
+	poop_stuck_t = 0.0
+	poop_last_d = INF
 	chain_target = spot
 	telegraph_t = 0.0
 	_show_bubble(I18n.t("w_ugh_hold_on"))

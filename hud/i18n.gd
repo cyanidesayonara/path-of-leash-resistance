@@ -1001,6 +1001,7 @@ const T := {
 	"w_dare_lost_of": {"en": "DARE LOST: %d OF %d", "ca": "REPTE PERDUT: %d DE %d", "es": "RETO PERDIDO: %d DE %d"},
 	"w_all_the_way": {"en": "ALL THE WAY!", "ca": "FINS AL FINAL!", "es": "¡HASTA EL FINAL!"},
 	"w_ugh_hold_on": {"en": "Ugh, hold on.", "ca": "Uf, espera.", "es": "Uf, espera."},
+	"w_forget_it": {"en": "Forget it.", "ca": "Mira, deixa-ho.", "es": "Bah, déjalo."},
 	"w_excuse_me_go_ahead": {"en": "Excuse me, go ahead.", "ca": "Perdó, passa, passa.", "es": "Perdona, pasa, pasa."},
 	"w_watch_the_sprinkler": {"en": "Watch the sprinkler!", "ca": "Compte amb l'aspersor!", "es": "¡Cuidado con el aspersor!"},
 	"w_splish_2": {"en": "splish! +2", "ca": "xip-xap! +2", "es": "¡chip-chap! +2"},

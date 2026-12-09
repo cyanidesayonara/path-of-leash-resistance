@@ -11620,6 +11620,11 @@ func on_business_picked() -> void:
 	business_spot = Vector2(INF, INF)
 
 
+# your human could not reach it: it stays where it lies, unbagged
+func on_poop_unreachable() -> void:
+	bag_pending = false
+
+
 func toss_bag(from: Vector2, to: Vector2) -> void:
 	bag_flights.append({"t": 0.0, "from": from, "to": to})
 
