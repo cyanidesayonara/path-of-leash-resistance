@@ -418,7 +418,7 @@ static func new_look(m: Node2D) -> void:
 # The controls, for the getting-ready card: [action, what it does].
 static func controls() -> Array:
 	var out := []
-	for a: String in ["move", "plant", "pee", "poop", "bark", "pickup", "turbo", "pause"]:
+	for a: String in ["move", "plant", "hop", "pee", "poop", "bark", "pickup", "turbo", "pause"]:
 		out.append([a, I18n.t("ctl_" + a)])
 	return out
 

@@ -102,6 +102,13 @@ var input_dir := Vector2.ZERO
 # a jump's height (the agility course's jumps): looks only, the body is drawn
 # that far up over a shadow that stays on the ground
 var hop := 0.0
+# The hop (systems/hop.gd): while air_t runs she is off the ground, carried
+# at air_vel, her body lifted air_h at the top of the arc. No steering in the
+# air; she lands where she meant to.
+var air_t := 0.0
+var air_dur := 0.0
+var air_vel := Vector2.ZERO
+var air_h := 0.0
 var prev_hop := 0.0
 var land_squash_t := 0.0
 var launch_stretch_dir := Vector2.ZERO
@@ -315,6 +322,9 @@ func tick(delta: float) -> void:
 	hole_cd = maxf(0.0, hole_cd - delta)
 	if stone_t > 0.0:
 		stone_t -= delta
+		if air_t > 0.0:
+			air_t = 0.0
+			hop = 0.0
 		planted = true
 		input_active = false
 		velocity = Vector2.ZERO
@@ -322,12 +332,18 @@ func tick(delta: float) -> void:
 	if squat_t > 0.0:
 		# answering nature's call: immobile and braced, come what may
 		squat_t -= delta
+		if air_t > 0.0:
+			air_t = 0.0
+			hop = 0.0
 		planted = true
 		input_active = false
 		velocity = Vector2.ZERO
 		return
 	if tumble_t > 0.0:
 		tumble_t -= delta
+		if air_t > 0.0:
+			air_t = 0.0
+			hop = 0.0
 		planted = false
 		input_active = false
 		velocity = velocity.move_toward(Vector2.ZERO, 900.0 * delta)
@@ -338,6 +354,18 @@ func tick(delta: float) -> void:
 		return
 	if ride_t > 0.0:
 		_tick_ride(delta)
+		return
+	if air_t > 0.0:
+		air_t = maxf(0.0, air_t - delta)
+		var u := 1.0 - air_t / maxf(air_dur, 0.001)
+		hop = sin(PI * u) * air_h if air_t > 0.0 else 0.0
+		planted = false
+		turbo_active = false
+		velocity = air_vel
+		move_and_slide()
+		if air_t <= 0.0:
+			# she keeps a little of it into the landing, not all of it
+			velocity = air_vel * 0.55
 		return
 	var iv := auto_move if auto else _screen_input()
 	input_dir = iv
@@ -531,6 +559,10 @@ func stumble() -> void:
 		return
 	tumble_t = 0.35
 	velocity *= 0.35
+
+
+func is_airborne() -> bool:
+	return air_t > 0.0
 
 
 func is_tumbling() -> bool:

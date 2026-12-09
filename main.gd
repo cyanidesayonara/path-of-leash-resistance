@@ -251,6 +251,7 @@ const TofuRoute := preload("res://systems/tofu_route.gd")
 const HudBuild := preload("res://hud/hud_build.gd")
 const MenuFlow := preload("res://hud/menu_flow.gd")
 const Rails := preload("res://systems/rails.gd")
+const Hop := preload("res://systems/hop.gd")
 const Saves := preload("res://systems/saves.gd")
 const CableCar := preload("res://systems/cable_car.gd")
 const Detour := preload("res://systems/detour.gd")
@@ -596,6 +597,12 @@ var skill_squeeze_at := Vector2.INF
 # it she is, the bench she is clearing, and how many she has cleared
 var skill_leaps := 0
 var leap_t := 0.0
+# the hop (systems/hop.gd)
+var hop_cd := 0.0
+var hop_was_air := false
+var hop_held := false
+var hop_over: Array = []
+var hops := 0
 var leap_body: StaticBody2D = null
 var leap_dir := Vector2.ZERO
 var leap_cd := 0.0
@@ -3691,7 +3698,7 @@ func _tick_wet(delta: float) -> void:
 		human.notice(I18n.t("w_i_m_soaked"), 1.6)
 		feed.say(I18n.t("w_your_human_is_half_soaked"), EventFeed.Tone.BAD)
 	splash_cd = maxf(0.0, splash_cd - delta)
-	if splash_cd <= 0.0 and dog.velocity.length() > SPLASH_SPEED:
+	if splash_cd <= 0.0 and dog.velocity.length() > SPLASH_SPEED and not dog.is_airborne():
 		for pt: Dictionary in patches:
 			if String(pt["kind"]) == "puddle" and patch_has_point(pt, dog.global_position):
 				splashes += 1
@@ -6949,7 +6956,9 @@ func _physics_process(delta: float) -> void:
 	if march != null:
 		march.tick(self, delta)
 	dog.free_turbo = challenge.active
+	Hop.tick(self, delta)
 	dog.tick(delta)
+	Hop.after_move(self)
 	human.tick(delta)
 	_part_bodies()
 	_push_bosc_current(delta)
@@ -10570,8 +10579,10 @@ func _offpath(delta: float) -> void:
 	# kept in step for the code that still asks the old question directly
 	# (the dog's own drawing, the wading owner, the splash at the edge)
 	dog.sand_slow = dog.surface == Surfaces.S.SAND or dog.surface == Surfaces.S.MUD
-	# stand in something and it comes with you
+	# stand in something and it comes with you (in the air, nothing does)
 	for sz in substance_zones:
+		if dog.is_airborne():
+			break
 		if zone_has_point(sz, dog.global_position):
 			paw_kind = String(sz.kind)
 			var sd: Dictionary = SUBSTANCES[paw_kind]
@@ -11001,16 +11012,13 @@ func _tick_grind(delta: float) -> void:
 		return
 	if grind_cd > 0.0 or dog.is_tumbling() or teeter.active:
 		return
-	if dog.velocity.length() < GRIND_SPEED:
-		return
-	if not dog.turbo_active:
-		# running along a grindable without them: say how, once
-		if not Game.tips_seen.has("grind") and Rails.mountable(self, dog.global_position, dog.velocity) >= 0:
-			tip("grind")
-		return
-	var ri: int = Rails.mountable(self, dog.global_position, dog.velocity)
-	if ri < 0:
-		return
+	# The way up is a hop (systems/hop.gd). Running along one: say how, once
+	if not Game.tips_seen.has("grind") and dog.velocity.length() >= GRIND_SPEED 			and Rails.mountable(self, dog.global_position, dog.velocity) >= 0:
+		tip("grind")
+
+
+# Up on rail `ri`: the ride starts (from a hop's landing, systems/hop.gd).
+func start_grind(ri: int) -> void:
 	grind_rail = ri
 	grind.begin()
 	if lvl == "angels":

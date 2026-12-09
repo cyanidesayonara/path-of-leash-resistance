@@ -154,7 +154,9 @@ func _sources() -> void:
 					_check(Prompts.NAMES.has(t.get_string(1)),
 						"%s:%d: {%s} is an action Prompts knows" % [path, i + 1, t.get_string(1)])
 				for k: String in KEY_NAMES:
-					if RegEx.create_from_string("\\b%s\\b" % k).search(s) != null:
+					# a whole word, and an accented letter is part of one
+					# (ESCÓNDETE is not ESC)
+					if RegEx.create_from_string("(?<![\\w\\x{00C0}-\\x{024F}])%s(?![\\w\\x{00C0}-\\x{024F}])" % k).search(s) != null:
 						_check(false, "%s:%d: '%s' names a key; use Prompts" % [path, i + 1, s])
 
 

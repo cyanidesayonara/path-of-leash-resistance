@@ -89,6 +89,8 @@ func _layout() -> void:
 		{"action": "pee", "label": "PEE", "center": corner + Vector2(-128.0, 62.0), "r": 44.0, "id": -1, "when": "primary"},
 		# turbo is held, like the rest: in reach of the thumb on DIG
 		{"action": "turbo", "label": "RUN", "center": corner + Vector2(-130.0, -72.0), "r": 40.0, "id": -1, "when": "walking"},
+		# the hop, beside RUN: a thumb rolls from one to the other for a run and jump
+		{"action": "hop", "label": "HOP", "center": corner + Vector2(-245.0, -100.0), "r": 40.0, "id": -1, "when": "walking"},
 		# pickup has its own action since DIG stopped grabbing: shown only
 		# with something in reach to grab
 		{"action": "pickup", "label": "GRAB", "center": corner + Vector2(-240.0, 0.0), "r": 40.0, "id": -1, "when": "grab"},

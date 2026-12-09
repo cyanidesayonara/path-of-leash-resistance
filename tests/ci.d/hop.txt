@@ -1,0 +1,2 @@
+# The hop (docs/hop.md)
+--headless --path . --script res://tests/test_hop.gd

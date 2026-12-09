@@ -112,7 +112,7 @@ const STEPS: Array[Dictionary] = [
 	{
 		"id": "grind", "refill": true, "reps": 2, "at": -3900.0, "hold": true, "ghost": "ledge",
 		"title": "Ride the ledge.",
-		"body": "Hold {turbo} and run along the stone ledge to hop up. Steer against the wobble.",
+		"body": "Tap {hop} by the stone ledge to hop up onto it. Steer against the wobble.",
 	},
 	{
 		"id": "teeter", "refill": true, "reps": 2, "at": -4270.0, "hold": true, "stand": 1,
