@@ -1,0 +1,2 @@
+# Your human lets an unreachable poop lie instead of walking at it forever
+--headless --path . --script res://tests/test_poop_chore_give_up.gd
