@@ -62,10 +62,15 @@ pass: a swing leaves the leash wrapped round the post (your human about
 player who does not know why just feels held. The tutorial alone explains it
 ("LEASH CAUGHT! BACK AROUND THE POST").
 
-- **Change:** the same hint on every walk, once a walk: when the leash has
-  stayed wound on a post for two seconds after a swing while she pulls away,
-  the shout says so and a ghost arrow shows the way back round. The rope is
-  never faked; the player is told what it is doing.
+- **Change:** the same hint on every walk, once a walk. Played with real
+  input, the catch that holds her is as often a bench as a post, and the
+  snag moves from frame to frame as the rope wraps, so the rule is what the
+  player feels: the rope caught on something solid, the leash taut, and her
+  pulling but getting nowhere (her headway over half a second, since held by
+  the rope she jitters) for two seconds, no swing or whirl going. Then the
+  shout says "LEASH CAUGHT! GO BACK AROUND IT". No ghost arrow: the shout was
+  enough in the First Walk. The rope is never faked; the player is told what
+  it is doing (`systems/leash_caught.gd`).
 
 ## Saves, braced, close shaves: keep
 

@@ -2585,6 +2585,7 @@ const T := {
 	"w_hold_and_run_past_the_lamppost_the": {"en": "Hold {turbo} and run around the far side of the lamppost, along the arrows.", "ca": "Mantén {turbo} i corre per darrere del fanal, seguint les fletxes.", "es": "Mantén {turbo} y corre por detrás de la farola, siguiendo las flechas."},
 	"w_tut_hold_them_back": {"en": "Hold them back.", "ca": "Aguanta'l.", "es": "Sujétalo."},
 	"w_tut_when_your_human_spots_something": {"en": "Your human spots things and bolts where the arrows point. Hold {plant} before they go.", "ca": "El teu humà veu coses i surt cap on assenyalen les fletxes. Mantén {plant} abans que surti.", "es": "Tu humano ve cosas y sale hacia donde apuntan las flechas. Mantén {plant} antes de que salga."},
+	"w_leash_caught": {"en": "LEASH CAUGHT! GO BACK AROUND IT", "ca": "CORRETJA ENGANXADA! TORNA-HI A FER LA VOLTA", "es": "¡CORREA ENGANCHADA! VUELVE A RODEARLO"},
 	"w_tut_leash_caught": {"en": "LEASH CAUGHT! BACK AROUND THE POST", "ca": "CORRETJA ENGANXADA! TORNA A VOLTAR EL FANAL", "es": "¡CORREA ENGANCHADA! VUELVE A RODEAR LA FAROLA"},
 	"w_tut_once_more": {"en": "NICE! ONCE MORE", "ca": "MOLT BÉ! UN COP MÉS", "es": "¡BIEN! UNA VEZ MÁS"},
 	"w_tut_learned_2": {"en": "learned! +2", "ca": "après! +2", "es": "¡aprendido! +2"},

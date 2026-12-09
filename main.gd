@@ -252,6 +252,7 @@ const HudBuild := preload("res://hud/hud_build.gd")
 const MenuFlow := preload("res://hud/menu_flow.gd")
 const Rails := preload("res://systems/rails.gd")
 const Hop := preload("res://systems/hop.gd")
+const LeashCaught := preload("res://systems/leash_caught.gd")
 const Saves := preload("res://systems/saves.gd")
 const CableCar := preload("res://systems/cable_car.gd")
 const Detour := preload("res://systems/detour.gd")
@@ -603,6 +604,10 @@ var hop_was_air := false
 var hop_held := false
 var hop_over: Array = []
 var hops := 0
+# leash caught on a post after a swing (systems/leash_caught.gd)
+var caught_t := 0.0
+var caught_said := false
+var caught_last := Vector2.INF
 var leap_body: StaticBody2D = null
 var leap_dir := Vector2.ZERO
 var leap_cd := 0.0
@@ -7055,6 +7060,7 @@ func _physics_process(delta: float) -> void:
 		_tick_grind(delta)
 		_tick_call(delta)
 		_tick_vault(delta)
+		LeashCaught.tick(self, delta)
 		_prof("grind, call, vault")
 	_update_combo_hud()
 	_update_challenge_hud()

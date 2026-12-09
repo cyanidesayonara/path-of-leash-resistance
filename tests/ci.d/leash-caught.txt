@@ -1,0 +1,2 @@
+# Leash caught on every walk (docs/trick-review.md)
+--headless --path . --script res://tests/test_leash_caught.gd
