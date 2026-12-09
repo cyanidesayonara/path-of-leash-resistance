@@ -162,6 +162,8 @@ func _test_interface_and_explicit_arrival() -> void:
 	_check(_state(pair) == WALKING, "configured upward traffic does not auto-reserve")
 	_check(not pair.is_queued_for_deletion(), "configured pair persists through freedom")
 	_check(not bool(pair.has_park_slot()), "walking pair owns no park slot")
+	# she wove through them, so the tangle is hers and they apologise
+	pair.weave_t = 99.0
 	_check(pair.update_tangle_state(true, DT), "pre-arrival crossing starts one tangle event")
 	_check(main.apologies == 1, "pre-arrival crossing rewards once")
 	_check(

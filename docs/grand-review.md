@@ -330,3 +330,14 @@ text that tells the player what state they are in) are about 1.5 on their
 own and stay. The passing text the cap is about, shouts, pops and toasts,
 is now about 0.6 on screen on average; passer-by lines fell the most (0.3
 to under 0.1 on El Barri).
+
+### Tangles
+
+A tangle pays only when she wove it: crossed the other pair's leash line,
+between owner and dog, in the last three seconds. One that just happens to
+her as pairs pass is a sound, with no score, shout or apology. On eight walks
+the bot (walking straight) went from 34 paid tangles to two, both where a
+detour to a hydrant took it between owner and dog; a probe that
+steers her through a passing pair with real input was paid on all three
+walks it tried (El Barri, Poblenou, the street). The crowds were not
+thinned: with the bumps silent they stopped being noise.

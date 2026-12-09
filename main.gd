@@ -9689,6 +9689,7 @@ func _pairs(delta: float) -> void:
 	_sample_player_rope()
 	var my_bounds := TangleGeom.rope_bounds(my_rope_sample, TangleGeom.BROADPHASE_PAD)
 	for p in pairs:
+		p.track_weave(dog.global_position, delta)
 		var crossing := false
 		if not p.leash.visible or bool(p.leash.detached):
 			p.leash.dynamic_obstacles.clear()
@@ -9704,7 +9705,15 @@ func _pairs(delta: float) -> void:
 				crossing = TangleGeom.contact_with_hysteresis(
 					my_rope_sample, their, bool(p.tangle_touching) or bool(p.mercy_hold)
 				)
+		var paid := false
 		if p.update_tangle_state(crossing, delta):
+			# one that just happened to her is a sound, not a reward
+			paid = bool(p.tangle_paid)
+			if not paid:
+				Sfx.play("tangle")
+		elif p.claim_weave():
+			paid = true
+		if paid:
 			tangles += 1
 			bones += 3
 			Sfx.play("tangle")

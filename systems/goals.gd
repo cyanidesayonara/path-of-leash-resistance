@@ -145,7 +145,7 @@ static func defs(m: Node2D) -> Dictionary:
 		"close": {"text": "Scrape past traffic %d times", "target": 3, "fn": func() -> int: return m.close_calls},
 		"save": {"text": "Haul your human clear %d times", "target": 2, "fn": func() -> int: return m.saves_done},
 		"fling": {"text": "Tetherball your human around a pole", "target": 1, "fn": func() -> int: return m.flings_done},
-		"tangle": {"text": "Tangle leashes with a stranger", "target": 1, "fn": func() -> int: return 1 if m.tangles >= 1 else 0},
+		"tangle": {"text": "Weave between a stranger and their dog", "target": 1, "fn": func() -> int: return 1 if m.tangles >= 1 else 0},
 		"snack": {"text": "Scarf down %d dropped snacks", "target": 2, "fn": func() -> int: return m.kebabs_eaten},
 		"cats": {"text": "Chase off %d cats on the walls", "target": 3, "fn": func() -> int: return m.wall_cats_spooked},
 		"somni": {"text": "Claim the dream bone in El Somni", "target": 1, "fn": func() -> int: return 1 if m.somni_bone_taken else 0},

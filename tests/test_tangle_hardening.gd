@@ -216,6 +216,8 @@ func _test_one_reward_per_encounter() -> void:
 	var main := FakeMain.new()
 	root.add_child(main)
 	var pair := _make_pair(main)
+	# she wove through them (tests/test_tangle_weave.gd covers when she did not)
+	pair.weave_t = 99.0
 	_check(pair.update_tangle_state(true, DT), "first crossing is a new event")
 	_check(main.apologies == 1, "first crossing apologises once")
 	_check(not pair.update_tangle_state(true, DT), "sustained contact is one encounter")
