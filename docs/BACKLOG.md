@@ -91,6 +91,11 @@ CrazyGames portal build.
    Done is a playtest note per mechanic (kept, changed or cut, and why),
    the changes landed one per PR, and the First Walk's lessons updated to
    match.
+   Review written (`docs/trick-review.md`, `tools/trick_inventory.gd`):
+   posts on all 55 walks, ledges on 12, water on 25, holes on 3. Changes in
+   PRs for 2026-12-09, awaiting Santtu's play: the brink cut at water (kept
+   at holes, out of the tricks, its First Walk lesson gone), every dodge a
+   combo trick, and "LEASH CAUGHT! GO BACK AROUND IT" on every walk.
 7. **The grand review:** Santtu, 2026-12-09: the game looks really nice,
    but playing it can feel like a chaotic mess, sometimes fun, sometimes
    frustrating. Anything that does not work, or has been a problem through
@@ -116,6 +121,10 @@ CrazyGames portal build.
      Flat and Little Kitty Big City, the Tony Hawk trick-and-combo model the
      tricks borrow, and what does well in the same niche on CrazyGames):
      what they do that this does not, and what this does that they do not.
+   Found on the way, for this review: on El Barri a zoomies swing past the
+   benches jammed the rope on a bench with your human wound on the same
+   bench, both held still for seconds (the leash-caught shout now names it;
+   whether furniture should hold that hard is this review's question).
    Played, not read: every walk with real input (the bots for coverage,
    long sessions by hand for feel), strips and recordings as evidence.
    Done is a written report in `docs/`, also published as a page for
