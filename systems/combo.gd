@@ -1,8 +1,8 @@
 extends Node
 
 # The combo / multiplier meter (Tony Hawk style). A chain starts with a
-# TRICK - a grind, a pole swing, a fling, a save, an air catch (TRICKS, plus
-# every grindable's name) - and only tricks raise the multiplier. Dog
+# TRICK - a grind, a pole swing, a fling, a save, a dodge, an air catch (TRICKS,
+# every dodge and every grindable's name) - and only tricks raise the multiplier. Dog
 # business (a sniff, a mark, a hello) adds its points and keeps a chain that
 # is already going alive, but never starts one or multiplies it: walking
 # about is not a combo. Land another trick within WINDOW and the chain
@@ -32,8 +32,12 @@ func setup(m: Node2D) -> void:
 	main = m
 
 
+# A dodge is a trick too: the walks' own skill moments (a balcony's drips,
+# a suitcase, the superilla's bikes, a wave), so a chain grows on every walk,
+# not only the dozen with a ledge (docs/trick-review.md). Any label that is
+# DODGE, ends in DODGE or ends in DODGED.
 static func is_trick(label: String) -> bool:
-	return label in TRICKS
+	return label in TRICKS or label == "DODGE" or label.ends_with(" DODGE") or label.ends_with(" DODGED")
 
 
 func add(label: String, pts: int) -> void:

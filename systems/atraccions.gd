@@ -434,7 +434,7 @@ static func _tick_flume(m: Node2D, delta: float) -> void:
 				if cleared and not bool(w.get("paid", false)):
 					w["paid"] = true
 					m.atraccions_flume_dodges += 1
-					m.combo.add(I18n.t("w_flume_dodged"), 45)
+					m.combo.add("FLUME DODGED", 45)
 					m.award_points(45, I18n.t("w_stayed_dry_45"))
 					m.float_text(hpos + Vector2(0.0, -34.0), I18n.t("w_missed_me"), Color(0.75, 0.96, 1.0), m.POP_SAY)
 					m.feed.say(I18n.t("w_pulled_clear"), EventFeed.Tone.GOOD)
