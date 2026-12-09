@@ -626,7 +626,6 @@ var tut_step := 0
 const TUT_HOLD_BACK := TutorialSteps.HOLD_BACK
 const TUT_STAND_IN := TutorialSteps.STAND_IN
 var tut_plant_t := 0.0
-var tut_teetered := false
 var tut_flash := 0.0
 var tut_start_y := 0.0
 var tut_label: Label
@@ -643,6 +642,17 @@ var tut_ring := Vector2(INF, INF)
 var tut_clouded := false
 # the practice yard: she has headed for the gate, and your human goes with her
 var tut_leaving := false
+# a lesson counts only what is done while its card is up: the counter it
+# reads, as it stood when the card came up (systems/tutorial.gd count_of),
+# and which step that was
+var tut_base := 0
+var tut_base_step := -1
+# how many the card has counted so far (systems/tutorial.gd says "once more")
+var tut_rep := 0
+# the hold lesson: the next "Ooh!" it stages, in this many seconds
+var tut_ooh_t := 0.0
+# the swing lesson: how long the leash has been caught round its post
+var tut_caught_t := 0.0
 # counters the tutorial checks against
 var barks_done := 0
 var grinds_landed := 0

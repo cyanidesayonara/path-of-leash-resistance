@@ -100,7 +100,7 @@ func _run() -> void:
 			seated = seated and on
 		_check(String(TUT.STEPS[i]["body"]).find("{skip}") < 0, "lesson %d does not write the skip button into its text" % i)
 	_check(seated, "every bench lesson has a bench under the owner's spot")
-	_check(absf(m.urge_y - TUT.at("poop")) < 120.0 and m.bins.size() == 1, "the call of nature comes at the business station, a bin beside it")
+	_check(m.urge_y < -1.0e8 and m.bins.size() == 1, "the call of nature never comes by itself (the poop lesson brings it), a bin at its station")
 	_check(m.stalls.is_empty() and m.performers.is_empty() and m.benches.is_empty(), "none of El Barri's furniture")
 	var junk: Array = m.get_tree().get_nodes_in_group("cones")
 	_check(junk.size() == 1 and (junk[0] as Node2D).position.is_equal_approx(TUT.practice_bench(m) + TUT.YARD_BALL),
