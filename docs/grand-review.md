@@ -354,3 +354,11 @@ and two cracks on Ronda. The dog's own brink at a hole is unchanged: a skill
 moment she can scramble out of. The other one-shot losses left are chases and
 bosses, and Les Obres' trench, from walk 12 on; the first ten walks now lose
 only to the phone, unless your human finds a second hole.
+
+### The combo
+
+Business starts a chain and adds a link, each kind once a chain and up to
+x3 (`Combo.BUSINESS_CAP`); tricks add a link every time and push past it.
+On the first ten walks the bot's best chain went from x1 or nothing to x2 or
+x3 on nine of them (the tenth, the street, never chained business in time).
+The HUD still shows a chain only from x2, so a lone sniff adds nothing to it.

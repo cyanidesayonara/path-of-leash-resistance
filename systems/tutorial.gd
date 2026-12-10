@@ -322,7 +322,7 @@ static func count_of(m: Node2D, id: String) -> int:
 		"vault": return int(m.vaults_landed)
 		"fling": return int(m.flings_done)
 		"grind": return int(m.grinds_landed)
-		"combo": return int(m.combo.links)
+		"combo": return int(m.combo.tricks)
 	return -1
 
 
@@ -347,7 +347,7 @@ static func step_done(m: Node2D, id: String) -> bool:
 		# done once your human has bagged it, as the card asks her to let them:
 		# walked on before, they would be hauled away from a job they go back to
 		"poop": return int(m.poop_state) == 2 and not bool(m.bag_pending)
-		"combo": return m.combo.mult() >= 2 and int(m.combo.links) - int(m.tut_base) >= 2
+		"combo": return m.combo.mult() >= 2 and int(m.combo.tricks) - int(m.tut_base) >= 2
 		"dare": return String(m.challenge.phase) == "live"
 	# the free practice has no check: it ends when she goes through the gate
 	# (practice) or when the player says so
@@ -420,7 +420,7 @@ static func tick(m: Node2D, delta: float) -> void:
 	if id == "poop":
 		_tick_poop(m)
 	# a chain that banked while the card was up starts again from nothing
-	if id == "combo" and int(m.combo.links) < int(m.tut_base):
+	if id == "combo" and int(m.combo.tricks) < int(m.tut_base):
 		m.tut_base = 0
 	if id == "vault":
 		_tick_caught(m, delta)
