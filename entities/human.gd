@@ -236,6 +236,10 @@ const GIVE_LAT := 150.0        # px across the path a full pull leads them
 const GIVE_FWD := 0.35         # pulled their way: up to this much quicker
 const GIVE_BACK := 0.65        # pulled back: up to this much slower
 const PULL_EASE := 2.5         # 1/s: how fast the felt pull follows the rope
+# LEADING, as the lead goal counts it: drawn across the path by a pull at
+# least this much of a full give, and never so hard it costs patience. A dog
+# walking straight ahead pulls along the path, not across it.
+const LEAD_ACROSS := 0.4
 const PATIENCE_HARD := 760.0   # tension above which patience drains (leading is full at GIVE_FULL)
 const PATIENCE_DRAIN := 0.17   # per second at a hard pull
 const PATIENCE_BACK := 1.25    # drain times this when she pulls them back the way they came
@@ -259,6 +263,8 @@ const WAIT_MAX := 4.0          # s they wait while she does her business
 const BROWSE_NEAR := 110.0     # px from the dog a detour gallery's browser stops
 const BROWSE_PACE := 0.55      # of WALK_SPEED, ambling after her in a gallery
 var felt_pull := Vector2.ZERO
+# seconds she has led them across the path this walk (LEAD_ACROSS)
+var led_s := 0.0
 var _pull_now := Vector2.ZERO
 var patience := 1.0
 var easy_t := 0.0              # s the leash has been easy
@@ -585,6 +591,9 @@ func _converse(delta: float) -> void:
 	if not minding:
 		return
 	var t := felt_pull.length()
+	if t <= PATIENCE_HARD and absf(felt_pull.x) >= GIVE_FULL * LEAD_ACROSS \
+			and state == HState.WALK and not bool(main.dog.planted):
+		led_s += delta
 	if t > PATIENCE_HARD and grace_t <= 0.0:
 		var fwd := Vector2(0.0, 1.0 if homeward else -1.0)
 		var back := PATIENCE_BACK if felt_pull.dot(fwd) < 0.0 else 1.0

@@ -22,7 +22,10 @@ const Ach := preload("res://systems/achievements.gd")
 const DogSkills := preload("res://systems/dog_skills.gd")
 const LEVEL_GOAL_IDS := {
 	# El Barri, the everyday walk: the staples and nothing exotic
-	"barri": ["mark", "sniff", "phone", "paws", "bag", "fetch", "tofu", "hi", "drink", "snack", "combo", "prize", "spell", "jamon", "clock"],
+	# One walk a chapter asks her to lead your human (El Barri, L'Eixample, La
+	# Superilla, Sant Pau, Les Obres): the leash conversation is the game's
+	# best system, and otherwise no goal needs it.
+	"barri": ["mark", "sniff", "phone", "paws", "bag", "fetch", "tofu", "hi", "lead", "snack", "combo", "prize", "spell", "jamon", "clock"],
 	# La Rambla trades the traffic near-misses for its pickpockets
 	"street": ["mark", "sniff", "phone", "paws", "bag", "fetch", "tofu", "thief", "wallet", "drac", "combo", "prize", "spell", "jamon", "clock"],
 	"park": ["mark", "sniff", "phone", "paws", "bag", "fetch", "tofu", "hi", "drink", "snack", "combo", "prize", "spell", "jamon", "clock"],
@@ -34,7 +37,7 @@ const LEVEL_GOAL_IDS := {
 	"trail": ["mark", "sniff", "phone", "paws", "bag", "fetch", "tofu", "chase", "drink", "snack", "combo", "prize", "spell", "jamon", "clock"],
 	# L'Estacio: ride the walkway, squeeze through the barriers
 	"station": ["mark", "sniff", "phone", "paws", "bag", "fetch", "tofu", "walkway", "drink", "snack", "combo", "prize", "spell", "jamon", "clock"],
-	"site": ["mark", "sniff", "phone", "paws", "bag", "fetch", "tofu", "close", "drink", "snack", "combo", "prize", "spell", "jamon", "clock"],
+	"site": ["mark", "sniff", "phone", "paws", "bag", "fetch", "tofu", "close", "lead", "snack", "combo", "prize", "spell", "jamon", "clock"],
 	"spook": ["mark", "sniff", "phone", "paws", "bag", "fetch", "tofu", "tummy", "drink", "snack", "combo", "prize", "spell", "jamon", "clock"],
 	"scrap": ["mark", "sniff", "phone", "paws", "bag", "fetch", "tofu", "ghost", "unseen", "snack", "combo", "prize", "spell", "jamon", "clock"],
 	# El Parc leans on what the terraces are for: carving them (fling) and
@@ -74,12 +77,12 @@ const LEVEL_GOAL_IDS := {
 	# Els Búnquers del Carmel: the summit battery, escalators, and sunset overlook
 	"carmel": ["mark", "sniff", "phone", "paws", "bag", "fetch", "tofu", "snack", "escalator", "view", "bunker", "prize", "spell", "jamon", "clock"],
 	# La Superilla: Poblenou superblock tactical circles, ping-pong tables, and cargo trike
-	"superilla": ["mark", "sniff", "phone", "paws", "bag", "fetch", "snack", "cargo", "pingpong", "circles", "combo", "prize", "spell", "jamon", "clock"],
+	"superilla": ["mark", "sniff", "phone", "paws", "bag", "fetch", "lead", "cargo", "pingpong", "circles", "combo", "prize", "spell", "jamon", "clock"],
 	"forum": ["mark", "sniff", "phone", "paws", "bag", "fetch", "snack", "skater", "pergola", "rails", "combo", "prize", "spell", "jamon", "clock"],
 	# Plaça d'Espanya: the dancing magic fountain, bubble performer, and monumental columns
 	"espanya": ["mark", "sniff", "phone", "paws", "bag", "fetch", "snack", "bubble", "magic_fountain", "columns", "combo", "prize", "spell", "jamon", "clock"],
 	# L'Eixample: the cut corners, the tour group, Plaça de Gaudí's pond
-	"eixample": ["mark", "sniff", "phone", "paws", "bag", "fetch", "snack", "corners", "tour", "pond", "combo", "prize", "spell", "jamon", "clock"],
+	"eixample": ["mark", "sniff", "phone", "paws", "bag", "fetch", "lead", "corners", "tour", "pond", "combo", "prize", "spell", "jamon", "clock"],
 	# El Metro: the turnstiles, the rush-hour surge, the car's doors
 	"metro": ["mark", "sniff", "phone", "paws", "bag", "fetch", "snack", "turnstile", "surge", "doors_clean", "combo", "prize", "spell", "jamon", "clock"],
 	"diagonal": ["mark", "sniff", "phone", "paws", "bag", "fetch", "snack", "tram_dodge", "tram_clean", "kiosk", "combo", "prize", "spell", "jamon", "clock"],
@@ -87,7 +90,7 @@ const LEVEL_GOAL_IDS := {
 	# (no "snack": eating off the floor is what your human tells her not to do)
 	"blai": ["mark", "sniff", "phone", "paws", "bag", "fetch", "drink", "leave_it", "tray", "beg", "combo", "prize", "spell", "jamon", "clock"],
 	# Sant Pau: the clock tower chimes, the school tour group, the lavender garden beds
-	"santpau": ["mark", "sniff", "phone", "paws", "bag", "fetch", "drink", "santpau_tour", "santpau_chime", "santpau_lavender", "combo", "prize", "spell", "jamon", "clock"],
+	"santpau": ["mark", "sniff", "phone", "paws", "bag", "fetch", "lead", "santpau_tour", "santpau_chime", "santpau_lavender", "combo", "prize", "spell", "jamon", "clock"],
 	# Camí de Ronda: brace for the tramuntana gust, admire the coves, bark at the boats
 	"ronda": ["mark", "sniff", "phone", "paws", "bag", "fetch", "snack", "ronda_gust", "ronda_coves", "ronda_boats", "combo", "prize", "spell", "jamon", "clock"],
 	# Els Encants: hold clear of the stall spill, bark at the auction, steal a sock
@@ -138,6 +141,9 @@ static func defs(m: Node2D) -> Dictionary:
 		"fetch": {"text": "Bring the ball back %d times", "target": 3, "fn": func() -> int: return m.romp_catches},
 		"tofu": {"text": "Bring Tofu the cat home", "target": 1, "fn": func() -> int: return 1 if m.tofu_home else 0},
 		"hi": {"text": "Say hello to %d dogs", "target": 3, "fn": func() -> int: return m.dogs_greeted},
+		# steered across the path by a steady pull that costs no patience
+		# (human.LEAD_ACROSS); walking straight ahead earns a second or two
+		"lead": {"text": "Lead your human gently for %d seconds", "target": 10, "fn": func() -> int: return int(m.human.led_s) if m.human != null else 0},
 		"drink": {"text": "Have a good long drink", "target": 1, "fn": func() -> int: return 1 if m.drunk_amount >= 0.4 else 0},
 		"cable": {"text": "Find a ticket and ride the telefèric", "target": 1, "fn": func() -> int: return mini(int(m.cable_rides), 1)},
 		"zoom": {"text": "Run yourself tired", "target": 1, "fn": func() -> int: return 1 if m.dog.energy <= 0.25 else 0},

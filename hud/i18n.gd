@@ -490,6 +490,7 @@ const T := {
 	"goal_fetch": {"en": "Bring the ball back %d times", "ca": "Torna la pilota %d cops", "es": "Devuelve la pelota %d veces"},
 	"goal_tofu": {"en": "Bring Tofu the cat home", "ca": "Porta la Tofu, la gata, a casa", "es": "Lleva a Tofu, la gata, a casa"},
 	"goal_hi": {"en": "Say hello to %d dogs", "ca": "Saluda %d gossos", "es": "Saluda a %d perros"},
+	"goal_lead": {"en": "Lead your human gently for %d seconds", "ca": "Guia el teu humà amb suavitat %d segons", "es": "Guía a tu humano sin tirar %d segundos"},
 	"goal_drink": {"en": "Have a good long drink", "ca": "Fes un bon glop llarg", "es": "Bebe un buen trago largo"},
 	"goal_cable": {"en": "Find a ticket and ride the telefèric", "ca": "Troba un bitllet i puja al telefèric", "es": "Encuentra un billete y sube al telefèric"},
 	"goal_zoom": {"en": "Run yourself tired", "ca": "Corre fins a cansar-te", "es": "Corre hasta cansarte"},

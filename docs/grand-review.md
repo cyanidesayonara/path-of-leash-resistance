@@ -243,7 +243,14 @@ was about 150, and the kid's bubble shows under it.
 Done December 10: the reel clicks only by patience and never mid-swing;
 furniture slips from 0.55 (was 0.35), which on El Barri's benches cut the
 time a wrapped pair is held still from 20 s to 12 s over eight runs; and
-no urge in a walk's first 15 seconds. Leading goals are still open.
+no urge in a walk's first 15 seconds.
+
+Leading goals, December 10: "Lead your human gently for 10 seconds" on one
+walk a chapter (El Barri, L'Eixample, La Superilla, Sant Pau, Les Obres),
+counted by `human.led_s`: a pull across the path of at least 0.4 of a full
+give and below the patience threshold. Over 40 s with real input, walking
+straight earned 1-2 s and cost patience; weaving earned 5-8 s and kept it.
+Played: met on El Barri at 43 s of weaving, on L'Eixample (at 15) at 89 s.
 
 Moods, December 10: Santtu chose a trigger per walk. `systems/walk_moods.gd`
 gives the 39 walks without a chase or a boss one moment each (scared 15,
