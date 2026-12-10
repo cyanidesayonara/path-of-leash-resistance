@@ -1056,6 +1056,7 @@ var verge_items: Array[Dictionary] = []
 var conveyor_zone := Rect2()
 var conveyor_dir := Vector2.ZERO
 const CONV_SPEED := 118.0
+const CONVEYOR_BESIDE_HOME: Array[String] = ["station", "montjuic", "carmel"]
 const CAM_ZOOM := 1.28
 # the west wall's x on the beach, out in the sea (LevelBuild.build_walls)
 const FREEDOM_WALL_W := -180.0
@@ -12290,6 +12291,13 @@ func _enter_home() -> void:
 		print("AUTOWALK reached HOME leg at t=%.1f" % elapsed)
 	phase = "home"
 	FreedomGames.end(self)
+	# a walkway or escalator that carries the way out (L'Estacio, Montjuic, Els
+	# Bunquers): going home your human walks beside it, not against it, where
+	# it held them at its foot. L'Aeroport stops its walkway for the chase and
+	# El Metro routes its own stairs.
+	if lvl in CONVEYOR_BESIDE_HOME and conveyor_zone.size.y > 0.0 and conveyor_dir.y < 0.0 \
+			and not owner_keepouts.has(conveyor_zone):
+		owner_keepouts.append(conveyor_zone)
 	leash.detached = false
 	leash.resnap()
 	leash.visible = true
