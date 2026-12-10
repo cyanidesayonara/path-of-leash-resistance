@@ -245,7 +245,7 @@ furniture slips from 0.55 (was 0.35), which on El Barri's benches cut the
 time a wrapped pair is held still from 20 s to 12 s over eight runs; and
 no urge in a walk's first 15 seconds.
 
-Leading goals, December 10: "Lead your human gently for 10 seconds" on one
+Leading goals, December 10: "Lead your human for 10 seconds" on one
 walk a chapter (El Barri, L'Eixample, La Superilla, Sant Pau, Les Obres),
 counted by `human.led_s`: a pull across the path of at least 0.4 of a full
 give and below the patience threshold. Over 40 s with real input, walking

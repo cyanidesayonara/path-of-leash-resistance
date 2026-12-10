@@ -143,7 +143,7 @@ static func defs(m: Node2D) -> Dictionary:
 		"hi": {"text": "Say hello to %d dogs", "target": 3, "fn": func() -> int: return m.dogs_greeted},
 		# steered across the path by a steady pull that costs no patience
 		# (human.LEAD_ACROSS); walking straight ahead earns a second or two
-		"lead": {"text": "Lead your human gently for %d seconds", "target": 10, "fn": func() -> int: return int(m.human.led_s) if m.human != null else 0},
+		"lead": {"text": "Lead your human for %d seconds", "target": 10, "fn": func() -> int: return int(m.human.led_s) if m.human != null else 0},
 		"drink": {"text": "Have a good long drink", "target": 1, "fn": func() -> int: return 1 if m.drunk_amount >= 0.4 else 0},
 		"cable": {"text": "Find a ticket and ride the telefèric", "target": 1, "fn": func() -> int: return mini(int(m.cable_rides), 1)},
 		"zoom": {"text": "Run yourself tired", "target": 1, "fn": func() -> int: return 1 if m.dog.energy <= 0.25 else 0},
