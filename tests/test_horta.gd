@@ -136,6 +136,29 @@ func _run() -> void:
 		H.tick(m, 0.016)
 	_check(H.eros_lapped(m), "a whole lap the other way with your human close is")
 
+	# round a hedge block your human goes the way she went: with her past the
+	# first block on its west side, he takes the west side too, not his own
+	for isl: Dictionary in H.islands():
+		if (isl["rect"] as Rect2).size.x > 200.0:
+			_check(bool(isl.get("follow", false)), "a hedge block lets your human follow her round it")
+	var b0: Rect2 = H.BLOCKS[0]
+	m.started = true
+	m.frozen = false
+	m.auto_walk = false
+	m.human.state = m.human.HState.WALK
+	m.human.global_position = Vector2(b0.get_center().x, b0.end.y + 260.0)
+	var west := Vector2(b0.position.x - 140.0, b0.position.y - 60.0)
+	# off the leash, so it is his choice that moves him and not her pull
+	m.leash.detached = true
+	for k in range(150):
+		m.dog.global_position = west
+		m.dog.velocity = Vector2.ZERO
+		m.human.felt_pull = Vector2.ZERO
+		await physics_frame
+	m.leash.detached = false
+	_check(m.human.global_position.x < b0.get_center().x - 40.0,
+		"with her past the block's west side, your human heads west of it (x %.0f)" % m.human.global_position.x)
+
 	m.queue_free()
 	print("test_horta: %d checks, %d failures" % [checks, failures.size()])
 	quit(1 if not failures.is_empty() else 0)

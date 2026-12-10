@@ -841,6 +841,14 @@ func _walk(delta: float) -> void:
 		# (a dog that pulled him into El Mercat's other aisle, #153)
 		if isl_beside:
 			side = 1.0 if global_position.x > pr.get_center().x else -1.0
+		elif bool(isl_pick.get("follow", false)) and main != null and main.dog != null:
+			# an island with "follow" (Horta's hedge blocks): she has already
+			# gone round one side of it, so he goes her way rather than his,
+			# where his own side and hers held them both at the hedge's end
+			var dp: Vector2 = main.dog.global_position
+			var dog_there: bool = dp.y < pr.end.y if fwd_sign < 0.0 else dp.y > pr.position.y
+			if dog_there and absf(dp.x - pr.get_center().x) > pr.size.x * 0.5:
+				side = 1.0 if dp.x > pr.get_center().x else -1.0
 		var lo: float = (pr.end.x + 30.0) if side > 0.0 else (here.x + 30.0)
 		var hi: float = (here.y - 30.0) if side > 0.0 else (pr.position.x - 30.0)
 		cx = (lo + hi) * 0.5
