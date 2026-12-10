@@ -12290,6 +12290,10 @@ func _enter_home() -> void:
 		print("AUTOWALK reached HOME leg at t=%.1f" % elapsed)
 	phase = "home"
 	FreedomGames.end(self)
+	# L'Estacio's walkway carries the way out: going home your human walks
+	# beside it, not against it, where it held them at its foot
+	if conveyor_zone.size.y > 0.0 and conveyor_dir.y < 0.0 and not owner_keepouts.has(conveyor_zone):
+		owner_keepouts.append(conveyor_zone)
 	leash.detached = false
 	leash.resnap()
 	leash.visible = true

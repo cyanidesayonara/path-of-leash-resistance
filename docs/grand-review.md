@@ -268,6 +268,12 @@ and set its mood.
   human held 40 seconds. Thin the crowd on the way home.
 - **Els Encants:** 84 and 66 seconds, stalls blocking. Check the lane.
 
+L'Estació, December 10: it was your human, not her. They walk at 92 against
+a belt of 118, so at its top end they stood about 12 seconds, then rode
+against it for 14. Going home the walkway is an owner keep-out
+(`_enter_home`), so they walk beside it: past it in 19 s instead of 31,
+under a second on the belt.
+
 ### 12. What to keep
 
 - **The rope.** The honest verlet leash, the swing and the whirl are the

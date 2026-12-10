@@ -129,6 +129,13 @@ func _run() -> void:
 	for i in range(40):
 		await physics_frame
 	_check(absf(dog.global_position.y - y0) < 20.0, "beside the walkway, she stays put")
+	# the walkway carries the way out: on the way home your human keeps beside
+	# it, where it had held them at its foot for seconds
+	_check(not m.owner_keepouts.has(wz), "on the way out your human may ride the walkway")
+	m._enter_home()
+	_check(m.owner_keepouts.has(wz), "going home, your human keeps off it")
+	m._enter_home()
+	_check(m.owner_keepouts.count(wz) == 1, "once, however often the walk turns for home")
 	# indoors: polished terrazzo, so no drain grates or patched street repairs
 	var street_works := 0
 	for d: Dictionary in m.ground_detail:
