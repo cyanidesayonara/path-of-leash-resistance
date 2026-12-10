@@ -286,6 +286,34 @@ Els Búnquers and Plaça d'Espanya have them now (`LevelBuild.add_balustrades`,
 open at the ends; `test_walkway_rails`), and Els Búnquers' bin moved off its
 escalator's steps.
 
+Tarragona, December 10 (#838): the line home is GATE_Y + 40, and Augustus's
+podium started at GATE_Y + 20, so walking down the middle she stood at -4994
+against a line at -4960. The podium moved 80 px south: home in 0.8 s.
+
+Horta, December 10 (#839): holding straight up, the dog went round the
+first hedge block's west side while your human kept to its east, and both
+stood 19 s. Horta's blocks are "follow" islands now: once she is past one
+on a side, your human goes her way. Out 54 s to 33 s. The walk bot still
+pins its dog against the blocks' ends (it only holds one direction and
+hops); a player steers round.
+
+Santa Llúcia, December 10: no change needed. On main the walk bot's home
+leg is 44 s with your human held 1 s (it was 122 s and 40 s in the second
+pass), and a straight walk home is 27 s. The text and early-loss fixes
+since then took the crowd's stops away.
+
+Els Encants, December 10: no change needed. The lane is clear, nothing
+solid stands in it; the walk home (70 s straight, the bot 65 s) is slow
+because your human stops for the market's events, about 10 s in all.
+
+El Mercat, found on the way: walking straight home from the gate, the dog
+presses into the top of the last stall block (x 562, y -4214) with a corner
+post just out of reach, and your human is held on the other side for
+minutes; the walk out stalls likewise. "Follow" islands helped one way and
+hurt the other, and a general corner-rounding nudge for the dog did not
+free it, so neither shipped. Its own pass (#840) stood the stall columns
+flush in the block corners: 35 s out and 38 s home, both over 200 s before.
+
 ### 12. What to keep
 
 - **The rope.** The honest verlet leash, the swing and the whirl are the
