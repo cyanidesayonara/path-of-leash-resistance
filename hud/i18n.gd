@@ -464,14 +464,10 @@ const T := {
 	"rotate_waits": {"en": "The walk waits for you.", "ca": "El passeig t'espera.", "es": "El paseo te espera."},
 
 	# --- the dare card ------------------------------------------------------------------
-	"dare_how": {"en": "Tricks: hold {turbo} and run around a ringed pole, grind a marked ledge or fling your human. Zoomies are free while it runs.", "ca": "Trucs: mantén {turbo} i corre al voltant d'un pal amb anella, llisca per una vora marcada o llança el teu humà. La bogeria és gratis mentre dura.", "es": "Trucos: mantén {turbo} y corre alrededor de un poste con aro, deslízate por un bordillo marcado o lanza a tu humano. La locura es gratis mientras dura."},
 	"dare_take": {"en": "to take the dare", "ca": "per acceptar el repte", "es": "para aceptar el reto"},
-	"dare_leave": {"en": "Walk on to leave it.", "ca": "Continua caminant per deixar-lo.", "es": "Sigue andando para dejarlo."},
 	"dare_n_of": {"en": "DARE %d OF %d", "ca": "REPTE %d DE %d", "es": "RETO %d DE %d"},
 	"dare_word": {"en": "DARE", "ca": "REPTE", "es": "RETO"},
 	"dare_offer_title": {"en": "%s: %d TRICKS IN %d SECONDS", "ca": "%s: %d TRUCS EN %d SEGONS", "es": "%s: %d TRUCOS EN %d SEGUNDOS"},
-	"dare_retry": {"en": "Same dare, another go.", "ca": "Mateix repte, un altre intent.", "es": "Mismo reto, otro intento."},
-	"dare_win_bones": {"en": "%sWin %d bones.", "ca": "%sGuanya %d ossos.", "es": "%sGana %d huesos."},
 	"dare_get_ready": {"en": "Get ready...", "ca": "Prepara't...", "es": "Prepárate..."},
 	"dare_live_title": {"en": "DARE: %d TRICKS", "ca": "REPTE: %d TRUCS", "es": "RETO: %d TRUCOS"},
 	"dare_seconds_left": {"en": "%d seconds left", "ca": "Queden %d segons", "es": "Quedan %d segundos"},
