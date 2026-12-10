@@ -94,6 +94,15 @@ func _run() -> void:
 	var held: float = m.urge_y
 	m.poop_sooner(m.POOP_SNACK_PULL)
 	_check(is_equal_approx(m.urge_y, held), "once it has come, snacks change nothing")
+	# never in a walk's first seconds, however far she has run
+	m.poop_state = 0
+	m.urge_y = m.dog.global_position.y + 100.0
+	m.elapsed = m.POOP_URGE_EARLIEST_S - 1.0
+	m._bodily(1.0 / 60.0)
+	_check(m.poop_state == 0, "no call of nature in the first %d seconds" % int(m.POOP_URGE_EARLIEST_S))
+	m.elapsed = m.POOP_URGE_EARLIEST_S + 0.1
+	m._bodily(1.0 / 60.0)
+	_check(m.poop_state == 1, "past them, it comes where it was due")
 	await _free(m)
 	# L'Estació: all paving, no trees, so any spot is the spot at the old price
 	m = await _load("station")

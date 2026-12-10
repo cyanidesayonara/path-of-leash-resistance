@@ -1265,8 +1265,10 @@ const POOP_SQUAT := 2.5           # s of squat for her business
 const POOP_SQUAT_RUSHED := 1.0    # and with a chase or a boss on (under_pressure)
 const POOP_SNACK_PULL := 300.0
 const POOP_ZOOM_PULL := 60.0
-# never so soon it comes at the start line
+# never so soon it comes at the start line, nor in a walk's first seconds
+# (zoomies cover the gap in two): a walk opens on the walk
 const POOP_URGE_MIN_GAP := 600.0
+const POOP_URGE_EARLIEST_S := 15.0
 const POOP_TREE_R := 34.0
 const POOP_GOOD_BONES := 8
 const POOP_PAVE_BONES := 2
@@ -11494,7 +11496,7 @@ func _bodily(delta: float) -> void:
 		0:
 			if dog.turbo_active:
 				poop_sooner(POOP_ZOOM_PULL * delta)
-			if dog.global_position.y < urge_y:
+			if dog.global_position.y < urge_y and (elapsed >= POOP_URGE_EARLIEST_S or tutorial_mode):
 				poop_state = 1
 				urge_timer = POOP_URGE_S
 				float_text(dog.global_position, I18n.t("w_uh_oh"), Color(1, 0.9, 0.6))

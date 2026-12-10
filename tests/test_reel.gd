@@ -46,6 +46,44 @@ func _run() -> void:
 			changed_at = t
 	_check(changed_at >= h.REEL_WARN - dt * 1.5, "the new length lands at least the warning later (%.2f s)" % changed_at)
 
+	# the click follows patience, never chance
+	h.bubble.visible = false
+	h.reel_pending_t = 0.0
+	m.set_leash_target(300.0)
+	h.patience = 0.75
+	for i in range(5):
+		h.reel_timer = 0.0
+		h._fiddle_with_reel(dt)
+	_check(h.reel_pending_t <= 0.0 and is_equal_approx(m.leash_target, 300.0), "a human neither cross nor pleased leaves the reel alone")
+	h.patience = 0.3
+	h.reel_timer = 0.0
+	h._fiddle_with_reel(dt)
+	_check(h.reel_pending_t > 0.0 and h.reel_pending_len < 300.0 - h.REEL_STEP, "a cross human reels her in (%.0f)" % h.reel_pending_len)
+	h.reel_pending_t = 0.0
+	h.patience = 1.0
+	m.set_leash_target(h.REEL_MAX)
+	h.reel_timer = 0.0
+	h._fiddle_with_reel(dt)
+	_check(h.reel_pending_t <= 0.0, "a pleased human with the reel all the way out has nothing to give")
+	m.set_leash_target(250.0)
+	h.reel_timer = 0.0
+	h._fiddle_with_reel(dt)
+	_check(h.reel_pending_t > 0.0 and h.reel_pending_len > 250.0, "a pleased human lets some out")
+	# mid-swing: no new click, and one already said waits for her to land
+	m.vault_t = 1.0
+	var due: float = h.reel_pending_len
+	m.set_leash_target(250.0)
+	for i in range(int(h.REEL_WARN / dt) + 10):
+		h._fiddle_with_reel(dt)
+	_check(is_equal_approx(m.leash_target, 250.0), "a click due mid-swing does not land while she swings")
+	h.reel_timer = 0.0
+	m.vault_t = 0.0
+	for i in range(3):
+		h._fiddle_with_reel(dt)
+	_check(is_equal_approx(m.leash_target, due), "it lands once she is off the post (%.0f)" % m.leash_target)
+	h.patience = 1.0
+	h.reel_pending_t = 0.0
+
 	# a click that shortens a taut leash holds instead of dragging the dog
 	var hp: Vector2 = h.global_position
 	m.dog.global_position = hp + Vector2(0, -420.0)
