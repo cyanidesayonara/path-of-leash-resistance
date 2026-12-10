@@ -433,6 +433,8 @@ static func start_walk(m: Node2D) -> void:
 		m.dog.queue_redraw()
 	m.started = true
 	PortalSdk.gameplay_start()
+	# the soundtrack's own download, once play has begun (Sfx.fetch_music_pack)
+	Sfx.fetch_music_pack()
 	m.begin_departure()
 	# the very first real walk, for a player who skipped the tutorial: the
 	# two buttons nobody would guess
