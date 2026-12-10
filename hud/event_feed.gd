@@ -89,6 +89,9 @@ const BANNER_PX := 17
 const FLASH_S := 2.6
 const TOAST_S := 3.0
 const TOAST_W := 300.0
+const TOAST_H := 50.0
+const TOAST_H_CAUSE := 68.0
+const TOAST_GAP := 8.0
 const MAX_TOASTS := 2
 
 const SHOW_S := 2.4          # how long a transient line lives
@@ -201,8 +204,10 @@ func flash(text: String) -> void:
 	queue_redraw()
 
 
-func toast(side: String, title: String, text: String, col: Color) -> void:
-	toasts.append({"side": side, "title": title, "text": text, "col": col, "t": 0.0})
+# cause: an optional middle row, why it happened ("A cat on the wall"), drawn
+# smaller and dimmer than the title above it and the hint below it
+func toast(side: String, title: String, text: String, col: Color, cause := "") -> void:
+	toasts.append({"side": side, "title": title, "text": text, "col": col, "t": 0.0, "cause": cause})
 	var n := 0
 	for i in range(toasts.size() - 1, -1, -1):
 		if String(toasts[i].side) == side:
@@ -368,6 +373,9 @@ func _corner_gap(vs: Vector2) -> Vector2:
 
 func _draw_toasts(vs: Vector2) -> void:
 	var by_side := {"goal": 0, "mood": 0}
+	# each side stacks downward by the heights above it: a toast with a cause
+	# row is taller
+	var below := {"goal": 0.0, "mood": 0.0}
 	for tst: Dictionary in toasts:
 		var side := String(tst.side)
 		var t: float = tst.t
@@ -376,6 +384,10 @@ func _draw_toasts(vs: Vector2) -> void:
 		var col: Color = tst.col
 		var i: int = by_side[side]
 		by_side[side] = i + 1
+		var cause := String(tst.get("cause", ""))
+		var th: float = TOAST_H_CAUSE if cause != "" else TOAST_H
+		var dy: float = below[side]
+		below[side] = dy + th + TOAST_GAP
 		var x: float
 		var y: float
 		if side == "goal":
@@ -383,16 +395,16 @@ func _draw_toasts(vs: Vector2) -> void:
 			if main != null and main.goals_card != null:
 				gr = main.goals_card.get_rect()
 			x = vs.x - 8.0 - TOAST_W + (1.0 - slide) * 60.0
-			y = gr.end.y + 8.0 + float(i) * 58.0
+			y = gr.end.y + 8.0 + dy
 		else:
 			x = 16.0 - (1.0 - slide) * 60.0
-			y = 112.0 + float(i) * 58.0
+			y = 112.0 + dy
 		# as wide as its text needs, within reason, so a long goal is not cut
 		var tw: float = clampf(maxf(Kit.text_w(Kit.display(), String(tst.title), 15) + 40.0,
-			Kit.text_w(Kit.body(), String(tst.text), 14) + 32.0), 220.0, 460.0)
+			maxf(Kit.text_w(Kit.body(), String(tst.text), 14), Kit.text_w(Kit.body(), cause, 13)) + 32.0), 220.0, 460.0)
 		if side == "goal":
 			x = vs.x - 8.0 - tw + (1.0 - slide) * 60.0
-		var r := Rect2(x, y, tw, 50.0)
+		var r := Rect2(x, y, tw, th)
 		draw_rect(Rect2(r.position + Vector2(0, 3), r.size), Color(0, 0, 0, 0.25 * a))
 		draw_rect(r, Color(Kit.NAVY, 0.9 * a))
 		draw_rect(Rect2(r.position, Vector2(4.0, r.size.y)), Color(col.r, col.g, col.b, a))
@@ -402,7 +414,12 @@ func _draw_toasts(vs: Vector2) -> void:
 			tx += 24.0
 		draw_string(Kit.display(), Vector2(tx, r.position.y + 22.0), String(tst.title), HORIZONTAL_ALIGNMENT_LEFT,
 			-1, 15, Color(col.r, col.g, col.b, a))
-		draw_string(Kit.body(), Vector2(r.position.x + 16.0, r.position.y + 41.0), String(tst.text),
+		var hint_y := 41.0
+		if cause != "":
+			draw_string(Kit.body(), Vector2(r.position.x + 16.0, r.position.y + 40.0), cause,
+				HORIZONTAL_ALIGNMENT_LEFT, tw - 28.0, 13, Color(Kit.INK_DIM, a))
+			hint_y = 59.0
+		draw_string(Kit.body(), Vector2(r.position.x + 16.0, r.position.y + hint_y), String(tst.text),
 			HORIZONTAL_ALIGNMENT_LEFT, tw - 28.0, 14, Color(Kit.INK, a))
 
 
