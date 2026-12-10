@@ -304,7 +304,8 @@ presses into the top of the last stall block (x 562, y -4214) with a corner
 post just out of reach, and your human is held on the other side for
 minutes; the walk out stalls likewise. "Follow" islands helped one way and
 hurt the other, and a general corner-rounding nudge for the dog did not
-free it, so neither shipped. It wants a walk pass of its own.
+free it, so neither shipped. Its own pass (#840) stood the stall columns
+flush in the block corners: 35 s out and 38 s home, both over 200 s before.
 
 ### 12. What to keep
 
