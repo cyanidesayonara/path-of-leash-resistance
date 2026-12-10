@@ -1,13 +1,14 @@
 extends Node
 
-# The combo / multiplier meter (Tony Hawk style). A chain starts with a
-# TRICK - a grind, a pole swing, a fling, a save, a dodge, an air catch
-# (TRICKS, plus every dodge and every grindable's name) - and only tricks
-# raise the multiplier. Dog business (a sniff, a mark, a hello) adds its
-# points and keeps a chain that is already going alive, but never starts
-# one or multiplies it: walking about is not a combo. Land another trick
-# within WINDOW and the chain grows; when the window lapses it BANKS a style score of points x links,
-# plus a bones bonus that scales with the multiplier. A bail drops it all.
+# The combo / multiplier meter (Tony Hawk style). A chain starts with
+# anything that scores, inside WINDOW of the last. A TRICK - a grind, a pole
+# swing, a fling, a save, a dodge, an air catch (TRICKS, plus every dodge and
+# every grindable's name) - always adds a link. Dog business (a sniff, a
+# mark, a hello) adds one too, but each kind only once a chain and only up to
+# BUSINESS_CAP: a sniff then a mark is x2 on any walk, a bark spammed is
+# nothing, and the tricks are what push it high. When the window lapses a
+# chain of x2 or more BANKS a style score of points x links, plus a bones
+# bonus that scales with the multiplier. A bail drops it all.
 
 const WINDOW := 4.0
 # the tricks: everything else that scores is business
@@ -17,9 +18,15 @@ const TRICKS := ["POLE SWING", "FLING", "SLINGSHOT", "SAVE", "BRACED", "AIR CATC
 	"FIGURE EIGHT", "THREAD THE NEEDLE"]
 const MAX_LABELS := 4  # trick names kept in the display string
 const BONUS_CAP := 40
+# business alone takes a chain this far; past it only tricks add links
+const BUSINESS_CAP := 3
 
 var main: Node2D
 var links := 0
+# the tricks in this chain (the tutorial's chain lesson counts these)
+var tricks := 0
+# the kinds of business that have already linked this chain
+var kinds: Array[String] = []
 var points := 0
 var timer := 0.0
 var names: Array[String] = []
@@ -47,13 +54,12 @@ func add(label: String, pts: int) -> void:
 	if main != null and main.has_method("on_scored"):
 		pts = int(main.on_scored(label, pts, trick))
 	if timer <= 0.0:
-		# only a trick starts a chain
-		if not trick:
-			return
-		links = 0
-		points = 0
-		names.clear()
+		_reset()
 	if trick:
+		links += 1
+		tricks += 1
+	elif links < BUSINESS_CAP and not kinds.has(label):
+		kinds.append(label)
 		links += 1
 	points += pts
 	if names.is_empty() or names[names.size() - 1] != label:
@@ -116,6 +122,8 @@ func _bank() -> void:
 
 func _reset() -> void:
 	links = 0
+	tricks = 0
+	kinds.clear()
 	points = 0
 	timer = 0.0
 	names.clear()
