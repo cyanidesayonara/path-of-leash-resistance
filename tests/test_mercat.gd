@@ -82,6 +82,20 @@ func _run() -> void:
 	_check(hall.y - hall.x > (street.y - street.x) + 250.0, "the hall is much wider than the street outside")
 	_check(m.islands.size() == LevelBuild.MERCAT_BLOCKS.size(), "the owner keeps to an aisle round every stall block")
 	_check(m.deco_pole_count == LevelBuild.MERCAT_BLOCKS.size() * 4, "an iron column at every block corner")
+	# each column stands inside its block's corner, its body flush with both
+	# faces: one standing proud of the end face made a pocket a dog held
+	# straight into the block slid into and stayed, with the leash round
+	# the column to your human in the aisle (walk pass, December 2026)
+	var proud := 0
+	for i in range(m.deco_pole_count):
+		var c: Vector2 = m.poles[i]
+		var inside := false
+		for bk: Rect2 in LevelBuild.MERCAT_BLOCKS:
+			if bk.grow(-m.POLE_RADIUS + 0.5).has_point(c):
+				inside = true
+		if not inside:
+			proud += 1
+	_check(proud == 0, "no column stands proud of its stall block's faces (%d do)" % proud)
 	_check(m.furgoneta.x >= INF, "no van parked inside the hall")
 	var kinds := {}
 	for k: String in m.stall_kinds:

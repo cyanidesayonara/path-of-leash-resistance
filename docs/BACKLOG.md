@@ -151,6 +151,9 @@ CrazyGames portal build.
    First Walk; size, Escape, key labels and the dare card; the small
    mechanics (no urge in a walk's first 15 seconds among them) and the
    single walks; pick up and turbo only if play asks.
+   Single walks so far: L'Estació, Tarragona and Horta (#836-#839), El
+   Mercat's stall-block columns flush with the blocks (a dog held straight
+   in no longer stalls; `tools/mercat_probe.gd` times it).
 9. **A second grand review:** Santtu, 2026-12-09: once item 8 is in, the
    same review again (the walk bot over every walk, the shots, the page),
    for issues still hidden and bugs the fixes brought. Its findings are

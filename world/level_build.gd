@@ -642,9 +642,13 @@ const MERCAT_WALL_STALLS: Array = [
 	[-4450.0, true, "fish"],
 ]
 const MERCAT_DRAIN := Vector2(640.0, -1920.0)
-# how far each column stands out from its block's corner, diagonally: under
-# a pole's radius, so the corner is inside the column's body
-const MERCAT_COLUMN_SET := 6.0
+# how far each column stands out from its block's corner, diagonally; less
+# than nothing is in. A pole's radius in, its body is flush with both faces:
+# 6 px out it stood 16 px proud of the end face, and a dog held straight into
+# the block slid along it into the pocket by the column and stayed there,
+# the leash round the column to your human in the aisle. Out far enough to
+# leave a gap, your human walked into the slot and wedged (#153)
+const MERCAT_COLUMN_SET := -10.0
 # how far past each stall block the owner already keeps to its side: the
 # whole cross aisle between two blocks (900 apart, 300 long, grown by 20)
 const MERCAT_ISLAND_LEAD := 560.0
@@ -676,9 +680,9 @@ static func mercat(m: Node2D, hyd_list: Array, keb_list: Array) -> void:
 		m.stalls.append(mercat_stall_pos(m, i))
 		m.stall_kinds.append(String(MERCAT_WALL_STALLS[i][2]))
 	m.poles.clear()
-	# the hall's iron columns, one at each corner of every stall block. Set
-	# into the corner, so the column and the block are one obstacle: 26 px out
-	# they left a 16 px slot that your human walked into and wedged in (#153)
+	# the hall's iron columns, one at each corner of every stall block, set
+	# into the corner, so the column and the block are one obstacle with no
+	# slot or pocket at it (MERCAT_COLUMN_SET)
 	for blk: Rect2 in MERCAT_BLOCKS:
 		for c: Vector2 in [blk.position + Vector2(-MERCAT_COLUMN_SET, -MERCAT_COLUMN_SET),
 				Vector2(blk.end.x + MERCAT_COLUMN_SET, blk.position.y - MERCAT_COLUMN_SET),
