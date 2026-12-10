@@ -64,6 +64,19 @@ static var _bound: Array = []
 
 
 static var _layout_key_overrides: Dictionary = {}
+# Keys are bound by position (physical keycodes), so an AZERTY player's
+# "move up" is the key labelled Z. The prompts name the label: the default
+# binds by position, and physical -> label as the keyboard says it is laid
+# out (the OS on desktop, the browser's layout map or the keys pressed so
+# far on the web).
+const DEFAULT_KEYS := {
+	"move_up": KEY_W, "move_down": KEY_S, "move_left": KEY_A, "move_right": KEY_D,
+	"bark": KEY_E, "hop": KEY_V, "pee": KEY_Q, "poop": KEY_X, "pickup": KEY_F,
+	"restart": KEY_R, "share": KEY_C, "mute_music": KEY_M,
+}
+static var _learned: Dictionary = {}
+static var _last_keys: Dictionary = {}
+static var _last_pads: Dictionary = {}
 static var _custom_pad_binds: Dictionary = {}
 
 
@@ -184,6 +197,7 @@ static func note(event: InputEvent) -> bool:
 	var was_style := pad_style
 	if event is InputEventKey and event.pressed:
 		device = KEYS
+		learn_key(event as InputEventKey)
 	elif event is InputEventJoypadButton and event.pressed:
 		device = PAD
 		var jname := Input.get_joy_name(event.device)
@@ -197,6 +211,76 @@ static func note(event: InputEvent) -> bool:
 	elif event is InputEventScreenTouch and event.pressed:
 		device = TOUCH
 	return device != was or pad_style != was_style
+
+
+static func _printable(code: int) -> bool:
+	return (code >= KEY_A and code <= KEY_Z) or (code >= KEY_0 and code <= KEY_9)
+
+
+# the label on the key at this position on the player's keyboard
+static func layout_code(code: int) -> int:
+	if not _printable(code):
+		return code
+	if _learned.has(code):
+		return int(_learned[code])
+	if OS.has_feature("web") or DisplayServer.get_name() == "headless":
+		return code
+	var lab := int(DisplayServer.keyboard_get_label_from_physical(code as Key))
+	return lab if _printable(lab) else code
+
+
+# What a pressed key says about the layout. True when it taught a new label.
+static func learn_key(event: InputEventKey) -> bool:
+	var phys := int(event.physical_keycode)
+	var lab := int(event.key_label)
+	if not _printable(phys) or not _printable(lab) or int(_learned.get(phys, phys)) == lab:
+		return false
+	_learned[phys] = lab
+	update_binds(_last_keys, _last_pads)
+	return true
+
+
+# The browser's layout map (Chromium): KeyQ -> "a" on AZERTY. Fills the
+# labels before any key is pressed; other browsers learn from presses.
+static var _layout_cb: JavaScriptObject = null
+
+
+static func read_web_layout() -> void:
+	if not OS.has_feature("web"):
+		return
+	_layout_cb = JavaScriptBridge.create_callback(_on_web_layout)
+	JavaScriptBridge.get_interface("window").polrLayout = _layout_cb
+	# "AQ" pairs: the physical letter, then its label (single letters only)
+	JavaScriptBridge.eval("""(function () {
+		if (!navigator.keyboard || !navigator.keyboard.getLayoutMap) return;
+		navigator.keyboard.getLayoutMap().then(function (m) {
+			var out = '';
+			m.forEach(function (v, k) {
+				if (k.length == 4 && k.indexOf('Key') == 0 && v.length == 1) out += k.charAt(3) + v;
+			});
+			window.polrLayout(out);
+		}).catch(function () {});
+	})();""", true)
+
+
+static func _on_web_layout(args: Array) -> void:
+	if args.is_empty():
+		return
+	learn_layout(String(args[0]))
+
+
+# pairs of physical letter and label ("QAAQ..." on AZERTY); true if any changed
+static func learn_layout(pairs: String) -> bool:
+	var changed := false
+	for i in range(0, pairs.length() - 1, 2):
+		var phys := pairs.substr(i, 1).to_upper().unicode_at(0)
+		var lab := pairs.substr(i + 1, 1).to_upper().unicode_at(0)
+		if _printable(phys) and _printable(lab) and int(_learned.get(phys, phys)) != lab:
+			_learned[phys] = lab
+			changed = true
+	if changed:
+		update_binds(_last_keys, _last_pads)
+	return changed
 
 
 static func key_label(code: int) -> String:
@@ -227,7 +311,7 @@ static func key_label(code: int) -> String:
 		KEY_BACKSLASH: return "\\"
 		KEY_BRACKETLEFT: return "["
 		KEY_BRACKETRIGHT: return "]"
-	var s := OS.get_keycode_string(code as Key).to_upper()
+	var s := OS.get_keycode_string(layout_code(code) as Key).to_upper()
 	return s if s != "" else "?"
 
 
@@ -270,7 +354,15 @@ static func pad_bind_label(bind: Variant) -> String:
 	return pad_label(int(bind))
 
 
-static func update_binds(custom_keys: Dictionary = {}, custom_pads: Dictionary = {}) -> void:
+static func update_binds(custom_keys_in: Dictionary = {}, custom_pads: Dictionary = {}) -> void:
+	_last_keys = custom_keys_in.duplicate()
+	_last_pads = custom_pads.duplicate(true)
+	# the default binds whose key is labelled otherwise on this layout are
+	# named as if bound there
+	var custom_keys := custom_keys_in.duplicate()
+	for act: String in DEFAULT_KEYS.keys():
+		if not custom_keys.has(act) and key_label(int(DEFAULT_KEYS[act])) != String(NAMES[act][KEYS]):
+			custom_keys[act] = DEFAULT_KEYS[act]
 	_layout_key_overrides.clear()
 	_custom_pad_binds = custom_pads.duplicate(true)
 	for act: String in custom_keys.keys():

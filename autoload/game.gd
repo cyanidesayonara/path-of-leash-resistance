@@ -1202,9 +1202,16 @@ func apply_settings() -> void:
 			cur._apply_ui_scale()
 
 
+# Escape pauses on desktop. In a browser it also leaves fullscreen (the
+# portals ask games not to use it), so there P pauses and Escape is left
+# to the browser in play; menus still take it as BACK (ui_cancel).
+func pause_key(web: bool) -> int:
+	return KEY_P if web else KEY_ESCAPE
+
+
 func apply_control_layout() -> void:
 	if not InputMap.has_action("plant"):
-		Prompts.update_binds(key_binds, pad_binds)
+		Prompts.update_binds(_prompt_keys(), pad_binds)
 		return
 	for act: String in REBIND_ACTIONS:
 		if InputMap.has_action(act):
@@ -1232,7 +1239,7 @@ func apply_control_layout() -> void:
 	_add_key_events("restart", [KEY_R])
 	_add_key_events("share", [KEY_C])
 	_add_key_events("mute_music", [KEY_M])
-	_add_key_events("pause", [KEY_ESCAPE])
+	_add_key_events("pause", [pause_key(OS.has_feature("web"))])
 
 	_add_pad_button("plant", JOY_BUTTON_A)
 	_add_pad_button("bark", JOY_BUTTON_B)
@@ -1257,7 +1264,16 @@ func apply_control_layout() -> void:
 	for act: String in pad_binds.keys():
 		if InputMap.has_action(act) and valid_pad_bind(pad_binds[act]):
 			_replace_pad_events(act, pad_binds[act])
-	Prompts.update_binds(key_binds, pad_binds)
+	Prompts.update_binds(_prompt_keys(), pad_binds)
+
+
+# the keys the prompts name: the player's own binds, and pause where the
+# platform moves it
+func _prompt_keys() -> Dictionary:
+	var keys := key_binds.duplicate()
+	if not keys.has("pause") and pause_key(OS.has_feature("web")) != KEY_ESCAPE:
+		keys["pause"] = pause_key(true)
+	return keys
 
 
 func _replace_key_events(action: String, code: int) -> void:
@@ -1379,6 +1395,8 @@ func _ready() -> void:
 	Engine.max_physics_steps_per_frame = MAX_PHYSICS_STEPS
 	persist = not ("--autowalk" in OS.get_cmdline_user_args())
 	load_records()
+	# the browser says how the keyboard is labelled (Chromium only)
+	Prompts.read_web_layout()
 	# a screenshot shows this profile and never changes it, its --lang and the
 	# like included (the window losing focus saves: main.on_app_paused)
 	for arg in OS.get_cmdline_user_args():
@@ -1406,6 +1424,10 @@ func _ready() -> void:
 				var rng := RandomNumberGenerator.new()
 				rng.seed = int(lk)
 				randomize_human(rng)
+		# --key-layout=AQQAWZZW: name keys as on that layout (pairs of the
+		# key's position and its label), for screenshots
+		if arg.begins_with("--key-layout="):
+			Prompts.learn_layout(arg.substr(13))
 		if arg.begins_with("--level="):
 			var lv := arg.trim_prefix("--level=")
 			# the tutorial too, so it can be shot and tested directly

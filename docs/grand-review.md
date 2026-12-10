@@ -204,6 +204,10 @@ Recommendation, on the portal build:
   place its pitch is said.
 - **Fullscreen:** already hidden on the web. Keep.
 
+Done (December 10): in a browser P pauses and Escape is left to the
+browser in play (menus still take it as BACK); the prompts name each key by
+its label on the player's layout (`tests/test_key_layout.gd`).
+
 ### 10. Smaller mechanics left from item 6 (fix, small)
 
 - **Moods are rare outside chases.** Either give each walk one mood trigger
