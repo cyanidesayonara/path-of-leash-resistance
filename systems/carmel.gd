@@ -222,7 +222,9 @@ static func build(m: Node2D) -> Array:
 	], TYPE_VECTOR2, &"", null)
 
 	m.bins = Array([
-		Vector2(850.0, -800.0),
+		# by the path's far edge: it stood on the escalator's steps, and beside
+		# them it was in the way of everyone walking down
+		Vector2(426.0, -860.0),
 		Vector2(430.0, -4400.0),
 	], TYPE_VECTOR2, &"", null)
 
