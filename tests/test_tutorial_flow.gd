@@ -1,8 +1,8 @@
 extends SceneTree
 
 # The First Walk's flow (systems/tutorial.gd): the lesson cards' words, a card
-# that cannot flash by, the lead and patience lessons landing on the real
-# leash conversation, your human never walking a lesson past the next
+# that cannot flash by, the lead lesson landing on the real leash
+# conversation, the hold lesson keeping your human's patience, your human never walking a lesson past the next
 # station, the owner's events held off while they wait, the practice yard's
 # kid and dares, leaving the yard for the dog park, and the free practice
 # never ending by itself.
@@ -80,21 +80,17 @@ func _run() -> void:
 	m._tick_tutorial(0.5)
 	_check(int(m.tut_step) == TUT.index_of("walk"), "a lesson done in its first moment waits for the card to be read")
 	m._tick_tutorial(TUT.MIN_CARD_S)
-	_check(int(m.tut_step) == TUT.index_of("pull"), "then it lands")
+	_check(int(m.tut_step) == TUT.index_of("lead"), "then it lands")
 
-	# the patience lesson: your human waits and still counts the leash; the
-	# cloud shows, the leash eases, it lands
+	# the hold lesson folds in patience: your human waits and still counts
+	# the leash, so hauling them shows on their temper
 	var h: CharacterBody2D = m.human
-	m.tut_step = TUT.index_of("patience")
+	m.tut_step = TUT.index_of("hold")
 	m.tut_card_t = 5.0
 	m._tick_tutorial(0.0)
-	_check(h.tut_mind and h.tut_hold_y > -INF, "waiting for the patience lesson, your human keeps score")
-	h.patience = 0.3
-	m._tick_tutorial(0.1)
-	_check(m.tut_clouded and int(m.tut_step) == TUT.index_of("patience"), "a cloud alone does not pass it")
-	h.patience = 0.8
-	m._tick_tutorial(0.1)
-	_check(int(m.tut_step) == TUT.index_of("pee"), "easing off until they calm down does")
+	_check(h.tut_mind and h.tut_hold_y > -INF, "waiting for the hold lesson, your human keeps score")
+	_check(String(TUT.step(TUT.index_of("hold")).body).contains("patience"), "the hold lesson says pulling too hard costs patience")
+	_check(TUT.index_of("hold") + 1 == TUT.index_of("pee"), "the pee lesson follows it")
 	h.patience = 1.0
 
 	# while they wait at a lesson, the phone leaves them be
@@ -182,7 +178,7 @@ func _run() -> void:
 	m.hydrants[1].done = true
 	m.sniffs_done += 1
 	m._tick_tutorial(0.1)
-	_check(int(m.tut_step) == TUT.index_of("nose"), "the next bollard's does")
+	_check(int(m.tut_step) == TUT.index_of("turbo"), "the next bollard's does")
 
 	# a trick lesson asks twice and counts on its card
 	m.tut_step = TUT.index_of("grind")
@@ -230,7 +226,7 @@ func _run() -> void:
 	_check(int(m.tut_step) == TUT.index_of("hold") and m.skill_stumbles == before + 1, "one stumble is half the hold lesson")
 	m.skill_stumbles += 1
 	m._tick_tutorial(0.1)
-	_check(int(m.tut_step) == TUT.index_of("patience"), "two land it")
+	_check(int(m.tut_step) == TUT.index_of("pee"), "two land it")
 
 	# the yard: the kid sits there, and dares only once the dare lesson is up
 	var kid: Node2D = m.challenge_giver if is_instance_valid(m.challenge_giver) else null

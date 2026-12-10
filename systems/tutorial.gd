@@ -45,57 +45,37 @@ const STEPS: Array[Dictionary] = [
 		"body": "Head up the path with {move_with}. Your human follows, eyes on the phone.",
 	},
 	{
-		"id": "pull", "at": -380.0, "hold": true, "bench": true,
-		"title": "The leash is real rope.",
-		"body": "Your human has sat down. Walk on until the leash goes tight.",
-	},
-	{
-		"id": "lead", "at": -650.0, "hold": true, "ghost": "ring",
+		"id": "lead", "at": -450.0, "hold": true, "ghost": "ring",
 		"title": "Lead the way.",
-		"body": "A steady pull steers your human. Walk them through the chalk ring.",
+		"body": "The leash is real rope: a steady pull steers your human. Walk them through the chalk ring.",
 	},
 	{
-		"id": "plant", "at": -850.0, "hold": false,
+		"id": "plant", "at": -700.0, "hold": false,
 		"title": "Dig in.",
 		"body": "Hold {plant} while the leash is tight. Your human can't budge you.",
 	},
 	{
-		"id": "hold", "at": -1000.0, "hold": true, "back": 0.0, "reps": 2,
+		"id": "hold", "at": -950.0, "hold": true, "mind": true, "back": 0.0, "reps": 2,
 		"title": "Hold them back.",
-		"body": "Your human spots things and bolts where the arrows point. Hold {plant} before they go.",
+		"body": "Your human bolts where the arrows point. Hold {plant} first. Pull hard and they lose patience.",
 	},
 	{
-		"id": "patience", "at": -1150.0, "hold": true, "mind": true,
-		"title": "Easy does it.",
-		"body": "Hauling fills a ring at your human's feet. Pull until it's half full, then ease off.",
-	},
-	{
-		"id": "pee", "at": -1400.0, "hold": true, "bench": true, "meter": "tank", "ghost": "hydrant",
+		"id": "pee", "at": -1350.0, "hold": true, "bench": true, "meter": "tank", "ghost": "hydrant",
 		"title": "Leave your mark.",
 		"body": "Hold {pee} at the bollard. The yellow bar is your pee.",
 	},
 	{
 		"id": "sniff", "at": -1750.0, "hold": true, "bench": true, "ghost": "hydrant",
 		"title": "A good sniff.",
-		"body": "Stand still by the next bollard and give it a long read.",
+		"body": "Stand still by the bollard for a long read. The slower you go, the farther you smell.",
 	},
 	{
-		"id": "nose", "at": -2100.0, "hold": true, "stand": -1,
-		"title": "Follow your nose.",
-		"body": "A snack is out on the grass. Go slowly: the slower you go, the farther you smell.",
-	},
-	{
-		"id": "bark", "at": -2450.0, "hold": true, "bench": true,
-		"title": "Use your voice.",
-		"body": "Press {bark} at the pigeons. It scatters them and stops your human dead.",
-	},
-	{
-		"id": "turbo", "refill": true, "at": -2600.0, "hold": false, "meter": "zoomies",
+		"id": "turbo", "refill": true, "at": -2250.0, "hold": false, "meter": "zoomies",
 		"title": "The zoomies.",
 		"body": "Hold {turbo} to run flat out. It burns the green bar.",
 	},
 	{
-		"id": "poop", "at": -2850.0, "hold": true, "bench": true, "ghost": "grass",
+		"id": "poop", "at": -2700.0, "hold": true, "bench": true, "ghost": "grass",
 		"title": "Nature calls.",
 		"body": "Grass or earth is a good spot. Stand on it, hold {poop}, then let your human bag it.",
 	},
@@ -316,8 +296,6 @@ static func count_of(m: Node2D, id: String) -> int:
 				if bool(m.hydrants[k].done):
 					n += 1
 			return n
-		"nose": return int(m.kebabs_eaten)
-		"bark": return int(m.barks_done)
 		"hold": return int(m.skill_stumbles)
 		"vault": return int(m.vaults_landed)
 		"fling": return int(m.flings_done)
@@ -338,11 +316,8 @@ static func step_done(m: Node2D, id: String) -> bool:
 		return c - int(m.tut_base) >= reps_of(index_of(id))
 	match id:
 		"walk": return float(m.tut_start_y) - m.dog.global_position.y > 240.0
-		"pull": return m.leash.taut and m.leash.used_length() > float(m.leash_len) * 0.98
 		"lead": return m.human.global_position.distance_to(m.tut_ring) < RING_R
 		"plant": return float(m.tut_plant_t) >= PLANT_S
-		"patience": return bool(m.tut_clouded) and (float(m.human.patience) > m.human.PATIENCE_WARN + 0.15 \
-			or float(m.human.grace_t) > 0.0)
 		"turbo": return m.dog.turbo_active and float(m.dog.energy) < 0.94
 		# done once your human has bagged it, as the card asks her to let them:
 		# walked on before, they would be hauled away from a job they go back to
@@ -411,8 +386,6 @@ static func tick(m: Node2D, delta: float) -> void:
 		m.dog.energy = minf(1.0, float(m.dog.energy) + ZOOM_REFILL * delta)
 	if id == "plant" and m.dog.planted and m.leash.taut:
 		m.tut_plant_t = float(m.tut_plant_t) + delta
-	if id == "patience" and float(m.human.patience) < m.human.PATIENCE_WARN:
-		m.tut_clouded = true
 	if id == "lead":
 		_tick_lead(m)
 	if id == "hold":

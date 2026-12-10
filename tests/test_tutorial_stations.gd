@@ -42,13 +42,13 @@ func _run() -> void:
 	var furnished: Array[float] = []
 	for st: Dictionary in TUT.STEPS:
 		var y := float(st["at"])
-		var has := bool(st.get("bench", false)) or String(st.id) in ["nose", "fling", "grind"]
+		var has := bool(st.get("bench", false)) or String(st.id) in ["fling", "grind"]
 		if has and y > m.GATE_Y and not furnished.has(y):
 			furnished.append(y)
 	var apart := true
 	for i in range(1, furnished.size()):
 		apart = apart and furnished[i - 1] - furnished[i] >= 330.0
-	_check(apart and furnished.size() >= 10, "furnished stations are at least 330 apart (%s)" % str(furnished))
+	_check(apart and furnished.size() >= 7, "furnished stations are at least 330 apart (%s)" % str(furnished))
 	# each station holds what its lesson needs
 	var pee_y: float = TUT.at("pee")
 	var sniff_y: float = TUT.at("sniff")
@@ -62,12 +62,8 @@ func _run() -> void:
 		yard_hyd = yard_hyd or (h.pos as Vector2).distance_to(TUT.yard_hydrant(m)) < 1.0
 	_check(near_pee and near_sniff and yard_hyd and m.hydrants.size() == 3,
 		"a hydrant at the mark station, one at the sniff station and one in the yard")
-	var snack_off := false
-	for k: Dictionary in m.kebabs:
-		var kp: Vector2 = k.pos
-		snack_off = kp.x < m.walk_edges(kp.y).x and absf(kp.y - TUT.at("nose")) < 160.0
-	_check(m.kebabs.size() == 1 and snack_off, "the nose lesson's snack is out on the grass, off the path")
-	_check(m.flock_ys.size() == 1 and absf(float(m.flock_ys[0]) - TUT.at("bark")) < 120.0, "the pigeons wait at the bark station")
+	# barking at pigeons and following the nose are taught on the walks
+	_check(m.kebabs.is_empty() and m.flock_ys.is_empty(), "no snack and no pigeons: the First Walk keeps to its eight basics")
 	_check(m.deco_pole_count == 4, "the only posts are the vault's, the fling's and the yard's two")
 	var yard_ok := true
 	for p: Vector2 in TUT.yard_poles(m):
@@ -90,7 +86,7 @@ func _run() -> void:
 	# the quiet lessons seat the owner on a bench (#162), the lesson's words
 	# say nothing about the skip button
 	var benches: Array = LevelBuild.tutorial_benches(m)
-	var seated := benches.size() == 7
+	var seated := benches.size() == 5
 	for i in range(TUT.STEPS.size()):
 		if bool(TUT.STEPS[i].get("bench", false)):
 			var hp: Vector2 = m.tut_hold_point(i)
@@ -114,7 +110,6 @@ func _run() -> void:
 	var targets := {
 		"pee": [(m.hydrants[0].pos as Vector2)],
 		"sniff": [(m.hydrants[1].pos as Vector2)],
-		"nose": [(m.kebabs[0].pos as Vector2)],
 		"vault": [(m.poles[0] as Vector2)],
 		"fling": [(m.poles[1] as Vector2)],
 		"practice": [(m.poles[2] as Vector2), (m.poles[3] as Vector2), TUT.yard_hydrant(m),
@@ -138,21 +133,17 @@ func _run() -> void:
 			for t: Vector2 in targets[id]:
 				far = maxf(far, s.distance_to(t))
 			_check(far <= reach, "the %s lesson's target is in reach from (%.0f, %.0f): %.0f > %.0f" % [id, s.x, s.y, far, reach] if far > reach else "the %s lesson's target is in reach" % id)
-	# the snack is on grass, not pavement
-	var kp0: Vector2 = m.kebabs[0].pos
-	_check(m.surface_at(kp0) == Surfaces.S.GRASS, "the nose lesson's snack lies on grass")
-
 	# the owner waits at a lesson that wants them still
-	m.tut_step = TUT.index_of("pull")
+	m.tut_step = TUT.index_of("pee")
 	m._tick_tutorial(0.0)
 	var human: CharacterBody2D = m.human
-	human.global_position = Vector2(m.walk_cx, TUT.at("pull") + 500.0)
+	human.global_position = Vector2(m.walk_cx, TUT.at("pee") + 500.0)
 	human.velocity = Vector2.ZERO
 	for f in range(900):
 		m.elapsed += 1.0 / 30.0
 		human._walk(1.0 / 30.0)
 	var stop_y: float = human.global_position.y
-	_check(stop_y > TUT.at("pull") + 60.0 and stop_y < TUT.at("pull") + float(m.TUT_HOLD_BACK) + 40.0,
+	_check(stop_y > TUT.at("pee") + 60.0 and stop_y < TUT.at("pee") + float(m.TUT_HOLD_BACK) + 40.0,
 		"the owner walks up and waits short of the station (y %.0f)" % stop_y)
 	# and walks on once the lesson moves on
 	m._tut_advance(false)
@@ -162,32 +153,8 @@ func _run() -> void:
 		human._walk(1.0 / 30.0)
 	_check(human.global_position.y < stop_y - 200.0, "and walks on when the lesson is done")
 
-	# the nose lesson can be finished, not only skipped: from where the owner
-	# waits, the dog walks to the snack and eats it
 	m.started = true
 	m.frozen = false
-	m.tut_step = TUT.index_of("nose")
-	m._tick_tutorial(0.0)
-	var stand: Vector2 = m.tut_hold_point(m.tut_step)
-	human.global_position = stand
-	human.velocity = Vector2.ZERO
-	m.leash_len = float(m.LEASH_LENGTH)
-	m.dog.global_position = stand + Vector2(0.0, -40.0)
-	m.dog.velocity = Vector2.ZERO
-	m.leash.resnap()
-	var snack: Vector2 = m.kebabs[0].pos
-	var ate_before: int = m.kebabs_eaten
-	m.dog.auto = true
-	for f in range(900):
-		m.dog.auto_move = (snack - m.dog.global_position).normalized()
-		await physics_frame
-		if m.kebabs_eaten > ate_before:
-			break
-	m.dog.auto = false
-	m.dog.auto_move = Vector2.ZERO
-	_check(m.kebabs_eaten > ate_before,
-		"the dog reaches and eats the snack (stopped at %.0f from it)" % m.dog.global_position.distance_to(snack))
-
 	# nothing turns up that no lesson asked for
 	for i in range(600):
 		await physics_frame
