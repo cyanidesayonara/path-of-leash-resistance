@@ -61,6 +61,12 @@ var music_enabled := (DisplayServer.get_name() != "headless" and not "--shot" in
 # every track live, so a change to the music is heard at once and a stale
 # bake is never played. --baked-music uses the bake in the editor too.
 const BAKED_DIR := "res://music/baked"
+# where a track's bake is: the first minutes' tracks in music/early, which
+# the web builds keep in their first download (Music.baked_path)
+static func baked_path(track: String) -> String:
+	return Music.baked_path(track)
+
+
 var music_baked := OS.has_feature("template") or "--baked-music" in OS.get_cmdline_user_args()
 
 # THE MUSIC PACK: a web export leaves the baked soundtrack (about 22 MB, most
@@ -81,7 +87,7 @@ func fetch_music_pack() -> void:
 	if music_pack != "" or not music_enabled or not OS.has_feature("web") or not music_baked:
 		return
 	# a pack exported with the music in needs nothing
-	if ResourceLoader.exists("%s/barri.res" % BAKED_DIR):
+	if ResourceLoader.exists("%s/street.res" % BAKED_DIR):
 		music_pack = "mounted"
 		return
 	var url: Variant = JavaScriptBridge.eval("new URL('%s', document.baseURI).href" % MUSIC_PACK, true)
@@ -315,7 +321,9 @@ func _music_work(delta: float) -> void:
 		return
 	for track: String in [_music_want, _music_next, "won", "lost"]:
 		if track != "" and not _music_cache.has(track):
-			var baked := "%s/%s.res" % [BAKED_DIR, track]
+			var baked := baked_path(track)
+			if music_baked and not ResourceLoader.exists(baked):
+				baked = "%s/%s.res" % [BAKED_DIR, track]
 			if music_baked and ResourceLoader.exists(baked):
 				# a few hundred kilobytes, already compressed: one frame's load
 				# instead of seconds of synthesis
