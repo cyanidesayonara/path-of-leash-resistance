@@ -128,6 +128,9 @@ jobs:
           mkdir -p build/web
           ./Godot_v4.7-stable_linux.x86_64 --headless --path . --export-release "Web" build/web/index.html
           test -f build/web/index.wasm
+          # the soundtrack's own pack, fetched once the game is up (Sfx.fetch_music_pack)
+          ./Godot_v4.7-stable_linux.x86_64 --headless --path . --export-pack "Web Music" build/web/music.pck
+          test "$(stat -c%s build/web/music.pck)" -gt 5000000
 
       # Optional separate portal build for CrazyGames (attached to GitHub release
       # only; itch.io, website /play and Microsoft Store stay 100% ad-free).
@@ -137,6 +140,7 @@ jobs:
           mkdir -p build/crazygames
           ./Godot_v4.7-stable_linux.x86_64 --headless --path . --export-release "Web (CrazyGames)" build/crazygames/index.html
           test -f build/crazygames/index.wasm
+          cp build/web/music.pck build/crazygames/music.pck
           grep -q "sdk.crazygames.com/crazygames-sdk-v3.js" build/crazygames/index.html
 
       # The downloadable build, which is what the itch app actually serves.

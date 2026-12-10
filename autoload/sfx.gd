@@ -63,6 +63,56 @@ var music_enabled := (DisplayServer.get_name() != "headless" and not "--shot" in
 const BAKED_DIR := "res://music/baked"
 var music_baked := OS.has_feature("template") or "--baked-music" in OS.get_cmdline_user_args()
 
+# THE MUSIC PACK: a web export leaves the baked soundtrack (about 22 MB, most
+# of the download) out of its main pack, so the game starts on the engine and
+# the walks alone. music.pck, beside index.pck (export preset "Web Music"), is
+# fetched and mounted: at launch, or on CrazyGames once the first walk has
+# begun, since the portal counts what loads before play. While it is on its
+# way no track is synthesized; if it fails, they are, as one missing from the
+# bake always was.
+const MUSIC_PACK := "music.pck"
+const MUSIC_PACK_TMP := "/tmp/music.pck"
+var _pack_req: HTTPRequest = null
+# "", "fetching", "mounted" or "failed"
+var music_pack := ""
+
+
+func fetch_music_pack() -> void:
+	if music_pack != "" or not music_enabled or not OS.has_feature("web") or not music_baked:
+		return
+	# a pack exported with the music in needs nothing
+	if ResourceLoader.exists("%s/barri.res" % BAKED_DIR):
+		music_pack = "mounted"
+		return
+	var url: Variant = JavaScriptBridge.eval("new URL('%s', document.baseURI).href" % MUSIC_PACK, true)
+	if not (url is String) or String(url) == "":
+		music_pack = "failed"
+		return
+	music_pack = "fetching"
+	_pack_req = HTTPRequest.new()
+	_pack_req.use_threads = false
+	# a frame reads one chunk: the default 64 KB would take some 340 frames
+	_pack_req.download_chunk_size = 4 * 1024 * 1024
+	add_child(_pack_req)
+	_pack_req.request_completed.connect(_on_music_pack)
+	if _pack_req.request(String(url)) != OK:
+		music_pack = "failed"
+
+
+func _on_music_pack(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	_pack_req.queue_free()
+	_pack_req = null
+	music_pack = "failed"
+	if result == HTTPRequest.RESULT_SUCCESS and code == 200 and body.size() > 0:
+		# the body is written out and mounted from there: a pack loads from a file
+		var f := FileAccess.open(MUSIC_PACK_TMP, FileAccess.WRITE)
+		if f != null:
+			f.store_buffer(body)
+			f.close()
+			if ProjectSettings.load_resource_pack(MUSIC_PACK_TMP, false):
+				music_pack = "mounted"
+	print("music pack: %s (%d, %d, %d bytes)" % [music_pack, result, code, body.size()])
+
 
 func _ready() -> void:
 	rng.seed = 0x50FA5EED
@@ -74,6 +124,10 @@ func _ready() -> void:
 	_build_library()
 	if not music_enabled:
 		return
+	# off the portal the soundtrack downloads from the start; on CrazyGames
+	# MenuFlow.start_walk asks for it
+	if not PortalSdk.is_crazygames():
+		fetch_music_pack.call_deferred()
 	var bus := _music_bus()
 	music_player = AudioStreamPlayer.new()
 	_music_out = AudioStreamPlayer.new()
@@ -267,6 +321,10 @@ func _music_work(delta: float) -> void:
 				# instead of seconds of synthesis
 				_music_cache[track] = load(baked)
 				_trim_cache()
+				return
+			# the bake is on its way: wait for it rather than synthesize,
+			# which is the cost of a frame the bake is there to spare
+			if music_pack == "fetching":
 				return
 			_music_job = Music.job(track)
 			if not OS.has_feature("web"):

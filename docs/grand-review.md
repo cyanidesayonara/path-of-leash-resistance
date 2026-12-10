@@ -208,6 +208,15 @@ Done (December 10): in a browser P pauses and Escape is left to the
 browser in play (menus still take it as BACK); the prompts name each key by
 its label on the player's layout (`tests/test_key_layout.gd`).
 
+Size, December 10: the web packs leave out the bake (and the tests and
+tools) and fetch it as `music.pck` (export preset "Web Music"), on CrazyGames
+once the first walk begins. Measured on a local export: index.pck 30.3 MB to
+6.4 MB, so 46.2 MB raw before play (wasm 39.5, pack 6.4, js 0.3) and 16.4 MB
+gzipped; music.pck is 22.0 MB. Checked in headless Chrome: the pack mounts
+and every track of a walk loads from it, none synthesized; a returning
+CrazyGames player on the title fetches nothing. The wasm is still the stock
+build: a size-optimized engine would be a custom export template, not done.
+
 ### 10. Smaller mechanics left from item 6 (fix, small)
 
 - **Moods are rare outside chases.** Either give each walk one mood trigger

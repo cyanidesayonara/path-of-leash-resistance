@@ -51,6 +51,8 @@ if ! "$GODOT" --headless --path . --export-release "Web" "$(winpath "${OUT}")/in
   echo "web export failed (are the web export templates installed?)"
   exit 1
 fi
+# the soundtrack's pack beside it, as release.yml ships it
+"$GODOT" --headless --path . --export-pack "Web Music" "$(winpath "${OUT}")/music.pck" >/dev/null 2>&1
 EXTRA=""
 for a in ${PERF_ARGS:-}; do EXTRA="${EXTRA},\"${a}\""; done
 for lv in "${LEVELS[@]}"; do
