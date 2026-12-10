@@ -151,7 +151,9 @@ func _run() -> void:
 	# car: the straight chord would cross at about 600
 	m.dog.global_position = Vector2(560.0, M.CAR_S + 60.0)
 	m.human.global_position = Vector2(700.0, M.CAR_S - 160.0)
-	for i in range(20):
+	# a second of the rope's own steps: since furniture slips from 0.55 (#832)
+	# the strap slides into the slot in about 40 steps, not 20, and stays
+	for i in range(60):
 		m.leash.tick(DT)
 	var cx: float = M.rope_cross_x(m, 1)
 	_check(is_finite(cx) and absf(cx - float(tr.pinch_x)) <= M.PINCH + 2.0,

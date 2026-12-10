@@ -1,0 +1,1 @@
+--headless --path . --script res://tests/test_lead_goal.gd
