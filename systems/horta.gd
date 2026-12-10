@@ -159,8 +159,9 @@ static func wrap_rects() -> Array[Rect2]:
 static func islands() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for i in range(BLOCKS.size()):
+		# "follow": round a block, your human goes the way she went
 		out.append({"rect": BLOCKS[i].grow(20.0), "side": BLOCK_SIDES[i],
-			"lead": ISLAND_LEAD, "steer": ISLAND_STEER, "face": true})
+			"lead": ISLAND_LEAD, "steer": ISLAND_STEER, "face": true, "follow": true})
 	out.append({"rect": Rect2(EROS - Vector2(EROS_R + 24.0, EROS_R + 24.0), Vector2(EROS_R + 24.0, EROS_R + 24.0) * 2.0),
 		"side": EROS_SIDE, "lead": ISLAND_LEAD, "steer": ISLAND_STEER, "face": true})
 	return out
