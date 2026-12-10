@@ -1365,6 +1365,7 @@ const T := {
 	# --- the walks: entities/aeroport_threat.gd -------------------------------------------
 	"w_eww": {"en": "Eww!", "ca": "Ecs!", "es": "¡Puaj!"},
 	"w_oof": {"en": "Oof!", "ca": "Uf!", "es": "¡Uf!"},
+	"w_nearly_down_the_hole": {"en": "NEARLY DOWN THE HOLE! STEER CLEAR", "ca": "GAIREBÉ AL FORAT! ALLUNYA'T", "es": "¡CASI AL AGUJERO! APÁRTATE"},
 	"w_whoa_my_ankle": {"en": "Whoa! My ankle!", "ca": "Ai! El turmell!", "es": "¡Ay! ¡Mi tobillo!"},
 	"w_dodged_1": {"en": "dodged! +1", "ca": "esquivat! +1", "es": "¡esquivado! +1"},
 	"w_coming_through": {"en": "Coming through!", "ca": "Pas, si us plau!", "es": "¡Paso, por favor!"},

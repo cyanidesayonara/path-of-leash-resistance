@@ -156,6 +156,10 @@ const GUST_DOG_FORCE := 430.0
 const GUST_HUMAN_FORCE := 520.0
 const GUST_RAIL_MARGIN := 38.0
 const GUST_PATIENCE_COST := 0.16
+# The wind is a hazard you plant against, not a timer: the first gust that
+# reaches your human only staggers them, and after that a gust cracks the
+# phone at most once in this long. The rest shove and stagger.
+const GUST_CRACK_GAP := 30.0
 
 const WIND_PROP_STEP := 6.5      # seconds between blowing hat/map spawns
 const WIND_PROP_CATCH_R := 26.0
@@ -574,8 +578,15 @@ static func tick(m: Node2D, delta: float) -> void:
 						if not m.auto_walk and m.human.state != m.human.HState.FALLEN:
 							m.human.bumped(gdir)
 							m.human.lose_patience(GUST_PATIENCE_COST)
-							m.human.fall("tramuntana")
-							m.float_text(hp + Vector2(0.0, -34.0), I18n.t("w_whoa_my_phone"), Color(1.0, 0.65, 0.55), m.POP_SAY)
+							var hits := int(st.get("hits", 0))
+							var last := float(st.get("cracked_at", -INF))
+							st["hits"] = hits + 1
+							if hits > 0 and float(m.elapsed) - last >= GUST_CRACK_GAP:
+								st["cracked_at"] = float(m.elapsed)
+								m.human.fall("tramuntana")
+								m.float_text(hp + Vector2(0.0, -34.0), I18n.t("w_whoa_my_phone"), Color(1.0, 0.65, 0.55), m.POP_SAY)
+							else:
+								m.float_text(hp + Vector2(0.0, -34.0), I18n.t("w_oof"), Color(1.0, 0.72, 0.6), m.POP_SAY)
 							m.feed.say(I18n.t("w_shoved_to_the_rail"), EventFeed.Tone.BAD)
 			if t <= 0.0:
 				st["state"] = "idle"

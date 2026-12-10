@@ -183,6 +183,33 @@ func _run() -> void:
 	Ronda.tick(m, 0.1)
 	_check(m.human.velocity.x > 10.0, "unshielded gust shoves human seaward")
 
+	# The wind is a hazard, not a timer: the first gust to reach your human
+	# staggers them; after that a gust cracks the phone once per GUST_CRACK_GAP.
+	m.auto_walk = false
+	m.phone_hp = 3
+	var st := {"state": "blowing", "t": Ronda.GUST_BLOW * 0.3, "saved": false, "hit": false, "bow": 1.0}
+	var gust_hit := func(at: float) -> void:
+		m.elapsed = at
+		m.human.state = m.human.HState.WALK
+		m.human.iframes = 0.0
+		st["state"] = "blowing"
+		st["t"] = Ronda.GUST_BLOW * 0.3
+		st["hit"] = false
+		st["saved"] = false
+		m.ronda_gust = st
+		m.dog.planted = false
+		m.human.global_position = Vector2(Ronda.CX, -2000.0)
+		Ronda.tick(m, 0.016)
+		st = m.ronda_gust
+	gust_hit.call(30.0)
+	_check(m.phone_hp == 3 and not m.human.is_fallen(), "the first gust to reach your human only staggers them")
+	gust_hit.call(44.0)
+	_check(m.phone_hp == 2, "the next gust cracks the phone")
+	gust_hit.call(58.0)
+	_check(m.phone_hp == 2 and not m.human.is_fallen(), "no second gust-crack within GUST_CRACK_GAP")
+	gust_hit.call(44.0 + Ronda.GUST_CRACK_GAP)
+	_check(m.phone_hp == 1, "a gust cracks it again once the gap has passed")
+
 	m.queue_free()
 	await physics_frame
 
