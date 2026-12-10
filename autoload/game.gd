@@ -738,6 +738,9 @@ var ask_tutorial := true
 # first-time tips already shown (systems/tips.gd): each shows once, ever
 var tips_seen: Array[String] = []
 var tutorial_done := false
+# A new player on a portal build (CrazyGames) has launched straight into the
+# First Walk once (portal_first_launch): it never happens a second time.
+var portal_landed := false
 # walks lost, ever (systems/losses.gd): the first loss gets a word of comfort
 var walks_lost := 0
 # in-game achievements unlocked on this save (systems/achievements.gd)
@@ -1429,8 +1432,25 @@ func _ready() -> void:
 				dog = d
 		elif arg == "--tutorial":
 			level_id = "tutorial"
+	portal_first_launch(PortalSdk.is_crazygames(), OS.get_cmdline_user_args().is_empty())
 	if DisplayServer.get_name() != "headless":
 		apply_settings()
+
+
+# A portal asks that a new player land in gameplay with one click at most
+# (CrazyGames' full launch). So on a portal build, the first launch of a new
+# player (no First Walk finished, no star anywhere) goes straight into the
+# First Walk: no film, no menus. Once, ever; the film and the menus are there
+# on every later launch, and from the First Walk's own exit.
+func portal_first_launch(portal: bool, plain_launch: bool) -> bool:
+	if not portal or not plain_launch or portal_landed or tutorial_done or total_stars() > 0:
+		return false
+	portal_landed = true
+	level_id = "tutorial"
+	quick_start = true
+	intro_seen = true
+	save_records()
+	return true
 
 
 func _default_level_record() -> Dictionary:
@@ -1470,6 +1490,7 @@ func _reset_persisted_state() -> void:
 	text_size = "normal"
 	ask_tutorial = true
 	tutorial_done = false
+	portal_landed = false
 	walks_lost = 0
 	tips_seen = []
 	agility_best = 0.0
@@ -1545,6 +1566,7 @@ func load_records() -> void:
 		text_size = "normal"
 	ask_tutorial = bool(cf.get_value("settings", "ask_tutorial", true))
 	tutorial_done = bool(cf.get_value("global", "tutorial_done", false))
+	portal_landed = bool(cf.get_value("global", "portal_landed", false))
 	walks_lost = int(cf.get_value("global", "walks_lost", 0))
 	tips_seen.assign(Array(cf.get_value("tips", "seen", PackedStringArray())))
 	achievements.assign(Array(cf.get_value("achievements", "unlocked", PackedStringArray())))
@@ -1631,6 +1653,7 @@ func save_records() -> void:
 	cf.set_value("settings", "text_size", text_size)
 	cf.set_value("settings", "ask_tutorial", ask_tutorial)
 	cf.set_value("global", "tutorial_done", tutorial_done)
+	cf.set_value("global", "portal_landed", portal_landed)
 	cf.set_value("global", "walks_lost", walks_lost)
 	cf.set_value("tips", "seen", PackedStringArray(tips_seen))
 	cf.set_value("achievements", "unlocked", PackedStringArray(achievements))

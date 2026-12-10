@@ -1,1 +1,2 @@
 --headless --path . --script res://tests/test_portal_sdk.gd
+--headless --path . --script res://tests/test_portal_first_launch.gd
