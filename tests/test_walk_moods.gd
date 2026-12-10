@@ -36,9 +36,9 @@ func _run() -> void:
 		_check(lv in game.LEVELS, "%s is a walk" % lv)
 		_check(float(mo[0]) >= 0.3 and float(mo[0]) <= 0.7, "%s: the moment is part way out" % lv)
 		for lang: String in ["en", "ca", "es"]:
-			var w: String = I18n.T.get("wm_" + String(mo[2]), {}).get(lang, "")
-			_check(w != "", "%s: its sound has a word in %s" % [lv, lang])
-		_check(String(mo[3]) == "" or sfx.lib.has(String(mo[3])), "%s: its sound %s exists" % [lv, mo[3]])
+			var w: String = I18n.T.get("wmc_" + lv, {}).get(lang, "")
+			_check(w != "" and w.length() <= 30, "%s: what set it off is named, short, in %s" % [lv, lang])
+		_check(String(mo[2]) == "" or sfx.lib.has(String(mo[2])), "%s: its sound %s exists" % [lv, mo[2]])
 		kinds[int(mo[1])] = int(kinds.get(int(mo[1]), 0)) + 1
 	for k: int in [Mood.M.SCARED, Mood.M.BARKY, Mood.M.ZOOMIES, Mood.M.TIRED]:
 		_check(int(kinds.get(k, 0)) >= 5, "%s comes on five walks or more (%d)" % [Mood.M.keys()[k], int(kinds.get(k, 0))])
@@ -75,6 +75,8 @@ func _run() -> void:
 	WalkMoodsScript.tick(m)
 	m.mood.tick(0.0)
 	_check(m.walk_mood_done and m.mood.active == Mood.M.BARKY, "there, the cat sets her barking (%s)" % Mood.M.keys()[m.mood.active])
+	_check(m.mood.take_cause() == I18n.t("wmc_barri"), "the mood knows what set it off")
+	_check(m.mood.take_cause() == "", "and says it once")
 	m.mood.reset()
 	WalkMoodsScript.tick(m)
 	m.mood.tick(0.0)

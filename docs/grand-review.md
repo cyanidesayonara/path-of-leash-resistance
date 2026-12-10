@@ -248,7 +248,8 @@ no urge in a walk's first 15 seconds. Leading goals are still open.
 Moods, December 10: Santtu chose a trigger per walk. `systems/walk_moods.gd`
 gives the 39 walks without a chase or a boss one moment each (scared 15,
 barky 11, zoomies 7, tired 6; Sarrià keeps its bells), once, part way out,
-after 20 seconds and never over a mood already on. Played with real input
+after 20 seconds and never over a mood already on. Santtu dropped the
+floating sound words: the toast names the cause instead. Played with real input
 on El Barri, the downpour, Montjuïc and Llevant: each fired at about 20 s
 and set its mood.
 

@@ -195,6 +195,8 @@ func reset() -> void:
 	intensity = 0.0
 	t = 0.0
 	_last_said = M.HAPPY
+	_cause = ""
+	_cause_mood = -1
 	shown = (GRADE[M.HAPPY] as Dictionary).duplicate()
 
 
@@ -361,3 +363,21 @@ func take_onset() -> String:
 	if active == M.HAPPY:
 		return ""
 	return I18n.t(SAID[active]) if SAID.has(active) else ""
+
+
+# What set this mood off, when the walk knows ("A cat on the wall"): said with
+# its onset, once (take_cause), and forgotten if another mood comes first.
+var _cause := ""
+var _cause_mood := -1
+
+
+func set_cause(m: int, why: String) -> void:
+	_cause = why
+	_cause_mood = m
+
+
+func take_cause() -> String:
+	var why := _cause if _cause_mood == active else ""
+	_cause = ""
+	_cause_mood = -1
+	return why
