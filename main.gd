@@ -1283,6 +1283,8 @@ const POOP_ANY_BONES := 5
 var squat_progress := 0.0
 var business_spot := Vector2(INF, INF)
 var elapsed := 0.0
+# this walk's mood moment has come (systems/walk_moods.gd)
+var walk_mood_done := false
 var frozen := false
 var shake_t := 0.0
 # camera shake draws from its own RNG: it runs per rendered frame, and the
@@ -7483,6 +7485,8 @@ func _process(_delta: float) -> void:
 func _tick_mood(delta: float) -> void:
 	# how the walk feeds her moods and where they go: systems/mood_wiring.gd
 	MoodWiring.tick(self, delta)
+	# and each walk's own moment that sets one off (systems/walk_moods.gd)
+	WalkMoods.tick(self)
 
 
 func owner_news(line: String) -> void:
