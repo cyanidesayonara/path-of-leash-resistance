@@ -352,5 +352,5 @@ every 30 seconds after. The bot, which lost El Diluvi, Les Obres and Ronda on
 both earlier passes, finished all three: one trip on El Diluvi, six gusts
 and two cracks on Ronda. The dog's own brink at a hole is unchanged: a skill
 moment she can scramble out of. The other one-shot losses left are chases and
-bosses, and El Solar's trench, from walk 12 on; the first ten walks now lose
+bosses, and Les Obres' trench, from walk 12 on; the first ten walks now lose
 only to the phone, unless your human finds a second hole.
