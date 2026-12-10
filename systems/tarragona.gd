@@ -153,8 +153,10 @@ const RAIL_RECT := Rect2(RAIL_X, RAIL_TOP, 14.0, 1360.0)
 # the Roman wall on the left of the old town, and the houses' wall on the right
 const WALL_L := Rect2(360.0, -4580.0, 70.0, 1100.0)
 const WALL_R := Rect2(850.0, -4580.0, 70.0, 1100.0)
-# the emperor's podium at the top of the old town
-const PODIUM := Rect2(560.0, -4980.0, 160.0, 220.0)
+# the emperor's podium at the top of the old town, far enough below the
+# off-leash gate that she crosses the line home (GATE_Y + 40) before she meets
+# it: at -4980 it stopped her a few pixels short walking down the middle
+const PODIUM := Rect2(560.0, -4900.0, 160.0, 220.0)
 
 
 static func solids(_m: Node2D = null) -> Array[Rect2]:
@@ -235,7 +237,7 @@ static func build(m: Node2D) -> Array:
 
 	m.park_props.append({"pos": Vector2(700.0, -480.0), "kind": "planter", "dig": false, "solid": true, "mark": true})
 	m.park_props.append({"pos": Vector2(580.0, -1600.0), "kind": "planter", "dig": false, "solid": true, "mark": true})
-	m.park_props.append({"pos": Vector2(640.0, -4780.0), "kind": "dig", "dig": true, "solid": false, "mark": false})
+	m.park_props.append({"pos": Vector2(640.0, -4640.0), "kind": "dig", "dig": true, "solid": false, "mark": false})
 	m.park_props.append({"pos": Vector2(520.0, -4860.0), "kind": "dig", "dig": true, "solid": false, "mark": false})
 	m.park_props.append({"pos": Vector2(760.0, -4860.0), "kind": "rock", "dig": false, "solid": true, "mark": true})
 
@@ -1781,7 +1783,7 @@ const STROLLS := [
 	[400.0, -1000.0, -1640.0, 4220],
 	[560.0, -1880.0, -2960.0, 4230], [720.0, -1900.0, -2980.0, 4240], [600.0, -2000.0, -2900.0, 4250],
 	[700.0, -2100.0, -2700.0, 4260], [430.0, -1900.0, -2900.0, 4270], [850.0, -1950.0, -2950.0, 4280],
-	[480.0, -3420.0, -4400.0, 4290], [780.0, -3500.0, -4500.0, 4300], [620.0, -4500.0, -4740.0, 4310],
+	[480.0, -3420.0, -4400.0, 4290], [780.0, -3500.0, -4500.0, 4300], [620.0, -4500.0, -4660.0, 4310],
 ]
 
 

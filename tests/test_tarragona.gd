@@ -137,6 +137,11 @@ func _run() -> void:
 	m.dog.velocity = Vector2.ZERO
 	Tarragona.tick(m, Tarragona.VIEW_HOLD + 0.05)
 	_check(Tarragona.view_taken(m), "Balcó view taken when pair stands still at the rail")
+	# Augustus's podium clears the line home from the off-leash square, with
+	# room for a dog: walking down the middle she crosses it before the steps
+	var line_home: float = float(m.GATE_Y) + 40.0
+	_check(Tarragona.PODIUM.position.y > line_home + 2.0 * float(m.dog.collision_radius()),
+		"the podium (top %.0f) sits clear below the line home (%.0f)" % [Tarragona.PODIUM.position.y, line_home])
 
 	m.queue_free()
 	await physics_frame
