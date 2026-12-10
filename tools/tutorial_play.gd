@@ -98,7 +98,7 @@ func _hum() -> Vector2:
 func _policy(id: String) -> Array:
 	var bench: Vector2 = m.tut_hold_point(lesson)
 	match id:
-		"walk", "pull":
+		"walk":
 			return ["move_up"]
 		"lead":
 			var r: Vector2 = m.tut_ring
@@ -116,13 +116,6 @@ func _policy(id: String) -> Array:
 			if float(hh.telegraph_t) > 0.0 or int(hh.state) == hh.HState.DASH:
 				return ["plant"]
 			return _toward(_hum() + Vector2(-60.0, 200.0), 40.0)
-		"patience":
-			if phase == 0:
-				if bool(m.tut_clouded):
-					phase = 1
-				# haul back hard, away from your human, as a cheeky dog does
-				return ["move_down"] if _dog().y < _hum().y + 40.0 else ["move_down", "move_left"]
-			return _toward(_hum() + Vector2(0, -60), 40.0)
 		"pee", "sniff":
 			var h: Vector2 = _nearest_hydrant()
 			var stand: Vector2 = h + Vector2(-26.0 if id == "pee" else 26.0, 18.0)
@@ -130,16 +123,6 @@ func _policy(id: String) -> Array:
 			if k.is_empty() and id == "pee":
 				return ["pee"]
 			return k
-		"nose":
-			for kb in m.kebabs:
-				if not kb.eaten:
-					return _toward(kb.pos, 6.0)
-			return []
-		"bark":
-			var p: Vector2 = Vector2(640.0, float(TUT.at("bark")) - 20.0)
-			if _dog().distance_to(p) < 60.0:
-				return ["bark"]
-			return _toward(p)
 		"turbo":
 			return ["turbo", "move_up"]
 		"poop":

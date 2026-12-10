@@ -369,4 +369,10 @@ On the CrazyGames build a new player's first launch is the First Walk, under
 way on the first frame: no film, no menus (`Game.portal_first_launch`,
 remembered as `portal_landed`). Played in a local export of the CrazyGames
 preset in a fresh browser: "Walk time." on screen at load; a reload played
-the film as usual. The shorter First Walk is its own change, next.
+the film as usual.
+
+The First Walk's basics are eight lessons (walk, lead, plant, hold, pee,
+sniff, zoomies, poop), with the rope, patience and the nose folded into
+lead, hold and sniff, and the pigeons left to the walks' own shout. Played
+through with real input (`tools/tutorial_play.gd`) every one lands, in 57
+seconds all told; the poop lesson is about half of that.

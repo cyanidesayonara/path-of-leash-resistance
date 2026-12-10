@@ -2404,13 +2404,10 @@ static func build_level_data(m: Node2D) -> void:
 	for kp in keb_list:
 		m.kebabs.append({"pos": kp, "eaten": false})
 	if m.tutorial_mode:
-		# on the grass beside where the owner waits (the lesson stands west),
-		# well inside a full leash but off the path, so the nose still finds it
-		var ne: Vector2 = m.walk_edges(TUT.at("nose"))
-		m.kebabs.append({"pos": Vector2(ne.x - 70.0, TUT.at("nose") - 20.0), "eaten": false, "off_path": true})
-		# the flock waits at the bark station; the urge never comes by itself:
-		# the poop lesson brings it on (systems/tutorial.gd)
-		m.flock_ys = Array([TUT.at("bark") - 60.0], TYPE_FLOAT, &"", null)
+		# no pigeons (barking at them is taught on the walks, by their shout);
+		# the urge never comes by itself: the poop lesson brings it on
+		# (systems/tutorial.gd)
+		m.flock_ys = Array([], TYPE_FLOAT, &"", null)
 		m.duck_ys = Array([], TYPE_FLOAT, &"", null)
 		m.cat_y = 0.0
 		m.urge_y = -1.0e9
