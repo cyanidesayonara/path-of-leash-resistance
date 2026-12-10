@@ -341,3 +341,16 @@ detour to a hydrant took it between owner and dog; a probe that
 steers her through a passing pair with real input was paid on all three
 walks it tried (El Barri, Poblenou, the street). The crowds were not
 thinned: with the bumps silent they stopped being noise.
+
+### Early losses
+
+A walk forgives your human one open manhole or cellar hatch: the first trips
+them (a crack, a fall back out, the hole shut after); the next ends the walk.
+Les Obres' trench keeps its plank and its rule. On Ronda the first gust to
+reach your human only staggers them, and a gust cracks the phone at most once
+every 30 seconds after. The bot, which lost El Diluvi, Les Obres and Ronda on
+both earlier passes, finished all three: one trip on El Diluvi, six gusts
+and two cracks on Ronda. The dog's own brink at a hole is unchanged: a skill
+moment she can scramble out of. The other one-shot losses left are chases and
+bosses, and Les Obres' trench, from walk 12 on; the first ten walks now lose
+only to the phone, unless your human finds a second hole.

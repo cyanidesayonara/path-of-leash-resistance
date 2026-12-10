@@ -334,6 +334,11 @@ var tufts: Array[Vector2] = []
 var trees: Array[Vector2] = []
 var benches: Array[Vector2] = []
 var cellars: Array[Rect2] = []
+# An open manhole or cellar hatch is the top tier of danger, but a walk
+# forgives your human one: the first they step in trips them (a crack, a
+# fall) and it is shut after; the next ends the walk. Holes tripped over, by
+# their centre. Les Obres' trench is not forgiven: it has a plank.
+var holes_tripped: Array[Vector2] = []
 var tables: Array[Vector2] = []
 var deco_pole_count := 0
 var lane_state: Array = []
@@ -11198,8 +11203,12 @@ func _hazards(delta: float) -> void:
 	if auto_walk:
 		return
 	for m in manholes:
+		# one tripped over has its cover back on
+		if holes_tripped.has(m):
+			continue
 		if human.global_position.distance_to(m) < 18.0 and not human.is_fallen():
-			_death(I18n.t("death_human_manhole"), "manhole")
+			if not _trip_in_hole(m, 30.0):
+				_death(I18n.t("death_human_manhole"), "manhole")
 			return
 		# the dog gets a teeter first: a brink is a skill moment, not an
 		# instant punishment
@@ -11207,12 +11216,33 @@ func _hazards(delta: float) -> void:
 			_start_teeter("hole", m, I18n.t("death_dog_manhole") % Game.dog_name().to_upper())
 			return
 	for c in cellars:
-		if c.has_point(human.global_position):
-			_death(I18n.t("death_human_cellar"), "cellar")
+		# a cellar hatch forgives like a manhole; Les Obres' trench does not
+		if lvl != "site" and holes_tripped.has(c.get_center()):
+			continue
+		if c.has_point(human.global_position) and not human.is_fallen():
+			if lvl == "site" or not _trip_in_hole(c.get_center(), maxf(c.size.x, c.size.y) * 0.5 + 24.0):
+				_death(I18n.t("death_human_cellar"), "cellar")
 			return
 		if c.grow(6.0).has_point(dog.global_position):
 			_start_teeter("hole", c.get_center(), I18n.t("death_dog_cellar") % Game.dog_name().to_upper())
 			return
+
+
+# The first hole on a walk: your human catches themself on the rim, falls
+# back out of it (a crack), and it is shut after. False when the walk
+# has already forgiven one (true when the crack itself ended the walk).
+func _trip_in_hole(at: Vector2, clear: float) -> bool:
+	if not holes_tripped.is_empty():
+		return false
+	holes_tripped.append(at)
+	var away := human.global_position - at
+	if away.length() < 1.0:
+		away = Vector2.DOWN
+	human.global_position = at + away.normalized() * clear
+	float_text(human.global_position + Vector2(0.0, -32.0), I18n.t("w_oof"), Color(1.0, 0.72, 0.6), POP_SAY)
+	feed.say(I18n.t("w_nearly_down_the_hole"), EventFeed.Tone.BAD)
+	human.fall("hole")
+	return true
 
 
 func _pickups(delta: float) -> void:
@@ -13393,6 +13423,16 @@ func _draw_world() -> void:
 	for m in manholes:
 		if m.y < vt - 50.0 or m.y > vb + 50.0:
 			continue
+		if holes_tripped.has(m):
+			# your human tripped in it and the cover went back on
+			contact_shadow(_wc, m, 20.0, 4.0, 0.16)
+			_wc.draw_circle(m, 25.0, Color(0.34, 0.32, 0.31))
+			_wc.draw_circle(m, 20.0, Color(0.30, 0.30, 0.33))
+			_wc.draw_circle(m, 17.0, Color(0.37, 0.37, 0.40))
+			for gi in range(3):
+				_wc.draw_line(m + Vector2(-11.0, -6.0 + float(gi) * 6.0), m + Vector2(11.0, -6.0 + float(gi) * 6.0),
+					Color(0.26, 0.26, 0.29), 1.6)
+			continue
 		# the cover, lifted off and propped against the kerb side
 		var cv := m + Shade.light * 30.0
 		contact_shadow(_wc, cv, 15.0, 5.0, 0.22)
@@ -13795,6 +13835,16 @@ func _draw_world() -> void:
 	# (Les Obres keeps its trench in `cellars` too, and draws it itself)
 	for c in cellars:
 		if lvl == "site" or c.end.y < vt - 40.0 or c.position.y > vb + 40.0:
+			continue
+		if holes_tripped.has(c.get_center()):
+			# your human tripped in and the leaves went back down
+			contact_shadow(_wc, c.get_center(), c.size.x * 0.5, 4.0, 0.16)
+			_wc.draw_rect(c.grow(4.0), Color(0.52, 0.50, 0.47))
+			_wc.draw_rect(c, Color(0.33, 0.34, 0.37))
+			_wc.draw_line(Vector2(c.get_center().x, c.position.y), Vector2(c.get_center().x, c.end.y), Color(0.22, 0.23, 0.25), 2.0)
+			for ti in range(int(c.size.y / 12.0)):
+				var ty := c.position.y + 6.0 + float(ti) * 12.0
+				_wc.draw_line(Vector2(c.position.x + 5.0, ty), Vector2(c.end.x - 5.0, ty), Color(0.40, 0.41, 0.44), 1.2)
 			continue
 		_draw_cellar(c)
 	_draw_skids(vt, vb)
