@@ -20,7 +20,10 @@ const FRICTION := 0.5
 # while intentional single-pole wraps still grip near rest length.
 const STRETCH_CAP := 1.15
 const STATIC_SLIP_MIN := 0.15
-const FURNITURE_SLIP_MIN := 0.35
+# a bench, a stall or a table catches the rope but never holds a pair still:
+# it slips at a lower tension than a post (0.35 held a wrapped pair for
+# seconds on El Barri's benches, 0.55 lets her pull free)
+const FURNITURE_SLIP_MIN := 0.55
 const DYNAMIC_SLIP_MIN := 0.40
 # Tension eases in over the first 5% of stretch instead of switching on at
 # rest length; both the tug force and the strap's look read the same amount.

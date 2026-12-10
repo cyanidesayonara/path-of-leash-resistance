@@ -240,6 +240,12 @@ was about 150, and the kid's bubble shows under it.
   the rope but never holds a pair still. The rope stays honest. The "LEASH
   CAUGHT" shout already names the case.
 
+Done December 10: the reel clicks only by patience and never mid-swing;
+furniture slips from 0.55 (was 0.35), which on El Barri's benches cut the
+time a wrapped pair is held still from 20 s to 12 s over eight runs; and
+no urge in a walk's first 15 seconds. Moods and leading goals are still
+open.
+
 ### 11. Single walks (fix, small)
 
 - **L'Estació:** the home leg ("GET THE CAT HOME! FOLLOW HER") runs down

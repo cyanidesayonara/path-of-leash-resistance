@@ -97,6 +97,14 @@ var reel_timer := 5.0
 # The reel is telegraphed like every other owner event: "Click!" first, and
 # the new length only REEL_WARN later, so the change never lands unseen.
 const REEL_WARN := 0.8
+# The reel answers her manners, never chance: below REEL_SHORT_AT patience
+# your human reels her in, at REEL_LONG_AT or more they let some out, and in
+# between it stays put. Never while she swings round a post.
+const REEL_SHORT_AT := 0.6
+const REEL_LONG_AT := 0.9
+const REEL_MIN := 170.0
+const REEL_MAX := 430.0
+const REEL_STEP := 20.0   # a click smaller than this is not worth one
 const TELEGRAPH := 0.8         # s every event is telegraphed before it fires
 var reel_pending_t := 0.0
 var reel_pending_len := 0.0
@@ -690,15 +698,25 @@ func is_correcting() -> bool:
 	return correct_t > 0.0
 
 
+# She is going round a post on the zoomies, or flying off one: the rope is
+# the move, and a click mid-swing would change it under her.
+func _dog_swinging() -> bool:
+	return float(main.vault_t) > 0.0 or (bool(main.dog.turbo_active) and int(main.leash.static_contacts) > 0)
+
+
 func _fiddle_with_reel(delta: float) -> void:
-	# constantly fiddles with the retractable leash, independent of the
-	# event system: new random length on every "Click!"
+	# fiddles with the retractable leash every few seconds, independent of the
+	# event system: a "Click!" when her manners call for one
 	if external_warning_t > 0.0:
 		return
 	if reel_pending_t > 0.0:
 		reel_pending_t -= delta
 		if reel_pending_t <= 0.0:
-			main.set_leash_target(reel_pending_len)
+			# a click due mid-swing waits for her to land
+			if _dog_swinging():
+				reel_pending_t = delta * 0.5
+			else:
+				main.set_leash_target(reel_pending_len)
 	if tut_hold_y > -INF:
 		reel_pending_t = 0.0
 		return
@@ -707,13 +725,21 @@ func _fiddle_with_reel(delta: float) -> void:
 	reel_timer -= delta
 	if reel_timer > 0.0:
 		return
-	if telegraph_t > 0.0 or correct_t > 0.0:
+	if telegraph_t > 0.0 or correct_t > 0.0 or _dog_swinging():
 		reel_timer = 0.5
 		return
 	reel_timer = randf_range(4.0, 8.0)
-	reel_pending_len = randf_range(170.0, 430.0)
-	# a patient human lets it out; a fed-up one keeps her close
-	reel_pending_len = 170.0 + (reel_pending_len - 170.0) * (0.55 + 0.45 * patience)
+	var now: float = float(main.leash_target)
+	var want := now
+	if patience < REEL_SHORT_AT:
+		# fed up: in she comes, the more the crosser they are
+		want = maxf(REEL_MIN, now - (REEL_MAX - REEL_MIN) * (0.15 + 0.35 * (REEL_SHORT_AT - patience) / REEL_SHORT_AT))
+	elif patience >= REEL_LONG_AT:
+		# a nice walk earns slack
+		want = minf(REEL_MAX, now + randf_range(40.0, 90.0))
+	if absf(want - now) < REEL_STEP:
+		return
+	reel_pending_len = want
 	reel_pending_t = REEL_WARN
 	_show_bubble(I18n.t("w_click"))
 	var tw := create_tween()

@@ -181,8 +181,9 @@ explain every changed snapshot line; this does not relax the refactor rule.
   0.8 s like every owner event) and a correction: a step back and a shorter
   leash, then `CORRECT_GRACE` before patience drains again. A dog planted
   when it lands turns it into his stumble and a reward. They wait up to
-  `WAIT_MAX` while she does her business, and the reel's random clicks are
-  scaled by patience, so walking nicely earns slack. Test:
+  `WAIT_MAX` while she does her business, and the reel clicks only by patience
+  (`REEL_SHORT_AT`, `REEL_LONG_AT`): a cross human reels her in, a pleased one
+  lets some out, never mid-swing, so walking nicely earns slack. Test:
   `tests/test_leash_conversation.gd`.
 - **Ground signs** (`systems/ground_signs.gd`): what is about to happen to
   the dog or your human, on the ground round their feet in one grammar: a
