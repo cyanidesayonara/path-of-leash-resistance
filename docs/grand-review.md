@@ -273,6 +273,11 @@ a belt of 118, so at its top end they stood about 12 seconds, then rode
 against it for 14. Going home the walkway is an owner keep-out
 (`_enter_home`), so they walk beside it: past it in 19 s instead of 31,
 under a second on the belt.
+Santtu then saw your human walk through the walkway's railing: only
+L'Aeroport's and El Metro's balustrades had bodies. L'Estació, Montjuïc,
+Els Búnquers and Plaça d'Espanya have them now (`LevelBuild.add_balustrades`,
+open at the ends; `test_walkway_rails`), and Els Búnquers' bin moved off its
+escalator's steps.
 
 ### 12. What to keep
 
