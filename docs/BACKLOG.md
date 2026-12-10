@@ -159,6 +159,11 @@ CrazyGames portal build.
    for issues still hidden and bugs the fixes brought. Its findings are
    worked through the same way; then Santtu calls the game ready, the
    release notes are written, and a tag (only when he says).
+   Report written 2026-12-10 (`docs/grand-review-2.md`, published as a
+   page for Santtu): 40 of 50 walks finish for a beginner (35 before),
+   shouts down a third, tangles 183 to 13, the combo past x1 on 42 walks.
+   Ten findings; the fixes, once agreed: La Rambla and early holes, furniture
+   that lets your human go, the stalls left, then five small fixes.
 10. **CrazyGames portal build:** a separate export with their Godot SDK
    (gameplay start/stop, the Data module for saves, their mute setting), the
    first download under 50 MB (20 MB for their mobile homepage), covers at
