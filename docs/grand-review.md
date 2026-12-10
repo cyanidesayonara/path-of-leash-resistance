@@ -362,3 +362,11 @@ x3 (`Combo.BUSINESS_CAP`); tricks add a link every time and push past it.
 On the first ten walks the bot's best chain went from x1 or nothing to x2 or
 x3 on nine of them (the tenth, the street, never chained business in time).
 The HUD still shows a chain only from x2, so a lone sniff adds nothing to it.
+
+### Getting into the game
+
+On the CrazyGames build a new player's first launch is the First Walk, under
+way on the first frame: no film, no menus (`Game.portal_first_launch`,
+remembered as `portal_landed`). Played in a local export of the CrazyGames
+preset in a fresh browser: "Walk time." on screen at load; a reload played
+the film as usual. The shorter First Walk is its own change, next.
