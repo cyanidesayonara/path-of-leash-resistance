@@ -38,6 +38,14 @@ func _initialize() -> void:
 			and (cfg.get_value(sec, "export_files", PackedStringArray()) as PackedStringArray).is_empty(),
 			"Web Music packs the bake and nothing else")
 
+	# the first minutes' tracks stay in the first download
+	for web: String in ["Web", "Web (CrazyGames)"]:
+		_check(by_name.has(web) and not String(cfg.get_value(by_name[web], "exclude_filter", "")).contains("music/early"),
+			"%s keeps the first minutes' tracks in its pack" % web)
+	var Sfx: GDScript = load("res://autoload/sfx.gd")
+	_check(Sfx.baked_path("menu").begins_with("res://music/early/") and Sfx.baked_path("barri").begins_with("res://music/early/")
+		and Sfx.baked_path("title").begins_with("res://music/early/"), "the title, the menus and El Barri bake early")
+	_check(Sfx.baked_path("street").begins_with("res://music/baked/"), "other walks bake into the pack")
 	var rel := FileAccess.get_file_as_string("res://.github/workflows/release.yml")
 	_check(rel.contains('--export-pack "Web Music" build/web/music.pck'), "the release exports music.pck beside the web build")
 	_check(rel.contains("cp build/web/music.pck build/crazygames/music.pck"), "and beside the CrazyGames build")

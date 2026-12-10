@@ -215,7 +215,11 @@ once the first walk begins. Measured on a local export: index.pck 30.3 MB to
 gzipped; music.pck is 22.0 MB. Checked in headless Chrome: the pack mounts
 and every track of a walk loads from it, none synthesized; a returning
 CrazyGames player on the title fetches nothing. The wasm is still the stock
-build: a size-optimized engine would be a custom export template, not done.
+build: a size-optimized engine would be a custom export template, not done. The
+first minutes' tracks (intro, title, menu, El Barri, its dog park, the
+stings) stay in the first download from `music/early` (1.5 MB): 47.8 MB raw
+and 17.9 MB gzipped before play, and with music.pck missing altogether El
+Barri still plays its music.
 
 The dare offer is its title and one row (the bark key, "to take the dare",
 the reward) since December 10: at 821x462 it is about 60 px tall where it

@@ -20,6 +20,7 @@ var _jobs: Array = []
 
 func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(Music.EARLY_DIR))
 	_names = Music.all_tracks()
 	for nm in _names:
 		_jobs.append(Music.job(nm))
@@ -29,7 +30,12 @@ func _initialize() -> void:
 	WorkerThreadPool.wait_for_group_task_completion(gid)
 	var total := 0
 	for i in range(_jobs.size()):
-		var path := "%s/%s.res" % [OUT, _names[i]]
+		# the first minutes' tracks go to music/early (autoload/sfx.gd)
+		var path: String = Music.baked_path(_names[i])
+		# and a copy left in music/baked by an older bake goes
+		var stale := "%s/%s.res" % [OUT, _names[i]]
+		if stale != path and FileAccess.file_exists(stale):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(stale))
 		var size := bake_one(_jobs[i], path)
 		if size < 0:
 			push_error("bake_music: could not bake %s" % path)

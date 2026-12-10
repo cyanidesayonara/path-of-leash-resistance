@@ -330,7 +330,8 @@ Bake the soundtrack (every track rendered once and QOA-compressed into
 synthesizing a walk's tracks while it is played, which in the browser took a
 slice of every frame). The web builds leave the bake out of their pack and
 fetch it as `music.pck` (preset "Web Music", exported beside index.pck by
-`release.yml`; `Sfx.fetch_music_pack`). `release.yml` and `tools/web_perf.sh` run it before
+`release.yml`; `Sfx.fetch_music_pack`). The first minutes' tracks
+(`Music.EARLY`) bake to `music/early` instead, which the web packs keep. `release.yml` and `tools/web_perf.sh` run it before
 exporting; a local export without it synthesizes live, as the editor always
 does (`--baked-music` plays the bake in the editor, `--no-music` plays none):
 ```

@@ -16,6 +16,19 @@ extends RefCounted
 # much as fits and returns true when the stream is ready. Everything is
 # deterministic (no global RNG), so a style always sounds the same.
 
+# the tracks of a first visit's first minutes (the intro, the title, the menus,
+# the First Walk and El Barri with its dog park, the stings) bake to their own
+# folder, which the web builds keep in their first download (about 1.5 MB),
+# so the start is never silent while music.pck is on its way
+const BAKED_DIR := "res://music/baked"
+const EARLY_DIR := "res://music/early"
+const EARLY: Array[String] = ["intro", "title", "menu", "barri", "freedom", "won", "lost"]
+
+
+static func baked_path(track: String) -> String:
+	return "%s/%s.res" % [EARLY_DIR if track in EARLY else BAKED_DIR, track]
+
+
 const RATE := 22050
 const CHUNK := 256           # samples per slice (about a millisecond); a multiple of 4
 const TAIL := 3.0            # seconds rendered past the loop, folded onto its start
