@@ -70,12 +70,9 @@ static func tick(m: Node2D, delta: float) -> void:
 		var rest := parts[1].strip_edges().to_lower() if parts.size() > 1 else ""
 		if rest != "":
 			rest = rest.substr(0, 1).to_upper() + rest.substr(1)
-		# and what set it off, when the walk knows: "BARKY! A CAT ON THE WALL"
-		var title := parts[0].strip_edges() + "!"
-		var why: String = m.mood.take_cause()
-		if why != "":
-			title += " " + why.to_upper()
-		m.feed.toast("mood", title, rest, m.mood.tint())
+		# and what set it off, when the walk knows, on its own row ("A cat on
+		# the wall") between the mood and what helps
+		m.feed.toast("mood", parts[0].strip_edges() + "!", rest, m.mood.tint(), m.mood.take_cause())
 
 
 static func _ambient(m: Node2D, delta: float) -> void:
