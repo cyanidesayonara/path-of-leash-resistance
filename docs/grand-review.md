@@ -243,8 +243,14 @@ was about 150, and the kid's bubble shows under it.
 Done December 10: the reel clicks only by patience and never mid-swing;
 furniture slips from 0.55 (was 0.35), which on El Barri's benches cut the
 time a wrapped pair is held still from 20 s to 12 s over eight runs; and
-no urge in a walk's first 15 seconds. Moods and leading goals are still
-open.
+no urge in a walk's first 15 seconds. Leading goals are still open.
+
+Moods, December 10: Santtu chose a trigger per walk. `systems/walk_moods.gd`
+gives the 39 walks without a chase or a boss one moment each (scared 15,
+barky 11, zoomies 7, tired 6; Sarrià keeps its bells), once, part way out,
+after 20 seconds and never over a mood already on. Played with real input
+on El Barri, the downpour, Montjuïc and Llevant: each fired at about 20 s
+and set its mood.
 
 ### 11. Single walks (fix, small)
 
