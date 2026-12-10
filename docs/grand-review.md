@@ -217,6 +217,10 @@ and every track of a walk loads from it, none synthesized; a returning
 CrazyGames player on the title fetches nothing. The wasm is still the stock
 build: a size-optimized engine would be a custom export template, not done.
 
+The dare offer is its title and one row (the bark key, "to take the dare",
+the reward) since December 10: at 821x462 it is about 60 px tall where it
+was about 150, and the kid's bubble shows under it.
+
 ### 10. Smaller mechanics left from item 6 (fix, small)
 
 - **Moods are rare outside chases.** Either give each walk one mood trigger

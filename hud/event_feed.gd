@@ -72,9 +72,9 @@ const Kit := preload("res://hud/ui_kit.gd")
 # what counts for the kid's dare, for a player who has not met the word yet
 # the dare card's width: it sits between the vitals and the goals card
 const DARE_W := 400.0
-# how to take a dare on offer: it waits for her bark
-# the offer's prompt: the bark button itself, glowing, then these words; a
-# line under it says how to turn it down (I18n dare_how, dare_take, dare_leave)
+# how to take a dare on offer: it waits for her bark. The offer is its title
+# and one row: the bark button itself, glowing, "to take the dare", and what
+# it pays. The giver's bubble pitches it; the live card says what counts.
 # the space above the offer's button row: its glowing halo reaches about 10 px
 # out from the key, which met the line above it ("Win 38 bones.")
 const TAKE_GAP := 12.0
@@ -450,12 +450,6 @@ func _dare_card(vs: Vector2, y: float) -> void:
 		"offer":
 			var which := I18n.t("dare_n_of") % [g.dare_number(), g.dare_count()] if g != null else I18n.t("dare_word")
 			title = I18n.t("dare_offer_title") % [which, int(ch.target), secs]
-			lines = [Prompts.fill(I18n.t("dare_how")), I18n.t("dare_win_bones") % [(I18n.t("dare_retry") + " ") if bool(ch.retry) else "",
-				int(ch.reward)]]
-			if bool(ch.waiting):
-				lines.append(I18n.t("dare_leave"))
-			elif _took_t <= 0.0:
-				lines.append(I18n.t("dare_get_ready"))
 		"live":
 			title = I18n.t("dare_live_title") % int(ch.target)
 			lines = [I18n.t("dare_seconds_left") % int(ceil(float(ch.timer))), String(main.dare_hint())]
@@ -490,6 +484,9 @@ func _dare_card(vs: Vector2, y: float) -> void:
 	# the offer's button row: glowing while it waits, pressed once she barks
 	var take_row := String(ch.phase) == "offer" and (bool(ch.waiting) or _took_t > 0.0)
 	var h := 40.0 + 20.0 * float(lines.size()) + (16.0 if bar else 6.0) + (TAKE_CAP + 12.0 + TAKE_GAP if take_row else 0.0)
+	if String(ch.phase) == "offer":
+		# title, the row, and the bar once she has taken it
+		h = 40.0 + TAKE_CAP + (20.0 if bar else 8.0)
 	var r := Rect2(vs.x * 0.5 - w * 0.5, y, w, h)
 	# never over the open goal list: into the gap beside it, or, where the gap
 	# is too narrow (a phone), below it
@@ -505,16 +502,21 @@ func _dare_card(vs: Vector2, y: float) -> void:
 		draw_string(Kit.display(), Vector2(r.position.x, r.position.y + 28.0),
 			"%d / %d" % [int(ch.count), int(ch.target)], HORIZONTAL_ALIGNMENT_RIGHT, w - 18.0, 18, Kit.INK)
 	var ly := r.position.y + 50.0
-	var n := lines.size()
-	for i in range(n):
-		# the button row goes before the last line, how to leave it
-		if take_row and bool(ch.waiting) and i == n - 1:
-			ly = _take_row(Vector2(r.position.x + 18.0, ly - 14.0 + TAKE_GAP), col, true) + 14.0
-		draw_string(Kit.body(), Vector2(r.position.x + 18.0, ly), lines[i], HORIZONTAL_ALIGNMENT_LEFT, w - 36.0, 15,
+	for l: String in lines:
+		draw_string(Kit.body(), Vector2(r.position.x + 18.0, ly), l, HORIZONTAL_ALIGNMENT_LEFT, w - 36.0, 15,
 			Kit.INK_SOFT)
 		ly += 20.0
-	if take_row and not bool(ch.waiting):
-		_take_row(Vector2(r.position.x + 18.0, ly - 14.0 + TAKE_GAP), col, false)
+	if String(ch.phase) == "offer":
+		var row := Vector2(r.position.x + 18.0, r.position.y + 38.0)
+		if take_row:
+			_take_row(row, col, bool(ch.waiting))
+		# what it pays, at the row's right end
+		var pay := "+%d" % int(ch.reward)
+		var pf := Kit.display()
+		var pw := Kit.text_w(pf, pay, TAKE_PX)
+		var base := row.y + TAKE_CAP * 0.5 + float(TAKE_PX) * 0.36
+		draw_string(pf, Vector2(r.end.x - 18.0 - pw, base), pay, HORIZONTAL_ALIGNMENT_LEFT, -1, TAKE_PX, Kit.INK)
+		Icons.draw_bone(self, Vector2(r.end.x - 18.0 - pw - 16.0, row.y + TAKE_CAP * 0.5), 11.0)
 	if bar:
 		# the offer fills up to GO; the live clock drains
 		var f: float = float(ch.offer_fraction()) if String(ch.phase) == "offer" else float(ch.fraction())
