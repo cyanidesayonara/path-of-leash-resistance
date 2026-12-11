@@ -12,3 +12,5 @@
 - `PROJECT.md` records the releases since 1.73, 1.83 as the hop and the
   polish and then CrazyGames, the art staying the Trencadís look drawn in
   code in place of the watercolor plan, and Phase 2 as done.
+- A `LICENSE` says what was always meant: all rights reserved, the fonts
+  under the SIL Open Font License and the Godot Engine under MIT.
