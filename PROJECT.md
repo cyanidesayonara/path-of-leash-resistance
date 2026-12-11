@@ -213,10 +213,25 @@ Every feature must serve at least one. If it serves none, cut it.
   and victory films), La Cremada & El Dimoni float chase, El Carretó de Xurros
   live event, Castellers de Gràcia & Castellers de Barcelona, the
   Fur-goneta facelift across four walks, and city-wide illuminated night fronts.
-- **v1.73 - in progress.** Comprehensive level sweep, blocker and navigation fixes,
-  Walk 37 (L'Aeroport) and Walk 38 (Montserrat), plus boss groundwork (El Drac, Els Lleons).
-- **v2.0 - The Product.** Watercolor art integration, sound and music
-  pass, trademark verification, Steam page, Next Fest demo.
+- **v1.73 to v1.77 - shipped 2026-11-15 to 2026-11-24.** L'Aeroport,
+  Montserrat and the rest of the campaign, walk by walk, to 51 walks in five
+  chapters with a chase every fifth walk and a statue boss ending each
+  chapter; progress started over for the finished campaign.
+- **v1.78 - shipped 2026-11-27.** Four more walks to balance the chapters,
+  55 in all.
+- **v1.79 to v1.82 - shipped 2026-12-02 to 2026-12-07.** Finishing: the
+  city-map walk select, postcards, credits, the accessibility pass, solid
+  props, the menu refresh, things to carry, the walk's ending through the
+  front door and the four art rooms rebuilt.
+- **v1.83 - in progress.** The plan since the campaign was finished: the
+  older core mechanics brought up to the standard of the rest (saves, your
+  human's temper, moods, the tutorial, the tricks), the hop, the two grand
+  reviews' fixes, then the release on CrazyGames as a portal build
+  (`docs/BACKLOG.md`).
+- **v2.0 - The Product.** The sound and music pass, trademark
+  verification, the Steam page and a Next Fest demo. The art stays as it
+  is: the Trencadís look drawn in code (`AGENTS.md`). The watercolor art
+  once planned for this release is no longer the plan.
 - Every release also ships: mechanics tuning from playtests, at least
   one new rare event, and a CHANGELOG entry. Tags on every release.
 
@@ -247,21 +262,23 @@ retries after failing. If that doesn't happen, change mechanics, not art.
 
 One level at shippable quality. Proves the production pipeline.
 
-- [ ] 2D vs 3D decision: one-week Godot 3D spike (capsules, rail camera,
-      ragdoll human) compared head-to-head against the 2D build
-- [ ] Character art: style test with girlfriend first, then dog + human
-      sheets (front/side/back, key poses). Written commission agreement.
-- [ ] Environment style matched to her characters (asset packs recolored,
-      or drawn)
-- [ ] Sound pass: barks, yanks, phone noises, one music track
-- [ ] One complete walk: intro, three setpieces, finish, star rating
-- [ ] Main menu / walk-select screen (needed once there is a second walk;
-      see Settings catalog)
+- [x] 2D vs 3D decision: this game stays 2D; 3D is a sequel's question,
+      parked in `docs/polr2.md`
+- [x] Character and environment art: settled as the Trencadís look, every
+      person, dog and place drawn in code (November 2026), in place of the
+      hand-drawn character sheets first planned
+- [x] Sound pass: barks, yanks, phone noises and music, all synthesized in
+      code
+- [x] One complete walk: intro, three setpieces, finish, star rating (55
+      walks now)
+- [x] Main menu / walk-select screen
 
 **Exit criteria:** a 3-minute level someone would screenshot voluntarily.
 
 ### Phase 3 — Market test
 
+- [ ] 1.83 on CrazyGames, after the hop and the polish: the portal build
+      (`docs/BACKLOG.md` item 10) and the first players from outside
 - [ ] Real name locked (Steam search + USPTO/EUIPO + domain check)
 - [ ] Steam page with GIF-first trailer ($100)
 - [ ] Devlog clips / short-form video of the funniest physics moments
@@ -278,10 +295,8 @@ the phone; final level the battery is dead and the walk is just a walk.
 
 ### Agreed next (October 2026, in order)
 
-Items 1-5 shipped in 1.67 (2026-10-31). Item 6 is under way: La Neteja's
-sweeper film and El Besòs's flood film are done; El Veterinari, Els
-Senglars, Festa de Gràcia and the Rambla del Raval follow, one walk at a
-time.
+All six shipped: items 1-5 in 1.67 (2026-10-31), the chase films (item 6)
+in 1.68 and 1.69. What is next now lives in `docs/BACKLOG.md`.
 
 1. The controls overhaul: poop on its own button apart from dig in, a
    pick-up button, comfortable on keyboard and controller, rebinding in
@@ -526,8 +541,7 @@ memorable.
   Game save/economy, tuning knowledge) transferable. Almost nothing else
   is: the _draw() vector art, the 2D verlet rope, and the 2D physics all
   get rewritten, and the rope's wrap/tangle bookkeeping is genuinely
-  harder in 3D. It also needs actual 3D models (the watercolor art plan
-  is 2D). So it is a sequel-scale effort that only begins AFTER the 2D
+  harder in 3D. It also needs actual 3D models. So it is a sequel-scale effort that only begins AFTER the 2D
   game is a finished, shipped product - not a near-term milestone. The
   Phase 2 one-week 3D spike (capsules, rail camera, ragdoll human) is
   the cheap experiment that tells us whether the leash even reads in 3D
@@ -564,10 +578,10 @@ memorable.
 - UI/UX + art to "professional": the biggest lift-per-effort is a real
   art + HUD pass - consistent type scale and spacing, a cohesive palette,
   eased transitions and juice (screen shake, hit-stop, particles are
-  partly there), and the girlfriend's watercolor characters/backgrounds
-  replacing the procedural vector art. The systems are in place; it is a
-  presentation layer, best done once the mechanic set is frozen so art
-  is not redrawn. Tracked for the v2.0 "The Product" milestone.
+  partly there). Done in November 2026 as the Trencadís look: one palette
+  (`hud/ui_kit.gd`), the shared menu card and the two fonts, with the art
+  still drawn in code. The watercolor characters and backgrounds once
+  planned to replace it are no longer the plan.
 - Fun-mechanic backlog (agreed July 2026, all wanted). The game is
   deliberately a mishmash of minigames, so the rule is: every mechanic has
   to be fun on keyboard AND pad AND touch, easy to start, hard to master,

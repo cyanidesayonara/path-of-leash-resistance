@@ -1777,14 +1777,6 @@ func _apply_corridor() -> void:
 	LevelBuild.apply_corridor(self)
 
 
-func _fit_x(x: float, lo: float, hi: float) -> float:
-	return LevelBuild.fit_x(self, x, lo, hi)
-
-
-func _fit_props_to_corridor() -> void:
-	LevelBuild.fit_props_to_corridor(self)
-
-
 func _build_level_data() -> void:
 	LevelBuild.build_level_data(self)
 
@@ -2707,17 +2699,6 @@ const BROADLEAF_LOBES: Array[Vector2] = [
 ]
 
 
-func _draw_broadleaf(c: Object, p: Vector2, scale: float) -> void:
-	# A tree from above is a canopy, and a canopy is not one flat circle: it
-	# is clustered lobes with light on the top-left of each one, a trunk you
-	# can see through the gaps, and a shadow the same shape as the crown. The
-	# old version was two translucent discs.
-	_broadleaf_ground(c, p, scale)
-	var crown := ShapeBatch.new()
-	_broadleaf_crown(crown, p, scale)
-	crown.flush(c)
-
-
 # what of a broadleaf lies on the ground: the crown's shadow, thrown clear of
 # the trunk so the tree stands up
 func _broadleaf_ground(c: Object, p: Vector2, scale: float) -> void:
@@ -2827,17 +2808,6 @@ const TRAIL_LITTER: Array = [
 ]
 
 
-# The wood is Collserola's: stone pines (a flat umbrella of needles on a red
-# trunk) and holm oaks (dense, dark, round). Roots run out across the trail
-# from the trunks at its edges, which is what makes it a trail and not a
-# park path.
-func _draw_forest_tree(c: Object, p: Vector2, i: int) -> void:
-	_forest_ground(c, p, i)
-	var crown := ShapeBatch.new()
-	_forest_crown(crown, p, i)
-	crown.flush(c)
-
-
 # what of a forest tree lies on the ground: roots out across the trail from a
 # trunk at its edge, and the crown's shadow
 func _forest_ground(c: Object, p: Vector2, i: int) -> void:
@@ -2860,28 +2830,6 @@ func _forest_ground(c: Object, p: Vector2, i: int) -> void:
 	c.draw_set_transform(p + Shade.light * 52.0, 0.0, Vector2(1.15, 0.55))
 	c.draw_circle(Vector2.ZERO, 40.0, Color(SHADOW_COL.r, SHADOW_COL.g, SHADOW_COL.b, 0.18))
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-
-# a forest tree's crown: a holm oak, or a stone pine's umbrella of needles on
-# its red trunk
-func _forest_crown(crown: ShapeBatch, p: Vector2, i: int, trunk := true) -> void:
-	if i % 3 == 1:
-		_broadleaf_crown(crown, p, 0.85, trunk)
-		return
-	var r := 40.0
-	crown.circle(p + Vector2(2, 3), r, Color(0.20, 0.25, 0.13))
-	for k in range(9):
-		var a := TAU * float(k) / 9.0 + float(i) * 0.7
-		var lr := r * (0.58 + 0.12 * float((k + i) % 3))
-		crown.circle(p + Vector2.from_angle(a) * lr, r * 0.36, Color(0.30, 0.37, 0.18))
-	for k in range(5):
-		var a := TAU * float(k) / 5.0 + float(i) * 1.3
-		var lp := p + Vector2.from_angle(a) * r * 0.42 - Shade.light * 6.0
-		crown.circle(lp, r * 0.24, Color(0.40, 0.47, 0.24))
-	crown.circle(p - Shade.light * r * 0.5, r * 0.20, Color(0.48, 0.54, 0.29))
-	# the red-brown trunk showing through at the middle
-	if trunk:
-		_pine_trunk(crown, p)
 
 
 func _pine_trunk(b: Object, p: Vector2) -> void:
@@ -3623,10 +3571,6 @@ func _draw_rail(r: Dictionary, vt: float, vb: float, col: Color, w: float) -> vo
 # El Mosaic (systems/mosaic.gd); tests and the grind rails ask main
 func on_mosaic_bench(y: float) -> bool:
 	return Mosaic.on_bench(self, y)
-
-
-func mosaic_bays() -> Array[Vector2]:
-	return Mosaic.bays(self)
 
 
 # One carved festival pumpkin (carbassa de Tots Sants) with candle glow
@@ -6234,42 +6178,6 @@ func _draw_park_props(c: Object, vt: float, vb: float) -> void:
 				c.draw_arc(p, rr, 0, TAU, 16, Color(0.85, 0.9, 0.75, 0.28 * (1.0 - float(i) * 0.4)), 1.5)
 
 
-func _build_substance_zones() -> void:
-	LevelBuild.build_substance_zones(self)
-
-
-func _build_freedom_area() -> void:
-	LevelBuild.build_freedom_area(self)
-
-
-func _patch_clear(pt: Dictionary) -> bool:
-	return LevelBuild.patch_clear(self, pt)
-
-
-func _settle_patches() -> void:
-	LevelBuild.settle_patches(self)
-
-
-func _lift_props_out_of_water() -> void:
-	LevelBuild.lift_props_out_of_water(self)
-
-
-func _nearest_dry(at: Vector2) -> Vector2:
-	return LevelBuild.nearest_dry(self, at)
-
-
-func _build_dunes() -> void:
-	LevelBuild.build_dunes(self)
-
-
-func _build_park_props() -> void:
-	LevelBuild.build_park_props(self)
-
-
-func _build_ground_detail() -> void:
-	LevelBuild.build_ground_detail(self)
-
-
 func _draw_ground_detail(vt: float, vb: float) -> void:
 	var crack := Color(0.24, 0.23, 0.22, 0.30)
 	var grit := Color(0.32, 0.31, 0.29, 0.36)
@@ -6370,10 +6278,6 @@ func _build_walls() -> void:
 	LevelBuild.build_walls(self)
 
 
-func _add_rect_body(at: Vector2, size: Vector2) -> void:
-	LevelBuild.add_rect_body(self, at, size)
-
-
 func _build_entities() -> void:
 	LevelBuild.build_entities(self)
 
@@ -6410,10 +6314,6 @@ func _check_goals() -> void:
 
 func _spawn_cones() -> void:
 	LevelBuild.spawn_cones(self)
-
-
-func _spawn_junk(at: Vector2, kind: String) -> void:
-	LevelBuild.spawn_junk(self, at, kind)
 
 
 func _spawn_stream_find() -> void:
@@ -6497,22 +6397,6 @@ func _apply_menu_step() -> void:
 
 func _open_shop() -> void:
 	MenuFlow.open_shop(self)
-
-
-func _shop_data(kind: String, key: String) -> Dictionary:
-	return MenuFlow.shop_data(self, kind, key)
-
-
-func _equip(kind: String, key: String) -> void:
-	MenuFlow.equip(self, kind, key)
-
-
-func _shop_select() -> void:
-	MenuFlow.shop_select(self)
-
-
-func _refresh_shop() -> void:
-	MenuFlow.refresh_shop(self)
 
 
 # --- settings ----------------------------------------------------------
@@ -6698,13 +6582,6 @@ func _update_hud() -> void:
 
 func goal_card_data() -> Dictionary:
 	return Goals.card_data(self)
-
-
-func _update_goal_card() -> void:
-	if tutorial_mode:
-		# a first walk has lessons, not goals: the boulevard's goal list would
-		# be meaningless here and it collided with the lesson card
-		goals_card.visible = false
 
 
 func _update_combo_hud() -> void:
@@ -10889,10 +10766,6 @@ func _tick_needle(delta: float) -> void:
 				return
 
 
-func _tut_step_done(id: String) -> bool:
-	return TutorialSteps.step_done(self, id)
-
-
 func tut_hold_point(i: int) -> Vector2:
 	return TutorialSteps.hold_point(self, i)
 
@@ -12583,17 +12456,6 @@ func _tick_reel_length(delta: float) -> void:
 func set_leash_target(v: float, haul := false) -> void:
 	leash_target = clampf(v, 150.0, 440.0)
 	leash_haul = haul
-
-
-func _nearest_pole_to(pos: Vector2, max_d: float) -> Vector2:
-	var best := Vector2(INF, INF)
-	var best_d := max_d
-	for p in poles:
-		var d := pos.distance_to(p)
-		if d < best_d:
-			best_d = d
-			best = p
-	return best
 
 
 func nearest_bench(pos: Vector2):
