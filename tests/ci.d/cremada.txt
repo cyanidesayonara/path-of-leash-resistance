@@ -1,0 +1,2 @@
+# La Cremada's churro cart live event
+--headless --path . --script res://tests/test_churro_cart.gd
