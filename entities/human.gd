@@ -1545,7 +1545,9 @@ func on_leash_yank(dir: Vector2, dog_planted: bool, yank_speed: float) -> void:
 		main.on_stumble_save(global_position)
 
 
-func fall(_reason: String) -> bool:
+# `crack`: false for a fall that spares the phone (a hole on an early walk
+# when the phone is down to its last bar)
+func fall(_reason: String, crack := true) -> bool:
 	if state == HState.FALLEN or iframes > 0.0:
 		return false
 	state = HState.FALLEN
@@ -1554,7 +1556,8 @@ func fall(_reason: String) -> bool:
 	rotation = PI / 2.0 * (1.0 if randf() < 0.5 else -1.0)
 	telegraph_t = 0.0
 	bubble.visible = false
-	main.crack_phone(global_position)
+	if crack:
+		main.crack_phone(global_position)
 	return true
 
 

@@ -56,6 +56,13 @@ func _run() -> void:
 	m._hazards(1.0 / 60.0)
 	_check(not m.frozen, "on an early walk a second manhole only trips your human too")
 	_check(m.phone_hp == 1 and human.is_fallen(), "...with a crack and a fall")
+	var third: Vector2 = m.manholes[2] if m.manholes.size() > 2 else a
+	m.holes_tripped.clear()
+	human.state = human.HState.WALK
+	human.iframes = 0.0
+	human.global_position = third
+	m._hazards(1.0 / 60.0)
+	_check(not m.frozen and m.phone_hp == 1 and human.is_fallen(), "...and a hole never takes the phone's last bar there")
 
 	# a later walk forgives only the first
 	m.lvl = game.LEVELS[m.GENTLE_HOLE_WALKS]
