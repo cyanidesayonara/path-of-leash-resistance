@@ -288,6 +288,10 @@ const HYDRANT_RADIUS := 9.0
 const FOUNTAIN_RADIUS := 12.0
 const PERFORMER_RADIUS := 12.0
 const MANHOLE_RADIUS := 24.0
+# Walks this early in Game.LEVELS (through Les Obres, walk 12) forgive every
+# open hole: each only trips your human. Later walks forgive the first one.
+# Les Obres' trench is never forgiven.
+const GENTLE_HOLE_WALKS := 12
 # The dog and your human are on layers that do not collide, so the leash owns
 # every pull between them. _part_bodies keeps her from standing inside them:
 # each frame it removes this share of the overlap of their two bodies (14 and
@@ -11108,11 +11112,16 @@ func _hazards(delta: float) -> void:
 			return
 
 
+func _gentle_holes() -> bool:
+	var i := Game.LEVELS.find(lvl)
+	return i >= 0 and i < GENTLE_HOLE_WALKS
+
+
 # The first hole on a walk: your human catches themself on the rim, falls
 # back out of it (a crack), and it is shut after. False when the walk
 # has already forgiven one (true when the crack itself ended the walk).
 func _trip_in_hole(at: Vector2, clear: float) -> bool:
-	if not holes_tripped.is_empty():
+	if not holes_tripped.is_empty() and not _gentle_holes():
 		return false
 	holes_tripped.append(at)
 	var away := human.global_position - at

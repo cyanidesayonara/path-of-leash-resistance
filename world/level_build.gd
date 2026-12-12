@@ -1937,16 +1937,14 @@ static func build_level_data(m: Node2D) -> void:
 			m.vans = Array([Vector2(890, -3050)], TYPE_VECTOR2, &"", null)
 			m.performers = Array([Vector2(400, -1550)], TYPE_VECTOR2, &"", null)
 			m.cone_spots = Array([Vector2(858, -2975), Vector2(920, -3130)], TYPE_VECTOR2, &"", null)
+			# the second walk a new player sees: three holes, well apart
 			m.manholes = Array([
-				Vector2(560, -700), Vector2(760, -950), Vector2(480, -1700),
-				Vector2(700, -2100), Vector2(600, -3100), Vector2(820, -3450),
-				Vector2(520, -4400),
+				Vector2(480, -1700), Vector2(820, -3450),
 			], TYPE_VECTOR2, &"", null)
 			m.cellars = Array([
 				# set back from the kerb, as hatches are, and clear of the
 				# cross street
-				Rect2(m.sw_l + 20, -2800, 62, 88), Rect2(m.sw_r - 82, -750, 62, 82),
-				Rect2(m.sw_l + 20, -4550, 62, 88),
+				Rect2(m.sw_l + 20, -2800, 62, 88),
 			], TYPE_RECT2, &"", null)
 			m.bins = Array([
 				Vector2(m.sw_l + 30, -600), Vector2(m.sw_r - 30, -1400),
