@@ -1,0 +1,1 @@
+--headless --path . --script res://tests/test_furniture_lets_go.gd

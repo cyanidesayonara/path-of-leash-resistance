@@ -613,6 +613,9 @@ var hops := 0
 var caught_t := 0.0
 var caught_said := false
 var caught_last := Vector2.INF
+# a furniture snag holding your human: how long, and their eased position
+var snag_held_t := 0.0
+var snag_hum_last := Vector2.INF
 var leap_body: StaticBody2D = null
 var leap_dir := Vector2.ZERO
 var leap_cd := 0.0
@@ -6948,6 +6951,7 @@ func _physics_process(delta: float) -> void:
 		_tick_call(delta)
 		_tick_vault(delta)
 		LeashCaught.tick(self, delta)
+		LeashCaught.tick_let_go(self, delta)
 		_prof("grind, call, vault")
 	_update_combo_hud()
 	_update_challenge_hud()
