@@ -198,8 +198,15 @@ func _run_over(delta: float) -> void:
 		if sfx != null:
 			sfx.play("crack", 1.1, -8.0)
 		main.shake_t = maxf(float(main.shake_t), 0.3)
-		if not bool(main.auto_walk):
+		# the sound every time, the word at most every CRUNCH_TEXT_S: on every
+		# step it was noise (second grand review, finding 8)
+		if not bool(main.auto_walk) and float(main.elapsed) - crunch_said_at >= CRUNCH_TEXT_S:
+			crunch_said_at = float(main.elapsed)
 			main.float_text(drive.bonk_at + Vector2(0.0, -24.0), I18n.t("w_crunch"), Color(1.0, 0.86, 0.50))
+
+
+const CRUNCH_TEXT_S := 3.0
+var crunch_said_at := -INF
 
 
 func jammed() -> bool:

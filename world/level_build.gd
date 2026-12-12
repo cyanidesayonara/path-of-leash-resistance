@@ -1149,6 +1149,9 @@ static func rambla(m: Node2D, hyd_list: Array) -> void:
 	for bl: Dictionary in m.blankets:
 		taken.append((bl["rect"] as Rect2).get_center())
 	taken.append(Vector2(m.sw_l + 66.0, -3560.0))    # the FUR-GONETA
+	# the gallery's door and the banner over it (systems/detour.gd)
+	taken.append(Vector2(300.0, Detour.DRAC_DOOR_Y))
+	taken.append(Vector2(300.0, Detour.DRAC_DOOR_Y - 56.0))
 	var y := -300.0
 	while y > m.GATE_Y + 260.0:
 		for x: float in [300.0, 980.0]:
@@ -3892,6 +3895,8 @@ static func level_solid_rects(m: Node2D) -> Array:
 			out.append(["dog_shower", Llevant.DOG_SHOWER_RECT])
 			for i in range(Llevant.GROIN_YS.size()):
 				out.append(["groin_%d" % i, Rect2(-140.0, Llevant.GROIN_YS[i] - 18.0, 420.0, 36.0)])
+		"street":
+			out.append(["drac_pavilion", Detour.drac_pavilion(m)])
 		"station":
 			out.append(["estacio_train", ESTACIO_TRAIN])
 			out.append(["estacio_cafe", ESTACIO_CAFE_RECT])
@@ -4363,6 +4368,10 @@ static func build_walls(m: Node2D) -> void:
 				wood.add_child(cs)
 			wy = wy2
 		m.add_child(wood)
+	if m.lvl == "street":
+		var pav := Detour.drac_pavilion(m)
+		add_rect_body(m, pav.get_center(), pav.size)
+		add_rope_rect(m, pav)
 	if m.lvl == "station":
 		add_rect_body(m, ESTACIO_TRAIN.get_center(), ESTACIO_TRAIN.size)
 		add_rect_body(m, ESTACIO_CAFE_RECT.get_center(), ESTACIO_CAFE_RECT.size)

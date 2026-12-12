@@ -451,11 +451,11 @@ const T := {
 	"vitals_streak": {"en": "x%d STREAK", "ca": "x%d RATXA", "es": "x%d RACHA"},
 	"mood_scared": {"en": "SCARED", "ca": "POR", "es": "MIEDO"},
 	"mood_barky": {"en": "BARKY", "ca": "BORDADES", "es": "LADRIDOS"},
-	"mood_zoomies": {"en": "ZOOMIES", "ca": "BOGERIA", "es": "LOCURA"},
+	"mood_zoomies": {"en": "WILD", "ca": "BOGERIA", "es": "LOCURA"},
 	"mood_tired": {"en": "TIRED", "ca": "CANSAMENT", "es": "CANSANCIO"},
 	"mood_said_scared": {"en": "SCARED! HIDE BY YOUR HUMAN", "ca": "POR! AMAGA'T PROP DEL TEU HUMÀ", "es": "¡MIEDO! ESCÓNDETE JUNTO A TU HUMANO"},
 	"mood_said_barky": {"en": "BARKY! CHASES SCORE DOUBLE", "ca": "BORDADES! LES PERSECUCIONS VALEN DOBLE", "es": "¡LADRIDOS! LAS PERSECUCIONES VALEN DOBLE"},
-	"mood_said_zoomies": {"en": "ZOOMIES! HARD TO STEER", "ca": "BOGERIA! COSTA DE DIRIGIR", "es": "¡LOCURA! CUESTA DIRIGIR"},
+	"mood_said_zoomies": {"en": "WILD! HARD TO STEER", "ca": "BOGERIA! COSTA DE DIRIGIR", "es": "¡LOCURA! CUESTA DIRIGIR"},
 	"mood_said_tired": {"en": "TIRED! EAT, REST OR FIND SHADE", "ca": "CANSAMENT! MENJA, DESCANSA O BUSCA OMBRA", "es": "¡CANSANCIO! COME, DESCANSA O BUSCA SOMBRA"},
 
 	# --- the rotate prompt ------------------------------------------------------------

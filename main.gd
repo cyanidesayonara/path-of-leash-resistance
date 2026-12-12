@@ -1348,7 +1348,7 @@ const GLOSS_CLEAR_X := 476.0
 const GATE_NAME_H := 26.0
 const GATE_NAME_BASE := 66.0
 const GATE_SUB_H := 18.0
-const GATE_SUB_BASE := 104.0
+const GATE_SUB_BASE := 112.0   # clear of the name under it: its letters rise 1.3x their height
 # how far inside each post the words stop
 const GATE_SIGN_MARGIN := 14.0
 # a material that cannot spell this small, or not readably, lies at the gate as
@@ -9238,9 +9238,16 @@ func on_pair_meet(pair: Node2D, kind: String) -> void:
 			float_text(op + Vector2(0, -30), String(GRUMPY_LINES[int(pair.seed_o * 1000.0) % GRUMPY_LINES.size()]), Color(1, 0.92, 0.85), POP_SAY)
 
 
+# every bark is heard; every other one is written (second grand review,
+# finding 8: WOOF! was the most common pop in the game)
+var pair_barks := 0
+
+
 func on_pair_bark(pair: Node2D) -> void:
 	Sfx.play("bark", 0.72, -9.0)
-	float_text(pair.npc_dog.position + Vector2(0, -20), I18n.t("w_woof"), Color(1.0, 0.86, 0.72))
+	pair_barks += 1
+	if pair_barks % 2 == 1:
+		float_text(pair.npc_dog.position + Vector2(0, -20), I18n.t("w_woof"), Color(1.0, 0.86, 0.72))
 
 
 const CALL_LINES := ["Yeah, I'm walking the dog.", "No, go on, I'm listening.", "Sí, sí... vale.",

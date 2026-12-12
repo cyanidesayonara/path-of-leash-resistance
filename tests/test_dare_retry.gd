@@ -138,11 +138,9 @@ func _run() -> void:
 	_check(m.challenge.reward == m.dare_reward(_rung(g, 0)) and m.dare_reward(_rung(g, 0)) == 38, "the first dare pays 38 (%d)" % m.challenge.reward)
 	m.challenge.add_trick()
 	_check(m.challenge.count == 0, "a trick while the dare is on offer does not count")
-	_check(g._line().ends_with(g.TAKE) and g._line().contains("%d tricks in %d seconds" % [_rung(g, 0), int(g.LADDER[0][1])]),
-		"the giver says the numbers and that a bark takes it (%s)" % g._line())
-	var said: Array[String] = load("res://world/speech_bubble.gd").lines(g._line(), g.TAKE)
-	_check(said.size() == 2 and said[1] == g.TAKE.strip_edges(),
-		"the offer's bubble is two lines, the dare over the bark (%s)" % [said])
+	# the card carries the terms and the key; the bubble only taunts
+	_check(g._line() == String(g.LINES[g.who]["idle"]) and not g._line().contains("%d" % _rung(g, 0)),
+		"the giver's bubble taunts without the terms (%s)" % g._line())
 	_step(m.challenge.OFFER_S * 3.0)
 	_check(m.challenge.phase == "offer" and m.challenge.waiting, "the offer waits for her bark, however long")
 	# walking off without barking lets it lapse, and coming back makes it again
