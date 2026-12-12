@@ -3895,6 +3895,8 @@ static func level_solid_rects(m: Node2D) -> Array:
 			out.append(["dog_shower", Llevant.DOG_SHOWER_RECT])
 			for i in range(Llevant.GROIN_YS.size()):
 				out.append(["groin_%d" % i, Rect2(-140.0, Llevant.GROIN_YS[i] - 18.0, 420.0, 36.0)])
+		"street":
+			out.append(["drac_pavilion", Detour.drac_pavilion(m)])
 		"station":
 			out.append(["estacio_train", ESTACIO_TRAIN])
 			out.append(["estacio_cafe", ESTACIO_CAFE_RECT])
@@ -4366,6 +4368,10 @@ static func build_walls(m: Node2D) -> void:
 				wood.add_child(cs)
 			wy = wy2
 		m.add_child(wood)
+	if m.lvl == "street":
+		var pav := Detour.drac_pavilion(m)
+		add_rect_body(m, pav.get_center(), pav.size)
+		add_rope_rect(m, pav)
 	if m.lvl == "station":
 		add_rect_body(m, ESTACIO_TRAIN.get_center(), ESTACIO_TRAIN.size)
 		add_rect_body(m, ESTACIO_CAFE_RECT.get_center(), ESTACIO_CAFE_RECT.size)

@@ -11,5 +11,8 @@
 - La Cremada's and La Molina's threats write CRUNCH at most every three
   seconds (the sound plays every time), and other dogs' barks are written
   WOOF! half as often (every bark is still heard).
-- La Rambla: the gallery entrance has its banner in full, with no plane tree
-  over it, and no zebra crossing runs into the pavilion's side.
+- La Rambla: El Drac's gallery is a pavilion standing on the promenade, on
+  a straight stretch past the bend round the plaça (y -2000), with its door
+  facing the walk, where before it hung half over the road at a zebra
+  crossing that ran into its side. It is solid and the leash catches on it,
+  its banner reads in full, and no plane tree stands over it.

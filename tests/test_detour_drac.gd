@@ -63,8 +63,10 @@ func _run() -> void:
 	# 1. Setup & Street Doorway
 	_check(m.detour_door_pos != Vector2.ZERO, "detour door pos is set on street")
 	var e: Vector2 = m.walk_edges(Detour.DRAC_DOOR_Y)
-	_check(m.detour_door_pos.y == Detour.DRAC_DOOR_Y, "door is at correct street y (-1850.0)")
-	_check(m.detour_door_pos.x <= e.x, "doorway is recessed into the west sidewalk of La Rambla")
+	_check(m.detour_door_pos.y == Detour.DRAC_DOOR_Y, "door is at correct street y (%.0f)" % Detour.DRAC_DOOR_Y)
+	_check(m.detour_door_pos.x - 34.0 >= e.x, "the pavilion stands wholly on the promenade, off the road")
+	_check(m.walk_edges(Detour.DRAC_DOOR_Y - 60.0).x == e.x and m.walk_edges(Detour.DRAC_DOOR_Y + 60.0).x == e.x,
+		"...on a straight stretch of its edge")
 	_check(m.detour_layer != null, "detour visual layer is created and registered")
 	_check(not m.detour_active, "detour starts inactive on the street")
 	_check(not m.drac_bone_taken, "drac bone starts uncollected")

@@ -55,7 +55,19 @@ const DRAC_RECT := Rect2(DRAC_ORIGIN, Vector2(ROOM_W, ROOM_H))
 const STREET_DOOR_Y := -2150.0
 const ESTEL_DOOR_Y := -3350.0
 const COLOM_DOOR_Y := -2050.0
-const DRAC_DOOR_Y := -1850.0
+# La Rambla's gallery is a pavilion standing on the promenade's west edge, on
+# a straight stretch past the bend round the plaça, its door facing the walk:
+# there is no building wall at the promenade's edge, only the road
+const DRAC_DOOR_Y := -2000.0
+const DRAC_DOOR_IN := 40.0
+
+
+# The pavilion's footprint (world/detour_layer.gd draws its arch here): solid,
+# and a rope rect, now that it stands where people walk. The door trigger
+# reaches past its face, so she still goes in.
+static func drac_pavilion(m: Node2D) -> Rect2:
+	var e: Vector2 = m.walk_edges(DRAC_DOOR_Y)
+	return Rect2(e.x + DRAC_DOOR_IN - 34.0, DRAC_DOOR_Y - 48.0, 48.0, 96.0)
 const DOOR_TRIGGER_R := 46.0
 const EXIT_TRIGGER_R := 44.0
 # how far into the room the doorway itself counts as the way out
@@ -201,6 +213,9 @@ static func build_layer(m: Node2D) -> void:
 
 	m.detour_door_pos = Vector2(e.x - 14.0, door_y)
 	m.detour_return_pos = Vector2(e.x + 45.0, door_y - 70.0)
+	if is_drac:
+		m.detour_door_pos = Vector2(e.x + DRAC_DOOR_IN, door_y)
+		m.detour_return_pos = Vector2(e.x + DRAC_DOOR_IN + 60.0, door_y - 70.0)
 	m.detour_active = false
 	m.detour_kind = "drac" if is_drac else ("colom" if is_colom else ("estel" if is_estel else "somni"))
 	m.detour_entered = false

@@ -370,7 +370,10 @@ static func draw_statue_dressing(m: Node2D, b: ShapeBatch, sp: Vector2, i: int, 
 
 
 static func draw_tree_leaf_drifts(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
-	for p: Vector2 in m.poles:
+	# the trees and lamps only: the rope samples round a solid (the gallery
+	# pavilion) come after deco_pole_count and drop no leaves
+	for pi in range(mini(int(m.deco_pole_count), m.poles.size())):
+		var p: Vector2 = m.poles[pi]
 		if p.y < vt - 40.0 or p.y > vb + 40.0:
 			continue
 		for lf in range(4):
