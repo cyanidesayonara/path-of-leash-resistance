@@ -21,6 +21,27 @@ Store and desktop builds 100% ad-free with zero network calls.
     never mid-walk, at most once every 3 minutes), muting audio during the ad
     and always resuming on `adFinished` or `adError`.
 
+## Saves and sound (Full launch requirements)
+
+- **Saves go through the Data module.** `Game.save_records` writes the
+  records (a ConfigFile's text, a few KB; the Data module takes 1 MB) to
+  `SDK.data` under `records` as well as to the browser's own file, and
+  `Game.load_records` reads the Data module first. The browser's file is only
+  read when the Data module has nothing yet. If the SDK comes up after the
+  title has read the file, the Data module's records are taken on arrival,
+  unless this session has already saved. Turn on **Progress Save** when
+  submitting, or every Data call throws `dataModuleDisabled`.
+- **CrazyGames' mute wins.** The helper reads `SDK.game.settings.muteAudio`
+  on init and follows `addSettingsChangeListener`; `PortalSdk.apply_mute`
+  mutes the bus when it, an ad on screen or the game's own zero volume says
+  so. Locally, `?muteAudio=true` sets it.
+- **An ad mutes only once it starts** (`adStarted`), and the sound comes back
+  on `adFinished` or `adError`. Ads are off in Basic launch whatever the build
+  does; whether the Full launch carries them is Santtu's.
+- **`SDK.init()` waits for the page body.** Called from the head it threw
+  (`appendChild` of null) and the SDK never started, so no gameplay event
+  reached CrazyGames before 1.84.
+
 ## Exporting locally
 
 1. Bake the soundtrack first so web frame times stay smooth:
@@ -37,8 +58,13 @@ Store and desktop builds 100% ad-free with zero network calls.
 
 ## Storefront assets CrazyGames asks for
 
-- 16:9 landscape cover (1920x1080)
-- 4:3 cover (1200x900)
-- 1:1 square icon (800x800)
-- Short 10-second gameplay video (MP4) showing the leash physics, a whirl fling
-  and a chase
+From docs.crazygames.com/requirements/game-covers (checked 2026-12-12):
+
+- Covers: landscape 16:9 at 1920x1080, portrait 2:3 at 800x1200 and square
+  1:1 at 800x800. No borders, no text but the game's title, no icons or store
+  logos.
+- Preview videos: 1080p landscape (16:9) and 1080p portrait (2:3), 15 to 20
+  seconds, at most 50 MB, silent, starting on the static cover, no black
+  bars, logo cards, promo text or default mouse cursor.
+- Size: at most 50 MB loaded before the first `gameplayStart` (20 MB for the
+  mobile homepage), 250 MB and 1500 files in all.
