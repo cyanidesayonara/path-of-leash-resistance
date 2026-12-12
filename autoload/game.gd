@@ -481,6 +481,10 @@ const DOG_KEYS: Array[String] = ["millie", "pipa", "mochi", "bruna", "tito", "pe
 const DEFAULT_DOG := "millie"
 
 const SAVE_PATH := "user://records.cfg"
+# how long the title waits for CrazyGames' SDK to bring the saved records
+const PORTAL_DATA_WAIT_S := 10.0
+var _portal_data_wait := 0.0
+var _saved_this_session := false
 # The save's version. A save from an older one starts the campaign again: its
 # settings are kept and everything earned is not (_start_fresh). Version 2 is
 # the finished 55-walk campaign; version 1 was the 51-walk campaign, and saves
@@ -1190,7 +1194,7 @@ func apply_settings() -> void:
 	# one place that pushes the saved settings at the engine, so the menu and
 	# startup cannot drift apart
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(vol_master, 0.0001)))
-	AudioServer.set_bus_mute(0, vol_master <= 0.001)
+	PortalSdk.apply_mute()
 	DisplayServer.window_set_mode(
 		DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 	)
@@ -1370,8 +1374,22 @@ func _add_pad_axis(action: String, axis: int, axis_sign: float) -> void:
 
 # the redraws entities asked for during this frame's physics steps, made
 # once (systems/redraw.gd); always, so a node that runs while paused draws too
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	Redraw.flush()
+	if _portal_data_wait > 0.0:
+		_portal_data_wait -= delta
+		if PortalSdk.data_ready():
+			_portal_data_wait = 0.0
+			portal_records_arrived()
+
+
+# CrazyGames' SDK came up after the records were read from the browser's
+# file: its saved records win, unless this session has already saved.
+func portal_records_arrived() -> void:
+	if _saved_this_session or PortalSdk.data_get(PortalSdk.RECORDS_KEY) == "":
+		return
+	load_records()
+	apply_settings()
 
 
 # How many physics steps one frame may run to catch up (the engine's default
@@ -1395,6 +1413,10 @@ func _ready() -> void:
 	Engine.max_physics_steps_per_frame = MAX_PHYSICS_STEPS
 	persist = not ("--autowalk" in OS.get_cmdline_user_args())
 	load_records()
+	if PortalSdk.is_crazygames():
+		PortalSdk.listen_mute()
+		if not PortalSdk.data_ready():
+			_portal_data_wait = PORTAL_DATA_WAIT_S
 	# the browser says how the keyboard is labelled (Chromium only)
 	Prompts.read_web_layout()
 	# a screenshot shows this profile and never changes it, its --lang and the
@@ -1531,7 +1553,7 @@ func load_records() -> void:
 	if not persist:
 		return
 	var cf := ConfigFile.new()
-	if cf.load(save_path) != OK:
+	if not _load_records_file(cf):
 		return
 	if int(cf.get_value("global", "save_version", 0)) < SAVE_VERSION:
 		_start_fresh(cf)
@@ -1632,6 +1654,17 @@ func old_save_path() -> String:
 	return save_path.get_basename() + "_before_campaign." + save_path.get_extension()
 
 
+# On CrazyGames the Data module is the save (kept with the player's account,
+# moved over when a guest logs in); the browser's own file is only the
+# fallback for a player whose Data module has nothing yet.
+func _load_records_file(cf: ConfigFile) -> bool:
+	if PortalSdk.is_crazygames():
+		var text := PortalSdk.data_get(PortalSdk.RECORDS_KEY)
+		if text != "" and cf.parse(text) == OK:
+			return true
+	return cf.load(save_path) == OK
+
+
 func save_records() -> void:
 	if not persist:
 		return
@@ -1684,6 +1717,9 @@ func save_records() -> void:
 	cf.set_value("freedom", "agility_best", agility_best)
 	cf.set_value("global", "save_version", SAVE_VERSION)
 	cf.save(save_path)
+	_saved_this_session = true
+	if PortalSdk.is_crazygames():
+		PortalSdk.data_set(PortalSdk.RECORDS_KEY, cf.encode_to_text())
 
 
 func has_achievement(id: String) -> bool:

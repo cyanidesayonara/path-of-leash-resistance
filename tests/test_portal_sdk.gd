@@ -70,7 +70,80 @@ func _run() -> void:
 		_check(String(cfg.get_value("preset.3", "custom_features", "")) == "crazygames", "CrazyGames preset sets crazygames feature")
 		var head := String(cfg.get_value("preset.3.options", "html/head_include", ""))
 		_check(head.contains("crazygames-sdk-v3.js"), "CrazyGames preset includes SDK v3 script")
-		_check(head.contains("SDK.init()") and head.contains("Promise.resolve"), "CrazyGames preset chains async SDK.init() Promise")
+		_check(head.contains(".init()") and head.contains("Promise.resolve"), "CrazyGames preset chains async SDK init Promise")
+		_check(head.contains("data.getItem") and head.contains("data.setItem"), "CrazyGames preset reaches the Data module")
+		_check(head.contains("settings.muteAudio") and head.contains("addSettingsChangeListener"),
+			"CrazyGames preset follows the portal's mute setting")
+		_check(head.contains("adStarted:function(){try{if(startCb)"), "an ad mutes the game only once it starts")
+
+	# 5. The Data module: CrazyGames' save, and nothing on other builds
+	SDK.reset_for_test(false, 0.0)
+	_check(not SDK.data_ready() and SDK.data_get("records") == "" and not SDK.data_set("records", "x"),
+		"no Data module off CrazyGames")
+	SDK.reset_for_test(true, 0.0)
+	SDK._test_data_ready = false
+	_check(SDK.data_get("records") == "" and not SDK.data_set("records", "x"), "nothing read or written before the SDK is up")
+	SDK._test_data_ready = true
+	_check(SDK.data_set("records", "[global]\nsave_version=2\n") and SDK.data_get("records").contains("save_version"),
+		"the records round-trip through the Data module")
+	_check(not SDK.data_set("big", "x".repeat(SDK.DATA_MAX_BYTES + 1)), "nothing over the Data module's limit is written")
+
+	# 6. Saves: the Data module wins over the browser's file, and every save writes it
+	var game: Node = root.get_node("Game")
+	var prev_persist: bool = game.persist
+	var prev_save_path: String = game.save_path
+	var prev_vol: float = game.vol_master
+	var tmp_path := "user://test_portal_records.cfg"
+	game.persist = true
+	game.save_path = tmp_path
+	game._reset_persisted_state()
+	game.records["barri"].stars = 3
+	game.save_records()
+	var saved: String = SDK.data_get("records")
+	_check(saved.contains("barri") and saved.contains("stars=3"), "a save writes the records to the Data module")
+	game.records["barri"].stars = 1
+	game.save_records()
+	SDK._test_data["records"] = saved
+	game.load_records()
+	_check(int(game.records["barri"].stars) == 3, "the Data module's records win over the browser's file")
+	SDK._test_data.clear()
+	game.load_records()
+	_check(int(game.records["barri"].stars) == 1, "with nothing in the Data module the browser's file is read")
+	SDK._test_data["records"] = saved
+	game._saved_this_session = false
+	game.portal_records_arrived()
+	_check(int(game.records["barri"].stars) == 3, "records arriving after the title are taken")
+	game.records["barri"].stars = 2
+	game.save_records()
+	SDK._test_data["records"] = saved
+	game.portal_records_arrived()
+	_check(int(game.records["barri"].stars) == 2, "...but never over a save made this session")
+
+	# 7. Mute: the portal's setting and an ad both mute, over the game's volume
+	game.vol_master = 0.8
+	SDK.apply_mute()
+	_check(not AudioServer.is_bus_mute(0), "the game plays at its own volume")
+	SDK.portal_muted = true
+	game.apply_settings()
+	_check(AudioServer.is_bus_mute(0), "CrazyGames' mute wins over the game's volume, through apply_settings too")
+	SDK.portal_muted = false
+	SDK.ad_muted = true
+	SDK.apply_mute()
+	_check(AudioServer.is_bus_mute(0), "an ad on screen mutes the game")
+	SDK.ad_muted = false
+	SDK.apply_mute()
+	_check(not AudioServer.is_bus_mute(0), "the sound comes back after")
+	game.vol_master = 0.0
+	SDK.apply_mute()
+	_check(AudioServer.is_bus_mute(0), "the game's own zero volume still mutes")
+
+	game.vol_master = prev_vol
+	game.persist = prev_persist
+	game.save_path = prev_save_path
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp_path))
+	game._saved_this_session = false
+	game.load_records()
+	game.apply_settings()
 
 	SDK.reset_for_test(false, 0.0)
 	print("\n%d checks, %d failures" % [checks, failures.size()])
