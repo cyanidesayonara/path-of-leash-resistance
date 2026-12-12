@@ -1,8 +1,9 @@
 extends SceneTree
 
-# A walk forgives your human one open manhole (grand review, item 8): the
-# first they step in trips them (a crack, a fall, out of the hole) and its
-# cover goes back on; a second ends the walk. A cellar hatch counts the
+# An open manhole trips your human (a crack, a fall, out of the hole) and its
+# cover goes back on. On the first walks (main.GENTLE_HOLE_WALKS, through Les
+# Obres) every hole does only that (second grand review, finding 1); later a
+# walk forgives the first and a second ends it. A cellar hatch counts the
 # same. The dog's brink is unchanged.
 
 var checks := 0
@@ -50,9 +51,24 @@ func _run() -> void:
 	m._hazards(1.0 / 60.0)
 	_check(not m.frozen and m.phone_hp == 2, "a covered manhole is safe to walk over")
 
+	human.state = human.HState.WALK
 	human.global_position = b
 	m._hazards(1.0 / 60.0)
-	_check(m.frozen, "a second manhole ends the walk")
+	_check(not m.frozen, "on an early walk a second manhole only trips your human too")
+	_check(m.phone_hp == 1 and human.is_fallen(), "...with a crack and a fall")
+
+	# a later walk forgives only the first
+	m.lvl = game.LEVELS[m.GENTLE_HOLE_WALKS]
+	m.holes_tripped.clear()
+	m.phone_hp = 3
+	human.state = human.HState.WALK
+	human.global_position = a + Vector2(4, 4)
+	m._hazards(1.0 / 60.0)
+	_check(not m.frozen and m.phone_hp == 2, "a later walk forgives the first manhole")
+	human.state = human.HState.WALK
+	human.global_position = b
+	m._hazards(1.0 / 60.0)
+	_check(m.frozen, "...and a second ends the walk")
 	_check(m.phone_hp == 2, "...without another crack")
 
 	m.queue_free()
@@ -81,7 +97,8 @@ func _run() -> void:
 	_check(not m.frozen, "a shut hatch is safe to walk over")
 	human.global_position = m.manholes[0]
 	m._hazards(1.0 / 60.0)
-	_check(m.frozen, "after a hatch, a manhole ends the walk")
+	_check(not m.frozen, "on La Rambla a manhole after a hatch still only trips")
+	_check(m.manholes.size() + m.cellars.size() <= 3, "La Rambla has three holes at most (%d)" % (m.manholes.size() + m.cellars.size()))
 	m.queue_free()
 	await process_frame
 	print("\n%d checks, %d failures" % [checks, failures.size()])
