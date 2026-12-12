@@ -209,10 +209,8 @@ static func build(m: Node2D) -> Array:
 	for fp: Vector2 in fence_posts(m):
 		m.poles.append(fp)
 
-	# Circular cannon battery parapets as thick rope poles
-	m.poles.append(CANNON_1)
-	m.poles.append(CANNON_2)
-	m.poles.append(CANNON_3)
+	# The cannon battery parapets join the rope in world/level_build.gd, at
+	# their own radius and as furniture (see there)
 
 	# Benches along viewpoint edges
 	m.benches = Array([

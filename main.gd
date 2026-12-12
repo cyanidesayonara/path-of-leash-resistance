@@ -11141,7 +11141,9 @@ func _trip_in_hole(at: Vector2, clear: float) -> bool:
 	human.global_position = at + away.normalized() * clear
 	float_text(human.global_position + Vector2(0.0, -32.0), I18n.t("w_oof"), Color(1.0, 0.72, 0.6), POP_SAY)
 	feed.say(I18n.t("w_nearly_down_the_hole"), EventFeed.Tone.BAD)
-	human.fall("hole")
+	# on an early walk a hole only trips your human: it never takes the
+	# phone's last bar, or the third hole would end the walk after all
+	human.fall("hole", not (_gentle_holes() and phone_hp <= 1))
 	return true
 
 

@@ -2619,6 +2619,13 @@ static func build_level_data(m: Node2D) -> void:
 		add_rope_rect(m, tb)
 	for f: Vector2 in m.fountains:
 		add_rope_point(m, f, m.FOUNTAIN_RADIUS + 2.0)
+	if m.lvl == "carmel":
+		# El Carmel's cannon parapets, at their own radius, and furniture to the
+		# rope: wider than a whirl's reach, so a wrap on one must be able to let
+		# your human go (systems/leash_caught.gd). The summit's held a beginner
+		# at (696, -4501) for over a minute in the second grand review's passes.
+		for cn: Vector3 in Carmel.cannons():
+			add_rope_point(m, Vector2(cn.x, cn.y), cn.z + 2.0)
 	if m.lvl == "neteja":
 		for d: Vector2 in neteja_dumpsters(m):
 			add_rope_rect(m, Rect2(d - NETEJA_DUMPSTER * 0.5, NETEJA_DUMPSTER))

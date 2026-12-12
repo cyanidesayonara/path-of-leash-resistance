@@ -164,6 +164,19 @@ CrazyGames portal build.
    shouts down a third, tangles 183 to 13, the combo past x1 on 42 walks.
    Ten findings; the fixes, once agreed: La Rambla and early holes, furniture
    that lets your human go, the stalls left, then five small fixes.
+   Fixed 2026-12-12 (agreed by Santtu): PRs 844 (holes on walks 1-12 only
+   trip your human; La Rambla down to three), 845 (furniture lets a held
+   human go after 3 s; it also cured the Encants, Gòtic and Atraccions
+   stalls: 3/3, 3/3 and 14/15 runs clean), 846 (WILD mood, no shout over the
+   end card, the dare said once, OFF LEASH clear of the square's name, fewer
+   CRUNCH and WOOF! pops, and La Rambla's gallery moved onto the promenade),
+   and the PR that brought this note (El Carmel's cannons, and early holes
+   spare the phone). The confirming bot pass over all 55 walks: 43 finished
+   (40 before); the rest are the five boss walks the bot cannot fight, four
+   chase losses (keep, finding 10), El Diluvi lost to falls and to the dog's
+   brink at a manhole, Diagonal once to falls, and El Carmel's summit stall,
+   now fixed. Next: Santtu calls the game ready, then the release notes,
+   then a tag only when he says.
 10. **CrazyGames portal build:** a separate export with their Godot SDK
    (gameplay start/stop, the Data module for saves, their mute setting), the
    first download under 50 MB (20 MB for their mobile homepage), covers at
