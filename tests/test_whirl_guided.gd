@@ -81,6 +81,7 @@ func _initialize() -> void:
 	_a_coil_somewhere_else_is_not_this_poles()
 	_probe_agrees_with_a_real_rope()
 	_the_probe_follows_her_end_not_the_whole_rope()
+	_the_sweep_unwinds_every_wound_rope()
 	_only_real_poles_can_be_orbited()
 	call_deferred("_run")
 
@@ -90,6 +91,11 @@ func _initialize() -> void:
 # signed coil and the probe; putting them together is the caller's business.
 func _turns_at(l: Node2D, pole: Vector2) -> float:
 	return absf(float(l.coil_winding(pole))) / TAU
+
+
+# how many turns an orbit round `pole` is sized by: the rope's sweep round it
+func _sweep_turns_at(l: Node2D, pole: Vector2) -> float:
+	return absf(float(l.pole_sweep(pole))) / TAU
 
 
 func _bias_at(l: Node2D, pole: Vector2) -> float:
@@ -588,6 +594,7 @@ func _run() -> void:
 		await m.ready
 	_arming_is_wired_to_the_probe(m)
 	_the_budget_is_her_coil_too(m)
+	_only_her_pull_arms_a_whirl(m)
 	_the_budget_is_the_whole_window(m)
 	_a_contested_coil_is_worth_only_its_net(m)
 	_a_cancelling_window_is_worth_nothing(m)
@@ -689,7 +696,7 @@ func _arming_is_wired_to_the_probe(m: Node2D) -> void:
 				want = s
 			elif s != want:
 				wavered = true
-		m._apply_leash(DT)
+		_pull(m)
 		frames += 1
 		if h.is_whirling() and frames < 12:
 			early = true
@@ -701,7 +708,7 @@ func _arming_is_wired_to_the_probe(m: Node2D) -> void:
 	_check(h.whirl_dir == want, "and that is the way the orbit committed to (%+.0f)" % want)
 	m.leash_len = was_len
 	h.bail_whirl()
-	m._apply_leash(DT)
+	_pull(m)
 
 
 # Pose the game's own rope: her coil round the post at her elbow one way, and a
@@ -761,13 +768,13 @@ func _the_budget_is_her_coil_too(m: Node2D) -> void:
 		m.leash_len = maxf(float(leash.used_length()) - 60.0, 40.0)
 		# one frame first, so the measures below are the ones main's arming
 		# reads: the pose as the solver leaves it, not as it was built
-		m._apply_leash(DT)
+		_pull(m)
 		var local: float = leash.coil_winding(hers)
-		var turns: float = _turns_at(leash, hers)
+		var turns: float = _sweep_turns_at(leash, hers)
 		var rope: float = leash.winding()
 		# the premise: the two measures disagree both ways round, and by enough
 		# that a budget taken from the wrong one is a different orbit
-		_check(signf(local) == -signf(rope) and absf(turns - absf(rope)) > 0.25,
+		_check(signf(local) == -signf(rope) and absf(turns - absf(rope)) > 0.1,
 			"her coil and the whole rope disagree on way and size (coil %.2f turns, rope %.2f)"
 				% [turns, absf(rope)])
 		# Re-posed before each frame: the fixture is the geometry, not whatever
@@ -778,7 +785,7 @@ func _the_budget_is_her_coil_too(m: Node2D) -> void:
 		m.whirl_rearm_t = 0.0
 		while not h.is_whirling() and frames < 40:
 			_two_coil_rope(m, hers, sense)
-			m._apply_leash(DT)
+			_pull(m)
 			frames += 1
 		_check(h.is_whirling(), "a rope wound at both ends still arms an orbit (%d frames)" % frames)
 		if h.is_whirling():
@@ -794,7 +801,7 @@ func _the_budget_is_her_coil_too(m: Node2D) -> void:
 				"not as many as the whole rope's winding (%.2f rad)" % wrong)
 		m.leash_len = was_len
 		h.bail_whirl()
-		m._apply_leash(DT)
+		_pull(m)
 
 
 # One window, not one frame. The direction is summed over the whole quarter
@@ -823,12 +830,12 @@ func _the_budget_is_the_whole_window(m: Node2D) -> void:
 		m.whirl_rearm_t = 0.0
 		while not h.is_whirling() and frames < 40:
 			_two_coil_rope(m, hers, 1.0, 1.0 - 0.02 * float(frames))
-			m._apply_leash(DT)
+			_pull(m)
 			# the frames main counted: the ones its own window grew on, and the
 			# one it armed on (which resets the window as it fires)
 			var arm_now: float = m.whirl_arm
 			if arm_now > arm_was or h.is_whirling():
-				seen.append(_turns_at(leash, hers))
+				seen.append(_sweep_turns_at(leash, hers))
 			arm_was = arm_now
 			frames += 1
 		_check(h.is_whirling(), "a coil that changes while it arms still arms (%d frames)" % frames)
@@ -836,7 +843,7 @@ func _the_budget_is_the_whole_window(m: Node2D) -> void:
 			runs.append(float(h.whirl_turns))
 		m.leash_len = was_len
 		h.bail_whirl()
-		m._apply_leash(DT)
+		_pull(m)
 	if seen.size() < 2 or runs.size() < 2:
 		return
 	var mean := 0.0
@@ -873,12 +880,12 @@ func _arm_through(m: Node2D, hers: Vector2, senses: Array[float]) -> Array[float
 	m.whirl_rearm_t = 0.0
 	while not h.is_whirling() and frames < 60:
 		_two_coil_rope(m, hers, senses[frames % senses.size()])
-		m._apply_leash(DT)
+		_pull(m)
 		# the frames main counted: the ones its own window grew on, and the one
 		# it armed on, which resets the window as it fires
 		var arm_now: float = m.whirl_arm
 		if arm_now > arm_was or h.is_whirling():
-			seen.append(float(leash.coil_winding(hers)))
+			seen.append(float(leash.pole_sweep(hers)))
 		arm_was = arm_now
 		frames += 1
 	return seen
@@ -916,7 +923,8 @@ func _a_contested_coil_is_worth_only_its_net(m: Node2D) -> void:
 				for v: float in seen:
 					net += v
 					gross += absf(v)
-					if signf(v) == majority:
+					# the sweep runs opposite to the coil's turning
+					if signf(v) == -majority:
 						hers_way += 1
 				net /= float(seen.size())
 				gross /= float(seen.size())
@@ -927,7 +935,7 @@ func _a_contested_coil_is_worth_only_its_net(m: Node2D) -> void:
 				_check(absf(want - busy) > 0.3,
 					"and what it netted is not what it was busy doing (%.2f rad against %.2f)"
 						% [want, busy])
-				_check(h.whirl_dir == -signf(net),
+				_check(h.whirl_dir == signf(net),
 					"she goes the way the net coil unwinds (%+.0f, net %.2f rad)"
 						% [float(h.whirl_dir), net])
 				_check(absf(float(h.whirl_turns) - want) < 0.002,
@@ -937,7 +945,7 @@ func _a_contested_coil_is_worth_only_its_net(m: Node2D) -> void:
 					"not as long as all that winding added up (%.2f rad)" % busy)
 			m.leash_len = was_len
 			h.bail_whirl()
-			m._apply_leash(DT)
+			_pull(m)
 
 
 # A coil that spends the window arguing with itself: half the frames each way.
@@ -972,7 +980,7 @@ func _a_cancelling_window_is_worth_nothing(m: Node2D) -> void:
 					% (clampf(gross / TAU, TURNS_MIN, TURNS_MAX) * TAU))
 		m.leash_len = was_len
 		h.bail_whirl()
-		m._apply_leash(DT)
+		_pull(m)
 
 
 # A window that cancels to EXACTLY nothing cannot be built out of a solved rope -
@@ -999,7 +1007,7 @@ func _an_exact_tie_keeps_her_going_round(m: Node2D) -> void:
 		_check(absf(float(h.whirl_turns) - TURNS_MIN * TAU) < 0.001,
 			"for the shortest orbit there is (%.3f rad)" % float(h.whirl_turns))
 		h.bail_whirl()
-		m._apply_leash(DT)
+		_pull(m)
 
 
 # The whole rope in a heap on one spot, dog and owner standing on it: there is no
@@ -1042,12 +1050,12 @@ func _a_window_that_dies_leaves_nothing_behind(m: Node2D) -> void:
 		m.whirl_rearm_t = 0.0
 		for i in range(6):
 			_two_coil_rope(m, hers, 1.0)
-			m._apply_leash(DT)
+			_pull(m)
 		_check(m.whirl_arm > 0.0 and float(m.whirl_arm_amount()) > 0.0,
 			"a window part way up, with its rings drawn (%s: %.3f)" % [way, float(m.whirl_arm)])
 		if way == "off the leash":
 			leash.detached = true
-			m._apply_leash(DT)
+			_pull(m)
 			leash.detached = false
 		else:
 			_no_tangent_rope(m, h.global_position + Vector2(240.0, 0.0))
@@ -1056,7 +1064,7 @@ func _a_window_that_dies_leaves_nothing_behind(m: Node2D) -> void:
 			# shape of this branch: it is the last line of defence, not a state
 			# the walk arrives in.
 			m.leash_len = -1.0
-			m._apply_leash(DT)
+			_pull(m)
 			_check(leash.human_pull_dir() == Vector2.ZERO and float(leash.used_length()) == 0.0,
 				"the rope really has no pull in it, and length is not why")
 		_check(float(m.whirl_arm) == 0.0, "the timer is dropped (%s)" % way)
@@ -1082,7 +1090,7 @@ func _the_budget_keeps_its_bounds(m: Node2D) -> void:
 			"a budget of %.2f turns orbits %.2f (%.2f rad)" % [float(pair[0]), float(pair[1]),
 				float(h.whirl_turns)])
 		h.bail_whirl()
-	m._apply_leash(DT)
+	_pull(m)
 
 
 # Nothing to read is no reason to pick a direction out of the air: a probe
@@ -1129,7 +1137,7 @@ func _the_tug_cannot_move_a_whirling_owner(m: Node2D) -> void:
 			break
 		var orbit: Vector2 = h.whirl_pole + Vector2.from_angle(float(h.whirl_angle)) * float(h.whirl_r)
 		var v0: Vector2 = h.velocity
-		m._apply_leash(DT)
+		_pull(m)
 		moved = maxf(moved, h.global_position.distance_to(orbit))
 		pushed = maxf(pushed, (h.velocity - v0).length())
 	_check(frames > 10, "for frames on end (%d)" % frames)
@@ -1137,7 +1145,7 @@ func _the_tug_cannot_move_a_whirling_owner(m: Node2D) -> void:
 	_check(pushed < 0.001, "nor adds a thing to her velocity (%.4f px/s)" % pushed)
 	m.leash_len = was_len
 	h.bail_whirl()
-	m._apply_leash(DT)
+	_pull(m)
 
 
 # Wind the rope hard at the DOG's end, then whirl the owner. Whole-rope
@@ -1172,7 +1180,7 @@ func _direction_is_committed(m: Node2D) -> void:
 	var frames := 0
 	while h.is_whirling() and frames < 900:
 		h.tick(DT)
-		m._apply_leash(DT)
+		_pull(m)
 		frames += 1
 		if h.is_whirling():
 			if h.whirl_dir != dir0:
@@ -1233,7 +1241,9 @@ func _the_ordinary_release_is_the_tangent_itself(m: Node2D) -> void:
 		d.global_position = pole + away
 		h.global_position = pole + Vector2(-46.0, 0.0)
 		h.velocity = Vector2(0.0, -120.0)
-		h.start_whirl(pole, 1.0, 0.6)
+		# a budget long enough that the release window (WHIRL_EARLY_ARC
+		# before it, WHIRL_EXTRA_ARC after) passes every dog's cone
+		h.start_whirl(pole, 1.0, 1.5)
 		var frames := 0
 		while h.is_whirling() and frames < 900:
 			h.tick(DT)
@@ -1516,7 +1526,7 @@ func _a_bail_in_her_tick_is_still_a_whirl_to_main(m: Node2D) -> void:
 		_check(h.get("whirl_bailed") == true, "%s: and says so" % how)
 		var p0: Vector2 = h.global_position
 		var v0: Vector2 = h.velocity
-		m._apply_leash(DT)
+		_pull(m)
 		_check(p0.distance_to(h.global_position) < 0.01,
 			"%s: the tug cannot snap her on that frame (%.2f px)" % [how, p0.distance_to(h.global_position)])
 		_check((h.velocity - v0).length() < 0.01,
@@ -1555,7 +1565,7 @@ func _the_way_out_always_leaves_the_rope_slipping(m: Node2D) -> void:
 				h.whirl_pole = h.global_position + Vector2(LOSE_R + 260.0, 0.0)
 				h.tick(DT)
 		_check(not h.is_whirling(), "an orbit that %s is over" % how)
-		m._apply_leash(DT)
+		_pull(m)
 		_check(float(leash.free_slip_t) > 0.0,
 			"and the rope is still slipping after it (%s, %.2f s)" % [how, float(leash.free_slip_t)])
 		_check(h.get("whirl_bailed") == false, "with nothing left over to leak (%s)" % how)
@@ -1580,7 +1590,7 @@ func _a_bail_off_the_leash_does_not_leak(m: Node2D) -> void:
 	h.tick(DT)
 	_check(h.get("whirl_bailed") == true, "an abandoned orbit sets the flag")
 	leash.detached = true
-	m._apply_leash(DT)
+	_pull(m)
 	leash.detached = false
 	_check(h.get("whirl_bailed") == false,
 		"which is consumed even with the leash off, so it cannot leak into a later frame")
@@ -1606,7 +1616,7 @@ func _a_fling_off_the_leash_is_still_paid_for(m: Node2D) -> void:
 	var before: int = int(m.flings_done)
 	leash.detached = true
 	leash.free_slip_t = 0.0
-	m._apply_leash(DT)
+	_pull(m)
 	leash.detached = false
 	_check(not h.just_flung, "which is consumed even with the leash off")
 	_check(int(m.flings_done) == before + 1, "and the fling still counted (%d)" % int(m.flings_done))
@@ -1643,7 +1653,7 @@ func _main_abandons_an_orbit_round_a_non_pole(m: Node2D) -> void:
 			h.tick(DT)
 		var before: Vector2 = h.global_position
 		h.just_flung = false
-		m._apply_leash(DT)
+		_pull(m)
 		_check(not h.is_whirling(), "an orbit round %s is abandoned" % what)
 		_check(before.distance_to(h.global_position) < 0.5,
 			"without a snap (%s, %.1f px)" % [what, before.distance_to(h.global_position)])
@@ -1686,19 +1696,113 @@ func _no_orbit_arms_straight_after_one(m: Node2D) -> void:
 	m.leash_len = float(leash.used_length()) - 20.0
 	h.whirl_bailed = true
 	m.whirl_rearm_t = 0.0
-	m._apply_leash(DT)
+	_pull(m)
 	_check(float(m.whirl_rearm_t) > 0.0, "an orbit ending starts the cooldown")
 	var frames := 0
 	while not h.is_whirling() and frames < 30:
-		m._apply_leash(DT)
+		_pull(m)
 		frames += 1
 	_check(not h.is_whirling(), "no orbit arms during the cooldown (%d frames)" % frames)
 	m.whirl_rearm_t = 0.0
 	frames = 0
 	while not h.is_whirling() and frames < 40:
-		m._apply_leash(DT)
+		_pull(m)
 		frames += 1
 	_check(h.is_whirling(), "once it has run out the same rope arms (%d frames)" % frames)
 	m.leash_len = was_len
 	h.bail_whirl()
+	_pull(m)
+
+
+# The whirl is sent the way the rope sweeps round the pole from her hand
+# (leash.pole_sweep). The dog winds a rope round a post each way, from five
+# starting places and four lengths of coil, then pulls away; walking the hand
+# round the way the sweep says must take turns off, and the other way must not
+# take more. The old measure, the turning of the polyline near the hand, was
+# right on 23 of these 40 ropes, and the clip on the website whirled your human
+# against the rope.
+func _the_sweep_unwinds_every_wound_rope() -> void:
+	var pole := Vector2(500.0, 500.0)
+	var right := 0
+	var n := 0
+	for sense: float in [1.0, -1.0]:
+		for turns: float in [0.8, 1.3, 1.8, 2.4]:
+			for h_ang: float in [0.0, 1.2, 2.5, 3.8, 5.0]:
+				var leash := _bare_leash()
+				var dog := Node2D.new()
+				var human := Node2D.new()
+				root.add_child(dog)
+				root.add_child(human)
+				root.add_child(leash)
+				human.global_position = pole + Vector2.from_angle(h_ang) * 40.0
+				var d0 := h_ang + sense * 0.6
+				dog.global_position = pole + Vector2.from_angle(d0) * 45.0
+				var poles: Array[Vector2] = [pole]
+				leash.setup(dog, human, poles, 260.0)
+				for i in range(int(turns * 360.0)):
+					dog.global_position = pole + Vector2.from_angle(d0 + sense * deg_to_rad(float(i))) * 45.0
+					leash.tick(DT)
+				var away: Vector2 = (dog.global_position - pole).normalized()
+				for i in range(30):
+					dog.global_position += away * 3.0
+					leash.tick(DT)
+				var sweep: float = leash.pole_sweep(pole)
+				var pts0: Array[Vector2] = leash.pts.duplicate()
+				var prev0: Array[Vector2] = leash.prev.duplicate()
+				var hp: Vector2 = human.global_position
+				var with_it := _unwind_by(leash, human, pole, signf(sweep), pts0, prev0, hp)
+				var against := _unwind_by(leash, human, pole, -signf(sweep), pts0, prev0, hp)
+				n += 1
+				if signf(sweep) == sense and with_it > against:
+					right += 1
+				else:
+					print("  sense %+.0f, %.1f turns from %.1f rad: sweep %+.2f, took off %.2f that way, %.2f the other"
+						% [sense, turns, h_ang, sweep, with_it, against])
+				leash.queue_free()
+				dog.queue_free()
+				human.queue_free()
+	_check(right == n, "orbiting the way the rope sweeps round the pole unwinds every wound rope (%d of %d)" % [right, n])
+
+
+# One frame of the leash with her pulling straight away from it, as a player
+# straining to whirl does: a whirl is hers to start (main._dog_strains).
+func _pull(m: Node2D) -> void:
+	m.dog.input_dir = -Vector2(m.leash.dog_pull_dir())
 	m._apply_leash(DT)
+
+
+# A whirl is hers to start (PoLR 2's strain gate): the same wound, taut leash
+# never arms while she stands still or walks back toward your human, and arms
+# as soon as she pulls away from it.
+func _only_her_pull_arms_a_whirl(m: Node2D) -> void:
+	var h: CharacterBody2D = m.human
+	var leash: Node2D = m.leash
+	var was_len: float = m.leash_len
+	var hers: Vector2 = h.global_position + Vector2(200.0, 0.0)
+	for how: String in ["still", "back", "away"]:
+		h.rotation = 0.0
+		h.velocity = Vector2.ZERO
+		_two_coil_rope(m, hers, 1.0)
+		m.leash_len = maxf(float(leash.used_length()) - 60.0, 40.0)
+		m.whirl_rearm_t = 0.0
+		var frames := 0
+		while not h.is_whirling() and frames < 40:
+			_two_coil_rope(m, hers, 1.0)
+			var rope_dir: Vector2 = leash.dog_pull_dir()
+			match how:
+				"still":
+					m.dog.input_dir = Vector2.ZERO
+				"back":
+					m.dog.input_dir = rope_dir
+				"away":
+					m.dog.input_dir = -rope_dir
+			m._apply_leash(DT)
+			frames += 1
+		if how == "away":
+			_check(h.is_whirling(), "pulling away from the leash arms a whirl (%d frames)" % frames)
+		else:
+			_check(not h.is_whirling(), "%s she never arms one (%d frames)" % ["standing still" if how == "still" else "walking back to your human", frames])
+		m.leash_len = was_len
+		h.bail_whirl()
+		m.dog.input_dir = Vector2.ZERO
+		m._apply_leash(DT)

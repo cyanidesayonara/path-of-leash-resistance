@@ -202,8 +202,11 @@ const PLANT_GRIP_ICE := 5.0
 # unwind, and WHIRL_SLIP_BAIL does the same while she staggers out of one.
 const WHIRL_ARM_T := 0.25
 const WHIRL_ARM_EXCESS := 8.0
-const WHIRL_ARM_WIND := 0.55
-const WHIRL_ARM_END_WIND := 2.4
+# turns the leash must go round the pole from her hand to arm a whirl
+const WHIRL_ARM_SWEEP := 0.75
+# how hard, and how nearly straight away from her leash, she must pull
+const WHIRL_STRAIN_INPUT := 0.6
+const WHIRL_STRAIN_DOT := 0.5
 const WHIRL_ARM_RANGE := 70.0
 # after an orbit ends (a fling or a bail), this long before another can arm:
 # a rope still wound round the pole re-armed at once and she went round again
@@ -8776,33 +8779,60 @@ func _leash_tug(delta: float) -> void:
 	# over that same window.
 	var armed := false
 	if not whirling and not human.is_fallen() and excess > WHIRL_ARM_EXCESS and whirl_rearm_t <= 0.0:
-		# WHIRL_ARM_WIND covers the 270-degree partial wind that used to jam
-		# awkwardly without ever whirling
-		if absf(leash.winding()) > WHIRL_ARM_WIND and absf(leash.human_end_winding()) > WHIRL_ARM_END_WIND:
-			# the pole the rope is actually wound on at the owner's end - not
-			# merely the nearest one - and a real pole: a café table or a
-			# chair is not something anyone swings round, and orbiting the
-			# wrong thing never unwinds the rope
-			var wp := Vector2(INF, INF)
-			if leash.human_contact_is_pole and leash.human_contact_pole.distance_to(human.global_position) < WHIRL_ARM_RANGE:
-				wp = leash.human_contact_pole
-			if wp.x < INF:
+		# A whirl is hers to start: she must be pulling away herself (a human
+		# walking off with a coiled leash does not whirl), round a real pole
+		# by her human that the leash really goes round from the hand
+		# (leash.pole_sweep). The polyline's turning at the hand and the whole
+		# rope's winding, which this used to ask for as well, passed on as few
+		# as none of the frames of a leash wound a turn and a half
+		# (tools/leash_audit.gd), so most wound posts never whirled.
+		var wp := _whirl_pole() if _dog_strains() else Vector2(INF, INF)
+		if wp.x < INF:
+			var sweep: float = leash.pole_sweep(wp)
+			if absf(sweep) > WHIRL_ARM_SWEEP * TAU:
 				armed = true
 				whirl_arm += delta
-				# The coil beside THIS pole at her end, signed, every frame of
-				# the window - not the whole rope's winding, which reads the
-				# dog's coil too and would size an orbit that keeps going after
-				# hers is spent and winds it up the other way. Added up so that
-				# no one frame of a rope mid-solve decides either how far she
-				# goes round or which way; _commit_whirl settles both from the
-				# average, once, for good.
-				whirl_coil_acc += leash.coil_winding(wp)
+				# How far the rope goes round THIS pole from her hand, signed,
+				# every frame of the window: only the rope near this pole, so
+				# the dog's coil round another one does not count. Added up so
+				# that no one frame of a rope mid-solve decides either how far
+				# she goes round or which way; _commit_whirl settles both from
+				# the average, once, for good.
+				whirl_coil_acc += sweep
 				whirl_arm_n += 1
 				if whirl_arm >= WHIRL_ARM_T:
 					_commit_whirl(wp, whirl_coil_acc / float(maxi(whirl_arm_n, 1)))
 					armed = false
 	if not armed:
 		_disarm_whirl()
+
+
+# The real pole a whirl would go round: the one the hand's end of the leash is
+# on, else the nearest real pole within reach of your human. Furniture and
+# other leashes never: nobody swings round a cafe table.
+func _whirl_pole() -> Vector2:
+	var hp: Vector2 = human.global_position
+	if leash.human_contact_is_pole and leash.human_contact_pole.distance_to(hp) < WHIRL_ARM_RANGE \
+			and leash.is_real_pole(leash.human_contact_pole):
+		return leash.human_contact_pole
+	var best := Vector2(INF, INF)
+	var kinds: PackedInt32Array = leash.kinds()
+	for i in range(mini(kinds.size(), leash.poles.size())):
+		if kinds[i] != leash.K_POLE:
+			continue
+		var p: Vector2 = leash.poles[i]
+		if p.distance_to(hp) < WHIRL_ARM_RANGE and (best.x == INF or p.distance_to(hp) < best.distance_to(hp)):
+			best = p
+	return best
+
+
+# She is pulling away herself: moving hard, within 60 degrees of straight away
+# from where the leash leaves her collar (PoLR 2's strain gate).
+func _dog_strains() -> bool:
+	var iv: Vector2 = dog.input_dir
+	if iv.length() < WHIRL_STRAIN_INPUT:
+		return false
+	return iv.normalized().dot(-leash.dog_pull_dir()) >= WHIRL_STRAIN_DOT
 
 
 # The pull on the owner, with the part aimed into the pole the rope is over
@@ -8838,7 +8868,9 @@ func round_pole_dir(h_dir: Vector2) -> Vector2:
 # is already travelling round the pole, for the shortest orbit there is.
 func _commit_whirl(pole: Vector2, coil: float) -> void:
 	Tips.show(self, "whirl")
-	var dir: float = leash.unwind_bias_of(coil)
+	# she goes round the way the rope goes round from her hand: following it
+	# takes the coil off
+	var dir: float = signf(coil)
 	if dir == 0.0:
 		dir = human.orbit_sense(human.global_position - pole, human.velocity)
 	human.start_whirl(pole, dir, absf(coil) / TAU)

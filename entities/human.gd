@@ -35,13 +35,21 @@ const WHIRL_FLING_PER_OMEGA := 64.0
 const WHIRL_FLING_MIN := 360.0
 const WHIRL_FLING_MAX := 950.0
 # Release. The launch is the tangent, once it points within this cone of the
-# dog - the wait is what aims it, so there is nothing to correct. If it never
-# does point there, she keeps orbiting at most WHIRL_EXTRA_ARC past the
-# wound-turn budget, and only THAT launch leans toward the dog, by at most
+# dog - the wait is what aims it, so there is nothing to correct. The wait is
+# mostly BEFORE the wound-turn budget: from WHIRL_EARLY_ARC short of it (at
+# most WHIRL_EARLY_SHARE of the budget), because a release a little early
+# leaves the leash wound the way she is already going, which the launch peels
+# off, while every bit of orbit past the budget winds it back on the other way
+# and arrests the fling against the post (tools/leash_audit.gd: 0.6 of a turn
+# of grace there left a fifth of flung humans pinned to the post). If the
+# tangent never points at the dog she orbits at most WHIRL_EXTRA_ARC past the
+# budget, and only THAT launch leans toward the dog, by at most
 # WHIRL_BLEND_MAX - under a quarter turn, so a lean can never reach the far
 # side of the radius and reverse the way she was going round.
 const WHIRL_AIM_COS := 0.5
-const WHIRL_EXTRA_ARC := 0.6 * TAU
+const WHIRL_EARLY_ARC := 0.5 * TAU
+const WHIRL_EARLY_SHARE := 0.4
+const WHIRL_EXTRA_ARC := 0.15 * TAU
 const WHIRL_BLEND_MAX := PI / 3.0
 # The orbit's own timer, and the bail: a whirl that outlives the timer, or one
 # whose pole stops being somewhere she could be wound on, staggers out along
@@ -520,20 +528,20 @@ func tick(delta: float) -> void:
 					_swish_at = whirl_angle
 					var f := clampf(whirl_omega / WHIRL_OMEGA_MAX, 0.0, 1.0)
 					Sfx.play("fling", lerpf(WHIRL_SWISH_PITCH.x, WHIRL_SWISH_PITCH.y, f), -14.0 + 6.0 * f)
-				# Orbit EXACTLY the wound amount (over-orbiting re-wraps the
-				# rope the other way and the fling gets arrested), then hold
-				# for the tangent to sweep toward the dog - at most
-				# WHIRL_EXTRA_ARC. The ordinary release has nothing left to
+				# Orbit the wound amount, releasing the first time the tangent
+				# sweeps at the dog from WHIRL_EARLY_ARC short of it and at most
+				# WHIRL_EXTRA_ARC past it (over-orbiting re-wraps the rope the
+				# other way and the fling gets arrested). The ordinary release has nothing left to
 				# decide: the orbit waited for the tangent, so the tangent IS
 				# the launch. Only the launch the cap forces leans, and if even
 				# a full lean would throw her away from the dog there is no
 				# fling to be had and she staggers out instead.
-				if whirl_unwound >= whirl_turns:
+				if whirl_unwound >= whirl_turns - minf(WHIRL_EARLY_ARC, whirl_turns * WHIRL_EARLY_SHARE):
 					var tangent := Vector2.from_angle(whirl_angle + whirl_dir * PI / 2.0)
 					var aim := _aim_at_dog()
 					if aim != Vector2.ZERO and tangent.dot(aim) > WHIRL_AIM_COS:
 						release_whirl()
-					elif whirl_unwound - whirl_turns >= WHIRL_EXTRA_ARC:
+					elif whirl_unwound >= whirl_turns + WHIRL_EXTRA_ARC:
 						if whirl_can_fling(global_position - whirl_pole, whirl_dir, aim):
 							release_whirl(1.0)
 						else:
