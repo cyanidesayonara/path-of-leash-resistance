@@ -4153,6 +4153,9 @@ static func build_bypasser_blockers(m: Node2D) -> void:
 	# solid rect a walker could meet is also one their route steers round
 	for sr: Array in level_solid_rects(m):
 		m.bypasser_blockers.append({"id": String(sr[0]), "rect": Rect2(sr[1])})
+	var rails := balustrade_rects(m)
+	for i in range(rails.size()):
+		m.bypasser_blockers.append({"id": "balustrade_%d" % i, "rect": rails[i]})
 	if m.pond.size.x > 0.0 and m.pond.size.y > 0.0:
 		m.bypasser_blockers.append({
 			"id": "pond_0",
@@ -4382,21 +4385,11 @@ static func build_walls(m: Node2D) -> void:
 	if m.lvl == "station":
 		add_rect_body(m, ESTACIO_TRAIN.get_center(), ESTACIO_TRAIN.size)
 		add_rect_body(m, ESTACIO_CAFE_RECT.get_center(), ESTACIO_CAFE_RECT.size)
-		# the walkway's glass balustrades, under the handrails she grinds
-		add_balustrades(m, ESTACIO_WALKWAY, [ESTACIO_WALKWAY.position.x + 8.0, ESTACIO_WALKWAY.end.x - 8.0], 8.0)
-	# Every moving walkway and escalator has solid sides and open ends, so
-	# she and your human get on and off where you can, not through the rail.
-	# L'Aeroport and El Metro build theirs with their walls (their solids()).
-	if m.lvl == "montjuic":
-		# the casing either side of the two runs and the strip between them
-		var mz := Rect2(640.0 - Montjuic.ESC_W * 0.5, Montjuic.ESC_TOP, Montjuic.ESC_W, Montjuic.ESC_BOTTOM - Montjuic.ESC_TOP)
-		add_balustrades(m, mz, [mz.position.x - 5.0, mz.get_center().x, mz.end.x + 5.0], 8.0)
-	if m.lvl == "carmel":
-		var cz: Rect2 = Carmel.ESCALATOR_ZONE
-		add_balustrades(m, cz, [cz.position.x + 3.5, cz.end.x - 3.5], 7.0)
-	if m.lvl == "espanya":
-		for ez: Rect2 in [Espanya.ESCALATOR_L, Espanya.ESCALATOR_R]:
-			add_balustrades(m, ez, [ez.position.x + 2.0, ez.end.x - 2.0], 4.0)
+	# Every moving walkway and escalator has solid sides and open ends
+	# (balustrade_rects), so she and your human get on and off where you can,
+	# not through the rail.
+	for br: Rect2 in balustrade_rects(m):
+		add_rect_body(m, br.get_center(), br.size)
 	if m.lvl == "oldtown":
 		var fb := StaticBody2D.new()
 		fb.collision_layer = 1
@@ -4850,9 +4843,33 @@ static func build_walls(m: Node2D) -> void:
 const BALUSTRADE_END := 6.0
 
 
-static func add_balustrades(m: Node2D, run: Rect2, xs: Array, width: float) -> void:
+# The solid sides of a walk's moving walkways and escalators: one strip per
+# x in `xs` down `run`, open at both ends. Built as bodies in build_walls and
+# steered round by walkers (build_bypasser_blockers). L'Aeroport and El Metro
+# build theirs with their walls (their solids()).
+static func balustrade_rects(m: Node2D) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	match String(m.lvl):
+		"station":
+			# the walkway's glass balustrades, under the handrails she grinds
+			_balustrades(out, ESTACIO_WALKWAY, [ESTACIO_WALKWAY.position.x + 8.0, ESTACIO_WALKWAY.end.x - 8.0], 8.0)
+		"montjuic":
+			# the casing either side of the two runs and the strip between them
+			var mz := Rect2(640.0 - Montjuic.ESC_W * 0.5, Montjuic.ESC_TOP, Montjuic.ESC_W, Montjuic.ESC_BOTTOM - Montjuic.ESC_TOP)
+			_balustrades(out, mz, [mz.position.x - 5.0, mz.get_center().x, mz.end.x + 5.0], 8.0)
+		"carmel":
+			var cz: Rect2 = Carmel.ESCALATOR_ZONE
+			_balustrades(out, cz, [cz.position.x + 3.5, cz.end.x - 3.5], 7.0)
+		"espanya":
+			for ez: Rect2 in [Espanya.ESCALATOR_L, Espanya.ESCALATOR_R]:
+				_balustrades(out, ez, [ez.position.x + 2.0, ez.end.x - 2.0], 4.0)
+	return out
+
+
+static func _balustrades(out: Array[Rect2], run: Rect2, xs: Array, width: float) -> void:
+	var size := Vector2(width, run.size.y - 2.0 * BALUSTRADE_END)
 	for bx: float in xs:
-		add_rect_body(m, Vector2(bx, run.get_center().y), Vector2(width, run.size.y - 2.0 * BALUSTRADE_END))
+		out.append(Rect2(Vector2(bx, run.get_center().y) - size * 0.5, size))
 
 
 static func add_rect_body(m: Node2D, at: Vector2, size: Vector2) -> void:
