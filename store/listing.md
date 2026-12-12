@@ -47,7 +47,7 @@ What happens on a walk changes how you feel, and how you feel changes how you mo
 
 Other dogs have lives of their own. They sniff and mark the posts you pass, and you can read who was there; meet one and it comes over to say hello, unless it is the grumpy sort, who lunges and barks at the end of its leash. Their owners are people too: on a call, carrying a coffee, stopping to type.
 
-Every walk has its own list of goals: sniff the good spots, mark your territory, fetch, greet other dogs, herd a runaway friend home, take on dares from the characters you meet (each with their own tune), and pull off tricks: swing around a pole on the leash, run a figure eight, thread the needle between two people and ride ledges and handrails with the zoomies. Earn stars to unlock new walks and dogs, and bones to spend on collars, bandanas and coats.
+Every walk has its own list of goals: sniff the good spots, mark your territory, fetch, greet other dogs, herd a runaway friend home, take on dares from the characters you meet (each with their own tune), and pull off tricks: swing around a pole on the leash, run a figure eight, thread the needle between two people and hop onto ledges and handrails to grind them. Earn stars to unlock new walks and dogs, and bones to spend on collars, bandanas and coats.
 
 Pick the sky and the hour for a walk: clear, breeze, fog, drizzle, downpour, storm, gale, snow or Sahara dust, from dawn to night. They change how it plays and who is out.
 
@@ -101,24 +101,31 @@ dog walking
 ### What's new in this version
 
 ```
-- Things to carry on every walk: a stick, a ball, driftwood or a sock lies in your way. Grab (F / LB) picks it up, and dropped at your human's feet it is a gift worth bones.
-- Home through the front door: you and your human curve in through it, an iris closes into the hallway film, and Tofu, brought home, waits on the doorstep and curls up on the sofa.
-- The four art rooms rebuilt in their artists' hands: a Gaudí gallery on La Rambla, a painting to walk into in El Gòtic, a cubist courtyard on Plaça Reial and a white room on Montjuïc, all lit indoors.
-- The mouse works in every menu: hover to pick, click to confirm, right click to go back. Every menu marks its choice the same way.
-- Names you can read: the gate words sit between the posts, the far fence has its own plaque, the faint gate names lie on a board or panel and the wardrobe's dog is drawn large enough to judge a collar by.
-- El Barri runs at full speed in the browser, and the results card's keys arrive with the card.
+- A hop button (V / X): hop bollards, puddles and onto ledges to grind. Pee moved to Y and poop to RB on a pad.
+- Signs on the ground: a ring round your human fills as their patience runs low, their "Ooh!" dash shows where they will bolt and each mood rings what it wants.
+- Dig in as your human dashes off and the leash yanks them back from a passing bike.
+- Combos for everything: every dodge is a trick, and a sniff then a mark starts a chain.
+- Every walk has a moment that sets a mood off: a cat on a wall, thunder, a cathedral bell.
+- The reel answers her manners: pull politely for more leash, haul and it shortens.
+- A new goal on one walk a chapter: lead your human.
+- The First Walk is played through: eight basics in about a minute.
+- Less text at once, one shout at a time, and the dare said once.
+- Fairer early walks: holes on the first twelve only trip your human, and La Rambla has three, not ten.
+- A leash snagged on a bench or a table lets go after a few seconds, and stalls fixed in El Mercat, Horta, L'Estació, Tarragona and El Carmel.
+- La Rambla's gallery stands on the promenade, and escalator railings are solid.
+- In the browser, P pauses and keys are named as your keyboard labels them.
 ```
 
 ### Notes for certification
 
 ```
-Update 1.82: things to carry on every walk (Grab picks them up, a gift for bones), the walk's ending through the front door with an iris into the hallway film, the four art rooms rebuilt, mouse support in every menu, one style for the picked menu choice, clearer gate and fence names, a larger wardrobe preview and a faster El Barri; no new walks (55 total). Update 1.81: menu visual refresh (full-framed ceramic cards and solid saffron active buttons), one-click Continue and direct-start Walk Select, Enter menu confirm, mid-walk R restart confirmation, ergonomic Q/F controls, opt-in Grab rope tug, performance pass (throttled steady-state HUD/weather/world-layer/idle-menu redraws), City Map/Postcards mouse support and results postcard callout; no new walks (55 total). Update 1.80: city-map walk select, postcards album, solid props, lighting and text polish, accessibility pass; no new walks (55 total). No change to capabilities, network use or data handling since 1.55.
+Update 1.83: a hop button, ground signs for moods and your human's patience, combos from dodges and dog business, a reworked First Walk, fairer early walks, leashes that let go of furniture, stuck spots fixed and less text on screen; no new walks (55 total). Update 1.82: things to carry on every walk (Grab picks them up, a gift for bones), the walk's ending through the front door with an iris into the hallway film, the four art rooms rebuilt, mouse support in every menu, one style for the picked menu choice, clearer gate and fence names, a larger wardrobe preview and a faster El Barri; no new walks (55 total). No change to capabilities, network use or data handling since 1.55.
 
 Path of Leash Resistance is a single-player Win32 desktop game built with the Godot engine (4.7), packaged as MSIX.
 
 runFullTrust: required to run the packaged Win32 game executable. The game uses no other restricted capabilities, no network access, no accounts and no in-app purchases.
 
-How to test: launch the game; any key skips the short intro. On the main menu choose PLAY with Space (or A on a controller), then pick a walk and press Space again. Move with WASD/arrows or the left stick; hold Space/A to dig in against the leash, E/B to bark, Q/X to mark a spot, Shift/RT for the zoomies. A walk takes about two minutes. Esc/Back opens the pause menu and goes back from any menu.
+How to test: launch the game; any key skips the short intro. On the main menu choose PLAY with Space (or A on a controller), then pick a walk and press Space again. Move with WASD/arrows or the left stick; hold Space/A to dig in against the leash, E/B to bark, V/X to hop, Q/Y to mark a spot, Shift/RT for the zoomies. A walk takes about two minutes. Esc/Back opens the pause menu and goes back from any menu.
 
 Graphics: the game renders with OpenGL 3.3, and falls back automatically to Direct3D 11 through ANGLE on machines without OpenGL 3.3 drivers.
 
@@ -207,12 +214,19 @@ passejar gossos
 ### What's new in this version
 
 ```
-- Coses per portar a cada passeig: un pal, una pilota, una fusta de la platja o un mitjó al teu pas. Agafar (F / LB) l'agafa, i deixat als peus del teu humà és un regal que val ossos.
-- A casa per la porta: tu i el teu humà entreu fent una corba, un iris es tanca cap a la pel·lícula del rebedor, i la Tofu, si la portes a casa, espera al llindar i s'arrauleix al sofà.
-- Les quatre sales d'art refetes a mà dels seus artistes: una galeria de Gaudí a la Rambla, un quadre on entrar al Gòtic, un pati cubista a la Plaça Reial i una sala blanca a Montjuïc, totes il·luminades per dins.
-- El ratolí funciona a tots els menús: passa per sobre per triar, clica per confirmar, clic dret per tornar. Tots els menús marquen la tria de la mateixa manera.
-- Noms que es llegeixen: les paraules de la porta entre els pals, una placa a la tanca del fons, els noms febles sobre una post o un plafó i el gos de l'armari prou gran per jutjar un collar.
-- El Barri va a tota velocitat al navegador, i les tecles de la targeta de resultats arriben amb la targeta.
+- Un botó per saltar (V / X): salta pilones i bassals i puja a les vores per lliscar-hi. Al comandament, pixar passa a Y i fer caca a RB.
+- Senyals a terra: un anell al voltant del teu humà s'omple quan se li acaba la paciència, la seva escapada ("Ooh!") mostra cap on sortirà i cada estat d'ànim marca el que vol.
+- Planta't quan el teu humà surt disparat i la corretja l'estira enrere davant d'una bici.
+- Combos per a tot: cada esquiva és un truc, i ensumar i després marcar comença una cadena.
+- Cada passeig té un moment que desperta un estat d'ànim: un gat en un mur, un tro, la campana de la catedral.
+- La corretja respon als teus modals: estira amb educació i en tindràs més; estira fort i s'escurça.
+- Un objectiu nou a un passeig de cada capítol: guia el teu humà.
+- El Primer Passeig, repassat: vuit lliçons bàsiques en un minut.
+- Menys text alhora, un crit cada vegada, i el repte es diu un sol cop.
+- Primers passeigs més justos: als dotze primers els forats només fan ensopegar el teu humà, i la Rambla en té tres, no deu.
+- Una corretja enganxada en un banc o una taula es deixa anar al cap d'uns segons, i punts on quedaves encallat arreglats al Mercat, Horta, l'Estació, Tarragona i el Carmel.
+- La galeria de la Rambla ara és al passeig, i les baranes de les escales mecàniques són sòlides.
+- Al navegador, P posa en pausa i les tecles es diuen com les marca el teu teclat.
 ```
 
 ## Current listing (es-ES)
@@ -297,12 +311,19 @@ pasear perros
 ### What's new in this version
 
 ```
-- Cosas que llevar en cada paseo: un palo, una pelota, una madera de la playa o un calcetín a tu paso. Coger (F / LB) lo recoge, y dejado a los pies de tu humano es un regalo que vale huesos.
-- A casa por la puerta: tú y tu humano entráis trazando una curva, un iris se cierra hacia la película del recibidor, y Tofu, si la traes a casa, espera en el umbral y se acurruca en el sofá.
-- Las cuatro salas de arte rehechas a mano de sus artistas: una galería de Gaudí en la Rambla, un cuadro en el que entrar en el Gòtic, un patio cubista en la Plaça Reial y una sala blanca en Montjuïc, todas iluminadas por dentro.
-- El ratón funciona en todos los menús: pasa por encima para elegir, haz clic para confirmar, clic derecho para volver. Todos los menús marcan la elección del mismo modo.
-- Nombres que se leen: las palabras de la puerta entre los postes, una placa en la valla del fondo, los nombres tenues sobre una tabla o un panel y el perro del armario lo bastante grande para juzgar un collar.
-- El Barri va a toda velocidad en el navegador, y las teclas de la tarjeta de resultados llegan con la tarjeta.
+- Un botón para saltar (V / X): salta bolardos y charcos y sube a los bordillos para deslizarte. En el mando, mear pasa a Y y hacer caca a RB.
+- Señales en el suelo: un anillo alrededor de tu humano se llena cuando se le acaba la paciencia, su escapada ("¡Ooh!") muestra por dónde saldrá y cada estado de ánimo marca lo que quiere.
+- Plántate cuando tu humano sale disparado y la correa lo frena ante una bici.
+- Combos para todo: cada esquiva es un truco, y olfatear y luego marcar empieza una cadena.
+- Cada paseo tiene un momento que despierta un estado de ánimo: un gato en un muro, un trueno, la campana de la catedral.
+- La correa responde a tus modales: tira con educación y tendrás más; tira fuerte y se acorta.
+- Un objetivo nuevo en un paseo de cada capítulo: guía a tu humano.
+- El Primer Paseo, repasado: ocho lecciones básicas en un minuto.
+- Menos texto a la vez, un grito cada vez, y el reto se dice una sola vez.
+- Primeros paseos más justos: en los doce primeros los agujeros solo hacen tropezar a tu humano, y la Rambla tiene tres, no diez.
+- Una correa enganchada en un banco o una mesa se suelta a los pocos segundos, y puntos donde te quedabas atascado arreglados en el Mercat, Horta, l'Estació, Tarragona y el Carmel.
+- La galería de la Rambla ahora está en el paseo, y las barandillas de las escaleras mecánicas son sólidas.
+- En el navegador, P pone en pausa y las teclas se llaman como las marca tu teclado.
 ```
 
 ## Properties

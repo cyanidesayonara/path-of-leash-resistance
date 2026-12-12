@@ -170,6 +170,30 @@ Cincuenta y cinco paseos por Barcelona y sus alrededores (El Barri, La Rambla, E
 Teclado, mando o táctil. Un jugador. Sin anuncios, sin compras, sin cuenta. Hecho con Godot por Santtu Nykänen.
 ```
 
+## What's new in 1.83
+
+For a devlog post or the top of the body. Everything since v1.82, from
+changelog.d. The Store's What's new is the short form of this.
+
+```
+- The hop: V, or X on a pad (pee moves to Y and poop to RB), or HOP on touch. She hops a short way the way she is going: over a puddle and stay dry, over a bollard if she is tall enough (Tito, Mochi and Perla are not), and onto a ledge, which is now the way up for a grind. The leash is not lifted, so a cleared bollard still catches it.
+- Signs on the ground, under the leash: a ring round your human fills saffron to red as their patience runs down and closes in on them through the "Hey!", their phone events close a white ring, the "Ooh!" dash shows chevrons where they will bolt, and the reel's "Click!" shows the leash's next length. Her mood is a ring under her, and each mood marks what answers it: barky rings what is worth chasing (chases score double), scared rings your human's feet to hide by, tired outlines the nearest shade.
+- Your human's temper reaches red: a firm haul brings the "Hey!" in about three seconds, and tugging on and off adds up.
+- Dig in as your human dashes off and the leash snaps tight and yanks them back from a passing bike ("Whoa there!").
+- The reel answers her manners: cross, your human reels her in; pleased, they let some out. It no longer clicks at random.
+- Combos for everything: every dodge is a trick, and a sniff, a mark or a hello starts a chain or adds a link, each kind once a chain.
+- Every walk without a chase or a boss has one moment that sets a mood off: a cat hissing from El Barri's wall, thunder in the downpour, the cathedral bell in El Gòtic, the climb to Montjuïc's castle.
+- A new goal on one walk a chapter: lead your human for ten seconds with a steady pull.
+- A tangle pays only when she weaves it, between a stranger and their dog.
+- The First Walk, played through: eight basics in about a minute, a new lesson in holding your human back, and tricks practiced twice.
+- Less text at once: one shout at a time with warnings first, one passer-by line at a time, scores landing together add onto one chip, the dare is said once and is one row on screen, and a mood's cause gets its own row.
+- Fairer early walks: on the first twelve, holes only trip your human and never take the phone's last bar; La Rambla has three holes, not ten; Camí de Ronda's gusts crack the phone at most once every 30 seconds.
+- Leashes that let go: a leash snagged on a bench, a table or a stall lets your human go after three seconds, as do El Carmel's cannon parapets; a bag job your human cannot reach, they leave.
+- Stuck spots fixed: El Mercat's stall columns, Horta's maze (your human follows her round the hedges), L'Estació's walkway home, Tarragona's square and the railings of every walkway and escalator, now solid.
+- La Rambla's gallery is a pavilion on the promenade; the mood that makes her hard to steer is WILD; OFF LEASH stands clear of the square's name; fewer CRUNCH and WOOF! pops.
+- In the browser, P pauses (Escape leaves fullscreen there), keys are named as your keyboard labels them, and the soundtrack downloads after the game starts, so the first download is 46 MB.
+```
+
 ## What's new in 1.82
 
 For a devlog post or the top of the body. Everything since v1.81, from
