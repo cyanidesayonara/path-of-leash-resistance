@@ -14,6 +14,13 @@ const HELD_SPEED := 60.0       # slower than this, pulling, she is held
 const TAUT := 0.2              # the leash at least this taut (Leash.taut_amount)
 const WINDOW_S := 0.5          # the headway is measured over about this long
 const EASE := 1.0              # how fast the count falls while she is free
+# Furniture lets go (second grand review, finding 2): a rope caught on
+# furniture alone that has held your human still for LET_GO_S is lifted clear
+# of furniture for LIFT_S, as a person lifts a leash off a bench. Poles keep
+# their grip, for the vault and the whirl.
+const LET_GO_S := 3.0
+const LIFT_S := 0.5
+const HUMAN_HELD_SPEED := 15.0  # your human getting less far than this, px/s
 
 
 # What the player feels: she pulls and goes nowhere, the rope caught on
@@ -70,3 +77,37 @@ static func tick(m: Node2D, delta: float) -> void:
 	if float(m.caught_t) >= CAUGHT_S:
 		m.caught_said = true
 		m.feed.say(I18n.t("w_leash_caught"), m.EventFeed.Tone.LOUD)
+
+
+# Whether the rope is holding your human on furniture right now: caught on
+# something static, none of it a pole, taut, and your human getting nowhere.
+# `moved`: your human's headway, px/s.
+static func furniture_holds(m: Node2D, moved: float) -> bool:
+	var lsh: Node2D = m.leash
+	if int(lsh.static_contacts) <= 0 or int(lsh.pole_contacts) > 0:
+		return false
+	var h: CharacterBody2D = m.human
+	if h.state == h.HState.WHIRL or h.is_fallen():
+		return false
+	if moved > HUMAN_HELD_SPEED:
+		return false
+	var stretch: float = lsh.used_length() / maxf(float(lsh.rest_len), 1.0)
+	return lsh.taut_amount(stretch) >= TAUT
+
+
+static func tick_let_go(m: Node2D, delta: float) -> void:
+	if m.tutorial_mode:
+		return
+	var at: Vector2 = m.human.global_position
+	var avg: Vector2 = m.snag_hum_last
+	avg = at if avg.x >= INF else avg.lerp(at, minf(delta / WINDOW_S, 1.0))
+	m.snag_hum_last = avg
+	if float(m.leash.furniture_lift_t) > 0.0:
+		return
+	if furniture_holds(m, at.distance_to(avg) / WINDOW_S):
+		m.snag_held_t = float(m.snag_held_t) + delta
+	else:
+		m.snag_held_t = maxf(0.0, float(m.snag_held_t) - delta * EASE)
+	if float(m.snag_held_t) >= LET_GO_S:
+		m.snag_held_t = 0.0
+		m.leash.furniture_lift_t = LIFT_S

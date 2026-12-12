@@ -86,6 +86,9 @@ var taut := false
 var contacts := 0
 var static_contacts := 0
 var dynamic_contacts := 0
+# static contacts that are poles (the rest are furniture): a snag on furniture
+# alone is what may be lifted clear (systems/leash_caught.gd)
+var pole_contacts := 0
 # the pole the rope is caught on nearest the DOG end, which is the one she
 # can vault around (see main.gd/_tick_vault). INF when the rope is running
 # free. Only STATIC contacts populate this - dynamic leash points must not
@@ -133,6 +136,10 @@ var dynamic_obstacles: Array[Vector2] = []
 # while > 0 the rope slides freely on poles (no stick): set during a whirl
 # so the choreographed unwind can never be arrested by rope grip
 var free_slip_t := 0.0
+# while > 0 the rope is lifted clear of furniture: furniture circles and rope
+# rects do not collide, so a snag your human cannot walk out of lets go
+# (second grand review, finding 2). Poles are never lifted.
+var furniture_lift_t := 0.0
 # the player's leash draws every frame (hero element); NPC-pair leashes
 # only need ~30fps, halving their line-heavy rope draw on the web build
 var hero := false
@@ -247,6 +254,8 @@ func resnap() -> void:
 func tick(delta: float) -> void:
 	var seg := rest_len / (N - 1)
 	free_slip_t = maxf(0.0, free_slip_t - delta)
+	furniture_lift_t = maxf(0.0, furniture_lift_t - delta)
+	var lifted := furniture_lift_t > 0.0
 	# stick-slip: grip at low tension (coils hold, winding accumulates),
 	# approach free slip by STRETCH_CAP (rope slides off instead of
 	# locking forever against furniture/static snags)
@@ -284,6 +293,8 @@ func tick(delta: float) -> void:
 	_ensure_pole_kinds()
 	_bend_obs.clear()
 	for pi in range(poles.size()):
+		if lifted and pole_kinds[pi] == K_FURNITURE:
+			continue
 		var npl: Vector2 = poles[pi]
 		var nrad := pole_radii[pi] if pole_radii.size() == poles.size() else POLE_PAD
 		if npl.x > rl - BEND_BERTH and npl.x < rr + BEND_BERTH and npl.y > rt - BEND_BERTH and npl.y < rb + BEND_BERTH:
@@ -350,11 +361,12 @@ func tick(delta: float) -> void:
 		# The circle outline leaves a hollow. A segment that still meets a
 		# solid rect is put just outside it, so the strap cannot rest across
 		# a stall and haul a body into the face.
-		if not rope_rects.is_empty():
+		if not rope_rects.is_empty() and not lifted:
 			_expel_rects(false)
 	contacts = 0
 	static_contacts = 0
 	dynamic_contacts = 0
+	pole_contacts = 0
 	# static contact closest to the dog end owns contact_pole (vault etc.)
 	contact_pole = Vector2(INF, INF)
 	contact_kind = ""
@@ -384,6 +396,8 @@ func tick(delta: float) -> void:
 			# i ascends from the dog, so the last one wins: nearest the human
 			human_contact_pole = pl2
 			human_contact_is_pole = code == K_POLE
+			if code == K_POLE:
+				pole_contacts += 1
 			if not contact_static:
 				contact_pole = pl2
 				contact_kind = _name_for(code)
@@ -409,7 +423,7 @@ func tick(delta: float) -> void:
 	# Slip slides a contact toward the straight chord, which is through the
 	# body. Put back anything that re-entered, without turning the correction
 	# into a fling.
-	if not rope_rects.is_empty():
+	if not rope_rects.is_empty() and not lifted:
 		for _pass in range(6):
 			if not _expel_rects(true):
 				break
