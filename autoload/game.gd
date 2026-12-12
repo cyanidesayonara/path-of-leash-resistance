@@ -1194,7 +1194,7 @@ func apply_settings() -> void:
 	# one place that pushes the saved settings at the engine, so the menu and
 	# startup cannot drift apart
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(vol_master, 0.0001)))
-	PortalSdk.apply_mute()
+	PortalSdk.apply_mute(vol_master <= 0.001)
 	DisplayServer.window_set_mode(
 		DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 	)

@@ -18,6 +18,8 @@ static var _ad_pending := false
 # mutes the game over its own volume setting
 static var portal_muted := false
 static var ad_muted := false
+# the game's own volume at zero, as Game.apply_settings last said
+static var own_muted := false
 static var _mute_callback: Variant = null
 static var _ad_start_callback: Variant = null
 
@@ -69,10 +71,13 @@ static func happytime() -> void:
 
 
 # The bus is muted by the player's own volume, by CrazyGames' mute setting
-# or by an ad on screen; this is the one place that decides it.
-static func apply_mute() -> void:
-	var own: bool = Game.vol_master <= 0.001
-	AudioServer.set_bus_mute(0, own or portal_muted or ad_muted)
+# or by an ad on screen; this is the one place that decides it. `own` is the
+# game's volume at zero, given by Game.apply_settings (no reference to the
+# Game autoload here: scripts load this without it); left out, the last one.
+static func apply_mute(own: Variant = null) -> void:
+	if own != null:
+		own_muted = bool(own)
+	AudioServer.set_bus_mute(0, own_muted or portal_muted or ad_muted)
 
 
 # Follow CrazyGames' mute setting for the rest of the session. The SDK tells
@@ -171,3 +176,4 @@ static func reset_for_test(enabled: bool, clock_s := 0.0) -> void:
 	_test_data_ready = true
 	portal_muted = false
 	ad_muted = false
+	own_muted = false

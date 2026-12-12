@@ -121,7 +121,7 @@ func _run() -> void:
 
 	# 7. Mute: the portal's setting and an ad both mute, over the game's volume
 	game.vol_master = 0.8
-	SDK.apply_mute()
+	game.apply_settings()
 	_check(not AudioServer.is_bus_mute(0), "the game plays at its own volume")
 	SDK.portal_muted = true
 	game.apply_settings()
@@ -134,7 +134,7 @@ func _run() -> void:
 	SDK.apply_mute()
 	_check(not AudioServer.is_bus_mute(0), "the sound comes back after")
 	game.vol_master = 0.0
-	SDK.apply_mute()
+	game.apply_settings()
 	_check(AudioServer.is_bus_mute(0), "the game's own zero volume still mutes")
 
 	game.vol_master = prev_vol
