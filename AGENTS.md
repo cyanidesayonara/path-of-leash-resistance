@@ -133,7 +133,11 @@ explain every changed snapshot line; this does not relax the refactor rule.
   own slip. Do not reintroduce a separate pivot/angle bookkeeping layer.
 - **The whirl** (entities/human.gd WHIRL state): when a wound human near a pole
   keeps getting pulled, main.gd starts a choreographed accelerating orbit
-  instead of letting them jam against the pole. Arming averages one signed
+  instead of letting them jam against the pole. It arms only while she pulls
+  away herself (`_dog_strains`: input of 0.6 or more, within 60 degrees of
+  straight away from the leash at her collar, as in PoLR 2), the leash is
+  stretched, and it runs at least `WHIRL_ARM_SWEEP` (0.75) of a turn round the
+  real pole `_whirl_pole()` finds by your human. Arming averages one signed
   `leash.pole_sweep()` measure (how far the rope near the pole sweeps round
   its centre from the hand toward the dog) over the 0.25-second window;
   `_commit_whirl` uses that same number for both the immutable direction (its
@@ -144,13 +148,18 @@ explain every changed snapshot line; this does not relax the refactor rule.
   the pure hand-gap boundary helper (not
   the removed single-frame `unwind_bias()` wrapper); `unwind_bias_of()` and
   `human.orbit_sense()` settle the direction without mutating rope state.
-  Only `human_contact_pole` with `human_contact_is_pole`, rechecked through
-  `is_real_pole()`, may start and sustain an orbit: furniture and dynamic
-  snags never whirl.
+  Only a real pole (`K_POLE`, `is_real_pole()`) may start and sustain an
+  orbit: furniture and dynamic snags never whirl. `tools/leash_audit.gd` winds
+  real posts on every walk with real input and reports, per post, whether it
+  whirled, which way, and whether your human was clear of the post half a
+  second after the fling; run it after any whirl change.
   `leash.free_slip_t` is refreshed throughout WHIRL so grip cannot arrest the
   unwind, and pull tension drives spin-up. Normal release is the pure tangent
-  after it enters the dog-facing cone. A missed tangent gets one bounded extra
-  arc and, only then, a capped dogward lean; `whirl_can_fling()` refuses a
+  once it enters the dog-facing cone, looked for from `WHIRL_EARLY_ARC` short
+  of the budget: an early release leaves wind the launch peels off, while
+  orbit past the budget winds the leash back on and pins her to the post. A
+  missed tangent gets at most `WHIRL_EXTRA_ARC` (0.15 turn) and, only then, a
+  capped dogward lean; `whirl_can_fling()` refuses a
   launch that would still point away. Timeout, lost-pole and refused-release
   paths call `bail_whirl()` for a controlled tangent stumble, not a fling.
   `whirl_bailed` keeps the entire bail frame shielded from raw tension,
