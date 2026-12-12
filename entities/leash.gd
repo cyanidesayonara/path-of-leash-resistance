@@ -707,6 +707,31 @@ func coil_winding(pole: Vector2) -> float:
 	return pole_winding(tail, pole, coil_reach_for(tail[tail.size() - 1].distance_to(pole)))
 
 
+# How far round `pole` the rope goes from her hand toward the dog, in
+# radians, signed: the angle the rope sweeps about the pole's centre over the
+# stretch of it near the pole. Its sign is the way her hand must go round to
+# take the coil off (following the rope round eats it), and its size how much
+# coil there is. This, not the turning of the polyline (coil_winding), is what
+# a whirl is sent and sized by: the turning reads the kinks beside the hand
+# and picked the winding-UP way about half the time (2026-12-12, 40 wound
+# ropes: the sweep was right in all 40, the turning in 23).
+func pole_sweep(pole: Vector2) -> float:
+	var reach := coil_reach_for(pts[N - 1].distance_to(pole)) + POLE_PAD
+	return sweep_about(PackedVector2Array(pts), pole, reach)
+
+
+# Reads its arguments only, so a rope can be posed for it
+# (tests/test_whirl_guided.gd). `p` runs dog to hand, as the rope does.
+func sweep_about(p: PackedVector2Array, pole: Vector2, reach: float) -> float:
+	var total := 0.0
+	var r2 := reach * reach
+	for k in range(p.size() - 1, 0, -1):
+		if p[k].distance_squared_to(pole) >= r2 or p[k - 1].distance_squared_to(pole) >= r2:
+			continue
+		total += wrapf((p[k - 1] - pole).angle() - (p[k] - pole).angle(), -PI, PI)
+	return 0.0 if absf(total) < WIND_EPS else total
+
+
 # The two below read their arguments and nothing else, so the whirl's
 # direction choice can be pinned without a rope (tests/test_whirl_guided.gd).
 

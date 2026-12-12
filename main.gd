@@ -8789,14 +8789,13 @@ func _leash_tug(delta: float) -> void:
 			if wp.x < INF:
 				armed = true
 				whirl_arm += delta
-				# The coil beside THIS pole at her end, signed, every frame of
-				# the window - not the whole rope's winding, which reads the
-				# dog's coil too and would size an orbit that keeps going after
-				# hers is spent and winds it up the other way. Added up so that
-				# no one frame of a rope mid-solve decides either how far she
-				# goes round or which way; _commit_whirl settles both from the
-				# average, once, for good.
-				whirl_coil_acc += leash.coil_winding(wp)
+				# How far the rope goes round THIS pole from her hand, signed,
+				# every frame of the window (leash.pole_sweep): only the rope
+				# near this pole, so the dog's coil round another one does not
+				# count. Added up so that no one frame of a rope mid-solve
+				# decides either how far she goes round or which way;
+				# _commit_whirl settles both from the average, once, for good.
+				whirl_coil_acc += leash.pole_sweep(wp)
 				whirl_arm_n += 1
 				if whirl_arm >= WHIRL_ARM_T:
 					_commit_whirl(wp, whirl_coil_acc / float(maxi(whirl_arm_n, 1)))
@@ -8838,7 +8837,9 @@ func round_pole_dir(h_dir: Vector2) -> Vector2:
 # is already travelling round the pole, for the shortest orbit there is.
 func _commit_whirl(pole: Vector2, coil: float) -> void:
 	Tips.show(self, "whirl")
-	var dir: float = leash.unwind_bias_of(coil)
+	# she goes round the way the rope goes round from her hand: following it
+	# takes the coil off
+	var dir: float = signf(coil)
 	if dir == 0.0:
 		dir = human.orbit_sense(human.global_position - pole, human.velocity)
 	human.start_whirl(pole, dir, absf(coil) / TAU)

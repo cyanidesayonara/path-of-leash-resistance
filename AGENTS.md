@@ -134,9 +134,13 @@ explain every changed snapshot line; this does not relax the refactor rule.
 - **The whirl** (entities/human.gd WHIRL state): when a wound human near a pole
   keeps getting pulled, main.gd starts a choreographed accelerating orbit
   instead of letting them jam against the pole. Arming averages one signed
-  `leash.coil_winding()` measure over the 0.25-second window; `_commit_whirl`
-  uses that same number for both the immutable direction and the local turn
-  budget, clamped to the authored 0.6-4.0-turn range. `coil_reach_for()` is
+  `leash.pole_sweep()` measure (how far the rope near the pole sweeps round
+  its centre from the hand toward the dog) over the 0.25-second window;
+  `_commit_whirl` uses that same number for both the immutable direction (its
+  sign: following the rope round takes the coil off) and the local turn
+  budget, clamped to the authored 0.6-4.0-turn range. The polyline's turning
+  (`coil_winding`) picked the winding-up way on about half of all ropes; do
+  not send a whirl by it. `coil_reach_for()` is
   the pure hand-gap boundary helper (not
   the removed single-frame `unwind_bias()` wrapper); `unwind_bias_of()` and
   `human.orbit_sense()` settle the direction without mutating rope state.
