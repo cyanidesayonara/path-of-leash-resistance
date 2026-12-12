@@ -841,7 +841,12 @@ func _test_main_blocker_catalog() -> void:
 	main.call("_build_bypasser_blockers")
 
 	var catalog: Array[Dictionary] = main.bypasser_blockers
-	_check(catalog.size() == 11, "catalog includes every required fixture category exactly once")
+	# the bare main is on its default walk, whose own solids (La Rambla's
+	# gallery pavilion) join the catalog after the fixtures
+	var walk_solids: int = load("res://world/level_build.gd").level_solid_rects(main).size()
+	_check(catalog.size() == 11 + walk_solids,
+		"catalog includes every required fixture category exactly once (%d, %d of them the walk's own)"
+			% [catalog.size(), walk_solids])
 	var ids := {}
 	for blocker in catalog:
 		var id := str(blocker.id)
@@ -853,7 +858,10 @@ func _test_main_blocker_catalog() -> void:
 	]:
 		_check(ids.has(expected_id), "catalog contains " + expected_id)
 	_check(not ids.has("pole_2"), "catalog excludes rope-only poles after body_pole_count")
-	var pond_descriptor: Dictionary = catalog[catalog.size() - 1]
+	var pond_descriptor: Dictionary = {}
+	for blocker in catalog:
+		if str(blocker.id) == "pond_0":
+			pond_descriptor = blocker
 	_check(pond_descriptor.id == "pond_0", "pond catalog ID is stable")
 	_check(pond_descriptor.forced_side == "right", "pond catalog forces right-side routing")
 	_check(pond_descriptor.rect == main.pond, "pond catalog preserves positive rectangle geometry")
