@@ -105,6 +105,11 @@ func _draw() -> void:
 	_draw_labels()
 
 
+# El Drac's banner: where it hangs from the door, and how wide
+const DRAC_BANNER_AT := Vector2(52.0, -56.0)
+const DRAC_BANNER_W := 140.0
+
+
 func _draw_street_doorway(b: ShapeBatch, _t: float) -> void:
 	var dp: Vector2 = main.detour_door_pos
 	if dp == Vector2.ZERO:
@@ -172,11 +177,13 @@ func _draw_street_doorway(b: ShapeBatch, _t: float) -> void:
 		b.circle(gp + Vector2(0.0, -19.0), 6.5, Color(0.24, 0.22, 0.20)) # Newsboy cap
 		b.rect(Rect2(gp + Vector2(4.0, -6.0), Vector2(6.0, 8.0)), C_TRENCADIS_GOLD) # Exhibition brochure
 
-		# Overhead modernisme curved banner
-		var bp := dp + Vector2(26.0, -56.0)
-		b.rect(Rect2(bp + Vector2(-44.0, -14.0), Vector2(88.0, 28.0)), C_SANDSTONE)
-		b.rect(Rect2(bp + Vector2(-46.0, -15.0), Vector2(92.0, 2.2)), C_TRENCADIS_GOLD)
-		b.rect(Rect2(bp + Vector2(-46.0, 13.0), Vector2(92.0, 2.2)), C_WROUGHT_IRON)
+		# Overhead modernisme curved banner, wide enough for its words and
+		# reaching over the promenade, not the road
+		var bp := dp + DRAC_BANNER_AT
+		var hw := DRAC_BANNER_W * 0.5
+		b.rect(Rect2(bp + Vector2(-hw, -14.0), Vector2(hw * 2.0, 28.0)), C_SANDSTONE)
+		b.rect(Rect2(bp + Vector2(-hw - 2.0, -15.0), Vector2(hw * 2.0 + 4.0, 2.2)), C_TRENCADIS_GOLD)
+		b.rect(Rect2(bp + Vector2(-hw - 2.0, 13.0), Vector2(hw * 2.0 + 4.0, 2.2)), C_WROUGHT_IRON)
 	elif is_colom:
 		# Neoclassical portico archway in Plaça Reial arcade
 		var door_rect := Rect2(dp.x - 34.0, dp.y - 48.0, 48.0, 96.0)
@@ -1525,8 +1532,10 @@ func _draw_labels() -> void:
 	if dp != Vector2.ZERO:
 		var bp := dp + Vector2(26.0, -56.0)
 		if is_drac:
-			draw_string(f, bp + Vector2(-40.0, -1.0), "EXPOSICIÓ - ENTRADA LLIURE", HORIZONTAL_ALIGNMENT_CENTER, 80, 8, C_WROUGHT_IRON)
-			draw_string(f, bp + Vector2(-40.0, 9.0), "«EL DRAC»", HORIZONTAL_ALIGNMENT_CENTER, 80, 9, C_TRENCADIS_GOLD)
+			var dbp := dp + DRAC_BANNER_AT
+			var tw := DRAC_BANNER_W - 8.0
+			draw_string(f, dbp + Vector2(-tw * 0.5, -1.0), "EXPOSICIÓ - ENTRADA LLIURE", HORIZONTAL_ALIGNMENT_CENTER, tw, 8, C_WROUGHT_IRON)
+			draw_string(f, dbp + Vector2(-tw * 0.5, 9.0), "«EL DRAC»", HORIZONTAL_ALIGNMENT_CENTER, tw, 9, C_TRENCADIS_GOLD)
 			var easel_p := dp + Vector2(64.0, 38.0)
 			draw_string(f, easel_p + Vector2(-8.0, 0.0), "«EL DRAC»", HORIZONTAL_ALIGNMENT_CENTER, 16, 7, C_WHITE)
 		elif is_colom:

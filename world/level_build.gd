@@ -1149,6 +1149,9 @@ static func rambla(m: Node2D, hyd_list: Array) -> void:
 	for bl: Dictionary in m.blankets:
 		taken.append((bl["rect"] as Rect2).get_center())
 	taken.append(Vector2(m.sw_l + 66.0, -3560.0))    # the FUR-GONETA
+	# the gallery's door and the banner over it (systems/detour.gd)
+	taken.append(Vector2(300.0, Detour.DRAC_DOOR_Y))
+	taken.append(Vector2(300.0, Detour.DRAC_DOOR_Y - 56.0))
 	var y := -300.0
 	while y > m.GATE_Y + 260.0:
 		for x: float in [300.0, 980.0]:

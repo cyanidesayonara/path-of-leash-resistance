@@ -84,10 +84,13 @@ const FOOTPRINT := {"kid": Vector2(28.0, 62.0), "statue": Vector2(30.0, 30.0), "
 	"rider": Vector2(24.0, 24.0), "cook": Vector2(20.0, 20.0), "kitesurfer": Vector2(24.0, 24.0), "sketcher": Vector2(24.0, 26.0), "instructor": Vector2(22.0, 22.0), "snorkeler": Vector2(24.0, 24.0), "haggler": Vector2(26.0, 24.0), "gladiator": Vector2(26.0, 26.0), "farmer": Vector2(24.0, 24.0), "balloon": Vector2(24.0, 28.0), "florist": Vector2(24.0, 24.0),
 	"horchatero": Vector2(24.0, 24.0), "muralist": Vector2(24.0, 24.0), "caroler": Vector2(24.0, 24.0), "barber": Vector2(24.0, 24.0)}
 
-# What each of them says, as people talk, each line starting with a capital. "dare" always names
-# the numbers as "N tricks in N seconds", and the bubble adds TAKE while the dare waits
-# for a bark; "won" says a harder one is coming and "lost" that she can try
-# again, in so many words. AGAIN, COUNT and LAST are the same for everyone.
+# What each of them says, as people talk, each line starting with a capital.
+# "idle" invites her, and is also all the bubble says while a dare is on offer:
+# the card carries the terms and the key (second grand review, finding 5).
+# "dare" names the numbers as "N tricks in N seconds"; it is not said aloud
+# while the card is up. "won" says a harder one is coming and "lost" that she
+# can try again, in so many words. AGAIN, COUNT and LAST are the same for
+# everyone.
 const AGAIN := "Another go? %d tricks in %d seconds!"
 const COUNT := "%d more! Keep going!"
 const LAST := "One more trick!"
@@ -970,9 +973,9 @@ func _line() -> String:
 	var ch: Node = main.challenge if main != null else null
 	var mine: bool = ch != null and main.challenge_giver == self
 	if mine and String(ch.phase) == "offer":
-		var dare: String = I18n.of_english(AGAIN if bool(ch.retry) else String(said["dare"])) % [int(ch.target),
-			int(round(float(ch.duration)))]
-		return dare + " " + I18n.of_english(TAKE) if bool(ch.waiting) else I18n.of_english(GET_READY)
+		# the card carries the terms and the key; the bubble only taunts
+		# (second grand review, finding 5)
+		return I18n.of_english(String(said["idle"])) if bool(ch.waiting) else I18n.of_english(GET_READY)
 	if mine and String(ch.phase) == "live":
 		var left := int(ch.target) - int(ch.count)
 		return I18n.of_english(COUNT) % left if left > 1 else I18n.of_english(LAST)

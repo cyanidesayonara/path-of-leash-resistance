@@ -661,45 +661,7 @@ static func _botons(b: ShapeBatch, r: Rect2) -> void:
 	b.line(Vector2(r.position.x, r.position.y + r.size.y * 0.5), Vector2(r.end.x, r.position.y + r.size.y * 0.5), Color(0.0, 0.0, 0.0, 0.12), 1.0)
 
 
-static func _draw_drac_forecourt(m: Node2D, b: ShapeBatch) -> void:
-	var dp: Vector2 = m.detour_door_pos
-	var depth: float = m.ZEBRA_DEPTH
-	var z0 := dp.y - depth * 0.5
-	var z1 := z0 + depth
-	var e0: Vector2 = m.walk_edges(z0)
-	var e1: Vector2 = m.walk_edges(z1)
-	var f0: Vector2 = m.frontage(z0)
-	var f1: Vector2 = m.frontage(z1)
-	var top_l: float = f0.x + m.ROAD_PAVEMENT
-	var bot_l: float = f1.x + m.ROAD_PAVEMENT
-	var width: float = e0.x - top_l
-	if width < 30.0:
-		return
-	# a zebra over the side road from the building pavement to the gallery
-	# door, sheared with the road where it bends round the plaça, the kerb
-	# dropped flush at both ends, the traffic's stop lines
-	var white := Color(0.95, 0.94, 0.90, 0.92)
-	var n := maxi(2, roundi((width / 14.0 - 1.0) * 0.5))
-	var bar := width / (float(n) * 2.0 + 1.0)
-	for i in range(n):
-		var zx := bar * (float(i) * 2.0 + 1.0)
-		b.quad(Vector2(top_l + zx, z0), Vector2(top_l + zx + bar, z0),
-			Vector2(bot_l + zx + bar, z1), Vector2(bot_l + zx, z1), white)
-	for kx: Vector2 in [Vector2(top_l, bot_l), Vector2(e0.x, e1.x)]:
-		b.quad(Vector2(kx.x - 2.0, z0 - 4.0), Vector2(kx.x + 2.0, z0 - 4.0),
-			Vector2(kx.y + 2.0, z1 + 4.0), Vector2(kx.y - 2.0, z1 + 4.0), m.XING_KERB)
-	for sy: float in [z0 - 12.0, z1 + 12.0]:
-		var se: Vector2 = m.walk_edges(sy)
-		var sf: Vector2 = m.frontage(sy)
-		var sl: float = sf.x + m.ROAD_PAVEMENT + 2.0
-		b.rect(Rect2(sl, sy - 2.0, se.x - sl - 2.0, 4.0), Color(0.92, 0.90, 0.84, 0.85))
-
-
-static func draw_scenery(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
-	if not m.detour_active and m.detour_door_pos != Vector2.ZERO:
-		var dy: float = m.detour_door_pos.y
-		if dy > vt - 140.0 and dy < vb + 140.0:
-			_draw_drac_forecourt(m, b)
+static func draw_scenery(m: Node2D, b: ShapeBatch, _vt: float, vb: float) -> void:
 	if vb > float(m.START_Y) + 10.0:
 		var kerb_y := float(m.HOME_Y) - 26.0
 		var apron_bot := float(m.HOME_Y) + 40.0
