@@ -625,6 +625,7 @@ var skill_leaps := 0
 var leap_t := 0.0
 # the hop (systems/hop.gd)
 var hop_cd := 0.0
+var hop_buf := 0.0
 var hop_was_air := false
 var hop_held := false
 var hop_over: Array = []

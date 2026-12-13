@@ -18,6 +18,7 @@ const MEDIUM := 1
 
 const AIR_S := 0.34            # time off the ground, every dog alike
 const REST := 0.25             # after landing, before the next
+const BUFFER_S := 0.12         # input buffer so a tap just before landing still hops
 const ZOOM_MULT := 1.3         # the zoomies carry her further, never higher
 const AGILITY_PX := 5.0        # length each agility level adds
 const TAUT_FROM := 0.5         # a hop away on a leash tauter than this...
@@ -85,15 +86,19 @@ static func can_hop(m: Node2D) -> bool:
 	return true
 
 
-# Every frame, before the dog moves: a press starts a hop.
+# Every frame, before the dog moves: a press starts a hop (buffered over BUFFER_S).
 static func tick(m: Node2D, delta: float) -> void:
 	m.hop_cd = maxf(0.0, float(m.hop_cd) - delta)
+	m.hop_buf = maxf(0.0, float(m.hop_buf) - delta)
 	# its own press edge: a tap hops once, a held button does not repeat, and
 	# no physics frame can miss the press
 	var down := Input.is_action_pressed("hop")
 	var pressed := down and not bool(m.hop_held)
 	m.hop_held = down
-	if pressed and can_hop(m):
+	if pressed:
+		m.hop_buf = BUFFER_S
+	if float(m.hop_buf) > 0.0 and can_hop(m):
+		m.hop_buf = 0.0
 		start(m)
 
 
@@ -135,9 +140,13 @@ static func start(m: Node2D) -> void:
 	dog.air_vel = dir * (travel / AIR_S)
 	dog.air_h = float(reach_of(key)[2])
 	dog.facing = dir
+	dog.hop_puff_t = 0.22
 	m.hop_was_air = true
 	m.hops = int(m.hops) + 1
-	Sfx.play("whoop", 1.5, -12.0)
+	if bool(plan.get("too_tall", false)) and travel < length * 0.6:
+		Sfx.play("bump", 1.35, -14.0)
+	else:
+		Sfx.play("whoop", 1.5, -12.0)
 
 
 # How much of a hop's length a taut leash leaves her: a hop away from your
@@ -169,6 +178,7 @@ static func sweep(m: Node2D, from: Vector2, dir: Vector2, length: float, key: St
 	var last_clear := 0.0
 	var entered := {}
 	var over: Array = []
+	var too_tall := false
 	var s := 0.0
 	var travel := length
 	while s <= length + 0.01:
@@ -177,7 +187,8 @@ static func sweep(m: Node2D, from: Vector2, dir: Vector2, length: float, key: St
 		var blocked := false
 		for hit: Dictionary in space.intersect_shape(q, 16):
 			var body: Object = hit["collider"]
-			if clears(key, class_of(body)):
+			var cls := class_of(body)
+			if clears(key, cls):
 				if is_ledge(body):
 					# A ledge is hoppable AND landable (to mount and grind):
 					# pass over its collider without cutting the hop short.
@@ -188,6 +199,8 @@ static func sweep(m: Node2D, from: Vector2, dir: Vector2, length: float, key: St
 					if not entered.has(body):
 						entered[body] = s
 			else:
+				if cls >= 0:
+					too_tall = true
 				blocked = true
 		if blocked:
 			# a run stops against it, and so does a hop: but never inside
@@ -208,7 +221,7 @@ static func sweep(m: Node2D, from: Vector2, dir: Vector2, length: float, key: St
 	for b: Object in over:
 		if is_ledge(b) or float(entered[b]) < travel:
 			kept.append(b)
-	return {"travel": travel, "over": kept}
+	return {"travel": travel, "over": kept, "too_tall": too_tall}
 
 
 static func land(m: Node2D) -> void:
@@ -218,6 +231,7 @@ static func land(m: Node2D) -> void:
 			dog.remove_collision_exception_with(b)
 	m.hop_over = []
 	m.hop_cd = REST
+	dog.hop_puff_t = 0.22
 	Sfx.play("grunt", 1.9, -18.0)
 	mount_rail(m)
 
