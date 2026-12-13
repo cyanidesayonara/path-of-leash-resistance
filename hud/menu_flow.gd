@@ -850,6 +850,7 @@ static func reload(m: Node2D) -> void:
 
 # Straight from the first walk into the first real one: no menu between.
 static func to_first_walk(m: Node2D) -> void:
+	PortalSdk.gameplay_stop()
 	Game.level_id = "barri"
 	Game.quick_start = true
 	reload(m)

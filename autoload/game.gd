@@ -1386,7 +1386,11 @@ func _process(delta: float) -> void:
 # CrazyGames' SDK came up after the records were read from the browser's
 # file: its saved records win, unless this session has already saved.
 func portal_records_arrived() -> void:
-	if _saved_this_session or PortalSdk.data_get(PortalSdk.RECORDS_KEY) == "":
+	if _saved_this_session:
+		return
+	if PortalSdk.data_get(PortalSdk.RECORDS_KEY) == "":
+		if portal_landed:
+			save_records()
 		return
 	load_records()
 	apply_settings()
@@ -1493,7 +1497,8 @@ func portal_first_launch(portal: bool, plain_launch: bool) -> bool:
 	level_id = "tutorial"
 	quick_start = true
 	intro_seen = true
-	save_records()
+	if not PortalSdk.is_crazygames() or PortalSdk.data_ready():
+		save_records()
 	return true
 
 

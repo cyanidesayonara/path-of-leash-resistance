@@ -119,6 +119,27 @@ func _run() -> void:
 	game.portal_records_arrived()
 	_check(int(game.records["barri"].stars) == 2, "...but never over a save made this session")
 
+	# 6b. Returning player on a fresh browser: portal_first_launch before SDK.init()
+	# must not block cloud records from loading when data_ready() flips true
+	game._reset_persisted_state()
+	game._saved_this_session = false
+	SDK._test_data_ready = false
+	SDK._test_data["records"] = saved
+	_check(game.portal_first_launch(true, true), "first launch sets quick_start before data is ready")
+	_check(not game._saved_this_session, "...without marking the session saved before cloud data arrives")
+	SDK._test_data_ready = true
+	game.portal_records_arrived()
+	_check(int(game.records["barri"].stars) == 3, "...so cloud records still load when SDK.init() finishes")
+	# And for a genuinely new player (empty cloud), portal_landed is persisted once ready
+	game._reset_persisted_state()
+	game._saved_this_session = false
+	SDK._test_data.clear()
+	SDK._test_data_ready = false
+	game.portal_first_launch(true, true)
+	SDK._test_data_ready = true
+	game.portal_records_arrived()
+	_check(SDK.data_get("records").contains("portal_landed=true"), "new player's portal_landed is saved once Data is ready")
+
 	# 7. Mute: the portal's setting and an ad both mute, over the game's volume
 	game.vol_master = 0.8
 	game.apply_settings()
