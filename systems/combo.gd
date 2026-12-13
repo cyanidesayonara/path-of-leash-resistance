@@ -14,7 +14,8 @@ const WINDOW := 4.0
 # the tricks: everything else that scores is business
 const TRICKS := ["POLE SWING", "FLING", "SLINGSHOT", "SAVE", "BRACED", "AIR CATCH",
 	"AGILITY", "CLOSE SHAVE", "WALKWAY",
-	"LEDGE RUN", "HEDGE RUN", "BENCH GRIND", "WALL WALK", "HANDRAIL",
+	"LEDGE RUN", "LEDGE GRIND", "HEDGE RUN", "BENCH GRIND", "WALL WALK", "HANDRAIL",
+	"BARRIER RUN", "SCAFFOLD RUN", "BALUSTRADE RUN", "PARAPET RUN",
 	"FIGURE EIGHT", "THREAD THE NEEDLE"]
 const MAX_LABELS := 4  # trick names kept in the display string
 const BONUS_CAP := 40
