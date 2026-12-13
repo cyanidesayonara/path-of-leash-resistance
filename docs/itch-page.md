@@ -180,6 +180,7 @@ changelog.d. The Store's What's new is the short form of this.
 - Signs on the ground, under the leash: a ring round your human fills saffron to red as their patience runs down and closes in on them through the "Hey!", their phone events close a white ring, the "Ooh!" dash shows chevrons where they will bolt, and the reel's "Click!" shows the leash's next length. Her mood is a ring under her, and each mood marks what answers it: barky rings what is worth chasing (chases score double), scared rings your human's feet to hide by, tired outlines the nearest shade.
 - Your human's temper reaches red: a firm haul brings the "Hey!" in about three seconds, and tugging on and off adds up.
 - Dig in as your human dashes off and the leash snaps tight and yanks them back from a passing bike ("Whoa there!").
+- Cleaner whirls and flings: your human orbits the way the leash runs round the post, arms on your own pull, releases before the rope winds back on and flies free of the post.
 - The reel answers her manners: cross, your human reels her in; pleased, they let some out. It no longer clicks at random.
 - Combos for everything: every dodge is a trick, and a sniff, a mark or a hello starts a chain or adds a link, each kind once a chain.
 - Every walk without a chase or a boss has one moment that sets a mood off: a cat hissing from El Barri's wall, thunder in the downpour, the cathedral bell in El Gòtic, the climb to Montjuïc's castle.

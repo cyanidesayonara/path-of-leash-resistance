@@ -1200,6 +1200,7 @@ const T := {
 	"w_thread_the_needle": {"en": "THREAD THE NEEDLE!", "ca": "PER L'ULL DE L'AGULLA!", "es": "¡POR EL OJO DE LA AGUJA!"},
 	"w_bark_at_him": {"en": "BARK AT HIM!", "ca": "BORDA-LI!", "es": "¡LÁDRALE!"},
 	"w_here_another_one": {"en": "Here, another one!", "ca": "Té, una altra!", "es": "¡Toma, otra!"},
+	"w_busy_dog_thing": {"en": "BUSY DOG! 1 THING  +%d", "ca": "GOS ATAREAT! 1 COSA  +%d", "es": "¡PERRO OCUPADO! 1 COSA  +%d"},
 	"w_busy_dog_things": {"en": "BUSY DOG! %d THINGS  +%d", "ca": "GOS ATAREAT! %d COSES  +%d", "es": "¡PERRO OCUPADO! %d COSAS  +%d"},
 	"w_the_call_s_over": {"en": "THE CALL'S OVER", "ca": "FI DE LA TRUCADA", "es": "SE ACABÓ LA LLAMADA"},
 	"w_fell_off": {"en": "FELL OFF!", "ca": "HA CAIGUT!", "es": "¡SE CAYÓ!"},

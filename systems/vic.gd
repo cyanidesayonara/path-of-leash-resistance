@@ -161,7 +161,7 @@ const STREET_LAMPS: Array[Vector2] = [
 const PLANE_TREES: Array[Vector2] = [
 	Vector2(430.0, -950.0), Vector2(850.0, -1100.0), Vector2(450.0, -1900.0),
 	Vector2(830.0, -2050.0), Vector2(470.0, -4400.0), Vector2(810.0, -4600.0),
-	Vector2(560.0, -4800.0), Vector2(720.0, -4900.0),
+	Vector2(455.0, -4880.0), Vector2(720.0, -4900.0),
 ]
 
 const PILONES: Array[Vector2] = [
@@ -331,7 +331,7 @@ static func build(m: Node2D) -> Array:
 	m.benches = Array([
 		Vector2(420.0, -1200.0), Vector2(860.0, -1680.0),
 		Vector2(500.0, -2500.0),
-		Vector2(520.0, -4480.0), Vector2(760.0, -4620.0), Vector2(600.0, -4780.0),
+		Vector2(520.0, -4480.0), Vector2(760.0, -4620.0), Vector2(500.0, -4740.0),
 	], TYPE_VECTOR2, &"", null)
 
 	# mark spots: arcade columns + bridge parapet ends + meadow post
@@ -341,8 +341,8 @@ static func build(m: Node2D) -> Array:
 	marks.append(Vector2(520.0, -3600.0))
 	marks.append(Vector2(760.0, -3900.0))
 	marks.append(Vector2(640.0, -4700.0))
-	# by the cathedral's west wall, out on the square
-	marks.append(Vector2(696.0, -2600.0))
+	# by the cathedral's west wall, clear of the wall so walkers pass cleanly
+	marks.append(Vector2(650.0, -2600.0))
 
 	var snacks: Array[Vector2] = [
 		Vector2(580.0, -1100.0), Vector2(700.0, -1650.0),

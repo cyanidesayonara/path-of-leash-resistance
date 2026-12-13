@@ -104,6 +104,7 @@ dog walking
 - A hop button (V / X): hop bollards, puddles and onto ledges to grind. Pee moved to Y and poop to RB on a pad.
 - Signs on the ground: a ring round your human fills as their patience runs low, their "Ooh!" dash shows where they will bolt and each mood rings what it wants.
 - Dig in as your human dashes off and the leash yanks them back from a passing bike.
+- Wind your human around a post and they whirl the way the leash runs, arming on your pull and flying free on release.
 - Combos for everything: every dodge is a trick, and a sniff then a mark starts a chain.
 - Every walk has a moment that sets a mood off: a cat on a wall, thunder, a cathedral bell.
 - The reel answers her manners: pull politely for more leash, haul and it shortens.

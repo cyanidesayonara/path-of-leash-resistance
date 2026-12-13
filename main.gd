@@ -10935,7 +10935,8 @@ func _tick_call(_delta: float) -> void:
 			var bonus := 3 + call_haul * 2
 			bones += bonus
 			Sfx.play("star", 1.05)
-			feed.say(I18n.t("w_busy_dog_things") % [call_haul, bonus], EventFeed.Tone.GOOD)
+			var busy_txt := I18n.t("w_busy_dog_thing") % bonus if call_haul == 1 else I18n.t("w_busy_dog_things") % [call_haul, bonus]
+			feed.say(busy_txt, EventFeed.Tone.GOOD)
 			_update_hud()
 		else:
 			feed.say(I18n.t("w_the_call_s_over"), EventFeed.Tone.BAD)
