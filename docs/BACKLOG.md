@@ -10,7 +10,7 @@ awaits acceptance.
 Each item says what done looks like. "Checks" are machine checks that must
 pass; "Feel" is what Santtu plays to accept it.
 
-Last updated 2026-12-09.
+Last updated 2026-12-13.
 
 ## Now: 1.83, the core mechanics to the standard of the rest
 
@@ -189,19 +189,28 @@ CrazyGames portal build.
    the post half a second later, none left pinned (29 of 150 were clear
    before). Left on the leash, if play asks: POLR 2's hand that follows the
    leash round the body, and a quicker heave over furniture. When Santtu
-   says it is in good shape: re-run the full CI by hand
-   (`gh workflow run ci.yml --ref main`), move the tag to a green main only
-   when he says, check the release, then the Store (`store-submit.yml`,
-   `update_draft`, check, `submit`).
+   accepted the leash on 2026-12-13, a third review pass landed PR 854 (Vic's
+   two snag pockets widened, 46 of 50 non-boss walks now finish with 0 stalls;
+   singular `BUSY DOG! 1 THING`; 1.83 whirl notes) and PR 855 (CrazyGames
+   cloud-save timing and game-over `gameplay_stop`). Full CI on `0819b2f1`
+   passed across all three shards; `v1.83` was moved to `0819b2f1` on
+   2026-12-13, published to itch (`html5` + `windows`) and GitHub Releases
+   (with `leash-resistance-crazygames.zip` and `1.83.0.0` MSIX), deployed to
+   the website (PRs 857 and 858: feature/news cards and re-filmed whirl clip),
+   and submitted to the Microsoft Store (`store-submit.yml` `update_draft` +
+   `submit`).
 10. **CrazyGames portal build:** a separate export with their Godot SDK
    (gameplay start/stop, the Data module for saves, their mute setting), the
    first download under 50 MB (20 MB for their mobile homepage), covers at
    1920x1080, 800x1200 and 800x800, silent 15-20 s previews in 1080p
    landscape and portrait (`tools/site_clips.gd` can film them). Basic
    launch first; whether the Full launch carries their ads is Santtu's.
-   The SDK side is in (PR 850: the SDK now starts, which it never did; saves
-   go to the Data module; their mute wins). Left: the covers and the
-   previews, then submitting the Basic launch (`docs/crazygames.md`).
+   Done in repo: SDK init/Data/mute (PR 850), cloud-save timing and game-over
+   `gameplay_stop` (PR 855), `leash-resistance-crazygames.zip` attached to
+   `v1.83`, cover generator `tools/make_crazygames_covers.gd` (PR 856), and
+   covers + silent 17.6 s landscape/portrait previews rendered in `build/`.
+   Left: Santtu's QA Tool check (with Progress Save on) and Basic launch
+   upload in the CrazyGames Developer Portal (`docs/crazygames.md`).
 
 ## Now: chases and bosses that live in their world
 
@@ -324,10 +333,7 @@ standard as the rest of the game.
 
 ## Housekeeping
 
-- 29 old worktrees hold commits that never reached main (or uncommitted
-  changes): `git worktree list` from the main checkout. Santtu decides
-  whether any of them is worth anything before they go. Never remove one
-  without first checking it for junctions (memory: no-godot-junctions).
+- All 34 old worktrees and 208 stale local branches were pruned on 2026-12-13.
 - Loose `handover-*.md`, `agent-prompts-*.md` and before/after PNGs in the
   checkout root are untracked; this file replaces them.
 
