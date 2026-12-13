@@ -2,6 +2,609 @@
 
 Append-only session history, newest first.
 
+## 2026-12-13 - Website feature and release-notes cards
+
+- Upgraded the website's "On the walk" feature list and "What's new" section from plain bullet lists into responsive Trencadís cards with bold lead-ins and animated inline SVG icons (`tools/site_copy.py`, `site/style.css`), regenerated across English, Catalan and Spanish.
+
+## 2026-12-13 - Website: uniform card borders and updated whirl clip
+
+- Removed one-sided colored accent borders from `.feat-card` and `.news-card` in `site/style.css` so they match the uniform print-poster border and offset shadow of the rest of the site.
+- Re-filmed `site/img/play-whirl.webp` ("02 · Win the leash") on `v1.83` so the committed clip shows the fixed whirl spinning the right way round the tree.
+
+## 2026-12-13 - Pre-1.83 polish: Vic snag pockets, singular BUSY DOG and 1.83 notes
+
+- Vic: widened two snag pockets that could trap your human on the walk out — the mark post by the cathedral's west wall sits clear of the wall (650, -2600), and the meadow bench and plane tree sit well clear of each other and the path.
+- "BUSY DOG! 1 THING" now uses the singular in English, Catalan and Spanish when you sneak in one thing during a phone call.
+- Added the whirl and fling improvements to the 1.83 release notes in `store/listing.md` and `docs/itch-page.md`.
+
+## 2026-12-13 - A flung human flies free of the post
+
+- After a fling, your human flies free of the leash for 0.4 s while the coil
+  slides off the post: no pull back along the leash, no braking of the
+  flight, and the stretch the leash allows is taken out of the dog's end
+  instead (yanked along behind). All three used to pull a flung human
+  straight back to the post the leash was still on, so the fling died there.
+- A post can be whirled from 120 px, not 70, when the leash runs straight
+  from your human's hand to it: a wound leash could hold them just out of
+  reach, and they stood there with no whirl for good (El Port).
+- `tools/leash_audit.gd` over all 55 walks: 142 whirls, all the right way and
+  flung; 141 clear of the post half a second later (132 with the leash off
+  it too); none left standing pinned beside it (30 before). It now judges a
+  post clear by rope points lying against it, counts only stand-stills by the
+  post, and takes `--pole=X,Y` and `--sense=1` to replay one post.
+- `tests/test_whirl_guided.gd`: a flung human covers their launch speed's
+  distance while the leash is still round the post, and the leash holds them
+  again after.
+
+## 2026-12-13 - CrazyGames cloud-save timing and game-over gameplayStop
+
+- CrazyGames: a returning player opening the game on a fresh browser no longer has their cloud save blocked by `portal_first_launch` saving before `SDK.init()` finishes; `portal_landed` now persists once the Data module is ready if no cloud save exists.
+- CrazyGames: losing a walk (`_death`) and leaving the tutorial for the first walk (`to_first_walk`) now call `PortalSdk.gameplay_stop()` immediately.
+- Fixed a duplicate word ("snow snowcat") in `README.md`.
+
+## 2026-12-13 - CrazyGames cover generator
+
+- Added `tools/make_crazygames_covers.gd` to render the three CrazyGames storefront covers (`1920x1080` landscape, `800x1200` portrait and `800x800` square, title text only, full-bleed, no borders) into `build/crazygames-covers/` from the same vector dog and lettering as the icon and Store art.
+- Documented the cover command in `docs/crazygames.md`.
+
+## 2026-12-12 - Your human whirls the way the leash pulls
+
+- A whirl now goes round the way the leash runs round the post from your
+  human's hand, the way that unwinds it. It was sent by the turning of the
+  rope's last few points, which on about half of all wound leashes pointed
+  the other way: your human spun against the leash's pull (the website's
+  whirl clip showed it), winding it on until it slipped.
+- The orbit's length is sized by the same measure: how far the leash runs
+  round the post.
+- `tests/test_whirl_guided.gd`: the dog winds a leash round a post each way,
+  from five places and four lengths of coil; orbiting the way the whirl is
+  sent unwinds more than the other way on all 40 (the old measure: 23).
+- A whirl is yours to start: it arms while she pulls away from the leash
+  herself, with it stretched and running three quarters of a turn or more
+  round a real post by your human (as PoLR 2 does). It used to ask as well for
+  two measures of the rope's turning that passed on few frames of even a
+  leash wound a turn and a half, so most wound posts never whirled. Over every
+  walk's posts: whenever she wound one and pulled, it whirled 135 times in 139.
+- Your human flies free. The fling used to wait up to 0.6 of a turn past the
+  wound amount for a launch at the dog, winding the leash back on the other
+  way: the fling died on the spot and the leash held your human against the
+  post. It now waits mostly before that point. Clear of the post half a
+  second after the fling: 142 of 156, up from 29 of 150.
+- `tools/leash_audit.gd`: winds real posts on every walk with real input and
+  reports whether each whirled, which way, and whether your human got clear.
+
+## 2026-12-12 - The second grand review's small fixes
+
+- The mood that makes her hard to steer is WILD ("WILD! HARD TO STEER"),
+  no longer a second ZOOMIES row under the ZOOMIES meter on the vitals card.
+- An end card clears the shouts: "GROUP HUG!" is no longer drawn across Les
+  Atraccions' loss card.
+- A dare is said once. While it is on offer, the giver's bubble only invites
+  her ("Hey, dog! Want a dare?"); the card carries the terms and the key.
+- Over every off-leash gate, OFF LEASH stands clear of the square's name
+  under it. At Els Encants it was written over PLAÇA DELS ENCANTS.
+- La Cremada's and La Molina's threats write CRUNCH at most every three
+  seconds (the sound plays every time), and other dogs' barks are written
+  WOOF! half as often (every bark is still heard).
+- La Rambla: El Drac's gallery is a pavilion standing on the promenade, on
+  a straight stretch past the bend round the plaça (y -2000), with its door
+  facing the walk, where before it hung half over the road at a zebra
+  crossing that ran into its side. It is solid and the leash catches on it,
+  its banner reads in full, and no plane tree stands over it.
+
+## 2026-12-12 - Release notes for 1.83
+
+- `store/listing.md`: What's new for 1.83 in English, Catalan and Spanish
+  (the hop, ground signs, combos, walk moods, the reworked First Walk,
+  fairer early walks, leashes that let go, stuck spots fixed, less text);
+  the certification notes lead with 1.83 and name the hop and the new pee
+  button; the description's grind is reached with a hop.
+- `docs/itch-page.md`: the long form, "What's new in 1.83".
+
+## 2026-12-12 - Walkers steer round the walkway and escalator railings
+
+- The railings made solid on 2026-12-10 (L'Estació's moving walkway, the
+  escalators on Montjuïc, at El Carmel and at Plaça d'Espanya) were bodies
+  but not in the walkers' list of things to route round, so tourists and
+  other pairs could walk into them. One list (`LevelBuild.balustrade_rects`)
+  now builds the bodies and the walkers' blockers. This failed main's full
+  CI run (`test_npc_clear_of_solids`).
+
+## 2026-12-12 - Furniture lets your human go
+
+- A leash caught on furniture alone (a bench, a terrace table or chair, a
+  parasol, a bin, a stall) that has held your human still for three seconds
+  is lifted clear of the furniture for half a second, as a person lifts a
+  leash off a bench, and the walk goes on. A snag with a pole in it keeps
+  its grip, for the vault and the whirl.
+- Second grand review, finding 2: El Poble's bench held your human for over
+  two minutes on every pass, and La Rambla's café terrace held them on the
+  way home in 2 of 12 runs.
+- Test: `tests/test_furniture_lets_go.gd`.
+
+## 2026-12-12 - Holes on the first walks only trip your human
+
+- On the first twelve walks (through Les Obres) every open manhole and
+  cellar hatch only trips your human: a crack, a fall, out of the hole, and
+  its cover goes back on. None ends the walk. Later walks still forgive only
+  the first. Les Obres' trench is unchanged.
+- La Rambla, the second walk a new player sees, has three holes in place of
+  ten: two manholes and one cellar hatch, well apart.
+- Second grand review, finding 1: a beginner lost La Rambla to a second
+  manhole in 2 of 10 runs; in 12 runs now, none.
+
+## 2026-12-12 - CrazyGames: saves in their Data module, their mute obeyed, the SDK started
+
+- On the CrazyGames build the records are saved to CrazyGames' Data module
+  (kept with the player's account) as well as the browser, and read from it
+  first. If the SDK comes up after the title, its records are taken unless
+  this session has already saved.
+- CrazyGames' mute setting mutes the game over its own volume, and follows
+  it when changed. An ad mutes the game only once it starts.
+- The SDK's init waited for nothing: called from the page head, before the
+  body existed, it threw and the SDK never started, so no gameplay event
+  reached CrazyGames. It now waits for the page.
+- No change on itch, the Store or desktop.
+- `tests/test_portal_sdk.gd`: the Data module round trip and limit, which
+  save wins, late records, and every way the game is muted.
+
+## 2026-12-12 - El Carmel's cannons let go, and early holes spare the phone
+
+- El Carmel's three cannon parapets catch the leash at their own width, and
+  as furniture: a wrap on one that holds your human still lets go after
+  three seconds. They are wider than a whirl's reach, so a wrap on the
+  summit's parapet used to hold your human for over a minute. The walk bot
+  finished 14 of 15 runs with this change; before, it stalled there in 3 of
+  4.
+- On the first twelve walks a hole never takes the phone's last bar: your
+  human still trips and falls, but with no crack. Otherwise the third hole
+  on a walk would end it after all.
+
+## 2026-12-12 - The walkers' catalog test counts the walk's own solids
+
+- `tests/test_bypasser_route.gd` built a bare main on its default walk, La
+  Rambla, whose gallery pavilion is now a solid the walkers route round, and
+  expected exactly the fixture's eleven blockers. It counts the walk's own
+  solids too, and finds the pond by its id rather than by its place in the
+  list. This failed v1.83's full run.
+
+## 2026-12-11 - Cleanups from the project review
+
+- No change to the game: the behaviour snapshot is byte-identical.
+- `main.gd` loses 24 functions nothing called: 19 forwarders left behind by
+  the module splits, the old one-tree drawers for broadleaves and the
+  forest (the woods layer draws them now), `_nearest_pole_to` and
+  `_update_goal_card`.
+- `test_churro_cart.gd`, never run by CI since it was written, joins the
+  list in `tests/ci.d/cremada.txt`.
+- `AGENTS.md` names v1.82 as the last tag. `HANDOVER.md`, a sitrep from
+  1.67, is gone; `docs/BACKLOG.md` is the one list of what is next.
+- `PROJECT.md` records the releases since 1.73, 1.83 as the hop and the
+  polish and then CrazyGames, the art staying the Trencadís look drawn in
+  code in place of the watercolor plan, and Phase 2 as done.
+- A `LICENSE` says what was always meant: all rights reserved, the fonts
+  under the SIL Open Font License and the Godot Engine under MIT.
+
+## 2026-12-10 - P pauses in the browser, and keys are named as labelled
+
+- In the browser, P pauses a walk instead of Escape, which also leaves
+  fullscreen there. Escape still goes back in the menus. The desktop game
+  keeps Escape.
+- Keys were always bound by position, so an AZERTY or QWERTZ keyboard
+  played right, but the prompts named the QWERTY letters. They now name
+  the key's own label: from the system on desktop, and in the browser
+  from its keyboard map (Chromium) or from the keys pressed so far.
+  `--key-layout=QAAQWZZW` shows a layout for screenshots.
+
+## 2026-12-10 - The web build's soundtrack downloads after the game starts
+
+- The baked soundtrack (22 MB) is no longer in the web builds' first
+  download. It is its own `music.pck`, fetched beside the game: at launch
+  on itch and the website, and on CrazyGames once the first walk begins,
+  since the portal counts what loads before play. The tests and tools are
+  left out of the web pack too.
+- The first download goes from about 70 MB to 46 MB (about 16 MB
+  compressed), within CrazyGames' 50 MB and 20 MB marks.
+- While the pack is on its way no track is synthesized, so a slow
+  connection starts in silence rather than in stutter. If it fails, the
+  tracks are synthesized as before.
+
+## 2026-12-10 - Every walk has a moment that sets a mood off
+
+- Moods were rare outside the chases. Now each of the 39 walks without a
+  chase or a boss has one thing of its own, once, part way out: a cat
+  hissing from El Barri's wall, thunder in the downpour, the cathedral bell
+  in El Gòtic, a train's horn at L'Estació, gulls on the Passeig, room to
+  run on Llevant's dog beach, the climb to Montjuïc's castle.
+- It is heard, and the mood's own toast names what set it off ("BARKY! A
+  CAT ON THE WALL", "TIRED! THE CLIMB"), over the hint for what helps.
+  Nothing is written over the dog.
+- Never in a walk's first 20 seconds, never over a mood already on.
+  Sarrià keeps its bells, and the chases and bosses their own fear.
+
+## 2026-12-10 - Tarragona: the way home from the square is clear
+
+- Augustus's podium sat so close under Plaça de la Seu's gate that
+  walking straight down the middle to leave stopped her a few pixels
+  short of the line home. It stands 80 px further into the old town now,
+  and the walk home starts as she passes the gate.
+
+## 2026-12-10 - A tangle pays only when she weaves it
+
+- Tangling another pair pays (+3, the shout, the combo, the tangle goal)
+  only when she crossed their leash line between owner and dog in the last
+  three seconds: she wove through them or circled them. Her leash usually
+  touches theirs on the way in, so a tangle already on pays as she finishes
+  going through.
+- A tangle that just happens to her as pairs pass is a sound and nothing
+  more: no score, no shout, no "Oh, sorry!".
+- The tangle goal says how: "Weave between a stranger and their dog".
+
+## 2026-12-10 - L'Estació: your human walks home beside the walkway
+
+- The moving walkway carries the way out. On the walk home your human
+  walked into its far end and stood there, held by the belt, for about
+  12 seconds, then rode against it. Going home they now keep beside it.
+  Past the walkway in 19 seconds instead of 31.
+
+## 2026-12-10 - Walkway and escalator railings are solid
+
+- The railings of L'Estació's moving walkway and of the escalators on
+  Montjuïc, at Els Búnquers and at Plaça d'Espanya were drawn but not
+  there: the dog and your human walked straight through them. They are
+  solid now, open only at the two ends, as L'Aeroport's and El Metro's
+  already were. The leash still lies over them, and the handrails still
+  grind.
+- Going home, your human walks beside Montjuïc's and Els Búnquers'
+  escalators as well as L'Estació's walkway, not down against them.
+- Els Búnquers' litter bin stood on the escalator's steps; it is by the
+  path's far edge now.
+
+## 2026-12-10 - The reel answers her manners, benches let go, no early urge
+
+- Your human's reel no longer clicks at random. Cross (patience under
+  0.6), they reel her in; pleased (0.9 or more), they let some out; in
+  between it stays put. Never while she swings round a post: a click due
+  then waits until she is off it.
+- Benches, stalls and tables grip the rope less than posts, so a leash
+  wound on a bench slips free under a pull instead of holding a pair still
+  for seconds. Played on El Barri's benches, eight runs each: held still
+  20 s in all before, 12 s now; she got about 100 px past the bench
+  before, about 340 px now.
+- The call of nature never comes in a walk's first 15 seconds, however
+  fast she runs.
+
+## 2026-12-10 - Grand review: what the single walks came to
+
+- The review's notes on the single walks: Tarragona and Horta fixed, Santa
+  Llúcia and Els Encants needing no change, and El Mercat's stalls found
+  holding the pair, left for a walk pass of its own.
+
+## 2026-12-10 - The second grand review
+
+- `docs/grand-review-2.md`: the walk bot over all 55 walks once the final
+  round was in, with rendered runs of the walks that stalled or were lost
+  and shots at the smallest iframe size. Ten ranked findings and an order
+  for the fixes.
+
+## 2026-12-10 - A new player on CrazyGames lands in the First Walk
+
+- On the CrazyGames build, a new player's first launch goes straight into
+  the First Walk: no film and no menus in front of it, as the portal's full
+  launch asks. Once, ever, and only for a player with no First Walk finished
+  and no stars; every later launch is the film and the title as before.
+  itch, the Store and desktop are unchanged.
+
+## 2026-12-10 - A mood's cause gets its own row
+
+- The toast that names what set a mood off puts the cause on a row of its
+  own, smaller and dimmer, between the mood and what helps: BARKY!, then
+  "A cat on the wall", then "Chases score double". Toasts without a cause
+  keep their two rows.
+
+## 2026-12-10 - El Mercat: the stall blocks' columns stand flush in their corners
+
+- Walking straight up or down the hall, the dog met the end of a stall
+  block, the leash pulled her along it toward your human in the aisle, and
+  she stopped in the pocket beside the corner column, which stood 16 px
+  proud of the end. Your human was held on the other side for minutes.
+  The iron columns now stand in the stalls' corners, flush with both
+  faces, so she slides round the corner and on. Held straight up or down,
+  the walk out takes 35 s and the walk home 38 s, where both stalled past
+  200 s; steering round either side still takes about 30 to 38 s.
+- `tests/test_mercat.gd` checks no column stands proud of its block, and
+  `tools/mercat_probe.gd` times the pair at each block with real input.
+
+## 2026-12-10 - One walk a chapter asks her to lead your human
+
+- A new goal, "Lead your human for 10 seconds", on El Barri,
+  L'Eixample, La Superilla, Sant Pau and Les Obres: one walk in each
+  chapter. It replaces a drink or a dropped-snacks goal there.
+- Only leading counts: a steady pull that draws your human across the
+  path without costing patience. Walking straight ahead pulls along the
+  path and earns a second or two; hauling hard enough to annoy them, or
+  holding them with a plant, earns nothing.
+
+## 2026-12-10 - Horta: your human follows her round the hedges
+
+- In the maze your human kept to their own side of each hedge block. A
+  dog who went round the other side held them both at the hedge's end,
+  and walking straight in took almost a minute. Now, once she is past a
+  block on one side, your human goes her way. The maze stays; the way
+  through is the one she picks. Straight through: 33 seconds instead of
+  54.
+
+## 2026-12-10 - The First Walk's basics are eight lessons
+
+- The basics are walk, lead, plant, hold, pee, sniff, zoomies and poop,
+  then the card that offers El Barri or the tricks. Played through with
+  real input they take about a minute.
+- Folded in: "the leash is real rope" is now part of the lead lesson,
+  pulling too hard costing patience part of the hold lesson (your human
+  keeps score there), and the slower-you-go nose part of the sniff lesson.
+- Barking at pigeons is no longer a lesson: the walks' pigeons already say
+  to creep up and bark. The First Walk has no pigeons and no snack now.
+- The stations are spaced over the same stretch, and the tricks after the
+  basics card are unchanged.
+
+## 2026-12-10 - The web build's first minutes have their music in the first download
+
+- The intro, the title, the menus, El Barri (the First Walk's and the first
+  walk's track), its dog park and the two stings are baked to `music/early`,
+  which the web builds keep in their first download (1.5 MB). Only the
+  other walks' tracks wait for `music.pck`, so a first visit is never
+  silent, even on a slow connection.
+- The first download is 47.8 MB, about 17.9 MB compressed, still within
+  CrazyGames' 50 MB and 20 MB marks.
+
+## 2026-12-10 - A walk forgives one hole, and the tramuntana is not a timer
+
+- The first open manhole or cellar hatch your human steps in on a walk trips
+  them instead of ending it: a crack, a fall back out of it ("NEARLY DOWN
+  THE HOLE! STEER CLEAR"), and it is shut after, drawn with its cover back
+  on. The next one ends the walk as before. Les Obres' trench, which has its
+  plank, still ends it at once.
+- Camí de Ronda: the first gust to reach your human only staggers them, and
+  after that a gust cracks the phone at most once every 30 seconds; the
+  others shove and stagger. Planting landward still holds every gust.
+
+## 2026-12-10 - The dare offer is one row
+
+- A dare on offer is now its title and one row: the bark key glowing,
+  "to take the dare", and what it pays. It used to be five lines and covered
+  a third of a small screen, over the kid who was saying the same thing.
+- The kid's bubble pitches the dare, and the live card still says what
+  counts as a trick and where to find one.
+
+## 2026-12-10 - Business starts a chain
+
+- A sniff, a mark, a hello or any other dog business can now start a combo
+  and add a link, each kind once a chain and up to x3: a sniff then a mark
+  is x2 on any walk. Barking over and over stays x1. Tricks still add a link
+  every time and are what push a chain past x3.
+- The tutorial's chain lesson still asks for two tricks back to back.
+
+## 2026-12-09 - No brink at the water's edge
+
+- She runs straight into the sea or a pond: no wobble first. Her ordinary trot
+  set one off, so every run into water on 25 walks wobbled her, wanted or
+  not. Manholes and cellars keep their brink, the warning before a fall that
+  ends the walk, and its tip now says hole.
+- Surviving a brink is no longer a combo trick (BALANCE still scores and
+  keeps a chain alive).
+- The First Walk loses its brink lesson; its pond stays to splash in.
+
+## 2026-12-09 - The First Walk, played through
+
+- A new lesson after "Dig in": **Hold them back.** Your human waits at the
+  station and every few seconds spots something, telegraphed like any
+  walk's "Ooh!" (the bubble, the closing ring, the chevrons). Dig in before
+  they go and they stumble back. Twice, counted on the card.
+- Tricks are practiced, not stumbled into once: tetherball, the ledge and
+  the brink each ask for two, and the card counts them ("2/2"), with
+  "NICE! ONCE MORE" between. Every lesson that lands pops "learned! +2".
+- A lesson counts only what is done while its card is up. "A good sniff"
+  used to pass on the sniff she had just finished at the pee bollard, and
+  "Chain them" on a combo left over from the brink; now each is done under
+  its own card.
+- "Nature calls" could not be done at its station: the urge only came
+  further up the path than the grass it points at. The lesson now brings
+  the urge on, keeps it from running out, and its card says to let your
+  human bag it.
+- "Swing around a post" says to run around the far side, along the arrows,
+  as the swing needs ("past the lamppost" sent a beginner straight by it).
+  A leash caught round the post without a swing says how out: "LEASH
+  CAUGHT! BACK AROUND THE POST".
+- "Easy does it" names the ring at your human's feet, not the storm cloud
+  that is gone.
+- The ledge lesson's stone ledge moved to the west side of the path, so
+  your human no longer walks into it on the way to the pond.
+- `tools/tutorial_play.gd` plays the whole First Walk through real input
+  the way a beginner reading each card would, and logs how long each
+  lesson took to land.
+
+## 2026-12-09 - The tricks, reviewed
+
+- `docs/trick-review.md`: every trick looked at against what the 55 walks
+  offer (`tools/trick_inventory.gd` counts their ledges, posts, water edges,
+  holes and bollards), with keep, change or cut and the order the changes
+  land: the water brink cut, every dodge a combo trick, the leash-caught hint
+  on every walk.
+
+## 2026-12-09 - Less text on screen at once
+
+- One shout at a time. A warning or a loss holds its line for a second
+  against a reward, which shows when it lets go, so praise never covers a
+  hazard's telegraph.
+- One passer-by line at a time; a second one while the first is fresh is
+  dropped.
+- Scores landing close together add onto one chip ("marked! +5").
+- No more than four pops over the world at once; past that, chatter goes
+  first, then sounds, then scores.
+
+## 2026-12-09 - Your human lets an unreachable poop lie
+
+- Sent to bag a poop they cannot get any closer to (wedged against
+  something, or held off by the leash) for 2.5 seconds, your human says
+  "Forget it." and walks on, leaving it where it lies. Before, they walked
+  at it forever and the walk could not be finished: the grand review's walk
+  bot found it on El Barri, with a poop dropped by the door past the finish.
+- Test: `tests/test_poop_chore_give_up.gd`.
+
+## 2026-12-09 - Leash caught, on every walk
+
+- When the leash is caught on a post or a bench and she pulls but gets
+  nowhere for two seconds, the shout says "LEASH CAUGHT! GO BACK AROUND IT",
+  once a walk. Until now only the First Walk said why she was held.
+
+## 2026-12-09 - The hop
+
+- A hop button: V, X on a pad (pee moves to Y, poop to RB), HOP on touch.
+  She hops a short way the way she is going, about a third of a second in
+  the air, and lands where she meant to.
+- Bollards are knee high: Millie, Bruna, Pipa and Duna hop them; Tito, Mochi
+  and Perla are too small. The leash is not lifted, so a cleared bollard
+  still catches it. Over a puddle she stays dry.
+- A hop onto a ledge is the way up for a grind, from any side; running along
+  one with the zoomies no longer mounts it. The First Walk's ledge lesson
+  and the tip say so.
+- A hop away from your human on a taut leash is pulled up short.
+
+## 2026-12-09 - The hop, designed
+
+- `docs/hop.md`: what the hop button is (a short tap hop, onto ledges and
+  over low things), what a dog can clear and what she never can, the rope
+  staying honest, each dog's reach, the controls, and the El Parc prototype
+  it will be proved on. Four questions for Santtu at the end.
+
+## 2026-12-09 - A hop and a review of the tricks, on the backlog
+
+- `docs/BACKLOG.md` 1.83 gains two items ahead of the CrazyGames build: a
+  hop button (a design note, then a prototype on one walk) and a review of
+  the brink, the ledge, the swing, tetherball, combos, moods, leading and the
+  reel's "Click!", with Claude's critique to start from.
+
+## 2026-12-09 - The grand review
+
+- `docs/grand-review.md`: the 1.83 grand review (backlog item 7), every
+  finding ranked by how much it hurts play, with keep, fix or cut, and a
+  proposed order for the final round.
+- `tools/walk_bot.gd` plays every walk with real input as a beginner would
+  (up the path, marking, hopping, off the leash, home to the door) and
+  writes down legs, stuck time, text on screen, shouts, pops, cracks, falls
+  and how the walk ended. The event feed and the pops layer count what they
+  show, for it.
+
+## 2026-12-09 - The grand review and the final round, on the backlog
+
+- `docs/BACKLOG.md` 1.83 gains a deep critical review of the whole game
+  (every mechanic, readability, difficulty, controls, release fit on
+  CrazyGames, Steam, itch and the Store, and similar games) and a final long
+  round of fixes and cuts from it, ahead of the CrazyGames build.
+
+## 2026-12-09 - Every dodge is a trick
+
+- A dodge (a balcony's drips, a suitcase, the superilla's bikes, a wave, the
+  flume and the rest) now starts and multiplies a combo, as a swing or a
+  grind does, so a chain can grow on every walk, not only the dozen with a
+  ledge. Like every trick, a dodge feeds the zoomies and the dare.
+
+## 2026-12-09 - Accessibility test counts the hop
+
+- `tests/test_accessibility.gd` expects the 16 rebindable actions the hop
+  made, and holds the controls screen to one row per action plus reset
+  rather than a fixed number.
+
+## 2026-12-08 - Your human's temper reaches red
+
+- Patience drains from a firm pull (760 tension, was 900; leading them is
+  full at 520, so a steady lead still costs nothing) and a little faster;
+  hauling them back the way they came brings the "Hey!" in about three
+  seconds instead of six.
+- Patience builds back only once the leash has been easy for 1.2 s, and
+  slower, so tugging on and off adds up to red instead of washing out.
+- `tests/test_leash_conversation.gd`: tug, ease, tug still climbs; a hard
+  haul back brings the "Hey!" in 2.5 to 4.5 s.
+
+## 2026-12-08 - 1.82 live on the Microsoft Store
+
+- `store/listing.md`: 1.82's What's new moved into "Past What's new", live by 2026-12-08.
+- `docs/BACKLOG.md`: the Store submission is done.
+
+## 2026-12-08 - Gameplay clips on the website
+
+- The landing page's three "What you do" cards (English, Catalan and Spanish) each open on a short clip of the walk itself: she marks a tree while your human waits, whirls him off a tree and flings him, and wins a tug-of-war off the leash. The third card adds that a tug-of-war waits past the gate.
+- `tools/site_clips.gd` plays those scenes through the real input actions with the interface off; `tools/site_media.sh` films them on every release deploy, and `tools/frames_to_gif.py` writes them as animated WebP (`--width`, `--quality`).
+
+## 2026-12-08 - Moods show what they want
+
+- Each mood shows on the ground, in its colour, what answers or feeds it.
+  Barky rings every critter worth chasing in reach, and a chase while barky
+  scores double ("Barky! Chases score double"). Scared rings your human's
+  feet, and hiding there calms her faster ("Scared! Hide by your human").
+  Tired outlines the nearest shade and points chevrons to it.
+- Every tree drawn on a walk now throws shade a tired dog can rest in, the
+  street trees and plaça trees included; before, only the freedom area's
+  trees and the parasols counted, so "find shade" mostly had none to find.
+  Palms still do not.
+- Her ground signs lie flat as she turns.
+- `tests/test_ground_signs.gd`: which moods show what they want, the barky
+  double (not on the chase that made her barky), hiding calms her, the shade
+  outlined is shade.
+
+## 2026-12-08 - Dig in and save your human from a bike
+
+- Dug in as your human dashes off ("Ooh!"), the leash now snaps tight and yanks him back ("Whoa there!") as it comes taut. Before, the rope's spring slowed him first, so the yank needed the leash stretched to its limit while he was still running and almost never came.
+- A save counts against the line the rider was on. A cyclist swerving around your human was still coming at him; before, the swerve meant the yank did not count, and the swerve could carry the bike into the path he was yanked back along.
+- The website's first card shows it: a save on La Rambla's bike crossing (`tools/site_clips.gd --scene=save`), with the mark moved to the third card and the tug clip off the page.
+
+## 2026-12-08 - Ground signs: moods, your human's events, the reel
+
+- One grammar for what is about to happen, drawn on the ground round their
+  feet, under the leash (`systems/ground_signs.gd`): a ring that fills is
+  something building, a ring that closes is something about to land, and the
+  colour says what kind.
+- Her mood shows as a ring under her in its colour: a thin arc filling as a
+  mood brews, before it takes over, then a full ring that empties as it wears
+  off. Barky is magenta now, not orange (orange is your human's temper), its
+  screen wash softened to match; scared a stronger blue, tired lavender (a
+  grey ring did not show on the pavement).
+- Your human's phone events close a white ring on them through the 0.8 s
+  bubble, and the "Ooh!" dash shows chevrons where they will bolt, decided as
+  it is telegraphed and kept.
+- The reel's "Click!" draws a thin dashed circle at the leash's next length
+  round your human, her reach once it lands.
+- Every sign has a soft dark edge, so it reads on pale paving too.
+- `tests/test_ground_signs.gd`: rings close onto their gauge, a mood ring
+  fills brewing and only empties once on, the mood colours told apart and
+  from the temper's, a dash bolts where its chevrons pointed, all under the
+  leash.
+
+## 2026-12-08 - Your human's temper, a ring round their feet
+
+- A ring on the ground round your human fills as their patience runs down,
+  saffron turning red, and through the "Hey!" a red ring closes in on them,
+  the yank landing as it closes, so a correction can be seen coming and
+  planted against. The ring replaces the storm cloud over their head.
+- A speech bubble shows its words from its first frame; they waited for the
+  pop to be half done, and a bubble caught early read as an empty one.
+- `tests/test_annoyance_tint.gd` holds the ring: nothing at full patience,
+  filling and reddening only as patience falls, the "Hey!" ring closing onto it.
+
+## 2026-12-07 - The notes for 1.82
+
+- The Store's What's new (in English, Catalan and Spanish), its
+  certification notes and the itch notes describe 1.82: things to carry,
+  the way home through the door, the art rooms, the mouse in every menu,
+  names you can read and El Barri at full speed. 1.81's notes move to the
+  past notes.
+
+## 2026-12-07 - A canvas's center is not main
+
+- El Colom's canvases named their center `m`, which `test_members_exist`
+  reads as main, so 1.82's tag failed its full run on `main.x`. The center
+  is `mid` now; nothing drawn changes.
+
 ## 2026-12-07 - A wardrobe dog you can see
 
 - The wardrobe's dog fills her spotlight: she was drawn at the menu's own
