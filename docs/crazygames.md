@@ -42,6 +42,22 @@ Store and desktop builds 100% ad-free with zero network calls.
   (`appendChild` of null) and the SDK never started, so no gameplay event
   reached CrazyGames before 1.84.
 
+## Submitting a release (Game ID 227168)
+
+CrazyGames has no public upload API, so the final step is a drag-and-drop of
+unpacked files into the Developer Portal (`Game ID: 227168`, `Submit new version`).
+`release.yml` builds and attaches `leash-resistance-crazygames.zip` on every
+version tag; to download, unpack, verify size and SDK hooks and open the
+folder in one command:
+
+```
+python tools/stage_crazygames.py v1.83
+```
+
+Then `Ctrl+A` the files in `build/crazygames-release/files/` and drop them
+into the portal upload zone (with **Progress Save** on, **Mobile orientation**
+set to **Landscape**, and **Mute audio through SDK** checked).
+
 ## Exporting locally
 
 1. Bake the soundtrack first so web frame times stay smooth:

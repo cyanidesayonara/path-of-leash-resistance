@@ -140,6 +140,7 @@ jobs:
           set -euo pipefail
           mkdir -p build/crazygames
           ./Godot_v4.7-stable_linux.x86_64 --headless --path . --export-release "Web (CrazyGames)" build/crazygames/index.html
+          rm -f build/crazygames/*.import
           test -f build/crazygames/index.wasm
           cp build/web/music.pck build/crazygames/music.pck
           grep -q "sdk.crazygames.com/crazygames-sdk-v3.js" build/crazygames/index.html
