@@ -702,6 +702,8 @@ var rivals_beaten := 0
 var grind: Node
 # the walk's grindables (systems/rails.gd), and which one she is on
 var grind_rail := -1
+var _grind_exit_side := -1.0
+var ledge_bodies: Array = []
 var rails: Array[Dictionary] = []
 # GOLDEN ZOOMIES: tricks refill the zoomies, and filling them that way turns
 # them golden for GOLDEN_S - tricks score double and the grind steadies
@@ -10969,10 +10971,12 @@ func _tick_grind(delta: float) -> void:
 			combo.bail()
 			Sfx.play("crack", 1.2, -10.0)
 			feed.say(I18n.t("w_fell_off"), EventFeed.Tone.BAD)
+			_end_grind(dir, at_end)
 			dog.stumble()
 		elif at_end or absf(along) < GRIND_SPEED:
 			var pts := int(grind.land())
 			grind_cd = 0.5
+			_end_grind(dir, at_end)
 			if pts > 0:
 				var trick := String(r["name"])
 				bones += int(pts / 4)
@@ -10992,11 +10996,25 @@ func _tick_grind(delta: float) -> void:
 # Up on rail `ri`: the ride starts (from a hop's landing, systems/hop.gd).
 func start_grind(ri: int) -> void:
 	grind_rail = ri
+	var n: Dictionary = Rails.nearest(rails[ri], dog.global_position)
+	var off: float = (dog.global_position - Vector2(n["q"])).dot(Rails.side(Vector2(n["dir"])))
+	_grind_exit_side = -1.0 if off <= 0.0 else 1.0
+	for b in ledge_bodies:
+		if is_instance_valid(b):
+			dog.add_collision_exception_with(b)
 	grind.begin()
 	if lvl == "angels":
 		angels_ledge_ground = true
 	Sfx.play("save", 1.35, -10.0)
 	feed.say("%s!" % I18n.of_english(String(rails[ri]["name"])), EventFeed.Tone.LOUD)
+
+
+func _end_grind(dir: Vector2, at_end: bool) -> void:
+	if not at_end and not ledge_bodies.is_empty():
+		dog.global_position += Rails.side(dir) * _grind_exit_side * 22.0
+	for b in ledge_bodies:
+		if is_instance_valid(b):
+			dog.remove_collision_exception_with(b)
 
 
 # The park's pond is drawn as a blob inside its Rect2 (_draw_world: the bank at

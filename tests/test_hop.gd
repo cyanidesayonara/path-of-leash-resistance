@@ -153,5 +153,32 @@ func _run() -> void:
 		m.queue_free()
 		await _frames(2)
 
+	# Solid tutorial stone ledge: blocks running through on the ground, hops up to grind
+	game.dog = "tito"
+	game.level_id = "tutorial"
+	var tm: Node2D = load("res://main.tscn").instantiate()
+	root.add_child(tm)
+	if not tm.is_node_ready():
+		await tm.ready
+	tm.arriving = false
+	tm.frozen = false
+	await _frames(10)
+	_calm(tm)
+	var tr: Dictionary = tm.rails[0]
+	var tpts: PackedVector2Array = tr["pts"]
+	var tmid: Vector2 = (tpts[0] + tpts[tpts.size() - 1]) * 0.5
+	tm.dog.global_position = tmid + Vector2(-30.0, 0.0)
+	tm.human.global_position = tmid + Vector2(-90.0, 0.0)
+	tm.leash.resnap()
+	Input.action_press("move_right")
+	await _frames(35)
+	Input.action_release("move_right")
+	_check(tm.dog.global_position.x < tmid.x - 4.0,
+		"stone ledge blocks running through on the ground (dog x=%.1f, ledge x=%.1f)" % [tm.dog.global_position.x, tmid.x])
+	await _hop(tm, tmid + Vector2(-34.0, 0.0), tmid + Vector2(-90.0, 40.0), "move_right")
+	_check(tm.grind.active, "even Tito hops up onto the solid stone ledge to grind")
+	tm.queue_free()
+	await _frames(2)
+
 	print("test_hop: %d checks, %d failed" % [checks, failures.size()])
 	quit(1 if failures.size() > 0 else 0)

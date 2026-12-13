@@ -4424,6 +4424,27 @@ static func build_walls(m: Node2D) -> void:
 		bcs.shape = bsh
 		bb.add_child(bcs)
 		m.add_child(bb)
+	# Solid hoppable ledges and barriers: stop the dog on the ground, every dog
+	# hops up onto them (Hop.LOW) to grind.
+	if m.tutorial_mode:
+		var gat := TUT.at("grind")
+		add_ledge_body(m, Rect2(TUT.LEDGE_X - 9.0, gat - TUT.LEDGE_HALF,
+			18.0, TUT.LEDGE_HALF * 2.0))
+		var yl: PackedVector2Array = TUT.yard_ledge(m)
+		add_ledge_body(m, Rect2(yl[0].x - 9.0, yl[1].y, 18.0, yl[0].y - yl[1].y))
+	elif m.lvl == "angels":
+		for lr: Rect2 in [
+			Rect2(331.0, -2120.0, 18.0, 640.0),
+			Rect2(331.0, -3260.0, 18.0, 640.0),
+			Rect2(442.0, -2100.0, 16.0, 260.0),
+			Rect2(911.0, -2420.0, 18.0, 520.0),
+		]:
+			add_ledge_body(m, lr)
+	elif m.lvl == "partit":
+		for run: Array in Partit.BARRIERS:
+			var y0 := minf(float(run[1]), float(run[2]))
+			var y1 := maxf(float(run[1]), float(run[2]))
+			add_ledge_body(m, Rect2(float(run[0]) - 8.0, y0, 16.0, y1 - y0))
 	if m.lvl == "trail":
 		for lr: Rect2 in trail_logs(m):
 			var lb := StaticBody2D.new()
@@ -4872,6 +4893,20 @@ static func _balustrades(out: Array[Rect2], run: Rect2, xs: Array, width: float)
 		out.append(Rect2(Vector2(bx, run.get_center().y) - size * 0.5, size))
 
 
+static func add_ledge_body(m: Node2D, r: Rect2) -> void:
+	var sb := StaticBody2D.new()
+	sb.collision_layer = LOW_LAYER
+	Hop.mark_ledge(sb)
+	sb.position = r.get_center()
+	var cs := CollisionShape2D.new()
+	var sh := RectangleShape2D.new()
+	sh.size = r.size
+	cs.shape = sh
+	sb.add_child(cs)
+	m.add_child(sb)
+	m.ledge_bodies.append(sb)
+
+
 static func add_rect_body(m: Node2D, at: Vector2, size: Vector2) -> void:
 	var sb := StaticBody2D.new()
 	sb.collision_layer = 1
@@ -4882,7 +4917,11 @@ static func add_rect_body(m: Node2D, at: Vector2, size: Vector2) -> void:
 	cs.shape = sh
 	sb.add_child(cs)
 	m.add_child(sb)
-	m.solid_rects.append(Rect2(at - size * 0.5, size))
+	var rect := Rect2(at - size * 0.5, size)
+	m.solid_rects.append(rect)
+	if String(m.lvl) == "xemeneies" and Xemeneies.SKATE_LEDGES.has(rect):
+		Hop.mark_ledge(sb)
+		m.ledge_bodies.append(sb)
 
 
 # The column the dog walks round. Routing already keeps people off it with a
