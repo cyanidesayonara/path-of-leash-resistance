@@ -11108,6 +11108,7 @@ func _tick_teeter(delta: float) -> void:
 
 # A lost walk: the card (systems/losses.gd adds how to avoid it next time).
 func _death(msg: String, cause := "") -> void:
+	PortalSdk.gameplay_stop()
 	MenuFlow.show_notice(self, Losses.card(self, msg, cause))
 
 

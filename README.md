@@ -47,7 +47,7 @@ you want to go; constant hauling wears their patience down until they say
   comes home with you, in El Veterinari you bolt from the vet's, wild boars
   come down Els Senglars after you, the correfoc's fire devils chase
   you through Gràcia, the Dimoni's rolling firework float pursues you in
-  La Cremada, airport security runs you out of L'Aeroport, a runaway snow
+  La Cremada, airport security runs you out of L'Aeroport, a runaway
   snowcat barrels down La Molina, the theme park's mascots want a hug in Les
   Atraccions, and the wild goats come down Montserrat after you.
 - **Seven dogs**, each with a knack and a skill goal of her own, opened with
