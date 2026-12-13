@@ -208,14 +208,172 @@ h2 {
   margin-top: 12px;
 }
 
-ul.features, ul.news {
-  padding-left: 1.2em;
+ul.features {
+  list-style: none;
+  padding: 0;
   margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 14px;
 }
 
-ul.features li, ul.news li { margin: 7px 0; }
-ul.features li::marker { color: var(--saffron); }
-ul.news li::marker { color: var(--magenta); }
+.feat-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 15px 16px;
+  background: var(--navy);
+  border: 2px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  border-radius: 10px;
+  box-shadow: 4px 5px 0 var(--navy-deep);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.feat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 5px 8px 0 var(--navy-deep);
+}
+
+.feat-saffron { border-top: 3px solid var(--saffron); }
+.feat-turquoise { border-top: 3px solid var(--turquoise); }
+.feat-magenta { border-top: 3px solid var(--magenta); }
+
+.feat-saffron:hover { border-color: var(--saffron); }
+.feat-turquoise:hover { border-color: var(--turquoise); }
+.feat-magenta:hover { border-color: var(--magenta); }
+
+.feat-icon {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: var(--navy-raised);
+  border: 1.5px solid color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.feat-saffron .feat-icon { color: var(--saffron); }
+.feat-turquoise .feat-icon { color: var(--turquoise); }
+.feat-magenta .feat-icon { color: var(--magenta); }
+
+.feat-icon svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.feat-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.feat-title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 0.98rem;
+  line-height: 1.22;
+  color: var(--ink);
+}
+
+.feat-body {
+  font-size: 0.89rem;
+  line-height: 1.42;
+  color: var(--ink-soft);
+}
+
+@keyframes feat-sway {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+
+@keyframes feat-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes feat-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+@keyframes feat-float {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-3px) rotate(3deg); }
+}
+
+@keyframes feat-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.feat-card .anim-sway svg { animation: feat-sway 3.6s ease-in-out infinite; }
+.feat-card .anim-bob svg { animation: feat-bob 2.8s ease-in-out infinite; }
+.feat-card .anim-pulse svg { animation: feat-pulse 3.0s ease-in-out infinite; }
+.feat-card .anim-float svg { animation: feat-float 3.4s ease-in-out infinite; }
+.feat-card .anim-spin svg { animation: feat-spin 14s linear infinite; }
+.feat-card:hover .anim-spin svg { animation-duration: 3.5s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .feat-card, .feat-card .feat-icon svg { animation: none !important; transition: none !important; }
+}
+
+ul.news {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.news-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--navy);
+  border: 2px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  border-left: 4px solid var(--magenta);
+  border-radius: 10px;
+  box-shadow: 3px 4px 0 var(--navy-deep);
+}
+
+.news-num {
+  flex: 0 0 auto;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--navy-deep);
+  background: var(--saffron);
+  padding: 2px 7px;
+  border-radius: 5px;
+  margin-top: 2px;
+}
+
+.news-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.news-title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 0.96rem;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.news-body {
+  font-size: 0.9rem;
+  line-height: 1.44;
+  color: var(--ink-soft);
+}
 
 /* the walks, as tiles of the mosaic */
 .count { color: var(--saffron); }
