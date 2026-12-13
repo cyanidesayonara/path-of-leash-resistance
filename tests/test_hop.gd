@@ -177,6 +177,19 @@ func _run() -> void:
 		"stone ledge blocks running through on the ground (dog x=%.1f, ledge x=%.1f)" % [tm.dog.global_position.x, tmid.x])
 	await _hop(tm, tmid + Vector2(-34.0, 0.0), tmid + Vector2(-90.0, 40.0), "move_right")
 	_check(tm.grind.active, "even Tito hops up onto the solid stone ledge to grind")
+	# Hop input buffer: a tap while hop_cd still has 0.06 s left fires as soon as it clears
+	_calm(tm)
+	tm.dog.global_position = tmid + Vector2(-120.0, 0.0)
+	tm.human.global_position = tmid + Vector2(-180.0, 0.0)
+	tm.leash.resnap()
+	tm.hop_cd = 0.06
+	tm.hop_buf = 0.0
+	var hops_before: int = tm.hops
+	_act("hop", true)
+	await _frames(2)
+	_act("hop", false)
+	await _frames(10)
+	_check(tm.hops == hops_before + 1, "a hop tapped just before cooldown ends fires from the buffer")
 	tm.queue_free()
 	await _frames(2)
 

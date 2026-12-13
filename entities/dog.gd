@@ -109,6 +109,7 @@ var air_t := 0.0
 var air_dur := 0.0
 var air_vel := Vector2.ZERO
 var air_h := 0.0
+var hop_puff_t := 0.0
 var prev_hop := 0.0
 var land_squash_t := 0.0
 var launch_stretch_dir := Vector2.ZERO
@@ -307,6 +308,8 @@ func _ready() -> void:
 
 
 func tick(delta: float) -> void:
+	if hop_puff_t > 0.0:
+		hop_puff_t = maxf(0.0, hop_puff_t - delta)
 	if col_shape != null and col_shape.shape is CircleShape2D:
 		var cr := collision_radius()
 		if not is_equal_approx((col_shape.shape as CircleShape2D).radius, cr):
@@ -1479,6 +1482,23 @@ func _draw_shapes() -> void:
 		for i in range(2):
 			var a := t * 5.0 + i * 2.4
 			_b.draw_circle(hip + hip_dir * 10.0 + hside * sin(a) * 3.0, 1.6, Color(0.93, 0.85, 0.4, 0.5))
+	if hop_puff_t > 0.0:
+		var dust_col := Color(0.72, 0.66, 0.56)
+		if ice:
+			dust_col = Color(0.85, 0.92, 1.0)
+		elif surface == Surfaces.S.SAND:
+			dust_col = Color(0.82, 0.72, 0.50)
+		elif surface == Surfaces.S.MUD:
+			dust_col = Color(0.35, 0.26, 0.18)
+		elif surface == Surfaces.S.GRASS:
+			dust_col = Color(0.42, 0.48, 0.30)
+		elif surface == Surfaces.S.WATER:
+			dust_col = Color(0.85, 0.94, 1.0)
+		var u := 1.0 - hop_puff_t / 0.22
+		for i in range(5):
+			var a := TAU * float(i) / 5.0 + 0.3
+			var dp := Vector2.from_angle(a) * (8.0 + u * 16.0)
+			_b.draw_circle(dp, 2.5 + u * 3.5, Color(dust_col.r, dust_col.g, dust_col.b, 0.42 * (1.0 - u)))
 	if skid > 0.0 and not crouching:
 		# dust kicked up off the braced front paws, tinted to the surface underfoot
 		var dust_col := Color(0.72, 0.66, 0.56)
