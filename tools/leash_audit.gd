@@ -8,7 +8,7 @@ extends SceneTree
 #          "flung", "bailed", "free", "stuck_s", "fell"}
 # right_way: the orbit went the way the leash goes round the post it orbits
 # (other_post: not the one she circled, which a blocked circle winds instead);
-# free: the leash goes less than a third of a turn round the post 4 s after; stuck_s: seconds your
+# free: no rope point lies against the post 4 s after; stuck_s: seconds your
 # human stood still afterwards while she pulled.
 #   godot --headless --path . --script res://tools/leash_audit.gd -- \
 #     [--levels=park,street] [--poles=3] [--turns=1.6] [--pole=X,Y] [--sense=1]
@@ -180,6 +180,8 @@ func _try(pole: Vector2, sense: float, turns: float) -> Dictionary:
 			res["whirl_sweep"] = snappedf(m.leash.pole_sweep(h.whirl_pole) / TAU, 0.01)
 			res["audit_sweep"] = snappedf(m.leash.pole_sweep(pole) / TAU, 0.01)
 		if whirled and not h.is_whirling():
+			if OS.get_environment("AUDIT_TRACE") != "":
+				print("RELEASE v=%s |v|=%.0f omega=%.1f unwound=%.2f/%.2f r=%.0f hp=%s" % [h.velocity.round(), h.velocity.length(), float(h.whirl_omega), float(h.whirl_unwound) / TAU, float(h.whirl_turns) / TAU, float(h.whirl_r), (h.global_position - pole).round()])
 			break
 	res.flung = int(m.flings_done) > flings0
 	# the stop for the winding is over: from here on your human walks on
@@ -194,7 +196,8 @@ func _try(pole: Vector2, sense: float, turns: float) -> Dictionary:
 		_press(away, true)
 		await physics_frame
 		t += 1.0 / FPS
-		if h.global_position.distance_to(hp) < 0.5:
+		# stood still pinned by the post (a tug of war out in the open is play)
+		if h.global_position.distance_to(hp) < 0.5 and h.global_position.distance_to(pole) < 80.0:
 			still += 1.0 / FPS
 		hp = h.global_position
 		if h.state == h.HState.FALLEN:
@@ -202,19 +205,26 @@ func _try(pole: Vector2, sense: float, turns: float) -> Dictionary:
 		# PoLR 2's promise: half a second after a fling she is clear of the
 		# post (two body widths off it) and the leash off it
 		if whirled and absf(t - 0.5) < 0.5 / FPS:
-			res["clear_05"] = h.global_position.distance_to(pole) > 70.0 and absf(m.leash.pole_sweep(h.whirl_pole)) / TAU < 0.25
-		if OS.get_environment("AUDIT_TRACE") != "" and (int(t * FPS) % 15 == 0 or (t < 0.6 and int(t * FPS) % 3 == 0)):
+			res["clear_05"] = h.global_position.distance_to(h.whirl_pole) > 70.0 and _on_post(h.whirl_pole) == 0
+			res["dist_05"] = roundi(h.global_position.distance_to(h.whirl_pole))
+			res["on_05"] = _on_post(h.whirl_pole)
+			res["state_05"] = h.HState.keys()[h.state]
+		if OS.get_environment("AUDIT_TRACE") != "" and (int(t * FPS) % 15 == 0 or (t < 0.6 and int(t * FPS) % 3 == 0) or t < 0.07):
 			var onp := 0
 			for p: Vector2 in m.leash.pts:
 				if p.distance_to(pole) < 40.0:
 					onp += 1
+			var col: KinematicCollision2D = h.get_last_slide_collision()
+			if col != null:
+				var cn: Object = col.get_collider()
+				print("  HIT %s at %s n=%s" % [cn.name if cn is Node else str(cn), (col.get_position() - pole).round(), col.get_normal().snapped(Vector2(0.01, 0.01))])
 			print("TRACE t=%.2f st=%s hp=%s dp=%s hd=%.0f dd=%.0f on=%d sweep=%.2f used=%.0f len=%.0f hv=%s slip=%.2f static=%d" % [t, h.HState.keys()[h.state], (h.global_position - pole).round(), (m.dog.global_position - pole).round(),
 				h.global_position.distance_to(pole), m.dog.global_position.distance_to(pole), onp,
 				m.leash.pole_sweep(pole) / TAU, m.leash.used_length(), float(m.leash_len), h.velocity.round(), float(m.leash.free_slip_t), int(m.leash.static_contacts)])
-	# still wound: the leash goes round the post from the hand by a third of
-	# a turn or more
+	# still on: rope points lying against the post (a straight leash passing
+	# beside it sweeps up to half a turn round it, so the sweep cannot say)
 	var left: float = absf(m.leash.pole_sweep(pole)) / TAU
-	var on_post := int(left >= 0.33)
+	var on_post := _on_post(pole)
 	res["free"] = on_post == 0
 	res["left_turns"] = snappedf(left, 0.01)
 	res["gates"] = gates
@@ -242,3 +252,17 @@ func _hold(a: String, s: float) -> void:
 		Input.action_press(a, s)
 	else:
 		Input.action_release(a)
+
+
+# rope points lying against the post at `p`: within its radius and a rope's
+# thickness or two
+func _on_post(p: Vector2) -> int:
+	var rad := 10.0
+	for i in range(m.leash.poles.size()):
+		if m.leash.poles[i].distance_to(p) < 1.0 and i < m.leash.pole_radii.size():
+			rad = m.leash.pole_radii[i]
+	var n := 0
+	for q: Vector2 in m.leash.pts:
+		if q.distance_to(p) < rad + 8.0:
+			n += 1
+	return n

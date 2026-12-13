@@ -159,7 +159,10 @@ explain every changed snapshot line; this does not relax the refactor rule.
   of the budget: an early release leaves wind the launch peels off, while
   orbit past the budget winds the leash back on and pins her to the post. A
   missed tangent gets at most `WHIRL_EXTRA_ARC` (0.15 turn) and, only then, a
-  capped dogward lean; `whirl_can_fling()` refuses a
+  capped dogward lean; for `FLING_FREE_T` (0.4 s) after a fling your human's
+  end is spared tension, flight damping and the geometry cap (the dog's end
+  takes the cap) while the coil slides off, or the post it was still on pulled
+  them straight back to it; `whirl_can_fling()` refuses a
   launch that would still point away. Timeout, lost-pole and refused-release
   paths call `bail_whirl()` for a controlled tangent stumble, not a fling.
   `whirl_bailed` keeps the entire bail frame shielded from raw tension,

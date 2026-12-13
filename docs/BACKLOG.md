@@ -177,12 +177,31 @@ CrazyGames portal build.
    brink at a manhole, Diagonal once to falls, and El Carmel's summit stall,
    now fixed. Next: Santtu calls the game ready, then the release notes,
    then a tag only when he says.
+   v1.83 was tagged on 2026-12-12 but its full CI failed (a test, fixed in
+   PRs 849 and 851) and nothing was published. Then Santtu, 2026-12-12:
+   "get the leash fully functional for this release; hold off on tagging and
+   submitting before it's in good shape". Since: PR 852 (the whirl goes the
+   way the leash runs round the post, arms on her own pull, and releases
+   before the leash winds back on) and the PR that brought this note (a
+   flung human flies free of the leash for 0.4 s, and a post can be whirled
+   from 120 px when the leash runs straight to it). `tools/leash_audit.gd`
+   over all 55 walks: 142 whirls, all the right way and flung, 141 clear of
+   the post half a second later, none left pinned (29 of 150 were clear
+   before). Left on the leash, if play asks: POLR 2's hand that follows the
+   leash round the body, and a quicker heave over furniture. When Santtu
+   says it is in good shape: re-run the full CI by hand
+   (`gh workflow run ci.yml --ref main`), move the tag to a green main only
+   when he says, check the release, then the Store (`store-submit.yml`,
+   `update_draft`, check, `submit`).
 10. **CrazyGames portal build:** a separate export with their Godot SDK
    (gameplay start/stop, the Data module for saves, their mute setting), the
    first download under 50 MB (20 MB for their mobile homepage), covers at
    1920x1080, 800x1200 and 800x800, silent 15-20 s previews in 1080p
    landscape and portrait (`tools/site_clips.gd` can film them). Basic
    launch first; whether the Full launch carries their ads is Santtu's.
+   The SDK side is in (PR 850: the SDK now starts, which it never did; saves
+   go to the Data module; their mute wins). Left: the covers and the
+   previews, then submitting the Basic launch (`docs/crazygames.md`).
 
 ## Now: chases and bosses that live in their world
 
