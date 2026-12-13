@@ -75,6 +75,11 @@ const STEPS: Array[Dictionary] = [
 		"body": "Hold {turbo} to run flat out. It burns the green bar.",
 	},
 	{
+		"id": "hop", "at": -2450.0, "hold": false,
+		"title": "Take a hop.",
+		"body": "Tap {hop} to jump over low kerbs, puddles and bollards.",
+	},
+	{
 		"id": "poop", "at": -2700.0, "hold": true, "bench": true, "ghost": "grass",
 		"title": "Nature calls.",
 		"body": "Grass or earth is a good spot. Stand on it, hold {poop}, then let your human bag it.",
@@ -124,7 +129,7 @@ const HOLD_BACK := 150.0
 const STAND_IN := 60.0
 # a lesson card is up at least this long before it can be passed, so no card
 # flashes by unread (the leash goes tight the moment your human sits down)
-const MIN_CARD_S := 1.2
+const MIN_CARD_S := 0.9
 # the lead lesson's chalk ring: its radius, and how far west of the path's
 # middle it is drawn at the lesson's station. Your human walks up to it and
 # stops level with it; a steady sideways pull then walks them across
@@ -143,8 +148,8 @@ const PLANT_S := 1.0
 # again this long after each one is over; the bolt is aimed away from her and
 # long enough to reach the end of the leash (OOH_REACH past it), so a dog dug
 # in anywhere on the leash catches it
-const OOH_FIRST := 2.5
-const OOH_EVERY := 3.0
+const OOH_FIRST := 1.5
+const OOH_EVERY := 2.0
 const OOH_REACH := 110.0
 const OOH_MIN := 150.0
 const OOH_MAX := 420.0
@@ -319,6 +324,7 @@ static func step_done(m: Node2D, id: String) -> bool:
 		"lead": return m.human.global_position.distance_to(m.tut_ring) < RING_R
 		"plant": return float(m.tut_plant_t) >= PLANT_S
 		"turbo": return m.dog.turbo_active and float(m.dog.energy) < 0.94
+		"hop": return m.dog.is_airborne()
 		# done once your human has bagged it, as the card asks her to let them:
 		# walked on before, they would be hauled away from a job they go back to
 		"poop": return int(m.poop_state) == 2 and not bool(m.bag_pending)
@@ -402,6 +408,7 @@ static func tick(m: Node2D, delta: float) -> void:
 	if n > int(m.tut_rep):
 		m.tut_rep = n
 		if n < reps_of(int(m.tut_step)):
+			m.get_node("/root/Sfx").play("star", 0.95)
 			m.feed.say(I18n.t("w_tut_once_more"), m.EventFeed.Tone.GOOD)
 	if id == "" or bool(m.finished):
 		return

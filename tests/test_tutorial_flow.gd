@@ -180,6 +180,19 @@ func _run() -> void:
 	m._tick_tutorial(0.1)
 	_check(int(m.tut_step) == TUT.index_of("turbo"), "the next bollard's does")
 
+	# the hop lesson sits right after zoomies and passes on a real hop
+	_check(TUT.index_of("hop") == TUT.index_of("turbo") + 1 and TUT.index_of("hop") < TUT.index_of("poop"),
+		"the hop lesson sits between zoomies and poop")
+	m.tut_step = TUT.index_of("hop")
+	m.tut_card_t = 5.0
+	m.dog.air_t = 0.0
+	m._tick_tutorial(0.1)
+	_check(int(m.tut_step) == TUT.index_of("hop"), "standing still does not pass the hop lesson")
+	m.dog.air_t = 0.2
+	m._tick_tutorial(0.1)
+	_check(int(m.tut_step) == TUT.index_of("poop"), "a real hop passes the hop lesson")
+	m.dog.air_t = 0.0
+
 	# a trick lesson asks twice and counts on its card
 	m.tut_step = TUT.index_of("grind")
 	m.tut_card_t = 5.0
