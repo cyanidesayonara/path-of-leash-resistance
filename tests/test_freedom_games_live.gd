@@ -79,6 +79,16 @@ func _run() -> void:
 		await _close(m)
 
 	var m: Node2D = await _open("barri")
+	# a normal Hop in the off-leash space keeps its visual lift arc across FreedomGames.tick
+	m.hop_t = 0.0
+	m.dog.air_dur = 0.34
+	m.dog.air_t = 0.17
+	m.dog.hop = 13.0
+	m.freedom_games_tick(1.0 / 60.0)
+	_check(m.dog.hop > 10.0, "FreedomGames.tick preserves a normal Hop arc (got %.2f)" % m.dog.hop)
+	m.dog.air_t = 0.0
+	m.freedom_games_tick(1.0 / 60.0)
+	_check(m.dog.hop == 0.0, "and clears hop height once landed (got %.2f)" % m.dog.hop)
 	# the rope dog spawns anywhere in the park. This run teleports along the
 	# lane, and grabbing her there starts a tug the later check then inherits,
 	# with nothing in Millie's mouth. Hold her off the lane until that tug.
