@@ -234,10 +234,6 @@ ul.features {
   box-shadow: 5px 8px 0 var(--navy-deep);
 }
 
-.feat-saffron { border-top: 3px solid var(--saffron); }
-.feat-turquoise { border-top: 3px solid var(--turquoise); }
-.feat-magenta { border-top: 3px solid var(--magenta); }
-
 .feat-saffron:hover { border-color: var(--saffron); }
 .feat-turquoise:hover { border-color: var(--turquoise); }
 .feat-magenta:hover { border-color: var(--magenta); }
@@ -335,10 +331,9 @@ ul.news {
   gap: 12px;
   padding: 14px 16px;
   background: var(--navy);
-  border: 2px solid color-mix(in srgb, var(--ink) 14%, transparent);
-  border-left: 4px solid var(--magenta);
+  border: 2px solid color-mix(in srgb, var(--ink) 16%, transparent);
   border-radius: 10px;
-  box-shadow: 3px 4px 0 var(--navy-deep);
+  box-shadow: 4px 5px 0 var(--navy-deep);
 }
 
 .news-num {
