@@ -262,6 +262,7 @@ static func tick_leap(m: Node2D, delta: float) -> void:
 			dog.velocity = (m.leap_dir as Vector2) * LEAP_SPEED
 		if float(m.leap_t) <= 0.0:
 			dog.hop = 0.0
+			dog.hop_puff_t = 0.22
 			if is_instance_valid(m.leap_body):
 				dog.remove_collision_exception_with(m.leap_body)
 			m.leap_body = null
@@ -280,7 +281,10 @@ static func tick_leap(m: Node2D, delta: float) -> void:
 	var across: Vector2 = body.global_position - dog.global_position
 	m.leap_dir = across.normalized() if across.length() > 0.5 else Vector2.UP
 	dog.add_collision_exception_with(body)
+	dog.hop_puff_t = 0.22
 	m.skill_leaps = int(m.skill_leaps) + 1
+	if m.combo != null:
+		m.combo.add("BENCH LEAP", 4)
 	m.float_text(dog.global_position + Vector2(0, -26), I18n.t("skill_leap_pop"), Color(1.0, 0.86, 0.5), m.POP_SAY)
 	Sfx.play("whoop", 1.15)
 

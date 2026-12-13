@@ -127,7 +127,7 @@ func _initialize() -> void:
 	_check(p7[0].heard.size() == 3 and p7[0].heard[0][1] == false and p7[0].heard[1][1] == true,
 		"every score is heard, tricks told apart from business")
 	_check(p7[1].points == 64, "a doubled trick counts double, business does not (got %d)" % p7[1].points)
-	for t: String in ["LEDGE RUN", "HEDGE RUN", "BENCH GRIND", "WALL WALK", "HANDRAIL"]:
+	for t: String in ["LEDGE RUN", "HEDGE RUN", "BENCH GRIND", "WALL WALK", "HANDRAIL", "BALANCE", "CLOSE", "BENCH LEAP"]:
 		_check(ComboScript.is_trick(t), "%s is a trick" % t)
 	for t: String in ["DODGE", "BALCONY DODGE", "SUITCASE DODGE", "WAVE DODGED", "FLUME DODGED"]:
 		_check(ComboScript.is_trick(t), "%s is a trick: a dodge starts a chain" % t)

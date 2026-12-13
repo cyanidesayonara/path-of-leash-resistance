@@ -2043,6 +2043,7 @@ const T := {
 	"w_ledge_run": {"en": "LEDGE RUN", "ca": "PER LA VORA", "es": "POR EL BORDE"},
 	"w_hedge_run": {"en": "HEDGE RUN", "ca": "PER LA TANCA", "es": "POR EL SETO"},
 	"w_bench_grind": {"en": "BENCH GRIND", "ca": "GRIND AL BANC", "es": "GRIND EN BANCO"},
+	"w_bench_leap": {"en": "BENCH LEAP", "ca": "SALT AL BANC", "es": "SALTO AL BANCO"},
 	"w_wall_walk": {"en": "WALL WALK", "ca": "PEL MUR", "es": "POR EL MURO"},
 	"w_handrail": {"en": "HANDRAIL", "ca": "BARANA", "es": "BARANDILLA"},
 	"w_figure_eight_2": {"en": "FIGURE EIGHT", "ca": "VUIT", "es": "OCHO"},
