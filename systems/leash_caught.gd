@@ -14,12 +14,12 @@ const HELD_SPEED := 60.0       # slower than this, pulling, she is held
 const TAUT := 0.2              # the leash at least this taut (Leash.taut_amount)
 const WINDOW_S := 0.5          # the headway is measured over about this long
 const EASE := 1.0              # how fast the count falls while she is free
-# Furniture lets go (second grand review, finding 2): a rope caught on
-# furniture alone that has held your human still for LET_GO_S is lifted clear
-# of furniture for LIFT_S, as a person lifts a leash off a bench. Poles keep
-# their grip, for the vault and the whirl.
-const LET_GO_S := 3.0
-const LIFT_S := 0.5
+# Furniture lets go (second grand review, finding 2; tightened from POLR 2's
+# heave feel): a rope caught on furniture alone that has held your human still
+# for LET_GO_S is lifted clear of furniture for LIFT_S, as a person lifts a
+# leash off a bench. Poles keep their grip, for the vault and the whirl.
+const LET_GO_S := 1.2
+const LIFT_S := 0.65
 const HUMAN_HELD_SPEED := 15.0  # your human getting less far than this, px/s
 
 
