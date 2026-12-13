@@ -57,6 +57,15 @@ static func mark(body: Node, cls: int) -> void:
 	body.set_meta("hop_class", cls)
 
 
+static func mark_ledge(body: Node) -> void:
+	body.set_meta("hop_class", LOW)
+	body.set_meta("hop_ledge", true)
+
+
+static func is_ledge(body: Object) -> bool:
+	return body != null and bool(body.get_meta("hop_ledge", false))
+
+
 static func class_of(body: Object) -> int:
 	if body == null or not body.has_meta("hop_class"):
 		return -1
@@ -169,9 +178,15 @@ static func sweep(m: Node2D, from: Vector2, dir: Vector2, length: float, key: St
 		for hit: Dictionary in space.intersect_shape(q, 16):
 			var body: Object = hit["collider"]
 			if clears(key, class_of(body)):
-				inside = true
-				if not entered.has(body):
-					entered[body] = s
+				if is_ledge(body):
+					# A ledge is hoppable AND landable (to mount and grind):
+					# pass over its collider without cutting the hop short.
+					if not over.has(body):
+						over.append(body)
+				else:
+					inside = true
+					if not entered.has(body):
+						entered[body] = s
 			else:
 				blocked = true
 		if blocked:
@@ -187,10 +202,11 @@ static func sweep(m: Node2D, from: Vector2, dir: Vector2, length: float, key: St
 		s += STEP
 	if s > length + 0.01 and last_clear < length - STEP:
 		travel = last_clear
-	# only what she came out the far side of within the travel
+	# only what she came out the far side of within the travel (ledges are
+	# always kept so she can hop onto them and mount the rail)
 	var kept: Array = []
 	for b: Object in over:
-		if float(entered[b]) < travel:
+		if is_ledge(b) or float(entered[b]) < travel:
 			kept.append(b)
 	return {"travel": travel, "over": kept}
 
