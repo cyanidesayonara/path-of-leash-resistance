@@ -6666,6 +6666,8 @@ func on_scored(label: String, pts: int, trick: bool) -> int:
 		dare_last = label
 		dare_last_t = DARE_SAID_S
 	challenge.add_trick()
+	if challenge.active:
+		Sfx.play("star", minf(0.95 + 0.08 * float(challenge.count), 1.45), -6.0)
 	if fresh_coat_t > 0.0:
 		pts += 1
 	if golden_t > 0.0:
