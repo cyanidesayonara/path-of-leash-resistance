@@ -2610,6 +2610,8 @@ const T := {
 	"w_stand_still_by_the_next_bollard_and": {"en": "Stand still by the bollard for a long read. The slower you go, the farther you smell.", "ca": "Atura't a la pilona i llegeix-la a fons. Com més a poc a poc, més lluny ensumes.", "es": "Párate junto al bolardo y léelo a fondo. Cuanto más despacio, más lejos hueles."},
 	"w_the_zoomies": {"en": "The zoomies.", "ca": "La bogeria.", "es": "La locura."},
 	"w_hold_to_run_flat_out_it_burns_the": {"en": "Hold {turbo} to run flat out. It burns the green bar.", "ca": "Mantén {turbo} per córrer a tota castanya. Gasta la barra verda.", "es": "Mantén {turbo} para correr a tope. Gasta la barra verde."},
+	"w_take_a_hop": {"en": "Take a hop.", "ca": "Fes un salt.", "es": "Da un salto."},
+	"w_tap_hop_to_jump": {"en": "Tap {hop} to jump over low kerbs, puddles and bollards.", "ca": "Toca {hop} per saltar vorades baixes, tolls i pilones.", "es": "Pulsa {hop} para saltar bordillos bajos, charcos y bolardos."},
 	"w_nature_calls": {"en": "Nature calls.", "ca": "La natura crida.", "es": "Cuando aprieta."},
 	"w_grass_earth_or_a_tree_s_pit_is_a": {"en": "Grass or earth is a good spot. Stand on it, hold {poop}, then let your human bag it.", "ca": "La gespa o la terra són bon lloc. Atura't, mantén {poop} i deixa que el teu humà ho reculli.", "es": "El césped o la tierra son buen sitio. Párate, mantén {poop} y deja que tu humano lo recoja."},
 	"w_swing_around_a_post": {"en": "Swing around a post.", "ca": "Gira al voltant d'un pal.", "es": "Gira alrededor de un poste."},

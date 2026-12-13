@@ -125,6 +125,8 @@ func _policy(id: String) -> Array:
 			return k
 		"turbo":
 			return ["turbo", "move_up"]
+		"hop":
+			return ["move_up"] + (["hop"] if int(Engine.get_physics_frames()) % 2 == 0 else [])
 		"poop":
 			# gone: stand by while your human bags it
 			if int(m.poop_state) == 2:
@@ -190,23 +192,30 @@ func _policy(id: String) -> Array:
 		"combo":
 			var ps: Array = TUT.yard_poles(m)
 			var post2: Vector2 = ps[0]
+			var l: PackedVector2Array = TUT.yard_ledge(m)
+			# if dismounted east of the solid yard ledge, hop back west over it
+			if _dog().x > l[0].x + 6.0 and _dog().y < l[0].y + 20.0 and _dog().y > l[1].y - 20.0:
+				return ["move_left"] + (["hop"] if int(Engine.get_physics_frames()) % 2 == 0 else [])
 			if phase == 0:
 				var k6: Array = _toward(post2 + Vector2(70.0, 120.0), 30.0)
 				if k6.is_empty():
 					phase = 1
+					phase_t = 0.0
 				return k6
 			if phase == 1:
-				if _dog().y < post2.y - 200.0 or int(m.vaults_landed) > 0 and phase_t > 1.0:
+				if _dog().y < post2.y - 200.0 or (int(m.combo.tricks) > int(m.tut_base) and phase_t > 0.4) or phase_t > 2.5:
 					phase = 2
+					phase_t = 0.0
 				return ["turbo", "move_up"]
-			var l: PackedVector2Array = TUT.yard_ledge(m)
 			if phase == 2:
-				var k7: Array = _toward(l[0] + Vector2(-30.0, 60.0), 20.0)
+				var k7: Array = _toward(l[0] + Vector2(-30.0, 20.0), 24.0)
 				if k7.is_empty():
 					phase = 3
+					phase_t = 0.0
 				return k7 + ["turbo"]
-			if _dog().y < l[1].y:
+			if _dog().y < l[1].y or phase_t > 4.0:
 				phase = 0
+				phase_t = 0.0
 			return ["move_up"] + (["move_right"] if _dog().x < l[0].x - 6.0 else []) + _hop_at(l[0].x)
 		"dare":
 			var kid: Vector2 = TUT.yard_kid(m)
