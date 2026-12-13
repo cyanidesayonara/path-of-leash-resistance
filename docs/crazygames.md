@@ -62,7 +62,10 @@ From docs.crazygames.com/requirements/game-covers (checked 2026-12-12):
 
 - Covers: landscape 16:9 at 1920x1080, portrait 2:3 at 800x1200 and square
   1:1 at 800x800. No borders, no text but the game's title, no icons or store
-  logos.
+  logos. Generated into `build/crazygames-covers/` by:
+  ```
+  godot\Godot_v4.7-stable_win64_console.exe --rendering-method gl_compatibility --path . --script res://tools/make_crazygames_covers.gd
+  ```
 - Preview videos: 1080p landscape (16:9) and 1080p portrait (2:3), 15 to 20
   seconds, at most 50 MB, silent, starting on the static cover, no black
   bars, logo cards, promo text or default mouse cursor.
