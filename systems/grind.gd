@@ -26,7 +26,7 @@ const WOBBLE_GAIN := 2.4    # the disturbance that keeps you honest
 # out-muscles the nudge no matter how well you ride, so every grind ends -
 # the skill is in how long you stretch it, not whether it stops.
 const WOBBLE_RAMP := 0.35
-const CORRECT := 5.4        # authority of a lateral nudge
+const CORRECT := 6.6        # authority of a lateral nudge (saveable from a deep lean, still finite under ramp)
 const DAMP := 0.86          # takes the jitter out of the wobble
 const LIMIT := 1.0          # past this you are off
 const SCORE_RATE := 6.0     # points per second, before the length bonus

@@ -138,6 +138,16 @@ func _initialize() -> void:
 	for b: String in ["SNIFF", "MARK", "HELLO", "SNACK", "DIG", "SPLASH"]:
 		_check(not ComboScript.is_trick(b), "%s is business" % b)
 
+	# 8) every grindable rail name in systems/rails.gd must be recognized as a trick
+	var rails_src := FileAccess.get_file_as_string("res://systems/rails.gd")
+	var rx := RegEx.new()
+	rx.compile('(?:line|rail)\\([^\\n]*,\\s*"([A-Z0-9 ]+)"\\)')
+	var rail_matches := rx.search_all(rails_src)
+	_check(rail_matches.size() >= 10, "found rail trick names in systems/rails.gd (%d)" % rail_matches.size())
+	for rm: RegExMatch in rail_matches:
+		var rname := rm.get_string(1)
+		_check(ComboScript.is_trick(rname), "rail '%s' in systems/rails.gd is in Combo.TRICKS" % rname)
+
 	if failures > 0:
 		print("test_combo: %d FAILURES" % failures)
 		quit(1)
