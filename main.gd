@@ -208,11 +208,24 @@ const WHIRL_ARM_SWEEP := 0.75
 const WHIRL_STRAIN_INPUT := 0.6
 const WHIRL_STRAIN_DOT := 0.5
 const WHIRL_ARM_RANGE := 70.0
+# further, when the leash runs straight from her hand to the pole (nothing
+# solid between, or the rope would be on it): a wound leash can hold her this
+# far off the post, and with no whirl she stood there for good
+# (tools/leash_audit.gd, El Port). The orbit pulls her in (WHIRL_TIGHTEN);
+# kept inside the orbit's own lose radius, human.WHIRL_LOSE_R.
+const WHIRL_ARM_REACH := 120.0
 # after an orbit ends (a fling or a bail), this long before another can arm:
 # a rope still wound round the pole re-armed at once and she went round again
 # straight off the fling, which read as a glitch rather than a second trick
 const WHIRL_REARM := 0.9
 var whirl_rearm_t := 0.0
+# After a fling your human flies free of the leash this long: no raw tension,
+# no damping of the flight and none of the geometry cap on their end (the
+# dog's end takes all of it, the bungee), while the coil slides off the post.
+# Each of those used to pull a flung human straight back to the post the rope
+# was still on: the fling died there (tools/leash_audit.gd, as PoLR 2 found).
+const FLING_FREE_T := 0.4
+var fling_free_t := 0.0
 # how much heavier a tutorial owner waiting at a lesson is in the tug of war
 const TUT_BRACE := 8.0
 # Round the pole, not into it: with the rope over a pole beside the owner, the
@@ -8610,6 +8623,7 @@ func _shove_match_crowd(delta: float) -> void:
 
 func _apply_leash(delta: float) -> void:
 	whirl_rearm_t = maxf(0.0, whirl_rearm_t - delta)
+	fling_free_t = maxf(0.0, fling_free_t - delta)
 	_leash_tug(delta)
 	# The two ways an orbit ends, as one-shots, consumed once the tug above has
 	# had its frame - on EVERY path through it, including the early ones (no
@@ -8643,6 +8657,7 @@ func _apply_leash(delta: float) -> void:
 		if not leash.detached:
 			# a fresh fling must never be arrested by a residual wrap
 			leash.free_slip_t = 1.2
+			fling_free_t = FLING_FREE_T
 
 
 func _leash_tug(delta: float) -> void:
@@ -8672,6 +8687,12 @@ func _leash_tug(delta: float) -> void:
 	# now: raw forces and the geometry cap must still skip her on that frame,
 	# or the way out gets exactly the yank the orbit was shielding her from.
 	var whirling: bool = human.is_whirling() or human.whirl_bailed
+	# flying from a fling: their end is as shielded as an orbit's, from the
+	# frame of the release itself (just_flung is consumed after this) and only
+	# while they are still in the stumble it threw them into
+	var flying: bool = (fling_free_t > 0.0 or human.just_flung) and human.state == human.HState.STUMBLE
+	if not flying:
+		fling_free_t = 0.0
 	if human.is_whirling():
 		# the choreographed unwind must never be arrested by rope grip
 		leash.free_slip_t = WHIRL_SLIP
@@ -8730,7 +8751,7 @@ func _leash_tug(delta: float) -> void:
 		human.whirl_pull = maxf(float(human.whirl_pull), base_tension)
 	if not whirling:
 		h_dir = round_pole_dir(h_dir)
-	if not whirling:
+	if not whirling and not flying:
 		# the mood rides on the DOG's side of the tug of war: lunging at
 		# something worth telling off tows the human further than an ordinary
 		# pull would, and a flat dog barely troubles him at all. This is what
@@ -8746,11 +8767,11 @@ func _leash_tug(delta: float) -> void:
 	# tight and he is yanked back (human.on_leash_yank decides on his speed):
 	# read before the damping below eases his speed away, or a well-timed
 	# dig-in only ever slowed him and a save almost never counted.
-	if dog.planted and not whirling and tight >= SNAP_TIGHT:
+	if dog.planted and not whirling and not flying and tight >= SNAP_TIGHT:
 		human.on_leash_yank(-h_dir, true, maxf(human.velocity.dot(-h_dir), 0.0))
 	# damp separating components so neither end bungees
 	var sep_h := human.velocity.dot(-h_dir)
-	if sep_h > 0.0 and not whirling:
+	if sep_h > 0.0 and not whirling and not flying:
 		human.velocity += h_dir * sep_h * minf(5.0 * delta, 1.0) * tight
 	var sep_d := dog.velocity.dot(-d_dir)
 	if sep_d > 0.0 and not dog.planted:
@@ -8761,11 +8782,13 @@ func _leash_tug(delta: float) -> void:
 	if excess > cap:
 		var over := excess - cap
 		var w_d := (1.0 / dog_m) / (1.0 / dog_m + 1.0 / human_m)
+		if flying:
+			w_d = 1.0
 		var yank_speed := maxf(human.velocity.dot(-h_dir), 0.0)
 		dog.move_and_collide(d_dir * over * w_d)
 		if dog.planted:
 			_skid(d_dir, over * w_d)
-		if not whirling:
+		if not whirling and not flying:
 			human.move_and_collide(h_dir * over * (1.0 - w_d))
 			var rel := human.velocity.dot(-h_dir)
 			if rel > 0.0:
@@ -8808,11 +8831,12 @@ func _leash_tug(delta: float) -> void:
 
 
 # The real pole a whirl would go round: the one the hand's end of the leash is
-# on, else the nearest real pole within reach of your human. Furniture and
+# on (within WHIRL_ARM_REACH), else the nearest real pole within
+# WHIRL_ARM_RANGE of your human. Furniture and
 # other leashes never: nobody swings round a cafe table.
 func _whirl_pole() -> Vector2:
 	var hp: Vector2 = human.global_position
-	if leash.human_contact_is_pole and leash.human_contact_pole.distance_to(hp) < WHIRL_ARM_RANGE \
+	if leash.human_contact_is_pole and leash.human_contact_pole.distance_to(hp) < WHIRL_ARM_REACH \
 			and leash.is_real_pole(leash.human_contact_pole):
 		return leash.human_contact_pole
 	var best := Vector2(INF, INF)

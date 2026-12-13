@@ -620,6 +620,9 @@ func _run() -> void:
 	_main_abandons_an_orbit_round_a_non_pole(m)
 	_a_nowhere_pole_is_refused(m)
 	_no_orbit_arms_straight_after_one(m)
+	# last: it plays a whole fling, and the window fixtures above want an owner
+	# who has never been flung
+	_a_flung_human_flies_free(m)
 	m.queue_free()
 	await process_frame
 	print("\n%d checks, %d failures" % [checks, failures.size()])
@@ -1806,3 +1809,44 @@ func _only_her_pull_arms_a_whirl(m: Node2D) -> void:
 		h.bail_whirl()
 		m.dog.input_dir = Vector2.ZERO
 		m._apply_leash(DT)
+
+
+# A fling flies. With the rope still round the post and stretched past its
+# cap, the leash used to pull a flung human straight back to the post the very
+# next frame: tension, the damping of the flight and the geometry cap all bit,
+# and the fling died beside the post. For main.FLING_FREE_T her end is spared
+# all three (the dog's end takes the cap), so she covers her launch speed's
+# distance; after it, the leash holds her again.
+func _a_flung_human_flies_free(m: Node2D) -> void:
+	var h: CharacterBody2D = m.human
+	var was_len: float = m.leash_len
+	var pole: Vector2 = h.global_position + Vector2(300.0, 0.0)
+	_taut_orbit(m, pole, 4.0)
+	for i in range(30):
+		h.tick(DT)
+		_pull(m)
+	h.release_whirl()
+	var speed: float = h.velocity.length()
+	var from: Vector2 = h.global_position
+	_pull(m)
+	_check(is_equal_approx(float(m.fling_free_t), float(m.FLING_FREE_T)),
+		"a fling sets her free of the leash (%.2f s)" % float(m.fling_free_t))
+	var frames := 0
+	while frames < 15:
+		h.tick(DT)
+		_pull(m)
+		frames += 1
+	var went: float = h.global_position.distance_to(from)
+	var flew: float = speed * DT * float(frames + 1)
+	_check(went > 0.7 * flew, "and she flies: %.0f px of a %.0f px launch in a quarter second" % [went, flew])
+	while frames < 120 and h.state == h.HState.STUMBLE:
+		h.tick(DT)
+		_pull(m)
+		frames += 1
+	_check(float(m.fling_free_t) == 0.0, "then the leash holds her again")
+	m.leash_len = was_len
+	m.whirl_rearm_t = 0.0
+	m.leash.free_slip_t = 0.0
+	h.state = h.HState.WALK
+	h.velocity = Vector2.ZERO
+	m.dog.input_dir = Vector2.ZERO
