@@ -1685,11 +1685,10 @@ func _draw_shapes() -> void:
 		sway -= fd * 5.0 * drag_amt
 		HumanLook.draw_torso(_b, sway, fd, Vector2(13.5, 17.0), shirt, bool(dress["coat"]), dress["scarf"])
 		if drag_amt > 0.05:
-			# the leash hand, stretched out along the pull
-			# out to the side, clear of the phone
-			var hand := sway + side * 17.0 + fd * (12.0 + 12.0 * drag_amt)
-			_b.draw_line(sway + side * 11.0, hand, skin, 5.0)
-			_b.draw_circle(hand, 3.4, skin)
+			# the leash hand, stretched out to the retractable reel
+			var sh_side := 1.0 if WHIRL_HAND.dot(side) >= 0.0 else -1.0
+			_b.draw_line(sway + side * (11.0 * sh_side), WHIRL_HAND, skin, 5.0)
+			_b.draw_circle(WHIRL_HAND, 3.4, skin)
 		# arms reaching forward to the phone, sleeves then hands
 		var sleeve := shirt.darkened(0.08)
 		for sg: float in [-1.0, 1.0]:
