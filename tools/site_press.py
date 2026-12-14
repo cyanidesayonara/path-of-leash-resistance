@@ -124,7 +124,7 @@ T = {
         "dogs": "The dogs", "dogs_note": "Seven dogs, each with a skill of her own. Transparent PNG, 360x240.",
         "icon": "Icon", "icon_alt": "The game icon: a black dog with a pink collar on a leash", "icon_note": "256x256 PNG.",
         "contact": "Contact", "contact_lead": "Press and other questions:",
-        "privacy": "Privacy", "made_by": "Made by Santtu Nykänen",
+        "privacy": "Privacy", "made_by": "Made by Santtu Nykänen", "tip": "Leave a tip on Ko-fi",
         "facts_rows": [
             ("Title", "Path of Leash Resistance"),
             ("Developer", "Santtu Nykänen (solo)"),
@@ -153,7 +153,7 @@ T = {
         "dogs": "Els gossos", "dogs_note": "Set gossos, cadascun amb una habilitat pròpia. PNG transparent, 360x240.",
         "icon": "Icona", "icon_alt": "La icona del joc: un gos negre amb collar rosa i corretja", "icon_note": "PNG de 256x256.",
         "contact": "Contacte", "contact_lead": "Premsa i altres preguntes:",
-        "privacy": "Privadesa", "made_by": "Fet per Santtu Nykänen",
+        "privacy": "Privadesa", "made_by": "Fet per Santtu Nykänen", "tip": "Deixa una propina a Ko-fi",
         "facts_rows": [
             ("Títol", "Path of Leash Resistance"),
             ("Desenvolupador", "Santtu Nykänen (en solitari)"),
@@ -182,7 +182,7 @@ T = {
         "dogs": "Los perros", "dogs_note": "Siete perros, cada uno con una habilidad propia. PNG transparente, 360x240.",
         "icon": "Icono", "icon_alt": "El icono del juego: un perro negro con collar rosa y correa", "icon_note": "PNG de 256x256.",
         "contact": "Contacto", "contact_lead": "Prensa y otras preguntas:",
-        "privacy": "Privacidad", "made_by": "Hecho por Santtu Nykänen",
+        "privacy": "Privacidad", "made_by": "Hecho por Santtu Nykänen", "tip": "Deja una propina en Ko-fi",
         "facts_rows": [
             ("Título", "Path of Leash Resistance"),
             ("Desarrollador", "Santtu Nykänen (en solitario)"),
@@ -343,7 +343,7 @@ def page(lang: str) -> str:
     a("")
     a("<footer>")
     priv = '<a href="../privacy/">' if lang == "en" else '<a href="../../privacy/" hreflang="en">'
-    a(f'  <a href="{home}">Path of Leash Resistance</a> &middot; {priv}{t["privacy"]}</a> &middot; {t["made_by"]}')
+    a(f'  <a href="{home}">Path of Leash Resistance</a> &middot; {priv}{t["privacy"]}</a> &middot; {t["made_by"]} &middot; <a href="https://ko-fi.com/santtunykanen" rel="noopener">{t["tip"]}</a>')
     a("</footer>")
     a("")
     a("</div>")

@@ -180,6 +180,11 @@ tests, screenshots and benchmarks.
 - `AGENTS.md`: technical map and conventions, for people and agents alike
 - `CHANGELOG.md`: session history, newest first
 
+## Support
+
+The game is free with no ads. If you enjoy it, you can leave a tip on
+[Ko-fi](https://ko-fi.com/santtunykanen).
+
 ## Credits
 
 Made by Santtu Nykänen.
