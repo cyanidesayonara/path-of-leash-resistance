@@ -10,9 +10,9 @@ awaits acceptance.
 Each item says what done looks like. "Checks" are machine checks that must
 pass; "Feel" is what Santtu plays to accept it.
 
-Last updated 2026-12-13.
+Last updated 2026-12-14.
 
-## Now: 1.83, the core mechanics to the standard of the rest
+## Now: the core mechanics to the standard of the rest (1.83, 1.84)
 
 Santtu, 2026-12-08: the game is finished enough to release as a full game;
 bring the older core mechanics up to the same standard first, then the
@@ -199,6 +199,17 @@ CrazyGames portal build.
    the website (PRs 857 and 858: feature/news cards and re-filmed whirl clip),
    and submitted to the Microsoft Store (`store-submit.yml` `update_draft` +
    `submit`).
+   v1.84 (2026-12-14, `96d5e2e1`), the 1.83 feel feedback: solid grindable
+   ledges with clean step-offs and a quicker-cooling human (PR 861), the
+   five missing rail trick names and firmer grind steering (863), a hop
+   input buffer with paw dust and a bump on too-tall bollards (864), the
+   First Walk's "Take a hop." lesson (865), a quicker heave over terrace
+   furniture and the dragged arm on the reel (866), BALANCE, CLOSE and
+   BENCH LEAP as combo tricks with a dare chime (867), and the hop's lift
+   kept in the off-leash areas (868). Full CI green on all three shards;
+   published to itch, GitHub Releases and the Store (submitted for
+   certification). Next on the leash, if play asks: café chairs and signs
+   that topple, and the strongest dog's shove ("Solid objects pass" below).
 10. **CrazyGames portal build:** a separate export with their Godot SDK
    (gameplay start/stop, the Data module for saves, their mute setting), the
    first download under 50 MB (20 MB for their mobile homepage), covers at
@@ -209,8 +220,10 @@ CrazyGames portal build.
    `gameplay_stop` (PR 855), `leash-resistance-crazygames.zip` attached to
    `v1.83`, cover generator `tools/make_crazygames_covers.gd` (PR 856), and
    covers + silent 17.6 s landscape/portrait previews rendered in `build/`.
-   Left: Santtu's QA Tool check (with Progress Save on) and Basic launch
-   upload in the CrazyGames Developer Portal (`docs/crazygames.md`).
+   v1.84 staged with `python tools/stage_crazygames.py v1.84` (PR 862), every
+   Basic launch and SDK check green in the QA Tool, and submitted for
+   CrazyGames review 2026-12-14 (Game ID 227168). Left: their review's
+   feedback, then whether the Full launch carries ads (Santtu's call).
 
 ## Now: chases and bosses that live in their world
 

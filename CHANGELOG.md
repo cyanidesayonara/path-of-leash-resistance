@@ -2,6 +2,49 @@
 
 Append-only session history, newest first.
 
+## 2026-12-14 - Release notes for 1.84
+
+- Release notes: updated Microsoft Store (`store/listing.md`, EN/CA/ES + certification notes, archived 1.83) and itch.io (`docs/itch-page.md`) release notes for v1.84.
+
+## 2026-12-14 - Brink balance, close calls and Duna bench leaps count as tricks + dare progress chime
+
+- Tricks & combos (`systems/combo.gd`, `systems/dog_skills.gd`, `hud/i18n.gd`): added `BALANCE` (brink saves), `CLOSE` (close-call dodges), and `BENCH LEAP` (Duna's standing bench leap) to `Combo.TRICKS` so they extend combo chains, refill zoomies, and count toward dares; added takeoff/landing paw dust puffs to Duna's bench leap.
+- Dares (`main.gd`): added a subtle ascending chime on each trick landed during a live dare so progress toward the target reads by ear as well as on the card.
+
+## 2026-12-14 - Fix off-leash hop jump arc and add agility jump/tunnel feedback
+
+- Off-leash spaces (`systems/freedom_games.gd`): fixed `FreedomGames.tick` overwriting `dog.hop` to `0.0` while the dog is mid-hop, so tapping hop in dog parks, beaches, and plaças now shows its full jump arc; added paw dust puffs and whoop audio to agility jumps and tunnel exits.
+
+## 2026-12-13 - First Walk hop lesson and pacing polish
+
+- First Walk: added a dedicated hop lesson right after zoomies so players learn hopping before the ledge grind, tightened the hold-back bolt pacing and card dwell time, and added an audio chime when the first rep of a two-rep trick lands.
+
+## 2026-12-13 - Count every grindable rail as a combo trick and sharpen grind counter-steer
+
+- Added the 5 missing rail trick names (`LEDGE GRIND`, `BARRIER RUN`, `SCAFFOLD RUN`, `BALUSTRADE RUN`, `PARAPET RUN`) to `Combo.TRICKS` so grinding Els Àngels' ledges, Dia de Partit's barriers, Les Obres' scaffold, Horta's balustrade and Les Aigües' parapets all count toward dares and push chains past `BUSINESS_CAP`. Held in sync with `systems/rails.gd` by `tests/test_combo.gd`.
+- Increased grind counter-steer authority (`Grind.CORRECT` `5.4 -> 6.6`) so recovering from a deep lean feels responsive and fair while the time ramp still keeps every ride finite.
+
+## 2026-12-13 - Solid hoppable ledges and faster patience recovery
+
+- Freestanding grindable ledges and barriers (the First Walk's stone ledges, Els Àngels' concrete ledges and handrail, Dia de Partit's crowd barriers and Les Tres Xemeneies' skate ledges) are now solid on the ground so you cannot run through them; every dog hops cleanly up onto them (`Hop.LOW`) to grind and steps clear on dismount.
+- Your human's annoyance ring cools down visibly when you walk nicely: patience now starts refilling after 0.6 s of easy leash (down from 1.2 s) and recovers at 0.28/s (up from 0.12/s, clearing a full red ring in ~2.9 s instead of ~8 s).
+
+## 2026-12-13 - Hop input buffer and surface-tinted takeoff/landing puffs
+
+- Added a 0.12 s input buffer (`Hop.BUFFER_S`) to `systems/hop.gd` so tapping hop just before landing or cooldown ends fires cleanly on the next frame instead of being dropped.
+- Added batched surface-tinted paw dust puffs (`dog.hop_puff_t`) on hop takeoff and landing (zero extra draw calls) and a softer bump sound when a small dog hops into a bollard too tall for her.
+
+## 2026-12-13 - Quicker leash heave over furniture and reel-aligned drag arm
+
+- Leash & furniture (`systems/leash_caught.gd`): tightened the furniture snag heave from 3.0 s to 1.2 s (`LET_GO_S`) with a 0.65 s lift window (`LIFT_S`), so straining against a cafe chair, table, or bench frees the rope promptly while lampposts keep their full grip for vaults and whirls.
+- Human visuals (`entities/human.gd`): connected the dragged human's outstretched leash arm directly to the retractable reel position (`WHIRL_HAND`) so arm, fist, and reel always meet cleanly.
+
+## 2026-12-13 - CrazyGames one-command release staging helper
+
+- Added `tools/stage_crazygames.py` to download a tagged release's `leash-resistance-crazygames.zip`, unpack clean files into `build/crazygames-release/files/`, verify initial-load size (< 50 MB) and SDK v3 hooks, and open the folder for portal drag-and-drop.
+- Stripped stray `build/crazygames/*.import` files in `.github/workflows/release.yml` before zipping.
+- Recorded CrazyGames `Game ID: 227168` and the staging command in `docs/crazygames.md`.
+
 ## 2026-12-13 - Website feature and release-notes cards
 
 - Upgraded the website's "On the walk" feature list and "What's new" section from plain bullet lists into responsive Trencadís cards with bold lead-ins and animated inline SVG icons (`tools/site_copy.py`, `site/style.css`), regenerated across English, Catalan and Spanish.
