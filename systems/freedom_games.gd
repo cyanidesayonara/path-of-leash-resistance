@@ -170,7 +170,10 @@ static func tick(m: Node2D, delta: float) -> void:
 		m.squirrel_game.tick(m, delta)
 	_tick_waves(m, delta)
 	m.hop_t = maxf(0.0, m.hop_t - delta)
-	m.dog.hop = sin(PI * (1.0 - m.hop_t / HOP_S)) * HOP_H if m.hop_t > 0.0 else 0.0
+	if m.hop_t > 0.0:
+		m.dog.hop = sin(PI * (1.0 - m.hop_t / HOP_S)) * HOP_H
+	elif not m.dog.is_airborne():
+		m.dog.hop = 0.0
 
 
 # --- the waves (the dog beach) ------------------------------------------------
@@ -218,6 +221,8 @@ static func _tick_agility(m: Node2D, delta: float) -> void:
 				Sfx.play("ui", 1.4)
 			"jump":
 				m.hop_t = HOP_S
+				m.dog.hop_puff_t = 0.22
+				Sfx.play("whoop", 1.5, -12.0)
 				m.float_text(b, I18n.t("w_hup_2"), Color(1, 1, 1))
 			"pole":
 				if ev[1]:
@@ -232,6 +237,8 @@ static func _tick_agility(m: Node2D, delta: float) -> void:
 				Sfx.play("go", 1.0)
 			"tunnel_out":
 				if ev[1]:
+					m.dog.hop_puff_t = 0.22
+					Sfx.play("whoop", 1.25, -8.0)
 					m.float_text(b, I18n.t("w_whoosh"), Color(0.8, 0.9, 1.0))
 			"finish":
 				_agility_finish(m, float(ev[1]), int(ev[2]), String(ev[3]))
