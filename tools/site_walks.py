@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Fill walk/chapter sections in site/index.html and generate site/walks/<id>.html.
+"""Fill walk/chapter sections in the landing pages and generate the walk pages,
+site/walks/<id>.html in English and site/ca|es/walks/<id>.html.
 
 Reads walk, chapter, dog, training, wardrobe, and goal metadata dumped from the
 game into tools/site_walks_data.json (by tools/site_walks.gd) together with
@@ -38,14 +39,6 @@ INDEX_PAGES = [
 ]
 WALKS_DIR = ROOT / "site" / "walks"
 IMG_DIR = ROOT / "site" / "img"
-
-FREEDOM_LABEL = {
-    "yard": "Fenced dog yard",
-    "placa": "Open plaça",
-    "beach": "Dog beach",
-    "clearing": "Wooded clearing",
-    "lot": "Open lot",
-}
 
 SKY_LABEL = {
     "clear": "Clear",
@@ -88,6 +81,10 @@ def kind_badge(w: dict, lang: str = "en") -> tuple[str, str]:
     if w.get("is_tutorial"):
         return (I.ui(lang, "tutorial"), "badge badge-tut")
     return ("", "")
+
+
+def name_of(w: dict, lang: str) -> str:
+    return w.get(f"name_{lang}") or w["name"] if lang != "en" else w["name"]
 
 
 def gloss_of(w: dict, lang: str) -> str:
@@ -133,6 +130,12 @@ def validate_inputs(data: dict, places: dict, check_images: bool) -> list[str]:
             entry = places[wid]
             if not entry.get("about", "").strip():
                 raise SystemExit(f"walk {wid!r} has empty 'about' in site/walks.json")
+            for lang in I.LANGS[1:]:
+                if not entry.get(f"about_{lang}", "").strip():
+                    raise SystemExit(f"walk {wid!r} has no 'about_{lang}' in site/walks.json")
+                for shot in entry.get("shots", []):
+                    if not (shot.get(f"caption_{lang}") and shot.get(f"alt_{lang}")):
+                        raise SystemExit(f"walk {wid!r}: shot {shot.get('file')} lacks its {lang} caption or alt")
             shots = entry.get("shots", [])
             if len(shots) < 2 or len(shots) > 3:
                 raise SystemExit(f"walk {wid!r} must have 2 or 3 shots in site/walks.json")
@@ -163,10 +166,10 @@ def render_chapters(data: dict, places: dict, lang: str = "en", base: str = "") 
         end_w = walks[ch[-1]]
         n_walks = I.ui(lang, "walks_n", n=len(ch))
         if end_w["is_boss"]:
-            boss_name = I.BOSS[lang].get(end_w["id"], (end_w["name"], ""))[0]
-            tail = I.ui(lang, "ends_on_boss", walk=esc(end_w["name"]), boss=esc(boss_name))
+            boss_name = I.BOSS[lang].get(end_w["id"], (name_of(end_w, lang), ""))[0]
+            tail = I.ui(lang, "ends_on_boss", walk=esc(name_of(end_w, lang)), boss=esc(boss_name))
         else:
-            tail = I.ui(lang, "culminates", walk=esc(end_w["name"]))
+            tail = I.ui(lang, "culminates", walk=esc(name_of(end_w, lang)))
         sub = f"{n_walks} &middot; {tail}"
         cards = []
         for wid in ch:
@@ -192,14 +195,14 @@ def render_chapters(data: dict, places: dict, lang: str = "en", base: str = "") 
                 else ""
             )
             gloss = gloss_of(w, lang)
-            alt = shot["alt"] if lang == "en" else I.ui(lang, "card_alt", name=w["name"], gloss=gloss)
+            alt = shot["alt"] if lang == "en" else shot.get(f"alt_{lang}") or I.ui(lang, "card_alt", name=name_of(w, lang), gloss=gloss)
             cards.append(
-                f'<a class="{" ".join(cls)}" href="{base}walks/{esc(wid)}.html">'
+                f'<a class="{" ".join(cls)}" href="walks/{esc(wid)}.html">'
                 f'<img src="{base}img/{esc(shot["file"])}" alt="{esc(alt)}" '
                 f'width="960" height="540" loading="lazy">'
                 f'<span class="walk-card-body">'
                 f'{badge_html}'
-                f'<span class="walk-name">{esc(w["name"])}</span>'
+                f'<span class="walk-name">{esc(name_of(w, lang))}</span>'
                 f'<span class="walk-gloss">{esc(gloss)}</span>'
                 f'</span>'
                 f'</a>'
@@ -226,16 +229,16 @@ def render_bosses(data: dict, places: dict, lang: str = "en", base: str = "") ->
         p = places[wid]
         boss_name, blurb = I.BOSS[lang][wid]
         shot = p["shots"][1] if len(p["shots"]) > 1 else p["shots"][0]
-        alt = shot["alt"] if lang == "en" else f'{boss_name} ({w["name"]})'
+        alt = shot["alt"] if lang == "en" else f'{boss_name} ({name_of(w, lang)})'
         cards.append(
-            f'<a class="walk-card is-boss boss-card" href="{base}walks/{esc(wid)}.html">'
+            f'<a class="walk-card is-boss boss-card" href="walks/{esc(wid)}.html">'
             f'<img src="{base}img/{esc(shot["file"])}" alt="{esc(alt)}" '
             f'width="960" height="540" loading="lazy">'
             f'<span class="walk-card-body">'
             f'<span class="walk-badges">'
             f'<span class="badge badge-boss">{esc(I.ui(lang, "chapter_boss", n=w["chapter"]))}</span>'
             f'</span>'
-            f'<span class="walk-name">{esc(boss_name)} <span class="walk-place">({esc(w["name"])})</span></span>'
+            f'<span class="walk-name">{esc(boss_name)} <span class="walk-place">({esc(name_of(w, lang))})</span></span>'
             f'<span class="walk-gloss">{esc(blurb)}</span>'
             f'</span>'
             f'</a>'
@@ -248,7 +251,7 @@ def render_chases(data: dict, lang: str = "en", base: str = "") -> str:
     links = []
     for wid in data["chase_walks"]:
         w = walks[wid]
-        links.append(f'<li><a href="{base}walks/{esc(wid)}.html">{esc(w["name"])}</a></li>')
+        links.append(f'<li><a href="walks/{esc(wid)}.html">{esc(name_of(w, lang))}</a></li>')
     return "\n  ".join(links)
 
 
@@ -261,7 +264,7 @@ def render_chase_films(data: dict, lang: str = "en", base: str = "") -> str:
         clip, words = I.CHASE_FILMS[wid]
         alt, cap = words[lang]
         figs.append(
-            f'<figure><a href="{base}walks/{esc(wid)}.html"><img src="{base}img/{esc(clip)}.gif" alt="{esc(alt)}" '
+            f'<figure><a href="walks/{esc(wid)}.html"><img src="{base}img/{esc(clip)}.gif" alt="{esc(alt)}" '
             f'width="320" height="180" loading="lazy"></a><figcaption>{esc(cap)}</figcaption></figure>'
         )
     return "\n  ".join(figs)
@@ -391,11 +394,16 @@ def render_wardrobe(data: dict, lang: str = "en") -> str:
     )
 
 
+def walk_page_path(wid: str, lang: str) -> pathlib.Path:
+    return (WALKS_DIR if lang == "en" else ROOT / "site" / lang / "walks") / f"{wid}.html"
+
+
 def render_walk_page(
     wid: str,
     data: dict,
     places: dict,
     ordered_ids: list[str],
+    lang: str = "en",
 ) -> str:
     w = data["walks"][wid]
     p = places[wid]
@@ -403,47 +411,64 @@ def render_walk_page(
     prev_id = ordered_ids[idx - 1] if idx > 0 else ""
     next_id = ordered_ids[idx + 1] if idx + 1 < len(ordered_ids) else ""
     walks = data["walks"]
+    sfx = "" if lang == "en" else f"_{lang}"
+    # from the page to the site root, and to its language's landing page
+    root = "../" if lang == "en" else "../../"
+    home = "../"
+    chapter = w["chapter"]
 
-    badges = [f'<a class="badge badge-chapter" href="../#chapter-{w["chapter"]}">Chapter {w["chapter"]}</a>']
-    b_label, b_cls = kind_badge(w)
+    def t(key: str, **kw) -> str:
+        return I.walk_ui(lang, key, **kw)
+
+    def tr(entry: dict, key: str) -> str:
+        return entry.get(key + sfx) or entry[key]
+
+    gloss = gloss_of(w, lang)
+    about = tr(p, "about")
+
+    badges = [
+        f'<a class="badge badge-chapter" href="{home}#chapter-{chapter}">'
+        f'{esc(I.ui(lang, "chapter", n=chapter))}</a>'
+    ]
+    b_label, b_cls = kind_badge(w, lang)
     if b_label:
         badges.append(f'<span class="{b_cls}">{esc(b_label)}</span>')
-    badges.append(f'<span class="badge badge-sky">{esc(sky_text(w))}</span>')
+    badges.append(f'<span class="badge badge-sky">{esc(sky_text(w, lang))}</span>')
     if w["star_gate"] > 0:
-        badges.append(f'<span class="badge badge-star">Unlocks at {w["star_gate"]} stars</span>')
+        badges.append(f'<span class="badge badge-star">{esc(t("unlocks_stars", n=w["star_gate"]))}</span>')
     elif w["chase_gate"]:
         badges.append(
-            f'<span class="badge badge-star">Unlocks after {esc(w["chase_gate_name"])}</span>'
+            f'<span class="badge badge-star">{esc(t("unlocks_after", walk=w["chase_gate_name"]))}</span>'
         )
 
     shots_html = []
     for shot in p["shots"]:
         shots_html.append(
             f'<figure>'
-            f'<a href="../img/{esc(shot["file"])}">'
-            f'<img src="../img/{esc(shot["file"])}" alt="{esc(shot["alt"])}" width="960" height="540" loading="lazy">'
+            f'<a href="{root}img/{esc(shot["file"])}">'
+            f'<img src="{root}img/{esc(shot["file"])}" alt="{esc(tr(shot, "alt"))}" width="960" height="540" loading="lazy">'
             f'</a>'
-            f'<figcaption>{esc(shot["caption"])}</figcaption>'
+            f'<figcaption>{esc(tr(shot, "caption"))}</figcaption>'
             f'</figure>'
         )
 
     facts = []
     if w["gate_text"]:
-        free_desc = FREEDOM_LABEL.get(w["freedom_kind"], w["freedom_kind"])
+        free_desc = I.FREEDOM[lang].get(w["freedom_kind"], w["freedom_kind"])
         facts.append(
-            f'<div><dt>Off-leash stop</dt><dd>{esc(w["gate_text"])} ({esc(free_desc)})</dd></div>'
+            f'<div><dt>{esc(t("off_leash"))}</dt><dd>{esc(w["gate_text"])} ({esc(free_desc)})</dd></div>'
         )
     if w["clock_target"] > 0:
         facts.append(
-            f'<div><dt>Beat the clock</dt><dd>Under {esc(format_clock(w["clock_target"]))}</dd></div>'
+            f'<div><dt>{esc(t("clock"))}</dt><dd>{esc(t("under", t=format_clock(w["clock_target"])))}</dd></div>'
         )
-    if w.get("is_boss") and wid in BOSS_INFO:
+    if w.get("is_boss") and wid in I.BOSS[lang]:
         facts.append(
-            f'<div><dt>Boss</dt><dd>{esc(BOSS_INFO[wid][0])}</dd></div>'
+            f'<div><dt>{esc(I.ui(lang, "boss"))}</dt><dd>{esc(I.BOSS[lang][wid][0])}</dd></div>'
         )
     if w.get("is_chase") and w.get("chase_warning"):
         facts.append(
-            f'<div><dt>Turnaround warning</dt><dd>{esc(w["chase_warning"])}</dd></div>'
+            f'<div><dt>{esc(t("turnaround"))}</dt><dd>{esc(tr(w, "chase_warning"))}</dd></div>'
         )
 
     facts_html = (
@@ -455,16 +480,16 @@ def render_walk_page(
     if w["is_tutorial"]:
         lessons = []
         for lesson in w.get("lessons", []):
-            tag = ' <span class="lesson-tag">off the leash</span>' if lesson["free"] else ""
-            lessons.append(f'<li>{esc(lesson["title"])}{tag}</li>')
+            tag = f' <span class="lesson-tag">{esc(t("off_tag"))}</span>' if lesson["free"] else ""
+            lessons.append(f'<li>{esc(tr(lesson, "title"))}{tag}</li>')
         goals_section = (
-            f'<h2>Lessons ({len(lessons)})</h2>\n'
+            f'<h2>{esc(t("lessons", n=len(lessons)))}</h2>\n'
             f'<ol class="goal-list">\n  ' + "\n  ".join(lessons) + "\n</ol>"
         )
     else:
-        goal_items = [f'<li>{esc(g["text"])}</li>' for g in w.get("goals", [])]
+        goal_items = [f'<li>{esc(tr(g, "text"))}</li>' for g in w.get("goals", [])]
         goals_section = (
-            f'<h2>Goals ({len(goal_items)})</h2>\n'
+            f'<h2>{esc(t("goals", n=len(goal_items)))}</h2>\n'
             f'<ol class="goal-list">\n  ' + "\n  ".join(goal_items) + "\n</ol>"
         )
 
@@ -472,76 +497,86 @@ def render_walk_page(
     if prev_id:
         pw = walks[prev_id]
         nav_parts.append(
-            f'<a class="walk-pager-link" href="{esc(prev_id)}.html">&larr; {esc(pw["name"])}</a>'
+            f'<a class="walk-pager-link" href="{esc(prev_id)}.html">&larr; {esc(name_of(pw, lang))}</a>'
         )
     else:
         nav_parts.append('<span></span>')
     nav_parts.append(
-        f'<a class="walk-pager-mid" href="../#chapter-{w["chapter"]}">Chapter {w["chapter"]} walks</a>'
+        f'<a class="walk-pager-mid" href="{home}#chapter-{chapter}">{esc(t("chapter_walks", n=chapter))}</a>'
     )
     if next_id:
         nw = walks[next_id]
         nav_parts.append(
-            f'<a class="walk-pager-link walk-pager-next" href="{esc(next_id)}.html">{esc(nw["name"])} &rarr;</a>'
+            f'<a class="walk-pager-link walk-pager-next" href="{esc(next_id)}.html">{esc(name_of(nw, lang))} &rarr;</a>'
         )
     else:
         nav_parts.append('<span></span>')
 
+    lang_links = []
+    for other in I.LANGS:
+        href = f'{root}{"" if other == "en" else other + "/"}walks/{esc(wid)}.html'
+        cur = ' aria-current="page"' if other == lang else ""
+        lang_links.append(f'  <a href="{href}" lang="{other}" hreflang="{other}"{cur}>{other.upper()}</a>')
+
     first_shot = p["shots"][0]["file"]
-    title = f'{w["name"]} — Path of Leash Resistance'
-    desc = f'{w["gloss"]}. {p["about"]}'
+    title = f'{name_of(w, lang)} — Path of Leash Resistance'
+    desc = f'{gloss}. {about}'
 
     return (
         f'<!doctype html>\n'
-        f'<html lang="en">\n'
+        f'<html lang="{lang}">\n'
         f'<head>\n'
         f'<meta charset="utf-8">\n'
         f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f'<title>{esc(title)}</title>\n'
         f'<meta name="description" content="{esc(desc)}">\n'
         f'<meta property="og:title" content="{esc(title)}">\n'
-        f'<meta property="og:description" content="{esc(w["gloss"])}">\n'
+        f'<meta property="og:description" content="{esc(gloss)}">\n'
         f'<meta property="og:type" content="website">\n'
-        f'<meta property="og:image" content="../img/{esc(first_shot)}">\n'
-        f'<link rel="icon" href="../img/icon.png">\n'
-        f'<link rel="preload" href="../fonts/BricolageGrotesque.ttf" as="font" type="font/ttf" crossorigin>\n'
-        f'<link rel="stylesheet" href="../palette.css">\n'
-        f'<link rel="stylesheet" href="../style.css">\n'
+        f'<meta property="og:image" content="{root}img/{esc(first_shot)}">\n'
+        f'<link rel="icon" href="{root}img/icon.png">\n'
+        f'<link rel="preload" href="{root}fonts/BricolageGrotesque.ttf" as="font" type="font/ttf" crossorigin>\n'
+        f'<link rel="stylesheet" href="{root}palette.css">\n'
+        f'<link rel="stylesheet" href="{root}style.css">\n'
         f'</head>\n'
         f'<body>\n'
         f'<div class="tiles"></div>\n'
         f'<div class="wrap">\n'
         f'\n'
-        f'<nav class="crumb" aria-label="Breadcrumb">\n'
-        f'  <a href="../">&larr; Path of Leash Resistance</a> &middot; '
-        f'<a href="../#chapter-{w["chapter"]}">Chapter {w["chapter"]}</a>\n'
+        f'<nav class="lang" aria-label="{esc(t("lang_nav"))}">\n'
+        + "\n".join(lang_links) + "\n"
+        f'</nav>\n'
+        f'\n'
+        f'<nav class="crumb" aria-label="{esc(t("crumb"))}">\n'
+        f'  <a href="{home}">&larr; Path of Leash Resistance</a> &middot; '
+        f'<a href="{home}#chapter-{chapter}">{esc(I.ui(lang, "chapter", n=chapter))}</a>\n'
         f'</nav>\n'
         f'\n'
         f'<header class="top walk-top">\n'
         f'  <div class="walk-badges">{"".join(badges)}</div>\n'
-        f'  <h1>{esc(w["name"])}</h1>\n'
-        f'  <p class="pitch">{esc(w["gloss"])}</p>\n'
+        f'  <h1>{esc(name_of(w, lang))}</h1>\n'
+        f'  <p class="pitch">{esc(gloss)}</p>\n'
         f'</header>\n'
         f'\n'
         f'<div class="card walk-about">\n'
-        f'  <p>{esc(p["about"])}</p>\n'
+        f'  <p>{esc(about)}</p>\n'
         f'</div>\n'
         f'\n'
         f'{facts_html}\n'
         f'\n'
-        f'<h2>Screenshots</h2>\n'
+        f'<h2>{esc(t("screenshots"))}</h2>\n'
         f'<div class="grid walk-shots">\n'
         f'  ' + "\n  ".join(shots_html) + "\n"
         f'</div>\n'
         f'\n'
         f'{goals_section}\n'
         f'\n'
-        f'<nav class="walk-pager" aria-label="Walk navigation">\n'
+        f'<nav class="walk-pager" aria-label="{esc(t("pager"))}">\n'
         f'  ' + "\n  ".join(nav_parts) + "\n"
         f'</nav>\n'
         f'\n'
         f'<footer>\n'
-        f'  <a href="../">Path of Leash Resistance</a> &middot; <a href="../press/">Press kit</a> &middot; Made by Santtu Nykänen\n'
+        f'  <a href="{home}">Path of Leash Resistance</a> &middot; <a href="{home}press/">{esc(t("press"))}</a> &middot; {esc(t("made_by"))}\n'
         f'</footer>\n'
         f'\n'
         f'</div>\n'
@@ -609,27 +644,29 @@ def main() -> int:
             else:
                 page.write_text(out, encoding="utf-8", newline="\n")
 
-    if not check:
-        WALKS_DIR.mkdir(parents=True, exist_ok=True)
+    for lang in I.LANGS:
+        lang_dir = walk_page_path("x", lang).parent
+        if not check:
+            lang_dir.mkdir(parents=True, exist_ok=True)
 
-    expected_files = {f"{wid}.html" for wid in ordered_ids}
-    if WALKS_DIR.is_dir():
-        for existing in sorted(WALKS_DIR.glob("*.html")):
-            if existing.name not in expected_files:
+        expected_files = {f"{wid}.html" for wid in ordered_ids}
+        if lang_dir.is_dir():
+            for existing in sorted(lang_dir.glob("*.html")):
+                if existing.name not in expected_files:
+                    if check:
+                        stale.append(f"extra:{existing.relative_to(ROOT)}")
+                    else:
+                        existing.unlink()
+
+        for wid in ordered_ids:
+            page_path = walk_page_path(wid, lang)
+            page_out = render_walk_page(wid, data, places, ordered_ids, lang)
+            page_cur = page_path.read_text(encoding="utf-8") if page_path.is_file() else ""
+            if page_out != page_cur:
                 if check:
-                    stale.append(f"extra:{existing.relative_to(ROOT)}")
+                    stale.append(str(page_path.relative_to(ROOT)))
                 else:
-                    existing.unlink()
-
-    for wid in ordered_ids:
-        page_path = WALKS_DIR / f"{wid}.html"
-        page_out = render_walk_page(wid, data, places, ordered_ids)
-        page_cur = page_path.read_text(encoding="utf-8") if page_path.is_file() else ""
-        if page_out != page_cur:
-            if check:
-                stale.append(str(page_path.relative_to(ROOT)))
-            else:
-                page_path.write_text(page_out, encoding="utf-8", newline="\n")
+                    page_path.write_text(page_out, encoding="utf-8", newline="\n")
 
     if stale:
         print(

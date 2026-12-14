@@ -29,6 +29,14 @@ func _tr(key: String, lang: String) -> String:
 	return String(row.get(lang, ""))
 
 
+# English the game keeps as data (a chase warning, a lesson title), in lang
+func _of_english(en: String, lang: String) -> String:
+	I18n.language = lang
+	var s := I18n.of_english(en)
+	I18n.language = "en"
+	return s
+
+
 func _cap_first(s: String) -> String:
 	if s.is_empty():
 		return s
@@ -173,10 +181,12 @@ func _run() -> void:
 		var ch_gate := String(game.CHASE_GATE.get(lv, ""))
 		var goals := []
 		for q: Dictionary in m.active_quests:
-			goals.append({
-				"id": String(q.get("id", "")),
-				"text": Goals.quest_text(q),
-			})
+			var row := {"id": String(q.get("id", "")), "text": Goals.quest_text(q)}
+			for lang: String in ["ca", "es"]:
+				I18n.language = lang
+				row["text_" + lang] = Goals.quest_text(q)
+			I18n.language = "en"
+			goals.append(row)
 
 		var lessons := []
 		if is_tut:
@@ -184,6 +194,8 @@ func _run() -> void:
 				lessons.append({
 					"id": String(st.get("id", "")),
 					"title": String(st.get("title", "")),
+					"title_ca": _of_english(String(st.get("title", "")), "ca"),
+					"title_es": _of_english(String(st.get("title", "")), "es"),
 					"free": bool(st.get("free", false)),
 				})
 
@@ -200,6 +212,8 @@ func _run() -> void:
 		walks[lv] = {
 			"id": lv,
 			"name": String(game.LEVEL_NAMES.get(lv, lv)),
+			"name_ca": _of_english(String(game.LEVEL_NAMES.get(lv, lv)), "ca"),
+			"name_es": _of_english(String(game.LEVEL_NAMES.get(lv, lv)), "es"),
 			"gloss": String(game.LEVEL_SUBTITLES.get(lv, "")),
 			"gloss_ca": String(game.LEVEL_SUBTITLES_CA.get(lv, "")),
 			"gloss_es": String(game.LEVEL_SUBTITLES_ES.get(lv, "")),
@@ -221,6 +235,8 @@ func _run() -> void:
 			"prize_text": "" if is_tut else _cap_first(String(m.prize_text)),
 			"carry_text": _cap_first(String(m.carry_text)) if has_carry else "",
 			"chase_warning": chase_warn,
+			"chase_warning_ca": _of_english(chase_warn, "ca"),
+			"chase_warning_es": _of_english(chase_warn, "es"),
 			"goals": goals,
 			"lessons": lessons,
 		}
