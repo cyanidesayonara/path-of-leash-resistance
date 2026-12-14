@@ -400,11 +400,13 @@ const DOGS := {
 		"name": "Mochi",
 		"breed": "French bulldog",
 		"stars": 25,
-		"trait": "Plants hard, slow",
+		"trait": "Plants hard, barges through",
 		"desc": "A stubborn little tank who refuses to budge",
 		"speed_mult": 0.84,
 		"accel_mult": 0.84,
 		"plant_mult": 1.70,
+		# she bowls terrace chairs over at a trot (systems/chair_topple.gd)
+		"barge_mult": 2.2,
 	},
 	"bruna": {
 		# training levels she is born with (Game.innate_stat)
@@ -1077,6 +1079,13 @@ func dog_muck_mult(k := "") -> float:
 
 func dog_mass_mult(k := "") -> float:
 	return float(dog_data(k).get("mass_mult", 1.0))
+
+
+# How hard she hits light furniture: her heft (the root of mass_mult, so a
+# light dog still can at full tilt) times her barge. A chair goes over at
+# ChairTopple.DOG_SPEED divided by this.
+func dog_barge_mult(k := "") -> float:
+	return sqrt(dog_mass_mult(k)) * float(dog_data(k).get("barge_mult", 1.0))
 
 
 func dog_reel_mult(k := "") -> float:

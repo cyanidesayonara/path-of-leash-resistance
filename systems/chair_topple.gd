@@ -15,13 +15,19 @@ const FALLEN_AWAY := Vector2(-100000.0, -100000.0)
 const DOG_BODY_R := 14.0
 const HUMAN_BODY_R := 15.0
 const REACH := 3.0              # past touching, how close counts as running into it
-# her recent speed, px/s, to knock one over (dog.SPEED is 330: a run, not a nudge)
-const DOG_SPEED := 220.0
+# her recent speed, px/s, to knock one over, for a dog of barge 1: above every
+# dog's plain run (dog.SPEED 330, Pipa's 396), so it takes turbo. Divided by
+# Game.dog_barge_mult: Mochi bowls one over at her plain run (182 against her
+# 277), Tito only at full turbo (597 against his 617).
+const DOG_SPEED := 400.0
 # your human's: more than a walk (WALK_SPEED 92), so hauled, flung or stumbling
 const HUMAN_SPEED := 125.0
 # recent speed decays this fast, px/s per second, so the frame she meets the
 # chair (when the body already stops her) still counts the run that brought her
 const SPEED_DECAY := 1400.0
+# a body that moves further than this in one frame was put there, not run
+# there (turbo is about 11 px a frame at 60 fps)
+const TELEPORT_PX := 30.0
 # the leash hauling on a chair: this taut (Leash.taut_amount), this long
 const ROPE_TAUT := 0.45
 const ROPE_S := 0.3
@@ -83,6 +89,7 @@ static func tick(m: Node2D, delta: float) -> void:
 	var hi := maxf(dog.global_position.y, hum.global_position.y) + 400.0
 	var idx := pole_index(m)
 	var held: Dictionary = m.chair_rope_t
+	var dog_speed := DOG_SPEED / maxf(Game.dog_barge_mult(), 0.1)
 	for ci in range(m.chairs.size()):
 		var ch: Vector2 = m.chairs[ci]
 		if ch.y < lo or ch.y > hi or int(idx[ci]) < 0 or is_down(m, ci):
@@ -90,7 +97,7 @@ static func tick(m: Node2D, delta: float) -> void:
 		if taken(m, ch):
 			continue
 		var d_dog := dog.global_position.distance_to(ch)
-		if d_dog <= DOG_BODY_R + m.POLE_RADIUS + REACH and float(m.chair_dog_run) >= DOG_SPEED \
+		if d_dog <= DOG_BODY_R + m.POLE_RADIUS + REACH and float(m.chair_dog_run) >= dog_speed \
 				and not bool(dog.get("planted")):
 			topple(m, ci, ch - dog.global_position, "dog")
 			continue
@@ -114,8 +121,10 @@ static func tick(m: Node2D, delta: float) -> void:
 static func _recent(b: Node2D, run: float, last: Vector2, delta: float) -> float:
 	if last.x >= INF or delta <= 0.0:
 		return 0.0
-	var now := b.global_position.distance_to(last) / delta
-	return maxf(now, run - SPEED_DECAY * delta)
+	var step := b.global_position.distance_to(last)
+	if step > TELEPORT_PX:
+		return 0.0      # put there (a checkpoint, a scripted move), not run there
+	return maxf(step / delta, maxf(run - SPEED_DECAY * delta, 0.0))
 
 
 # Which way the rope hauls a chair it is on: the two runs of rope leaving it,
