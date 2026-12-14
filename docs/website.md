@@ -69,7 +69,7 @@ template, never the pages; `--check` says if they are stale. The deploy also
 runs `site_press.py --zip=_site`, which writes
 `press/path-of-leash-resistance-press-kit.zip` (every image the kit shows,
 plus its texts in each language, about 4.5 MB) into the assembled site; the
-zip is never committed. The press contact is still Santtu's to add.
+zip is never committed. The press contact is `CONTACT` there.
 
 ## Images
 

@@ -29,6 +29,8 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import site_copy  # noqa: E402
 
 ZIP_NAME = "path-of-leash-resistance-press-kit.zip"
+# the press contact, on every page and in the zip's texts (Santtu, 2026-12-14)
+CONTACT = "santtu.nykanen@gmail.com"
 
 # the three gameplay clips the landing page opens on: file, then per language
 # (title, what happens)
@@ -121,7 +123,7 @@ T = {
         "shots": "Screenshots", "shots_note": "Screenshots are 960x540 JPEG. Open one for the full size, or see every walk on <a href=\"{home}#chapters\">the main page</a>.",
         "dogs": "The dogs", "dogs_note": "Seven dogs, each with a skill of her own. Transparent PNG, 360x240.",
         "icon": "Icon", "icon_alt": "The game icon: a black dog with a pink collar on a leash", "icon_note": "256x256 PNG.",
-        "contact": "Contact", "contact_todo": "Press contact to be added",
+        "contact": "Contact", "contact_lead": "Press and other questions:",
         "privacy": "Privacy", "made_by": "Made by Santtu Nykänen",
         "facts_rows": [
             ("Title", "Path of Leash Resistance"),
@@ -150,7 +152,7 @@ T = {
         "shots": "Captures", "shots_note": "Les captures són JPEG de 960x540. Obre'n una per veure-la a mida completa, o mira tots els passejos a <a href=\"{home}#chapters\">la pàgina principal</a>.",
         "dogs": "Els gossos", "dogs_note": "Set gossos, cadascun amb una habilitat pròpia. PNG transparent, 360x240.",
         "icon": "Icona", "icon_alt": "La icona del joc: un gos negre amb collar rosa i corretja", "icon_note": "PNG de 256x256.",
-        "contact": "Contacte", "contact_todo": "Contacte de premsa pendent",
+        "contact": "Contacte", "contact_lead": "Premsa i altres preguntes:",
         "privacy": "Privadesa", "made_by": "Fet per Santtu Nykänen",
         "facts_rows": [
             ("Títol", "Path of Leash Resistance"),
@@ -179,7 +181,7 @@ T = {
         "shots": "Capturas", "shots_note": "Las capturas son JPEG de 960x540. Abre una para verla a tamaño completo, o mira todos los paseos en <a href=\"{home}#chapters\">la página principal</a>.",
         "dogs": "Los perros", "dogs_note": "Siete perros, cada uno con una habilidad propia. PNG transparente, 360x240.",
         "icon": "Icono", "icon_alt": "El icono del juego: un perro negro con collar rosa y correa", "icon_note": "PNG de 256x256.",
-        "contact": "Contacto", "contact_todo": "Contacto de prensa pendiente",
+        "contact": "Contacto", "contact_lead": "Prensa y otras preguntas:",
         "privacy": "Privacidad", "made_by": "Hecho por Santtu Nykänen",
         "facts_rows": [
             ("Título", "Path of Leash Resistance"),
@@ -336,7 +338,7 @@ def page(lang: str) -> str:
     a("")
     a(f"<h2>{t['contact']}</h2>")
     a('<div class="card">')
-    a(f'  <p style="margin:0"><!-- TODO(Santtu): press contact address --><span class="todo">{t["contact_todo"]}</span></p>')
+    a(f'  <p style="margin:0">{t["contact_lead"]} <a href="mailto:{CONTACT}">{CONTACT}</a></p>')
     a("</div>")
     a("")
     a("<footer>")
@@ -367,6 +369,7 @@ def texts(lang: str, vals: dict) -> str:
     out += [plain(p) + "\n" for p in vals["description"].splitlines() if p.strip()]
     out += [t["facts"]]
     out += [f"{k}: {plain(v.format(root=''))}" for k, v in t["facts_rows"]]
+    out += ["", t["contact"], f"{t['contact_lead']} {CONTACT}"]
     return "\n".join(out).rstrip() + "\n"
 
 
