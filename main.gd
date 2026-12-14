@@ -1274,6 +1274,13 @@ var bag_pending := false
 var rival: Node2D = null
 # when she came through the gate this visit
 var freedom_at := 0.0
+# the gate swings shut behind them on the way home (0 open, 1 shut): one
+# visit a walk, the off-leash space is not there to walk back into
+var gate_shut := 0.0
+var gate_body: StaticBody2D = null
+var gate_say_cd := 0.0
+const GATE_CLEAR := 70.0   # how far past the gate both are before it shuts
+const GATE_SHUT_S := 0.45  # how long the leaves take to swing to
 var bag_flights: Array[Dictionary] = []
 var cat_y := 0.0
 var flock_ys: Array[float] = []
@@ -5074,6 +5081,7 @@ func _draw_gate() -> void:
 	if walk_mod != null and walk_mod.has_method("draw_gate"):
 		# a way in that is no gate at all (the door of L'Aeroport's jet)
 		walk_mod.draw_gate(self, b)
+		_draw_gate_bar(b, gate_l, gate_r, GATE_Y - 16.0, Color(0.30, 0.31, 0.33))
 		b.flush(_wc)
 		return
 	var style := "iron"
@@ -5111,23 +5119,51 @@ func _draw_gate() -> void:
 				b.circle(pr.get_center(), 5.0, Color(0.66, 0.60, 0.52))
 		_:
 			var iron := Color(0.20, 0.22, 0.22)
+			# swung shut on the way home: each leaf turns down across the mouth
+			# and reaches the middle, where the two meet
+			var e := gate_shut * gate_shut * (3.0 - 2.0 * gate_shut)
 			for side: float in [-1.0, 1.0]:
 				var hinge := Vector2(gl - 10.0 if side < 0.0 else gr + 10.0, gy)
 				b.rect(Rect2(hinge - Vector2(8, 8) + Shade.light * 5.0, Vector2(16, 16)), Color(SHADOW_COL.r, SHADOW_COL.g, SHADOW_COL.b, 0.25))
 				b.rect(Rect2(hinge - Vector2(7, 7), Vector2(14, 14)), iron)
 				b.circle(hinge, 3.0, Color(0.40, 0.42, 0.42))
 				# the leaf, swung open into the dog park against the fence
-				var tip := hinge + Vector2(side * 18.0, -62.0)
+				var open_tip := Vector2(side * 18.0, -62.0)
+				var shut_tip := Vector2(-side * ((gr - gl) * 0.5 + 10.0), 0.0)
+				var ang := lerp_angle(open_tip.angle(), shut_tip.angle(), e)
+				var tip := hinge + Vector2.from_angle(ang) * lerpf(open_tip.length(), shut_tip.length(), e)
 				b.line(hinge, tip, iron, 3.0)
 				var mid := hinge.lerp(tip, 0.5)
-				b.line(hinge + Vector2(side * 4.0, -2.0), tip + Vector2(side * 4.0, 2.0), Color(0.36, 0.38, 0.38), 1.2)
+				# the rail and the bars stand off the leaf whichever way it points
+				var nrm := Vector2.from_angle(ang).orthogonal() * -side
+				b.line(hinge + nrm * 4.0, tip + nrm * 4.0, Color(0.36, 0.38, 0.38), 1.2)
 				for k in range(1, 5):
 					var q := hinge.lerp(tip, float(k) / 5.0)
-					b.line(q, q + Vector2(side * 6.0, 0.0), iron, 1.6)
+					b.line(q, q + nrm * 6.0, iron, 1.6)
 				b.circle(mid, 2.0, Color(0.50, 0.40, 0.20))
+	if style != "iron":
+		_draw_gate_bar(b, gl, gr, gy, Color(0.52, 0.36, 0.20) if style == "timber" else Color(0.30, 0.31, 0.33))
 	if walk_mod != null and walk_mod.has_method("draw_gate_fence"):
 		walk_mod.draw_gate_fence(self, b, gl, gr, gy)
 	b.flush(_wc)
+
+
+# A gate with no leaves to swing shuts with a rope or a chain drawn across it
+# from the left post, sagging a little between them.
+func _draw_gate_bar(b: ShapeBatch, gl: float, gr: float, gy: float, col: Color) -> void:
+	if gate_shut <= 0.0:
+		return
+	var e := gate_shut * gate_shut * (3.0 - 2.0 * gate_shut)
+	var reach := lerpf(gl, gr, e)
+	var prev := Vector2(gl, gy)
+	var n := 10
+	for k in range(1, n + 1):
+		var x := lerpf(gl, reach, float(k) / float(n))
+		var u := (x - gl) / maxf(gr - gl, 1.0)
+		var p := Vector2(x, gy + sin(u * PI) * 7.0 * e)
+		b.line(prev + Shade.light * 3.0, p + Shade.light * 3.0, Color(SHADOW_COL.r, SHADOW_COL.g, SHADOW_COL.b, 0.22), 3.0)
+		b.line(prev, p, col, 2.6)
+		prev = p
 
 
 func _draw_beach_water() -> void:
@@ -11922,6 +11958,7 @@ func _progress(_delta: float) -> void:
 			if dog.global_position.y > GATE_Y + 40.0:
 				_enter_home()
 		"home":
+			_tick_gate(_delta)
 			if (
 				dog.global_position.y > Arrival.line_y(self)
 				and human.global_position.y > Arrival.line_y(self)
@@ -12268,6 +12305,37 @@ func on_ball_returned(thrower: Node2D) -> void:
 		bones += 10
 		feed.say(I18n.t("w_good_fetch_10"), EventFeed.Tone.GOOD)
 		_slowmo()
+
+
+# Once both are clear of it on the way home, the gate shuts behind them and
+# stays shut: a body across its mouth that she and your human cannot pass, and
+# a word from your human if she noses at it.
+func _tick_gate(delta: float) -> void:
+	gate_say_cd = maxf(0.0, gate_say_cd - delta)
+	if gate_body == null:
+		if dog.global_position.y > GATE_Y + GATE_CLEAR and human.global_position.y > GATE_Y + GATE_CLEAR:
+			_shut_gate()
+		return
+	gate_shut = minf(1.0, gate_shut + delta / GATE_SHUT_S)
+	var d := dog.global_position
+	if gate_say_cd <= 0.0 and d.y < GATE_Y + 40.0 and d.x > gate_l - 20.0 and d.x < gate_r + 20.0:
+		gate_say_cd = 6.0
+		human.notice(I18n.t("w_home_is_this_way"), 1.4)
+
+
+func _shut_gate() -> void:
+	var gl := minf(gate_l, walk_edges(GATE_Y).x)
+	var gr := maxf(gate_r, walk_edges(GATE_Y).y)
+	gate_body = StaticBody2D.new()
+	gate_body.collision_layer = 1
+	gate_body.position = Vector2((gl + gr) * 0.5, GATE_Y + 6.0)
+	var cs := CollisionShape2D.new()
+	var sh := RectangleShape2D.new()
+	sh.size = Vector2(gr - gl + 60.0, 16.0)
+	cs.shape = sh
+	gate_body.add_child(cs)
+	add_child(gate_body)
+	Sfx.play("gat_clang", 1.5, -14.0)
 
 
 func _enter_home() -> void:

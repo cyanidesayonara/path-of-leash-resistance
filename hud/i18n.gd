@@ -1816,6 +1816,7 @@ const T := {
 	"w_ugh_i_m_dizzy": {"en": "Ugh, I'm dizzy...", "ca": "Uf, quin mareig...", "es": "Uf, qué mareo..."},
 	"w_go_get_it": {"en": "Go get it!", "ca": "Busca!", "es": "¡Busca!"},
 	"w_okay_time_to_head_home": {"en": "Okay, time to head home.", "ca": "Bé, cap a casa.", "es": "Bueno, a casa."},
+	"w_home_is_this_way": {"en": "Home's this way.", "ca": "Casa és per aquí.", "es": "Casa está por aquí."},
 	"w_come_on_let_s_go": {"en": "Come on, let's go!", "ca": "Va, som-hi!", "es": "¡Venga, vamos!"},
 	"w_whoa_there": {"en": "Whoa there!", "ca": "Ep, para!", "es": "¡Eh, para!"},
 	"w_huh": {"en": "Huh?", "ca": "Eh?", "es": "¿Eh?"},

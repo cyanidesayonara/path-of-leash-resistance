@@ -419,6 +419,11 @@ static func tick(m: Node2D, delta: float) -> void:
 	if id == "practice" and String(m.phase) == "freedom":
 		advance(m, true)
 		return
+	# and the park's card goes when she leaves it: on the way home it would
+	# still say "Off the leash."
+	if id == "park" and String(m.phase) == "home":
+		advance(m, false)
+		return
 	if float(m.tut_card_t) < MIN_CARD_S:
 		return
 	if step_done(m, id):
