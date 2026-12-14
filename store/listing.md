@@ -101,12 +101,12 @@ dog walking
 ### What's new in this version
 
 ```
-- Solid grindable ledges: stone ledges, skate ledges, handrails and barriers now block you on the ground so you genuinely hop up onto them, with a clean step-off on mid-ledge dismounts.
-- Snappier hopping and grinding: a 0.12 s hop input buffer catches early taps, paws kick up surface-tinted dust on takeoff and landing, small dogs get a bump cue on too-tall bollards, and grind balance steering is more responsive.
-- Every trick counts: all rail grind names, brink balance saves, close calls and Duna's standing bench leaps now chain into combos, refill zoomies and count toward dares, with an ascending progress chime during live dares.
-- First Walk polish: a dedicated "Take a hop." lesson right after zoomies, tighter hold-back bolt pacing and card dwell time, and a confirmation chime when the first rep of a two-rep trick lands.
-- Calmer human, quicker furniture heave: your human's annoyance cools down noticeably faster on a slack leash, a leash caught on a chair, table or bench heaves clear in ~1.2 s instead of 3 s, and their dragged arm meets the retractable reel cleanly.
-- Off-leash hop fix: tapping hop in dog parks, beaches and plaças now shows the full jump arc, and El Barri's agility jumps and tunnel exits kick up paw dust with audio feedback.
+- Café chairs give way: run into one, haul your human into one or bend the leash round one and it goes over and lets the rope go. Mochi barges them over at a plain run; the others need a turbo run.
+- One visit off the leash a walk: the gate shuts behind you on the way home, and your human points the way.
+- Your human's temper cools on the bench while you play off the leash.
+- Button prompts: the key to press floats over what you can grab, like the rope for a tug of war. Turn them off in the settings.
+- The First Walk's last card goes when you leave the dog park.
+- The version number shows only on the menus and the pause screen.
 ```
 
 ### Notes for certification
@@ -207,12 +207,12 @@ passejar gossos
 ### What's new in this version
 
 ```
-- Vores sòlides: les vores de pedra, les baranes i les tanques ara et barren el pas a terra perquè hi hagis de saltar a sobre per lliscar-hi, amb baixada neta a mitja vora.
-- Salts i lliscades més àgils: un marge de 0,12 s recull el salt premut abans d'aterrar, les potes aixequen pols del terra en enlairar-se i caure, els gossos petits reben un cop sec contra pilones massa altes i l'equilibri a les vores respon millor.
-- Tots els trucs compten: totes les vores, les salvades d'equilibri, els pèls i els salts de banc de la Duna ara encadenen combos, omplen la bogeria i compten per als reptes, amb un so ascendent a cada truc d'un repte.
-- Primer Passeig polit: una lliçó dedicada a saltar just després de la bogeria, ritme més àgil i so de confirmació al primer intent dels trucs dobles.
-- Humà més calmat i corretja més àgil: la paciència del teu humà es recupera molt més de pressa amb la corretja fluixa, una corretja enganxada en una cadira o un banc s'aixeca en ~1,2 s en lloc de 3 s, i el braç estirat encaixa amb el rodet.
-- Salts sense corretja arreglats: saltar als parcs, platges i places ara mostra tot l'arc del salt, i els obstacles d'agilitat d'El Barri aixequen pols amb so.
+- Les cadires de terrassa cedeixen: topa-hi, arrossega-hi el teu humà o doblega-hi la corretja i cauen i deixen anar la corda. La Mochi les tomba corrent sense més; els altres gossos han d'esprintar.
+- Una sola visita sense corretja per passeig: la porta es tanca darrere teu de tornada a casa, i el teu humà t'indica el camí.
+- El mal humor del teu humà es refreda al banc mentre jugues sense corretja.
+- Avisos de botons: la tecla que cal prémer apareix damunt del que pots agafar, com la corda per estirar. Es poden desactivar a les opcions.
+- L'última targeta del Primer Passeig desapareix quan surts del parc de gossos.
+- El número de versió només surt als menús i a la pausa.
 ```
 
 ## Current listing (es-ES)
@@ -297,12 +297,12 @@ pasear perros
 ### What's new in this version
 
 ```
-- Bordillos sólidos: los bordillos de piedra, barandillas y vallas ahora te bloquean en el suelo para que tengas que saltar encima al deslizarte, con bajada limpia a mitad del bordillo.
-- Saltos y deslizamientos más ágiles: un margen de 0,12 s recoge el salto pulsado justo antes de aterrizar, las patas levantan polvo del suelo al despegar y caer, los perros pequeños tienen golpe seco contra bolardos demasiado altos y el equilibrio en bordillos responde mejor.
-- Todos los trucos cuentan: todos los bordillos, salvadas de equilibrio, por los pelos y saltos de banco de Duna ahora encadenan combos, recargan la locura y cuentan para los retos, con sonido ascendente en cada truco del reto.
-- Primer Paseo pulido: una lección dedicada al salto justo después de la locura, ritmo más ágil y sonido de confirmación al primer intento de los trucos dobles.
-- Humano más calmado y correa más ágil: la paciencia de tu humano se recupera mucho más rápido con la correa floja, una correa enganchada en una silla o banco se levanta en ~1,2 s en vez de 3 s, y su brazo estirado encaja con el carrete.
-- Saltos sin correa arreglados: saltar en parques, playas y plazas ahora muestra todo el arco del salto, y los obstáculos de agilidad de El Barri levantan polvo con sonido.
+- Las sillas de terraza ceden: choca con una, arrastra a tu humano contra ella o dobla la correa a su alrededor y se cae y suelta la cuerda. Mochi las tumba corriendo sin más; los demás perros tienen que esprintar.
+- Una sola visita sin correa por paseo: la puerta se cierra a tu espalda de vuelta a casa, y tu humano te indica el camino.
+- El mal humor de tu humano se enfría en el banco mientras juegas sin correa.
+- Avisos de botones: la tecla que hay que pulsar aparece sobre lo que puedes agarrar, como la cuerda para tirar. Se pueden desactivar en las opciones.
+- La última tarjeta del Primer Paseo desaparece al salir del parque para perros.
+- El número de versión solo aparece en los menús y en la pausa.
 ```
 
 ## Properties
@@ -421,6 +421,17 @@ changed since the icon was last generated, so the icon is as it was.
 ## Past What's new
 
 As submitted, newest first. The current one is in "Current listing".
+
+### What's new in 1.84 (tagged 2026-12-14)
+
+```
+- Solid grindable ledges: stone ledges, skate ledges, handrails and barriers now block you on the ground so you genuinely hop up onto them, with a clean step-off on mid-ledge dismounts.
+- Snappier hopping and grinding: a 0.12 s hop input buffer catches early taps, paws kick up surface-tinted dust on takeoff and landing, small dogs get a bump cue on too-tall bollards, and grind balance steering is more responsive.
+- Every trick counts: all rail grind names, brink balance saves, close calls and Duna's standing bench leaps now chain into combos, refill zoomies and count toward dares, with an ascending progress chime during live dares.
+- First Walk polish: a dedicated "Take a hop." lesson right after zoomies, tighter hold-back bolt pacing and card dwell time, and a confirmation chime when the first rep of a two-rep trick lands.
+- Calmer human, quicker furniture heave: your human's annoyance cools down noticeably faster on a slack leash, a leash caught on a chair, table or bench heaves clear in ~1.2 s instead of 3 s, and their dragged arm meets the retractable reel cleanly.
+- Off-leash hop fix: tapping hop in dog parks, beaches and plaças now shows the full jump arc, and El Barri's agility jumps and tunnel exits kick up paw dust with audio feedback.
+```
 
 ### What's new in 1.83 (tagged 2026-12-13, submitted 2026-12-13)
 

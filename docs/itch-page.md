@@ -38,7 +38,71 @@ A physics comedy dog walk. Your human is glued to their phone. You hold the othe
 - Tags: dogs, physics, comedy, top-down, funny, casual, singleplayer, godot,
   barcelona, controller
 
+## Page settings (itch.io/game/edit), refreshed 2026-12-14
+
+The live page still said "four walks", "Go touch grass" (from the Touch Grass
+title), Prototype and Puzzle, with no cover or screenshots. Every field:
+
+- Title: Path of Leash Resistance
+- Short description: the line above (replaces "You are the dog. Go touch grass.")
+- Classification: Games. Kind of project: HTML (the Windows download stays
+  as an upload beside it)
+- Release status: Released
+- Pricing: No payments (or "$0 or donate", Santtu's call)
+- Description: the body above, with the Catalan and Spanish below it under
+  their headings
+- Genre and tags: above
+- AI generation disclosure: as it is
+- App store links: Microsoft Store, https://apps.microsoft.com/detail/9p5d14v8rbqx
+- Custom noun: none
+- Community: Comments
+- Visibility: Public
+- Embed options: 1280 x 720 viewport, "Mobile friendly" ticked (landscape),
+  "Fullscreen button" ticked, "Automatically start on page load" unticked
+- Details, inputs: Keyboard, Gamepad (any), Touchscreen. Languages: English,
+  Catalan, Spanish. Accessibility: Configurable controls,
+  Interactive tutorial. Average session: A few minutes. Multiplayer: none
+- Links: website https://cyanidesayonara.github.io/path-of-leash-resistance/
+  and the press kit (/press/)
+- Cover image: `build/itch-art/cover-630x500.png`
+  (`tools/make_itch_art.gd` draws it and the header)
+- Screenshots, in this order: `build/itch-art/screenshots/` (three gameplay
+  GIFs filmed with real input, six walks, two chase films; the GIFs come from
+  the website's clips, the stills from its shots)
+- Theme (Edit theme on the page): header image `header-960x320.png`; the
+  site's colors: background #0b1430, second background #14203d, text
+  #f4f1ea, link #ffb020, buttons #e5487a; font Lato or similar; no
+  background image
+
 ## Body
+
+The page's description since 2026-12-14: English only, three paragraphs and
+the controls (the long one below kept for its walk list).
+
+```
+Your human is glued to their phone and walking on autopilot. You are on the other end of the leash. Get them home with the phone in one piece, and sneak in as much dog business on the way as you can get away with.
+
+They are four times your weight and win every straight tug, so you win the way a dog does: dig in at the right moment, wind the leash round a lamppost to hold them, hop the bollards and fling them off a pole like a tetherball. The leash is real rope, and your human answers it like a person: lead them gently and they follow, haul on them and they lose their patience.
+
+Fifty-five walks through Barcelona and beyond, from La Rambla to the Montserrat trail, each ending off the leash in a dog park, a beach or a plaça. Ten chases, five statue bosses, seven dogs, dares, tricks and combos, nine skies from dawn to night, and a gentle first walk that teaches one trick at a time. In English, Catalan and Spanish.
+
+CONTROLS
+
+Keyboard, controller or touch (turn the phone sideways). The buttons on screen always match what you used last.
+
+Move: WASD or arrows / left stick
+Dig in: Space / A
+Hop: V / X
+Bark: E / B
+Run: Shift / RT
+Mark a spot: Q / Y
+Squat when nature calls: X / RB
+Pick up: F / LB
+
+Free, no ads, no account. Made in Godot by Santtu Nykänen.
+```
+
+## Long body (until 2026-12-14)
 
 ```
 Your human is glued to their phone and walking on autopilot. You are on the other end of the leash. Get them home with the phone in one piece and sneak in as much dog business on the way as you can get away with.
@@ -115,7 +179,8 @@ ALSO
 
 - Goals on every walk: sniff the good spots, mark your territory, fetch, greet other dogs, herd a runaway friend home.
 - A dare-giver on every walk, each with their own tune: bark to take a dare, then land the tricks before the music runs out.
-- Combo tricks: vaulting around a pole, grinding along a curb, near misses.
+- Combo tricks: vaulting around a pole, grinding along a ledge, near misses, a hop over a bollard.
+- Things give way: café chairs go over when she barrels into them or hauls the leash round them, and queue posts topple.
 - Stars unlock the next walk; bones buy collars, bandanas and coats.
 - Seven dogs to walk, each with a skill and a skill goal of her own. Buried finds and skill goals earn training, spent on her stats.
 - Moods: a fright, a bark-off or a run off the leash leaves her jumpy, barky, full of zoomies or flat, and each changes how she moves.
@@ -130,16 +195,17 @@ Keyboard, controller or touch. The prompts on screen always show the buttons of 
 
 Move: WASD or arrows / left stick
 Dig in (hold): Space / A
-Mark a spot (hold): Q / X
-Squat when nature calls (hold): F / Y
-Pick up: G / LB
+Hop: V / X
+Mark a spot (hold): Q / Y
+Squat when nature calls (hold): X / RB
+Pick up: F / LB
 Bark: E / B
 Run: Shift / RT
 Goals: Tab / d-pad up
-Pause: Esc / Back
+Pause: Esc (P in the browser) / Back
 Start again: R / Start
 
-On a phone or tablet: a stick on the left, DIG, PEE, BARK and RUN on the right (PEE says POOP when nature calls, and GRAB comes up when there is something to pick up), and MENU at the top. Turn the phone sideways.
+On a phone or tablet: a stick on the left, DIG, PEE, BARK, RUN and HOP on the right (PEE says POOP when nature calls, and GRAB comes up when there is something to pick up), and MENU at the top. Turn the phone sideways.
 
 Single player. No ads, no purchases, no account. The download plays offline; the itch app keeps it up to date.
 
@@ -168,6 +234,21 @@ Tu humano pesa cuatro veces más que tú y gana todos los tirones directos. Así
 Cincuenta y cinco paseos por Barcelona y sus alrededores (El Barri, La Rambla, El Parc, Passeig Marítim, La Neteja, El Gòtic, Montjuïc, El Mercat, El Diluvi, El Besòs, La Ciutadella, Platja de Llevant, L'Eixample, Rambla del Poblenou, El Tibidabo, El Veterinari, Sarrià, El Bosc, Els Àngels, La Castanyada, Els Senglars, El Mosaic, La Superilla, El Metro, Les Tres Xemeneies, Els Búnquers, La Cremada, L'Estació, Plaça Reial, El Fòrum, La Carretera de les Aigües, L'Aeroport, El Port, La Diagonal, Carrer de Blai, Fira de Santa Llúcia, El Laberint d'Horta, La Molina, Plaça d'Espanya, Sant Pau, El Poble Espanyol, Sitges, Les Atraccions, Girona, Les Obres, Camí de Ronda, Santa Coloma, Dia de Partit, Montserrat, Els Encants, Tarragona, Vic, La Ferralla, Festa de Gràcia y Rambla del Raval), con siete perros, retos musicales, persecuciones y cinco jefes estatua. Cada paseo acaba sin correa y puede jugarse con lluvia, viento, nieve o de noche.
 
 Teclado, mando o táctil. Un jugador. Sin anuncios, sin compras, sin cuenta. Hecho con Godot por Santtu Nykänen.
+```
+
+## What's new in 1.85
+
+For a devlog post or the top of the body. Everything since v1.84, from
+changelog.d. The Store's What's new is the short form of this.
+
+```
+- Café chairs give way: run into one, haul your human into one or bend the leash round one and it goes over with a clatter, lies on its back and lets the rope go. Tables, parasols and chairs with somebody in them stay put, and what she knocks over counts as TOPPLE in the combo.
+- Mochi barges through: the French bulldog bowls chairs over at a plain run, while every other dog needs a turbo run, and Tito only manages it at full tilt.
+- One visit off the leash a walk: once you and your human are through the gate on the way home, it swings shut behind you, and your human says "Home's this way." if you nose at it.
+- Your human's temper cools on the bench while you play off the leash, so a red ring brought in fades within a few seconds.
+- Button prompts: the key to press (F, LB or GRAB) floats over what you can grab once you are close, like the other dog's rope for a tug of war or a frisbee in the grass. One at a time, gone once you have done it twice; BUTTON PROMPTS in the settings turns them off.
+- The First Walk's "Off the leash." card goes when you leave the dog park.
+- The version number shows only on the menus and the pause screen, not over the walk or the results.
 ```
 
 ## What's new in 1.84
