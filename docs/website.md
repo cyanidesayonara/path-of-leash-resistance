@@ -11,7 +11,7 @@ site/
   index.html        landing page (beats, chapters, bosses, chase films, dogs, wardrobe)
   walks/<id>.html   generated page for every walk and tutorial (site_walks.py)
   walks.json        place descriptions and screenshot captions per walk
-  press/index.html  press kit
+  press/index.html  press kit (EN; ca/press and es/press), written by tools/site_press.py
   privacy/index.html  privacy policy (Google Play needs its URL; English only)
   palette.css       generated from hud/ui_kit.gd (tools/site_palette.gd)
   style.css         one stylesheet for every page (palette variables only)
@@ -59,6 +59,17 @@ wardrobe names) comes from the dump, and what only the website says is in
 `tools/site_i18n.py`. A new section, boss or chase film goes into all three.
 The walk pages under `site/walks/` are in English.
 Run `python tools/site_walks.py --check` to verify nothing is stale or missing.
+
+The three press kits are written from one template by
+`python tools/site_press.py` (sections, the gameplay clips, the chase films,
+the screenshots, the dogs and the facts, in all three languages), with the
+Store's short description, features and description filled in by
+`site_copy.py`'s `short`, `featurelist` and `description` blocks. Edit the
+template, never the pages; `--check` says if they are stale. The deploy also
+runs `site_press.py --zip=_site`, which writes
+`press/path-of-leash-resistance-press-kit.zip` (every image the kit shows,
+plus its texts in each language, about 4.5 MB) into the assembled site; the
+zip is never committed. The press contact is still Santtu's to add.
 
 ## Images
 

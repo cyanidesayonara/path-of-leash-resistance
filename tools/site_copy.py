@@ -9,6 +9,8 @@ pages (English, Catalan and Spanish landing pages and press kits):
     features     the Store's product features (store/listing.md)
     whatsnew     the Store's "What's new in this version"
     description  the Store's description, one paragraph per <p>
+    short        the Store's short description (press kits)
+    featurelist  the Store's product features as plain list items (press kits)
 
     python tools/site_copy.py           rewrites the blocks in place
     python tools/site_copy.py --check   exits 1 if any block is stale
@@ -34,11 +36,11 @@ import store_listing  # noqa: E402
 # each page: (language, blocks it must carry); a missing or unclosed marker fails
 PAGES = {
     "site/index.html": ("en", ["features", "whatsnew", "count"]),
-    "site/press/index.html": ("en", ["description"]),
+    "site/press/index.html": ("en", ["short", "featurelist", "description"]),
     "site/ca/index.html": ("ca", ["features", "whatsnew", "count"]),
-    "site/ca/press/index.html": ("ca", ["description"]),
+    "site/ca/press/index.html": ("ca", ["short", "featurelist", "description"]),
     "site/es/index.html": ("es", ["features", "whatsnew", "count"]),
-    "site/es/press/index.html": ("es", ["description"]),
+    "site/es/press/index.html": ("es", ["short", "featurelist", "description"]),
 }
 
 ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight",
@@ -155,6 +157,13 @@ def _feature_item(idx: int, text: str) -> str:
     return f'  <li class="feat-card feat-{accent}">{svg}{body}</li>'
 
 
+def _plain_feature(text: str) -> str:
+    head, tail = _split_lead(text)
+    if tail:
+        return f"  <li><strong>{html.escape(head, quote=False)}:</strong> {html.escape(tail, quote=False)}</li>"
+    return f"  <li>{html.escape(head, quote=False)}</li>"
+
+
 def _news_item(idx: int, text: str) -> str:
     head, tail = _split_lead(text)
     num = f'<span class="news-num">{idx + 1:02d}</span>'
@@ -180,6 +189,10 @@ def blocks(lang: str = "en") -> dict:
         "features": "\n".join(_feature_item(i, x) for i, x in enumerate(f["Features"])),
         "whatsnew": "\n".join(_news_item(i, x) for i, x in enumerate(news)),
         "description": "\n".join(f"  <p>{e(p)}</p>" for p in paras),
+        # the press kit's: the Store's short description, and its features as
+        # plain lines a writer can copy ("Lead: rest" with the lead in bold)
+        "short": e(f["ShortDescription"].strip()),
+        "featurelist": "\n".join(_plain_feature(x) for x in f["Features"]),
     }
 
 
