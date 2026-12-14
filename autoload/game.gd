@@ -605,6 +605,8 @@ var rebind_step := -1
 var rebind_wait_release := false
 var screen_shake := true
 var flashes := true
+# the key cap over what she can grab right now (hud/context_prompt.gd)
+var button_prompts := true
 const TEXT_SIZES: Array[String] = ["normal", "large"]
 var text_size := "normal"
 const LEVEL_SUBTITLES_CA := {
@@ -1545,6 +1547,7 @@ func _reset_persisted_state() -> void:
 	free_play = false
 	screen_shake = true
 	flashes = true
+	button_prompts = true
 	text_size = "normal"
 	ask_tutorial = true
 	tutorial_done = false
@@ -1619,6 +1622,7 @@ func load_records() -> void:
 	free_play = bool(cf.get_value("settings", "free_play", false))
 	screen_shake = bool(cf.get_value("settings", "screen_shake", true))
 	flashes = bool(cf.get_value("settings", "flashes", true))
+	button_prompts = bool(cf.get_value("settings", "button_prompts", true))
 	text_size = String(cf.get_value("settings", "text_size", "normal"))
 	if not text_size in TEXT_SIZES:
 		text_size = "normal"
@@ -1719,6 +1723,7 @@ func save_records() -> void:
 	cf.set_value("settings", "free_play", free_play)
 	cf.set_value("settings", "screen_shake", screen_shake)
 	cf.set_value("settings", "flashes", flashes)
+	cf.set_value("settings", "button_prompts", button_prompts)
 	cf.set_value("settings", "text_size", text_size)
 	cf.set_value("settings", "ask_tutorial", ask_tutorial)
 	cf.set_value("global", "tutorial_done", tutorial_done)

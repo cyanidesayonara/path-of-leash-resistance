@@ -1,0 +1,2 @@
+# The key cap over what she can grab (hud/context_prompt.gd)
+--headless --path . --script res://tests/test_context_prompt.gd
