@@ -48,7 +48,11 @@ title), Prototype and Puzzle, with no cover or screenshots. Every field:
 - Classification: Games. Kind of project: HTML (the Windows download stays
   as an upload beside it)
 - Release status: Released
-- Pricing: No payments (or "$0 or donate", Santtu's call)
+- Pricing: No payments (or "$0 or donate", Santtu's call; "$0 or donate"
+  is live since 2026-12-14). Tips also go to Ko-fi,
+  https://ko-fi.com/santtunykanen: add it under Links beside the website
+  (the site footer and the GitHub Sponsor button carry it too). Never in the
+  game builds: the Store and CrazyGames review those.
 - Description: the body above, with the Catalan and Spanish below it under
   their headings
 - Genre and tags: above

@@ -576,7 +576,7 @@ def render_walk_page(
         f'</nav>\n'
         f'\n'
         f'<footer>\n'
-        f'  <a href="{home}">Path of Leash Resistance</a> &middot; <a href="{home}press/">{esc(t("press"))}</a> &middot; {esc(t("made_by"))}\n'
+        f'  <a href="{home}">Path of Leash Resistance</a> &middot; <a href="{home}press/">{esc(t("press"))}</a> &middot; {esc(t("made_by"))} &middot; <a href="https://ko-fi.com/santtunykanen" rel="noopener">{esc(t("tip"))}</a>\n'
         f'</footer>\n'
         f'\n'
         f'</div>\n'
