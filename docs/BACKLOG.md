@@ -302,9 +302,12 @@ standard as the rest of the game.
    Left walkable on purpose: digs, shrubs, Els Àngels' skateboards
    (`FLAT_HYDRANTS`), El Parc's slackline and pond rim, Camí de Ronda's
    cliff rail points at the wall. Tests: `test_solid_props.gd`,
-   `test_queue_topple.gd`. Next in this vein, if play asks for it: a shove
-   for the strongest dog (memory: dog skills plan) and other things that
-   could give way (café chairs, signs).
+   `test_queue_topple.gd`. Terrace chairs give way since 2026-12-14
+   (`systems/chair_topple.gd`, `test_chair_topple.gd`): run into, hauled
+   into, or hauled on by a leash bent round them, they go over and let the
+   rope go; seated chairs stay. Sandwich boards already toppled
+   (`entities/astand.gd`). Next in this vein, if play asks for it: a shove
+   for the strongest dog (memory: dog skills plan).
 6. **Text polish pass:** Done. `tools/text_lint.py` (in CI) checks all 2,400
    entries and 165 subtitles: serial commas, British spelling, lower-case
    starts, Spanish opening marks. Fixed what it found; sounds over the world
