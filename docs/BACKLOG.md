@@ -358,6 +358,12 @@ standard as the rest of the game.
 
 ## Housekeeping
 
+- How the games are doing: `python tools/stats.py` (`docs/stats.md`), run
+  weekly on Santtu's machine; history in `~/.polr-stats`, first run
+  2026-12-14 (400 release downloads, 19 repo visitors in 14 days, no Store
+  ratings yet). Santtu, 2026-12-14: no money into the project until it earns
+  something; after 1.85, development halts until reviews come in.
+
 - All 34 old worktrees and 208 stale local branches were pruned on 2026-12-13.
 - Loose `handover-*.md`, `agent-prompts-*.md` and before/after PNGs in the
   checkout root are untracked; this file replaces them.
