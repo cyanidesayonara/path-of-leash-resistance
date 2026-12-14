@@ -170,6 +170,20 @@ Cincuenta y cinco paseos por Barcelona y sus alrededores (El Barri, La Rambla, E
 Teclado, mando o táctil. Un jugador. Sin anuncios, sin compras, sin cuenta. Hecho con Godot por Santtu Nykänen.
 ```
 
+## What's new in 1.84
+
+For a devlog post or the top of the body. Everything since v1.83, from
+changelog.d. The Store's What's new is the short form of this.
+
+```
+- Solid grindable ledges: stone ledges, Els Àngels skate ledges and handrail, Dia de Partit barriers and Les Tres Xemeneies ledges are now solid on the ground, so you genuinely hop up onto them to grind, with a clean step-off when dismounting mid-ledge.
+- Snappier hopping and grinding: a 0.12 s hop input buffer catches taps just before landing, takeoff and landing kick up surface-tinted paw dust, small dogs hear a crisp bump on too-tall bollards, and grind balance steering is more responsive.
+- Every trick counts: all rail grind names, brink balance recoveries, close-call dodges and Duna's standing bench leaps now count as full combo tricks (extending chains, refilling zoomies and counting toward dares), Duna's bench leaps kick up paw dust, and live dares play an ascending progress chime on each trick landed.
+- First Walk polish: a new dedicated "Take a hop." lesson sits right after zoomies so players learn hopping before the stone-ledge grind, hold-back bolts and card transitions are snappier, and rep 1 of a two-rep trick gives an audible chime.
+- Calmer human, quicker furniture heave: your human's annoyance cools down noticeably faster on a slack leash, a leash caught on a café chair, table or bench heaves clear in ~1.2 s instead of 3 s (while lampposts keep their full grip for swings and whirls), and a dragged human's outstretched arm connects straight to the retractable reel.
+- Off-leash hop fix: tapping hop in dog parks, dog beaches and plaças now shows the full jump arc instead of being flattened on the ground, and El Barri's agility jumps and tunnel exits kick up paw dust with audio feedback.
+```
+
 ## What's new in 1.83
 
 For a devlog post or the top of the body. Everything since v1.82, from
