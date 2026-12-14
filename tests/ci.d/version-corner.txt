@@ -1,0 +1,2 @@
+# The version corner: menus and pause only
+--headless --path . --script res://tests/test_version_corner.gd

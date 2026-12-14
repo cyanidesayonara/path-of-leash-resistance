@@ -76,6 +76,7 @@ static func build(m: Node2D) -> void:
 	pin_box(version_l, 0.0, 0.0, 1.0, 1.0)
 	version_l.text = build_label()
 	version_l.modulate.a = 0.5
+	m.version_l = version_l
 	# the wardrobe's model of Millie: menu_screen.gd parks it on the
 	# wardrobe's spotlight while that screen is up
 	var preview := CharacterBody2D.new()

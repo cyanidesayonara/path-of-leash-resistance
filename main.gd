@@ -1340,6 +1340,10 @@ var results: Dictionary = {}
 var weather_fx: Control
 var menu_step := 0
 var hud_status := ""
+# the build's version, bottom right: on the menus and the pause grid, where a
+# bug report reads it, never over the walk or its results card, the screens
+# that get shared
+var version_l: Label
 # every menu screen (hud/menu_screen.gd) and where the cursor is on the ones
 # with rows; locked_nudge shakes whatever refused a press
 var menu_screen: Control
@@ -7144,6 +7148,8 @@ func _tick_soak() -> void:
 func _process(_delta: float) -> void:
 	Sfx.music_tick(_music_cue(), _music_next(), started and paused, started and not frozen)
 	Sfx.music_tempo(_dare_tempo())
+	if version_l != null:
+		version_l.visible = not (MenuFlow.screen(self) in ["walking", "results"])
 	if started and gloss_a > 0.0:
 		gloss_a = maxf(0.0, gloss_a - _delta / GLOSS_FADE)
 	if _soak_secs > 0.0:
