@@ -6486,7 +6486,7 @@ const SETTING_NAMES := {
 	"master": "MASTER VOLUME", "sfx": "SOUND EFFECTS",
 	"music": "MUSIC", "fullscreen": "FULLSCREEN", "goals": "GOAL LIST", "language": "LANGUAGE",
 	"controls": "CONTROLS", "screen_shake": "SCREEN SHAKE",
-	"flashes": "FLASHES", "text_size": "TEXT SIZE",
+	"flashes": "FLASHES", "text_size": "TEXT SIZE", "prompts": "BUTTON PROMPTS",
 	"free_play": "FREE PLAY (DEMO)",
 }
 
