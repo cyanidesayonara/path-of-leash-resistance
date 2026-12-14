@@ -334,8 +334,8 @@ standard as the rest of the game.
    whirl and fling, a tug-of-war won; the bike save replaced the tug in
    1.83's leash fix). The press kit is built around them since 2026-12-14
    (`tools/site_press.py`: one template for all three languages, the
-   gameplay clips first, a zip of everything built at deploy); its press
-   contact is still Santtu's to add. Next on this track: the walk pages
+   gameplay clips first, a zip of everything built at deploy, the press
+   contact on it). Next on this track: the walk pages
    checked on a phone, and a domain (Santtu's to buy).
 8. **1.8 finishing pass (v1.80 live 2026-12-06):** Done. City-map walk select
    (`systems/city_map.gd`, PR 768), collectible postcards (`systems/postcards.gd`,
