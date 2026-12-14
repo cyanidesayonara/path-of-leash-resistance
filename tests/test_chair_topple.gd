@@ -1,5 +1,6 @@
 extends SceneTree
-# Terrace chairs give way (systems/chair_topple.gd): she runs into one, your
+# Terrace chairs give way (systems/chair_topple.gd): she runs into one at
+# turbo (Mochi at her plain run), your
 # human is hauled into one, or the leash hauls on one bent round it, and it
 # goes over the way it was pushed, stops being solid and no longer holds the
 # rope. Standing by one, walking past at your human's pace or a rope running
@@ -107,7 +108,7 @@ func _behaviour(m: Node2D) -> void:
 	CT.tick(m, DT)
 	_check(not CT.is_down(m, ci), "a dog standing by a chair leaves it up")
 	# running into it from the east: over it goes, westward
-	m.chair_dog_last = ch + Vector2(29.0, 0.0)     # 6 px a frame, 360 px/s
+	m.chair_dog_last = ch + Vector2(31.0, 0.0)     # 8 px a frame, 480 px/s: turbo
 	CT.tick(m, DT)
 	_check(CT.is_down(m, ci), "running into a chair topples it")
 	var w: Dictionary = m.wrecked.get("pole_%d" % pi, {})
@@ -166,3 +167,23 @@ func _behaviour(m: Node2D) -> void:
 	var w3: Dictionary = m.wrecked.get("pole_%d" % int(CT.pole_index(m)[c3]), {})
 	_check(not w3.is_empty() and (w3["dir"] as Vector2).y < 0.0, "toward the inside of the bend")
 	lsh.rest_len = lsh.used_length()
+
+	# her heft: a plain run (330 px/s) is not enough for Millie, turbo is;
+	# Mochi bowls one over at her plain run (277); Tito only at full turbo (617)
+	var game: Node = root.get_node("Game")
+	var was: String = game.dog
+	for case: Array in [["millie", 5.5, false], ["millie", 8.0, true], ["mochi", 4.6, true],
+			["tito", 8.0, false], ["tito", 10.2, true]]:
+		game.dog = String(case[0])
+		var cb := _free_chair(m)
+		_check(cb >= 0, "a chair left for %s" % case[0])
+		if cb < 0:
+			break
+		var chb: Vector2 = m.chairs[cb]
+		_park(m, chb)
+		m.dog.global_position = chb + Vector2(23.0, 0.0)
+		m.chair_dog_last = chb + Vector2(23.0 + float(case[1]), 0.0)
+		CT.tick(m, DT)
+		_check(CT.is_down(m, cb) == bool(case[2]), "%s at %d px/s %s a chair over" % [case[0],
+			int(float(case[1]) / DT), "knocks" if case[2] else "does not knock"])
+	game.dog = was

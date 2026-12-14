@@ -196,7 +196,7 @@ const T := {
 	"ctl_pause": {"en": "pause", "ca": "pausa", "es": "pausa"},
 	"dog_trait_millie": {"en": "Balanced", "ca": "Tot terreny", "es": "Todoterreno"},
 	"dog_trait_pipa": {"en": "Fast, weak plant", "ca": "Ràpida, es planta poc", "es": "Rápida, se planta poco"},
-	"dog_trait_mochi": {"en": "Plants hard, slow", "ca": "Es planta fort, lent", "es": "Se planta fuerte, lento"},
+	"dog_trait_mochi": {"en": "Plants hard, barges through", "ca": "Es planta fort, ho tomba tot", "es": "Se planta fuerte, lo tumba todo"},
 	"dog_trait_bruna": {"en": "Herds your human, collects muck", "ca": "Guia el teu humà, s'embruta", "es": "Guía a tu humano, se ensucia"},
 	"dog_trait_tito": {"en": "Slips through gaps, easily reeled in", "ca": "Passa per tot, fàcil d'arrossegar", "es": "Se cuela por todo, fácil de arrastrar"},
 	"dog_trait_perla": {"en": "Digs anything up, quick on her feet", "ca": "Ho desenterra tot, àgil", "es": "Lo desentierra todo, ágil"},
