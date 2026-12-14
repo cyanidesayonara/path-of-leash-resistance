@@ -52,6 +52,7 @@ const SETTING_KEYS := {
 	"fullscreen": "setting_fullscreen", "goals": "setting_goals", "language": "setting_language",
 	"controls": "setting_controls", "screen_shake": "setting_screen_shake",
 	"flashes": "setting_flashes", "text_size": "setting_text_size",
+	"prompts": "setting_prompts",
 	"free_play": "setting_free_play",
 }
 const STAT_KEYS := {"speed": "stat_speed", "plant": "stat_plant", "herd": "stat_herd", "agility": "stat_agility", "nose": "stat_nose"}
@@ -1229,8 +1230,8 @@ static func settings_keys(m: Node2D) -> Array:
 	# the browser owns the window, so offering a fullscreen toggle there
 	# would be a button that lies
 	if OS.has_feature("web"):
-		return ["master", "sfx", "music", "language", "controls", "screen_shake", "flashes", "text_size", "goals", "free_play"]
-	return ["master", "sfx", "music", "language", "controls", "screen_shake", "flashes", "text_size", "fullscreen", "goals", "free_play"]
+		return ["master", "sfx", "music", "language", "controls", "screen_shake", "flashes", "text_size", "prompts", "goals", "free_play"]
+	return ["master", "sfx", "music", "language", "controls", "screen_shake", "flashes", "text_size", "prompts", "fullscreen", "goals", "free_play"]
 
 
 static func settings_rows(m: Node2D) -> Array:
@@ -1251,6 +1252,9 @@ static func settings_rows(m: Node2D) -> Array:
 				kind = "toggle"
 			"flashes":
 				v = 1.0 if Game.flashes else 0.0
+				kind = "toggle"
+			"prompts":
+				v = 1.0 if Game.button_prompts else 0.0
 				kind = "toggle"
 			"goals":
 				v = 1.0 if Game.goals_expanded else 0.0
@@ -1474,6 +1478,9 @@ static func settings_adjust(m: Node2D, dir: int) -> void:
 			Game.flashes = not Game.flashes
 			Sfx.play("ui")
 			m.queue_redraw()
+		"prompts":
+			Game.button_prompts = not Game.button_prompts
+			Sfx.play("ui")
 		"text_size":
 			var ti := Game.TEXT_SIZES.find(Game.text_size)
 			Game.text_size = Game.TEXT_SIZES[wrapi(ti + dir, 0, Game.TEXT_SIZES.size())]

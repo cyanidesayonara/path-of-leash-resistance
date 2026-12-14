@@ -366,6 +366,7 @@ func tick(delta: float) -> void:
 			velocity = Vector2.ZERO
 		if park_throw_t <= 0.0 and not bubble.visible:
 			_show_bubble("...")
+		_rest(delta)
 		return
 	# spooked witless (the "bolt" chase): the owner forgets the phone and
 	# SPRINTS for home, dragging the dog behind them - the leash flips from
@@ -571,6 +572,19 @@ func tick(delta: float) -> void:
 			face_dir = ft
 		else:
 			face_dir = face_dir.normalized()
+
+
+# Off the leash on the bench there is nothing to mind: any temper cools as it
+# would on an easy leash, and a "Hey!" that was coming is dropped.
+func _rest(delta: float) -> void:
+	_pull_now = Vector2.ZERO
+	felt_pull = Vector2.ZERO
+	correct_t = 0.0
+	easy_t += delta
+	if easy_t >= PATIENCE_EASE:
+		patience = minf(1.0, patience + PATIENCE_REFILL * delta)
+	if patience > PATIENCE_WARN + 0.15:
+		grumbled = false
 
 
 func _converse(delta: float) -> void:

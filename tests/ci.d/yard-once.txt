@@ -1,0 +1,3 @@
+# The off-leash space off the happy path: the bench cools your human, one
+# visit a walk (the gate shuts behind them), the First Walk's park card goes
+--headless --path . --script res://tests/test_yard_once.gd

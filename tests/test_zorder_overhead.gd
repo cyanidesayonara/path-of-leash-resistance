@@ -21,8 +21,10 @@ var failures: Array[String] = []
 const CANOPY := "res://world/canopylayer.gd"
 const OVERHEAD := "res://world/overheadlayer.gd"
 # what may draw above the canopy on purpose: the overhead layer, the cable car,
-# the score pops
-const ABOVE_OK := ["res://world/overheadlayer.gd", "res://world/cable_layer.gd", "res://world/pops_layer.gd"]
+# the score pops, the key cap over what she can grab (a frisbee can land under
+# a tree)
+const ABOVE_OK := ["res://world/overheadlayer.gd", "res://world/cable_layer.gd", "res://world/pops_layer.gd",
+	"res://hud/context_prompt.gd"]
 
 
 func _check(ok: bool, what: String) -> void:
