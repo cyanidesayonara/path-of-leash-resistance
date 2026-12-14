@@ -101,26 +101,18 @@ dog walking
 ### What's new in this version
 
 ```
-- A hop button (V / X): hop bollards, puddles and onto ledges to grind. Pee moved to Y and poop to RB on a pad.
-- Signs on the ground: a ring round your human fills as their patience runs low, their "Ooh!" dash shows where they will bolt and each mood rings what it wants.
-- Dig in as your human dashes off and the leash yanks them back from a passing bike.
-- Wind your human around a post and they whirl the way the leash runs, arming on your pull and flying free on release.
-- Combos for everything: every dodge is a trick, and a sniff then a mark starts a chain.
-- Every walk has a moment that sets a mood off: a cat on a wall, thunder, a cathedral bell.
-- The reel answers her manners: pull politely for more leash, haul and it shortens.
-- A new goal on one walk a chapter: lead your human.
-- The First Walk is played through: eight basics in about a minute.
-- Less text at once, one shout at a time, and the dare said once.
-- Fairer early walks: holes on the first twelve only trip your human, and La Rambla has three, not ten.
-- A leash snagged on a bench or a table lets go after a few seconds, and stalls fixed in El Mercat, Horta, L'Estació, Tarragona and El Carmel.
-- La Rambla's gallery stands on the promenade, and escalator railings are solid.
-- In the browser, P pauses and keys are named as your keyboard labels them.
+- Solid grindable ledges: stone ledges, skate ledges, handrails and barriers now block you on the ground so you genuinely hop up onto them, with a clean step-off on mid-ledge dismounts.
+- Snappier hopping and grinding: a 0.12 s hop input buffer catches early taps, paws kick up surface-tinted dust on takeoff and landing, small dogs get a bump cue on too-tall bollards, and grind balance steering is more responsive.
+- Every trick counts: all rail grind names, brink balance saves, close calls and Duna's standing bench leaps now chain into combos, refill zoomies and count toward dares, with an ascending progress chime during live dares.
+- First Walk polish: a dedicated "Take a hop." lesson right after zoomies, tighter hold-back bolt pacing and card dwell time, and a confirmation chime when the first rep of a two-rep trick lands.
+- Calmer human, quicker furniture heave: your human's annoyance cools down noticeably faster on a slack leash, a leash caught on a chair, table or bench heaves clear in ~1.2 s instead of 3 s, and their dragged arm meets the retractable reel cleanly.
+- Off-leash hop fix: tapping hop in dog parks, beaches and plaças now shows the full jump arc, and El Barri's agility jumps and tunnel exits kick up paw dust with audio feedback.
 ```
 
 ### Notes for certification
 
 ```
-Update 1.83: a hop button, ground signs for moods and your human's patience, combos from dodges and dog business, a reworked First Walk, fairer early walks, leashes that let go of furniture, stuck spots fixed and less text on screen; no new walks (55 total). Update 1.82: things to carry on every walk (Grab picks them up, a gift for bones), the walk's ending through the front door with an iris into the hallway film, the four art rooms rebuilt, mouse support in every menu, one style for the picked menu choice, clearer gate and fence names, a larger wardrobe preview and a faster El Barri; no new walks (55 total). No change to capabilities, network use or data handling since 1.55.
+Update 1.84: solid grindable ledges, hop input buffer and paw-dust feedback, stronger grind balance steering, full combo trick coverage for rails/brink saves/close calls/Duna bench leaps, dedicated First Walk hop lesson and snappier pacing, faster human patience recovery and quicker furniture-snag heave, and off-leash hop arc fix; no new walks (55 total). Update 1.83: a hop button, ground signs for moods and your human's patience, combos from dodges and dog business, a reworked First Walk, fairer early walks, leashes that let go of furniture, stuck spots fixed and less text on screen; no new walks (55 total). No change to capabilities, network use or data handling since 1.55.
 
 Path of Leash Resistance is a single-player Win32 desktop game built with the Godot engine (4.7), packaged as MSIX.
 
@@ -215,19 +207,12 @@ passejar gossos
 ### What's new in this version
 
 ```
-- Un botó per saltar (V / X): salta pilones i bassals i puja a les vores per lliscar-hi. Al comandament, pixar passa a Y i fer caca a RB.
-- Senyals a terra: un anell al voltant del teu humà s'omple quan se li acaba la paciència, la seva escapada ("Ooh!") mostra cap on sortirà i cada estat d'ànim marca el que vol.
-- Planta't quan el teu humà surt disparat i la corretja l'estira enrere davant d'una bici.
-- Combos per a tot: cada esquiva és un truc, i ensumar i després marcar comença una cadena.
-- Cada passeig té un moment que desperta un estat d'ànim: un gat en un mur, un tro, la campana de la catedral.
-- La corretja respon als teus modals: estira amb educació i en tindràs més; estira fort i s'escurça.
-- Un objectiu nou a un passeig de cada capítol: guia el teu humà.
-- El Primer Passeig, repassat: vuit lliçons bàsiques en un minut.
-- Menys text alhora, un crit cada vegada, i el repte es diu un sol cop.
-- Primers passeigs més justos: als dotze primers els forats només fan ensopegar el teu humà, i la Rambla en té tres, no deu.
-- Una corretja enganxada en un banc o una taula es deixa anar al cap d'uns segons, i punts on quedaves encallat arreglats al Mercat, Horta, l'Estació, Tarragona i el Carmel.
-- La galeria de la Rambla ara és al passeig, i les baranes de les escales mecàniques són sòlides.
-- Al navegador, P posa en pausa i les tecles es diuen com les marca el teu teclat.
+- Vores sòlides: les vores de pedra, les baranes i les tanques ara et barren el pas a terra perquè hi hagis de saltar a sobre per lliscar-hi, amb baixada neta a mitja vora.
+- Salts i lliscades més àgils: un marge de 0,12 s recull el salt premut abans d'aterrar, les potes aixequen pols del terra en enlairar-se i caure, els gossos petits reben un cop sec contra pilones massa altes i l'equilibri a les vores respon millor.
+- Tots els trucs compten: totes les vores, les salvades d'equilibri, els pèls i els salts de banc de la Duna ara encadenen combos, omplen la bogeria i compten per als reptes, amb un so ascendent a cada truc d'un repte.
+- Primer Passeig polit: una lliçó dedicada a saltar just després de la bogeria, ritme més àgil i so de confirmació al primer intent dels trucs dobles.
+- Humà més calmat i corretja més àgil: la paciència del teu humà es recupera molt més de pressa amb la corretja fluixa, una corretja enganxada en una cadira o un banc s'aixeca en ~1,2 s en lloc de 3 s, i el braç estirat encaixa amb el rodet.
+- Salts sense corretja arreglats: saltar als parcs, platges i places ara mostra tot l'arc del salt, i els obstacles d'agilitat d'El Barri aixequen pols amb so.
 ```
 
 ## Current listing (es-ES)
@@ -312,19 +297,12 @@ pasear perros
 ### What's new in this version
 
 ```
-- Un botón para saltar (V / X): salta bolardos y charcos y sube a los bordillos para deslizarte. En el mando, mear pasa a Y y hacer caca a RB.
-- Señales en el suelo: un anillo alrededor de tu humano se llena cuando se le acaba la paciencia, su escapada ("¡Ooh!") muestra por dónde saldrá y cada estado de ánimo marca lo que quiere.
-- Plántate cuando tu humano sale disparado y la correa lo frena ante una bici.
-- Combos para todo: cada esquiva es un truco, y olfatear y luego marcar empieza una cadena.
-- Cada paseo tiene un momento que despierta un estado de ánimo: un gato en un muro, un trueno, la campana de la catedral.
-- La correa responde a tus modales: tira con educación y tendrás más; tira fuerte y se acorta.
-- Un objetivo nuevo en un paseo de cada capítulo: guía a tu humano.
-- El Primer Paseo, repasado: ocho lecciones básicas en un minuto.
-- Menos texto a la vez, un grito cada vez, y el reto se dice una sola vez.
-- Primeros paseos más justos: en los doce primeros los agujeros solo hacen tropezar a tu humano, y la Rambla tiene tres, no diez.
-- Una correa enganchada en un banco o una mesa se suelta a los pocos segundos, y puntos donde te quedabas atascado arreglados en el Mercat, Horta, l'Estació, Tarragona y el Carmel.
-- La galería de la Rambla ahora está en el paseo, y las barandillas de las escaleras mecánicas son sólidas.
-- En el navegador, P pone en pausa y las teclas se llaman como las marca tu teclado.
+- Bordillos sólidos: los bordillos de piedra, barandillas y vallas ahora te bloquean en el suelo para que tengas que saltar encima al deslizarte, con bajada limpia a mitad del bordillo.
+- Saltos y deslizamientos más ágiles: un margen de 0,12 s recoge el salto pulsado justo antes de aterrizar, las patas levantan polvo del suelo al despegar y caer, los perros pequeños tienen golpe seco contra bolardos demasiado altos y el equilibrio en bordillos responde mejor.
+- Todos los trucos cuentan: todos los bordillos, salvadas de equilibrio, por los pelos y saltos de banco de Duna ahora encadenan combos, recargan la locura y cuentan para los retos, con sonido ascendente en cada truco del reto.
+- Primer Paseo pulido: una lección dedicada al salto justo después de la locura, ritmo más ágil y sonido de confirmación al primer intento de los trucos dobles.
+- Humano más calmado y correa más ágil: la paciencia de tu humano se recupera mucho más rápido con la correa floja, una correa enganchada en una silla o banco se levanta en ~1,2 s en vez de 3 s, y su brazo estirado encaja con el carrete.
+- Saltos sin correa arreglados: saltar en parques, playas y plazas ahora muestra todo el arco del salto, y los obstáculos de agilidad de El Barri levantan polvo con sonido.
 ```
 
 ## Properties
@@ -443,6 +421,25 @@ changed since the icon was last generated, so the icon is as it was.
 ## Past What's new
 
 As submitted, newest first. The current one is in "Current listing".
+
+### What's new in 1.83 (tagged 2026-12-13, submitted 2026-12-13)
+
+```
+- A hop button (V / X): hop bollards, puddles and onto ledges to grind. Pee moved to Y and poop to RB on a pad.
+- Signs on the ground: a ring round your human fills as their patience runs low, their "Ooh!" dash shows where they will bolt and each mood rings what it wants.
+- Dig in as your human dashes off and the leash yanks them back from a passing bike.
+- Wind your human around a post and they whirl the way the leash runs, arming on your pull and flying free on release.
+- Combos for everything: every dodge is a trick, and a sniff then a mark starts a chain.
+- Every walk has a moment that sets a mood off: a cat on a wall, thunder, a cathedral bell.
+- The reel answers her manners: pull politely for more leash, haul and it shortens.
+- A new goal on one walk a chapter: lead your human.
+- The First Walk is played through: eight basics in about a minute.
+- Less text at once, one shout at a time, and the dare said once.
+- Fairer early walks: holes on the first twelve only trip your human, and La Rambla has three, not ten.
+- A leash snagged on a bench or a table lets go after a few seconds, and stalls fixed in El Mercat, Horta, L'Estació, Tarragona and El Carmel.
+- La Rambla's gallery stands on the promenade, and escalator railings are solid.
+- In the browser, P pauses and keys are named as your keyboard labels them.
+```
 
 ### What's new in 1.82 (tagged 2026-12-07, live by 2026-12-08)
 
