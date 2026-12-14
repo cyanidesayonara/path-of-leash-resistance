@@ -170,6 +170,21 @@ Cincuenta y cinco paseos por Barcelona y sus alrededores (El Barri, La Rambla, E
 Teclado, mando o táctil. Un jugador. Sin anuncios, sin compras, sin cuenta. Hecho con Godot por Santtu Nykänen.
 ```
 
+## What's new in 1.85
+
+For a devlog post or the top of the body. Everything since v1.84, from
+changelog.d. The Store's What's new is the short form of this.
+
+```
+- Café chairs give way: run into one, haul your human into one or bend the leash round one and it goes over with a clatter, lies on its back and lets the rope go. Tables, parasols and chairs with somebody in them stay put, and what she knocks over counts as TOPPLE in the combo.
+- Mochi barges through: the French bulldog bowls chairs over at a plain run, while every other dog needs a turbo run, and Tito only manages it at full tilt.
+- One visit off the leash a walk: once you and your human are through the gate on the way home, it swings shut behind you, and your human says "Home's this way." if you nose at it.
+- Your human's temper cools on the bench while you play off the leash, so a red ring brought in fades within a few seconds.
+- Button prompts: the key to press (F, LB or GRAB) floats over what you can grab once you are close, like the other dog's rope for a tug of war or a frisbee in the grass. One at a time, gone once you have done it twice; BUTTON PROMPTS in the settings turns them off.
+- The First Walk's "Off the leash." card goes when you leave the dog park.
+- The version number shows only on the menus and the pause screen, not over the walk or the results.
+```
+
 ## What's new in 1.84
 
 For a devlog post or the top of the body. Everything since v1.83, from
