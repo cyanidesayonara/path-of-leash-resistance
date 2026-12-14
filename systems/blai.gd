@@ -359,12 +359,14 @@ static func build(m: Node2D) -> Array:
 	# the diners: a share of the chairs taken, by the sky, the same chairs
 	# every time; each faces the table
 	m.blai_diners = []
+	m.chairs_taken.clear()
 	var share := Outdoors.terrace_diners(weather, hour)
 	var chair_table: Array = tc[2]
 	for i in range(m.chairs.size()):
 		if _h(i * 13 + 5) < share:
 			var c: Vector2 = m.chairs[i]
 			var tb: Vector2 = chair_table[i]
+			m.chairs_taken.append(c)
 			m.blai_diners.append({"pos": c, "face": (tb - c).normalized(), "key": 1100 + i * 7,
 				"drink": int(_h(i * 3 + 1) * 3.0), "shared": false})
 	# the standers: out in the street in the evening, in the doorways in the

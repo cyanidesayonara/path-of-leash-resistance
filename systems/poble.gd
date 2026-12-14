@@ -186,11 +186,15 @@ static func build(m: Node2D) -> Array:
 	# Cafe tables and chairs under the Plaza Mayor arcades + prize display table
 	m.tables.clear()
 	m.chairs.clear()
-	for tp: Vector2 in CAFE_TABLES:
+	m.chairs_taken.clear()
+	for ti in range(CAFE_TABLES.size()):
+		var tp: Vector2 = CAFE_TABLES[ti]
 		m.tables.append(tp)
 		var c_side: float = 1.0 if tp.x < 640.0 else -1.0
 		m.chairs.append(tp + Vector2(c_side * 22.0, -14.0))
 		m.chairs.append(tp + Vector2(c_side * 22.0, 14.0))
+		# the patron drawn on one of them (draw_ below) keeps it standing
+		m.chairs_taken.append(tp + Vector2(c_side * 22.0, -14.0 if ti % 2 == 0 else 14.0))
 	m.tables.append(PRIZE)
 
 	# Benches and waste bins along the village route

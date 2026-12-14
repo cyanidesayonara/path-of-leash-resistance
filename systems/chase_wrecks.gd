@@ -48,6 +48,8 @@ static func wreck(m: Node2D, bl: Dictionary, push_dir: Vector2) -> bool:
 		"dir": dir,
 		"t": 0.0,
 	}
+	if id.begins_with("pole_") and ChairTopple.is_chair_pole(m, int(id.substr(5))):
+		m.wrecked[id]["kind"] = "chair"
 	if m.blocker_bodies.has(id) and is_instance_valid(m.blocker_bodies[id]):
 		var body: StaticBody2D = m.blocker_bodies[id]
 		body.collision_layer = 0
@@ -77,6 +79,8 @@ static func wreck(m: Node2D, bl: Dictionary, push_dir: Vector2) -> bool:
 
 static func tick(m: Node2D, delta: float) -> void:
 	for w: Dictionary in m.wrecked.values():
+		if bool(w.get("self_tick", false)):
+			continue      # a terrace chair falls on ChairTopple's clock
 		var t := float(w["t"])
 		if t < 1.0:
 			w["t"] = minf(1.0, t + delta * FALL_RATE)
@@ -102,6 +106,26 @@ static func draw(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 				for si in range(3):
 					var sp := tip + dir * (5.0 + float(si) * 4.0) + perp * (float(si - 1) * 5.0)
 					b.rect(Rect2(sp - Vector2(1.5, 1.5), Vector2(3.0, 3.0)), Color(0.92, 0.94, 0.88, 0.7))
+			"chair":
+				# a terrace chair over on its back: the backrest flat on the
+				# ground past the seat, the seat on edge, the legs in the air
+				var lift := 1.0 - k
+				var c := pos + dir * (6.0 * k)
+				var half := perp * 6.5
+				var seat_a := c - dir * 1.5
+				var seat_z := c + dir * 2.5
+				b.capsule(c - half + Vector2(1.5, 2.5), c + half + dir * 10.0 * k + Vector2(1.5, 2.5),
+					6.0, Color(0.05, 0.06, 0.09, 0.18))
+				var back_z := seat_z + dir * (11.0 * k)
+				b.quad(seat_z - half, seat_z + half, back_z + half, back_z - half, Color(0.40, 0.30, 0.20))
+				b.line(seat_z + dir * (3.5 * k) - half * 0.8, seat_z + dir * (3.5 * k) + half * 0.8, Color(0.30, 0.22, 0.14), 1.2)
+				b.line(seat_z + dir * (7.5 * k) - half * 0.8, seat_z + dir * (7.5 * k) + half * 0.8, Color(0.30, 0.22, 0.14), 1.2)
+				b.quad(seat_a - half, seat_a + half, seat_z + half, seat_z - half, Color(0.58, 0.44, 0.30))
+				var leg := 9.0 * k + 3.0 * lift
+				for side: float in [-0.85, 0.85]:
+					var foot := seat_a + perp * (6.5 * side)
+					b.line(foot, foot - dir * leg, Color(0.35, 0.27, 0.18), 1.8)
+					b.circle(foot - dir * leg, 1.3, Color(0.25, 0.19, 0.12))
 			"stanchion":
 				# a queue's chrome stanchion on its side, its round foot up
 				var tip := pos + dir * (STANCHION_LEN * k)

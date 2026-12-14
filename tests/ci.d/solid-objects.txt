@@ -4,3 +4,6 @@
 
 # Les Atraccions' queue stanchions topple when run into
 --headless --path . --script res://tests/test_queue_topple.gd
+
+# Terrace chairs topple when run into, hauled into or hauled on by the leash
+--headless --path . --script res://tests/test_chair_topple.gd
