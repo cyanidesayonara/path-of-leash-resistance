@@ -319,8 +319,11 @@ standard as the rest of the game.
    (`systems/chair_topple.gd`, `test_chair_topple.gd`): run into, hauled
    into, or hauled on by a leash bent round them, they go over and let the
    rope go; seated chairs stay. Sandwich boards already toppled
-   (`entities/astand.gd`). Next in this vein, if play asks for it: a shove
-   for the strongest dog (memory: dog skills plan).
+   (`entities/astand.gd`). The strongest dog's shove since 2026-12-14:
+   chairs take a turbo run to knock over, scaled by her heft
+   (`Game.dog_barge_mult`), and Mochi barges them over at her plain run.
+   Next, if play asks: what else she might barge (sandwich boards already
+   go at a touch; passers-by are people and stay solid).
 6. **Text polish pass:** Done. `tools/text_lint.py` (in CI) checks all 2,400
    entries and 165 subtitles: serial commas, British spelling, lower-case
    starts, Spanish opening marks. Fixed what it found; sounds over the world
