@@ -438,6 +438,37 @@ dl.facts dd { margin: 0; }
 .card p:first-child { margin-top: 0; }
 .card p:last-child { margin-bottom: 0; }
 
+/* the press kit (tools/site_press.py) */
+.glance-short {
+  font-size: 1.08rem;
+  line-height: 1.55;
+}
+
+.glance .cta { margin-top: 22px; }
+
+ul.press-features {
+  margin: 0;
+  padding-left: 1.2em;
+  line-height: 1.5;
+}
+
+ul.press-features li { margin: 0 0 6px; }
+ul.press-features strong { color: var(--saffron); }
+
+.beat > a { display: block; }
+
+.press-dogs { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.press-dogs img { background: var(--navy-raised); }
+
+.press-icon {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.press-icon p { margin: 0; }
+
 .todo {
   background: var(--saffron);
   color: var(--navy-deep);

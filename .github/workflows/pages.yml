@@ -41,6 +41,7 @@ on:
       - "hud/ui_kit.gd"
       - "fonts/**"
       - "tools/site_copy.py"
+      - "tools/site_press.py"
       - "tools/site_walks.py"
       - "tools/site_walks.gd"
       - "tools/site_walks_data.json"
@@ -118,6 +119,7 @@ jobs:
         env:
           FROM: ${{ github.event_name == 'workflow_run' && '--from=rel' || '' }}
         run: |
+          python3 tools/site_press.py ${FROM}
           python3 tools/site_copy.py ${FROM}
           python3 tools/site_walks.py ${FROM}
           python3 tools/site_copy.py --check ${FROM}
@@ -125,6 +127,7 @@ jobs:
       - name: Assemble the site
         env:
           GH_TOKEN: ${{ github.token }}
+          FROM: ${{ github.event_name == 'workflow_run' && '--from=rel' || '' }}
           TAG: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_branch || '' }}
         run: |
           set -euo pipefail
@@ -135,6 +138,8 @@ jobs:
           for p in index.html press/index.html privacy/index.html ca/index.html ca/press/index.html es/index.html es/press/index.html; do
             test -f "_site/${p}"
           done
+          # the press kit's one download: every image it shows and its texts
+          python3 tools/site_press.py ${FROM} --zip=_site
           # the game's two faces and their licences
           mkdir -p _site/fonts
           cp fonts/*.ttf fonts/OFL-*.txt _site/fonts/

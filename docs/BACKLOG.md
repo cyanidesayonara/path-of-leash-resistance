@@ -332,9 +332,11 @@ standard as the rest of the game.
    2026-12-08: gameplay at the top of the landing page. The three beat cards
    open on clips played with real input (`tools/site_clips.gd`: a mark, a
    whirl and fling, a tug-of-war won; the bike save replaced the tug in
-   1.83's leash fix). Next on this track: the press kit built around the
-   clips, the walk pages and the Catalan and Spanish pages checked on a
-   phone, and a domain (Santtu's to buy).
+   1.83's leash fix). The press kit is built around them since 2026-12-14
+   (`tools/site_press.py`: one template for all three languages, the
+   gameplay clips first, a zip of everything built at deploy); its press
+   contact is still Santtu's to add. Next on this track: the walk pages
+   checked on a phone, and a domain (Santtu's to buy).
 8. **1.8 finishing pass (v1.80 live 2026-12-06):** Done. City-map walk select
    (`systems/city_map.gd`, PR 768), collectible postcards (`systems/postcards.gd`,
    opened from YOUR WALKS), Credits screen, Store accessibility pass recorded in
