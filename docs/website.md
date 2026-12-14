@@ -9,8 +9,10 @@ https://cyanidesayonara.github.io/path-of-leash-resistance/.
 ```
 site/
   index.html        landing page (beats, chapters, bosses, chase films, dogs, wardrobe)
-  walks/<id>.html   generated page for every walk and tutorial (site_walks.py)
-  walks.json        place descriptions and screenshot captions per walk
+  walks/<id>.html   generated page for every walk and tutorial (site_walks.py;
+                    ca/walks and es/walks the same in Catalan and Spanish)
+  walks.json        place descriptions, screenshot captions and alt text per
+                    walk, each with its _ca and _es
   press/index.html  press kit (EN; ca/press and es/press), written by tools/site_press.py
   privacy/index.html  privacy policy (Google Play needs its URL; English only)
   palette.css       generated from hud/ui_kit.gd (tools/site_palette.gd)
@@ -57,7 +59,14 @@ The landing page's generated sections are written in all three languages
 already says in Catalan and Spanish (walk glosses, dog traits, skill goals,
 wardrobe names) comes from the dump, and what only the website says is in
 `tools/site_i18n.py`. A new section, boss or chase film goes into all three.
-The walk pages under `site/walks/` are in English.
+The walk pages are too: `site/walks/`, `site/ca/walks/` and `site/es/walks/`,
+each with a language switch to the same walk in the others. Goals, lessons,
+turnaround warnings and the First Walk's name come from the game in each
+language (`I18n.of_english` in `tools/site_walks.gd`); the place descriptions,
+captions and alt text are `about_ca`, `about_es`, `caption_ca` and so on in
+`site/walks.json`, which `site_walks.py` refuses to build without. A new walk
+or screenshot needs its Catalan and Spanish there. No serial comma before
+"i" or "y", and Spanish takes its opening marks, as in the game.
 Run `python tools/site_walks.py --check` to verify nothing is stale or missing.
 
 The three press kits are written from one template by

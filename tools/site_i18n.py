@@ -234,3 +234,76 @@ CHASE_FILMS = {
 
 def ui(lang: str, key: str, **kw) -> str:
     return UI[lang][key].format(**kw)
+
+
+# the walk pages' own words (site/walks/, site/ca/walks/, site/es/walks/)
+WALK_PAGE = {
+    "en": {
+        "unlocks_stars": "Unlocks at {n} stars",
+        "unlocks_after": "Unlocks after {walk}",
+        "off_leash": "Off-leash stop",
+        "clock": "Beat the clock",
+        "under": "Under {t}",
+        "turnaround": "Turnaround warning",
+        "screenshots": "Screenshots",
+        "goals": "Goals ({n})",
+        "lessons": "Lessons ({n})",
+        "off_tag": "off the leash",
+        "chapter_walks": "Chapter {n} walks",
+        "press": "Press kit",
+        "made_by": "Made by Santtu Nykänen",
+        "crumb": "Breadcrumb",
+        "pager": "Walk navigation",
+        "lang_nav": "Language",
+    },
+    "ca": {
+        "unlocks_stars": "Es desbloqueja amb {n} estrelles",
+        "unlocks_after": "Es desbloqueja després de {walk}",
+        "off_leash": "Parada sense corretja",
+        "clock": "Contra rellotge",
+        "under": "Menys de {t}",
+        "turnaround": "Avís de tornada",
+        "screenshots": "Captures",
+        "goals": "Fites ({n})",
+        "lessons": "Lliçons ({n})",
+        "off_tag": "sense corretja",
+        "chapter_walks": "Passejos del capítol {n}",
+        "press": "Dossier de premsa",
+        "made_by": "Fet per Santtu Nykänen",
+        "crumb": "Ruta",
+        "pager": "Passejos",
+        "lang_nav": "Idioma",
+    },
+    "es": {
+        "unlocks_stars": "Se desbloquea con {n} estrellas",
+        "unlocks_after": "Se desbloquea tras {walk}",
+        "off_leash": "Parada sin correa",
+        "clock": "Contrarreloj",
+        "under": "Menos de {t}",
+        "turnaround": "Aviso de vuelta",
+        "screenshots": "Capturas",
+        "goals": "Metas ({n})",
+        "lessons": "Lecciones ({n})",
+        "off_tag": "sin correa",
+        "chapter_walks": "Paseos del capítulo {n}",
+        "press": "Kit de prensa",
+        "made_by": "Hecho por Santtu Nykänen",
+        "crumb": "Ruta",
+        "pager": "Paseos",
+        "lang_nav": "Idioma",
+    },
+}
+
+# each walk's off-leash area, by kind
+FREEDOM = {
+    "en": {"yard": "Fenced dog yard", "placa": "Open plaça", "beach": "Dog beach",
+           "clearing": "Wooded clearing", "lot": "Open lot"},
+    "ca": {"yard": "Pipicà tancat", "placa": "Plaça oberta", "beach": "Platja per a gossos",
+           "clearing": "Clariana al bosc", "lot": "Descampat"},
+    "es": {"yard": "Pipicán vallado", "placa": "Plaza abierta", "beach": "Playa para perros",
+           "clearing": "Claro en el bosque", "lot": "Descampado"},
+}
+
+
+def walk_ui(lang: str, key: str, **kw) -> str:
+    return WALK_PAGE[lang][key].format(**kw)

@@ -1,906 +1,1518 @@
 {
   "tutorial": {
     "about": "The familiar stretch of sidewalk outside your building and the fenced corner pipicà yard at the end of the block. Before your human picks up speed down the avenue, there is room to learn how slack works, when to dig in, how to wind the leash around a bollard and how to turn small errands into a combo.",
+    "about_ca": "El tros de vorera de sempre davant de casa i el pipicà tancat de la cantonada, al final de l'illa. Abans que el teu humà agafi velocitat avinguda avall, hi ha temps per aprendre com funciona la corretja fluixa, quan plantar-te, com enrotllar-la a una pilona i com convertir quatre encàrrecs en un combo.",
+    "about_es": "El trozo de acera de siempre delante de casa y el pipicán vallado de la esquina, al final de la manzana. Antes de que tu humano coja velocidad avenida abajo, hay tiempo para aprender cómo va la correa floja, cuándo plantarte, cómo enrollarla en un bolardo y cómo convertir cuatro recados en un combo.",
     "shots": [
       {
         "file": "shot-tutorial.jpg",
         "caption": "Learning the leash on the neighborhood strip",
-        "alt": "First Walk: the dog and human walk along a quiet neighborhood street at the start of the tutorial."
+        "alt": "First Walk: the dog and human walk along a quiet neighborhood street at the start of the tutorial.",
+        "caption_ca": "Aprenent la corretja al carrer del barri",
+        "caption_es": "Aprendiendo la correa en la calle del barrio",
+        "alt_ca": "Primer Passeig: la gossa i el seu humà caminen per un carrer tranquil del barri a l'inici del tutorial.",
+        "alt_es": "Primer Paseo: la perra y su humano caminan por una calle tranquila del barrio al principio del tutorial."
       },
       {
         "file": "shot-tutorial-2.jpg",
         "caption": "Off the leash in the corner yard",
-        "alt": "First Walk: the fenced neighborhood pipicà yard after unclipping the leash."
+        "alt": "First Walk: the fenced neighborhood pipicà yard after unclipping the leash.",
+        "caption_ca": "Sense corretja al pati de la cantonada",
+        "caption_es": "Sin correa en el patio de la esquina",
+        "alt_ca": "Primer Passeig: el pipicà tancat del barri, un cop deslligada la corretja.",
+        "alt_es": "Primer Paseo: el pipicán vallado del barrio, ya sin la correa."
       }
     ]
   },
   "barri": {
     "about": "A modest neighborhood street ending in a square and a small fenced dog run. Between stone benches, gravel flowerbeds, an outdoor ping-pong table and passing dogs on the same loop, it is the everyday circuit every Barcelona dog knows nose-first.",
+    "about_ca": "Un carrer de barri modest que acaba en una plaça i un petit pipicà tancat. Entre bancs de pedra, parterres de grava, una taula de ping-pong a l'aire lliure i altres gossos fent la mateixa volta, és el circuit de cada dia que tot gos de Barcelona coneix nas per davant.",
+    "about_es": "Una calle de barrio modesta que acaba en una plaza y un pequeño pipicán vallado. Entre bancos de piedra, parterres de grava, una mesa de ping-pong al aire libre y otros perros dando la misma vuelta, es el circuito de cada día que todo perro de Barcelona conoce con el hocico por delante.",
     "shots": [
       {
         "file": "shot-barri.jpg",
         "caption": "Morning errands down El Barri",
-        "alt": "El Barri: plane trees, stone benches and neighborhood passers-by along a quiet street."
+        "alt": "El Barri: plane trees, stone benches and neighborhood passers-by along a quiet street.",
+        "caption_ca": "Encàrrecs del matí per El Barri",
+        "caption_es": "Recados de la mañana por El Barri",
+        "alt_ca": "El Barri: plàtans, bancs de pedra i veïns que passen per un carrer tranquil.",
+        "alt_es": "El Barri: plátanos de sombra, bancos de piedra y vecinos que pasan por una calle tranquila."
       },
       {
         "file": "shot-barri-2.jpg",
         "caption": "The neighborhood pipicà",
-        "alt": "El Barri: the fenced neighborhood dog yard beyond the gate."
+        "alt": "El Barri: the fenced neighborhood dog yard beyond the gate.",
+        "caption_ca": "El pipicà del barri",
+        "caption_es": "El pipicán del barrio",
+        "alt_ca": "El Barri: el pati de gossos tancat del barri, passada la porta.",
+        "alt_es": "El Barri: el patio para perros vallado del barrio, pasada la puerta."
       }
     ]
   },
   "street": {
     "about": "Barcelona's famous tree-lined central promenade heading toward the square, paved in waves and Miró mosaic tiles. Flower kiosks, human statues, outdoor terraces, a narrow red bike lane and a couple of pickpockets keep the sidewalk crowded while your human drifts down the middle staring at a screen.",
+    "about_ca": "El famós passeig central de Barcelona, ple d'arbres, camí de la plaça, amb el paviment d'ones i el mosaic de Miró. Parades de flors, estàtues humanes, terrasses, un carril bici vermell estret i un parell de carteristes omplen la vorera mentre el teu humà va pel mig amb els ulls clavats a la pantalla.",
+    "about_es": "El famoso paseo central de Barcelona, lleno de árboles, camino de la plaza, con el pavimento de ondas y el mosaico de Miró. Puestos de flores, estatuas humanas, terrazas, un carril bici rojo y estrecho y un par de carteristas llenan la acera mientras tu humano va por el medio con los ojos pegados a la pantalla.",
     "shots": [
       {
         "file": "shot-street.jpg",
         "caption": "Threading the stalls and bike lane on La Rambla",
-        "alt": "La Rambla: the dog pulls her distracted human past flower stalls and a red bike lane."
+        "alt": "La Rambla: the dog pulls her distracted human past flower stalls and a red bike lane.",
+        "caption_ca": "Entre parades i carril bici a La Rambla",
+        "caption_es": "Entre puestos y carril bici en La Rambla",
+        "alt_ca": "La Rambla: la gossa estira el seu humà distret entre parades de flors i un carril bici vermell.",
+        "alt_es": "La Rambla: la perra tira de su humano distraído entre puestos de flores y un carril bici rojo."
       },
       {
         "file": "shot-street-2.jpg",
         "caption": "Unclipped at the pipicà",
-        "alt": "La Rambla: the off-leash corner yard past the end of the promenade."
+        "alt": "La Rambla: the off-leash corner yard past the end of the promenade.",
+        "caption_ca": "Deslligada al pipicà",
+        "caption_es": "Suelta en el pipicán",
+        "alt_ca": "La Rambla: el pati sense corretja de la cantonada, al final del passeig.",
+        "alt_es": "La Rambla: el patio sin correa de la esquina, al final del paseo."
       }
     ]
   },
   "park": {
     "about": "Gravel walks, clipped hedges, park benches and a fenced duck pond where stray tennis balls keep drifting out of reach. A calm green shortcut away from delivery scooters, so long as nobody sends your ball into the water.",
+    "about_ca": "Camins de grava, bardisses retallades, bancs i un estany d'ànecs tancat on les pilotes de tennis perdudes sempre acaben fora d'abast. Una drecera verda i tranquil·la lluny dels patinets de repartiment, mentre ningú no t'enviï la pilota a l'aigua.",
+    "about_es": "Caminos de grava, setos recortados, bancos y un estanque de patos vallado donde las pelotas de tenis perdidas siempre acaban fuera de alcance. Un atajo verde y tranquilo lejos de los patinetes de reparto, mientras nadie te mande la pelota al agua.",
     "shots": [
       {
         "file": "shot-park.jpg",
         "caption": "Past the duck pond in El Parc",
-        "alt": "El Parc: shaded park paths winding beside a fenced pond with ducks."
+        "alt": "El Parc: shaded park paths winding beside a fenced pond with ducks.",
+        "caption_ca": "Passat l'estany d'ànecs a El Parc",
+        "caption_es": "Pasado el estanque de patos en El Parc",
+        "alt_ca": "El Parc: camins ombrívols que serpentegen al costat d'un estany tancat amb ànecs.",
+        "alt_es": "El Parc: caminos a la sombra que serpentean junto a un estanque vallado con patos."
       },
       {
         "file": "shot-park-2.jpg",
         "caption": "Off-leash yard beyond the gate",
-        "alt": "El Parc: dogs playing inside the corner yard at the north end of the park."
+        "alt": "El Parc: dogs playing inside the corner yard at the north end of the park.",
+        "caption_ca": "El pati sense corretja, passada la porta",
+        "caption_es": "El patio sin correa, pasada la puerta",
+        "alt_ca": "El Parc: gossos jugant al pati de la cantonada, a l'extrem nord del parc.",
+        "alt_es": "El Parc: perros jugando en el patio de la esquina, en el extremo norte del parque."
       }
     ]
   },
   "beach": {
     "about": "Barceloneta's waterfront promenade at dawn, when coastal wind blows loose sand across the paving toward Plaça de l'Hotel. Palm trees, beach umbrellas and canopies flank the sea before the daytime crowds spread out across the shore.",
+    "about_ca": "El passeig marítim de la Barceloneta a trenc d'alba, quan el vent de mar escampa sorra per les rajoles cap a la Plaça de l'Hotel. Palmeres, para-sols i tendals voregen el mar abans que la gent del dia s'escampi per la platja.",
+    "about_es": "El paseo marítimo de la Barceloneta al amanecer, cuando el viento de mar esparce arena por las baldosas hacia la Plaça de l'Hotel. Palmeras, sombrillas y toldos bordean el mar antes de que la gente del día se reparta por la playa.",
     "shots": [
       {
         "file": "shot-beach.jpg",
         "caption": "Sea breeze at dawn along Passeig Marítim",
-        "alt": "Passeig Marítim: palm-lined promenade at dawn beside sandy beach and Mediterranean surf."
+        "alt": "Passeig Marítim: palm-lined promenade at dawn beside sandy beach and Mediterranean surf.",
+        "caption_ca": "Marinada a trenc d'alba pel Passeig Marítim",
+        "caption_es": "Brisa marina al amanecer por el Passeig Marítim",
+        "alt_ca": "Passeig Marítim: passeig amb palmeres a trenc d'alba, al costat de la platja de sorra i les onades del Mediterrani.",
+        "alt_es": "Passeig Marítim: paseo con palmeras al amanecer, junto a la playa de arena y las olas del Mediterráneo."
       },
       {
         "file": "shot-beach-2.jpg",
         "caption": "Plaça de l'Hotel off-leash plaza",
-        "alt": "Passeig Marítim: the coastal plaza at the northern end of the walk."
+        "alt": "Passeig Marítim: the coastal plaza at the northern end of the walk.",
+        "caption_ca": "La Plaça de l'Hotel, sense corretja",
+        "caption_es": "La Plaça de l'Hotel, sin correa",
+        "alt_ca": "Passeig Marítim: la plaça de la costa a l'extrem nord del passeig.",
+        "alt_es": "Passeig Marítim: la plaza de la costa en el extremo norte del paseo."
       }
     ]
   },
   "neteja": {
     "about": "Barcelona before the shutters roll up: municipal street sweepers hiss along quiet dawn alleys with sudsy water jets and spinning brushes. Once you reach the square, one determined machine turns the corner behind you and pushes the whole run back home.",
+    "about_ca": "Barcelona abans que pugin les persianes: les escombradores municipals xiuxiuegen per carrerons tranquils de matinada amb dolls d'aigua i sabó i raspalls que giren. Quan arribes a la plaça, una màquina decidida gira la cantonada darrere teu i t'empeny tot el camí de tornada a casa.",
+    "about_es": "Barcelona antes de que suban las persianas: las barredoras municipales sisean por callejones tranquilos de madrugada con chorros de agua y jabón y cepillos que giran. Cuando llegas a la plaza, una máquina decidida dobla la esquina detrás de ti y te empuja todo el camino de vuelta a casa.",
     "shots": [
       {
         "file": "shot-neteja.jpg",
         "caption": "Dawn puddles before the shutters open",
-        "alt": "La Neteja: wet dawn cobblestones, laundry lines and cones along an early-morning lane."
+        "alt": "La Neteja: wet dawn cobblestones, laundry lines and cones along an early-morning lane.",
+        "caption_ca": "Tolls de matinada abans que obrin les persianes",
+        "caption_es": "Charcos de madrugada antes de que abran las persianas",
+        "alt_ca": "La Neteja: llambordes molles a trenc d'alba, roba estesa i cons per un carreró de bon matí.",
+        "alt_es": "La Neteja: adoquines mojados al amanecer, ropa tendida y conos por un callejón a primera hora."
       },
       {
         "file": "shot-neteja-2.jpg",
         "caption": "Chased back home by the street sweeper",
-        "alt": "La Neteja: a yellow street sweeper bearing down behind the dog and human on the run home."
+        "alt": "La Neteja: a yellow street sweeper bearing down behind the dog and human on the run home.",
+        "caption_ca": "Perseguits fins a casa per l'escombradora",
+        "caption_es": "Perseguidos hasta casa por la barredora",
+        "alt_ca": "La Neteja: una escombradora groga se'ls tira al damunt per darrere a la gossa i el seu humà de tornada a casa.",
+        "alt_es": "La Neteja: una barredora amarilla se les echa encima por detrás a la perra y su humano de vuelta a casa."
       },
       {
         "file": "shot-neteja-3.jpg",
         "caption": "The turnaround square",
-        "alt": "La Neteja: the quiet square at the north end before the chase begins."
+        "alt": "La Neteja: the quiet square at the north end before the chase begins.",
+        "caption_ca": "La plaça on es dona la volta",
+        "caption_es": "La plaza donde se da la vuelta",
+        "alt_ca": "La Neteja: la plaça tranquil·la de l'extrem nord abans que comenci la persecució.",
+        "alt_es": "La Neteja: la plaza tranquila del extremo norte antes de que empiece la persecución."
       }
     ]
   },
   "oldtown": {
     "about": "Narrow medieval setts in the Gothic Quarter, stone bridges overhead, laundry strung between balconies and cats sunning themselves on masonry ledges. Tight stone corners make wrapping the leash around a bollard part of getting round the next bend.",
+    "about_ca": "Llambordes medievals estretes al Barri Gòtic, ponts de pedra pel damunt, roba estesa entre balcons i gats prenent el sol a les cornises. Les cantonades de pedra són tan justes que enrotllar la corretja a una pilona forma part de girar el revolt següent.",
+    "about_es": "Adoquines medievales estrechos en el Barri Gòtic, puentes de piedra por encima, ropa tendida entre balcones y gatos tomando el sol en las cornisas. Las esquinas de piedra son tan justas que enrollar la correa en un bolardo forma parte de doblar la siguiente curva.",
     "shots": [
       {
         "file": "shot-oldtown.jpg",
         "caption": "Narrow stone lanes and wall cats in El Gòtic",
-        "alt": "El Gòtic: old stone buildings, narrow cobblestone paths and a gothic bridge overhead."
+        "alt": "El Gòtic: old stone buildings, narrow cobblestone paths and a gothic bridge overhead.",
+        "caption_ca": "Carrerons de pedra i gats de paret a El Gòtic",
+        "caption_es": "Callejones de piedra y gatos de pared en El Gòtic",
+        "alt_ca": "El Gòtic: edificis antics de pedra, carrerons de llambordes i un pont gòtic pel damunt.",
+        "alt_es": "El Gòtic: edificios antiguos de piedra, callejones adoquinados y un puente gótico por encima."
       },
       {
         "file": "shot-oldtown-2.jpg",
         "caption": "Off the leash in the plaça",
-        "alt": "El Gòtic: the stone square beyond the old town alleys."
+        "alt": "El Gòtic: the stone square beyond the old town alleys.",
+        "caption_ca": "Sense corretja a la plaça",
+        "caption_es": "Sin correa en la plaza",
+        "alt_ca": "El Gòtic: la plaça de pedra passats els carrerons del barri vell.",
+        "alt_es": "El Gòtic: la plaza de piedra pasados los callejones del casco antiguo."
       }
     ]
   },
   "montjuic": {
     "about": "The winding uphill road climbing Barcelona's seaside hill toward the seventeenth-century castle, bordered by prickly pear cactus and crossed overhead by the Montjuïc cable car. Between steep switchbacks and hill-path walkers, your human needs every bit of help up the grade.",
+    "about_ca": "La carretera de revolts que puja la muntanya de Barcelona sobre el mar fins al castell del segle XVII, vorejada de figueres de moro i travessada pel damunt pel telefèric de Montjuïc. Entre revolts empinats i gent que puja a peu, el teu humà necessita tota l'ajuda possible per fer la pujada.",
+    "about_es": "La carretera de curvas que sube la montaña de Barcelona sobre el mar hasta el castillo del siglo XVII, bordeada de chumberas y cruzada por encima por el teleférico de Montjuïc. Entre curvas empinadas y gente que sube a pie, tu humano necesita toda la ayuda posible para hacer la subida.",
     "shots": [
       {
         "file": "shot-montjuic.jpg",
         "caption": "Climbing toward El Castell under the cable car",
-        "alt": "Montjuïc: a steep hillside walk lined with stone edges, cactus and the cable car line."
+        "alt": "Montjuïc: a steep hillside walk lined with stone edges, cactus and the cable car line.",
+        "caption_ca": "Pujant cap a El Castell sota el telefèric",
+        "caption_es": "Subiendo hacia El Castell bajo el teleférico",
+        "alt_ca": "Montjuïc: un camí empinat de muntanya amb vores de pedra, cactus i la línia del telefèric.",
+        "alt_es": "Montjuïc: un camino empinado de montaña con bordes de piedra, cactus y la línea del teleférico."
       },
       {
         "file": "shot-montjuic-2.jpg",
         "caption": "At the castle esplanade",
-        "alt": "Montjuïc: the open plaza outside El Castell at the top of the climb."
+        "alt": "Montjuïc: the open plaza outside El Castell at the top of the climb.",
+        "caption_ca": "A l'esplanada del castell",
+        "caption_es": "En la explanada del castillo",
+        "alt_ca": "Montjuïc: la plaça oberta davant d'El Castell, al capdamunt de la pujada.",
+        "alt_es": "Montjuïc: la plaza abierta delante de El Castell, en lo alto de la subida."
       }
     ]
   },
   "market": {
     "about": "A covered iron market hall modeled on La Boqueria, noisy with stacked fruit stalls, glistening fish counters, delivery crates and shoppers stopping mid-aisle without warning. Keep your footing past the wet ice puddles if you want to haul a crate of oranges across the hall.",
+    "about_ca": "Un mercat cobert de ferro inspirat en La Boqueria, sorollós, amb parades de fruita apilada, taulells de peix lluents, caixes de repartiment i compradors que s'aturen enmig del passadís sense avisar. No perdis peu als tolls de gel fos si vols arrossegar una caixa de taronges d'una punta a l'altra.",
+    "about_es": "Un mercado cubierto de hierro inspirado en La Boqueria, ruidoso, con puestos de fruta apilada, mostradores de pescado relucientes, cajas de reparto y compradores que se paran en mitad del pasillo sin avisar. No pierdas pie en los charcos de hielo derretido si quieres arrastrar una caja de naranjas de punta a punta.",
     "shots": [
       {
         "file": "shot-market.jpg",
         "caption": "Fruit stalls and slick floors inside El Mercat",
-        "alt": "El Mercat: colorful market stalls packed with produce lining a busy indoor aisle."
+        "alt": "El Mercat: colorful market stalls packed with produce lining a busy indoor aisle.",
+        "caption_ca": "Parades de fruita i terra relliscós dins d'El Mercat",
+        "caption_es": "Puestos de fruta y suelo resbaladizo dentro de El Mercat",
+        "alt_ca": "El Mercat: parades de colors plenes de fruita i verdura al llarg d'un passadís cobert molt concorregut.",
+        "alt_es": "El Mercat: puestos de colores llenos de fruta y verdura a lo largo de un pasillo cubierto muy concurrido."
       },
       {
         "file": "shot-market-2.jpg",
         "caption": "Outside on the market plaça",
-        "alt": "El Mercat: the open square outside the market hall."
+        "alt": "El Mercat: the open square outside the market hall.",
+        "caption_ca": "Fora, a la plaça del mercat",
+        "caption_es": "Fuera, en la plaza del mercado",
+        "alt_ca": "El Mercat: la plaça oberta davant del mercat.",
+        "alt_es": "El Mercat: la plaza abierta delante del mercado."
       }
     ]
   },
   "rain": {
     "about": "A steady downpour over an arcaded shopping avenue, filling stone gutters and storm drains while commuters hurry past under dark umbrellas toward the shelter of El Porxo. Keep your human out of the deep splashes unless soggy shoes are the plan.",
+    "about_ca": "Un xàfec que no para sobre una avinguda comercial porticada, que omple cunetes de pedra i embornals mentre la gent que va a treballar passa de pressa sota paraigües foscos cap al recer d'El Porxo. Allunya el teu humà dels tolls fondos, si no és que el pla és acabar amb les sabates xopes.",
+    "about_es": "Un chaparrón que no para sobre una avenida comercial porticada, que llena cunetas de piedra y alcantarillas mientras la gente que va a trabajar pasa deprisa bajo paraguas oscuros hacia el refugio de El Porxo. Aleja a tu humano de los charcos hondos, a no ser que el plan sea acabar con los zapatos empapados.",
     "shots": [
       {
         "file": "shot-rain.jpg",
         "caption": "Rain-slick paving and umbrellas along El Diluvi",
-        "alt": "El Diluvi: falling rain, deep pavement puddles and pedestrians holding umbrellas."
+        "alt": "El Diluvi: falling rain, deep pavement puddles and pedestrians holding umbrellas.",
+        "caption_ca": "Rajoles molles i paraigües per El Diluvi",
+        "caption_es": "Baldosas mojadas y paraguas por El Diluvi",
+        "alt_ca": "El Diluvi: pluja que cau, tolls fondos a la vorera i vianants amb paraigua.",
+        "alt_es": "El Diluvi: lluvia que cae, charcos hondos en la acera y peatones con paraguas."
       },
       {
         "file": "shot-rain-2.jpg",
         "caption": "Under cover at El Porxo",
-        "alt": "El Diluvi: the sheltered off-leash yard past the wet shopping avenue."
+        "alt": "El Diluvi: the sheltered off-leash yard past the wet shopping avenue.",
+        "caption_ca": "A cobert a El Porxo",
+        "caption_es": "A cubierto en El Porxo",
+        "alt_ca": "El Diluvi: el pati sense corretja cobert, passada l'avinguda comercial molla.",
+        "alt_es": "El Diluvi: el patio sin correa cubierto, pasada la avenida comercial mojada."
       }
     ]
   },
   "besos": {
     "about": "The concrete-banked river park along the Besòs during heavy rain, where paved cycling paths hug the water channel beside weirs and flood walls. Reach the clearing at El Prat and the swollen flood front breaks loose behind you for the sprint home.",
+    "about_ca": "El parc fluvial del Besòs amb les ribes de formigó, sota una pluja forta, on els carrils bici asfaltats ressegueixen el canal al costat de rescloses i murs de contenció. Arriba a la clariana d'El Prat i la riuada desbocada es deslliga darrere teu per a l'esprint cap a casa.",
+    "about_es": "El parque fluvial del Besòs con las orillas de hormigón, bajo una lluvia fuerte, donde los carriles bici asfaltados siguen el canal junto a azudes y muros de contención. Llega al claro de El Prat y la riada desbocada se suelta detrás de ti para el esprint hacia casa.",
     "shots": [
       {
         "file": "shot-besos.jpg",
         "caption": "Rain along the Besòs river channel",
-        "alt": "El Besòs: concrete riverbanks beside rising storm water in the rain."
+        "alt": "El Besòs: concrete riverbanks beside rising storm water in the rain.",
+        "caption_ca": "Pluja pel canal del Besòs",
+        "caption_es": "Lluvia por el canal del Besòs",
+        "alt_ca": "El Besòs: ribes de formigó al costat de l'aigua de la tempesta, que puja sota la pluja.",
+        "alt_es": "El Besòs: orillas de hormigón junto al agua de la tormenta, que sube bajo la lluvia."
       },
       {
         "file": "shot-besos-2.jpg",
         "caption": "Outrunning the flood front",
-        "alt": "El Besòs: a surging wall of floodwater chasing the dog and human back south."
+        "alt": "El Besòs: a surging wall of floodwater chasing the dog and human back south.",
+        "caption_ca": "Més ràpids que la riuada",
+        "caption_es": "Más rápidos que la riada",
+        "alt_ca": "El Besòs: un mur d'aigua desbocada persegueix la gossa i el seu humà cap al sud.",
+        "alt_es": "El Besòs: un muro de agua desbocada persigue a la perra y su humano hacia el sur."
       },
       {
         "file": "shot-besos-3.jpg",
         "caption": "High ground at El Prat",
-        "alt": "El Besòs: the riverside clearing past the gate at El Prat."
+        "alt": "El Besòs: the riverside clearing past the gate at El Prat.",
+        "caption_ca": "Terreny alt a El Prat",
+        "caption_es": "Terreno alto en El Prat",
+        "alt_ca": "El Besòs: la clariana vora el riu, passada la porta d'El Prat.",
+        "alt_es": "El Besòs: el claro junto al río, pasada la puerta de El Prat."
       }
     ]
   },
   "ciutadella": {
     "about": "Parc de la Ciutadella's tree-lined paths, noisy green monk parakeets, rowboat lake and the famous stone mammoth sculpture beside the cascada. Halfway up the walk, the mammoth lumbers off its plinth and puts your leash control to a real test before the dog park opens.",
+    "about_ca": "Els camins arbrats del Parc de la Ciutadella, les cotorres verdes que no callen, el llac de les barques i el famós mamut de pedra al costat de la cascada. A mig passeig, el mamut baixa feixuc del pedestal i posa a prova de debò com domines la corretja abans que obri l'àrea de gossos.",
+    "about_es": "Los caminos arbolados del Parc de la Ciutadella, las cotorras verdes que no se callan, el lago de las barcas y el famoso mamut de piedra junto a la cascada. A mitad de paseo, el mamut baja pesadamente del pedestal y pone a prueba de verdad cómo dominas la correa antes de que abra el parque canino.",
     "shots": [
       {
         "file": "shot-ciutadella.jpg",
         "caption": "Green paths and parakeets in La Ciutadella",
-        "alt": "La Ciutadella: shaded park paths and lush lawns leading toward the lake."
+        "alt": "La Ciutadella: shaded park paths and lush lawns leading toward the lake.",
+        "caption_ca": "Camins verds i cotorres a La Ciutadella",
+        "caption_es": "Caminos verdes y cotorras en La Ciutadella",
+        "alt_ca": "La Ciutadella: camins ombrívols i gespa espessa que porten cap al llac.",
+        "alt_es": "La Ciutadella: caminos a la sombra y césped frondoso que llevan hacia el lago."
       },
       {
         "file": "shot-ciutadella-2.jpg",
         "caption": "Facing El Mamut by the lake",
-        "alt": "La Ciutadella: the stone mammoth charging beside the park lake and wooden jetty."
+        "alt": "La Ciutadella: the stone mammoth charging beside the park lake and wooden jetty.",
+        "caption_ca": "Cara a cara amb El Mamut vora el llac",
+        "caption_es": "Cara a cara con El Mamut junto al lago",
+        "alt_ca": "La Ciutadella: el mamut de pedra envestint al costat del llac del parc i l'embarcador de fusta.",
+        "alt_es": "La Ciutadella: el mamut de piedra embistiendo junto al lago del parque y el embarcadero de madera."
       },
       {
         "file": "shot-ciutadella-3.jpg",
         "caption": "Safe in the Àrea de Gossos",
-        "alt": "La Ciutadella: the fenced dog area past the northern park gate."
+        "alt": "La Ciutadella: the fenced dog area past the northern park gate.",
+        "caption_ca": "A salvo a l'Àrea de Gossos",
+        "caption_es": "A salvo en el Àrea de Gossos",
+        "alt_ca": "La Ciutadella: l'àrea de gossos tancada, passada la porta nord del parc.",
+        "alt_es": "La Ciutadella: el área para perros vallada, pasada la puerta norte del parque."
       }
     ]
   },
   "llevant": {
     "about": "Barcelona's fenced dog beach at the northern edge of the waterfront, where sea gusts sweep towel-dotted sand into rolling shorebreak. Half the dogs in the district turn up beyond the gate at Platja dels Gossos.",
+    "about_ca": "La platja de gossos tancada de Barcelona, a l'extrem nord del front marítim, on les ràfegues de mar escombren la sorra plena de tovalloles cap a les onades que trenquen. Mig districte caní es presenta a l'altra banda de la porta, a la Platja dels Gossos.",
+    "about_es": "La playa para perros vallada de Barcelona, en el extremo norte del frente marítimo, donde las ráfagas de mar barren la arena llena de toallas hacia las olas que rompen. Medio distrito canino se presenta al otro lado de la puerta, en la Platja dels Gossos.",
     "shots": [
       {
         "file": "shot-llevant.jpg",
         "caption": "Windy shorebreak at Platja de Llevant",
-        "alt": "Platja de Llevant: sunlit sandy walkway beside parasols, beach towels and sea surf."
+        "alt": "Platja de Llevant: sunlit sandy walkway beside parasols, beach towels and sea surf.",
+        "caption_ca": "Onades i vent a la Platja de Llevant",
+        "caption_es": "Olas y viento en la Platja de Llevant",
+        "alt_ca": "Platja de Llevant: un camí de sorra assolellat entre para-sols, tovalloles i onades.",
+        "alt_es": "Platja de Llevant: un camino de arena soleado entre sombrillas, toallas y olas."
       },
       {
         "file": "shot-llevant-2.jpg",
         "caption": "Unclipped on Platja dels Gossos",
-        "alt": "Platja de Llevant: dogs running free on the fenced beach area."
+        "alt": "Platja de Llevant: dogs running free on the fenced beach area.",
+        "caption_ca": "Deslligada a la Platja dels Gossos",
+        "caption_es": "Suelta en la Platja dels Gossos",
+        "alt_ca": "Platja de Llevant: gossos corrent lliures per la zona de platja tancada.",
+        "alt_es": "Platja de Llevant: perros corriendo sueltos por la zona de playa vallada."
       }
     ]
   },
   "eixample": {
     "about": "Ildefons Cerdà's unmistakable grid of octagonal chamfered corners, flower-stamped panot sidewalks, tour groups angled toward the basilica pond and plane trees shading every xamfrà on the way to a quiet interior d'illa garden.",
+    "about_ca": "La quadrícula inconfusible d'Ildefons Cerdà: cantonades octogonals tallades, voreres de panot de flor, grups de turistes encarats a l'estany de la basílica i plàtans que fan ombra a cada xamfrà, camí d'un jardí d'interior d'illa ben tranquil.",
+    "about_es": "La cuadrícula inconfundible de Ildefons Cerdà: esquinas octogonales cortadas, aceras de panot de flor, grupos de turistas mirando hacia el estanque de la basílica y plátanos de sombra en cada chaflán, camino de un jardín de interior d'illa muy tranquilo.",
     "shots": [
       {
         "file": "shot-eixample.jpg",
         "caption": "Cut corners and panot sidewalks in L'Eixample",
-        "alt": "L'Eixample: chamfered octagonal block corners with flower tiles, crosswalks and cafe tables."
+        "alt": "L'Eixample: chamfered octagonal block corners with flower tiles, crosswalks and cafe tables.",
+        "caption_ca": "Xamfrans i voreres de panot a L'Eixample",
+        "caption_es": "Chaflanes y aceras de panot en L'Eixample",
+        "alt_ca": "L'Eixample: cantonades octogonals tallades amb rajoles de flor, passos de vianants i taules de cafè.",
+        "alt_es": "L'Eixample: esquinas octogonales cortadas con baldosas de flor, pasos de peatones y mesas de café."
       },
       {
         "file": "shot-eixample-2.jpg",
         "caption": "Inside the interior d'illa courtyard",
-        "alt": "L'Eixample: the enclosed courtyard garden inside a residential block."
+        "alt": "L'Eixample: the enclosed courtyard garden inside a residential block.",
+        "caption_ca": "Dins del pati d'interior d'illa",
+        "caption_es": "Dentro del patio de interior d'illa",
+        "alt_ca": "L'Eixample: el jardí tancat dins d'una illa de cases.",
+        "alt_es": "L'Eixample: el jardín cerrado dentro de una manzana de viviendas."
       }
     ]
   },
   "poblenou": {
     "about": "A morning sea breeze down Rambla del Poblenou's flower-tile central promenade under tall plane trees, past tiled horchata kiosks and café terraces into Plaça de Prim's compass paving before palms lead out to Plaça del Poblenou. Wait staff cross with wobbling trays of horchata and fartons; pull clear in time and snatch the dropped treat.",
+    "about_ca": "Una marinada matinal Rambla del Poblenou avall, pel passeig central de panots de flor sota plàtans alts, passant per quioscos d'orxata enrajolats i terrasses de cafè fins a l'empedrat de rosa dels vents de la Plaça de Prim, abans que les palmeres portin a la Plaça del Poblenou. Els cambrers creuen amb safates tremoloses d'orxata i fartons: aparta't a temps i pispa el que caigui.",
+    "about_es": "Una brisa marina matinal Rambla del Poblenou abajo, por el paseo central de baldosas de flor bajo plátanos altos, entre quioscos de horchata alicatados y terrazas de café hasta el pavimento con rosa de los vientos de la Plaça de Prim, antes de que las palmeras lleven a la Plaça del Poblenou. Los camareros cruzan con bandejas temblorosas de horchata y fartons: apártate a tiempo y pilla lo que se caiga.",
     "shots": [
       {
         "file": "shot-poblenou.jpg",
         "caption": "Plane trees and compass paving in Plaça de Prim",
-        "alt": "Rambla del Poblenou: flower-tile promenade widening into Plaça de Prim with compass inlay, flower planters and plane trees."
+        "alt": "Rambla del Poblenou: flower-tile promenade widening into Plaça de Prim with compass inlay, flower planters and plane trees.",
+        "caption_ca": "Plàtans i rosa dels vents a la Plaça de Prim",
+        "caption_es": "Plátanos y rosa de los vientos en la Plaça de Prim",
+        "alt_ca": "Rambla del Poblenou: el passeig de panots de flor que s'eixampla a la Plaça de Prim, amb la rosa dels vents incrustada, jardineres florides i plàtans.",
+        "alt_es": "Rambla del Poblenou: el paseo de baldosas de flor que se abre en la Plaça de Prim, con la rosa de los vientos incrustada, jardineras con flores y plátanos."
       },
       {
         "file": "shot-poblenou-2.jpg",
         "caption": "Off the leash in Plaça del Poblenou",
-        "alt": "Rambla del Poblenou: the open tiled square at Plaça del Poblenou past the gate."
+        "alt": "Rambla del Poblenou: the open tiled square at Plaça del Poblenou past the gate.",
+        "caption_ca": "Sense corretja a la Plaça del Poblenou",
+        "caption_es": "Sin correa en la Plaça del Poblenou",
+        "alt_ca": "Rambla del Poblenou: la plaça oberta i enrajolada de la Plaça del Poblenou, passada la porta.",
+        "alt_es": "Rambla del Poblenou: la plaza abierta y embaldosada de la Plaça del Poblenou, pasada la puerta."
       }
     ]
   },
   "tibidabo": {
     "about": "Up the steep flanks of Barcelona's tallest mountain toward the old hilltop fairground, where the vintage funicular climbs the slope alongside cliffside coin viewfinders, spun-sugar stalls and string lights glowing above the city.",
+    "about_ca": "Pels vessants costeruts de la muntanya més alta de Barcelona fins a l'antic parc d'atraccions del cim, on el funicular d'època s'enfila pel pendent al costat de visors de moneda arran de cingle, parades de cotó de sucre i garlandes de llums que brillen sobre la ciutat.",
+    "about_es": "Por las laderas empinadas de la montaña más alta de Barcelona hasta el viejo parque de atracciones de la cima, donde el funicular de época trepa por la pendiente junto a miradores de monedas al borde del precipicio, puestos de algodón de azúcar y guirnaldas de luces que brillan sobre la ciudad.",
     "shots": [
       {
         "file": "shot-tibidabo.jpg",
         "caption": "Past the fairground ridge on El Tibidabo",
-        "alt": "El Tibidabo: mountain promenade with vintage funicular tracks, bulbs and cliff views."
+        "alt": "El Tibidabo: mountain promenade with vintage funicular tracks, bulbs and cliff views.",
+        "caption_ca": "Més enllà de la carena de la fira al Tibidabo",
+        "caption_es": "Más allá de la cresta de la feria en El Tibidabo",
+        "alt_ca": "El Tibidabo: passeig de muntanya amb les vies del funicular d'època, bombetes i vistes des del cingle.",
+        "alt_es": "El Tibidabo: paseo de montaña con las vías del funicular de época, bombillas y vistas desde el precipicio."
       },
       {
         "file": "shot-tibidabo-2.jpg",
         "caption": "Overlooking the city from the Mirador",
-        "alt": "El Tibidabo: the off-leash terrace plaza at Mirador del Tibidabo."
+        "alt": "El Tibidabo: the off-leash terrace plaza at Mirador del Tibidabo.",
+        "caption_ca": "La ciutat als peus des del Mirador",
+        "caption_es": "La ciudad a tus pies desde el Mirador",
+        "alt_ca": "El Tibidabo: la plaça terrassa sense corretja del Mirador del Tibidabo.",
+        "alt_es": "El Tibidabo: la plaza terraza sin correa del Mirador del Tibidabo."
       }
     ]
   },
   "vet": {
     "about": "An unassuming residential block with park benches, hydrants and other dogs out on morning errands, until the sliding glass doors of the Clínica Veterinària come into view. One glimpse of the checkup scale and the vet chases your pair back down the avenue cone-first.",
+    "about_ca": "Una illa de cases qualsevol, amb bancs, hidrants i altres gossos fent els encàrrecs del matí, fins que apareixen les portes de vidre corredisses de la Clínica Veterinària. Un cop d'ull a la bàscula de la revisió i la veterinària persegueix la parella avinguda avall, collaret isabelí per davant.",
+    "about_es": "Una manzana cualquiera, con bancos, bocas de riego y otros perros haciendo los recados de la mañana, hasta que asoman las puertas de cristal correderas de la Clínica Veterinària. Un vistazo a la báscula de la revisión y la veterinaria persigue a la pareja avenida abajo, collar isabelino por delante.",
     "shots": [
       {
         "file": "shot-vet.jpg",
         "caption": "Approaching the clinic with suspicion",
-        "alt": "El Veterinari: neighborhood sidewalk with benches and dogs before reaching the clinic."
+        "alt": "El Veterinari: neighborhood sidewalk with benches and dogs before reaching the clinic.",
+        "caption_ca": "Arribant a la clínica amb recança",
+        "caption_es": "Llegando a la clínica con recelo",
+        "alt_ca": "El Veterinari: vorera del barri amb bancs i gossos abans d'arribar a la clínica.",
+        "alt_es": "El Veterinari: acera del barrio con bancos y perros antes de llegar a la clínica."
       },
       {
         "file": "shot-vet-2.jpg",
         "caption": "Chased back down the street by the vet",
-        "alt": "El Veterinari: the vet in a white coat chasing the dog and human home."
+        "alt": "El Veterinari: the vet in a white coat chasing the dog and human home.",
+        "caption_ca": "La veterinària us persegueix carrer avall",
+        "caption_es": "La veterinaria os persigue calle abajo",
+        "alt_ca": "El Veterinari: la veterinària amb bata blanca perseguint la gossa i el seu humà cap a casa.",
+        "alt_es": "El Veterinari: la veterinaria con bata blanca persiguiendo a la perra y a su humano hacia casa."
       },
       {
         "file": "shot-vet-3.jpg",
         "caption": "Outside Clínica Veterinària",
-        "alt": "El Veterinari: the courtyard outside the veterinary clinic gate."
+        "alt": "El Veterinari: the courtyard outside the veterinary clinic gate.",
+        "caption_ca": "Davant la Clínica Veterinària",
+        "caption_es": "Frente a la Clínica Veterinària",
+        "alt_ca": "El Veterinari: el pati davant la porta de la clínica veterinària.",
+        "alt_es": "El Veterinari: el patio frente a la puerta de la clínica veterinaria."
       }
     ]
   },
   "sarria": {
     "about": "Early-morning dawn in old Sarrià, the former hilltop village absorbed by the city without losing its narrow streets. Metal bakery shutters rattle open to warm croissant air while Plaça de Sant Vicenç's bell tower counts the morning and balcony pots drip onto the stone.",
+    "about_ca": "Clarejar al vell Sarrià, l'antic poble de dalt que la ciutat es va empassar sense que perdés els carrers estrets. Les persianes metàl·liques dels forns s'aixequen amb estrèpit i surt olor de croissant calent, mentre el campanar de la Plaça de Sant Vicenç compta el matí i els tests dels balcons degoten sobre la pedra.",
+    "about_es": "Amanece en el viejo Sarrià, el antiguo pueblo de la parte alta que la ciudad se tragó sin que perdiera sus calles estrechas. Las persianas metálicas de las panaderías suben con estrépito y sale olor a cruasán caliente, mientras el campanario de la Plaça de Sant Vicenç cuenta la mañana y las macetas de los balcones gotean sobre la piedra.",
     "shots": [
       {
         "file": "shot-sarria.jpg",
         "caption": "Morning light as shutters lift in Sarrià",
-        "alt": "Sarrià: quiet dawn light across low village streets, bakeries and stone balconies."
+        "alt": "Sarrià: quiet dawn light across low village streets, bakeries and stone balconies.",
+        "caption_ca": "Llum de matí i persianes amunt a Sarrià",
+        "caption_es": "Luz de mañana y persianas arriba en Sarrià",
+        "alt_ca": "Sarrià: llum tranquil·la de l'alba sobre carrers baixos de poble, forns i balcons de pedra.",
+        "alt_es": "Sarrià: luz tranquila del amanecer sobre calles bajas de pueblo, panaderías y balcones de piedra."
       },
       {
         "file": "shot-sarria-2.jpg",
         "caption": "Plaça de Sant Vicenç",
-        "alt": "Sarrià: the square outside the village church tower."
+        "alt": "Sarrià: the square outside the village church tower.",
+        "caption_ca": "Plaça de Sant Vicenç",
+        "caption_es": "Plaça de Sant Vicenç",
+        "alt_ca": "Sarrià: la plaça al peu del campanar de l'església del poble.",
+        "alt_es": "Sarrià: la plaza al pie del campanario de la iglesia del pueblo."
       }
     ]
   },
   "trail": {
     "about": "A dirt forest path winding up through pines and mud patches where sticks wait beside the verge and phone reception vanishes completely. With no bars on the screen, your human actually looks up at the trees once in a while.",
+    "about_ca": "Un camí de terra que puja serpentejant entre pins i bassals de fang, amb branques esperant al marge i sense gens de cobertura. Sense barretes a la pantalla, el teu humà de tant en tant fins i tot mira els arbres.",
+    "about_es": "Un sendero de tierra que sube serpenteando entre pinos y charcos de barro, con palos esperando en el borde y sin nada de cobertura. Sin rayitas en la pantalla, tu humano hasta mira los árboles de vez en cuando.",
     "shots": [
       {
         "file": "shot-trail.jpg",
         "caption": "Muddy ruts and pine shade along El Bosc",
-        "alt": "El Bosc: a winding dirt forest path lined with dark pine canopy and muddy spots."
+        "alt": "El Bosc: a winding dirt forest path lined with dark pine canopy and muddy spots.",
+        "caption_ca": "Roderes de fang i ombra de pins a El Bosc",
+        "caption_es": "Rodadas de barro y sombra de pinos en El Bosc",
+        "alt_ca": "El Bosc: un camí de terra sinuós pel bosc, sota una capçada fosca de pins i amb bassals de fang.",
+        "alt_es": "El Bosc: un sendero de tierra sinuoso por el bosque, bajo una copa oscura de pinos y con charcos de barro."
       },
       {
         "file": "shot-trail-2.jpg",
         "caption": "Off-leash woodland clearing",
-        "alt": "El Bosc: La Clariana forest clearing surrounded by pines."
+        "alt": "El Bosc: La Clariana forest clearing surrounded by pines.",
+        "caption_ca": "Una clariana sense corretja",
+        "caption_es": "Un claro del bosque sin correa",
+        "alt_ca": "El Bosc: La Clariana, un clar del bosc envoltat de pins.",
+        "alt_es": "El Bosc: La Clariana, un claro del bosque rodeado de pinos."
       }
     ]
   },
   "angels": {
     "about": "Plaça dels Àngels in front of the stark white museum facade, Barcelona's unofficial capital of street skateboarding. Smooth marble ledges are made to be ground along while dodging dropped boards and lamps on the way to Claustre de les Lletres.",
+    "about_ca": "La Plaça dels Àngels, davant la façana blanquíssima del museu, capital oficiosa de l'skate de carrer de Barcelona. Les vores de marbre llises estan fetes per lliscar-hi, esquivant monopatins abandonats i fanals camí del Claustre de les Lletres.",
+    "about_es": "La Plaça dels Àngels, frente a la fachada blanquísima del museo, capital oficiosa del skate callejero de Barcelona. Los bordillos de mármol lisos están hechos para deslizarse, esquivando tablas abandonadas y farolas camino del Claustre de les Lletres.",
     "shots": [
       {
         "file": "shot-angels.jpg",
         "caption": "Skaters and marble ledges outside the museum",
-        "alt": "Els Àngels: wide paved plaza outside the white museum with skate ledges and lamps."
+        "alt": "Els Àngels: wide paved plaza outside the white museum with skate ledges and lamps.",
+        "caption_ca": "Skaters i vores de marbre davant el museu",
+        "caption_es": "Skaters y bordillos de mármol frente al museo",
+        "alt_ca": "Els Àngels: plaça pavimentada i àmplia davant el museu blanc, amb vores per patinar i fanals.",
+        "alt_es": "Els Àngels: plaza pavimentada y amplia frente al museo blanco, con bordillos para patinar y farolas."
       },
       {
         "file": "shot-angels-2.jpg",
         "caption": "Quiet cloister yard beyond the plaza",
-        "alt": "Els Àngels: Claustre de les Lletres off-leash yard past the northern gate."
+        "alt": "Els Àngels: Claustre de les Lletres off-leash yard past the northern gate.",
+        "caption_ca": "El pati tranquil del claustre, darrere la plaça",
+        "caption_es": "El patio tranquilo del claustro, tras la plaza",
+        "alt_ca": "Els Àngels: el pati sense corretja del Claustre de les Lletres, passada la porta nord.",
+        "alt_es": "Els Àngels: el patio sin correa del Claustre de les Lletres, pasada la puerta norte."
       }
     ]
   },
   "spook": {
     "about": "All Saints' Eve on Castanyada night, warmed by glowing corner chestnut roasters and stalls piled with pine-nut panellets under paper lanterns. The smell of roast chestnuts hangs over every cobblestone while stray chocolates demand careful steering.",
+    "about_ca": "La vigília de Tots Sants, nit de Castanyada, escalfada per les castanyeres de cantonada i parades plenes de panellets de pinyons sota fanalets de paper. L'olor de castanya torrada flota sobre cada llamborda, i les xocolatines escampades demanen conduir amb compte.",
+    "about_es": "La víspera de Todos los Santos, noche de Castanyada, caldeada por las castañeras de las esquinas y puestos llenos de panellets de piñones bajo farolillos de papel. El olor a castaña asada flota sobre cada adoquín, y los bombones desperdigados piden conducir con cuidado.",
     "shots": [
       {
         "file": "shot-spook.jpg",
         "caption": "Chestnut roasters and lanterns on La Castanyada",
-        "alt": "La Castanyada: warm night street lit by chestnut stalls and autumn festival banners."
+        "alt": "La Castanyada: warm night street lit by chestnut stalls and autumn festival banners.",
+        "caption_ca": "Castanyeres i fanalets a La Castanyada",
+        "caption_es": "Castañeras y farolillos en La Castanyada",
+        "alt_ca": "La Castanyada: carrer nocturn i càlid, il·luminat per parades de castanyes i banderoles de la festa de tardor.",
+        "alt_es": "La Castanyada: calle nocturna y cálida, iluminada por puestos de castañas y banderolas de la fiesta de otoño."
       },
       {
         "file": "shot-spook-2.jpg",
         "caption": "Gathering in the night plaça",
-        "alt": "La Castanyada: the open evening square at the end of the festival walk."
+        "alt": "La Castanyada: the open evening square at the end of the festival walk.",
+        "caption_ca": "Tothom a la plaça de nit",
+        "caption_es": "Todos a la plaza de noche",
+        "alt_ca": "La Castanyada: la plaça oberta del vespre al final del passeig de la festa.",
+        "alt_es": "La Castanyada: la plaza abierta de la noche al final del paseo de la fiesta."
       }
     ]
   },
   "boars": {
     "about": "Down through Collserola's holm oaks, wallows and forest scrub toward El Mirador. Wild mountain boars root along the ditch outside the park edge and burst onto the path behind you to escort your pair straight back to town.",
+    "about_ca": "Baixada entre les alzines, els bassals de fang i la brolla de Collserola cap a El Mirador. Els senglars furguen la cuneta fora del parc i irrompen al camí darrere vostre per escortar la parella de dret cap a ciutat.",
+    "about_es": "Bajada entre las encinas, los revolcaderos y el matorral de Collserola hacia El Mirador. Los jabalíes hozan en la cuneta fuera del parque e irrumpen en el camino detrás de vosotros para escoltar a la pareja derechita a la ciudad.",
     "shots": [
       {
         "file": "shot-boars.jpg",
         "caption": "Oaks and mud wallows along the Collserola track",
-        "alt": "Els Senglars: hillside forest path dotted with oak trees, mud wallows and trail signs."
+        "alt": "Els Senglars: hillside forest path dotted with oak trees, mud wallows and trail signs.",
+        "caption_ca": "Alzines i bassals de fang a la pista de Collserola",
+        "caption_es": "Encinas y revolcaderos en la pista de Collserola",
+        "alt_ca": "Els Senglars: camí de bosc al vessant, esquitxat d'alzines, bassals de fang i senyals de ruta.",
+        "alt_es": "Els Senglars: camino de bosque en la ladera, salpicado de encinas, revolcaderos y señales de ruta."
       },
       {
         "file": "shot-boars-2.jpg",
         "caption": "Wild boars tearing down the slope behind you",
-        "alt": "Els Senglars: charging wild boars chasing the dog and human back toward town."
+        "alt": "Els Senglars: charging wild boars chasing the dog and human back toward town.",
+        "caption_ca": "Senglars baixant el pendent darrere teu",
+        "caption_es": "Jabalíes bajando la ladera detrás de ti",
+        "alt_ca": "Els Senglars: senglars a la carrera perseguint la gossa i el seu humà cap a ciutat.",
+        "alt_es": "Els Senglars: jabalíes a la carga persiguiendo a la perra y a su humano hacia la ciudad."
       },
       {
         "file": "shot-boars-3.jpg",
         "caption": "The ridge overlook at El Mirador",
-        "alt": "Els Senglars: the fenced hillside yard at El Mirador."
+        "alt": "Els Senglars: the fenced hillside yard at El Mirador.",
+        "caption_ca": "El mirador de la carena a El Mirador",
+        "caption_es": "El mirador de la cresta en El Mirador",
+        "alt_ca": "Els Senglars: el pati tancat del vessant a El Mirador.",
+        "alt_es": "Els Senglars: el patio vallado de la ladera en El Mirador."
       }
     ]
   },
   "guell": {
     "about": "Hillside terraces paved in broken trencadís ceramic: curved mosaic medallions, serpentine benches, a forest of stone columns and stone viaducts leading up to El Calvari. Standing watch over the grand stairway is El Drac himself, guarding the tiles until you trip him with the leash.",
+    "about_ca": "Terrasses al vessant cobertes de trencadís: medallons de mosaic corbats, bancs ondulats, un bosc de columnes de pedra i viaductes de pedra que pugen fins a El Calvari. Vigilant l'escalinata hi ha El Drac en persona, guardant les rajoles fins que el fas caure amb la corretja.",
+    "about_es": "Terrazas en la ladera cubiertas de trencadís: medallones de mosaico curvos, bancos ondulantes, un bosque de columnas de piedra y viaductos de piedra que suben hasta El Calvari. Vigilando la escalinata está El Drac en persona, guardando los azulejos hasta que lo tumbas con la correa.",
     "shots": [
       {
         "file": "shot-guell.jpg",
         "caption": "Tiled columns and mosaic plaza in El Mosaic",
-        "alt": "El Mosaic: park terrace with mosaic benches, stone columns and trencadís medallions."
+        "alt": "El Mosaic: park terrace with mosaic benches, stone columns and trencadís medallions.",
+        "caption_ca": "Columnes i plaça de trencadís a El Mosaic",
+        "caption_es": "Columnas y plaza de trencadís en El Mosaic",
+        "alt_ca": "El Mosaic: terrassa del parc amb bancs de mosaic, columnes de pedra i medallons de trencadís.",
+        "alt_es": "El Mosaic: terraza del parque con bancos de mosaico, columnas de piedra y medallones de trencadís."
       },
       {
         "file": "shot-guell-2.jpg",
         "caption": "El Drac guarding the central stair",
-        "alt": "El Mosaic: the mosaic salamander boss perched along the central park stairway."
+        "alt": "El Mosaic: the mosaic salamander boss perched along the central park stairway.",
+        "caption_ca": "El Drac guardant l'escala central",
+        "caption_es": "El Drac guardando la escalera central",
+        "alt_ca": "El Mosaic: el cap, la salamandra de mosaic, enfilada a l'escalinata central del parc.",
+        "alt_es": "El Mosaic: el jefe, la salamandra de mosaico, encaramada a la escalinata central del parque."
       },
       {
         "file": "shot-guell-3.jpg",
         "caption": "Wooded clearing at El Calvari",
-        "alt": "El Mosaic: the upper pine clearing at El Calvari."
+        "alt": "El Mosaic: the upper pine clearing at El Calvari.",
+        "caption_ca": "La clariana boscosa a El Calvari",
+        "caption_es": "El claro arbolado en El Calvari",
+        "alt_ca": "El Mosaic: la clariana de pins de dalt de tot, a El Calvari.",
+        "alt_es": "El Mosaic: el claro de pinos de lo más alto, en El Calvari."
       }
     ]
   },
   "superilla": {
     "about": "Reclaimed Eixample crossroads closed to through cars and handed over to planters, painted geometric circles, wooden benches, family cargo bikes and concrete ping-pong tables. Everybody treats the asphalt like a shared living room until you zoom through at full leash.",
+    "about_ca": "Cruïlles de l'Eixample recuperades, tancades al trànsit de pas i cedides a jardineres, cercles geomètrics pintats, bancs de fusta, bicis de càrrega familiars i taules de ping-pong de formigó. Tothom tracta l'asfalt com un menjador compartit fins que hi passes disparada amb tota la corretja.",
+    "about_es": "Cruces del Eixample recuperados, cerrados al tráfico de paso y cedidos a jardineras, círculos geométricos pintados, bancos de madera, bicis de carga familiares y mesas de ping-pong de hormigón. Todo el mundo trata el asfalto como un salón compartido hasta que pasas disparada con toda la correa.",
     "shots": [
       {
         "file": "shot-superilla.jpg",
         "caption": "Painted circles, planters and ping-pong tables",
-        "alt": "La Superilla: pedestrianized street painted with colored circles, street furniture and cargo trikes."
+        "alt": "La Superilla: pedestrianized street painted with colored circles, street furniture and cargo trikes.",
+        "caption_ca": "Cercles pintats, jardineres i taules de ping-pong",
+        "caption_es": "Círculos pintados, jardineras y mesas de ping-pong",
+        "alt_ca": "La Superilla: carrer per a vianants pintat amb cercles de colors, mobiliari urbà i tricicles de càrrega.",
+        "alt_es": "La Superilla: calle peatonal pintada con círculos de colores, mobiliario urbano y triciclos de carga."
       },
       {
         "file": "shot-superilla-2.jpg",
         "caption": "Passatge del Vapor off-leash corner",
-        "alt": "La Superilla: the sheltered green yard at Passatge del Vapor."
+        "alt": "La Superilla: the sheltered green yard at Passatge del Vapor.",
+        "caption_ca": "El racó sense corretja del Passatge del Vapor",
+        "caption_es": "El rincón sin correa del Passatge del Vapor",
+        "alt_ca": "La Superilla: el pati verd i arrecerat del Passatge del Vapor.",
+        "alt_es": "La Superilla: el patio verde y resguardado del Passatge del Vapor."
       }
     ]
   },
   "metro": {
     "about": "Ducking out of a rainstorm down into the metro for one quick rush-hour stop: ticket gates, bright platform tiles, folded umbrellas and packed train doors before surfacing back onto the wet street at Plaça de Sant Gos.",
+    "about_ca": "Fugint d'un xàfec metro avall per a una sola parada en hora punta: torniquets, rajoles lluents d'andana, paraigües plegats i portes de vagó atapeïdes, abans de tornar a sortir al carrer mullat a la Plaça de Sant Gos.",
+    "about_es": "Huyendo de un chaparrón metro abajo para una sola parada en hora punta: tornos, azulejos relucientes de andén, paraguas plegados y puertas de vagón abarrotadas, antes de volver a salir a la calle mojada en la Plaça de Sant Gos.",
     "shots": [
       {
         "file": "shot-metro.jpg",
         "caption": "Navigating the platform and train at rush hour",
-        "alt": "El Metro: underground station platform and metro carriage packed with commuters."
+        "alt": "El Metro: underground station platform and metro carriage packed with commuters.",
+        "caption_ca": "Entre l'andana i el tren en hora punta",
+        "caption_es": "Entre el andén y el tren en hora punta",
+        "alt_ca": "El Metro: andana d'una estació subterrània i un vagó de metro ple de gent.",
+        "alt_es": "El Metro: andén de una estación subterránea y un vagón de metro lleno de gente."
       },
       {
         "file": "shot-metro-2.jpg",
         "caption": "Back above ground at Plaça de Sant Gos",
-        "alt": "El Metro: rainy neighborhood square outside the metro exit."
+        "alt": "El Metro: rainy neighborhood square outside the metro exit.",
+        "caption_ca": "De nou a la superfície a la Plaça de Sant Gos",
+        "caption_es": "De vuelta a la superficie en la Plaça de Sant Gos",
+        "alt_ca": "El Metro: plaça de barri sota la pluja, a la sortida del metro.",
+        "alt_es": "El Metro: plaza de barrio bajo la lluvia, a la salida del metro."
       }
     ]
   },
   "xemeneies": {
     "about": "At dusk beside Poble-sec's three soaring red-brick power-station chimneys on Paral·lel: painted legal-graffiti walls, waxed concrete skate ledges to grind, amphitheatre tiers and tall iron-ringed shafts casting long shadows across the sunken plaza out to Jardí de les Xemeneies.",
+    "about_ca": "Al capvespre, al costat de les tres altíssimes xemeneies de maó vermell de l'antiga central del Poble-sec, al Paral·lel: murs de grafit legal, vores de formigó encerades per lliscar-hi, graderies d'amfiteatre i fusts alts cenyits de ferro que projecten ombres llargues sobre la plaça enfonsada fins al Jardí de les Xemeneies.",
+    "about_es": "Al atardecer, junto a las tres altísimas chimeneas de ladrillo rojo de la antigua central del Poble-sec, en el Paral·lel: muros de grafiti legal, bordillos de hormigón encerados para deslizarse, gradas de anfiteatro y fustes altos ceñidos de hierro que proyectan sombras largas sobre la plaza hundida hasta el Jardí de les Xemeneies.",
     "shots": [
       {
         "file": "shot-xemeneies.jpg",
         "caption": "Brick chimney tower and dusk shadow in Les Tres Xemeneies",
-        "alt": "Les Tres Xemeneies: sunken concrete plaza at dusk with a circular red-brick chimney, long shadow and warm streetlamps."
+        "alt": "Les Tres Xemeneies: sunken concrete plaza at dusk with a circular red-brick chimney, long shadow and warm streetlamps.",
+        "caption_ca": "Xemeneia de maó i ombra de capvespre a Les Tres Xemeneies",
+        "caption_es": "Chimenea de ladrillo y sombra de atardecer en Les Tres Xemeneies",
+        "alt_ca": "Les Tres Xemeneies: plaça de formigó enfonsada al capvespre, amb una xemeneia circular de maó vermell, una ombra llarga i fanals de llum càlida.",
+        "alt_es": "Les Tres Xemeneies: plaza de hormigón hundida al atardecer, con una chimenea circular de ladrillo rojo, una sombra larga y farolas de luz cálida."
       },
       {
         "file": "shot-xemeneies-2.jpg",
         "caption": "Green courtyard at Jardí de les Xemeneies",
-        "alt": "Les Tres Xemeneies: grassy courtyard off-leash space at Jardí de les Xemeneies."
+        "alt": "Les Tres Xemeneies: grassy courtyard off-leash space at Jardí de les Xemeneies.",
+        "caption_ca": "El pati verd del Jardí de les Xemeneies",
+        "caption_es": "El patio verde del Jardí de les Xemeneies",
+        "alt_ca": "Les Tres Xemeneies: el pati de gespa sense corretja del Jardí de les Xemeneies.",
+        "alt_es": "Les Tres Xemeneies: el patio de césped sin correa del Jardí de les Xemeneies."
       }
     ]
   },
   "station": {
     "about": "Main-line concourse underfoot: gleaming station paving, brass tactile guide strips, ticket turnstiles, luggage trolleys and long moving walkways carrying hurried travelers from wall to wall while the clock ticks down.",
+    "about_ca": "El vestíbul d'una gran estació sota les potes: paviment lluent, guies tàctils de llautó, torniquets, carretons d'equipatge i llargues cintes transportadores que porten viatgers amb pressa d'una paret a l'altra mentre el rellotge va descomptant.",
+    "about_es": "El vestíbulo de una gran estación bajo las patas: suelo reluciente, guías táctiles de latón, tornos, carritos de equipaje y largas cintas transportadoras que llevan a viajeros con prisa de pared a pared mientras el reloj va descontando.",
     "shots": [
       {
         "file": "shot-station.jpg",
         "caption": "Riding the moving walkways at L'Estació",
-        "alt": "L'Estació: wide train concourse with brass strips, commuters and moving walkways."
+        "alt": "L'Estació: wide train concourse with brass strips, commuters and moving walkways.",
+        "caption_ca": "Damunt les cintes transportadores a L'Estació",
+        "caption_es": "Sobre las cintas transportadoras en L'Estació",
+        "alt_ca": "L'Estació: ampli vestíbul de l'estació de tren amb guies de llautó, viatgers i cintes transportadores.",
+        "alt_es": "L'Estació: amplio vestíbulo de la estación de tren con guías de latón, viajeros y cintas transportadoras."
       },
       {
         "file": "shot-station-2.jpg",
         "caption": "Street-side pipicà outside the terminal",
-        "alt": "L'Estació: the outdoor corner yard beyond the station exit."
+        "alt": "L'Estació: the outdoor corner yard beyond the station exit.",
+        "caption_ca": "Un pipicà al carrer, davant la terminal",
+        "caption_es": "Un pipicán en la calle, frente a la terminal",
+        "alt_ca": "L'Estació: el pati de cantonada a l'aire lliure, passada la sortida de l'estació.",
+        "alt_es": "L'Estació: el patio de esquina al aire libre, pasada la salida de la estación."
       }
     ]
   },
   "carmel": {
     "about": "Dusk light over steep Carmel staircases and outdoor hill escalators climbing up to Turó de la Rovira's old concrete anti-aircraft batteries. Sunset blankets, patatas bravas and a full 360-degree view of Barcelona wait at the summit if your human looks up.",
+    "about_ca": "Llum de capvespre sobre les escales costerudes del Carmel i les escales mecàniques a l'aire lliure que pugen fins a les antigues bateries antiaèries de formigó del Turó de la Rovira. Al cim esperen mantes per a la posta, patates braves i una vista de 360 graus de Barcelona, si el teu humà aixeca el cap.",
+    "about_es": "Luz de atardecer sobre las escaleras empinadas del Carmel y las escaleras mecánicas al aire libre que suben hasta las viejas baterías antiaéreas de hormigón del Turó de la Rovira. En la cima esperan mantas para la puesta de sol, patatas bravas y una vista de 360 grados de Barcelona, si tu humano levanta la cabeza.",
     "shots": [
       {
         "file": "shot-carmel.jpg",
         "caption": "Climbing the hill escalators at dusk",
-        "alt": "Els Búnquers: golden dusk light across hillside paths and outdoor escalators."
+        "alt": "Els Búnquers: golden dusk light across hillside paths and outdoor escalators.",
+        "caption_ca": "Pujant per les escales mecàniques al capvespre",
+        "caption_es": "Subiendo por las escaleras mecánicas al atardecer",
+        "alt_ca": "Els Búnquers: llum daurada de capvespre sobre camins de muntanya i escales mecàniques a l'aire lliure.",
+        "alt_es": "Els Búnquers: luz dorada de atardecer sobre caminos de montaña y escaleras mecánicas al aire libre."
       },
       {
         "file": "shot-carmel-2.jpg",
         "caption": "Over Barcelona at Búnquers del Carmel",
-        "alt": "Els Búnquers: the stone bunker terrace overlooking the city at sunset."
+        "alt": "Els Búnquers: the stone bunker terrace overlooking the city at sunset.",
+        "caption_ca": "Barcelona als peus als Búnquers del Carmel",
+        "caption_es": "Barcelona a tus pies en los Búnquers del Carmel",
+        "alt_ca": "Els Búnquers: la terrassa de pedra dels búnquers sobre la ciutat a la posta de sol.",
+        "alt_es": "Els Búnquers: la terraza de piedra de los búnkeres sobre la ciudad a la puesta de sol."
       }
     ]
   },
   "reial": {
     "about": "One step off La Rambla into a palm-framed neoclassical square lit warmly at night under stone arcades, terrace tables, Gaudí's twin dragon lampposts and the Three Graces fountain in the middle.",
+    "about_ca": "A un pas de La Rambla, una plaça neoclàssica envoltada de palmeres, amb llum càlida de nit sota els porxos de pedra, taules de terrassa, els fanals bessons de Gaudí amb dracs i la font de les Tres Gràcies al mig.",
+    "about_es": "A un paso de La Rambla, una plaza neoclásica rodeada de palmeras, con luz cálida de noche bajo los soportales de piedra, mesas de terraza, las farolas gemelas de Gaudí con dragones y la fuente de las Tres Gracias en el centro.",
     "shots": [
       {
         "file": "shot-reial.jpg",
         "caption": "Arcades, palms and iron lampposts in Plaça Reial",
-        "alt": "Plaça Reial: arcaded night square lit by ornate iron lampposts beside tall palm trees."
+        "alt": "Plaça Reial: arcaded night square lit by ornate iron lampposts beside tall palm trees.",
+        "caption_ca": "Porxos, palmeres i fanals de ferro a Plaça Reial",
+        "caption_es": "Soportales, palmeras y farolas de hierro en Plaça Reial",
+        "alt_ca": "Plaça Reial: plaça porticada de nit il·luminada per fanals de ferro ornamentats al costat de palmeres altes.",
+        "alt_es": "Plaça Reial: plaza porticada de noche iluminada por farolas de hierro ornamentadas junto a palmeras altas."
       },
       {
         "file": "shot-reial-2.jpg",
         "caption": "Round the Three Graces fountain",
-        "alt": "Plaça Reial: the off-leash plaza inside the square."
+        "alt": "Plaça Reial: the off-leash plaza inside the square.",
+        "caption_ca": "Al voltant de la font de les Tres Gràcies",
+        "caption_es": "Alrededor de la fuente de las Tres Gracias",
+        "alt_ca": "Plaça Reial: la plaça sense corretja dins la plaça.",
+        "alt_es": "Plaça Reial: la plaza sin correa dentro de la plaza."
       }
     ]
   },
   "cremada": {
     "about": "Badalona's seafront on the night of Cremada del Dimoni, glowing under overhead gunpowder tracas and beachside festival stalls. Once the tall painted timber Dimoni breaks loose at Platja del Dimoni, sparks and rockets chase you every step back home.",
+    "about_ca": "El front marítim de Badalona la nit de la Cremada del Dimoni, encès sota les traques de pólvora i les parades de festa vora la platja. Quan el Dimoni, alt i de fusta pintada, s'escapa a Platja del Dimoni, les espurnes i els coets et persegueixen a cada pas fins a casa.",
+    "about_es": "El paseo marítimo de Badalona la noche de la Cremada del Dimoni, encendido bajo las tracas de pólvora y los puestos de fiesta junto a la playa. Cuando el Dimoni, alto y de madera pintada, se suelta en Platja del Dimoni, las chispas y los cohetes te persiguen a cada paso hasta casa.",
     "shots": [
       {
         "file": "shot-cremada.jpg",
         "caption": "Crackling tracas along Badalona's festival promenade",
-        "alt": "La Cremada: festive seafront promenade at night with overhead firework lines."
+        "alt": "La Cremada: festive seafront promenade at night with overhead firework lines.",
+        "caption_ca": "Traques que espeteguen pel passeig de festa de Badalona",
+        "caption_es": "Tracas que crepitan por el paseo en fiestas de Badalona",
+        "alt_ca": "La Cremada: passeig marítim de festa de nit amb traques penjades per sobre.",
+        "alt_es": "La Cremada: paseo marítimo en fiestas de noche con tracas colgadas por encima."
       },
       {
         "file": "shot-cremada-2.jpg",
         "caption": "Rockets flying from the rolling Dimoni",
-        "alt": "La Cremada: the painted devil effigy rolling behind the running pair firing rockets."
+        "alt": "La Cremada: the painted devil effigy rolling behind the running pair firing rockets.",
+        "caption_ca": "Coets que surten del Dimoni rodant",
+        "caption_es": "Cohetes que salen del Dimoni rodante",
+        "alt_ca": "La Cremada: el dimoni pintat rodant darrere la parella que corre, disparant coets.",
+        "alt_es": "La Cremada: el demonio pintado rodando detrás de la pareja que corre, disparando cohetes."
       },
       {
         "file": "shot-cremada-3.jpg",
         "caption": "The beach at Platja del Dimoni",
-        "alt": "La Cremada: sandy shoreline clearing at Platja del Dimoni."
+        "alt": "La Cremada: sandy shoreline clearing at Platja del Dimoni.",
+        "caption_ca": "La platja a Platja del Dimoni",
+        "caption_es": "La playa en Platja del Dimoni",
+        "alt_ca": "La Cremada: clariana de sorra vora l'aigua a Platja del Dimoni.",
+        "alt_es": "La Cremada: claro de arena junto al agua en Platja del Dimoni."
       }
     ]
   },
   "forum": {
     "about": "Where Avinguda Diagonal meets the Mediterranean edge: an immense coastal esplanade of pale concrete, low sea winds, skate rails and the monumental blue photovoltaic canopy tilting out over the water toward the marina.",
+    "about_ca": "On l'Avinguda Diagonal arriba a la vora del Mediterrani: una esplanada costanera immensa de formigó clar, vent baix de mar, baranes per patinar i la monumental pèrgola fotovoltaica blava inclinada sobre l'aigua cap al port esportiu.",
+    "about_es": "Donde la Avinguda Diagonal llega al borde del Mediterráneo: una explanada costera inmensa de hormigón claro, viento bajo de mar, barandillas para patinar y la monumental pérgola fotovoltaica azul inclinada sobre el agua hacia el puerto deportivo.",
     "shots": [
       {
         "file": "shot-forum.jpg",
         "caption": "Under the solar canopy at El Fòrum",
-        "alt": "El Fòrum: vast concrete coastal plaza beneath shadows of the tilted solar pergola."
+        "alt": "El Fòrum: vast concrete coastal plaza beneath shadows of the tilted solar pergola.",
+        "caption_ca": "Sota la pèrgola solar a El Fòrum",
+        "caption_es": "Bajo la pérgola solar en El Fòrum",
+        "alt_ca": "El Fòrum: plaça costanera enorme de formigó sota l'ombra de la pèrgola solar inclinada.",
+        "alt_es": "El Fòrum: plaza costera enorme de hormigón bajo la sombra de la pérgola solar inclinada."
       },
       {
         "file": "shot-forum-2.jpg",
         "caption": "Esplanada del Fòrum",
-        "alt": "El Fòrum: the open waterfront yard past the esplanade gate."
+        "alt": "El Fòrum: the open waterfront yard past the esplanade gate.",
+        "caption_ca": "Esplanada del Fòrum",
+        "caption_es": "Esplanada del Fòrum",
+        "alt_ca": "El Fòrum: el pati obert vora l'aigua passada la porta de l'esplanada.",
+        "alt_es": "El Fòrum: el patio abierto junto al agua pasada la puerta de la explanada."
       }
     ]
   },
   "diagonal": {
     "about": "Broad Avinguda Diagonal slicing diagonally straight across the orthogonal grid toward Plaça de les Glòries. Newspaper kiosks anchor the wide stone median while the green tram glides past grass-lined tracks without making a sound.",
+    "about_ca": "L'ampla Avinguda Diagonal travessa en diagonal la quadrícula de l'Eixample cap a Plaça de les Glòries. Els quioscos de diaris marquen l'ampli passeig central de pedra mentre el tramvia verd llisca per les vies de gespa sense fer ni un soroll.",
+    "about_es": "La ancha Avinguda Diagonal cruza en diagonal la cuadrícula del Eixample hacia Plaça de les Glòries. Los quioscos de prensa marcan el amplio paseo central de piedra mientras el tranvía verde se desliza por las vías de césped sin hacer ni un ruido.",
     "shots": [
       {
         "file": "shot-diagonal.jpg",
         "caption": "Crossing the tram rails on La Diagonal",
-        "alt": "La Diagonal: angled diagonal boulevard with grass tram tracks, green tram and kiosks."
+        "alt": "La Diagonal: angled diagonal boulevard with grass tram tracks, green tram and kiosks.",
+        "caption_ca": "Creuant les vies del tramvia a La Diagonal",
+        "caption_es": "Cruzando las vías del tranvía en La Diagonal",
+        "alt_ca": "La Diagonal: avinguda en diagonal amb vies de tramvia sobre gespa, un tramvia verd i quioscos.",
+        "alt_es": "La Diagonal: avenida en diagonal con vías de tranvía sobre césped, un tranvía verde y quioscos."
       },
       {
         "file": "shot-diagonal-2.jpg",
         "caption": "Plaça de les Glòries",
-        "alt": "La Diagonal: the open plaza at Glòries."
+        "alt": "La Diagonal: the open plaza at Glòries.",
+        "caption_ca": "Plaça de les Glòries",
+        "caption_es": "Plaça de les Glòries",
+        "alt_ca": "La Diagonal: la plaça oberta a Glòries.",
+        "alt_es": "La Diagonal: la plaza abierta en Glòries."
       }
     ]
   },
   "blai": {
     "about": "Poble-sec's favorite evening alley, packed tight from kerb to kerb with wooden pintxo tables, tipped serving trays, street buskers and glowing bar windows leading to Plaça del Sortidor. Every tortilla bite hovering at nose height tests your restraint.",
+    "about_ca": "El carrer preferit del Poble-sec al vespre, ple de vorera a vorera de taules de pintxos de fusta, safates en equilibri, músics de carrer i finestres de bar enceses fins a Plaça del Sortidor. Cada mos de truita que passa a l'alçada del nas posa a prova la teva paciència.",
+    "about_es": "La calle favorita del Poble-sec al anochecer, llena de bordillo a bordillo de mesas de pintxos de madera, bandejas en equilibrio, músicos callejeros y ventanas de bar encendidas hasta Plaça del Sortidor. Cada bocado de tortilla que pasa a la altura del hocico pone a prueba tu paciencia.",
     "shots": [
       {
         "file": "shot-blai.jpg",
         "caption": "Evening pintxo terraces down Carrer de Blai",
-        "alt": "Carrer de Blai: narrow pedestrian street at night lined with lit bar terraces and diners."
+        "alt": "Carrer de Blai: narrow pedestrian street at night lined with lit bar terraces and diners.",
+        "caption_ca": "Terrasses de pintxos al vespre per Carrer de Blai",
+        "caption_es": "Terrazas de pintxos al anochecer por Carrer de Blai",
+        "alt_ca": "Carrer de Blai: carrer estret de vianants de nit amb terrasses de bar il·luminades i gent sopant.",
+        "alt_es": "Carrer de Blai: calle estrecha peatonal de noche con terrazas de bar iluminadas y gente cenando."
       },
       {
         "file": "shot-blai-2.jpg",
         "caption": "End of the alley at Plaça del Sortidor",
-        "alt": "Carrer de Blai: the evening square at Plaça del Sortidor."
+        "alt": "Carrer de Blai: the evening square at Plaça del Sortidor.",
+        "caption_ca": "Al final del carrer, Plaça del Sortidor",
+        "caption_es": "Al final de la calle, Plaça del Sortidor",
+        "alt_ca": "Carrer de Blai: la plaça al vespre a Plaça del Sortidor.",
+        "alt_es": "Carrer de Blai: la plaza al anochecer en Plaça del Sortidor."
       }
     ]
   },
   "llucia": {
     "about": "Barcelona's old Christmas market outside the cathedral at blue hour: timber booths piled with nativity moss and figurines under strung fairy garlands, potted winter pines and a smiling striped Caga Tió log wrapped in a red barretina ready to shower torró across Plaça de la Catedral.",
+    "about_ca": "La vella fira de Nadal de Barcelona davant la catedral a l'hora blava: parades de fusta plenes de molsa i figuretes de pessebre sota garlandes de llumetes, avets en test i un Caga Tió ratllat i somrient amb barretina vermella, a punt de fer ploure torró per tota la Plaça de la Catedral.",
+    "about_es": "La vieja feria de Navidad de Barcelona frente a la catedral a la hora azul: puestos de madera llenos de musgo y figuritas de belén bajo guirnaldas de lucecitas, abetos en maceta y un Caga Tió a rayas y sonriente con barretina roja, listo para hacer llover turrón por toda la Plaça de la Catedral.",
     "shots": [
       {
         "file": "shot-llucia.jpg",
         "caption": "Christmas stalls and fairy lights at Fira de Santa Llúcia",
-        "alt": "Fira de Santa Llúcia: blue-hour market avenue with illuminated nativity booths, string garlands and panot paving."
+        "alt": "Fira de Santa Llúcia: blue-hour market avenue with illuminated nativity booths, string garlands and panot paving.",
+        "caption_ca": "Parades de Nadal i llumetes a Fira de Santa Llúcia",
+        "caption_es": "Puestos navideños y lucecitas en Fira de Santa Llúcia",
+        "alt_ca": "Fira de Santa Llúcia: passeig de fira a l'hora blava amb parades de pessebre il·luminades, garlandes de llums i panots a terra.",
+        "alt_es": "Fira de Santa Llúcia: paseo de feria a la hora azul con puestos de belén iluminados, guirnaldas de luces y panots en el suelo."
       },
       {
         "file": "shot-llucia-2.jpg",
         "caption": "Christmas pine circle on Plaça de la Catedral",
-        "alt": "Fira de Santa Llúcia: evening off-leash square on Plaça de la Catedral."
+        "alt": "Fira de Santa Llúcia: evening off-leash square on Plaça de la Catedral.",
+        "caption_ca": "El cercle d'avets a Plaça de la Catedral",
+        "caption_es": "El círculo de abetos en Plaça de la Catedral",
+        "alt_ca": "Fira de Santa Llúcia: plaça sense corretja al vespre a Plaça de la Catedral.",
+        "alt_es": "Fira de Santa Llúcia: plaza sin correa al anochecer en Plaça de la Catedral."
       }
     ]
   },
   "aigues": {
     "about": "The long dirt contour track along Collserola's flank high over Barcelona, shared amicably—mostly—between jogging owners, squeaking mountain bikes, stone water fountains and shaded mirador benches on the way to Font de la Budellera.",
+    "about_ca": "La llarga pista de terra que ressegueix el vessant de Collserola ben amunt sobre Barcelona, compartida amb bon rotllo (gairebé sempre) entre amos que corren, bicis de muntanya que grinyolen, fonts de pedra i bancs de mirador a l'ombra camí de la Font de la Budellera.",
+    "about_es": "La larga pista de tierra que recorre la ladera de Collserola muy por encima de Barcelona, compartida con buen rollo (casi siempre) entre dueños que corren, bicis de montaña que chirrían, fuentes de piedra y bancos de mirador a la sombra camino de la Font de la Budellera.",
     "shots": [
       {
         "file": "shot-aigues.jpg",
         "caption": "Dirt track and cyclists along Carretera de les Aigües",
-        "alt": "La Carretera de les Aigües: wide dirt hillside trail winding past pine trees and cyclists."
+        "alt": "La Carretera de les Aigües: wide dirt hillside trail winding past pine trees and cyclists.",
+        "caption_ca": "Pista de terra i ciclistes per la Carretera de les Aigües",
+        "caption_es": "Pista de tierra y ciclistas por la Carretera de les Aigües",
+        "alt_ca": "La Carretera de les Aigües: pista de terra ampla que serpenteja pel vessant entre pins i ciclistes.",
+        "alt_es": "La Carretera de les Aigües: pista de tierra ancha que serpentea por la ladera entre pinos y ciclistas."
       },
       {
         "file": "shot-aigues-2.jpg",
         "caption": "Shade clearing at Font de la Budellera",
-        "alt": "La Carretera de les Aigües: wooded spring clearing at Font de la Budellera."
+        "alt": "La Carretera de les Aigües: wooded spring clearing at Font de la Budellera.",
+        "caption_ca": "Clariana a l'ombra a la Font de la Budellera",
+        "caption_es": "Claro a la sombra en la Font de la Budellera",
+        "alt_ca": "La Carretera de les Aigües: clariana boscosa vora la font a la Font de la Budellera.",
+        "alt_es": "La Carretera de les Aigües: claro boscoso junto a la fuente en la Font de la Budellera."
       }
     ]
   },
   "gracia": {
     "about": "Vila de Gràcia during its August Festa Major, every narrow street dressed wall-to-wall in themed paper arches, string lights and late-night churro counters. Reach Plaça de la Virreina and the masked correfoc devils light their pitchforks to run you straight back through the banners.",
+    "about_ca": "La Vila de Gràcia per la Festa Major d'agost, amb cada carrer estret guarnit de paret a paret amb arcs de paper temàtics, llumetes i parades de xurros fins a altes hores. Arriba a Plaça de la Virreina i els diables del correfoc encenen les forques per fer-te córrer de tornada entre les garlandes.",
+    "about_es": "La Vila de Gràcia en su Festa Major de agosto, con cada calle estrecha adornada de pared a pared con arcos de papel temáticos, lucecitas y puestos de churros hasta las tantas. Llega a Plaça de la Virreina y los diablos del correfoc encienden sus horcas para hacerte correr de vuelta entre los adornos.",
     "shots": [
       {
         "file": "shot-gracia.jpg",
         "caption": "Handcrafted festival arches over Festa de Gràcia",
-        "alt": "Festa de Gràcia: night street roofed in colorful paper festival banners and lights."
+        "alt": "Festa de Gràcia: night street roofed in colorful paper festival banners and lights.",
+        "caption_ca": "Arcs de festa fets a mà a la Festa de Gràcia",
+        "caption_es": "Arcos de fiesta hechos a mano en la Festa de Gràcia",
+        "alt_ca": "Festa de Gràcia: carrer de nit cobert de guarniments de paper de colors i llums.",
+        "alt_es": "Festa de Gràcia: calle de noche cubierta de adornos de papel de colores y luces."
       },
       {
         "file": "shot-gracia-2.jpg",
         "caption": "Pursued by the correfoc devils",
-        "alt": "Festa de Gràcia: masked fire devils with sparks chasing the pair back through the festival."
+        "alt": "Festa de Gràcia: masked fire devils with sparks chasing the pair back through the festival.",
+        "caption_ca": "Perseguits pels diables del correfoc",
+        "caption_es": "Perseguidos por los diablos del correfoc",
+        "alt_ca": "Festa de Gràcia: diables emmascarats amb espurnes persegueixen la parella de tornada per la festa.",
+        "alt_es": "Festa de Gràcia: diablos enmascarados con chispas persiguen a la pareja de vuelta por la fiesta."
       },
       {
         "file": "shot-gracia-3.jpg",
         "caption": "Plaça de la Virreina",
-        "alt": "Festa de Gràcia: the quiet corner yard beside Plaça de la Virreina."
+        "alt": "Festa de Gràcia: the quiet corner yard beside Plaça de la Virreina.",
+        "caption_ca": "Plaça de la Virreina",
+        "caption_es": "Plaça de la Virreina",
+        "alt_ca": "Festa de Gràcia: el pati tranquil del racó al costat de Plaça de la Virreina.",
+        "alt_es": "Festa de Gràcia: el patio tranquilo de la esquina junto a Plaça de la Virreina."
       }
     ]
   },
   "horta": {
     "about": "Barcelona's oldest park tucked against Collserola's foot: tall clipped cypress hedges winding round marble statues, quiet mossy ponds and Eros standing in the heart of the maze before climbing out into the pines.",
+    "about_ca": "El parc més antic de Barcelona, arrecerat als peus de Collserola: altes bardisses de xiprer retallades que serpentegen entre estàtues de marbre, basses tranquil·les cobertes de molsa i Eros dret al cor del laberint abans de sortir cap als pins.",
+    "about_es": "El parque más antiguo de Barcelona, recogido a los pies de Collserola: altos setos de ciprés recortados que serpentean entre estatuas de mármol, estanques tranquilos cubiertos de musgo y Eros de pie en el corazón del laberinto antes de salir hacia los pinos.",
     "shots": [
       {
         "file": "shot-horta.jpg",
         "caption": "Inside the cypress hedges of El Laberint d'Horta",
-        "alt": "El Laberint d'Horta: tall green cypress hedge maze paths around stone plinths."
+        "alt": "El Laberint d'Horta: tall green cypress hedge maze paths around stone plinths.",
+        "caption_ca": "Entre les bardisses de xiprer d'El Laberint d'Horta",
+        "caption_es": "Entre los setos de ciprés de El Laberint d'Horta",
+        "alt_ca": "El Laberint d'Horta: camins del laberint entre bardisses altes de xiprer al voltant de pedestals de pedra.",
+        "alt_es": "El Laberint d'Horta: caminos del laberinto entre altos setos de ciprés alrededor de pedestales de piedra."
       },
       {
         "file": "shot-horta-2.jpg",
         "caption": "Hillside pines past the maze",
-        "alt": "El Laberint d'Horta: forest clearing above the cypress labyrinth."
+        "alt": "El Laberint d'Horta: forest clearing above the cypress labyrinth.",
+        "caption_ca": "Pins al turó passat el laberint",
+        "caption_es": "Pinos en la ladera pasado el laberinto",
+        "alt_ca": "El Laberint d'Horta: clariana del bosc per sobre del laberint de xiprers.",
+        "alt_es": "El Laberint d'Horta: claro del bosque por encima del laberinto de cipreses."
       }
     ]
   },
   "molina": {
     "about": "Fresh Pyrenees snow up the ski piste at La Molina, ducking roaring snow cannons, plump snowmen and tumbling snowballs on the climb toward the mountain chalet. When the snowcat slips its brake at the top, it thunders right down the run behind you.",
+    "about_ca": "Neu fresca del Pirineu pista amunt a La Molina, esquivant canons de neu que bramen, ninots de neu grassonets i boles de neu que rodolen camí del xalet de muntanya. Quan a dalt de tot la trepitjaneu perd el fre, baixa per la pista retronant darrere teu.",
+    "about_es": "Nieve fresca del Pirineo pista arriba en La Molina, esquivando cañones de nieve que rugen, muñecos de nieve regordetes y bolas de nieve que ruedan camino del chalet de montaña. Cuando arriba del todo la pisanieves se queda sin freno, baja por la pista atronando detrás de ti.",
     "shots": [
       {
         "file": "shot-molina.jpg",
         "caption": "Snow cannons and ski poles up La Molina",
-        "alt": "La Molina: snowy ski piste lined with pine trees, snowmen and snow cannons."
+        "alt": "La Molina: snowy ski piste lined with pine trees, snowmen and snow cannons.",
+        "caption_ca": "Canons de neu i bastons d'esquí pujant La Molina",
+        "caption_es": "Cañones de nieve y bastones de esquí subiendo La Molina",
+        "alt_ca": "La Molina: pista d'esquí nevada vorejada de pins, ninots de neu i canons de neu.",
+        "alt_es": "La Molina: pista de esquí nevada bordeada de pinos, muñecos de nieve y cañones de nieve."
       },
       {
         "file": "shot-molina-2.jpg",
         "caption": "Outrunning the runaway snowcat",
-        "alt": "La Molina: an orange snowcat roaring down the white piste behind the pair."
+        "alt": "La Molina: an orange snowcat roaring down the white piste behind the pair.",
+        "caption_ca": "Fugint de la trepitjaneu desbocada",
+        "caption_es": "Huyendo de la pisanieves desbocada",
+        "alt_ca": "La Molina: una trepitjaneu taronja baixa bramant per la pista blanca darrere la parella.",
+        "alt_es": "La Molina: una pisanieves naranja baja rugiendo por la pista blanca detrás de la pareja."
       },
       {
         "file": "shot-molina-3.jpg",
         "caption": "Outside Xalet de la Molina",
-        "alt": "La Molina: snowy pine clearing outside the ski chalet."
+        "alt": "La Molina: snowy pine clearing outside the ski chalet.",
+        "caption_ca": "Davant del Xalet de la Molina",
+        "caption_es": "Frente al Xalet de la Molina",
+        "alt_ca": "La Molina: clariana nevada entre pins davant del xalet d'esquí.",
+        "alt_es": "La Molina: claro nevado entre pinos frente al chalet de esquí."
       }
     ]
   },
   "port": {
     "about": "Salt air, iron mooring bollards, startled gulls and fish auction stalls along Barcelona's fishing harbor up to Moll de la Fusta. Guarding the harbor column, the twin bronze lions leap off their plinths in pincer runs until you trip them together across the wharf.",
+    "about_ca": "Aire salat, bites d'amarratge de ferro, gavines espantades i parades de la subhasta de peix pel port pesquer de Barcelona fins al Moll de la Fusta. Els dos lleons de bronze que guarden la columna salten dels pedestals i ataquen en pinça fins que els fas xocar l'un contra l'altre al moll.",
+    "about_es": "Aire salado, bolardos de amarre de hierro, gaviotas asustadas y puestos de la lonja de pescado por el puerto pesquero de Barcelona hasta el Moll de la Fusta. Los dos leones de bronce que guardan la columna saltan de sus pedestales y atacan en pinza hasta que los haces chocar entre ellos en el muelle.",
     "shots": [
       {
         "file": "shot-port.jpg",
         "caption": "Iron bollards and sea gulls along El Port",
-        "alt": "El Port: harbor wharf promenade with wooden decking, bollards and docked water."
+        "alt": "El Port: harbor wharf promenade with wooden decking, bollards and docked water.",
+        "caption_ca": "Bites de ferro i gavines a El Port",
+        "caption_es": "Bolardos de hierro y gaviotas en El Port",
+        "alt_ca": "El Port: passeig del moll amb entarimat de fusta, bites i l'aigua del port.",
+        "alt_es": "El Port: paseo del muelle con tarima de madera, bolardos y el agua del puerto."
       },
       {
         "file": "shot-port-2.jpg",
         "caption": "Els Lleons guarding the harbor crane",
-        "alt": "El Port: twin bronze lions charging across the harbor arena around iron bollards."
+        "alt": "El Port: twin bronze lions charging across the harbor arena around iron bollards.",
+        "caption_ca": "Els Lleons guardant la grua del port",
+        "caption_es": "Els Lleons guardando la grúa del puerto",
+        "alt_ca": "El Port: dos lleons de bronze bessons envesteixen per l'arena del port entre bites de ferro.",
+        "alt_es": "El Port: dos leones de bronce gemelos embisten por la arena del puerto entre bolardos de hierro."
       },
       {
         "file": "shot-port-3.jpg",
         "caption": "Moll de la Fusta",
-        "alt": "El Port: the open harbor plaza past the wharf gate."
+        "alt": "El Port: the open harbor plaza past the wharf gate.",
+        "caption_ca": "Moll de la Fusta",
+        "caption_es": "Moll de la Fusta",
+        "alt_ca": "El Port: la plaça oberta del port passada la porta del moll.",
+        "alt_es": "El Port: la plaza abierta del puerto pasada la puerta del muelle."
       }
     ]
   },
   "espanya": {
     "about": "Montjuïc's grand monumental staircase by night, climbing past the tall brick towers and the Four Columns into the glowing colored pools and illuminated cascades of the Magic Fountain.",
+    "about_ca": "La gran escalinata monumental de Montjuïc de nit, pujant per davant de les altes torres de maó i les Quatre Columnes fins als estanys de colors i les cascades il·luminades de la Font Màgica.",
+    "about_es": "La gran escalinata monumental de Montjuïc de noche, subiendo junto a las altas torres de ladrillo y las Cuatro Columnas hasta los estanques de colores y las cascadas iluminadas de la Fuente Mágica.",
     "shots": [
       {
         "file": "shot-espanya.jpg",
         "caption": "Night cascades and Four Columns above Plaça d'Espanya",
-        "alt": "Plaça d'Espanya: illuminated night staircases, columns and glowing fountain pools."
+        "alt": "Plaça d'Espanya: illuminated night staircases, columns and glowing fountain pools.",
+        "caption_ca": "Cascades de nit i les Quatre Columnes sobre Plaça d'Espanya",
+        "caption_es": "Cascadas de noche y las Cuatro Columnas sobre Plaça d'Espanya",
+        "alt_ca": "Plaça d'Espanya: escalinates il·luminades de nit, columnes i estanys de la font que brillen.",
+        "alt_es": "Plaça d'Espanya: escalinatas iluminadas de noche, columnas y estanques de la fuente que brillan."
       },
       {
         "file": "shot-espanya-2.jpg",
         "caption": "Upper terrace plaza",
-        "alt": "Plaça d'Espanya: the open hilltop yard above the fountain."
+        "alt": "Plaça d'Espanya: the open hilltop yard above the fountain.",
+        "caption_ca": "La plaça de la terrassa de dalt",
+        "caption_es": "La plaza de la terraza de arriba",
+        "alt_ca": "Plaça d'Espanya: el pati obert dalt del turó, per sobre de la font.",
+        "alt_es": "Plaça d'Espanya: el patio abierto en lo alto de la colina, por encima de la fuente."
       }
     ]
   },
   "santpau": {
     "about": "Dusk through Domènech i Montaner's modernista hospital complex in El Guinardó: brick pavilions topped with glazed ceramic domes, orange-tree avenues, fragrant purple lavender beds and the tall bell tower chiming across Jardins de Sant Pau.",
+    "about_ca": "Capvespre pel recinte modernista de l'hospital de Domènech i Montaner al Guinardó: pavellons de maó coronats amb cúpules de ceràmica vidrada, passeigs de tarongers, parterres d'espígol morat que fan olor i l'alt campanar que repica sobre els Jardins de Sant Pau.",
+    "about_es": "Atardecer por el recinto modernista del hospital de Domènech i Montaner en El Guinardó: pabellones de ladrillo coronados con cúpulas de cerámica vidriada, paseos de naranjos, parterres de lavanda morada que huelen de maravilla y el alto campanario que repica sobre los Jardins de Sant Pau.",
     "shots": [
       {
         "file": "shot-santpau.jpg",
         "caption": "Lavender beds and orange-tree paths at Sant Pau",
-        "alt": "Sant Pau: dusk promenade past lavender beds, citrus trees and ornate modernista pavilions."
+        "alt": "Sant Pau: dusk promenade past lavender beds, citrus trees and ornate modernista pavilions.",
+        "caption_ca": "Espígol i camins de tarongers a Sant Pau",
+        "caption_es": "Lavanda y caminos de naranjos en Sant Pau",
+        "alt_ca": "Sant Pau: passeig al capvespre entre parterres d'espígol, cítrics i pavellons modernistes ornamentats.",
+        "alt_es": "Sant Pau: paseo al atardecer entre parterres de lavanda, cítricos y pabellones modernistas ornamentados."
       },
       {
         "file": "shot-santpau-2.jpg",
         "caption": "Jardins de Sant Pau",
-        "alt": "Sant Pau: the walled garden area at the end of the complex."
+        "alt": "Sant Pau: the walled garden area at the end of the complex.",
+        "caption_ca": "Jardins de Sant Pau",
+        "caption_es": "Jardins de Sant Pau",
+        "alt_ca": "Sant Pau: el jardí emmurallat al final del recinte.",
+        "alt_es": "Sant Pau: el jardín amurallado al final del recinto."
       }
     ]
   },
   "poble": {
     "about": "Montjuïc's walled open-air village built for the 1929 exhibition, threading stone arcades, sunlit ceramic tiles, craft workshops and regional town squares up to the quiet Jardí dels Olivers.",
+    "about_ca": "El poble emmurallat a l'aire lliure de Montjuïc, construït per a l'Exposició de 1929, entre porxos de pedra, rajoles de ceràmica al sol, tallers d'artesans i places de pobles de tot arreu, fins al tranquil Jardí dels Olivers.",
+    "about_es": "El pueblo amurallado al aire libre de Montjuïc, construido para la Exposición de 1929, entre soportales de piedra, azulejos al sol, talleres de artesanos y plazas de pueblos de todas partes, hasta el tranquilo Jardí dels Olivers.",
     "shots": [
       {
         "file": "shot-poble.jpg",
         "caption": "Artisan squares inside El Poble Espanyol",
-        "alt": "El Poble Espanyol: sunlit stone courtyard lined with outdoor tables and craft workshops."
+        "alt": "El Poble Espanyol: sunlit stone courtyard lined with outdoor tables and craft workshops.",
+        "caption_ca": "Places d'artesans dins d'El Poble Espanyol",
+        "caption_es": "Plazas de artesanos dentro de El Poble Espanyol",
+        "alt_ca": "El Poble Espanyol: pati de pedra assolellat amb taules a fora i tallers d'artesans.",
+        "alt_es": "El Poble Espanyol: patio de piedra soleado con mesas fuera y talleres de artesanos."
       },
       {
         "file": "shot-poble-2.jpg",
         "caption": "Among the olives at Jardí dels Olivers",
-        "alt": "El Poble Espanyol: the olive garden off-leash yard behind the village walls."
+        "alt": "El Poble Espanyol: the olive garden off-leash yard behind the village walls.",
+        "caption_ca": "Entre oliveres al Jardí dels Olivers",
+        "caption_es": "Entre olivos en el Jardí dels Olivers",
+        "alt_ca": "El Poble Espanyol: el pati sense corretja de l'oliverar darrere les muralles del poble.",
+        "alt_es": "El Poble Espanyol: el patio sin correa del olivar detrás de las murallas del pueblo."
       }
     ]
   },
   "sitges": {
     "about": "Along the whitewashed seawall promenade in Sitges under a brisk sea breeze, dodging plates of xató, fluttering cafe napkins and sudden breaking waves below the church bells of Sant Bartomeu before hitting the sand of Platja de la Fragata.",
+    "about_ca": "Pel passeig marítim emblanquinat de Sitges amb una marinada viva, esquivant plats de xató, tovallons que volen de les terrasses i onades que trenquen de cop sota les campanes de Sant Bartomeu, abans de trepitjar la sorra de Platja de la Fragata.",
+    "about_es": "Por el paseo marítimo encalado de Sitges con una brisa marina viva, esquivando platos de xató, servilletas que vuelan de las terrazas y olas que rompen de golpe bajo las campanas de Sant Bartomeu, antes de pisar la arena de Platja de la Fragata.",
     "shots": [
       {
         "file": "shot-sitges.jpg",
         "caption": "Seawall terraces and whitewashed fronts in Sitges",
-        "alt": "Sitges: breezy coastal promenade with white walls, beach bar tables and ocean spray."
+        "alt": "Sitges: breezy coastal promenade with white walls, beach bar tables and ocean spray.",
+        "caption_ca": "Terrasses del passeig i façanes blanques a Sitges",
+        "caption_es": "Terrazas del paseo y fachadas blancas en Sitges",
+        "alt_ca": "Sitges: passeig vora el mar amb marinada, parets blanques, taules de xiringuito i esquitxos d'onades.",
+        "alt_es": "Sitges: paseo junto al mar con brisa, paredes blancas, mesas de chiringuito y salpicaduras de olas."
       },
       {
         "file": "shot-sitges-2.jpg",
         "caption": "Platja de la Fragata",
-        "alt": "Sitges: wide sandy beach below Sant Bartomeu church."
+        "alt": "Sitges: wide sandy beach below Sant Bartomeu church.",
+        "caption_ca": "Platja de la Fragata",
+        "caption_es": "Platja de la Fragata",
+        "alt_ca": "Sitges: platja ampla de sorra sota l'església de Sant Bartomeu.",
+        "alt_es": "Sitges: playa ancha de arena bajo la iglesia de Sant Bartomeu."
       }
     ]
   },
   "atraccions": {
     "about": "A theme park of its own invention on the Costa Daurada, on a bright day: through the ticket gates, past a white fishing village, a boardwalk Wild West, a jungle with a log flume beside the path and the big coaster's loop. When the flume plunges, pull your human to the dry side before the wave crosses the walkway, then run free on the picnic lawn.",
+    "about_ca": "Un parc d'atraccions de collita pròpia a la Costa Daurada, en un dia radiant: les portes de les entrades, un poble blanc de pescadors, un Far West de taulons, una selva amb els troncs que baixen per l'aigua vora el camí i el looping de la muntanya russa gran. Quan el tronc s'estimba, estira el teu humà cap al costat sec abans que l'onada creui el passeig, i després corre lliure a la gespa del pícnic.",
+    "about_es": "Un parque de atracciones de cosecha propia en la Costa Daurada, en un día radiante: los tornos de entrada, un pueblo blanco de pescadores, un Lejano Oeste de tablones, una selva con los troncos que bajan por el agua junto al camino y el looping de la montaña rusa grande. Cuando el tronco se desploma, tira de tu humano hacia el lado seco antes de que la ola cruce el paseo, y luego corre libre por el césped del pícnic.",
     "shots": [
       {
         "file": "shot-atraccions.jpg",
         "caption": "The log flume splashes the path in Selva dels Llorers",
-        "alt": "Les Atraccions: the log flume splashes across the jungle path as the dog leads her human."
+        "alt": "Les Atraccions: the log flume splashes across the jungle path as the dog leads her human.",
+        "caption_ca": "Els troncs esquitxen el camí a Selva dels Llorers",
+        "caption_es": "Los troncos salpican el camino en Selva dels Llorers",
+        "alt_ca": "Les Atraccions: els troncs esquitxen el camí de la selva mentre la gossa porta el seu humà.",
+        "alt_es": "Les Atraccions: los troncos salpican el camino de la selva mientras la perra guía a su humano."
       },
       {
         "file": "shot-atraccions-2.jpg",
         "caption": "Off the leash in Jardí del Pícnic",
-        "alt": "Les Atraccions: the dog runs free on the picnic lawn of Jardí del Pícnic."
+        "alt": "Les Atraccions: the dog runs free on the picnic lawn of Jardí del Pícnic.",
+        "caption_ca": "Sense corretja a Jardí del Pícnic",
+        "caption_es": "Sin correa en Jardí del Pícnic",
+        "alt_ca": "Les Atraccions: la gossa corre lliure per la gespa de Jardí del Pícnic.",
+        "alt_es": "Les Atraccions: la perra corre libre por el césped de Jardí del Pícnic."
       }
     ]
   },
   "girona": {
     "about": "Girona in pouring rain at dusk: along the arcaded Rambla flagstones past a tempting bakery xuixo tray, out onto Eiffel's crimson iron Pont de les Peixateries Velles above the Onyar's hanging colored houses, up the Barri Vell limestone steps as gargoyle spouts dump rain down the center and across Plaça de Sant Feliu where La Lleona clings to her column before running free in Jardins dels Alemanys.",
+    "about_ca": "Girona sota un xàfec al capvespre: per les lloses porxades de la Rambla, davant d'una safata de xuixos que fa patir, pel Pont de les Peixateries Velles, el ferro vermell d'Eiffel sobre les cases de colors penjades a l'Onyar, amunt per les escales de pedra del Barri Vell mentre les gàrgoles aboquen la pluja pel mig i a través de la Plaça de Sant Feliu, on La Lleona s'aferra a la seva columna, abans de córrer lliure als Jardins dels Alemanys.",
+    "about_es": "Girona bajo un chaparrón al atardecer: por las losas porticadas de la Rambla, ante una bandeja de xuixos que tienta, por el Pont de les Peixateries Velles, el hierro rojo de Eiffel sobre las casas de colores colgadas sobre el Onyar, arriba por las escaleras de piedra del Barri Vell mientras las gárgolas escupen la lluvia por el centro y a través de la Plaça de Sant Feliu, donde La Lleona se aferra a su columna, antes de correr libre en los Jardins dels Alemanys.",
     "shots": [
       {
         "file": "shot-girona.jpg",
         "caption": "Eiffel's iron bridge over the Onyar in dusk rain",
-        "alt": "Girona: crimson iron bridge crossing the River Onyar beside hanging yellow and terracotta houses in rain at dusk."
+        "alt": "Girona: crimson iron bridge crossing the River Onyar beside hanging yellow and terracotta houses in rain at dusk.",
+        "caption_ca": "El pont de ferro d'Eiffel sobre l'Onyar, amb pluja al capvespre",
+        "caption_es": "El puente de hierro de Eiffel sobre el Onyar, con lluvia al atardecer",
+        "alt_ca": "Girona: pont de ferro vermell sobre el riu Onyar al costat de cases penjades grogues i terracota, amb pluja al capvespre.",
+        "alt_es": "Girona: puente de hierro rojo sobre el río Onyar junto a casas colgadas amarillas y terracota, con lluvia al atardecer."
       },
       {
         "file": "shot-girona-2.jpg",
         "caption": "Off the leash in Jardins dels Alemanys",
-        "alt": "Girona: the dog runs free across the mossy garden square in Jardins dels Alemanys."
+        "alt": "Girona: the dog runs free across the mossy garden square in Jardins dels Alemanys.",
+        "caption_ca": "Sense corretja als Jardins dels Alemanys",
+        "caption_es": "Sin correa en los Jardins dels Alemanys",
+        "alt_ca": "Girona: la gossa corre lliure per la plaça enjardinada i molsosa dels Jardins dels Alemanys.",
+        "alt_es": "Girona: la perra corre libre por la plaza ajardinada y musgosa de los Jardins dels Alemanys."
       }
     ]
   },
   "aeroport": {
     "about": "Out along the gleaming glass pier of Terminal 1 at El Prat, gliding on moving walkways past boarding rushes, giant chocolates and spinning baggage carousels toward La Cabina. Trigger the gate alarm and airport security keeps pace behind you the whole pier back.",
+    "about_ca": "Per la passarel·la de vidre lluent de la Terminal 1 del Prat, lliscant per cintes transportadores entre corredisses d'embarcament, xocolates gegants i cintes d'equipatge que giren, cap a La Cabina. Fes saltar l'alarma de la porta i seguretat et seguirà de prop tota la passarel·la de tornada.",
+    "about_es": "Por el muelle de cristal reluciente de la Terminal 1 de El Prat, deslizándote por pasillos rodantes entre carreras de embarque, chocolates gigantes y cintas de equipaje que giran, hacia La Cabina. Haz saltar la alarma de la puerta y seguridad te pisará los talones todo el muelle de vuelta.",
     "shots": [
       {
         "file": "shot-aeroport.jpg",
         "caption": "Moving walkways and baggage rush in L'Aeroport",
-        "alt": "L'Aeroport: airport concourse pier with moving walkways, suitcases and gate queues."
+        "alt": "L'Aeroport: airport concourse pier with moving walkways, suitcases and gate queues.",
+        "caption_ca": "Cintes transportadores i corredisses de maletes a L'Aeroport",
+        "caption_es": "Pasillos rodantes y carreras de maletas en L'Aeroport",
+        "alt_ca": "L'Aeroport: passarel·la de la terminal amb cintes transportadores, maletes i cues a les portes d'embarcament.",
+        "alt_es": "L'Aeroport: muelle de la terminal con pasillos rodantes, maletas y colas en las puertas de embarque."
       },
       {
         "file": "shot-aeroport-2.jpg",
         "caption": "Terminal security hot on the leash",
-        "alt": "L'Aeroport: airport security chasing the dog and human back down the terminal concourse."
+        "alt": "L'Aeroport: airport security chasing the dog and human back down the terminal concourse.",
+        "caption_ca": "Seguretat de la terminal enganxada a la corretja",
+        "caption_es": "Seguridad de la terminal pegada a la correa",
+        "alt_ca": "L'Aeroport: seguretat persegueix la gossa i el seu humà de tornada per la terminal.",
+        "alt_es": "L'Aeroport: seguridad persigue a la perra y a su humano de vuelta por la terminal."
       },
       {
         "file": "shot-aeroport-3.jpg",
         "caption": "Inside the booth yard at La Cabina",
-        "alt": "L'Aeroport: the fenced pet zone outside the airport terminal."
+        "alt": "L'Aeroport: the fenced pet zone outside the airport terminal.",
+        "caption_ca": "Al recinte de La Cabina",
+        "caption_es": "En el recinto de La Cabina",
+        "alt_ca": "L'Aeroport: la zona tancada per a animals fora de la terminal.",
+        "alt_es": "L'Aeroport: la zona vallada para mascotas fuera de la terminal."
       }
     ]
   },
   "site": {
     "about": "A classic Barcelona street-trench work zone squeezed between orange safety nets, traffic cones, wet concrete trenches and a yellow digger blocking half the curb before El Solar opens behind the hoardings.",
+    "about_ca": "Unes obres de rasa de carrer com les de tota la vida a Barcelona: tanques taronja, cons, rases de formigó fresc i una excavadora groga que tapa mitja vorera, abans que El Solar s'obri darrere les tanques.",
+    "about_es": "Unas obras de zanja de calle de las de toda la vida en Barcelona: vallas naranjas, conos, zanjas de hormigón fresco y una excavadora amarilla que tapa media acera, antes de que El Solar se abra tras las vallas.",
     "shots": [
       {
         "file": "shot-site.jpg",
         "caption": "Cones, wet concrete and the digger in Les Obres",
-        "alt": "Les Obres: torn-up street work site with orange fences, cones and a yellow excavator."
+        "alt": "Les Obres: torn-up street work site with orange fences, cones and a yellow excavator.",
+        "caption_ca": "Cons, formigó fresc i l'excavadora a Les Obres",
+        "caption_es": "Conos, hormigón fresco y la excavadora en Les Obres",
+        "alt_ca": "Les Obres: carrer aixecat per les obres amb tanques taronja, cons i una excavadora groga.",
+        "alt_es": "Les Obres: calle levantada por las obras con vallas naranjas, conos y una excavadora amarilla."
       },
       {
         "file": "shot-site-2.jpg",
         "caption": "Open dirt lot at El Solar",
-        "alt": "Les Obres: the sandy vacant lot off-leash area behind the site fence."
+        "alt": "Les Obres: the sandy vacant lot off-leash area behind the site fence.",
+        "caption_ca": "Descampat de terra a El Solar",
+        "caption_es": "Descampado de tierra en El Solar",
+        "alt_ca": "Les Obres: el solar de sorra sense corretja darrere la tanca de les obres.",
+        "alt_es": "Les Obres: el solar de arena sin correa tras la valla de las obras."
       }
     ]
   },
   "ronda": {
     "about": "The Mediterranean coastal cliff path winding past pine coves and wooden cliff railings high above fishing boats bobbing below. Crosswinds shove a careless pair toward the edge on the way to Cala del Pinar.",
+    "about_ca": "El camí de ronda mediterrani que serpenteja entre cales de pins i baranes de fusta, ben amunt sobre les barques que es gronxen a baix. Les ràfegues de costat empenyen cap a la vora una parella despistada, de camí a Cala del Pinar.",
+    "about_es": "El camino de ronda mediterráneo que serpentea entre calas de pinos y barandillas de madera, muy por encima de las barcas que se mecen abajo. Las rachas de costado empujan hacia el borde a una pareja despistada, de camino a Cala del Pinar.",
     "shots": [
       {
         "file": "shot-ronda.jpg",
         "caption": "Pine cliffs and cove railings along Camí de Ronda",
-        "alt": "Camí de Ronda: narrow cliffside coastal trail with wooden railings above turquoise water."
+        "alt": "Camí de Ronda: narrow cliffside coastal trail with wooden railings above turquoise water.",
+        "caption_ca": "Penya-segats de pins i baranes de cala al Camí de Ronda",
+        "caption_es": "Acantilados de pinos y barandillas de cala en el Camí de Ronda",
+        "alt_ca": "Camí de Ronda: sender estret vora el penya-segat amb baranes de fusta sobre l'aigua turquesa.",
+        "alt_es": "Camí de Ronda: sendero estrecho junto al acantilado con barandillas de madera sobre el agua turquesa."
       },
       {
         "file": "shot-ronda-2.jpg",
         "caption": "Sheltered pines at Cala del Pinar",
-        "alt": "Camí de Ronda: pine-framed coastal yard above Cala del Pinar."
+        "alt": "Camí de Ronda: pine-framed coastal yard above Cala del Pinar.",
+        "caption_ca": "Pins arrecerats a Cala del Pinar",
+        "caption_es": "Pinos resguardados en Cala del Pinar",
+        "alt_ca": "Camí de Ronda: clariana entre pins sobre Cala del Pinar.",
+        "alt_es": "Camí de Ronda: claro entre pinos sobre Cala del Pinar."
       }
     ]
   },
   "santacoloma": {
     "about": "A steep climb up from the Besòs bridgehead into Santa Coloma past Mercat del Fondo's spice sacks and striped barber poles, laundry flapping above balconies, to the tiled clock square and domino elders of Plaça del Rellotge before finishing at Mirador del Fondo.",
+    "about_ca": "Una pujada costeruda des del cap de pont del Besòs fins a Santa Coloma, entre els sacs d'espècies del Mercat del Fondo, pals de barberia a ratlles i roba estesa sobre els balcons, fins a la plaça del rellotge enrajolat i els avis del dòmino de la Plaça del Rellotge, per acabar al Mirador del Fondo.",
+    "about_es": "Una subida empinada desde la cabeza del puente del Besòs hasta Santa Coloma, entre los sacos de especias del Mercat del Fondo, postes de barbería a rayas y ropa tendida sobre los balcones, hasta la plaza del reloj de azulejos y los abuelos del dominó de la Plaça del Rellotge, para terminar en el Mirador del Fondo.",
     "shots": [
       {
         "file": "shot-santacoloma.jpg",
         "caption": "Clock plinth and domino tables in Plaça del Rellotge",
-        "alt": "Santa Coloma: sunlit square with glazed clock tower plinth, green domino tables and panot tiles."
+        "alt": "Santa Coloma: sunlit square with glazed clock tower plinth, green domino tables and panot tiles.",
+        "caption_ca": "Pedestal del rellotge i taules de dòmino a la Plaça del Rellotge",
+        "caption_es": "Pedestal del reloj y mesas de dominó en la Plaça del Rellotge",
+        "alt_ca": "Santa Coloma: plaça assolellada amb el pedestal vidriat del rellotge, taules verdes de dòmino i panots.",
+        "alt_es": "Santa Coloma: plaza soleada con el pedestal vidriado del reloj, mesas verdes de dominó y panots."
       },
       {
         "file": "shot-santacoloma-2.jpg",
         "caption": "Hilltop trees at Mirador del Fondo",
-        "alt": "Santa Coloma: grassy hillside off-leash overlook at Mirador del Fondo."
+        "alt": "Santa Coloma: grassy hillside off-leash overlook at Mirador del Fondo.",
+        "caption_ca": "Arbres al cim al Mirador del Fondo",
+        "caption_es": "Árboles en lo alto en el Mirador del Fondo",
+        "alt_ca": "Santa Coloma: el mirador de gespa sense corretja al vessant del Mirador del Fondo.",
+        "alt_es": "Santa Coloma: el mirador de césped sin correa en la ladera del Mirador del Fondo."
       }
     ]
   },
   "partit": {
     "about": "Kickoff night along the wide avenue outside the stadium: blue-and-garnet scarf stalls, mounted police, kids playing keepy-uppy on the corner and rival away supporters marching past on the way to Plaça del Gol.",
+    "about_ca": "Nit de partit a l'avinguda ampla davant de l'estadi: parades de bufandes blaugranes, policia a cavall, criatures fent tocs a la cantonada i l'afició rival desfilant, de camí a la Plaça del Gol.",
+    "about_es": "Noche de partido en la avenida ancha frente al estadio: puestos de bufandas azulgranas, policía montada, críos dando toques en la esquina y la afición rival desfilando, de camino a la Plaça del Gol.",
     "shots": [
       {
         "file": "shot-partit.jpg",
         "caption": "Supporters, scarf stalls and match night crowds",
-        "alt": "Dia de Partit: broad night avenue filled with stadium lights, scarf stands and match fans."
+        "alt": "Dia de Partit: broad night avenue filled with stadium lights, scarf stands and match fans.",
+        "caption_ca": "Afició, parades de bufandes i gentada de nit de partit",
+        "caption_es": "Afición, puestos de bufandas y gentío de noche de partido",
+        "alt_ca": "Dia de Partit: avinguda ampla de nit plena de llums de l'estadi, parades de bufandes i aficionats.",
+        "alt_es": "Dia de Partit: avenida ancha de noche llena de luces del estadio, puestos de bufandas y aficionados."
       },
       {
         "file": "shot-partit-2.jpg",
         "caption": "Plaça del Gol",
-        "alt": "Dia de Partit: the lit square beside the stadium gates."
+        "alt": "Dia de Partit: the lit square beside the stadium gates.",
+        "caption_ca": "Plaça del Gol",
+        "caption_es": "Plaça del Gol",
+        "alt_ca": "Dia de Partit: la plaça il·luminada al costat de les portes de l'estadi.",
+        "alt_es": "Dia de Partit: la plaza iluminada junto a las puertas del estadio."
       }
     ]
   },
   "scrap": {
     "about": "Stacks of stripped delivery vans, slick oil puddles, sweeping security spotlights, laser beams and dozing gate watchmen inside an industrial yard. Keep your bark buttoned if you want to reach El Pati unseen.",
+    "about_ca": "Piles de furgonetes de repartiment desballestades, tolls d'oli que rellisquen, focus de vigilància que escombren, raigs làser i vigilants endormiscats a la porta d'un pati industrial. Guarda't el lladruc si vols arribar a El Pati sense que et vegin.",
+    "about_es": "Pilas de furgonetas de reparto desguazadas, charcos de aceite resbaladizos, focos de vigilancia que barren, rayos láser y vigilantes adormilados en la puerta de un patio industrial. Guárdate el ladrido si quieres llegar a El Pati sin que te vean.",
     "shots": [
       {
         "file": "shot-scrap.jpg",
         "caption": "Slipping past searchlights and stacked wrecks in La Ferralla",
-        "alt": "La Ferralla: junkyard lanes of wrecked vans, oil pools and sweeping security beams."
+        "alt": "La Ferralla: junkyard lanes of wrecked vans, oil pools and sweeping security beams.",
+        "caption_ca": "Esquivant focus i piles de ferralla a La Ferralla",
+        "caption_es": "Esquivando focos y pilas de chatarra en La Ferralla",
+        "alt_ca": "La Ferralla: carrerons del desballestament amb furgonetes destrossades, tolls d'oli i raigs de vigilància que escombren.",
+        "alt_es": "La Ferralla: callejones del desguace con furgonetas destrozadas, charcos de aceite y haces de vigilancia que barren."
       },
       {
         "file": "shot-scrap-2.jpg",
         "caption": "The back yard at El Pati",
-        "alt": "La Ferralla: the fenced industrial courtyard at El Pati."
+        "alt": "La Ferralla: the fenced industrial courtyard at El Pati.",
+        "caption_ca": "El pati del darrere a El Pati",
+        "caption_es": "El patio trasero en El Pati",
+        "alt_ca": "La Ferralla: el pati industrial tancat d'El Pati.",
+        "alt_es": "La Ferralla: el patio industrial vallado de El Pati."
       }
     ]
   },
   "montserrat": {
     "about": "High along Montserrat's sheer gray conglomerate trail past the yellow Sant Joan funicular crossing and mel i mató honey-and-cheese stands up to the monastery. Watch for loose mountain boulders on the climb and wild goats tearing down the stones on the return run.",
+    "about_ca": "Amunt pel camí de conglomerat gris i escarpat de Montserrat, creuant el funicular groc de Sant Joan i parades de mel i mató, fins al monestir. Compte amb les roques que cauen a la pujada i amb les cabres salvatges que baixen esverades per les pedres a la tornada.",
+    "about_es": "Arriba por el camino de conglomerado gris y escarpado de Montserrat, cruzando el funicular amarillo de Sant Joan y puestos de mel i mató, el requesón con miel, hasta el monasterio. Cuidado con las rocas que caen en la subida y con las cabras montesas que bajan desbocadas por las piedras a la vuelta.",
     "shots": [
       {
         "file": "shot-montserrat.jpg",
         "caption": "Crossing the funicular tracks below Montserrat's needles",
-        "alt": "Montserrat: steep mountain trail overlooking gray rock spires and funicular rails."
+        "alt": "Montserrat: steep mountain trail overlooking gray rock spires and funicular rails.",
+        "caption_ca": "Creuant les vies del funicular sota les agulles de Montserrat",
+        "caption_es": "Cruzando las vías del funicular bajo las agujas de Montserrat",
+        "alt_ca": "Montserrat: camí de muntanya costerut amb vistes a les agulles de roca gris i les vies del funicular.",
+        "alt_es": "Montserrat: camino de montaña empinado con vistas a las agujas de roca gris y las vías del funicular."
       },
       {
         "file": "shot-montserrat-2.jpg",
         "caption": "Wild goats charging down the trail behind you",
-        "alt": "Montserrat: mountain goats bounding behind the fleeing dog and human down the rocky path."
+        "alt": "Montserrat: mountain goats bounding behind the fleeing dog and human down the rocky path.",
+        "caption_ca": "Cabres salvatges baixant pel camí darrere teu",
+        "caption_es": "Cabras montesas bajando por el camino detrás de ti",
+        "alt_ca": "Montserrat: cabres saltant darrere la gossa i el seu humà, que fugen camí rocós avall.",
+        "alt_es": "Montserrat: cabras saltando detrás de la perra y su humano, que huyen camino rocoso abajo."
       },
       {
         "file": "shot-montserrat-3.jpg",
         "caption": "Monestir de Montserrat plateau",
-        "alt": "Montserrat: the mountain clearing outside Monestir de Montserrat."
+        "alt": "Montserrat: the mountain clearing outside Monestir de Montserrat.",
+        "caption_ca": "L'esplanada del Monestir de Montserrat",
+        "caption_es": "La explanada del Monestir de Montserrat",
+        "alt_ca": "Montserrat: la clariana de muntanya davant del Monestir de Montserrat.",
+        "alt_es": "Montserrat: el claro de montaña frente al Monestir de Montserrat."
       }
     ]
   },
   "encants": {
     "about": "Barcelona's old flea market at Glòries on a rainy morning: lanes of stalls heaped with junk, an auction ring and a seller's tower of chairs that will not stay up. Steal a sock off a stall and bring it to your human on the way to Plaça dels Encants.",
+    "about_ca": "El mercat de les puces de sempre de Barcelona, a Glòries, un matí de pluja: carrerons de parades plenes d'andròmines, una rotllana de subhastes i una torre de cadires d'un venedor que no s'aguanta dreta. Pispa un mitjó d'una parada i porta'l al teu humà, de camí a la Plaça dels Encants.",
+    "about_es": "El rastro de toda la vida de Barcelona, en Glòries, una mañana de lluvia: callejones de puestos llenos de trastos, un corro de subastas y una torre de sillas de un vendedor que no se tiene en pie. Birla un calcetín de un puesto y llévaselo a tu humano, de camino a la Plaça dels Encants.",
     "shots": [
       {
         "file": "shot-encants.jpg",
         "caption": "The auction ring among the flea-market stalls",
-        "alt": "Els Encants: the dog leads her human past the auction ring and flea-market stalls in the rain."
+        "alt": "Els Encants: the dog leads her human past the auction ring and flea-market stalls in the rain.",
+        "caption_ca": "La rotllana de subhastes entre les parades",
+        "caption_es": "El corro de subastas entre los puestos",
+        "alt_ca": "Els Encants: la gossa porta el seu humà per davant de la rotllana de subhastes i les parades, sota la pluja.",
+        "alt_es": "Els Encants: la perra guía a su humano por delante del corro de subastas y los puestos, bajo la lluvia."
       },
       {
         "file": "shot-encants-2.jpg",
         "caption": "Off the leash in Plaça dels Encants",
-        "alt": "Els Encants: the dog runs free among the trees of Plaça dels Encants in the rain."
+        "alt": "Els Encants: the dog runs free among the trees of Plaça dels Encants in the rain.",
+        "caption_ca": "Sense corretja a la Plaça dels Encants",
+        "caption_es": "Sin correa en la Plaça dels Encants",
+        "alt_ca": "Els Encants: la gossa corre lliure entre els arbres de la Plaça dels Encants, sota la pluja.",
+        "alt_es": "Els Encants: la perra corre libre entre los árboles de la Plaça dels Encants, bajo la lluvia."
       }
     ]
   },
   "tarragona": {
     "about": "Roman Tarragona at dusk: from the Balcó del Mediterrani's railing above the sea, round the rim of the amphitheatre, up the Rambla Nova past the casteller monument and a practice in the plaça, through the Roman walls to the cathedral square. Mark the Roman stones and keep clear while the tower is crowned.",
+    "about_ca": "La Tarragona romana al capvespre: de la barana del Balcó del Mediterrani sobre el mar, per la vora de l'amfiteatre, Rambla Nova amunt davant del monument als castellers i un assaig a la plaça i per les muralles romanes fins a la plaça de la catedral. Marca les pedres romanes i fes lloc mentre coronen el castell.",
+    "about_es": "La Tarragona romana al atardecer: de la barandilla del Balcó del Mediterrani sobre el mar, por el borde del anfiteatro, Rambla Nova arriba ante el monumento a los castellers y un ensayo en la plaza y por las murallas romanas hasta la plaza de la catedral. Marca las piedras romanas y deja sitio mientras coronan el castell.",
     "shots": [
       {
         "file": "shot-tarragona.jpg",
         "caption": "The casteller monument on the Rambla Nova",
-        "alt": "Tarragona: the dog leads her human past the casteller monument on the Rambla Nova at dusk."
+        "alt": "Tarragona: the dog leads her human past the casteller monument on the Rambla Nova at dusk.",
+        "caption_ca": "El monument als castellers a la Rambla Nova",
+        "caption_es": "El monumento a los castellers en la Rambla Nova",
+        "alt_ca": "Tarragona: la gossa porta el seu humà per davant del monument als castellers de la Rambla Nova, al capvespre.",
+        "alt_es": "Tarragona: la perra guía a su humano por delante del monumento a los castellers de la Rambla Nova, al atardecer."
       },
       {
         "file": "shot-tarragona-2.jpg",
         "caption": "Off the leash in Plaça de la Seu",
-        "alt": "Tarragona: the dog runs free in Plaça de la Seu below the cathedral at dusk."
+        "alt": "Tarragona: the dog runs free in Plaça de la Seu below the cathedral at dusk.",
+        "caption_ca": "Sense corretja a la Plaça de la Seu",
+        "caption_es": "Sin correa en la Plaça de la Seu",
+        "alt_ca": "Tarragona: la gossa corre lliure per la Plaça de la Seu, sota la catedral, al capvespre.",
+        "alt_es": "Tarragona: la perra corre libre por la Plaça de la Seu, bajo la catedral, al atardecer."
       }
     ]
   },
   "vic": {
     "about": "The inland market town on a winter morning in thick fog: narrow stone streets into the arcades of the Mercadal, where fuet hangs from the stalls, past the cathedral's bell tower and over the old bridge on the Mèder. When a fuet drops and rolls, carry it back to its stall and find your human again in the fog.",
+    "about_ca": "La vila de mercat de l'interior un matí d'hivern de boira espessa: carrerons de pedra fins als porxos del Mercadal, on pengen els fuets a les parades, davant del campanar de la catedral i pel pont vell sobre el Mèder. Quan un fuet cau i rodola, torna'l a la seva parada i retroba el teu humà dins la boira.",
+    "about_es": "La villa de mercado del interior una mañana de invierno de niebla espesa: callejuelas de piedra hasta los soportales del Mercadal, donde cuelgan los fuets en los puestos, ante el campanario de la catedral y por el puente viejo sobre el Mèder. Cuando un fuet cae y rueda, devuélvelo a su puesto y vuelve a encontrar a tu humano en la niebla.",
     "shots": [
       {
         "file": "shot-vic.jpg",
         "caption": "A fuet coming loose in the Mercadal",
-        "alt": "Vic: a fuet comes loose at a market stall in the foggy Mercadal."
+        "alt": "Vic: a fuet comes loose at a market stall in the foggy Mercadal.",
+        "caption_ca": "Un fuet que es despenja al Mercadal",
+        "caption_es": "Un fuet que se descuelga en el Mercadal",
+        "alt_ca": "Vic: un fuet es despenja d'una parada al Mercadal emboirat.",
+        "alt_es": "Vic: un fuet se descuelga de un puesto en el Mercadal con niebla."
       },
       {
         "file": "shot-vic-2.jpg",
         "caption": "Off the leash in Prat de Vic",
-        "alt": "Vic: the dog runs free on the foggy meadow of Prat de Vic."
+        "alt": "Vic: the dog runs free on the foggy meadow of Prat de Vic.",
+        "caption_ca": "Sense corretja al Prat de Vic",
+        "caption_es": "Sin correa en el Prat de Vic",
+        "alt_ca": "Vic: la gossa corre lliure pel prat emboirat del Prat de Vic.",
+        "alt_es": "Vic: la perra corre libre por el prado con niebla del Prat de Vic."
       }
     ]
   },
   "raval": {
     "about": "Streetlights and tall palms down the broad Rambla del Raval, where a giant plump bronze cat ordinarily naps peacefully on its plinth. Here El Gat springs down to prowl the promenade, scattering pigeons and leaping from awnings until a hard leash fling brings him back to earth.",
+    "about_ca": "Fanals i palmeres altes al llarg de l'ampla Rambla del Raval, on un gat de bronze gegant i rodanxó sol fer la migdiada tranquil al seu pedestal. Aquí El Gat salta a terra per rondar el passeig, espantant els coloms i saltant des dels tendals fins que una bona estrebada de corretja el torna a terra.",
+    "about_es": "Farolas y palmeras altas a lo largo de la ancha Rambla del Raval, donde un gato de bronce gigante y rechoncho suele echarse la siesta tranquilo en su pedestal. Aquí El Gat salta al suelo para merodear por el paseo, espantando palomas y saltando desde los toldos hasta que un buen tirón de correa lo devuelve a tierra.",
     "shots": [
       {
         "file": "shot-raval.jpg",
         "caption": "Palms and warm streetlamps on Rambla del Raval",
-        "alt": "Rambla del Raval: warm night promenade flanked by palm trees and glowing shopfronts."
+        "alt": "Rambla del Raval: warm night promenade flanked by palm trees and glowing shopfronts.",
+        "caption_ca": "Palmeres i fanals càlids a la Rambla del Raval",
+        "caption_es": "Palmeras y farolas cálidas en la Rambla del Raval",
+        "alt_ca": "Rambla del Raval: passeig nocturn càlid entre palmeres i aparadors il·luminats.",
+        "alt_es": "Rambla del Raval: paseo nocturno cálido entre palmeras y escaparates iluminados."
       },
       {
         "file": "shot-raval-2.jpg",
         "caption": "El Gat prowling the promenade",
-        "alt": "Rambla del Raval: the giant bronze cat boss confronting the dog and human under palm trees."
+        "alt": "Rambla del Raval: the giant bronze cat boss confronting the dog and human under palm trees.",
+        "caption_ca": "El Gat rondant pel passeig",
+        "caption_es": "El Gat merodeando por el paseo",
+        "alt_ca": "Rambla del Raval: el gat de bronze gegant, el cap final, plantant cara a la gossa i el seu humà sota les palmeres.",
+        "alt_es": "Rambla del Raval: el gato de bronce gigante, el jefe final, plantando cara a la perra y a su humano bajo las palmeras."
       },
       {
         "file": "shot-raval-3.jpg",
         "caption": "The open square past the plinth",
-        "alt": "Rambla del Raval: the night plaça at the north end of the rambla."
+        "alt": "Rambla del Raval: the night plaça at the north end of the rambla.",
+        "caption_ca": "La plaça oberta passat el pedestal",
+        "caption_es": "La plaza abierta pasado el pedestal",
+        "alt_ca": "Rambla del Raval: la plaça de nit a l'extrem nord de la rambla.",
+        "alt_es": "Rambla del Raval: la plaza de noche en el extremo norte de la rambla."
       }
     ]
   }

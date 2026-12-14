@@ -340,9 +340,10 @@ standard as the rest of the game.
    gameplay clips first, a zip of everything built at deploy, the press
    contact on it). The walk pages checked on a phone 2026-12-14: all 56
    fit 375 px with no sideways scroll or broken image, and their small links
-   now take a 44 px tap. Next on this track: the walk pages in Catalan and
-   Spanish (the ca and es landing pages send their walk cards to the English
-   pages today), and a domain (Santtu's to buy).
+   now take a 44 px tap. The walk pages in Catalan and Spanish since
+   2026-12-14 (`site/ca/walks/`, `site/es/walks/`, a language switch on every
+   walk page; the ca and es landing cards open them). Next on this track: a
+   domain (Santtu's to buy).
 8. **1.8 finishing pass (v1.80 live 2026-12-06):** Done. City-map walk select
    (`systems/city_map.gd`, PR 768), collectible postcards (`systems/postcards.gd`,
    opened from YOUR WALKS), Credits screen, Store accessibility pass recorded in
