@@ -53,6 +53,7 @@ class FakeMain:
 	var poles: Array[Vector2] = []
 	var tables: Array[Vector2] = []
 	var chairs: Array[Vector2] = []
+	var chairs_taken: Array[Vector2] = []
 	var islands: Array[Dictionary] = []
 	var sniff_spots: Array[Dictionary] = []
 	var deco_pole_count := 0

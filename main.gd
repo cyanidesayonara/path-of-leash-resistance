@@ -544,6 +544,15 @@ var canopies: Array[Rect2] = []
 # street furniture: chair backs catch; A-stands and scooters topple; vans use
 # a close outline; performers are people, never rope anchors
 var chairs: Array[Vector2] = []
+# chairs somebody is sitting on, which never topple (systems/chair_topple.gd)
+var chairs_taken: Array[Vector2] = []
+var chairs_toppled := 0
+var chair_rope_t: Dictionary = {}     # chair index -> how long the rope has hauled on it
+var chair_dog_run := 0.0
+var chair_dog_last := Vector2.INF
+var chair_hum_run := 0.0
+var chair_hum_last := Vector2.INF
+var chair_say_cd := 0.0
 var astands: Array[Vector2] = []
 var vans: Array[Vector2] = []
 var performers: Array[Vector2] = []
@@ -6976,6 +6985,7 @@ func _physics_process(delta: float) -> void:
 		_tick_call(delta)
 		_tick_vault(delta)
 		LeashCaught.tick(self, delta)
+		ChairTopple.tick(self, delta)
 		LeashCaught.tick_let_go(self, delta)
 		_prof("grind, call, vault")
 	_update_combo_hud()
@@ -13014,9 +13024,14 @@ func _draw_furniture(vt: float, vb: float) -> void:
 		for ey: float in [-19.0, 19.0]:
 			for bx: float in [-5.5, 0.0, 5.5]:
 				_wc.draw_circle(Vector2(b.x + bx, b.y + ey), 0.9, Color(0.20, 0.18, 0.16))
-	# terrace chairs: round seats, four legs, a hint of backrest
-	for ch in chairs:
+	# terrace chairs: round seats, four legs, a hint of backrest; a toppled
+	# one is drawn by ChaseWrecks
+	var chair_idx: Array = ChairTopple.pole_index(self) if not wrecked.is_empty() else []
+	for chi in range(chairs.size()):
+		var ch: Vector2 = chairs[chi]
 		if ch.y < vt - 25.0 or ch.y > vb + 25.0:
+			continue
+		if not chair_idx.is_empty() and wrecked.has("pole_%d" % int(chair_idx[chi])):
 			continue
 		var seat: Vector2 = ch
 		if terrace_kick > 0.0 and lvl == "partit" and ch.distance_to(Partit.DECK.get_center()) < 220.0:
