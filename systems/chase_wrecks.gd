@@ -48,8 +48,12 @@ static func wreck(m: Node2D, bl: Dictionary, push_dir: Vector2) -> bool:
 		"dir": dir,
 		"t": 0.0,
 	}
-	if id.begins_with("pole_") and ChairTopple.is_chair_pole(m, int(id.substr(5))):
-		m.wrecked[id]["kind"] = "chair"
+	# a terrace chair is one of main's poles too: it lies as a chair
+	# (systems/chair_topple.gd), read here without depending on that script
+	if id.begins_with("pole_") and "chairs" in m and not m.chairs.is_empty():
+		var pi := int(id.substr(5))
+		if pi >= 0 and pi < m.poles.size() and m.chairs.has(m.poles[pi]):
+			m.wrecked[id]["kind"] = "chair"
 	if m.blocker_bodies.has(id) and is_instance_valid(m.blocker_bodies[id]):
 		var body: StaticBody2D = m.blocker_bodies[id]
 		body.collision_layer = 0
