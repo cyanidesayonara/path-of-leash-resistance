@@ -101,6 +101,15 @@ static func shot_setup(m: Node2D) -> void:
 		if a.begins_with("--shot-dog-at="):
 			var xy := a.substr(14).split(",")
 			m.dog.global_position = Vector2(float(xy[0]), float(xy[1]))
+	# --shot-offer: the other dog holding its rope out to her, in reach (the
+	# key cap over it, hud/context_prompt.gd)
+	if "--shot-offer" in args and is_instance_valid(fd):
+		m.urge_y = -INF
+		fd.global_position = m.dog.global_position + Vector2(64.0, -6.0)
+		fd.face = (m.dog.global_position - fd.global_position).normalized()
+		fd.state = fd.S.OFFER
+		fd.set_physics_process(false)
+		m.dog.facing = (fd.rope_end() - m.dog.global_position).normalized()
 	if "--shot-tug" in args and is_instance_valid(fd):
 		fd.global_position = m.dog.global_position + Vector2(66.0, 0.0)
 		m.tug = RopeTug.new(m.dog.global_position, fd.global_position)
