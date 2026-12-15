@@ -336,18 +336,6 @@ ul.news {
   box-shadow: 4px 5px 0 var(--navy-deep);
 }
 
-.news-num {
-  flex: 0 0 auto;
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: 0.78rem;
-  letter-spacing: 0.06em;
-  color: var(--navy-deep);
-  background: var(--saffron);
-  padding: 2px 7px;
-  border-radius: 5px;
-  margin-top: 2px;
-}
 
 .news-copy {
   display: flex;

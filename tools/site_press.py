@@ -274,7 +274,7 @@ def page(lang: str) -> str:
         title, alt = by[lang]
         a('  <div class="beat">')
         a(f'    <a href="{img}{f}"><img class="beat-clip" src="{img}{f}" alt="{e(alt)}" width="480" height="270" loading="lazy"></a>')
-        a(f'    <span class="beat-num">{i + 1:02d} &middot; {e(title)}</span>')
+        a(f'    <span class="beat-num">{e(title)}</span>')
         a(f"    <p>{e(alt)}</p>")
         a("  </div>")
     a("</div>")
