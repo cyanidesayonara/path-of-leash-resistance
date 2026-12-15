@@ -11,6 +11,16 @@ extends SceneTree
 #   godot --path . --rendering-method gl_compatibility --script res://tools/walk_bot.gd -- --levels=park --out=C:/tmp/bot
 #
 # Headless for numbers; rendered with --out for a shot every SHOT_EVERY s.
+#
+# --route=NAME plays an odd route instead of the beginner's, to find what only
+# goes wrong off the happy path (the walk is still finished afterwards):
+#   back       walks the wrong way from the start line for ROUTE_S
+#   turn       turns for home a third of the way out, then thinks better of it
+#   retrace    leaves the off-leash space at once, then tries to walk back in
+#   idle       stands still at the start, and again on the way home
+#   pause      pauses mid-walk and in the off-leash space, then resumes
+#   mash       presses random buttons for MASH_S, seeded by the walk
+#   overshoot  walks back up the path from the door before going in
 
 const OUT_CAP := 160.0          # seconds to reach the gate before giving up
 const FREE_S := 10.0            # off the leash, before heading home
@@ -21,11 +31,17 @@ const STUCK_WINDOW := 1.0       # headway is judged over this long
 const STUCK_SPEED := 25.0       # less headway than this, wanting to go: stuck
 const SHOT_EVERY := 15.0
 const BUSY := 4                 # this many texts on screen at once is busy
+const ROUTE_S := 8.0            # how long a detour lasts
+const IDLE_S := 30.0
+const MASH_S := 40.0
+const MASH_ACTS := ["move_up", "move_down", "move_left", "move_right", "plant", "hop",
+	"pee", "poop", "bark", "pickup", "turbo"]
 
 var m: Node2D
 var game: Node
 var out_dir := ""
 var held: Array[String] = []
+var route := ""
 
 
 func _initialize() -> void:
@@ -85,6 +101,11 @@ func _top(d: Dictionary, n: int) -> Array:
 	return out
 
 
+func _note(r: Dictionary, what: String) -> void:
+	if not (r["notes"] as Array).has(what):
+		(r["notes"] as Array).append(what)
+
+
 func _shot(name: String) -> void:
 	if out_dir == "" or DisplayServer.get_name() == "headless":
 		return
@@ -107,6 +128,8 @@ func _run() -> void:
 			DirAccess.make_dir_recursive_absolute(out_dir)
 		elif a.begins_with("--json="):
 			json_path = a.substr(7)
+		elif a.begins_with("--route="):
+			route = a.substr(8)
 	var all: Array = []
 	for lv: String in levels:
 		var r: Dictionary = await _play(lv)
@@ -129,7 +152,7 @@ func _play(lv: String) -> Dictionary:
 	await physics_frame
 	m.arriving = false
 	m.frozen = false
-	var r := {"walk": lv, "out_s": -1.0, "free_s": -1.0, "home_s": -1.0, "result": "timeout",
+	var r := {"walk": lv, "route": route, "notes": [], "out_s": -1.0, "free_s": -1.0, "home_s": -1.0, "result": "timeout",
 		"dog_stuck_s": 0.0, "human_stuck_s": 0.0, "busy_s": 0.0, "texts_max": 0, "texts_avg": 0.0,
 		"shouts": 0, "pops": 0, "phone_lost": 0, "human_falls": 0, "dog_tumbles": 0,
 		"tangles": 0, "leash_caught": false, "marks": 0, "hops": 0, "combo_best": 0,
@@ -153,9 +176,23 @@ func _play(lv: String) -> Dictionary:
 	var was_tumbling := false
 	var next_shot := 2.0
 	var free_left := FREE_S
+	var extra := 0.0 if route == "" else 80.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(lv)
+	var mash_acts: Array = []
+	var mash_next := 0.0
+	var paused_at := -1.0
+	var pauses := 0
+	var retraced := false
+	var retrace_t := -1.0
+	var home_seen_t := -1.0
+	var gate_dist := absf(float(m.GATE_Y) - float(m.dog.global_position.y))
+	var turned := false
 	while true:
 		var ph := String(m.phase)
 		if ph != phase0:
+			if phase0 == "home" and ph == "freedom":
+				_note(r, "back in the off-leash space after leaving it")
 			if phase0 == "out":
 				r["out_s"] = snappedf(leg_t, 0.1)
 			elif phase0 == "freedom":
@@ -169,7 +206,7 @@ func _play(lv: String) -> Dictionary:
 		if m.msg_label.visible:
 			r["result"] = "lost: " + String(m.msg_label.text).split("\n")[0]
 			break
-		if (ph == "out" and leg_t > OUT_CAP) or (ph == "home" and leg_t > HOME_CAP) or (ph == "freedom" and leg_t > FREE_S + 50.0) or t > OUT_CAP + HOME_CAP + 60.0:
+		if (ph == "out" and leg_t > OUT_CAP + extra) or (ph == "home" and leg_t > HOME_CAP + extra) or (ph == "freedom" and leg_t > FREE_S + 50.0 + extra) or t > OUT_CAP + HOME_CAP + 60.0 + extra * 2.0:
 			r["result"] = "timeout in " + ph
 			break
 		var dog: Vector2 = m.dog.global_position
@@ -193,7 +230,85 @@ func _play(lv: String) -> Dictionary:
 			# home: to the door, past the finish line
 			var door: Vector2 = m.arrival_at
 			target = door + Vector2(0, 60) if door.x < INF and dog.y > door.y - AHEAD else _center(dog.y + AHEAD)
-		if pee_t > 0.0:
+		var forced := false
+		var idle := false
+		match route:
+			"back":
+				if ph == "out" and t < ROUTE_S:
+					target = _center(dog.y + AHEAD)
+			"turn":
+				var gone: float = 1.0 - absf(float(m.GATE_Y) - dog.y) / maxf(gate_dist, 1.0)
+				if ph == "out" and not turned and gone > 0.33:
+					turned = true
+					retrace_t = t
+				if retrace_t >= 0.0 and t - retrace_t < ROUTE_S * 1.5 and ph == "out":
+					target = _center(dog.y + AHEAD)
+			"retrace":
+				if ph == "freedom":
+					free_left = minf(free_left, 1.0)
+				elif ph == "home":
+					if home_seen_t < 0.0:
+						home_seen_t = t
+					if not retraced and t - home_seen_t > 2.0 and t - home_seen_t < 2.0 + ROUTE_S:
+						target = _center(float(m.GATE_Y) - 260.0)
+					elif t - home_seen_t >= 2.0 + ROUTE_S:
+						retraced = true
+			"idle":
+				if (ph == "out" and t < IDLE_S) or (ph == "home" and leg_t > 6.0 and leg_t < 6.0 + IDLE_S):
+					idle = true
+			"overshoot":
+				if ph == "home" and dog.y > float(m.arrival_at.y) - AHEAD * 0.5 and not retraced:
+					if retrace_t < 0.0:
+						retrace_t = t
+					if t - retrace_t < ROUTE_S:
+						target = _center(dog.y - AHEAD)
+					else:
+						retraced = true
+			"mash":
+				if ph == "out" and t < MASH_S:
+					if t >= mash_next:
+						mash_acts.clear()
+						for a: String in MASH_ACTS:
+							if rng.randf() < 0.25:
+								mash_acts.append(a)
+						mash_next = t + rng.randf_range(0.1, 0.6)
+					forced = true
+			"pause":
+				var want_pause := (ph == "out" and leg_t > 12.0 and pauses == 0) \
+					or (ph == "freedom" and leg_t > 3.0 and pauses == 1)
+				if want_pause and paused_at < 0.0:
+					# menus read presses once a drawn frame, not a physics step
+					var why := "frozen" if bool(m.frozen) else ""
+					Input.action_press("pause")
+					await process_frame
+					await process_frame
+					Input.action_release("pause")
+					await process_frame
+					paused_at = t
+					if not bool(m.paused):
+						_note(r, "pause did not open in %s %s" % [ph, why])
+				if paused_at >= 0.0:
+					# held still under the menu, then resumed with back
+					var stood: Vector2 = m.dog.global_position
+					for i in 60:
+						await physics_frame
+					if (m.dog.global_position as Vector2).distance_to(stood) > 2.0:
+						_note(r, "the walk ran on under the pause menu in " + ph)
+					Input.action_press("bark")
+					await process_frame
+					await process_frame
+					Input.action_release("bark")
+					await process_frame
+					if bool(m.paused):
+						_note(r, "back did not resume in " + ph)
+						load("res://hud/menu_flow.gd").resume(m)
+					pauses += 1
+					paused_at = -1.0
+		if forced:
+			acts = mash_acts.duplicate()
+		elif idle:
+			acts = []
+		elif pee_t > 0.0:
 			pee_t -= dt
 			acts = ["pee"]
 		else:
@@ -207,7 +322,7 @@ func _play(lv: String) -> Dictionary:
 		if sample_t >= STUCK_WINDOW:
 			var headway: float = dog.distance_to(sample_at) / sample_t
 			var hum_way: float = (m.human.global_position as Vector2).distance_to(hum_at) / sample_t
-			if pee_t <= 0.0 and not acts.is_empty() and headway < STUCK_SPEED and ph != "freedom":
+			if pee_t <= 0.0 and not forced and not acts.is_empty() and headway < STUCK_SPEED and ph != "freedom":
 				r["dog_stuck_s"] = float(r["dog_stuck_s"]) + sample_t
 				if (r["stuck_at"] as Array).size() < 12:
 					(r["stuck_at"] as Array).append([int(dog.x), int(dog.y)])
@@ -216,6 +331,16 @@ func _play(lv: String) -> Dictionary:
 				acts.append("hop")
 			if m.human.state == m.human.HState.WALK and hum_way < 8.0 and ph != "freedom":
 				r["human_stuck_s"] = float(r["human_stuck_s"]) + sample_t
+				if float(r["human_stuck_s"]) >= 20.0 and not r.has("trapped_shot"):
+					r["trapped_shot"] = "%s_trapped_%d_%d" % [lv, int(m.human.global_position.x), int(m.human.global_position.y)]
+					_shot(String(r["trapped_shot"]))
+					r["trapped_leash"] = "%d static (%d poles) %d dynamic, human %s, dog at %s" % [int(m.leash.static_contacts), int(m.leash.pole_contacts), int(m.leash.dynamic_contacts), m.human.HState.keys()[m.human.state], m.dog.global_position.round()]
+				if not r.has("human_stuck_at"):
+					r["human_stuck_at"] = []
+				var hpos: Vector2 = m.human.global_position
+				var cell := [int(hpos.x) / 40 * 40, int(hpos.y) / 40 * 40, ph]
+				if (r["human_stuck_at"] as Array).size() < 12 and not (r["human_stuck_at"] as Array).has(cell):
+					(r["human_stuck_at"] as Array).append(cell)
 			sample_at = dog
 			hum_at = m.human.global_position
 			sample_t = 0.0
@@ -251,6 +376,7 @@ func _play(lv: String) -> Dictionary:
 	r["human_stuck_s"] = snappedf(float(r["human_stuck_s"]), 0.1)
 	r["busy_s"] = snappedf(float(r["busy_s"]), 0.1)
 	r["total_s"] = snappedf(t, 0.1)
+	r["pauses"] = pauses
 	r["shouts"] = int(m.feed.said_total)
 	r["pops"] = int(m.pops.added_total) if m.pops != null else 0
 	r["phone_lost"] = hp0 - int(m.phone_hp)

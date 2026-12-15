@@ -299,16 +299,19 @@ static func build(m: Node2D) -> Array:
 		Vector2(TRACK_L - 132.0, -4180.0),
 	], TYPE_VECTOR2, &"", null)
 	m.bins = Array([
-		Vector2(WALL_L + 24.0, -420.0), Vector2(TRACK_L - 24.0, -1560.0),
+		Vector2(WALL_L + 24.0, -355.0), Vector2(TRACK_L - 24.0, -1560.0),
 		Vector2(WALL_L + 24.0, -2980.0), Vector2(TRACK_L - 24.0, -3900.0),
 	], TYPE_VECTOR2, &"", null)
 	if "fountains" in m:
-		m.fountains = Array([Vector2(WALL_L + 30.0, -1300.0), Vector2(WALL_L + 30.0, -4420.0)], TYPE_VECTOR2, &"", null)
+		m.fountains = Array([Vector2(WALL_L + 30.0, -1300.0), Vector2(WALL_L + 30.0, -4345.0)], TYPE_VECTOR2, &"", null)
 	# marking spots: pilones on the promenade, two of them at the track's
-	# kerb. Nothing stands on the track itself: the tram's path is clear.
+	# kerb. What stands between the wall and the first row of planes is in a
+	# gutter barely wider than your human: level with a trunk it closes it, a
+	# pocket they walk into and cannot back out of on a taut leash, so these
+	# stand midway between two trunks (y = 120 - 190k, +-10). Nothing stands on the track itself: the tram's path is clear.
 	var hyd: Array[Vector2] = [
-		Vector2(WALL_L + 20.0, -240.0), Vector2(TRACK_L - 14.0, -1180.0),
-		Vector2(WALL_L + 20.0, -2160.0), Vector2(TRACK_L - 14.0, -3340.0),
+		Vector2(WALL_L + 20.0, -165.0), Vector2(TRACK_L - 14.0, -1180.0),
+		Vector2(WALL_L + 20.0, -2065.0), Vector2(TRACK_L - 14.0, -3340.0),
 		Vector2(WALL_L + 20.0, -4560.0),
 	]
 	var keb: Array[Vector2] = [

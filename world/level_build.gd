@@ -4247,6 +4247,12 @@ static func straight_runs(m: Node2D, side: float, lo: float, hi: float) -> Array
 	return out.filter(func(r: Vector2) -> bool: return r.y - r.x >= 40.0)
 
 
+# what the camera shows across the walk at 16:9 or narrower (1280 / CAM_ZOOM
+# about x = 640); wider screens show more
+const VIEW_L := 140.0
+const VIEW_R := 1140.0
+
+
 static func build_walls(m: Node2D) -> void:
 	var walls := StaticBody2D.new()
 	walls.collision_layer = 1
@@ -4258,13 +4264,24 @@ static func build_walls(m: Node2D) -> void:
 	# On the beach the west wall moves out into the water, so she can actually
 	# get in the sea - the whole point of walking a dog along the seafront.
 	# Everywhere else it stays at the level edge.
-	var west_x: float = m.FREEDOM_WALL_W if (m.lvl == "beach" or m.lvl == "llevant" or m.lvl == "sitges") else 40.0
+	# The side walls' inner faces are the view's edges (VIEW_L, VIEW_R): the
+	# camera does not follow her sideways on the walk, and at the level edge
+	# she could run wholly off screen (Santtu, the First Walk, 2026-12-15).
+	var seaside: bool = m.lvl == "beach" or m.lvl == "llevant" or m.lvl == "sitges"
+	var west_x: float = m.FREEDOM_WALL_W if seaside else VIEW_L - 50.0
 	var defs := [
 		[Vector2(west_x, mid_y), Vector2(100, span)],
-		[Vector2(1240.0, mid_y), Vector2(100, span)],
+		[Vector2(VIEW_R + 50.0, mid_y), Vector2(100, span)],
 		[Vector2(640, m.START_Y + 160.0), Vector2(1400, 100)],
 		[Vector2(640, m.GATE_Y - 700.0), Vector2(1400, 100)],
 	]
+	if seaside:
+		# the sea wall stands out in the bay for the off-leash space, where the
+		# camera follows her; along the walk below the breakwater, the view's
+		# edge, which still leaves her the sea band to swim in
+		var top: float = m.GATE_Y - 30.0
+		var bottom: float = m.START_Y + 210.0
+		defs.append([Vector2(VIEW_L - 50.0, (top + bottom) * 0.5), Vector2(100, bottom - top)])
 	for d in defs:
 		var cs := CollisionShape2D.new()
 		var sh := RectangleShape2D.new()

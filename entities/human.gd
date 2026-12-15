@@ -1036,7 +1036,7 @@ func _check_stuck(delta: float, dir: Vector2, path_cx: float) -> void:
 		return
 	stuck_t = 0.0
 	var normal := (global_position - pin_pole).normalized() if pinned \
-			else get_slide_collision(0).get_normal()
+			else _blocked_normal()
 	var side := normal.orthogonal()
 	var ahead := side.dot(dir)
 	if pinned:
@@ -1050,6 +1050,25 @@ func _check_stuck(delta: float, dir: Vector2, path_cx: float) -> void:
 	sidestep_dir = side if ahead >= 0.0 else -side
 	sidestep_t = SIDESTEP_T
 	sidestep_total = 0.0
+
+
+# What blocks them, as one normal: every body they touch counted once, summed.
+# In a crook between two things (a tree against a wall, a post off a cannon's
+# rim) the first collision alone sent the sidestep along one into the other,
+# for ever; the sum points out of the crook. One body: its own normal.
+func _blocked_normal() -> Vector2:
+	var sum := Vector2.ZERO
+	var seen: Array[Object] = []
+	for k in get_slide_collision_count():
+		var c := get_slide_collision(k)
+		var o := c.get_collider()
+		if seen.has(o):
+			continue
+		seen.append(o)
+		sum += c.get_normal()
+	if sum.length() < 0.001:
+		return get_slide_collision(0).get_normal()
+	return sum.normalized()
 
 
 # the match is on: mutters, and one drift to the bar's window, telegraphed

@@ -231,7 +231,9 @@ static func build(m: Node2D) -> Array:
 		Vector2(830.0, -4600.0),
 	], TYPE_VECTOR2, &"", null)
 
-	# Mark spots: bunker corners, cannon rings, water font
+	# Mark spots: bunker corners, cannon rings, water font. Never the prize: a
+	# mark spot is a solid post, and the picnic's sat 16 px off the summit
+	# cannon's rim, a crook your human walked into and could not leave.
 	var marks: Array[Vector2] = [
 		Vector2(440.0, -1200.0),
 		Vector2(430.0, -2100.0),
@@ -239,7 +241,6 @@ static func build(m: Node2D) -> Array:
 		CANNON_2 + Vector2(0.0, -CANNON_2_R - 10.0),
 		BUNKER.position + Vector2(16.0, 16.0),
 		CANNON_3 + Vector2(0.0, -CANNON_3_R - 10.0),
-		PRIZE,
 	]
 
 	# Dropped snacks: patates braves, churros, sunflower seeds
