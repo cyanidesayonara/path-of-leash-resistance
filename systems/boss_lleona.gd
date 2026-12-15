@@ -929,6 +929,11 @@ func tick_state(delta: float) -> void:
 				rake_swing = 0.0
 				transition_to(State.SAT)
 
+	keep_out()
+
+
+# Also called after the leash solve (Girona.keep_out), which has the last word.
+func keep_out() -> void:
 	if not main.auto_walk and state in [State.STALK, State.RAKE, State.RIPPLE, State.BOUND,
 			State.GAZE_WARN, State.GAZE, State.SPENT, State.STUNNED, State.ENRAGE]:
 		_shove_out(main.dog)

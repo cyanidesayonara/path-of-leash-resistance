@@ -365,6 +365,51 @@ func beaten() -> bool:
 	return state == State.CONTENT
 
 
+# his trunk as she and your human meet it: [distance ahead of his middle,
+# radius]. He prowled down onto the landing where your human waits and stood
+# on them for a minute (the boss bot, 2026-12-15). The thin tail stays a
+# thing to step over.
+const TRUNK := [[50.0, 28.0], [10.0, 30.0], [-25.0, 24.0]]
+
+
+# her and your human out of his trunk, after the leash solve (Mosaic.keep_out)
+func keep_out() -> void:
+	if main.auto_walk or not state in [State.PROWL, State.TAIL_WHIP, State.JET, State.SLITHER,
+			State.STUNNED, State.ENRAGE, State.BENCH_WARN, State.RETREAT]:
+		return
+	for c: Array in TRUNK:
+		var at: Vector2 = pos + face_dir * float(c[0])
+		_shove_out_of(main.dog, at, float(c[1]))
+		if not main.human.is_whirling():
+			_shove_out_of(main.human, at, float(c[1]))
+
+
+func _shove_out_of(body: Node2D, centre: Vector2, radius: float) -> void:
+	var d: Vector2 = body.global_position - centre
+	var l := d.length()
+	if l >= radius:
+		return
+	var n: Vector2 = d / l if l > 0.5 else Vector2.DOWN
+	# straight out if that is clear, else the nearest clear way round him
+	for k in range(9):
+		var turn := float((k + 1) / 2) * 0.4 * (1.0 if k % 2 == 1 else -1.0)
+		var to: Vector2 = centre + n.rotated(turn) * radius
+		if _clear_for_shove(to):
+			body.global_position = to
+			return
+
+
+func _clear_for_shove(to: Vector2) -> bool:
+	for r: Rect2 in main.solid_rects:
+		if r.grow(14.0).has_point(to):
+			return false
+	for p: Vector2 in main.poles:
+		if to.distance_squared_to(p) < 26.0 * 26.0:
+			return false
+	var e: Vector2 = main.walk_edges(to.y)
+	return to.x >= e.x + 8.0 and to.x <= e.y - 8.0
+
+
 func in_fight() -> bool:
 	return state != State.IDLE and not beaten()
 

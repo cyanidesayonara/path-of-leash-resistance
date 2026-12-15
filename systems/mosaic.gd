@@ -7,7 +7,7 @@ extends RefCounted
 # off-leash space, the gate queue and the posers at the salamander.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["cam_lean", "draw_bollard", "draw_clearing", "draw_column", "draw_live", "draw_threshold", "hush_banner", "idle_status", "on_bark", "surface", "tick", "tick_crowd", "urgent_status"]
+const HOOKS := ["cam_lean", "draw_bollard", "draw_clearing", "draw_column", "draw_live", "draw_threshold", "hush_banner", "idle_status", "keep_out", "on_bark", "surface", "tick", "tick_crowd", "urgent_status"]
 
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -446,6 +446,12 @@ static func surface(m: Node2D, p: Vector2) -> int:
 static func tick(m: Node2D, delta: float) -> void:
 	if m.drac != null:
 		m.drac.tick_state(delta)
+
+
+# after the leash solve: nobody stands on the salamander's back
+static func keep_out(m: Node2D) -> void:
+	if m.drac != null:
+		m.drac.keep_out()
 
 
 static func on_bark(m: Node2D, pos: Vector2) -> bool:
