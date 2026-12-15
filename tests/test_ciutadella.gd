@@ -195,6 +195,24 @@ func _run() -> void:
 	_check(mam.hp < hp4 and mam.chairs_down.size() == down0 - 1, "charging through a lying chair trips him")
 	mam.state = BM.State.PROWL
 
+	# nobody stands in his head: she is put out of it after the leash has had
+	# its say (a taut leash pulled her back onto his snout and tusks)
+	mam.pos = Vector2(600.0, -2950.0)
+	mam.face_dir = Vector2.RIGHT
+	m.dog.global_position = mam.head_pos()
+	m.walk_mod.keep_out(m)
+	_check(m.dog.global_position.distance_to(mam.head_pos()) >= BM.HEAD_R - 0.5,
+		"she is put out of his head")
+	m.dog.global_position = mam.pos + Vector2(0.0, 20.0)
+	m.walk_mod.keep_out(m)
+	_check(m.dog.global_position.distance_to(mam.pos) >= BM.BODY_R - 0.5, "and out of his body")
+	# prowling, he keeps off his own plinth
+	mam.pos = BM.PLINTH + Vector2(-60.0, 70.0)
+	mam._off_plinth()
+	_check(not Rect2(BM.PLINTH - BM.PLINTH_HALF, BM.PLINTH_HALF * 2.0).grow(BM.PLINTH_CLEAR - 1.0).has_point(mam.pos),
+		"prowling, he steps off his plinth")
+	m.dog.global_position = Vector2(700.0, -2500.0)
+
 	# 6. Part three: out of fight he goes back to his plinth
 	mam.damage(mam.hp)
 	_ticks(m, DT)

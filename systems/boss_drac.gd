@@ -402,6 +402,9 @@ func status() -> String:
 			if last_jet_warning():
 				return I18n.t("boss_drac_jet")
 			return I18n.t("boss_wrap_legs") % [legs_tied, LEGS_TO_TIE]
+		State.WRAPPED:
+			# his wobble is the fight's end coming, not a wall in your human's way
+			return I18n.t("boss_gat_wrapped")
 		State.SLIDE:
 			return Prompts.fill(I18n.t("boss_drac_down"))
 		State.ENRAGE:

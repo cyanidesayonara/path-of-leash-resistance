@@ -6606,6 +6606,10 @@ func _update_hud() -> void:
 			hud_status = I18n.t("hud_cat_home")
 		else:
 			hud_status = I18n.t("hud_head_home")
+	elif under_pressure():
+		# a boss is up: the banner is his (urgent_status, below) or nothing, never
+		# a chore in the gaps between his lines (the boss bot, 2026-12-15)
+		hud_status = ""
 	elif poop_state == 1:
 		if not walk_has_good_spots():
 			hud_status = Prompts.fill(I18n.t("hud_nature_hold"))
@@ -6951,6 +6955,10 @@ func _physics_process(delta: float) -> void:
 	_prof("pair obstacles")
 	_apply_leash(delta)
 	_shove_match_crowd(delta)
+	# a boss shoves her and your human out of his body after the rope has had
+	# its say: shoved before it, a taut leash pulled her straight back into him
+	if walk_mod != null and walk_mod.has_method("keep_out"):
+		walk_mod.keep_out(self)
 	_prof("leash solve")
 	if phase != "freedom":
 		_lanes(delta)
@@ -11531,7 +11539,9 @@ func _bodily(delta: float) -> void:
 		0:
 			if dog.turbo_active:
 				poop_sooner(POOP_ZOOM_PULL * delta)
-			if dog.global_position.y < urge_y and (elapsed >= POOP_URGE_EARLIEST_S or tutorial_mode):
+			# never starting mid-fight: it waits for the boss to be dealt with
+			if dog.global_position.y < urge_y and (elapsed >= POOP_URGE_EARLIEST_S or tutorial_mode) \
+					and not under_pressure():
 				poop_state = 1
 				urge_timer = POOP_URGE_S
 				float_text(dog.global_position, I18n.t("w_uh_oh"), Color(1, 0.9, 0.6))
