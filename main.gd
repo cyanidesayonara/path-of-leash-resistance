@@ -7475,6 +7475,12 @@ func owner_news(line: String) -> void:
 	# than a signal.
 	if not started or frozen or dog == null:
 		return
+	# a boss's warnings own that spot: "FILMING! STOPPED" over "PINCER ATTACK!"
+	# was the one line read (the boss bot's sheets, 2026-12-15). His bubble
+	# still says it over his head. A chase keeps it: your human stopping is
+	# the news there.
+	if boss_up():
+		return
 	if owner_news_cd > 0.0:
 		return
 	owner_news_cd = 3.2
@@ -11610,6 +11616,11 @@ func _bodily(delta: float) -> void:
 func under_pressure() -> bool:
 	if phase == "home" and chase_active and chase_sweeper != null:
 		return true
+	return boss_up()
+
+
+# a boss is awake and not yet beaten
+func boss_up() -> bool:
 	return (boss_gat != null and boss_gat.in_fight()) or (mamut != null and mamut.in_fight()) \
 		or (drac != null and drac.in_fight()) or (lleons != null and lleons.in_fight()) \
 		or (lleona != null and lleona.in_fight())
