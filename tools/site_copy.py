@@ -166,13 +166,12 @@ def _plain_feature(text: str) -> str:
 
 def _news_item(idx: int, text: str) -> str:
     head, tail = _split_lead(text)
-    num = f'<span class="news-num">{idx + 1:02d}</span>'
     if tail:
         body = (f'<span class="news-copy"><strong class="news-title">{html.escape(head, quote=False)}</strong>'
                 f'<span class="news-body">{html.escape(tail, quote=False)}</span></span>')
     else:
         body = f'<span class="news-copy"><span class="news-body">{html.escape(head, quote=False)}</span></span>'
-    return f'  <li class="news-card">{num}{body}</li>'
+    return f'  <li class="news-card">{body}</li>'
 
 
 def blocks(lang: str = "en") -> dict:
