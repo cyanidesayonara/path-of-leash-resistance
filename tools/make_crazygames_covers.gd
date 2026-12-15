@@ -13,6 +13,11 @@ extends SceneTree
 # CrazyGames cover rules (docs/crazygames.md): no borders, no text except the
 # game's title, no icons or store logos, full-bleed art readable at thumbnail
 # scale. Drawn at 2x and Lanczos-downsampled for crisp edges.
+#
+# The portal lays its badges ("New", "Hot", "Updated") over the top-left of
+# every cover; its dashboard marks that zone on each upload. BADGE_* is that
+# zone as a fraction of the cover, read off the dashboard on 2026-12-13, and
+# the script fails if a title reaches into it.
 
 const OUT_DIR := "res://build/crazygames-covers"
 const SS := 2
@@ -21,6 +26,9 @@ const IconScript := preload("res://tools/make_icon.gd")
 const CREAM := Color(1.0, 0.97, 0.88)
 const INK := Color(0.27, 0.15, 0.09)
 const SHADOW := Color(0.45, 0.25, 0.14)
+const BADGE_LANDSCAPE := Rect2(0.0, 0.0, 0.40, 0.20)
+const BADGE_PORTRAIT := Rect2(0.0, 0.0, 0.40, 0.11)
+const BADGE_SQUARE := Rect2(0.0, 0.0, 0.36, 0.30)
 
 
 class CoverCanvas:
@@ -35,6 +43,8 @@ class CoverCanvas:
 	var title_measure := 700.0
 	var title_tilt := -0.05
 	var wide_hill := false
+	# The title's corners in cover pixels, set when it is drawn
+	var title_corners := PackedVector2Array()
 
 	func _face(px: int, track: float) -> FontVariation:
 		var f := FontVariation.new()
@@ -89,6 +99,21 @@ class CoverCanvas:
 		var total_h := fs_path * 0.9 + fs_leash * 0.98 + fs_res * 1.12
 		draw_set_transform(title_center, title_tilt)
 		var y := -total_h * 0.5 + fs_path * 0.85
+		var widest := 0.0
+		for row: Array in [["PATH OF", fs_path, small_track], ["LEASH", fs_leash, big_track],
+				["RESISTANCE", fs_res, big_track]]:
+			var px: int = row[1]
+			var tr: float = row[2]
+			widest = maxf(widest, _face(px, tr).get_string_size(row[0],
+				HORIZONTAL_ALIGNMENT_LEFT, -1, px).x - px * tr + px * 0.22)
+		var top := y - fs_path * 0.85
+		var bottom := -total_h * 0.5 + fs_path * 0.85 + fs_leash * 0.98 + fs_res * 1.12 \
+			+ fs_res * 0.3
+		title_corners.clear()
+		var xf := Transform2D(title_tilt, title_center)
+		for c: Vector2 in [Vector2(-widest * 0.5, top), Vector2(widest * 0.5, top),
+				Vector2(widest * 0.5, bottom), Vector2(-widest * 0.5, bottom)]:
+			title_corners.append(xf * c)
 		_line("PATH OF", 0.0, y, fs_path, small_track, INK)
 		y += fs_leash * 0.98
 		_line("LEASH", 0.0, y, fs_leash, big_track, LEASH)
@@ -118,6 +143,18 @@ func _render(canvas: Node2D, px: Vector2i) -> Image:
 	return img
 
 
+# The title's tilted box against the badge zone (both in cover pixels)
+func _clear_of_badges(canvas: CoverCanvas, badge: Rect2, name: String) -> bool:
+	var zone := Rect2(badge.position * canvas.size_px, badge.size * canvas.size_px)
+	var hit := Geometry2D.intersect_polygons(canvas.title_corners, PackedVector2Array([
+		zone.position, Vector2(zone.end.x, zone.position.y), zone.end,
+		Vector2(zone.position.x, zone.end.y)]))
+	if not hit.is_empty():
+		push_error("crazygames cover: %s title reaches into the badge zone: %s" % [name, canvas.title_corners])
+		return false
+	return true
+
+
 func _save(img: Image, name: String) -> bool:
 	var path := OUT_DIR.path_join(name)
 	var err := img.save_png(path)
@@ -144,6 +181,7 @@ func _run() -> void:
 	land.title_measure = land.size_px.x * 0.45
 	land.title_tilt = -0.04
 	ok = _save(await _render(land, Vector2i(1920, 1080)), "cover-landscape-1920x1080.png") and ok
+	ok = _clear_of_badges(land, BADGE_LANDSCAPE, "landscape") and ok
 
 	# 2. Portrait 2:3 (800x1200): title bold at the top, Millie anchored at the bottom
 	var port := CoverCanvas.new()
@@ -154,12 +192,13 @@ func _run() -> void:
 	port.icon_px = 866.0 * SS
 	port.icon_at = Vector2((port.size_px.x - port.icon_px) * 0.5,
 		port.size_px.y - port.icon_px * 0.98)
-	port.title_center = Vector2(port.size_px.x * 0.5, port.size_px.y * 0.25)
+	port.title_center = Vector2(port.size_px.x * 0.5, port.size_px.y * 0.27)
 	port.title_measure = port.size_px.x * 0.82
 	port.title_tilt = -0.05
 	ok = _save(await _render(port, Vector2i(800, 1200)), "cover-portrait-800x1200.png") and ok
+	ok = _clear_of_badges(port, BADGE_PORTRAIT, "portrait") and ok
 
-	# 3. Square 1:1 (800x800): title across the top third, Millie prominent below
+	# 3. Square 1:1 (800x800): title in the top right, clear of the badges; Millie below
 	var sq := CoverCanvas.new()
 	sq.eye_style = eyes
 	sq.size_px = Vector2(800.0, 800.0) * SS
@@ -168,9 +207,10 @@ func _run() -> void:
 	sq.icon_px = 620.0 * SS
 	sq.icon_at = Vector2((sq.size_px.x - sq.icon_px) * 0.5 - 10.0 * SS,
 		sq.size_px.y - sq.icon_px * 0.82)
-	sq.title_center = Vector2(sq.size_px.x * 0.5, sq.size_px.y * 0.24)
-	sq.title_measure = sq.size_px.x * 0.72
+	sq.title_center = Vector2(sq.size_px.x * 0.65, sq.size_px.y * 0.21)
+	sq.title_measure = sq.size_px.x * 0.52
 	sq.title_tilt = -0.04
 	ok = _save(await _render(sq, Vector2i(800, 800)), "cover-square-800x800.png") and ok
+	ok = _clear_of_badges(sq, BADGE_SQUARE, "square") and ok
 
 	quit(0 if ok else 1)

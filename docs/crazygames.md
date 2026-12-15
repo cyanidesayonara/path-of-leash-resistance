@@ -78,7 +78,10 @@ From docs.crazygames.com/requirements/game-covers (checked 2026-12-12):
 
 - Covers: landscape 16:9 at 1920x1080, portrait 2:3 at 800x1200 and square
   1:1 at 800x800. No borders, no text but the game's title, no icons or store
-  logos. Generated into `build/crazygames-covers/` by:
+  logos. The portal puts its badges ("New", "Hot", "Updated") over each
+  cover's top-left corner, and the dashboard marks that zone on an upload:
+  the title stays out of it, and the script fails if it does not (its
+  `BADGE_*` constants). Generated into `build/crazygames-covers/` by:
   ```
   godot\Godot_v4.7-stable_win64_console.exe --rendering-method gl_compatibility --path . --script res://tools/make_crazygames_covers.gd
   ```
