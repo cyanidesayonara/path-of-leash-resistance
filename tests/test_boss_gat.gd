@@ -418,6 +418,27 @@ func _run() -> void:
 	m.dog.global_position = keep_dog
 	gat.state = BG.State.PURR
 
+	# a retreat reaches his plinth from anywhere in the square, the bollards,
+	# kiosk and hydrant round it included (one wedged him for minutes)
+	var wedged: Array[String] = []
+	for dx in range(-400, 401, 100):
+		for dy in range(100, 901, 100):
+			gat.transition_to(BG.State.RETREAT)
+			gat.pos = BG.PEDESTAL_POS + Vector2(dx, dy)
+			gat._push_from_solids(true)
+			gat.retreat_seen = gat.pos
+			var from: Vector2 = gat.pos
+			var t := 0.0
+			while t < 12.0 and gat.pos.distance_to(BG.PEDESTAL_POS) > 1.0:
+				gat.pos = gat.pos.move_toward(gat.retreat_goal(), BG.RETREAT_SPEED / 60.0)
+				gat._push_from_solids(true)
+				gat._watch_retreat(1.0 / 60.0)
+				t += 1.0 / 60.0
+			if gat.pos.distance_to(BG.PEDESTAL_POS) > 1.0:
+				wedged.append("%s (stopped at %s)" % [from.round(), gat.pos.round()])
+	_check(wedged.is_empty(), "a retreat gets home from all of the square: wedged from %s" % [wedged])
+	gat.state = BG.State.PURR
+
 	_check(game.persist == false, "no save was written")
 	m.queue_free()
 	await process_frame

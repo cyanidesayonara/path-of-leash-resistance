@@ -23,7 +23,7 @@ extends RefCounted
 const SOFT_WEAR := true
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["cam_lean", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_live", "draw_overhead", "draw_threshold", "grass_blocked", "hush_banner", "idle_status", "is_lamp", "on_bark", "surface", "tick", "tree_kind", "urgent_status"]
+const HOOKS := ["cam_lean", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_live", "draw_overhead", "draw_threshold", "grass_blocked", "hush_banner", "idle_status", "is_lamp", "keep_out", "on_bark", "surface", "tick", "tree_kind", "urgent_status"]
 
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -274,6 +274,12 @@ static func tick(m: Node2D, delta: float) -> void:
 	if m.mamut != null:
 		m.mamut.tick_state(delta)
 	_tick_birds(m, delta)
+
+
+# after the leash solve: nobody stands inside the mammoth
+static func keep_out(m: Node2D) -> void:
+	if m.mamut != null:
+		m.mamut.keep_out()
 
 
 static func on_bark(m: Node2D, pos: Vector2) -> bool:

@@ -199,6 +199,16 @@ var main: Node2D = null
 var pos: Vector2 = START_PLINTH
 var face_dir := Vector2.DOWN
 var stance := Vector2.DOWN      # which way his feet are planted
+# going home: the bollards, kiosk and hydrant round his plinth wedged a
+# straight line home for minutes (the boss bot, 2026-12-15), so a stalled
+# retreat backs straight down clear of them, crosses to the lane in front of
+# the plinth and walks up it
+const RETREAT_CLEAR_Y := -4350.0
+const RETREAT_LANE_X := 608.0
+const RETREAT_STALL_S := 0.5
+var retreat_path: Array[Vector2] = []
+var retreat_seen := Vector2.ZERO
+var retreat_check := 0.0
 var look_dir := Vector2.DOWN    # which way his head is
 var gait := 0.0                 # how far he has walked, for his paws
 var gait_from := Vector2.ZERO
@@ -714,6 +724,9 @@ func transition_to(new_state: State) -> void:
 			_burst(pos + face_dir * 40.0, 14, Color(1.0, 0.9, 0.45), 180.0, 380.0, 2.5, 0.35, true)
 		State.RETREAT:
 			_crowd_shout(CHEERS)
+			retreat_path.clear()
+			retreat_seen = pos
+			retreat_check = RETREAT_STALL_S
 		State.ROAR:
 			pos = PEDESTAL_POS
 			face_dir = Vector2.DOWN
@@ -874,6 +887,28 @@ func _push_from_solids(skip_pedestal: bool = true) -> void:
 			break
 	pos.x = clampf(pos.x, CORRIDOR_L + 60.0, CORRIDOR_R - 60.0)
 	pos.y = maxf(pos.y, PEDESTAL_POS.y)
+
+
+# where a retreat is heading this frame: the lane first once he has stalled
+func retreat_goal() -> Vector2:
+	while not retreat_path.is_empty() and pos.distance_to(retreat_path[0]) < 14.0:
+		retreat_path.pop_front()
+	return PEDESTAL_POS if retreat_path.is_empty() else retreat_path[0]
+
+
+func _watch_retreat(delta: float) -> void:
+	retreat_check -= delta
+	if retreat_check > 0.0:
+		return
+	retreat_check = RETREAT_STALL_S
+	if pos.distance_to(retreat_seen) < RETREAT_SPEED * RETREAT_STALL_S * 0.25:
+		# stalled: the way round, or (stalled on that) straight home again
+		if retreat_path.is_empty():
+			retreat_path = [Vector2(pos.x, maxf(pos.y, RETREAT_CLEAR_Y)),
+				Vector2(RETREAT_LANE_X, RETREAT_CLEAR_Y)]
+		else:
+			retreat_path.clear()
+	retreat_seen = pos
 
 
 # His bulk comes round at `rate`; his feet come with it.
@@ -1291,12 +1326,14 @@ func tick_state(delta: float) -> void:
 				transition_to(State.PROWL)
 
 		State.RETREAT:
+			var goal: Vector2 = retreat_goal()
 			if pos.distance_to(PEDESTAL_POS) > 80.0:
-				_turn(PEDESTAL_POS - pos, TURN_STRIKE, delta)
+				_turn(goal - pos, TURN_STRIKE, delta)
 			else:
 				_turn(Vector2.DOWN, TURN_STRIKE, delta)
-			pos = pos.move_toward(PEDESTAL_POS, RETREAT_SPEED * delta)
+			pos = pos.move_toward(goal, RETREAT_SPEED * delta)
 			_push_from_solids(true)
+			_watch_retreat(delta)
 			update_leg_positions()
 			if pos.distance_to(PEDESTAL_POS) < 1.0:
 				transition_to(State.ROAR)

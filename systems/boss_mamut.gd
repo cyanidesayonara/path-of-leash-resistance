@@ -74,6 +74,12 @@ const LEG_OFFSETS: Array[Vector2] = [
 ]
 const LEG_RADIUS := 20.0
 const BODY_R := 80.0
+# His head and the roots of his tusks, solid like his body: out in front of
+# the body circle, so with only that she could stand on his face (Santtu,
+# 2026-12-15). Drawn at c + f * 50, radius 35, the tusks curling past it; the
+# trunk's tip stays open, a swipe has to reach her.
+const HEAD_AHEAD := 62.0
+const HEAD_R := 46.0
 
 # The arena's own pieces (docs/BOSSES.md, the arenas). The rowboat jetty on
 # the shore: a charge that runs onto its boards breaks through into the lake,
@@ -780,11 +786,12 @@ func tick_state(delta: float) -> void:
 			_turn_to(dog_p, delta)
 			var hy: float = main.human.global_position.y
 			var want_y := clampf(minf(pos.y, hy - LEAD), ARENA_TOP + 110.0, HOLD_Y - 150.0)
-			var against := dog_p.distance_to(pos) < BODY_R + 26.0
+			var against := dog_p.distance_to(pos) < BODY_R + 26.0 or dog_p.distance_to(head_pos()) < HEAD_R + 26.0
 			var spd := CATCH_SPEED if pos.y - want_y > 120.0 else PLOD_SPEED
 			if not against:
 				pos.y = move_toward(pos.y, want_y, spd * delta)
 				pos.x = move_toward(pos.x, clampf(dog_p.x, ARENA_L + 100.0, SHORE_X - 100.0), DRIFT_SPEED * delta)
+			_off_plinth()
 			update_leg_positions()
 			# no attack while his title card is up: the banner under it is hushed,
 			# and the first swipe came with no word of what to do
@@ -863,10 +870,10 @@ func tick_state(delta: float) -> void:
 				transition_to(State.STUNNED)
 				stun_bowled = true
 				return
-			if not charge_hit_done and dog_p.distance_to(pos) < BODY_R + 8.0:
+			if not charge_hit_done and (dog_p.distance_to(pos) < BODY_R + 8.0 or dog_p.distance_to(head_pos()) < HEAD_R + 8.0):
 				charge_hit_done = true
 				main.dog.knocked(charge_dir, "tusks")
-			if main.human.global_position.distance_to(pos) < BODY_R + 8.0:
+			if main.human.global_position.distance_to(pos) < BODY_R + 8.0 or main.human.global_position.distance_to(head_pos()) < HEAD_R + 8.0:
 				main.human.bumped(charge_dir)
 			if fmod(act_t, 0.08) < delta:
 				_burst(pos - charge_dir * 60.0, 2, DUST, 30.0, 90.0, 6.0, 0.5)
@@ -915,8 +922,14 @@ func tick_state(delta: float) -> void:
 		State.CONTENT:
 			trunk_lift = move_toward(trunk_lift, 0.8, delta)
 
+	keep_out()
+
+
+# her and your human out of his body and head, while he is solid to them.
+# Also called after the leash solve (Ciutadella.keep_out), which has the last word.
+func keep_out() -> void:
 	if not main.auto_walk and state in [State.PROWL, State.SWIPE, State.STOMP, State.CHARGE_WARN,
-			State.CHARGE, State.STUNNED, State.SPRAY, State.RETREAT, State.ENRAGE]:
+			State.CHARGE, State.STUNNED, State.SPRAY, State.RETREAT, State.ENRAGE, State.STAND]:
 		_shove_out(main.dog)
 		if not main.human.is_whirling():
 			_shove_out(main.human)
@@ -981,23 +994,63 @@ func last_swipe_warning() -> bool:
 	return state == State.STAND and ls_swipe_cd <= SWIPE_WARN and ls_swipe_cd > 0.0
 
 
+# Prowling, he keeps his body off the plinth: he plodded through its corner
+# (the boss bot, 2026-12-15). A charge, over in a moment, and going home to
+# it still cross it. True if moved.
+const PLINTH_CLEAR := 46.0
+
+
+func _off_plinth() -> bool:
+	var r := Rect2(PLINTH - PLINTH_HALF, PLINTH_HALF * 2.0).grow(PLINTH_CLEAR)
+	if not r.has_point(pos):
+		return false
+	var outs := [pos.x - r.position.x, r.end.x - pos.x, pos.y - r.position.y, r.end.y - pos.y]
+	var k: int = outs.find(outs.min())
+	match k:
+		0: pos.x = r.position.x
+		1: pos.x = r.end.x
+		2: pos.y = r.position.y
+		_: pos.y = r.end.y
+	return true
+
+
+# where his head stands, solid with his body
+func head_pos() -> Vector2:
+	return pos + face_dir * HEAD_AHEAD
+
+
+# out of his body, then out of his head, whichever she is in
 func _shove_out(body: Node2D) -> void:
-	var d: Vector2 = body.global_position - pos
+	_shove_out_of(body, pos, BODY_R)
+	_shove_out_of(body, head_pos(), HEAD_R)
+
+
+func _shove_out_of(body: Node2D, centre: Vector2, radius: float) -> void:
+	var d: Vector2 = body.global_position - centre
 	var l := d.length()
-	if l >= BODY_R:
+	if l >= radius:
 		return
 	var n: Vector2 = d / l if l > 0.5 else Vector2.DOWN
-	var to: Vector2 = pos + n * BODY_R
+	# straight out if that is clear; else the nearest clear way round his edge.
+	# Giving up when straight out was the plinth or a tree left her standing
+	# inside him (the boss bot, 2026-12-15).
+	for k in range(9):
+		var turn := float((k + 1) / 2) * 0.4 * (1.0 if k % 2 == 1 else -1.0)
+		var to: Vector2 = centre + n.rotated(turn) * radius
+		if _clear_for_shove(to):
+			body.global_position = to
+			return
+
+
+func _clear_for_shove(to: Vector2) -> bool:
 	for r: Rect2 in main.solid_rects:
 		if r.grow(14.0).has_point(to):
-			return
+			return false
 	for tr: Vector2 in ARENA_TREES:
 		if to.distance_squared_to(tr) < 30.0 * 30.0:
-			return
+			return false
 	var e: Vector2 = main.walk_edges(to.y)
-	if to.x < e.x + 8.0 or to.x > e.y - 8.0:
-		return
-	body.global_position = to
+	return to.x >= e.x + 8.0 and to.x <= e.y - 8.0
 
 
 func _scatter_pigeons(at: Vector2, r: float) -> void:
@@ -1165,6 +1218,8 @@ func fight_status() -> String:
 			if last_swipe_warning():
 				return I18n.t("boss_mamut_trunk")
 			return I18n.t("boss_wrap_legs") % [legs_tied, LEGS_TO_TIE]
+		State.WRAPPED:
+			return I18n.t("boss_gat_wrapped")
 		State.SAT:
 			return Prompts.fill(I18n.t("boss_mamut_down"))
 	return ""

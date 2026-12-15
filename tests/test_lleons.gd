@@ -167,6 +167,15 @@ func _run() -> void:
 	m.dog.global_position = (boss.lion_a.pos as Vector2) + Vector2(BL.BODY_R + 25.0, 0.0)
 	_ticks(m, 0.05)
 	_check(m.lleons_pincer_dodges == dodges1 + 1, "each pincer can be dodged")
+	# a strike at a spot no lion can reach still ends (one held for minutes)
+	boss.transition_to(BL.State.PROWL)
+	boss._start_pincer()
+	_ticks(m, BL.PINCER_WARN + 0.05)
+	m.dog.global_position = Vector2(640.0, -3600.0)
+	boss.pincer_targets[0] = Vector2(-5000.0, -4300.0)
+	_ticks(m, BL.PINCER_STRIKE_MAX + 0.1)
+	_check(boss.state != BL.State.PINCER_STRIKE, "a strike ends by PINCER_STRIKE_MAX")
+	boss.transition_to(BL.State.PROWL)
 
 	# 4. Phase 1: Roar wind push
 	boss._start_roar()

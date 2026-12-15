@@ -77,6 +77,10 @@ const FILM_WIN := "res://intro/film_lleons_win.gd"
 const PINCER_WARN := 0.85
 const PINCER_SPEED := 250.0
 const PINCER_COOLDOWN := 3.2
+# the strike is over by now whatever: a target by a column or a bench is one a
+# lion pushed out of solids never reaches, and the fight stood in the strike
+# for minutes (the boss bot, 2026-12-15). Two seconds is a long lunge.
+const PINCER_STRIKE_MAX := 2.4
 const ROAR_WARN := 0.80
 const ROAR_DUR := 0.85
 const ROAR_REACH := 290.0
@@ -548,7 +552,8 @@ func _tick_pincer_strike(delta: float) -> void:
 	if _tether_bump_check():
 		return
 	if (held(0) or (lion_a.pos as Vector2).distance_to(pincer_targets[0]) < 8.0) \
-			and (held(1) or (lion_b.pos as Vector2).distance_to(pincer_targets[1]) < 8.0):
+			and (held(1) or (lion_b.pos as Vector2).distance_to(pincer_targets[1]) < 8.0) \
+			or act_t >= PINCER_STRIKE_MAX:
 		transition_to(State.PROWL)
 
 
