@@ -307,8 +307,12 @@ standard as the rest of the game.
    Mamut's snout and El Drac on your human (886, 887), El Gat wedged on the
    way home, Els Lleons' endless pincer (886), chores and phone news over a
    boss's warnings (886, 887). The 1.86 notes are written (Store in three
-   languages, itch). Left: Santtu's hand check of Els Lleons' last stand and
-   El Drac on the landing, then the tag on his word. The CrazyGames covers
+   languages, itch). A third round (every route with a different dog and
+   sky, and the boss bot as Tito in the rain) found nothing to fix. Tagged
+   2026-12-16 (the first tag's CI failed on a stale test, PR 890, and was
+   moved); itch published, Store submitted the same day (certification,
+   publishes on pass), CrazyGames files staged for Santtu's upload. When the
+   Store has it live, move its What's new to "Past What's new". The CrazyGames covers
    were redrawn clear of the badge corner (PR 883) and are uploaded.
    1.85 (tagged 2026-12-14): Done.
 4. **v1.79:** Done. Tagged 2026-12-03 on `e9e19c22` after the third hand-run
