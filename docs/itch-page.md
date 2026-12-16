@@ -240,6 +240,26 @@ Cincuenta y cinco paseos por Barcelona y sus alrededores (El Barri, La Rambla, E
 Teclado, mando o táctil. Un jugador. Sin anuncios, sin compras, sin cuenta. Hecho con Godot por Santtu Nykänen.
 ```
 
+## What's new in 1.86
+
+For a devlog post or the top of the body. Everything since v1.85, from
+changelog.d. The Store's What's new is the short form of this. A polish
+release: no new features, found by two rounds of bots playing every walk
+and fighting every boss with real input.
+
+```
+- You stay on screen: the side walls of every walk stand at the edge of the view. You could run wholly out of sight on the First Walk, El Parc and most open walks, and far out to sea on the seaside walks (the off-leash bay, where the camera follows you, keeps its wide water).
+- Your human gets out of tight spots: wedged between two things, they step out of the gap instead of sliding along one into the other.
+- Els Búnquers: the summit picnic prize no longer stands as a post right by the cannon, where your human walked into the corner and stayed.
+- La Diagonal: the pilones, a bin and a fountain stand between the plane trees, not in the narrow gutter behind them where your human could wedge.
+- El Mamut: his head and tusks are as solid as his body, and a taut leash no longer drags you back onto his snout. He keeps off his own plinth while he prowls.
+- El Drac no longer stands on your human: his body pushes you both aside as he prowls down the stair.
+- El Gat walks home round the bollards, kiosk and hydrant by his plinth instead of wedging between them, and he and La Lleona push you clear even with the leash taut.
+- Els Lleons: a pincer aimed somewhere a lion cannot reach ends after a moment instead of freezing the fight.
+- A boss's warnings keep the banner: no "NATURE CALLS!", no "BURSTING!" and none of your human's phone news while a boss is up. The urge waits until he is beaten.
+- El Mamut's and El Drac's wobbles before the fall say "GOT HIM! STAND BACK".
+```
+
 ## What's new in 1.85
 
 For a devlog post or the top of the body. Everything since v1.84, from

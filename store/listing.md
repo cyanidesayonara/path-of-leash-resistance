@@ -101,12 +101,11 @@ dog walking
 ### What's new in this version
 
 ```
-- Café chairs give way: run into one, haul your human into one or bend the leash round one and it goes over and lets the rope go. Mochi barges them over at a plain run; the others need a turbo run.
-- One visit off the leash a walk: the gate shuts behind you on the way home, and your human points the way.
-- Your human's temper cools on the bench while you play off the leash.
-- Button prompts: the key to press floats over what you can grab, like the rope for a tug of war. Turn them off in the settings.
-- The First Walk's last card goes when you leave the dog park.
-- The version number shows only on the menus and the pause screen.
+- You stay on screen: the walls at the sides of every walk stand at the edge of the view, so you can no longer run out of sight on the First Walk, El Parc or the seaside walks.
+- Your human gets out of tight spots: wedged between two things, they step out of the gap. The corners at Els Búnquers and La Diagonal where they got stuck are gone.
+- Boss fights without the glitches: nobody ends up standing on El Mamut's snout or El Drac's back, El Gat finds his way home round the bollards, and Els Lleons' pincer always ends.
+- A boss's warnings keep the banner: chores and your human's phone news wait until the fight is over.
+- The wobble before a boss goes down says so: "GOT HIM! STAND BACK".
 ```
 
 ### Notes for certification
@@ -207,12 +206,11 @@ passejar gossos
 ### What's new in this version
 
 ```
-- Les cadires de terrassa cedeixen: topa-hi, arrossega-hi el teu humà o doblega-hi la corretja i cauen i deixen anar la corda. La Mochi les tomba corrent sense més; els altres gossos han d'esprintar.
-- Una sola visita sense corretja per passeig: la porta es tanca darrere teu de tornada a casa, i el teu humà t'indica el camí.
-- El mal humor del teu humà es refreda al banc mentre jugues sense corretja.
-- Avisos de botons: la tecla que cal prémer apareix damunt del que pots agafar, com la corda per estirar. Es poden desactivar a les opcions.
-- L'última targeta del Primer Passeig desapareix quan surts del parc de gossos.
-- El número de versió només surt als menús i a la pausa.
+- Ja no surts de la pantalla: les parets dels costats de cada passeig són a la vora de la vista, i ja no pots córrer fora de la vista al Primer Passeig, a El Parc o als passeigs de mar.
+- El teu humà surt dels racons: encallat entre dues coses, en surt. Els racons d'Els Búnquers i La Diagonal on s'encallava ja no hi són.
+- Combats amb els caps sense errors: ningú acaba dret damunt del morro d'El Mamut ni de l'esquena d'El Drac, El Gat troba el camí de tornada entre les pilones i la pinça d'Els Lleons sempre s'acaba.
+- Els avisos del cap es queden la pancarta: les necessitats i les notícies del mòbil del teu humà esperen que acabi el combat.
+- El tentineig abans que caigui un cap ho diu: "ATRAPAT! APARTA'T".
 ```
 
 ## Current listing (es-ES)
@@ -297,12 +295,11 @@ pasear perros
 ### What's new in this version
 
 ```
-- Las sillas de terraza ceden: choca con una, arrastra a tu humano contra ella o dobla la correa a su alrededor y se cae y suelta la cuerda. Mochi las tumba corriendo sin más; los demás perros tienen que esprintar.
-- Una sola visita sin correa por paseo: la puerta se cierra a tu espalda de vuelta a casa, y tu humano te indica el camino.
-- El mal humor de tu humano se enfría en el banco mientras juegas sin correa.
-- Avisos de botones: la tecla que hay que pulsar aparece sobre lo que puedes agarrar, como la cuerda para tirar. Se pueden desactivar en las opciones.
-- La última tarjeta del Primer Paseo desaparece al salir del parque para perros.
-- El número de versión solo aparece en los menús y en la pausa.
+- Ya no te sales de la pantalla: las paredes de los lados de cada paseo están al borde de la vista, y ya no puedes correr fuera de la vista en el Primer Paseo, en El Parc o en los paseos junto al mar.
+- Tu humano sale de los rincones: atascado entre dos cosas, sale del hueco. Los rincones de Els Búnquers y La Diagonal donde se atascaba ya no están.
+- Combates con jefes sin fallos: nadie acaba de pie sobre el morro de El Mamut ni el lomo de El Drac, El Gat encuentra el camino de vuelta entre los bolardos y la pinza de Els Lleons siempre termina.
+- Los avisos del jefe se quedan la pancarta: las necesidades y las noticias del móvil de tu humano esperan a que acabe el combate.
+- El tambaleo antes de que caiga un jefe lo dice: "¡ATRAPADO! APÁRTATE".
 ```
 
 ## Properties
@@ -421,6 +418,17 @@ changed since the icon was last generated, so the icon is as it was.
 ## Past What's new
 
 As submitted, newest first. The current one is in "Current listing".
+
+### What's new in 1.85 (tagged 2026-12-14)
+
+```
+- Café chairs give way: run into one, haul your human into one or bend the leash round one and it goes over and lets the rope go. Mochi barges them over at a plain run; the others need a turbo run.
+- One visit off the leash a walk: the gate shuts behind you on the way home, and your human points the way.
+- Your human's temper cools on the bench while you play off the leash.
+- Button prompts: the key to press floats over what you can grab, like the rope for a tug of war. Turn them off in the settings.
+- The First Walk's last card goes when you leave the dog park.
+- The version number shows only on the menus and the pause screen.
+```
 
 ### What's new in 1.84 (tagged 2026-12-14)
 

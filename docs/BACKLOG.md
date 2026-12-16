@@ -10,7 +10,7 @@ awaits acceptance.
 Each item says what done looks like. "Checks" are machine checks that must
 pass; "Feel" is what Santtu plays to accept it.
 
-Last updated 2026-12-14.
+Last updated 2026-12-16.
 
 ## Now: the core mechanics to the standard of the rest (1.83, 1.84)
 
@@ -299,20 +299,18 @@ standard as the rest of the game.
 
 ## Next: finish and ship
 
-3. **1.85 final review (2026-12-14), then halt:** the walk bot over all 55
-   walks finished 46 of the 50 that are not boss walks (40 in review 2);
-   shouts 3.8 a minute, pops 23, texts on screen 2.25, combo past x1 on 41.
-   The leash audit: 168 whirls, all the right way, 167 flings, your human
-   clear of the post after 165. The bot's long stalls (L'Horta 54 s, El
-   Mercat 28, L'Estació 26, Plaça Reial 19) are it steering straight up the
-   middle into a hedge, a stall, the platform barrier and the fountain; your
-   human was never stuck there, so the way round is open. Fixed from
-   Santtu's First Walk: patience cools on the bench, one visit off the
-   leash (the gate shuts behind them), the park card ends on leaving, and
-   button prompts over what she can grab (PR 878). The version label shows
-   only on the menus and pause now. Left: regenerate the website's images
-   (`tools/site_media.sh`) once that lands, as every walk shot says "dev";
-   then the 1.85 notes, and the tag on Santtu's word.
+3. **v1.86, polish only (2026-12-15/16):** the third review,
+   `docs/grand-review-3.md`. Two rounds of the walk bot on every walk with
+   seven odd routes (`--route=`), and the new boss bot (`tools/boss_bot.gd`)
+   fighting each boss with real input. Fixed: off screen at the sides of most
+   walks (PR 885), traps at Els Búnquers and La Diagonal (885), her on El
+   Mamut's snout and El Drac on your human (886, 887), El Gat wedged on the
+   way home, Els Lleons' endless pincer (886), chores and phone news over a
+   boss's warnings (886, 887). The 1.86 notes are written (Store in three
+   languages, itch). Left: Santtu's hand check of Els Lleons' last stand and
+   El Drac on the landing, then the tag on his word. The CrazyGames covers
+   were redrawn clear of the badge corner (PR 883) and are uploaded.
+   1.85 (tagged 2026-12-14): Done.
 4. **v1.79:** Done. Tagged 2026-12-03 on `e9e19c22` after the third hand-run
    full CI came back green, released to itch and committed to the Store
    (live on the Store 2026-12-03). The first two
