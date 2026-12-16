@@ -419,6 +419,16 @@ changed since the icon was last generated, so the icon is as it was.
 
 As submitted, newest first. The current one is in "Current listing".
 
+### What's new in 1.86 (tagged 2026-12-16, live by 2026-12-16)
+
+```
+- You stay on screen: the walls at the sides of every walk stand at the edge of the view, so you can no longer run out of sight on the First Walk, El Parc or the seaside walks.
+- Your human gets out of tight spots: wedged between two things, they step out of the gap. The corners at Els Búnquers and La Diagonal where they got stuck are gone.
+- Boss fights without the glitches: nobody ends up standing on El Mamut's snout or El Drac's back, El Gat finds his way home round the bollards, and Els Lleons' pincer always ends.
+- A boss's warnings keep the banner: chores and your human's phone news wait until the fight is over.
+- The wobble before a boss goes down says so: "GOT HIM! STAND BACK".
+```
+
 ### What's new in 1.85 (tagged 2026-12-14)
 
 ```

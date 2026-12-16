@@ -311,8 +311,8 @@ standard as the rest of the game.
    sky, and the boss bot as Tito in the rain) found nothing to fix. Tagged
    2026-12-16 (the first tag's CI failed on a stale test, PR 890, and was
    moved); itch published, Store submitted the same day (certification,
-   publishes on pass), CrazyGames files staged for Santtu's upload. When the
-   Store has it live, move its What's new to "Past What's new". The CrazyGames covers
+   publishes on pass; live 2026-12-16), CrazyGames files staged for
+   Santtu's upload. The CrazyGames covers
    were redrawn clear of the badge corner (PR 883) and are uploaded.
    1.85 (tagged 2026-12-14): Done.
 4. **v1.79:** Done. Tagged 2026-12-03 on `e9e19c22` after the third hand-run
