@@ -67,6 +67,18 @@ played, what they found and what is left. The first two reviews are
 
 No script error in any of the 880 bot walks or 70 boss fights.
 
+## Round three, before the tag
+
+Every route again on main after PR 887, each with a dog and a sky the first
+two rounds never used (Pipa in rain, Mochi in snow, Bruna in a storm, Tito in
+a gale, Perla in fog, Duna in drizzle, Millie in calima, Pipa in clear), and
+the boss bot fighting all five bosses three times as Tito in the rain. 440
+walks and 15 fights, no script error. More walks lost in rain and storm (the
+bot does not dodge a chase or keep the phone dry), none of it a bug. Two
+stalls replayed alone: Poble Sec's is the bot pulling straight into the
+stage, La Eixample's did not come back. El Gat's 15.7 s off screen came back
+as 0.1 s alone (his wake card). Nothing to fix.
+
 ## What the bots get wrong (not bugs)
 
 - On every boss walk the walk bot never fights, so your human waits at the
