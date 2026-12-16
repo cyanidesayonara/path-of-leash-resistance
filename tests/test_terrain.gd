@@ -13,7 +13,11 @@ extends SceneTree
 
 const Surfaces := preload("res://world/surfaces.gd")
 const OPEN_WALKS := ["barri", "park", "trail", "beach", "tutorial"]
-const EDGE := 100.0
+# the side walls' inner faces are the view's edges since 1.86
+# (world/level_build.gd VIEW_L, VIEW_R; preloading it here fails to compile
+# without the Game autoload): sample inside them
+const EDGE := 140.0
+const EDGE_R := 1140.0
 
 var checks := 0
 var failures: Array[String] = []
@@ -57,7 +61,7 @@ func _run() -> void:
 		var y: float = m.START_Y - 20.0
 		while y > m.GATE_Y + 20.0:
 			var x := EDGE
-			while x < 1280.0 - EDGE:
+			while x < EDGE_R:
 				var p := Vector2(x, y)
 				if _natural(m.surface_at(p)):
 					natural += 1
