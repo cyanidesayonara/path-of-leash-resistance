@@ -15,6 +15,11 @@ collision; repo renamed to match.)
 Core design pillars, roadmap, and open questions live in `PROJECT.md`. Read it
 before proposing features.
 
+The series (this game, PoLR 2 and the Roblox spinoff Leash Party) shares one
+identity: the logo, Millie, your human, the palette, the fonts and the voice.
+`docs/SERIES.md` is its master copy: change it here first, then copy it into
+the other two repos the same day.
+
 **What to work on next is `docs/BACKLOG.md`**, one ordered list with what
 done looks like for each item. Read it at the start of a session, take the
 top item you can, and update it in the same pull request that finishes or
