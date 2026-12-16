@@ -111,7 +111,7 @@ dog walking
 ### Notes for certification
 
 ```
-Update 1.84: solid grindable ledges, hop input buffer and paw-dust feedback, stronger grind balance steering, full combo trick coverage for rails/brink saves/close calls/Duna bench leaps, dedicated First Walk hop lesson and snappier pacing, faster human patience recovery and quicker furniture-snag heave, and off-leash hop arc fix; no new walks (55 total). Update 1.83: a hop button, ground signs for moods and your human's patience, combos from dodges and dog business, a reworked First Walk, fairer early walks, leashes that let go of furniture, stuck spots fixed and less text on screen; no new walks (55 total). No change to capabilities, network use or data handling since 1.55.
+Update 1.86: polish only: the player can no longer run off the sides of the screen, spots where your human got stuck are fixed, and the five boss fights no longer let the dog or the human stand inside a boss or leave a boss stuck; no new walks (55 total). Update 1.85: cafe chairs that topple when the leash catches them, one off-leash visit per walk, and button prompts over what the dog can grab (can be turned off in the options); no new walks (55 total). Update 1.84: solid grindable ledges, a hop input buffer, a First Walk hop lesson and faster recovery of the human's patience; no new walks (55 total). No change to capabilities, network use or data handling since 1.55.
 
 Path of Leash Resistance is a single-player Win32 desktop game built with the Godot engine (4.7), packaged as MSIX.
 
