@@ -167,6 +167,10 @@ func _run() -> void:
 	m.dog.global_position = (boss.lion_a.pos as Vector2) + Vector2(BL.BODY_R + 25.0, 0.0)
 	_ticks(m, 0.05)
 	_check(m.lleons_pincer_dodges == dodges1 + 1, "each pincer can be dodged")
+	# your human's phone news keeps off the banner while the lions are up
+	m.owner_news_cd = 0.0
+	m.owner_news("FILMING! STOPPED")
+	_check(m.owner_news_cd == 0.0, "no phone news over a boss's warnings")
 	# a strike at a spot no lion can reach still ends (one held for minutes)
 	boss.transition_to(BL.State.PROWL)
 	boss._start_pincer()

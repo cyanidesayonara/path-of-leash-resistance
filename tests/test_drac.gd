@@ -98,6 +98,20 @@ func _run() -> void:
 	_ticks(m, BD.TAIL_WARN + 0.05)
 	_check(m.drac_dodges == 1 and dr.hp < hp0, "a dodged whip wears him down")
 
+	# nobody stands on his back: your human waiting where he prowls is put
+	# out of his trunk after the leash has had its say
+	dr.transition_to(BD.State.PROWL)
+	var keep_pos: Vector2 = dr.pos
+	dr.pos = Vector2(640.0, -800.0)
+	dr.face_dir = Vector2.DOWN
+	m.human.global_position = dr.pos + Vector2(4.0, 10.0)
+	m.walk_mod.keep_out(m)
+	var clear := true
+	for c: Array in BD.TRUNK:
+		if m.human.global_position.distance_to(dr.pos + dr.face_dir * float(c[0])) < float(c[1]) - 0.5:
+			clear = false
+	_check(clear, "your human is put off his trunk")
+	dr.pos = keep_pos
 	dr.transition_to(BD.State.PROWL)
 	dr.tail_cd = 99.0
 	dr.jet_cd = 0.0

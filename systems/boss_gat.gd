@@ -33,7 +33,7 @@ extends RefCounted
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
 const CityRoofs := preload("res://world/city_roofs.gd")
-const HOOKS := ["cam_lean", "draw_edge_layer", "draw_live", "draw_overhead", "hush_banner", "idle_status", "night_fronts", "night_lights", "on_bark", "surface", "tick", "urgent_status"]
+const HOOKS := ["cam_lean", "draw_edge_layer", "draw_live", "draw_overhead", "hush_banner", "idle_status", "keep_out", "night_fronts", "night_lights", "on_bark", "surface", "tick", "urgent_status"]
 
 
 const NightFronts := preload("res://world/night_fronts.gd")
@@ -1365,6 +1365,12 @@ func tick_state(delta: float) -> void:
 	# solid off his plinths, where the plinth itself keeps walkers off. The
 	# autowalk bot cannot fight him and is not held, so he would stand in
 	# its way in the plaça for ever: to the bot he is a ghost.
+	push_clear()
+
+
+# Also called after the leash solve (the keep_out hook), which has the last
+# word: shoved only before it, a taut leash pulled them back into him.
+func push_clear() -> void:
 	if not main.auto_walk and state in [State.PROWL, State.SWAT, State.POUNCE_WARN, State.SKID,
 			State.STUNNED, State.RETREAT, State.ENRAGE, State.YARN] \
 			or (not main.auto_walk and state == State.AWAKEN and act_t >= AWAKEN_TIME - 0.2):
@@ -1794,6 +1800,11 @@ static func tick(m: Node2D, delta: float) -> void:
 	if m.lvl != "raval" or m.boss_gat == null:
 		return
 	m.boss_gat.tick_state(delta)
+
+
+static func keep_out(m: Node2D) -> void:
+	if m.lvl == "raval" and m.boss_gat != null:
+		m.boss_gat.push_clear()
 
 
 static func on_bark(m: Node2D, pos: Vector2) -> void:

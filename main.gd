@@ -7021,10 +7021,14 @@ func _physics_process(delta: float) -> void:
 	_prof("combo, challenge")
 	owner_news_cd = maxf(0.0, owner_news_cd - delta)
 	# the banner shows live countdowns (slack left, fetch timer, chase), and
-	# _update_hud is otherwise event-driven, so those would sit frozen
-	if call_active or chase_active or phase == "freedom":
+	# _update_hud is otherwise event-driven, so those would sit frozen. A boss
+	# fight too, and the frame after it: a chore line from just before he woke
+	# sat over his warnings (the boss bot, 2026-12-15)
+	var boss_now := boss_up()
+	if call_active or chase_active or phase == "freedom" or boss_now or _hud_boss:
 		_update_hud()
 		_prof("hud")
+	_hud_boss = boss_now
 	_tick_mood(delta)
 	_prof("mood")
 	_tick_teeter(delta)
@@ -7474,6 +7478,12 @@ func owner_news(line: String) -> void:
 	# seconds, so without a floor this would be a running commentary rather
 	# than a signal.
 	if not started or frozen or dog == null:
+		return
+	# a boss's warnings own that spot: "FILMING! STOPPED" over "PINCER ATTACK!"
+	# was the one line read (the boss bot's sheets, 2026-12-15). His bubble
+	# still says it over his head. A chase keeps it: your human stopping is
+	# the news there.
+	if boss_up():
 		return
 	if owner_news_cd > 0.0:
 		return
@@ -11610,6 +11620,14 @@ func _bodily(delta: float) -> void:
 func under_pressure() -> bool:
 	if phase == "home" and chase_active and chase_sweeper != null:
 		return true
+	return boss_up()
+
+
+var _hud_boss := false
+
+
+# a boss is awake and not yet beaten
+func boss_up() -> bool:
 	return (boss_gat != null and boss_gat.in_fight()) or (mamut != null and mamut.in_fight()) \
 		or (drac != null and drac.in_fight()) or (lleons != null and lleons.in_fight()) \
 		or (lleona != null and lleona.in_fight())
