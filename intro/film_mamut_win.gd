@@ -145,34 +145,9 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 	FilmKit.fades(c, t_real)
 
 
-# The Ciutadella park in the morning: pale blue sky, far trees, boating lake, lawn and path
+# The Ciutadella park in the morning, as in the boss film (FilmMamut.ciutadella)
 static func _park(c: CanvasItem, t: float) -> void:
-	IntroKit.vgrad(c, Rect2(-1600, -900.0, 4600, 1000.0 + 200.0), Color(0.62, 0.80, 0.94), Color(0.96, 0.90, 0.78))
-	# The far tree line
-	for i in range(16):
-		var tx := -1500.0 + float(i) * 280.0
-		var ty := 170.0 + sin(float(i) * 1.7) * 30.0
-		c.draw_circle(Vector2(tx, ty), 150.0, Color(0.30, 0.48, 0.30))
-		c.draw_circle(Vector2(tx + 60.0, ty - 50.0), 100.0, Color(0.36, 0.56, 0.34))
-	# The boating lake
-	c.draw_rect(Rect2(-1600, 300.0, 4600, 170.0), WATER)
-	for i in range(30):
-		var wx := -1500.0 + float(i) * 150.0 + sin(t * 0.8 + float(i)) * 10.0
-		c.draw_line(Vector2(wx, 340.0 + float(i % 3) * 40.0), Vector2(wx + 60.0, 340.0 + float(i % 3) * 40.0),
-			Color(0.70, 0.86, 0.94, 0.6), 4.0)
-
-	# The lawn and gravel path
-	c.draw_rect(Rect2(-1600, 470.0, 4600, FEET - 470.0 + 10.0), LAWN)
-	c.draw_rect(Rect2(-1600, FEET - 40.0, 4600, 600.0), GRAVEL)
-	for px in range(-20, 40):
-		c.draw_circle(Vector2(float(px) * 77.0 + float(px % 3) * 13.0, FEET + 20.0 + float(px % 4) * 26.0),
-			4.0, GRAVEL.darkened(0.15))
-
-	# Plane tree at the far right
-	c.draw_line(Vector2(1180.0, FEET), Vector2(1170.0, 60.0), Color(0.62, 0.58, 0.48), 46.0)
-	for k in range(5):
-		c.draw_circle(Vector2(1170.0 + float(k % 2) * 10.0, 160.0 + float(k) * 90.0), 12.0, Color(0.80, 0.78, 0.66))
-	c.draw_circle(Vector2(1170.0, 0.0), 230.0, Color(0.34, 0.54, 0.30))
+	FilmMamut.ciutadella(c, t)
 
 
 static func _plinth(c: CanvasItem, _t: float) -> void:

@@ -116,7 +116,14 @@ static func _park(c: CanvasItem, t: float, rain: float) -> void:
 	# one smooth gradient: flat bands showed their steps
 	IntroKit.vgrad(c, Rect2(-1800, -900.0, 4800, 1340.0 + 170.0),
 		Color(0.46, 0.52, 0.58).darkened(0.18 * rain), Color(0.70, 0.72, 0.72).darkened(0.18 * rain))
-	# the far shore: low blocks and the three chimneys
+	# low storm cloud rolling in over the far shore, darker as the rain comes
+	var cloud := Color(0.36, 0.40, 0.46).darkened(0.2 * rain)
+	for i in range(16):
+		var cx := -1700.0 + float(i) * 300.0 + fposmod(t * 12.0, 300.0)
+		var cy := 80.0 + sin(float(i) * 1.7) * 40.0
+		c.draw_colored_polygon(MillieSide.ellipse(Vector2(cx, cy), Vector2(220.0, 70.0 + float(i % 3) * 20.0)),
+			Color(cloud, 0.55))
+	# the far shore: low blocks and the three chimneys, banded at their tops
 	var far := Color(0.52, 0.56, 0.60).darkened(0.1 * rain)
 	var x := -1700.0
 	var k := 0
@@ -129,21 +136,71 @@ static func _park(c: CanvasItem, t: float, rain: float) -> void:
 	for cx: float in [1060.0, 1150.0, 1240.0]:
 		c.draw_colored_polygon(PackedVector2Array([Vector2(cx - 22.0, 420.0), Vector2(cx - 13.0, -200.0),
 			Vector2(cx + 13.0, -200.0), Vector2(cx + 22.0, 420.0)]), far.darkened(0.12))
+		for band in range(2):
+			c.draw_rect(Rect2(cx - 14.5 + float(band) * 0.6, -170.0 + float(band) * 40.0, 29.0 - float(band) * 1.2, 14.0),
+				Color(0.72, 0.36, 0.30).darkened(0.1 * rain))
 		c.draw_rect(Rect2(cx - 15.0, 200.0, 30.0, 10.0), far.lightened(0.12))
-	# the embankment wall, with its rail along the top
+	# rain haze between the far shore and the nearer blocks
+	IntroKit.vgrad(c, Rect2(-1800, 200.0, 4800, 220.0), Color(0.70, 0.74, 0.76, 0.0), Color(0.70, 0.74, 0.76, 0.35 + 0.15 * rain))
+	# the nearer blocks of flats just over the wall, windows in rows
+	var mid := Color(0.44, 0.46, 0.50).darkened(0.12 * rain)
+	x = -1760.0
+	k = 0
+	while x < 2900.0:
+		var w := 150.0 + fmod(float(k) * 53.0, 90.0)
+		var h := 50.0 + fmod(float(k) * 71.0, 60.0)
+		var top := WALL_TOP - 24.0 - h
+		c.draw_rect(Rect2(x, top, w - 12.0, h + 30.0), mid)
+		var wy := top + 14.0
+		while wy < WALL_TOP - 30.0:
+			var wx := x + 12.0
+			while wx < x + w - 30.0:
+				var lit := posmod(int(wx * 0.37 + wy * 1.3), 7) == 0
+				c.draw_rect(Rect2(wx, wy, 12.0, 10.0), Color(1.0, 0.84, 0.55, 0.8) if lit else mid.darkened(0.25))
+				wx += 24.0
+			wy += 22.0
+		x += w
+		k += 1
+	# the embankment wall, with its rail along the top, streaked by rain
 	c.draw_rect(Rect2(-1800, WALL_TOP, 4800, FEET - 60.0 - WALL_TOP), CONCRETE)
 	c.draw_rect(Rect2(-1800, WALL_TOP, 4800, 12), CONCRETE.lightened(0.15))
+	for st in range(40):
+		var sx := -1700.0 + float(st) * 117.0 + fmod(float(st) * 37.0, 60.0)
+		var sl := 40.0 + fmod(float(st) * 53.0, 110.0)
+		IntroKit.vgrad(c, Rect2(sx, WALL_TOP + 12.0, 10.0 + float(st % 3) * 6.0, sl),
+			Color(0.30, 0.32, 0.30, 0.22), Color(0.30, 0.32, 0.30, 0.0))
 	for px in range(-16, 29):
 		c.draw_line(Vector2(float(px) * 170.0, WALL_TOP + 12.0), Vector2(float(px) * 170.0, FEET - 60.0), CONCRETE.darkened(0.12), 3.0)
+	# a tag or two in the river's colours, faded by the weather, and a drain
+	for g: Array in [[-420.0, Color(0.85, 0.30, 0.50)], [360.0, Color(0.20, 0.62, 0.66)], [1580.0, Color(0.95, 0.70, 0.22)]]:
+		var gx: float = g[0]
+		var gc: Color = Color(g[1], 0.5)
+		var pts := PackedVector2Array()
+		for i in range(9):
+			pts.append(Vector2(gx + float(i) * 18.0, WALL_TOP + 70.0 + sin(float(i) * 1.9 + gx) * 22.0))
+		c.draw_polyline(pts, gc, 9.0)
+		c.draw_polyline(pts, Color(1, 1, 1, 0.25), 2.5)
+	var drain := Vector2(-760.0, FEET - 100.0)
+	c.draw_circle(drain, 22.0, CONCRETE.darkened(0.3))
+	c.draw_circle(drain, 15.0, Color(0.10, 0.12, 0.14))
+	if rain > 0.3:
+		c.draw_line(drain + Vector2(0, 10), drain + Vector2(4, 40), Color(PALE, 0.7 * rain), 6.0)
 	c.draw_line(Vector2(-1800, WALL_TOP - 24.0), Vector2(3000, WALL_TOP - 24.0), INK, 3.0)
 	for px in range(-36, 60):
 		c.draw_line(Vector2(float(px) * 80.0, WALL_TOP - 24.0), Vector2(float(px) * 80.0, WALL_TOP), INK, 2.0)
-	# the flood plain's grass and its gravel path
+	# the flood plain's grass and its gravel path, puddles filling as it rains
 	c.draw_rect(Rect2(-1800, FEET - 60.0, 4800, BANK - FEET + 70.0), GRASS)
-	c.draw_rect(Rect2(-1800, FEET - 22.0, 4800, 40.0), Color(0.74, 0.68, 0.56))
+	c.draw_rect(Rect2(-1800, FEET - 22.0, 4800, 40.0), Color(0.74, 0.68, 0.56).darkened(0.15 * rain))
+	for pd in range(12):
+		var pdx := -1500.0 + float(pd) * 390.0 + fmod(float(pd) * 97.0, 140.0)
+		var pr := Vector2(40.0 + float(pd % 3) * 18.0, 6.0) * (0.5 + 0.5 * rain)
+		c.draw_colored_polygon(MillieSide.ellipse(Vector2(pdx, FEET - 4.0), pr), Color(0.56, 0.62, 0.66, 0.8))
+		c.draw_line(Vector2(pdx - pr.x * 0.5, FEET - 6.0), Vector2(pdx + pr.x * 0.2, FEET - 6.0), Color(1, 1, 1, 0.4), 2.0)
 	for px in range(-40, 70):
 		var gx := float(px) * 70.0 + fmod(float(px) * 23.0, 30.0)
-		c.draw_line(Vector2(gx, FEET - 60.0), Vector2(gx + 6.0, FEET - 74.0), GRASS.darkened(0.2), 3.0)
+		var tuft := GRASS.darkened(0.2) if px % 2 == 0 else GRASS.lightened(0.1)
+		c.draw_line(Vector2(gx, FEET - 60.0), Vector2(gx + 6.0, FEET - 74.0), tuft, 3.0)
+		c.draw_line(Vector2(gx + 4.0, FEET - 60.0), Vector2(gx - 2.0, FEET - 70.0), tuft, 2.0)
 	# the warning light: amber, flashing from when she hears the siren
 	var pole := Vector2(980.0, FEET - 50.0)
 	c.draw_rect(Rect2(pole.x - 5.0, pole.y - 320.0, 10.0, 320.0), INK)

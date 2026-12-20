@@ -124,28 +124,17 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 	FilmKit.fades(c, t_real)
 
 
-# the park in the morning: a pale sky, the far trees, the boating lake with a
-# rowing boat that rocks at the thump, the lawn and its gravel path
+# the park in the morning (ciutadella), with a rowing boat on the lake that
+# rocks at the thump
 static func _park(c: CanvasItem, t: float) -> void:
-	IntroKit.vgrad(c, Rect2(-1600, -900.0, 4600, 1000.0 + 200.0), Color(0.62, 0.80, 0.94), Color(0.96, 0.90, 0.78))
-	# the far tree line
-	for i in range(16):
-		var tx := -1500.0 + float(i) * 280.0
-		var ty := 170.0 + sin(float(i) * 1.7) * 30.0
-		c.draw_circle(Vector2(tx, ty), 150.0, Color(0.30, 0.48, 0.30))
-		c.draw_circle(Vector2(tx + 60.0, ty - 50.0), 100.0, Color(0.36, 0.56, 0.34))
-	# the lake
-	c.draw_rect(Rect2(-1600, 300.0, 4600, 170.0), WATER)
-	for i in range(30):
-		var wx := -1500.0 + float(i) * 150.0 + sin(t * 0.8 + float(i)) * 10.0
-		c.draw_line(Vector2(wx, 340.0 + float(i % 3) * 40.0), Vector2(wx + 60.0, 340.0 + float(i % 3) * 40.0),
-			Color(0.70, 0.86, 0.94, 0.6), 4.0)
+	ciutadella(c, t)
 	# the rowing boat, rocking harder at the thump; the oar dropped at the trumpet
 	var rock := sin(t * 2.0) * 3.0 + sin(Anim.span(t, DROP_AT, DROP_AT + 0.8) * PI * 3.0) * 14.0 \
 		* (1.0 - Anim.span(t, DROP_AT + 0.4, DROP_AT + 1.2))
 	# right of the plinth, in shot while the camera holds on him
 	var bx := 420.0
 	var by := 400.0 + rock
+	c.draw_colored_polygon(MillieSide.ellipse(Vector2(bx, 432.0), Vector2(150.0, 8.0)), Color(0.16, 0.30, 0.40, 0.35))
 	c.draw_colored_polygon(PackedVector2Array([Vector2(bx - 120, by - 20), Vector2(bx + 130, by - 20),
 		Vector2(bx + 90, by + 30), Vector2(bx - 90, by + 30)]), Color(0.52, 0.30, 0.18))
 	c.draw_rect(Rect2(bx - 120, by - 26, 250, 10), Color(0.66, 0.42, 0.24))
@@ -154,16 +143,91 @@ static func _park(c: CanvasItem, t: float) -> void:
 	c.draw_circle(Vector2(bx, by - 116), 18.0, Color(0.36, 0.22, 0.12))
 	var oar_drop := Anim.span(t, TRUNK_AT + 0.1, TRUNK_AT + 0.5)
 	c.draw_line(Vector2(bx + 10, by - 60), Vector2(bx + 150, by + 10 + oar_drop * 60.0), Color(0.72, 0.58, 0.36), 7.0)
-	# the lawn, the gravel path along it
-	c.draw_rect(Rect2(-1600, 470.0, 4600, FEET - 470.0 + 10.0), LAWN)
+
+
+# The Ciutadella in the morning, shared with the victory film: a pale sky with
+# a cloud or two, a far tree line soft in the haze with the brick Castell dels
+# Tres Dragons and the Cascada's gilded chariot showing over it, a nearer tree
+# line shaded away from the light, the boating lake with the trees' reflection
+# along its far side, the lawn with a bench and a lamp, the gravel path and its
+# edging stones, and a plane tree up close at the right.
+static func ciutadella(c: CanvasItem, t: float) -> void:
+	IntroKit.vgrad(c, Rect2(-1600, -900.0, 4600, 1000.0 + 200.0), Color(0.62, 0.80, 0.94), Color(0.96, 0.90, 0.78))
+	for cl in range(6):
+		var cx := -1300.0 + float(cl) * 720.0 + fposmod(t * 8.0, 720.0)
+		var cy := -60.0 + float(cl % 3) * 30.0
+		for p in range(4):
+			c.draw_circle(Vector2(cx + float(p) * 46.0, cy - float(p % 2) * 18.0), 40.0 - float(p % 2) * 6.0,
+				Color(1, 1, 1, 0.55))
+	# the far trees in the haze, and what shows over them
+	var haze := Color(0.56, 0.68, 0.62)
+	for i in range(18):
+		var tx := -1600.0 + float(i) * 260.0
+		var ty := 210.0 + sin(float(i) * 1.7) * 26.0
+		c.draw_circle(Vector2(tx, ty), 120.0, haze)
+		c.draw_circle(Vector2(tx + 50.0, ty - 40.0), 80.0, haze.lightened(0.08))
+	var castle := Vector2(920.0, 300.0)
+	c.draw_rect(Rect2(castle.x - 120.0, castle.y - 150.0, 240.0, 170.0), Color(0.72, 0.44, 0.36))
+	for m in range(7):
+		c.draw_rect(Rect2(castle.x - 120.0 + float(m) * 36.0, castle.y - 168.0, 20.0, 20.0), Color(0.72, 0.44, 0.36))
+	c.draw_rect(Rect2(castle.x + 60.0, castle.y - 210.0, 44.0, 70.0), Color(0.70, 0.42, 0.34))
+	for w in range(4):
+		c.draw_rect(Rect2(castle.x - 96.0 + float(w) * 52.0, castle.y - 110.0, 22.0, 40.0), Color(0.40, 0.26, 0.24))
+	var casc := Vector2(1460.0, 210.0)
+	c.draw_rect(Rect2(casc.x - 70.0, casc.y - 60.0, 140.0, 80.0), Color(0.80, 0.74, 0.62))
+	c.draw_colored_polygon(PackedVector2Array([casc + Vector2(-40, -60), casc + Vector2(40, -60), casc + Vector2(10, -140),
+		casc + Vector2(-20, -130)]), Color(0.86, 0.68, 0.24))
+	c.draw_circle(casc + Vector2(-4, -150), 16.0, Color(0.86, 0.68, 0.24))
+	IntroKit.vgrad(c, Rect2(-1600, 60.0, 4600, 260.0), Color(0.86, 0.88, 0.84, 0.0), Color(0.86, 0.88, 0.84, 0.35))
+	# the nearer tree line: crowns lit on their upper left, trunks under them
+	for i in range(16):
+		var tx := -1500.0 + float(i) * 280.0
+		var ty := 200.0 + sin(float(i) * 1.7) * 30.0
+		# a gap in the near trees where the castle stands
+		if absf(tx - castle.x) < 240.0:
+			continue
+		c.draw_line(Vector2(tx + 10.0, ty + 60.0), Vector2(tx + 14.0, 310.0), Color(0.36, 0.30, 0.24), 14.0)
+		c.draw_circle(Vector2(tx, ty), 130.0, Color(0.27, 0.44, 0.28))
+		c.draw_circle(Vector2(tx + 60.0, ty - 50.0), 92.0, Color(0.33, 0.52, 0.31))
+		c.draw_circle(Vector2(tx + 30.0, ty - 80.0), 46.0, Color(0.42, 0.62, 0.36))
+	# the lake: the trees' reflection along its far side, lighter toward us
+	IntroKit.vgrad(c, Rect2(-1600, 300.0, 4600, 170.0), WATER.darkened(0.25), WATER.lightened(0.08))
+	IntroKit.vgrad(c, Rect2(-1600, 300.0, 4600, 50.0), Color(0.20, 0.34, 0.24, 0.55), Color(0.20, 0.34, 0.24, 0.0))
+	for i in range(30):
+		var wx := -1500.0 + float(i) * 150.0 + sin(t * 0.8 + float(i)) * 10.0
+		c.draw_line(Vector2(wx, 340.0 + float(i % 3) * 40.0), Vector2(wx + 60.0, 340.0 + float(i % 3) * 40.0),
+			Color(0.80, 0.92, 0.98, 0.6), 4.0)
+	c.draw_rect(Rect2(-1600, 466.0, 4600, 8.0), Color(0.62, 0.58, 0.50))
+	# the lawn, shaded toward the path; a bench and a lamp on it
+	IntroKit.vgrad(c, Rect2(-1600, 474.0, 4600, FEET - 474.0 + 10.0), LAWN.lightened(0.06), LAWN.darkened(0.12))
+	for g in range(70):
+		var gx := -1550.0 + float(g) * 66.0 + fmod(float(g) * 29.0, 40.0)
+		var gy := 500.0 + fmod(float(g) * 37.0, 90.0)
+		c.draw_line(Vector2(gx, gy), Vector2(gx + 4.0, gy - 10.0), LAWN.darkened(0.22), 3.0)
+		c.draw_line(Vector2(gx + 6.0, gy), Vector2(gx + 2.0, gy - 8.0), LAWN.lightened(0.12), 2.0)
+	for bx: float in [-900.0, 860.0]:
+		c.draw_rect(Rect2(bx, FEET - 100.0, 120.0, 10.0), Color(0.42, 0.28, 0.18))
+		c.draw_rect(Rect2(bx, FEET - 128.0, 120.0, 8.0), Color(0.42, 0.28, 0.18))
+		c.draw_rect(Rect2(bx + 8.0, FEET - 128.0, 6.0, 80.0), INK)
+		c.draw_rect(Rect2(bx + 106.0, FEET - 128.0, 6.0, 80.0), INK)
+	for lx: float in [-300.0, 1700.0]:
+		c.draw_rect(Rect2(lx - 4.0, FEET - 300.0, 8.0, 260.0), INK)
+		c.draw_circle(Vector2(lx, FEET - 306.0), 14.0, INK)
+		c.draw_circle(Vector2(lx, FEET - 306.0), 9.0, Color(0.95, 0.92, 0.80))
+	# the gravel path and its edging
 	c.draw_rect(Rect2(-1600, FEET - 40.0, 4600, 600.0), GRAVEL)
+	c.draw_rect(Rect2(-1600, FEET - 44.0, 4600, 6.0), GRAVEL.darkened(0.25))
 	for px in range(-20, 40):
 		c.draw_circle(Vector2(float(px) * 77.0 + float(px % 3) * 13.0, FEET + 20.0 + float(px % 4) * 26.0), 4.0, GRAVEL.darkened(0.15))
-	# a plane tree up close at the right, its mottled trunk
+		c.draw_circle(Vector2(float(px) * 77.0 + 40.0, FEET + 50.0 + float(px % 3) * 30.0), 3.0, GRAVEL.lightened(0.1))
+	# a plane tree up close at the right, its mottled trunk, its crown lit
 	c.draw_line(Vector2(1180.0, FEET), Vector2(1170.0, 60.0), Color(0.62, 0.58, 0.48), 46.0)
+	c.draw_line(Vector2(1192.0, FEET), Vector2(1184.0, 60.0), Color(0.50, 0.46, 0.38), 16.0)
 	for k in range(5):
 		c.draw_circle(Vector2(1170.0 + float(k % 2) * 10.0, 160.0 + float(k) * 90.0), 12.0, Color(0.80, 0.78, 0.66))
-	c.draw_circle(Vector2(1170.0, 0.0), 230.0, Color(0.34, 0.54, 0.30))
+	c.draw_circle(Vector2(1170.0, 0.0), 230.0, Color(0.30, 0.50, 0.28))
+	c.draw_circle(Vector2(1120.0, -50.0), 150.0, Color(0.36, 0.56, 0.32))
+	c.draw_circle(Vector2(1080.0, -90.0), 70.0, Color(0.44, 0.64, 0.38))
 
 
 static func _plinth(c: CanvasItem, t: float) -> void:

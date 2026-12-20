@@ -97,23 +97,12 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 
 
 # the rambla at night: the deep sky, the facades with lit windows and
-# shopfronts, the palms down the middle, the onlookers at the terraces who
+# shopfronts (intro/film_street.gd), the palms down the middle, the onlookers at the terraces who
 # jump at the thump, the panot paving
 static func _rambla(c: CanvasItem, t: float) -> void:
 	# one smooth gradient: flat bands showed their steps
 	IntroKit.vgrad(c, Rect2(-1600, -900.0, 4600, 1000.0 + 130.0), Color(0.06, 0.06, 0.16), Color(0.20, 0.14, 0.24))
-	var x := -1500.0
-	var k := 0
-	while x < 2800.0:
-		var tone := Color(0.52, 0.40, 0.34).darkened(0.3 + 0.1 * float(k % 3))
-		c.draw_rect(Rect2(x, -200.0 - float(k % 2) * 80.0, 300.0, FEET + 200.0), tone)
-		for fl in range(3):
-			for w in range(2):
-				var win := Rect2(x + 50.0 + float(w) * 120.0, -120.0 + float(fl) * 150.0, 80.0, 100.0)
-				c.draw_rect(win, Color(1.0, 0.80, 0.46) if (k + fl + w) % 3 != 0 else Color(0.14, 0.12, 0.18))
-		c.draw_rect(Rect2(x + 30.0, 330.0, 240.0, 150.0), Color(1.0, 0.86, 0.60, 0.85) if k % 2 == 0 else Color(0.20, 0.18, 0.22))
-		x += 300.0
-		k += 1
+	FilmStreet.facade(c, t, FEET - 40.0, -1600.0, 2800.0, {"light": "night", "shut": 0.2, "seed": 2})
 	# the onlookers at the terraces, jumping at the thump
 	var jump := sin(Anim.span(t, DROP_AT, DROP_AT + 0.4) * PI) * 18.0
 	for i in range(14):
@@ -133,18 +122,22 @@ static func _rambla(c: CanvasItem, t: float) -> void:
 			var tip := Vector2(px + 30.0, 40.0) + Vector2.from_angle(a) * 220.0 + Vector2(0, 60)
 			c.draw_line(Vector2(px + 30.0, 40.0), tip, PALM_LEAF, 14.0)
 	# the paving
-	c.draw_rect(Rect2(-1600, FEET - 40.0, 4600, 600.0), PANOT)
+	# the paving at night, the shops' light pooled on it near the fronts
+	var pave := PANOT.darkened(0.38).lerp(Color(0.16, 0.18, 0.30), 0.25)
+	c.draw_rect(Rect2(-1600, FEET - 40.0, 4600, 600.0), pave)
+	IntroKit.vgrad(c, Rect2(-1600, FEET - 40.0, 4600, 60.0), Color(1.0, 0.82, 0.5, 0.12), Color(1.0, 0.82, 0.5, 0.0))
 	for px in range(-15, 30):
 		c.draw_line(Vector2(float(px) * 90.0, FEET - 40.0), Vector2(float(px) * 90.0 - 40.0, FEET + 200.0),
-			PANOT.darkened(0.12), 2.0)
+			pave.darkened(0.15), 2.0)
 
 
 # the plinth, splitting as he stretches
 static func _plinth(c: CanvasItem, t: float) -> void:
 	var r := Rect2(PLINTH_X - 200.0, PLINTH_TOP, 400.0, FEET - PLINTH_TOP + 10.0)
 	c.draw_rect(r.grow(4.0), INK)
-	c.draw_rect(r, STONE)
-	c.draw_rect(Rect2(r.position, Vector2(r.size.x, 16.0)), STONE.lightened(0.1))
+	# night stone: lit from the street on its top edge, its face in shade
+	IntroKit.vgrad(c, r, STONE.darkened(0.3), STONE.darkened(0.5).lerp(Color(0.16, 0.18, 0.30), 0.3))
+	c.draw_rect(Rect2(r.position, Vector2(r.size.x, 16.0)), STONE.darkened(0.12))
 	if t >= CRACK_AT:
 		c.draw_polyline(PackedVector2Array([Vector2(PLINTH_X - 20.0, PLINTH_TOP), Vector2(PLINTH_X + 10.0, PLINTH_TOP + 40.0),
 			Vector2(PLINTH_X - 16.0, PLINTH_TOP + 80.0), Vector2(PLINTH_X + 24.0, FEET)]), STONE_DARK.darkened(0.3), 5.0)

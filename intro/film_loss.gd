@@ -190,53 +190,12 @@ static func _trotter(c: CanvasItem, pos: Vector2, t: float, extra := {}, face :=
 
 # ------------------------------------------------------------------ places
 
-# an Eixample street side on: stone fronts with shuttered balconies, a
-# shopfront on the ground floor, a lamp, the pavement's top and its kerb face
+# an Eixample street side on in afternoon light (intro/film_street.gd)
 static func _street(c: CanvasItem, t: float) -> void:
 	IntroKit.vgrad(c, Rect2(-1200, -600.0, 3800, 700.0), SKY_TOP, SKY_LOW)
-	c.draw_rect(Rect2(-1200, 60.0, 3800, FEET - 60.0), STONE)
-	# the cornice
-	c.draw_rect(Rect2(-1200, 44.0, 3800, 22.0), STONE.lightened(0.15))
-	c.draw_rect(Rect2(-1200, 64.0, 3800, 6.0), STONE_SHADE)
-	var x := -1100.0
-	var k := 0
-	while x < 2500.0:
-		# two floors of tall windows behind iron balconies
-		for fl in range(2):
-			var wy := 110.0 + float(fl) * 170.0
-			var win := Rect2(x + 46.0, wy, 74.0, 120.0)
-			c.draw_rect(win.grow(8.0), STONE_SHADE)
-			c.draw_rect(win, GLASS)
-			# the shutters folded back either side, one pair closed
-			if (k + fl) % 4 == 1:
-				c.draw_rect(win, SHUTTER)
-				for sl in range(8):
-					c.draw_line(Vector2(win.position.x, wy + 10.0 + float(sl) * 14.0),
-						Vector2(win.end.x, wy + 10.0 + float(sl) * 14.0), SHUTTER.darkened(0.25), 2.0)
-			else:
-				c.draw_rect(Rect2(win.position.x - 24.0, wy, 20.0, 120.0), SHUTTER)
-				c.draw_rect(Rect2(win.end.x + 4.0, wy, 20.0, 120.0), SHUTTER)
-			# the balcony: a slab and its railing
-			c.draw_rect(Rect2(x + 20.0, wy + 118.0, 126.0, 9.0), STONE_SHADE.darkened(0.15))
-			c.draw_line(Vector2(x + 22.0, wy + 84.0), Vector2(x + 144.0, wy + 84.0), INK, 3.0)
-			for b in range(7):
-				var bx := x + 24.0 + float(b) * 20.0
-				c.draw_line(Vector2(bx, wy + 84.0), Vector2(bx, wy + 118.0), INK, 2.0)
-		# the ground floor: a shop with its awning, or a door
-		if k % 2 == 0:
-			c.draw_rect(Rect2(x + 26.0, 470.0, 114.0, FEET - 470.0), GLASS.lightened(0.1))
-			c.draw_rect(Rect2(x + 20.0, 452.0, 126.0, 20.0), [Color(0.80, 0.25, 0.35), Color(0.20, 0.55, 0.60),
-				Color(0.95, 0.70, 0.20)][(k / 2) % 3])
-		else:
-			c.draw_rect(Rect2(x + 52.0, 480.0, 62.0, FEET - 480.0), Color(0.45, 0.30, 0.20))
-			c.draw_arc(Vector2(x + 83.0, 480.0), 31.0, PI, TAU, 16, Color(0.45, 0.30, 0.20), 6.0)
-		x += 190.0
-		k += 1
-	# a street lamp
+	FilmStreet.facade(c, t, FEET, -1200.0, 2600.0, {"light": "day"})
 	for lx: float in [-420.0, 520.0, 1460.0]:
-		c.draw_rect(Rect2(lx - 5.0, 330.0, 10.0, FEET - 330.0), INK)
-		c.draw_line(Vector2(lx, 336.0), Vector2(lx + 42.0, 322.0), INK, 5.0)
-		c.draw_circle(Vector2(lx + 46.0, 330.0), 9.0, Color(1.0, 0.93, 0.72))
+		FilmStreet.lamp(c, lx, FEET, false)
 	_pavement(c, -1200.0, 2600.0)
 
 
@@ -260,8 +219,20 @@ static func _ground_front(c: CanvasItem, hole: bool) -> void:
 	if hole:
 		# the iron collar of the shaft, its rim showing in the kerb's top edge
 		c.draw_rect(Rect2(HOLE_X - HOLE_W * 0.5 - 8.0, top - 2.0, HOLE_W + 16.0, 8.0), STEEL)
-	# the road below the kerb
+	# the kerb stone's lit top edge and its joints
+	c.draw_rect(Rect2(-1200, top, 3800, 6.0), PAVE_FACE.lightened(0.18))
+	var jx := -1200.0
+	while jx < 2600.0:
+		c.draw_line(Vector2(jx, top), Vector2(jx, top + 64.0), PAVE_FACE.darkened(0.14), 2.0)
+		jx += 160.0
+	# the road below the kerb: its gutter in shade, then the asphalt with a
+	# worn lane line
 	c.draw_rect(Rect2(-1200, top + 64.0, 3800, 900.0), Color(0.30, 0.30, 0.33))
+	IntroKit.vgrad(c, Rect2(-1200, top + 64.0, 3800, 26.0), Color(0.12, 0.12, 0.15, 0.55), Color(0.12, 0.12, 0.15, 0.0))
+	var lx := -1200.0
+	while lx < 2600.0:
+		c.draw_rect(Rect2(lx, top + 118.0, 90.0, 7.0), Color(0.86, 0.84, 0.78, 0.55))
+		lx += 180.0
 
 
 # the hole's mouth seen from the side: a dark gap in the paving's top, its far
@@ -334,7 +305,7 @@ static func _phone_gag(c: CanvasItem, t: float, tr: float) -> Vector2:
 	var hx: float = Anim.k(t, [[0.0, 380.0], [GAG_AT, 540.0], [GAG_AT + 0.45, 640.0, "out"]])
 	# the dog first: ahead of him, then cutting back across in front of his feet
 	var mx: float = Anim.k(t, [[0.0, 640.0], [GAG_AT - 0.15, 700.0], [GAG_AT + 0.05, 560.0, "snap"],
-		[1.7, 560.0], [1.75, 1420.0, "hold"], [2.45, 1420.0], [2.8, 1190.0, "out"]])
+		[1.7, 560.0], [1.75, 1620.0, "hold"], [2.4, 1620.0], [2.8, 1190.0, "out"]])
 	var dface := -1.0 if t > GAG_AT - 0.15 else 1.0
 	var sit := Anim.span(t, 2.75, 2.95)
 	var dog_extra := {}
