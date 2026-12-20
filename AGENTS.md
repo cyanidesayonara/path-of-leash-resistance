@@ -514,6 +514,10 @@ card) and draws its own place and threat around `FilmKit.pair`. Render one
 like an intro scene (`sweeper` is La Neteja's, `flood` El Besòs's, `vet`
 El Veterinari's, `boars` Els Senglars', `gracia` Festa de Gràcia's, `cremada` La Cremada's, `gat` the Raval finale's,
 played as she first passes El Gat's plinth): `--script res://tools/intro_render.gd -- flood OUTDIR 24 640`.
+The lost walk's film (`intro/film_loss.gd`, one script for every cause, set
+by `FilmLoss.for_cause`) plays from `main._death` before the loss card, under
+the same rules (`Losses.film_plays`); render one as `loss_phone`,
+`loss_manhole`, `loss_cellar`, `loss_dog_hole`, `loss_edge` or `loss_chase`.
 Two more arguments pick the dog (`millie`, `pipa`, `mochi`, `bruna`, `tito`, `perla`, `duna`)
 and your human (`him`, `her`, or a number for a NEW LOOK), so a film can be
 checked with every pair: `-- vet OUTDIR 10 480 tito 7`.

@@ -10,7 +10,44 @@ awaits acceptance.
 Each item says what done looks like. "Checks" are machine checks that must
 pass; "Feel" is what Santtu plays to accept it.
 
-Last updated 2026-12-16.
+Last updated 2026-12-20.
+
+## Now: the look, to the next level (while CrazyGames reviews)
+
+Santtu, 2026-12-20: while the CrazyGames review waits (their holiday pause
+runs 21 Dec to 10 Jan; games already in review keep being processed), work
+on how the game looks rather than more bug hunting: walks, characters,
+passers-by, chasers, bosses, the films and the animation, polished as far as
+they go, and new films where the game cuts without one. One change per pull
+request, each with renders or a strip as its before and after, under the WIP
+limit like every player-facing change.
+
+1. **A film when a walk is lost:** Done (PR for 2026-12-20,
+   `intro/film_loss.gd`, `test_loss_film.gd`). Every loss cause plays a
+   3.9 s side-on sting telling its card's joke before the card, an iris
+   closing on her. Feel: lose a walk each way (`--films` forces films in an
+   editor run): the phone, a manhole (`--level=street`), a cellar, her hole,
+   the sea wall, a chase; any key skips; a chase continue still works.
+2. **Films to the standard of the chase films:** the intro, the hallway and
+   the boss films rendered side by side (`tools/intro_render.gd`) and judged
+   against one checklist: every beat readable at a glance, no pose held
+   stiff, the leash always honest, backdrops with depth (a far plane, a near
+   plane, light from one side). The loss films' street is a first, flat
+   pass: give it the same depth.
+3. **Ground that is more than one colour:** on the sweep, a third of the walks
+   open on a wide corridor of plain sand, gravel or paving (Les Aigües, El
+   Mosaic, Llevant, El Parc, El Port, La Ferralla, Les Obres, Montjuïc).
+   Wear, stains, cracks, leaves and tracks along the line people walk, from
+   the walk's own cached batch so no draw call is added.
+4. **The pair from above, up close:** your human's and every dog's walk
+   cycle, tug, plant, whirl and fall judged in sequence captures
+   (`tools/whirl_capture.gd`, playtest shots); secondary motion where
+   it is missing (ears, tail, the leash hand, the phone's glow).
+5. **Passers-by, chasers and bosses:** each kind's look and animation at
+   play scale, the chase threats in their films and on their walks side by
+   side, so the two read as the same thing.
+6. **New films, if play asks:** a chapter's opening (the city map turning
+   to the next district), a new dog's arrival, a first perfect walk.
 
 ## Now: the core mechanics to the standard of the rest (1.83, 1.84)
 
