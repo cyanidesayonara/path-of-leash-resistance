@@ -1,7 +1,7 @@
 class_name FilmPlinth
 extends RefCounted
 
-# The Rambla del Raval victory film, "El Rei del Raval":
+# The Rambla del Raval victory film, "La Reina del Raval":
 # The celebratory finale scene on the plinth after defeating the Raval's giant cat.
 # Night in the circular plaça at the top of the rambla, side on:
 # The palms, the terraces, lit windows, and the stone plinth. The Raval's fat bronze cat
@@ -11,7 +11,7 @@ extends RefCounted
 # Your human approaches, looks up from their phone in wonder, smiles, and raises the phone
 # to snap a victory photo of the dog and cat! FLASH!
 # Fireworks burst, confetti rains down, the terrace crowd cheers, and the celebratory
-# title card slams in: EL REI! / VICTÒRIA AL RAVAL.
+# title card slams in: LA REINA! / VICTÒRIA AL RAVAL.
 
 const BronzeCat := preload("res://entities/bronze_cat.gd")
 const LENGTH := FilmKit.LENGTH
@@ -275,7 +275,7 @@ static func _confetti(c: CanvasItem, t: float) -> void:
 
 static func _title(c: CanvasItem, t: float) -> void:
 	IntroKit.vgrad(c, Rect2(-200, 0.0, 1680, 824.0), Color(0.98, 0.86, 0.52), Color(0.55, 0.32, 0.20))
-	FilmKit.slam(c, t, "EL REI!", Vector2(640, 220))
-	IntroTitle.word(c, "VICTORIA AL RAVAL", Vector2(640, 420), 46)
+	FilmKit.slam(c, t, "LA REINA!", Vector2(640, 220))
+	IntroTitle.word(c, "VICTÒRIA AL RAVAL", Vector2(640, 420), 46)
 	IntroTitle.word(c, "THE RAMBLA IS YOURS", Vector2(640, 490), 30)
 	IntroKit.fade(c, 1.0 - Anim.span(t, TITLE_AT, TITLE_AT + 0.25), Color(1.0, 0.98, 0.88))

@@ -1,6 +1,6 @@
 extends SceneTree
 
-# Tests the Rambla del Raval victory film ("El Rei del Raval", intro/film_plinth.gd)
+# Tests the Rambla del Raval victory film ("La Reina del Raval", intro/film_plinth.gd)
 # and its integration with El Gat in systems/boss_gat.gd.
 
 const DT := 1.0 / 60.0
