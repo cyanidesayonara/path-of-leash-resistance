@@ -3,7 +3,7 @@ extends SceneTree
 # Tests the lost walk's film (intro/film_loss.gd) and how a loss plays it
 # (systems/losses.gd, main.gd _death): a film for every loss cause, cues and
 # camera that follow the cause, every frame drawable, a film only where films
-# play, a loss started once, and a chase continue clearing that.
+# play, a loss not started twice, and a continued walk lost again.
 
 var checks := 0
 var failures: Array[String] = []
@@ -97,12 +97,13 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	main._death("TEST LOSS\n\nA line.", "phone")
-	_check(bool(main.loss_shown), "a loss is marked shown")
 	if headless:
 		_check(bool(main.msg_label.visible), "headless, the loss card shows at once")
 		_check(not bool(main.film_playing), "headless, no film plays")
 	else:
-		_check(bool(main.film_playing), "with a display, the loss film plays")
+		_check(bool(main.film_playing) and bool(main.loss_film), "with a display, the loss film plays")
+		main._death("TEST LOSS\n\nUnder the film.", "manhole")
+		_check(String(FilmLoss.cause) == "phone", "a loss under the film starts no second film")
 		_check(not bool(main.msg_label.visible), "the card waits for the film")
 		_check(bool(main.frozen), "the walk is frozen under the film")
 		var waited := 0.0
@@ -116,6 +117,12 @@ func _run() -> void:
 	_check(int(root.get_node("Game").walks_lost) == counted, "a second loss in the same walk is ignored")
 	_check(String(main.msg_label.text).begins_with("TEST LOSS"), "the first loss's card stays")
 	_check(not String(main.msg_label.text).contains("Again."), "the second loss's card never shows")
+	# a chase continue takes the card down and unfreezes the walk: it can be lost again
+	main.msg_label.visible = false
+	main.frozen = false
+	main._death("SECOND LOSS\n\nAfter a continue.", "chase")
+	if headless:
+		_check(String(main.msg_label.text).begins_with("SECOND LOSS"), "a walk continued can be lost again")
 
 	if failures.is_empty():
 		print("PASS: test_loss_film (%d checks)" % checks)
