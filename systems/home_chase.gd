@@ -696,6 +696,8 @@ static func continue_run(m: Node2D) -> void:
 	m.dim.visible = false
 	m.feed.clear()
 	m.frozen = false
+	# the walk goes on: it can be lost again, film and all
+	m.loss_shown = false
 	Engine.time_scale = 1.0
 	if String(snap.get("id", "")) == "midpoint":
 		m.chase_phase = "hold"

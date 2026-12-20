@@ -1,0 +1,2 @@
+# The lost walk's film
+--headless --path . --script res://tests/test_loss_film.gd

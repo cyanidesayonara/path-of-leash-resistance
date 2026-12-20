@@ -20,6 +20,13 @@ const HINT := {
 const COMFORT := "loss_comfort"
 
 
+# Whether a lost walk plays its film (intro/film_loss.gd) before the card:
+# only where films play at all (FilmPlayer.should_play) and for a cause it
+# has a film for.
+static func film_plays(m: Node, cause: String, args: PackedStringArray = OS.get_cmdline_user_args()) -> bool:
+	return FilmLoss.has_film(cause) and FilmPlayer.should_play(m, args)
+
+
 # The full card text for a loss: msg is the title and the joke, cause one of
 # HINT's keys (or "" for no hint). Counts the loss in the save.
 static func card(m: Node2D, msg: String, cause: String) -> String:

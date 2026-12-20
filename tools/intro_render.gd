@@ -5,7 +5,7 @@ extends SceneTree
 #   godot --rendering-method gl_compatibility --path . --script res://tools/intro_render.gd -- walkies OUTDIR [fps] [width] [dog]
 # `dog` draws that dog (millie, pipa, mochi, bruna, tito) instead of the saved one;
 # a sixth argument draws your human as `him`, `her`, or the NEW LOOK a number seeds.
-# Scenes: walkies, rooftops, titlefight, home (the epilogue; home_tofu with Tofu home), and the chase films (sweeper, flood, vet, boars, gracia, gat, mamut). Join the frames into a clip with
+# Scenes: walkies, rooftops, titlefight, home (the epilogue; home_tofu with Tofu home), the chase films (sweeper, flood, vet, boars, gracia, gat, mamut) and the lost walk's films (loss_phone, loss_manhole, loss_cellar, loss_dog_hole, loss_edge, loss_chase). Join the frames into a clip with
 # tools/frames_to_gif.py.
 
 const SS := 2
@@ -35,6 +35,13 @@ const SCENES := {
 	"mascots": "res://intro/film_mascots.gd",
 	"lleona": "res://intro/film_lleona.gd",
 	"lleona_win": "res://intro/film_lleona_win.gd",
+	# the lost walk's film, one per cause (intro/film_loss.gd)
+	"loss_phone": "res://intro/film_loss.gd",
+	"loss_manhole": "res://intro/film_loss.gd",
+	"loss_cellar": "res://intro/film_loss.gd",
+	"loss_dog_hole": "res://intro/film_loss.gd",
+	"loss_edge": "res://intro/film_loss.gd",
+	"loss_chase": "res://intro/film_loss.gd",
 }
 
 
@@ -79,6 +86,8 @@ func _run() -> void:
 	st.scene = load(SCENES[name])
 	if name == "home_tofu":
 		st.scene.set("tofu", true)
+	if name.begins_with("loss_"):
+		st.scene.for_cause(name.trim_prefix("loss_"))
 	st.scale = Vector2(SS, SS)
 	vp.add_child(st)
 	var n := int(ceil(float(st.scene.LENGTH) * fps))

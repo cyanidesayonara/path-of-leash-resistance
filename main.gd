@@ -11203,8 +11203,20 @@ func _tick_teeter(delta: float) -> void:
 
 # A lost walk: the card (systems/losses.gd adds how to avoid it next time).
 func _death(msg: String, cause := "") -> void:
+	if loss_shown:
+		return
+	loss_shown = true
 	PortalSdk.gameplay_stop()
-	MenuFlow.show_notice(self, Losses.card(self, msg, cause))
+	var card := Losses.card(self, msg, cause)
+	# the lost walk's film first (intro/film_loss.gd), then its card
+	if Losses.film_plays(self, cause):
+		FilmPlayer.play(self, FilmLoss.for_cause(cause), func() -> void: MenuFlow.show_notice(self, card))
+		return
+	MenuFlow.show_notice(self, card)
+
+
+# a walk is lost once: its film and card are not started twice
+var loss_shown := false
 
 
 func _hazards(delta: float) -> void:
