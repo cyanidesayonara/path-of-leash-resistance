@@ -71,41 +71,15 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 	FilmKit.fades(c, t_real)
 
 
-# dawn: the sky going from night blue to peach over a row of flats, street
-# lamps still lit, every shutter down
+# dawn: the sky going from night blue to peach over a street of flats
+# (intro/film_street.gd), every shop's shutter down, a window or two lit
+# early, the street lamps still burning
 static func _street(c: CanvasItem, t: float) -> void:
 	# one smooth gradient: flat bands showed their steps
 	IntroKit.vgrad(c, Rect2(-1600, -900.0, 4600, 900.0 + 92.0), Color(0.26, 0.30, 0.52), Color(0.98, 0.74, 0.56))
-	var wall := Color(0.80, 0.62, 0.46)
-	c.draw_rect(Rect2(-1600, -180, 4600, WALL_FOOT + 180.0), wall)
-	c.draw_rect(Rect2(-1600, -196, 4600, 22), wall.lightened(0.12))
-	var shut := Color(0.30, 0.48, 0.38)
-	var x := -1500.0
-	var k := 0
-	while x < 2800.0:
-		for fl in range(2):
-			var wy := -110.0 + float(fl) * 210.0
-			var win := Rect2(x + 40.0, wy, 86, 130)
-			c.draw_rect(win.grow(6.0), wall.darkened(0.14))
-			c.draw_rect(win, shut)
-			# one window up early, its light on
-			if (k + fl) % 5 == 2:
-				c.draw_rect(win.grow(-10.0), Color(1.0, 0.86, 0.52))
-			c.draw_rect(Rect2(x + 22.0, wy + 130.0, 122, 9), wall.darkened(0.3))
-			c.draw_line(Vector2(x + 24.0, wy + 98.0), Vector2(x + 142.0, wy + 98.0), INK, 3.0)
-		# the shop shutter at street level
-		c.draw_rect(Rect2(x + 20.0, 400.0, 150.0, WALL_FOOT - 400.0), Color(0.56, 0.58, 0.60))
-		for sl in range(9):
-			c.draw_line(Vector2(x + 20.0, 408.0 + float(sl) * 18.0), Vector2(x + 170.0, 408.0 + float(sl) * 18.0),
-				Color(0.44, 0.46, 0.48), 2.0)
-		x += 230.0
-		k += 1
-	# street lamps, still burning
+	FilmStreet.facade(c, t, WALL_FOOT, -1600.0, 2800.0, {"light": "dawn", "shut": 0.5, "seed": 1})
 	for lx: float in [-700.0, 260.0, 1220.0, 2180.0]:
-		c.draw_rect(Rect2(lx - 5.0, 140.0, 10.0, WALL_FOOT + 10.0 - 140.0), INK)
-		c.draw_line(Vector2(lx, 146.0), Vector2(lx + 50.0, 130.0), INK, 6.0)
-		c.draw_circle(Vector2(lx + 56.0, 140.0), 34.0, Color(1.0, 0.85, 0.50, 0.25 + 0.04 * sin(t * 3.0)))
-		c.draw_circle(Vector2(lx + 56.0, 140.0), 12.0, Color(1.0, 0.93, 0.70))
+		FilmStreet.lamp(c, lx, WALL_FOOT + 10.0, true, t)
 	# the pavement and the kerb
 	c.draw_rect(Rect2(-1600, WALL_FOOT, 4600, ROAD - WALL_FOOT), Color(0.72, 0.68, 0.62))
 	for px in range(-15, 30):

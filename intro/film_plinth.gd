@@ -93,18 +93,8 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 
 static func _rambla(c: CanvasItem, t: float) -> void:
 	IntroKit.vgrad(c, Rect2(-1600, -900.0, 4600, 1000.0 + 130.0), Color(0.06, 0.06, 0.16), Color(0.20, 0.14, 0.24))
-	var x := -1500.0
-	var k := 0
-	while x < 2800.0:
-		var tone := Color(0.52, 0.40, 0.34).darkened(0.3 + 0.1 * float(k % 3))
-		c.draw_rect(Rect2(x, -200.0 - float(k % 2) * 80.0, 300.0, FEET + 200.0), tone)
-		for fl in range(3):
-			for w in range(2):
-				var win := Rect2(x + 50.0 + float(w) * 120.0, -120.0 + float(fl) * 150.0, 80.0, 100.0)
-				c.draw_rect(win, Color(1.0, 0.80, 0.46) if (k + fl + w) % 3 != 0 else Color(0.14, 0.12, 0.18))
-		c.draw_rect(Rect2(x + 30.0, 330.0, 240.0, 150.0), Color(1.0, 0.86, 0.60, 0.85) if k % 2 == 0 else Color(0.20, 0.18, 0.22))
-		x += 300.0
-		k += 1
+	# the same night street as El Gat's chase film (intro/film_street.gd)
+	FilmStreet.facade(c, t, FEET - 40.0, -1600.0, 2800.0, {"light": "night", "shut": 0.2, "seed": 2})
 
 	# Onlookers celebrating after flash
 	var cheer_amp := Anim.span(t, FLASH_AT, FLASH_AT + 0.4)
@@ -131,18 +121,22 @@ static func _rambla(c: CanvasItem, t: float) -> void:
 			c.draw_line(Vector2(px + 30.0, 40.0), tip, PALM_LEAF, 14.0)
 
 	# Panot pavement
-	c.draw_rect(Rect2(-1600, FEET - 40.0, 4600, 600.0), PANOT)
+	# at night, as in El Gat's chase film, the shops' light pooled near the fronts
+	var pave := PANOT.darkened(0.38).lerp(Color(0.16, 0.18, 0.30), 0.25)
+	c.draw_rect(Rect2(-1600, FEET - 40.0, 4600, 600.0), pave)
+	IntroKit.vgrad(c, Rect2(-1600, FEET - 40.0, 4600, 60.0), Color(1.0, 0.82, 0.5, 0.12), Color(1.0, 0.82, 0.5, 0.0))
 	for px in range(-15, 30):
 		c.draw_line(Vector2(float(px) * 90.0, FEET - 40.0), Vector2(float(px) * 90.0 - 40.0, FEET + 200.0),
-			PANOT.darkened(0.12), 2.0)
+			pave.darkened(0.15), 2.0)
 
 
 static func _plinth(c: CanvasItem, _t: float) -> void:
 	var r := Rect2(PLINTH_X - PLINTH_W * 0.5, PLINTH_TOP, PLINTH_W, FEET - PLINTH_TOP + 10.0)
 	c.draw_rect(r.grow(4.0), INK)
-	c.draw_rect(r, STONE)
-	c.draw_rect(Rect2(r.position, Vector2(r.size.x, 18.0)), STONE.lightened(0.12))
-	c.draw_rect(Rect2(Vector2(r.position.x - 10.0, FEET - 22.0), Vector2(r.size.x + 20.0, 26.0)), STONE_DARK)
+	# night stone, as in El Gat's chase film
+	IntroKit.vgrad(c, r, STONE.darkened(0.3), STONE.darkened(0.5).lerp(Color(0.16, 0.18, 0.30), 0.3))
+	c.draw_rect(Rect2(r.position, Vector2(r.size.x, 18.0)), STONE.darkened(0.12))
+	c.draw_rect(Rect2(Vector2(r.position.x - 10.0, FEET - 22.0), Vector2(r.size.x + 20.0, 26.0)), STONE_DARK.darkened(0.35))
 	# Inscribed plaque
 	var plaque := Rect2(PLINTH_X - 70.0, PLINTH_TOP + 36.0, 140.0, 50.0)
 	c.draw_rect(plaque, BRONZE_DARK)
