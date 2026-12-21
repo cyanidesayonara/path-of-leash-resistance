@@ -52,9 +52,14 @@ static func _letters() -> Array:
 static func draw(c: CanvasItem, t_real: float) -> void:
 	var t := Anim.twos(t_real)
 	# the cream ground, a floor line, a soft vignette of warmth
-	c.draw_rect(Rect2(-600, -400, 2480, 1520), Color(0.99, 0.94, 0.82))
-	c.draw_rect(Rect2(-600, GROUND, 2480, 600), Color(0.93, 0.84, 0.66))
-	c.draw_line(Vector2(-600, GROUND), Vector2(1880, GROUND), IntroKit.INK, 4.0)
+	# a cream panel, warmer toward the floor, and a light falling on the title
+	IntroKit.vgrad(c, Rect2(-600, -400, 2480, 1000.0), Color(0.99, 0.95, 0.86), Color(0.98, 0.88, 0.70))
+	FilmStreet.halo(c, Vector2(640, 300), 520.0, Color(1.0, 0.98, 0.92, 0.6))
+	# the floor: a trencadis kerb along its edge, the series' own mosaic
+	IntroKit.vgrad(c, Rect2(-600, GROUND, 2480, 600.0), Color(0.93, 0.84, 0.66), Color(0.84, 0.72, 0.54))
+	c.draw_rect(Rect2(-600, GROUND - 2.0, 2480, 22.0), UI.NAVY)
+	UI.mosaic(c, Rect2(-600, GROUND, 2480, 18.0), 0)
+	c.draw_line(Vector2(-600, GROUND - 2.0), Vector2(1880, GROUND - 2.0), IntroKit.INK, 4.0)
 	var letters := _letters()
 	var n := letters.size()
 	var last := n - 1
