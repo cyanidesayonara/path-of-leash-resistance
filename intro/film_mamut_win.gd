@@ -356,6 +356,6 @@ static func _title(c: CanvasItem, t: float) -> void:
 	# Offset further to the left so text is completely unobstructed
 	mamut(c, Vector2(-430.0 + d * 50.0, 1100.0), 1.9, t, 1.0, false, 0.55, 0.0, 0.0)
 	FilmKit.slam(c, t, "EL MAMUT!", Vector2(640, 210))
-	IntroTitle.word(c, "VICTORIA A LA CIUTADELLA", Vector2(640, 410), 46)
+	IntroTitle.word(c, "VICTÒRIA A LA CIUTADELLA", Vector2(640, 410), 46)
 	IntroTitle.word(c, "LA CIUTADELLA IS YOURS", Vector2(640, 480), 30)
 	IntroKit.fade(c, 1.0 - Anim.span(t, TITLE_AT, TITLE_AT + 0.25), Color(1.0, 0.98, 0.90))
