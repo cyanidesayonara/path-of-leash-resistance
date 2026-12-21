@@ -48,7 +48,7 @@ func _initialize() -> void:
 	dog.global_position = Vector2(60, 0)
 	human.global_position = Vector2(-200, 0)
 	var pole_list: Array[Vector2] = [Vector2.ZERO]
-	leash.setup(dog, human, pole_list, 260.0)
+	leash.setup(dog, human, pole_list, 260.0, true)
 
 	# 1) straight-line stretch is the rope's polyline length; end tangent
 	#    points back along the rope
@@ -109,7 +109,7 @@ func _initialize() -> void:
 		leash.rest_len = rl
 		human.global_position = Vector2(-200, 0)
 		dog.global_position = Vector2(60, 0)
-		leash.resnap()
+		leash.resnap(true)
 		_settle(60)
 		_orbit(0.0, 0.0, 60.0, 40.0, 360.0)
 		_settle(30)
@@ -129,7 +129,7 @@ func _initialize() -> void:
 	leash.rest_len = 260.0
 	human.global_position = Vector2(-200, 0)
 	dog.global_position = Vector2(60, 0)
-	leash.resnap()
+	leash.resnap(true)
 	_settle(60)
 	_orbit(0.0, 0.0, 60.0, 40.0, 360.0)
 	_settle(10)

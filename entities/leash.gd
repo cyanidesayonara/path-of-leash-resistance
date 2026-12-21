@@ -40,7 +40,9 @@ const TAUT_DAMP := 0.1
 # a pole, so no joint within BEND_NEAR of an obstacle is bent: there the solver
 # is exactly what it was without bending. A rope with nothing within
 # BEND_BERTH of its box bends everywhere without checking.
-const BEND_MIN := 1.55
+# 1.9 (about 36 degrees a joint): at 1.55 slack she doubled back over
+# crumpled into square kinks; at 1.9 it lies in round loops.
+const BEND_MIN := 1.9
 # Centreline clearance past a solid rect. The strap is about 4px wide, so this
 # keeps it on the outside of a stall, a van or a bench instead of across it.
 const RECT_CLEAR := 3.0
@@ -224,31 +226,107 @@ func _ensure_pole_kinds() -> void:
 	_kinds_stamp = furniture_poles.size()
 
 
-func setup(d: Node2D, h: Node2D, pole_list: Array[Vector2], max_len: float) -> void:
+func setup(d: Node2D, h: Node2D, pole_list: Array[Vector2], max_len: float, straight := false) -> void:
 	dog = d
 	human = h
 	poles = pole_list
 	rest_len = max_len
 	pts.resize(N)
 	prev.resize(N)
-	for i in range(N):
-		var p := d.global_position.lerp(h.global_position, float(i) / (N - 1))
-		pts[i] = p
-		prev[i] = p
+	_lay(d.global_position + dog_offset, _hand_pos(), straight)
 
 
 func _hand_pos() -> Vector2:
 	return human.global_position + hand_offset.rotated(human.rotation)
 
 
-func resnap() -> void:
-	# lay the rope fresh in a straight line from dog to hand, so
-	# re-clipping the leash after the off-leash romp doesn't snap
-	var a := dog.global_position + dog_offset
-	var b := _hand_pos()
+# lays the rope fresh from dog to hand, so re-clipping the leash after the
+# off-leash romp doesn't snap. straight lays the old straight line whatever
+# the slack: rope fixtures that wind a pole from a known start use it.
+func resnap(straight := false) -> void:
+	_lay(dog.global_position + dog_offset, _hand_pos(), straight)
+
+
+# Lays the rope at rest between a and b with its own length: straight when the
+# gap takes all of it, otherwise as one round arc through both ends whose arc
+# length is rest_len, so every segment starts at its rest length. A straight
+# line squeezed into a short gap held all the slack as compression, which the
+# solver let out as a zigzag and a loop at the clip. The arc bows behind the
+# pair, or the other way if a pole or furniture is in that one's path; if
+# both would cross something it lays straight, as it always used to, so a rope
+# is never laid through a post.
+func _lay(a: Vector2, b: Vector2, straight := false) -> void:
+	var chord := a.distance_to(b)
+	if not straight and chord < rest_len * 0.999 and chord > 0.001:
+		var n := (b - a).orthogonal() / chord
+		if n.y < 0.0:
+			n = -n
+		for side: float in [1.0, -1.0]:
+			_lay_arc(a, b, n * side)
+			if _laid_clear():
+				return
 	for i in range(N):
 		pts[i] = a.lerp(b, float(i) / (N - 1))
 		prev[i] = pts[i]
+
+
+func _lay_arc(a: Vector2, b: Vector2, n: Vector2) -> void:
+	var chord := a.distance_to(b)
+	# the arc's half-angle x: sin(x) / x = chord / length, x in (0, PI)
+	var ratio := chord / rest_len
+	var lo := 0.0
+	var hi := PI
+	for _k in range(40):
+		var x := (lo + hi) * 0.5
+		if sin(x) / x > ratio:
+			lo = x
+		else:
+			hi = x
+	var half := (lo + hi) * 0.5
+	var r := rest_len / (2.0 * half)
+	# the centre sits on the far side of the chord from the bow, at r cos(half)
+	var centre := (a + b) * 0.5 - n * r * cos(half)
+	var a0 := (a - centre).angle()
+	var apex := centre + n * r
+	var turn := 1.0
+	if (centre + Vector2.from_angle(a0 + half) * r).distance_squared_to(apex) \
+			> (centre + Vector2.from_angle(a0 - half) * r).distance_squared_to(apex):
+		turn = -1.0
+	for i in range(N):
+		pts[i] = centre + Vector2.from_angle(a0 + turn * 2.0 * half * float(i) / (N - 1)) * r
+		prev[i] = pts[i]
+	pts[0] = a
+	pts[N - 1] = b
+	prev[0] = a
+	prev[N - 1] = b
+
+
+# true when no laid point lies within reach of a pole or furniture, and the
+# loop the arc closes with its chord holds none either: a loop laid round a
+# post starts the rope wound on it
+func _laid_clear() -> bool:
+	var radii_ok := pole_radii.size() == poles.size()
+	var loop := PackedVector2Array(pts)
+	for k in range(poles.size()):
+		var q: Vector2 = poles[k]
+		var rr := (pole_radii[k] if radii_ok else POLE_PAD) + 4.0
+		if Geometry2D.is_point_in_polygon(q, loop):
+			return false
+		for i in range(N):
+			if pts[i].distance_squared_to(q) < rr * rr:
+				return false
+	for q: Vector2 in furniture_poles:
+		var rf := POLE_PAD + 4.0
+		if Geometry2D.is_point_in_polygon(q, loop):
+			return false
+		for i in range(N):
+			if pts[i].distance_squared_to(q) < rf * rf:
+				return false
+	for rc: Rect2 in rope_rects:
+		for i in range(N):
+			if rc.has_point(pts[i]):
+				return false
+	return true
 
 
 func tick(delta: float) -> void:
@@ -446,11 +524,15 @@ func _bend(seg: float) -> void:
 		var dist_sq := d.length_squared()
 		if dist_sq >= bend_min_sq or dist_sq < 0.000001:
 			continue
-		# a joint near an obstacle keeps the unbent solver's shape
+		# a joint near an obstacle keeps the unbent solver's shape; the two
+		# points the correction moves count as well as the joint, or a long
+		# segment reaches from a joint out of range into a coil round a pole
 		var mid: Vector2 = pts[i + 1]
 		var close := false
 		for k in range(nob):
-			if mid.distance_squared_to(_bend_obs[k]) < near_sq:
+			var ob: Vector2 = _bend_obs[k]
+			if mid.distance_squared_to(ob) < near_sq or a.distance_squared_to(ob) < near_sq \
+					or c.distance_squared_to(ob) < near_sq:
 				close = true
 				break
 		if close:

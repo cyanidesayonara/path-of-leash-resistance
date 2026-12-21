@@ -67,7 +67,7 @@ func _make_leash(dog: Node2D, human: Node2D, poles: Array[Vector2], rest: float)
 	root.add_child(dog)
 	root.add_child(human)
 	root.add_child(leash)
-	leash.setup(dog, human, poles, rest)
+	leash.setup(dog, human, poles, rest, true)
 	return leash
 
 
@@ -85,7 +85,7 @@ func _make_pair(main: Node2D) -> Node2D:
 	pair.leash.set_script(load("res://entities/leash.gd"))
 	pair.add_child(pair.leash)
 	var empty: Array[Vector2] = []
-	pair.leash.setup(pair.npc_dog, pair.npc_owner, empty, 150.0)
+	pair.leash.setup(pair.npc_dog, pair.npc_owner, empty, 150.0, true)
 	main.add_child(pair)
 	return pair
 
@@ -402,7 +402,7 @@ func _test_distinguishable_dynamic_presentation() -> void:
 	var pair := _make_pair(main)
 	pair.npc_owner.position = Vector2(0, 0)
 	pair.npc_dog.position = Vector2(200, 0)
-	pair.leash.resnap()
+	pair.leash.resnap(true)
 	pair.leash.tick(DT)
 	# After a long span the pair tick path should keep taut honest. Call the
 	# walking sample helper if present; otherwise require an explicit setter.

@@ -426,7 +426,7 @@ func _probe_agrees_with_a_real_rope() -> void:
 	human.global_position = Vector2(-40.0, 30.0)
 	dog.global_position = Vector2(-60.0, -40.0)
 	var poles: Array[Vector2] = [near]
-	leash.setup(dog, human, poles, 260.0)
+	leash.setup(dog, human, poles, 260.0, true)
 	for i in range(540):
 		var a := deg_to_rad(float(i))
 		dog.global_position = near + Vector2(-40.0, 0.0).rotated(-a)
@@ -496,7 +496,7 @@ func _the_probe_follows_her_end_not_the_whole_rope() -> void:
 		var hers := Vector2.ZERO
 		var his := Vector2(0.0, -420.0)
 		var poles: Array[Vector2] = [hers, his]
-		leash.setup(dog, human, poles, 900.0)
+		leash.setup(dog, human, poles, 900.0, true)
 		# Posed rather than wound by circling the ends: a rope stretched thin
 		# enough to wind both ends hard is also one that is slipping at both,
 		# and what it settles into is nobody's idea of a fixture. This is the
@@ -652,7 +652,7 @@ func _taut_orbit(m: Node2D, pole: Vector2, turns := 2.0) -> void:
 	_one_pole(m, pole)
 	h.global_position = pole + Vector2(-46.0, 0.0)
 	d.global_position = pole + Vector2(-40.0, 0.0)
-	leash.resnap()
+	leash.resnap(true)
 	for i in range(540):
 		var a := deg_to_rad(float(i))
 		d.global_position = pole + Vector2(-40.0, 0.0).rotated(-a)
@@ -676,7 +676,7 @@ func _arming_is_wired_to_the_probe(m: Node2D) -> void:
 	_one_pole(m, pole)
 	h.global_position = pole + Vector2(-46.0, 0.0)
 	d.global_position = pole + Vector2(-40.0, 0.0)
-	leash.resnap()
+	leash.resnap(true)
 	for i in range(540):
 		var a := deg_to_rad(float(i))
 		d.global_position = pole + Vector2(-40.0, 0.0).rotated(-a)
@@ -1162,7 +1162,7 @@ func _direction_is_committed(m: Node2D) -> void:
 	_one_pole(m, pole)
 	h.global_position = pole + Vector2(-46.0, 0.0)
 	d.global_position = pole + Vector2(-40.0, 0.0)
-	leash.resnap()
+	leash.resnap(true)
 	for i in range(540):
 		var a := deg_to_rad(float(i))
 		d.global_position = pole + Vector2(-40.0, 0.0).rotated(-a)
@@ -1690,7 +1690,7 @@ func _no_orbit_arms_straight_after_one(m: Node2D) -> void:
 	_one_pole(m, pole)
 	h.global_position = pole + Vector2(-46.0, 0.0)
 	d.global_position = pole + Vector2(-40.0, 0.0)
-	leash.resnap()
+	leash.resnap(true)
 	for i in range(540):
 		var a := deg_to_rad(float(i))
 		d.global_position = pole + Vector2(-40.0, 0.0).rotated(-a)
@@ -1741,7 +1741,7 @@ func _the_sweep_unwinds_every_wound_rope() -> void:
 				var d0 := h_ang + sense * 0.6
 				dog.global_position = pole + Vector2.from_angle(d0) * 45.0
 				var poles: Array[Vector2] = [pole]
-				leash.setup(dog, human, poles, 260.0)
+				leash.setup(dog, human, poles, 260.0, true)
 				for i in range(int(turns * 360.0)):
 					dog.global_position = pole + Vector2.from_angle(d0 + sense * deg_to_rad(float(i))) * 45.0
 					leash.tick(DT)

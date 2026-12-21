@@ -104,6 +104,11 @@ explain every changed snapshot line; this does not relax the refactor rule.
   systems all desynced from the visual; do not reintroduce one.
   `setup()` always replaces the rope with exactly `N` current and previous
   points; repeated setup must never append another rope.
+  `setup()` and `resnap()` lay it at rest with its own length: straight
+  when the gap takes it all, otherwise one round arc of length `rest_len`
+  bowed behind the pair (or the other way, or straight, rather than through
+  a pole), so the start and a re-clip do not buckle into a zigzag. Rope
+  fixtures that wind a pole from a known start pass `straight = true`.
   `used_length()` is the solver polyline length. `visible_path()` is the
   public, fixed-size visual path: every solver point is pinned, a span with
   one end on a contact stays straight, a span with both ends on the same pole
