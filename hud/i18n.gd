@@ -429,6 +429,7 @@ const T := {
 	"results_overmark_one": {"en": "%d spot over-marked. They will know.", "ca": "%d lloc marcat de més. Ho sabran.", "es": "%d sitio marcado de más. Lo sabrán."},
 	"results_overmark_other": {"en": "%d spots over-marked. They will know.", "ca": "%d llocs marcats de més. Ho sabran.", "es": "%d sitios marcados de más. Lo sabrán."},
 	"results_unlocked": {"en": "NEW WALK UNLOCKED: %s", "ca": "NOU PASSEIG OBERT: %s", "es": "NUEVO PASEO ABIERTO: %s"},
+	"results_new_dog": {"en": "NEW DOG UNLOCKED: %s", "ca": "NOU GOS DESBLOQUEJAT: %s", "es": "NUEVO PERRO DESBLOQUEADO: %s"},
 	"results_tut_rating": {"en": "You know the ropes.", "ca": "Ja saps com va.", "es": "Ya sabes cómo va."},
 	"results_tut_banked": {"en": "%d bones banked", "ca": "%d ossos guardats", "es": "%d huesos guardados"},
 	"results_tut_banked_before": {"en": "%d bones (banked the first time around)", "ca": "%d ossos (només es guarden el primer cop)", "es": "%d huesos (solo se guardan la primera vez)"},

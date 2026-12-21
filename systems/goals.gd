@@ -564,6 +564,13 @@ static func finish_walk(m: Node2D) -> void:
 				else Game.is_unlocked(other) and not m.run_pre_unlocked.has(other)
 			if opened:
 				lines.append(I18n.t("results_unlocked") % Game.LEVEL_NAMES[other])
+		# and the stars open dogs: a dog whose gate this walk's stars crossed
+		# (only with the snapshot GET READY takes; free play has them all)
+		if not m.run_pre_unlocked.is_empty() and not Game.free_play:
+			for k: String in Game.DOG_KEYS:
+				var gate := int(Game.DOGS[k].get("stars", 0))
+				if gate > m.run_pre_total_stars and gate <= Game.total_stars():
+					lines.append(I18n.t("results_new_dog") % Game.dog_name(k).to_upper())
 		m.results = {
 			"title": I18n.t("results_very_good_dog" if perfect else "results_good_dog"), "stars": Game.stars(m.lvl),
 			"rating": rating,
