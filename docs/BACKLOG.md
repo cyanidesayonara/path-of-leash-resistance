@@ -58,7 +58,11 @@ limit like every player-facing change.
    the fall per dog.
 5. **Passers-by, chasers and bosses:** each kind's look and animation at
    play scale, the chase threats in their films and on their walks side by
-   side, so the two read as the same thing.
+   side, so the two read as the same thing. Chases done (December 2026):
+   all ten set side by side with their films; the sweeper, flood, boars,
+   correfoc, Dimoni, security, snowcat, mascots and goats already match in
+   colour, shape and size; the vets wore white coats on the walk and teal
+   scrubs in the film, now scrubs on both. Left: passers-by and the bosses.
 6. **New films, if play asks:** a chapter's opening (the city map turning
    to the next district), a new dog's arrival, a first perfect walk.
 
