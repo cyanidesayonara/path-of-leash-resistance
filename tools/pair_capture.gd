@@ -12,8 +12,9 @@ extends SceneTree
 #     [--out=DIR] [--every=3] [--zoom=2.5] [--y=N] [--dog=pipa] [--follow=mid|dog|human] [--log=N]
 #
 # Steps are actions joined with + and held for :SECONDS (up, down, left,
-# right, turbo, plant, bark, pee), wait:SECONDS, or fall:SECONDS (your human
-# falls where they stand, then the step waits that long). Each step's name and frame
+# right, turbo, plant, bark, pee), wait:SECONDS, fall:SECONDS (your human
+# falls where they stand, then the step waits that long) or stumble:SECONDS
+# (shoved sideways, as a scooter kid does). Each step's name and frame
 # range are printed so a sheet can be labelled.
 
 var m: Node2D
@@ -70,12 +71,15 @@ func _run() -> void:
 		for k in keys:
 			if MOVES.has(k):
 				Input.action_press(MOVES[k])
-			elif k != "wait" and k != "fall":
+			elif not (k in ["wait", "fall", "stumble"]):
 				Input.action_press(k)
 		var t := 0.0
 		if keys[0] == "fall":
 			# fall:S knocks your human down where they stand (no phone crack)
 			m.human.fall("capture", false)
+		elif keys[0] == "stumble":
+			# stumble:S shoves your human sideways, as a scooter kid does
+			m.human.bumped(Vector2.RIGHT)
 		while t < secs:
 			match _arg("follow", "mid"):
 				"dog": m.shot_cam = m.dog.global_position
@@ -86,7 +90,7 @@ func _run() -> void:
 		for k in keys:
 			if MOVES.has(k):
 				Input.action_release(MOVES[k])
-			elif k != "wait" and k != "fall":
+			elif not (k in ["wait", "fall", "stumble"]):
 				Input.action_release(k)
 		print("STEP %s frames %d-%d" % [step, first, shots - 1])
 	quit(0)

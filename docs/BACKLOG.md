@@ -10,7 +10,7 @@ awaits acceptance.
 Each item says what done looks like. "Checks" are machine checks that must
 pass; "Feel" is what Santtu plays to accept it.
 
-Last updated 2026-12-20.
+Last updated 2026-12-21.
 
 ## Now: the look, to the next level (while CrazyGames reviews)
 
@@ -36,8 +36,10 @@ limit like every player-facing change.
    shared street front (`intro/film_street.gd`, day, dawn and night) under
    the loss, sweeper, El Gat and La Reina films, the flood riverside, El
    Mamut's Ciutadella, the intro's dawn façade and the title gag's mosaic
-   floor; every film checked with all seven dogs. Left: the boss films'
-   poses judged beat by beat (drac, lleons, lleona read fine on a first look).
+   floor; every film checked with all seven dogs. The boss films' poses judged
+   beat by beat (December 2026): every film squares her up to the statue
+   before the spring, and drac, lleons and lleona read at every beat. Item 2
+   done.
 3. **Ground that is more than one colour:** on the sweep, a third of the walks
    open on a wide corridor of plain sand, gravel or paving (Les Aigües, El
    Mosaic, Llevant, El Parc, El Port, La Ferralla, Les Obres, Montjuïc).
@@ -57,7 +59,9 @@ limit like every player-facing change.
    1.9, kept off every point near a pole). The whirl judged with Millie
    and Tito (reads: the wind, "Wheee!", the fling). The fall drawn as a
    sprawl (legs out, arms wide, the phone skidded off, dust) where it was
-   the standing pose on its side. Item 4 done.
+   the standing pose on its side, ending in a get-up (legs drawn in, the
+   phone grabbed); a stumble flails (arms wheeling, the phone juggled, a
+   lurch the way they were thrown). Item 4 done.
 5. **Passers-by, chasers and bosses:** each kind's look and animation at
    play scale, the chase threats in their films and on their walks side by
    side, so the two read as the same thing. Chases done (December 2026):
