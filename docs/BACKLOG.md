@@ -52,10 +52,10 @@ limit like every player-facing change.
    Started December 2026 (`tools/pair_capture.gd`): your human's stride,
    shoulder roll and head sway. The dogs' trot, ears, tail, brace and dash
    already read. The start-of-walk and re-clip zigzag is fixed (the rope
-   is laid as an arc of its own length, `Leash._lay`). Still to judge: the
-   whirl and the fall per dog. Found, not fixed: slack piled up when she
-   doubles back on your human crumples into angular knots rather than soft
-   loops (the solver's soft compression, `entities/leash.gd` tick).
+   is laid as an arc of its own length, `Leash._lay`), and slack she
+   doubles back over lies in round loops, not square kinks (`BEND_MIN`
+   1.9, kept off every point near a pole). Still to judge: the whirl and
+   the fall per dog.
 5. **Passers-by, chasers and bosses:** each kind's look and animation at
    play scale, the chase threats in their films and on their walks side by
    side, so the two read as the same thing.
