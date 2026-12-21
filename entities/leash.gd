@@ -301,17 +301,24 @@ func _lay_arc(a: Vector2, b: Vector2, n: Vector2) -> void:
 	prev[N - 1] = b
 
 
-# true when no laid point lies within reach of a pole or furniture
+# true when no laid point lies within reach of a pole or furniture, and the
+# loop the arc closes with its chord holds none either: a loop laid round a
+# post starts the rope wound on it
 func _laid_clear() -> bool:
 	var radii_ok := pole_radii.size() == poles.size()
+	var loop := PackedVector2Array(pts)
 	for k in range(poles.size()):
 		var q: Vector2 = poles[k]
 		var rr := (pole_radii[k] if radii_ok else POLE_PAD) + 4.0
+		if Geometry2D.is_point_in_polygon(q, loop):
+			return false
 		for i in range(N):
 			if pts[i].distance_squared_to(q) < rr * rr:
 				return false
 	for q: Vector2 in furniture_poles:
 		var rf := POLE_PAD + 4.0
+		if Geometry2D.is_point_in_polygon(q, loop):
+			return false
 		for i in range(N):
 			if pts[i].distance_squared_to(q) < rf * rf:
 				return false

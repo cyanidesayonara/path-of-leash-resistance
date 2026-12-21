@@ -88,6 +88,18 @@ func _initialize() -> void:
 	leash.resnap()
 	apex = leash.pts[Leash.N / 2]
 	_check(apex.y < (a.y + b.y) * 0.5, "the slack bows away from a pole beside it")
+	# a post standing inside where the loop would lie: never laid round it,
+	# or the rope starts wound on the post
+	leash.poles = []
+	leash.resnap()
+	var inside := Vector2.ZERO
+	for i in range(Leash.N):
+		inside += leash.pts[i]
+	inside /= float(Leash.N)
+	leash.poles = [inside]
+	leash.resnap()
+	_check(not Geometry2D.is_point_in_polygon(inside, PackedVector2Array(leash.pts)),
+			"the slack is never laid in a loop round a post")
 	# posts on both sides: never laid through one, so it lays straight
 	leash.poles = [Vector2(110, 160), Vector2(110, 20)]
 	leash.resnap()
