@@ -49,6 +49,15 @@ limit like every player-facing change.
    cycle, tug, plant, whirl and fall judged in sequence captures
    (`tools/whirl_capture.gd`, playtest shots); secondary motion where
    it is missing (ears, tail, the leash hand, the phone's glow).
+   Started December 2026 (`tools/pair_capture.gd`): your human's stride,
+   shoulder roll and head sway. The dogs' trot, ears, tail, brace and dash
+   already read. Still to judge: the whirl and the fall per dog. Found, not
+   fixed (a rope contract change: `test_leash_setup`, the bench hashes and
+   the behaviour snapshot all need a new baseline): the leash laid straight
+   at the start and on a re-clip is longer than the gap, so it buckles into
+   a regular zigzag for half a second and loops round her clip for about
+   1.5 s; and slack piled up when she doubles back on your human crumples
+   into angular knots rather than soft loops.
 5. **Passers-by, chasers and bosses:** each kind's look and animation at
    play scale, the chase threats in their films and on their walks side by
    side, so the two read as the same thing.

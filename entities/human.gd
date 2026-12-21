@@ -10,6 +10,12 @@ const SkyLook := preload("res://systems/sky.gd")
 enum HState { WALK, STOPPED, DRIFT, DASH, SELFIE, FILM, SIGNAL, CALL, WHIRL, GO_POOP, BAG, GO_BIN, TOSS, STUMBLE, FALLEN, GOAL }
 
 const WALK_SPEED := 92.0
+# the walk from above: how far each shoe swings ahead of and behind the hip,
+# how far the shoulders roll back against it, and how much of the body's
+# sway the head carries
+const STRIDE := 10.0
+const SHOULDER_ROLL := 2.4
+const HEAD_FOLLOW := 0.6
 # seconds without getting closer to the poop before they let it lie
 const POOP_GIVE_UP := 2.5
 # the whirl's orbit radius, and how fast it tightens onto it from wherever
@@ -1685,7 +1691,10 @@ func _draw_shapes() -> void:
 	# feet step along the walking direction; dragged, they are braced wide
 	# and forward and slide instead
 	var stepping := maxf(velocity.length(), presentation_speed) > 5.0 and drag_amt < 0.5
-	var sa := sin(hgait) * 6.0 if stepping else 0.0
+	var sa := sin(hgait) * STRIDE if stepping else 0.0
+	# the shoulders roll against the stride: the shoulder over the foot in
+	# front swings back, so the walk shows above the waist, not only below it
+	var roll := sin(hgait) * SHOULDER_ROLL if stepping else 0.0
 	var brace := side * (7.0 + 3.0 * drag_amt) + fd * 6.0 * drag_amt
 	var brace2 := -side * (7.0 + 3.0 * drag_amt) + fd * 6.0 * drag_amt
 	if drag_amt > 0.3 and velocity.length() > 40.0:
@@ -1714,8 +1723,8 @@ func _draw_shapes() -> void:
 		for fp: Vector2 in [brace + fd * sa, brace2 - fd * sa]:
 			_b.draw_colored_polygon(HumanLook._disc_points(fp + fd * 1.5, Vector2(6.2, 4.4), fd), shoe)
 		# body with a slight walking sway; dragged, leaning back against the pull
-		var sway := side * (sin(hgait * 0.5) * 1.2) if stepping else Vector2.ZERO
-		sway -= fd * 5.0 * drag_amt
+		var step_sway := side * (sin(hgait * 0.5) * 1.2) if stepping else Vector2.ZERO
+		var sway := step_sway - fd * 5.0 * drag_amt
 		HumanLook.draw_torso(_b, sway, fd, Vector2(13.5, 17.0), shirt, bool(dress["coat"]), dress["scarf"])
 		if drag_amt > 0.05:
 			# the leash hand, stretched out to the retractable reel
@@ -1725,11 +1734,13 @@ func _draw_shapes() -> void:
 		# arms reaching forward to the phone, sleeves then hands
 		var sleeve := shirt.darkened(0.08)
 		for sg: float in [-1.0, 1.0]:
-			_b.draw_line(side * 10.0 * sg, side * 7.0 * sg + fd * 9.0, sleeve, 6.0)
-			_b.draw_line(side * 7.0 * sg + fd * 9.0, side * 4.0 * sg + fd * 17.0, skin, 4.6)
+			var shoulder := sway + side * 10.0 * sg - fd * roll * sg
+			var elbow := side * 7.0 * sg + fd * 9.0 + (sway - fd * roll * sg) * 0.5
+			_b.draw_line(shoulder, elbow, sleeve, 6.0)
+			_b.draw_line(elbow, side * 4.0 * sg + fd * 17.0, skin, 4.6)
 			_b.draw_circle(side * 4.0 * sg + fd * 17.5, 3.0, skin)
 		# head: seen from above, a proper head of hair in their style
-		head = fd * 5.0 - fd * 6.0 * drag_amt
+		head = fd * 5.0 - fd * 6.0 * drag_amt + step_sway * HEAD_FOLLOW
 		var hood: bool = String(dress["headwear"]) == "hood"
 		if hair_style == "ponytail" and not hood:
 			_b.draw_colored_polygon(HumanLook._disc_points(head - fd * 12.0, Vector2(6.5, 3.8), fd), hair_col.darkened(0.12))
