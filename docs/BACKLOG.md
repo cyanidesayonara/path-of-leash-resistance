@@ -32,8 +32,12 @@ limit like every player-facing change.
    the boss films rendered side by side (`tools/intro_render.gd`) and judged
    against one checklist: every beat readable at a glance, no pose held
    stiff, the leash always honest, backdrops with depth (a far plane, a near
-   plane, light from one side). The loss films' street is a first, flat
-   pass: give it the same depth.
+   plane, light from one side). Done for the backdrops (December 2026): one
+   shared street front (`intro/film_street.gd`, day, dawn and night) under
+   the loss, sweeper, El Gat and La Reina films, the flood riverside, El
+   Mamut's Ciutadella, the intro's dawn façade and the title gag's mosaic
+   floor; every film checked with all seven dogs. Left: the boss films'
+   poses judged beat by beat (drac, lleons, lleona read fine on a first look).
 3. **Ground that is more than one colour:** on the sweep, a third of the walks
    open on a wide corridor of plain sand, gravel or paving (Les Aigües, El
    Mosaic, Llevant, El Parc, El Port, La Ferralla, Les Obres, Montjuïc).
