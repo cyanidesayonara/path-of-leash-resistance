@@ -13270,6 +13270,7 @@ func walkway_col() -> Color:
 func _draw_cross_section(top: float, bottom: float, ctop: float, vt: float, vb: float) -> void:
 	if walk_mod != null and walk_mod.has_method("draw_cross_section"):
 		walk_mod.draw_cross_section(self, _wc, top, bottom, ctop, vt, vb)
+		GroundWear.draw(self, _wc, vt, vb)
 	else:
 		var grass := grass_col()
 		var walkway := walkway_col()
@@ -13306,6 +13307,8 @@ func _draw_cross_section(top: float, bottom: float, ctop: float, vt: float, vb: 
 		elif lvl != "partit" and lvl != "port" and lvl != "reial" and lvl != "vet" and lvl != "tibidabo" and lvl != "raval":
 			# (Dia de Partit's asphalt and sidewalks are on the cached edge layer)
 			_draw_walk_ribbon(vt, vb, bottom, walkway)
+		# wear down the walked line of a plain corridor (world/ground_wear.gd)
+		GroundWear.draw(self, _wc, vt, vb)
 		if walk_mod != null and walk_mod.has_method("draw_over_walkway"):
 			walk_mod.draw_over_walkway(self, _wc, vt, vb)
 

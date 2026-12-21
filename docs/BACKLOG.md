@@ -42,7 +42,9 @@ limit like every player-facing change.
    open on a wide corridor of plain sand, gravel or paving (Les Aigües, El
    Mosaic, Llevant, El Parc, El Port, La Ferralla, Les Obres, Montjuïc).
    Wear, stains, cracks, leaves and tracks along the line people walk, from
-   the walk's own cached batch so no draw call is added.
+   the walk's own cached batch so no draw call is added. Done for those
+   seven walks (December 2026, `world/ground_wear.gd`); El Port's boards
+   already had their grain. A walk added to `GroundWear.STYLE` gets it too.
 4. **The pair from above, up close:** your human's and every dog's walk
    cycle, tug, plant, whirl and fall judged in sequence captures
    (`tools/whirl_capture.gd`, playtest shots); secondary motion where

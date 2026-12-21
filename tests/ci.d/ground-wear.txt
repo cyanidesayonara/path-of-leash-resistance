@@ -1,0 +1,2 @@
+# wear on the plain corridors (world/ground_wear.gd)
+--headless --path . --script res://tests/test_ground_wear.gd
