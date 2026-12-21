@@ -11,7 +11,7 @@ extends RefCounted
 # quay's lamps come on one after another; a gull lands on a mane, gets one
 # amber look, and is allowed to stay. Your human catches up and takes the
 # photograph. The card slams in:
-# ELS LLEONS! / VICTORIA AL PORT / EL PORT IS YOURS.
+# ELS LLEONS! / VICTÒRIA AL PORT / EL PORT IS YOURS.
 #
 # The lions, the harbour and the monument are FilmLleons's.
 
@@ -283,6 +283,6 @@ static func _title(c: CanvasItem, t: float) -> void:
 	FilmLleons.lion(c, Vector2(-210.0 + d * 40.0, 1100.0), 2.1, 1.0, t, o)
 	FilmLleons.lion(c, Vector2(1490.0 - d * 40.0, 1100.0), 2.1, -1.0, t + 0.7, o)
 	FilmKit.slam(c, t, "ELS LLEONS!", Vector2(640, 200))
-	IntroTitle.word(c, "VICTORIA AL PORT", Vector2(640, 400), 46)
+	IntroTitle.word(c, "VICTÒRIA AL PORT", Vector2(640, 400), 46)
 	IntroTitle.word(c, "EL PORT IS YOURS", Vector2(640, 470), 30)
 	IntroKit.fade(c, 1.0 - Anim.span(t, TITLE_AT, TITLE_AT + 0.25), Color(1.0, 0.95, 0.85))

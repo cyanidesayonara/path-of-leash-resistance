@@ -10,7 +10,7 @@ extends RefCounted
 # over his back and settles head down as he has lain since 1903; the water
 # runs from his mouth again, then rises into a full arc with a rainbow in
 # it. Your human catches up and takes the photograph everyone takes. The
-# card slams in: EL DRAC! / VICTORIA AL MOSAIC / EL MOSAIC IS YOURS.
+# card slams in: EL DRAC! / VICTÒRIA AL MOSAIC / EL MOSAIC IS YOURS.
 #
 # The salamander, the stair and the park are FilmDrac's.
 
@@ -259,6 +259,6 @@ static func _title(c: CanvasItem, t: float) -> void:
 	FilmDrac.side(c, Vector2(-30.0 + d * 40.0, 640.0), 4.0, 1.0, t, {"happy": true, "rise": 0.5, "tilt": -0.18,
 		"curl": 1.0, "mouth": 0.8, "spout": 110.0 + d * 30.0, "lift": 0.5})
 	FilmKit.slam(c, t, "EL DRAC!", Vector2(700, 200))
-	IntroTitle.word(c, "VICTORIA AL MOSAIC", Vector2(700, 400), 46)
+	IntroTitle.word(c, "VICTÒRIA AL MOSAIC", Vector2(700, 400), 46)
 	IntroTitle.word(c, "EL MOSAIC IS YOURS", Vector2(700, 470), 30)
 	IntroKit.fade(c, 1.0 - Anim.span(t, TITLE_AT, TITLE_AT + 0.25), Color(1.0, 0.98, 0.90))

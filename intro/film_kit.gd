@@ -91,6 +91,10 @@ static func pair(c: CanvasItem, t_real: float, feet: float, stand := false) -> V
 		"brow": 1.0 * stare - 1.0 * crouch,
 	}
 	var face := -1.0 if look > 0.5 else 1.0
+	# standing her ground she squares up to it through the crouch: turning
+	# away there read as fleeing, then spinning back to charge
+	if stand and t > LOOK_AT + 0.08:
+		face = -1.0
 	var barking := stand and t > BOLT_AT
 	if barking:
 		# planted between him and it, low, hackles and tail up, barking

@@ -81,7 +81,7 @@ static func camera(t: float) -> Array:
 			shake = Vector2(sin(t * 71.0), sin(t * 93.0)) * 4.0
 	if t >= BOLT_AT:
 		return [Vector2(390.0, 430.0) + shake, Anim.k(t, [[BOLT_AT, 1.0], [TITLE_AT, 0.92, "io"]])]
-	var x: float = Anim.k(t, [[0.0, 600.0], [1.5, 640.0, "io"], [1.98, 0.0, "io"], [LEAP_AT, 0.0], [3.15, 150.0, "io"],
+	var x: float = Anim.k(t, [[0.0, 600.0], [1.5, 640.0, "io"], [1.98, -80.0, "io"], [LEAP_AT, -80.0], [3.15, 150.0, "io"],
 		[3.9, 250.0, "io"], [4.2, 470.0, "io"], [BOLT_AT, 520.0]])
 	var y: float = Anim.k(t, [[0.0, 470.0], [1.5, 470.0], [1.98, 110.0, "io"], [LEAP_AT, 110.0], [3.15, 450.0, "io"],
 		[3.9, 450.0], [4.2, 520.0, "io"]])
