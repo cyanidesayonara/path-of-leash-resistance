@@ -19,6 +19,8 @@ const STRIDE := 10.0
 const FALL_TIME := 1.6
 const FALL_SETTLE := 0.25
 const FALL_DUST_T := 0.45
+# the last part of a fall: they gather their legs, grab the phone and get up
+const FALL_RISE := 0.45
 const SHOULDER_ROLL := 2.4
 const HEAD_FOLLOW := 0.6
 # seconds without getting closer to the poop before they let it lie
@@ -1667,7 +1669,7 @@ func _draw_shapes() -> void:
 	# contact shadow first, matching the dog's light direction. A fallen
 	# owner's shadow spreads out under them.
 	if not wading:
-		var spread := 1.45 if state == HState.FALLEN else 1.0
+		var spread := 1.45 - 0.45 * clampf(1.0 - state_t / FALL_RISE, 0.0, 1.0) if state == HState.FALLEN else 1.0
 		if state == HState.WHIRL:
 			# off the ground: the shadow falls further off, smaller and fainter,
 			# and stretched out along her body
@@ -1839,7 +1841,7 @@ func _draw_shapes() -> void:
 		for b in range(3):
 			_b.draw_rect(Rect2(up.x - 5.0 + b * 3.0, up.y - 15.0 - b * 2.0, 2.0, 4.0 + b * 2.0), Color(0.6, 0.6, 0.65))
 		_b.draw_line(up + Vector2(-6, -18), up + Vector2(7, -6), Color(1, 0.4, 0.4), 2.0)
-	if state == HState.FALLEN:
+	if state == HState.FALLEN and state_t > FALL_RISE * 0.5:
 		for i in range(3):
 			var a := t * 3.0 + TAU * i / 3.0
 			_b.draw_circle(head + Vector2.from_angle(a) * 22.0, 2.5, Color(1, 0.9, 0.4))
@@ -1912,6 +1914,9 @@ func _draw_fallen_body(skin: Color, shirt: Color, pants: Color, hair_col: Color,
 	var since := FALL_TIME - state_t
 	var k := clampf(since / FALL_SETTLE, 0.0, 1.0)
 	var ease := 1.0 - (1.0 - k) * (1.0 - k)
+	# 0 while down, 1 as they stand: the sprawl draws in under them
+	var rk := clampf(1.0 - state_t / FALL_RISE, 0.0, 1.0)
+	var rise := rk * rk * (3.0 - 2.0 * rk)
 	if since < FALL_DUST_T:
 		var d := since / FALL_DUST_T
 		for j in range(7):
@@ -1922,21 +1927,36 @@ func _draw_fallen_body(skin: Color, shirt: Color, pants: Color, hair_col: Color,
 	for sg: float in [-1.0, 1.0]:
 		var hip := -fd * 9.0 + side * 5.0 * sg
 		var foot := -fd * (24.0 + 6.0 * ease) + side * (7.0 + 5.0 * ease * (1.0 if sg > 0.0 else 0.6)) * sg
+		foot = foot.lerp(-fd * 6.0 + side * 8.0 * sg, rise)
+		hip = hip.lerp(fd * 2.0 + side * 6.0 * sg, rise)
 		_b.draw_line(hip, foot, pants, 7.0)
 		_b.draw_colored_polygon(HumanLook._disc_points(foot - fd * 2.0, Vector2(5.4, 4.0), -fd), shoe)
-	HumanLook.draw_torso(_b, -fd * 2.0, fd, Vector2(15.0, 12.5), shirt, bool(dress["coat"]), dress["scarf"])
+	HumanLook.draw_torso(_b, -fd * 2.0 * (1.0 - rise), fd, Vector2(15.0, 12.5).lerp(Vector2(13.5, 16.0), rise),
+		shirt, bool(dress["coat"]), dress["scarf"])
 	var sleeve := shirt.darkened(0.08)
+	# where the phone lies, and where it ends up: back in the hand
+	var phone_at := fd * (22.0 + 16.0 * ease) + side * 9.0 * ease
+	var held := fd * 13.0 + side * 6.0
 	for sg: float in [-1.0, 1.0]:
 		var sh := side * 11.0 * sg + fd * 6.0
 		var hand := sh + (side * sg * (9.0 + 9.0 * ease) + fd * (6.0 + 6.0 * ease))
+		if sg > 0.0:
+			# the phone hand goes for it first and brings it in
+			var reach := clampf(rise * 2.0, 0.0, 1.0)
+			hand = hand.lerp(phone_at, reach).lerp(held, clampf(rise * 2.0 - 1.0, 0.0, 1.0))
+		else:
+			hand = hand.lerp(side * -9.0 + fd * 10.0, rise)
 		_b.draw_line(sh, sh.lerp(hand, 0.5), sleeve, 6.0)
 		_b.draw_line(sh.lerp(hand, 0.5), hand, skin, 4.6)
 		_b.draw_circle(hand, 3.0, skin)
-	var head := fd * 17.0
+	var head := (fd * 17.0).lerp(fd * 5.0, rise)
 	HumanLook.draw_head(_b, head, fd, 9.0, skin, hair_col, top_style, String(dress["headwear"]), dress["headwear_col"])
-	# the phone, face up and still lit, out of reach past the hands
-	var phone_at := fd * (22.0 + 16.0 * ease) + side * 9.0 * ease
-	_draw_xf(phone_at, fd.angle() + PI / 2.0 + 0.6 * ease, Vector2(0.75, 0.75))
+	# the phone, face up and still lit, out of reach past the hands until
+	# they grab it on the way up
+	var pick := clampf(rise * 2.0 - 1.0, 0.0, 1.0)
+	if rise >= 0.5:
+		phone_at = phone_at.lerp(held, pick)
+	_draw_xf(phone_at, fd.angle() + PI / 2.0 + 0.6 * ease * (1.0 - pick), Vector2(0.75, 0.75))
 	_b.draw_rect(Rect2(-6, -9, 12, 18), Color(0.1, 0.1, 0.12))
 	_b.draw_rect(Rect2(-4.5, -7, 9, 14), Color(0.7, 0.85, 1.0, 0.75))
 	_draw_xf()
