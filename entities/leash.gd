@@ -517,11 +517,15 @@ func _bend(seg: float) -> void:
 		var dist_sq := d.length_squared()
 		if dist_sq >= bend_min_sq or dist_sq < 0.000001:
 			continue
-		# a joint near an obstacle keeps the unbent solver's shape
+		# a joint near an obstacle keeps the unbent solver's shape; the two
+		# points the correction moves count as well as the joint, or a long
+		# segment reaches from a joint out of range into a coil round a pole
 		var mid: Vector2 = pts[i + 1]
 		var close := false
 		for k in range(nob):
-			if mid.distance_squared_to(_bend_obs[k]) < near_sq:
+			var ob: Vector2 = _bend_obs[k]
+			if mid.distance_squared_to(ob) < near_sq or a.distance_squared_to(ob) < near_sq \
+					or c.distance_squared_to(ob) < near_sq:
 				close = true
 				break
 		if close:
