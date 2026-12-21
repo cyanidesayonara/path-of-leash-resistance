@@ -54,8 +54,10 @@ limit like every player-facing change.
    already read. The start-of-walk and re-clip zigzag is fixed (the rope
    is laid as an arc of its own length, `Leash._lay`), and slack she
    doubles back over lies in round loops, not square kinks (`BEND_MIN`
-   1.9, kept off every point near a pole). Still to judge: the whirl and
-   the fall per dog.
+   1.9, kept off every point near a pole). The whirl judged with Millie
+   and Tito (reads: the wind, "Wheee!", the fling). The fall drawn as a
+   sprawl (legs out, arms wide, the phone skidded off, dust) where it was
+   the standing pose on its side. Item 4 done.
 5. **Passers-by, chasers and bosses:** each kind's look and animation at
    play scale, the chase threats in their films and on their walks side by
    side, so the two read as the same thing. Chases done (December 2026):
@@ -65,7 +67,10 @@ limit like every player-facing change.
    scrubs in the film, now scrubs on both. Bosses checked the same way
    (`tools/boss_shots*.gd` beside their films): El Mamut, El Drac, Els
    Lleons, La Lleona and El Gat match (El Gat's pale enrage shot is the
-   capture's hit flash, gone in 0.2 s in play). Left: passers-by.
+   capture's hit flash, gone in 0.2 s in play). Passers-by judged in
+   `tools/entity_lineup.gd`: everyone reads, and the size steps are on
+   purpose (crowds like the tourists and market browsers smallest, the
+   people who deal with her larger, your human largest). Item 5 done.
 6. **New films, if play asks:** a chapter's opening (the city map turning
    to the next district), a new dog's arrival, a first perfect walk.
 

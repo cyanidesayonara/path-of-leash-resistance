@@ -14,6 +14,11 @@ const WALK_SPEED := 92.0
 # how far the shoulders roll back against it, and how much of the body's
 # sway the head carries
 const STRIDE := 10.0
+# a fall from above: how long they lie there, how long the sprawl takes to
+# open out, and how long the dust they kick up hangs
+const FALL_TIME := 1.6
+const FALL_SETTLE := 0.25
+const FALL_DUST_T := 0.45
 const SHOULDER_ROLL := 2.4
 const HEAD_FOLLOW := 0.6
 # seconds without getting closer to the poop before they let it lie
@@ -1598,7 +1603,7 @@ func fall(_reason: String, crack := true) -> bool:
 	if state == HState.FALLEN or iframes > 0.0:
 		return false
 	state = HState.FALLEN
-	state_t = 1.6
+	state_t = FALL_TIME
 	velocity = Vector2.ZERO
 	rotation = PI / 2.0 * (1.0 if randf() < 0.5 else -1.0)
 	telegraph_t = 0.0
@@ -1717,6 +1722,8 @@ func _draw_shapes() -> void:
 	var head := WHIRL_HAND.normalized() * 4.0
 	if state == HState.WHIRL:
 		_draw_whirl_body(t, skin, shirt, pants, hair_col, top_style_of(hair_style), dress)
+	elif state == HState.FALLEN:
+		head = _draw_fallen_body(skin, shirt, pants, hair_col, top_style_of(hair_style), dress)
 	else:
 		# shoes, toes out in front
 		var shoe: Color = look.get("shoe", pants.darkened(0.4))
@@ -1892,6 +1899,50 @@ static func top_style_of(hair_style: String) -> String:
 # head between her arms, body and legs flying out behind, the legs kicking,
 # the phone still clutched in one hand. The node is turned so that hand
 # faces the pole (the WHIRL tick), so all of this is in its own frame.
+# Flat on the ground from above: legs out behind, arms flung wide, the phone
+# skidded out of reach ahead, and a ring of dust kicked up as they land.
+# Returns where the head is, for the stars. Batched like the rest of the
+# body: no draw call of its own.
+func _draw_fallen_body(skin: Color, shirt: Color, pants: Color, hair_col: Color, top_style: String,
+		dress: Dictionary) -> Vector2:
+	var fd := face_dir
+	var side := fd.orthogonal()
+	# 0 as they land, 1 once settled: the sprawl opens out and the phone
+	# slides to a stop over the first FALL_SETTLE seconds
+	var since := FALL_TIME - state_t
+	var k := clampf(since / FALL_SETTLE, 0.0, 1.0)
+	var ease := 1.0 - (1.0 - k) * (1.0 - k)
+	if since < FALL_DUST_T:
+		var d := since / FALL_DUST_T
+		for j in range(7):
+			var a := TAU * float(j) / 7.0 + 0.4
+			var at := Vector2.from_angle(a) * Vector2(30.0, 22.0) * (0.7 + 0.6 * d)
+			_b.draw_circle(at.rotated(fd.angle()), 4.0 + 5.0 * d, Color(0.94, 0.91, 0.84, 0.55 * (1.0 - d)))
+	var shoe: Color = Game.human_look.get("shoe", pants.darkened(0.4))
+	for sg: float in [-1.0, 1.0]:
+		var hip := -fd * 9.0 + side * 5.0 * sg
+		var foot := -fd * (24.0 + 6.0 * ease) + side * (7.0 + 5.0 * ease * (1.0 if sg > 0.0 else 0.6)) * sg
+		_b.draw_line(hip, foot, pants, 7.0)
+		_b.draw_colored_polygon(HumanLook._disc_points(foot - fd * 2.0, Vector2(5.4, 4.0), -fd), shoe)
+	HumanLook.draw_torso(_b, -fd * 2.0, fd, Vector2(15.0, 12.5), shirt, bool(dress["coat"]), dress["scarf"])
+	var sleeve := shirt.darkened(0.08)
+	for sg: float in [-1.0, 1.0]:
+		var sh := side * 11.0 * sg + fd * 6.0
+		var hand := sh + (side * sg * (9.0 + 9.0 * ease) + fd * (6.0 + 6.0 * ease))
+		_b.draw_line(sh, sh.lerp(hand, 0.5), sleeve, 6.0)
+		_b.draw_line(sh.lerp(hand, 0.5), hand, skin, 4.6)
+		_b.draw_circle(hand, 3.0, skin)
+	var head := fd * 17.0
+	HumanLook.draw_head(_b, head, fd, 9.0, skin, hair_col, top_style, String(dress["headwear"]), dress["headwear_col"])
+	# the phone, face up and still lit, out of reach past the hands
+	var phone_at := fd * (22.0 + 16.0 * ease) + side * 9.0 * ease
+	_draw_xf(phone_at, fd.angle() + PI / 2.0 + 0.6 * ease, Vector2(0.75, 0.75))
+	_b.draw_rect(Rect2(-6, -9, 12, 18), Color(0.1, 0.1, 0.12))
+	_b.draw_rect(Rect2(-4.5, -7, 9, 14), Color(0.7, 0.85, 1.0, 0.75))
+	_draw_xf()
+	return head
+
+
 # Batched like the rest of her: no draw call of its own.
 func _draw_whirl_body(t: float, skin: Color, shirt: Color, pants: Color, hair_col: Color, top_style: String,
 		dress: Dictionary) -> void:
