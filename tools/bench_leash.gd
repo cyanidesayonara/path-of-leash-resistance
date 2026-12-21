@@ -49,7 +49,7 @@ func _run(scen: String) -> Array:
 	leash.furniture_poles = furn
 	dog.global_position = Vector2(0, -60)
 	human.global_position = Vector2(0, 150)
-	leash.setup(dog, human, poles, 220.0)
+	leash.setup(dog, human, poles, 220.0, true)
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
 	var t_total := 0

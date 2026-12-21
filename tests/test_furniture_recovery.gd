@@ -40,7 +40,7 @@ func _make_leash(dog: Node2D, human: Node2D, poles: Array, rest: float) -> Node2
 	root.add_child(dog)
 	root.add_child(human)
 	root.add_child(leash)
-	leash.setup(dog, human, poles, rest)
+	leash.setup(dog, human, poles, rest, true)
 	return leash
 
 
@@ -147,7 +147,7 @@ func _test_typed_contact_metadata() -> void:
 	leash.dynamic_obstacles = dyn
 	human.global_position = Vector2(-40, 0)
 	dog.global_position = Vector2(40, 0)
-	leash.resnap()
+	leash.resnap(true)
 	_settle(leash, 20)
 	for i in range(120):
 		var a := float(i) / 120.0 * TAU
