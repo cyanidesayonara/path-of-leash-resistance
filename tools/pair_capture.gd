@@ -9,7 +9,7 @@ extends SceneTree
 #   godot --path . --rendering-method gl_compatibility --fixed-fps 60 \
 #     --resolution 960x600 --script res://tools/pair_capture.gd -- \
 #     --level=park --steps="up:1.5;down:1.5;plant:1.5;turbo+right:1" \
-#     [--out=DIR] [--every=3] [--zoom=2.5] [--y=N] [--dog=pipa] [--follow=mid|dog|human]
+#     [--out=DIR] [--every=3] [--zoom=2.5] [--y=N] [--dog=pipa] [--follow=mid|dog|human] [--log=N]
 #
 # Steps are actions joined with + and held for :SECONDS (up, down, left,
 # right, turbo, plant, bark, pee), or wait:SECONDS. Each step's name and frame
@@ -18,6 +18,7 @@ extends SceneTree
 var m: Node2D
 var out := ""
 var every := 3
+var log_every := 0
 var frame := 0
 var shots := 0
 const MOVES := {"up": "move_up", "down": "move_down", "left": "move_left", "right": "move_right"}
@@ -37,6 +38,7 @@ func _arg(name: String, def: String) -> String:
 func _run() -> void:
 	out = _arg("out", "")
 	every = int(_arg("every", "3"))
+	log_every = int(_arg("log", "0"))
 	if out != "":
 		DirAccess.make_dir_recursive_absolute(out)
 	var game = root.get_node("Game")
@@ -89,6 +91,10 @@ func _run() -> void:
 func _frame() -> void:
 	await physics_frame
 	frame += 1
+	if log_every > 0 and frame % log_every == 0:
+		print("POS %d dog %.1f,%.1f human %.1f,%.1f rope %.1f" % [frame, m.dog.global_position.x,
+			m.dog.global_position.y, m.human.global_position.x, m.human.global_position.y,
+			m.leash.used_length()])
 	if out != "" and frame % every == 0 and DisplayServer.get_name() != "headless":
 		await process_frame
 		root.get_viewport().get_texture().get_image().save_png("%s/f%04d.png" % [out, shots])

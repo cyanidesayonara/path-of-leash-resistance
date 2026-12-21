@@ -40,7 +40,9 @@ const TAUT_DAMP := 0.1
 # a pole, so no joint within BEND_NEAR of an obstacle is bent: there the solver
 # is exactly what it was without bending. A rope with nothing within
 # BEND_BERTH of its box bends everywhere without checking.
-const BEND_MIN := 1.55
+# 1.9 (about 36 degrees a joint): at 1.55 slack she doubled back over
+# crumpled into square kinks; at 1.9 it lies in round loops.
+const BEND_MIN := 1.9
 # Centreline clearance past a solid rect. The strap is about 4px wide, so this
 # keeps it on the outside of a stall, a van or a bench instead of across it.
 const RECT_CLEAR := 3.0
