@@ -103,7 +103,7 @@ func _run() -> void:
 	pp.setup(m, _cell(i), m.human, false, 1.0)
 	i += 1
 	var ch := _place(m, "res://entities/challenger.gd", "bet you can't", i)
-	ch.setup(m, m.dog, 5, 30.0)
+	ch.setup(m, m.dog, "kid")
 	i += 1
 	var rv := _place(m, "res://entities/rival.gd", "Brutus", i)
 	rv.setup(m, m.dog, Rect2(_cell(i) - Vector2(40, 40), Vector2(80, 80)))
