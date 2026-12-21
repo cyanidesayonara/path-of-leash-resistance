@@ -16,7 +16,6 @@ const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Squad := preload("res://systems/chase_squad.gd")
 
 const SCRUBS_TEAL := Color(0.20, 0.65, 0.60)
-const COAT_WHITE := Color(0.94, 0.96, 0.98)
 const GLOVES_BLUE := Color(0.30, 0.55, 0.90)
 const MASK_CYAN := Color(0.60, 0.85, 0.90)
 const HAIR_BROWN := Color(0.35, 0.22, 0.15)
@@ -33,13 +32,15 @@ const ELL_N := 16
 const SYRINGE_DOSE := Color(0.45, 0.85, 0.40)
 const CLIPPER_GRIP := Color(0.85, 0.20, 0.22)
 const STAFF_BACK := 70.0         # the line, a stride behind the catch line
-# the line, west to east: [what they hold, cap or hair, coat]
+# the line, west to east: [what they hold, cap or hair, top]. All in teal
+# scrubs, as the film (intro/film_vet.gd) dresses them, so the line that
+# comes down the corridor is the one she saw come through the door.
 const STAFF := [
-	["clippers", Color(0.62, 0.30, 0.16), COAT_WHITE],
-	["syringe", Color(0.13, 0.46, 0.43), COAT_WHITE],
+	["clippers", Color(0.62, 0.30, 0.16), SCRUBS_TEAL],
+	["syringe", Color(0.13, 0.46, 0.43), SCRUBS_TEAL],
 	["cone", HAIR_BROWN, SCRUBS_TEAL],
-	["syringe", HAIR_BLONDE, COAT_WHITE],
-	["net", Color(0.16, 0.24, 0.42), COAT_WHITE],
+	["syringe", HAIR_BLONDE, SCRUBS_TEAL],
+	["net", Color(0.16, 0.24, 0.42), SCRUBS_TEAL],
 ]
 
 # the shadow thrown ahead of each, and the glare over the masks
@@ -176,12 +177,13 @@ func _draw() -> void:
 	b.flush()
 
 
-# one of the staff from above: shoulders in a white coat over scrubs, both
+# one of the staff from above: shoulders in scrubs with their darker V at
+# the neck, both
 # arms out ahead holding the thing, the head with its cap or hair and the
 # mask on the face's front (south, toward you)
 func _draw_staff(b: ShapeBatch, pos: Vector2, cap: Color, coat: Color) -> void:
 	_ellipse(b, pos, Vector2(24.0, 15.0), coat)
-	_ellipse(b, pos + Vector2(0.0, 3.0), Vector2(12.0, 9.0), SCRUBS_TEAL)
+	_ellipse(b, pos + Vector2(0.0, 3.0), Vector2(12.0, 9.0), SCRUBS_TEAL.darkened(0.22))
 	for s in [-1.0, 1.0]:
 		b.line(pos + Vector2(s * 16.0, 2.0), pos + Vector2(s * 7.0, 20.0), coat, 8.0)
 		b.circle(pos + Vector2(s * 7.0, 21.0), 5.0, GLOVES_BLUE)
