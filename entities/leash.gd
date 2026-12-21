@@ -316,8 +316,15 @@ func _lay(a: Vector2, b: Vector2, straight := false) -> void:
 		var n := (b - a).orthogonal() / chord
 		if n.y < 0.0:
 			n = -n
+		# up to a half circle of slack lies as one arc; more than that would
+		# close the arc into a ring round the pair, so it trails behind them
+		# in a U instead, as a slack leash lies when both walk on
+		var bight := rest_len > chord * PI * 0.5
 		for side: float in [1.0, -1.0]:
-			_lay_arc(a, b, n * side)
+			if bight:
+				_lay_bight(a, b, n * side)
+			else:
+				_lay_arc(a, b, n * side)
 			if _laid_clear():
 				return
 	for i in range(N):
@@ -354,6 +361,69 @@ func _lay_arc(a: Vector2, b: Vector2, n: Vector2) -> void:
 	pts[N - 1] = b
 	prev[0] = a
 	prev[N - 1] = b
+
+
+# The rope's own length as a U off the chord along n: two straight legs
+# from the ends, joined by the half circle across the chord. The points are
+# equal chords apart (every segment at rest), and the legs are as long as
+# makes that chain end on b.
+func _lay_bight(a: Vector2, b: Vector2, n: Vector2) -> void:
+	var chord := a.distance_to(b)
+	var seg := rest_len / (N - 1)
+	var u := (a - b) / chord
+	var turn := 1.0 if u.rotated(PI * 0.5).dot(n) > 0.0 else -1.0
+	var lo := 0.0
+	var hi := rest_len * 0.5
+	for _k in range(24):
+		var leg := (lo + hi) * 0.5
+		if _bight_chain(a, b, n, u, turn, leg, seg) > 0.0:
+			hi = leg
+		else:
+			lo = leg
+	_bight_chain(a, b, n, u, turn, (lo + hi) * 0.5, seg)
+	for i in range(N):
+		prev[i] = pts[i]
+	pts[0] = a
+	pts[N - 1] = b
+	prev[0] = a
+	prev[N - 1] = b
+
+
+# Lays N points seg apart along the U with legs of length leg; returns how
+# far short of b's end of the curve the last point lands (negative: past it).
+func _bight_chain(a: Vector2, b: Vector2, n: Vector2, u: Vector2, turn: float, leg: float,
+		seg: float) -> float:
+	var r := a.distance_to(b) * 0.5
+	var total := leg * 2.0 + PI * r
+	var s := 0.0
+	pts[0] = a
+	for i in range(1, N):
+		# the curve is never shorter than its chord: start a seg on and walk
+		var t := s + seg
+		var step := 1.0
+		while t < total + seg and _bight_at(a, b, n, u, turn, leg, r, t).distance_to(pts[i - 1]) < seg:
+			t += step
+		var t0 := maxf(s, t - step)
+		for _k in range(10):
+			var mid := (t0 + t) * 0.5
+			if _bight_at(a, b, n, u, turn, leg, r, mid).distance_to(pts[i - 1]) < seg:
+				t0 = mid
+			else:
+				t = mid
+		s = t
+		pts[i] = _bight_at(a, b, n, u, turn, leg, r, s)
+	return total - s
+
+
+func _bight_at(a: Vector2, b: Vector2, n: Vector2, u: Vector2, turn: float, leg: float, r: float,
+		s: float) -> Vector2:
+	var arc := PI * r
+	if s <= leg:
+		return a + n * s
+	if s <= leg + arc:
+		return (a + b) * 0.5 + n * leg + u.rotated(turn * (s - leg) / r) * r
+	# past the end it runs on straight through b, so the fit can overshoot
+	return b + n * (leg * 2.0 + arc - s)
 
 
 # true when no laid point lies within reach of a pole or furniture, and the
