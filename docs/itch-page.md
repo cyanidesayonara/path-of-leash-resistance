@@ -240,6 +240,30 @@ Cincuenta y cinco paseos por Barcelona y sus alrededores (El Barri, La Rambla, E
 Teclado, mando o táctil. Un jugador. Sin anuncios, sin compras, sin cuenta. Hecho con Godot por Santtu Nykänen.
 ```
 
+## What's new in 1.87
+
+For a devlog post or the top of the body. Everything since v1.86, from
+changelog.d. The release after the game went live on CrazyGames:
+what players saw go wrong there, the sound, and the looks.
+
+```
+- Every sound effect is new. A bark is a bark now, in seven voices, and bumping into somebody, which used to make no sound at all, is a soft thump. The shrill bangs are gone.
+- All seven dogs, Tofu and everybody out on the walks are redrawn, and each dog has her own coat. Millie is drawn after the real Millie.
+- The stutter at the start of a walk is gone: the scenery is drawn once and kept. The leash is two to seven times quicker to work out.
+- People and dogs walk round things, not through them, and the leash catches on what you can see. El Gòtic's delivery van is solid at last, and its fountain holds the leash.
+- Her moods show as a small picture and one sign for where to go.
+- A new player's first walks bring in moods and dares one at a time, and you both stay in view at the sides of a walk.
+- A lost walk plays a short film before its card, telling the card's joke: the phone flying out of your human's hand and cracking, your human down a manhole (the phone finds its bars down there), down a cellar onto the delivery, her down a hole and pleased about it, both of you over the sea wall and bobbing up, or the chase's shadow falling over you. Any key skips it.
+- The films' streets have depth and light: three-bay fronts with balconies, washing and shops, at dawn with the shutters down, by day, and at night with the windows lit warm. El Besòs' flood film rolls in under storm cloud with rain on the embankment, and both of El Mamut's films share a deeper Ciutadella with the Castell dels Tres Dragons through the trees.
+- The intro opens on a dawn façade with stone, iron and panots, and the sun comes up behind the roofs in a smooth glow. The title gag stands on a trencadís kerb.
+- In every boss film she squares up to the statue before she springs, instead of turning as if to flee. The victory cards spell VICTÒRIA with its accent, and the Raval finale crowns her LA REINA!
+- Your human walks from above: their feet swing out ahead and behind, the shoulders roll and the head sways with each step. A stumble sends their arms wheeling and the phone juggling. When they fall they sprawl flat, arms flung wide, the phone skidded past their hands, in a ring of dust, then gather their legs, grab the phone and get up.
+- The leash starts every walk, and every re-clip, as one loose loop of its own length instead of a zigzag, and slack she doubles back over lies in round loops instead of square kinks.
+- Worn paths: tyre tracks and pebbles on Les Aigües, footprints on El Mosaic's sand, cracks and blown sand at Llevant, leaves and a bike's track in El Parc, oil and ruts in La Ferralla, muddy ruts and puddles at Les Obres, and prints and leaves on Montjuïc.
+- El Veterinari's vets come down the corridor in the teal scrubs they wear in its film.
+- The results card names a new dog when a walk's stars open one, as it already named new walks.
+```
+
 ## What's new in 1.86
 
 For a devlog post or the top of the body. Everything since v1.85, from
