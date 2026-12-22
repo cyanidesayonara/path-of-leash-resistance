@@ -6806,7 +6806,7 @@ func start_challenge(giver: Node2D, target: int, seconds: float, follow_up := fa
 		return
 	if challenge_offered and not follow_up:
 		return
-	if not Game.has_opened("dares") and not tutorial_mode:
+	if not tutorial_mode and not dares_open():
 		return
 	challenge_offered = true
 	challenge_giver = giver
@@ -10954,6 +10954,12 @@ func tut_loose() -> bool:
 # the yard's kid offers dares only once the dare lesson is up
 func tut_dares_open() -> bool:
 	return TutorialSteps.dares_open(self)
+
+
+# whether a dare may be offered at all: in the tutorial once its lesson is up,
+# on a walk once the player has a few behind them (Game.OPENS_AFTER)
+func dares_open() -> bool:
+	return tut_dares_open() if tutorial_mode else Game.has_opened("dares")
 
 
 func on_rival_snatch(at: Vector2, what: String) -> void:

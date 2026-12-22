@@ -101,17 +101,22 @@ dog walking
 ### What's new in this version
 
 ```
-- You stay on screen: the walls at the sides of every walk stand at the edge of the view, so you can no longer run out of sight on the First Walk, El Parc or the seaside walks.
-- Your human gets out of tight spots: wedged between two things, they step out of the gap. The corners at Els Búnquers and La Diagonal where they got stuck are gone.
-- Boss fights without the glitches: nobody ends up standing on El Mamut's snout or El Drac's back, El Gat finds his way home round the bollards, and Els Lleons' pincer always ends.
-- A boss's warnings keep the banner: chores and your human's phone news wait until the fight is over.
-- The wobble before a boss goes down says so: "GOT HIM! STAND BACK".
+- Every sound effect is new. The dogs bark like dogs, each in her own voice, and the shrill bangs are gone.
+- All seven dogs, Tofu the cat and everybody out on the walks are redrawn, and each dog has her own coat.
+- Smoother walks: the stutter at the start is gone, and the busiest walks run much lighter.
+- People and dogs walk round things instead of through them, and the leash catches on what you see, El Gòtic's fountain included.
+- Losing a walk plays a short film: the phone flying, a manhole, the sea wall or the chase catching up.
+- The films have streets with depth and light, she squares up to every statue, and the Raval finale crowns her LA REINA!
+- Your human strides, stumbles and falls flat, then grabs the phone and gets up.
+- Her moods show as a small picture and one sign for where to go.
+- A new player's first walks bring in moods and dares one at a time.
+- You both stay in view at the sides of a walk, and slack in the leash lies in round loops.
 ```
 
 ### Notes for certification
 
 ```
-Update 1.86: polish only: the player can no longer run off the sides of the screen, spots where your human got stuck are fixed, and the five boss fights no longer let the dog or the human stand inside a boss or leave a boss stuck; no new walks (55 total). Update 1.85: cafe chairs that topple when the leash catches them, one off-leash visit per walk, and button prompts over what the dog can grab (can be turned off in the options); no new walks (55 total). Update 1.84: solid grindable ledges, a hop input buffer, a First Walk hop lesson and faster recovery of the human's patience; no new walks (55 total). No change to capabilities, network use or data handling since 1.55.
+Update 1.87: polish only: all sound effects are new, the dogs and people are redrawn, walks run smoother, people no longer walk through solid things, a short film plays when a walk is lost, and a new player's first walks introduce moods and dares one at a time; no new walks (55 total). Update 1.86: polish only: the player can no longer run off the sides of the screen, spots where your human got stuck are fixed, and the five boss fights no longer let the dog or the human stand inside a boss or leave a boss stuck; no new walks (55 total). Update 1.85: cafe chairs that topple when the leash catches them, one off-leash visit per walk, and button prompts over what the dog can grab (can be turned off in the options); no new walks (55 total). Update 1.84: solid grindable ledges, a hop input buffer, a First Walk hop lesson and faster recovery of the human's patience; no new walks (55 total). No change to capabilities, network use or data handling since 1.55.
 
 Path of Leash Resistance is a single-player Win32 desktop game built with the Godot engine (4.7), packaged as MSIX.
 
@@ -206,11 +211,16 @@ passejar gossos
 ### What's new in this version
 
 ```
-- Ja no surts de la pantalla: les parets dels costats de cada passeig són a la vora de la vista, i ja no pots córrer fora de la vista al Primer Passeig, a El Parc o als passeigs de mar.
-- El teu humà surt dels racons: encallat entre dues coses, en surt. Els racons d'Els Búnquers i La Diagonal on s'encallava ja no hi són.
-- Combats amb els caps sense errors: ningú acaba dret damunt del morro d'El Mamut ni de l'esquena d'El Drac, El Gat troba el camí de tornada entre les pilones i la pinça d'Els Lleons sempre s'acaba.
-- Els avisos del cap es queden la pancarta: les necessitats i les notícies del mòbil del teu humà esperen que acabi el combat.
-- El tentineig abans que caigui un cap ho diu: "ATRAPAT! APARTA'T".
+- Tots els sons són nous. Els gossos borden com gossos, cadascun amb la seva veu, i s'han acabat els cops estridents.
+- Els set gossos, el gat Tofu i tothom que passeja estan redibuixats, i cada gos té el seu pelatge.
+- Passejos més fluids: ja no hi ha estrebades en començar, i els més plens van molt més lleugers.
+- La gent i els gossos esquiven les coses en lloc de travessar-les, i la corretja s'enganxa al que veus, també a la font d'El Gòtic.
+- Perdre un passeig té la seva pel·lícula: el mòbil volant, una claveguera, el mur del mar o la persecució que t'atrapa.
+- Les pel·lícules tenen carrers amb fondària i llum, ella planta cara a cada estàtua i el final del Raval la corona LA REINA!
+- El teu humà camina, ensopega i cau ben pla, i després agafa el mòbil i s'aixeca.
+- Els humors es veuen amb un dibuix i un sol senyal que diu on anar.
+- Els primers passejos d'un jugador nou porten els humors i els reptes d'un en un.
+- Tots dos us veieu sempre a les vores del passeig, i la corretja fluixa fa corbes rodones.
 ```
 
 ## Current listing (es-ES)
@@ -295,11 +305,16 @@ pasear perros
 ### What's new in this version
 
 ```
-- Ya no te sales de la pantalla: las paredes de los lados de cada paseo están al borde de la vista, y ya no puedes correr fuera de la vista en el Primer Paseo, en El Parc o en los paseos junto al mar.
-- Tu humano sale de los rincones: atascado entre dos cosas, sale del hueco. Los rincones de Els Búnquers y La Diagonal donde se atascaba ya no están.
-- Combates con jefes sin fallos: nadie acaba de pie sobre el morro de El Mamut ni el lomo de El Drac, El Gat encuentra el camino de vuelta entre los bolardos y la pinza de Els Lleons siempre termina.
-- Los avisos del jefe se quedan la pancarta: las necesidades y las noticias del móvil de tu humano esperan a que acabe el combate.
-- El tambaleo antes de que caiga un jefe lo dice: "¡ATRAPADO! APÁRTATE".
+- Todos los sonidos son nuevos. Los perros ladran como perros, cada uno con su voz, y se acabaron los golpes estridentes.
+- Los siete perros, el gato Tofu y toda la gente de los paseos están redibujados, y cada perro tiene su pelaje.
+- Paseos más fluidos: ya no hay tirones al empezar, y los más llenos van mucho más ligeros.
+- La gente y los perros esquivan las cosas en vez de atravesarlas, y la correa se engancha en lo que ves, también en la fuente de El Gòtic.
+- Perder un paseo tiene su película: el móvil volando, una alcantarilla, el muro del mar o la persecución que te alcanza.
+- Las películas tienen calles con profundidad y luz, ella planta cara a cada estatua y el final del Raval la corona LA REINA!
+- Tu humano camina, tropieza y cae de plano, y luego agarra el móvil y se levanta.
+- Los humores se ven con un dibujo y una sola señal que dice adónde ir.
+- Los primeros paseos de un jugador nuevo traen los humores y los retos de uno en uno.
+- Los dos os veis siempre en los bordes del paseo, y la correa floja hace curvas redondas.
 ```
 
 ## Properties

@@ -111,8 +111,10 @@ explain every changed snapshot line; this does not relax the refactor rule.
   points; repeated setup must never append another rope.
   `setup()` and `resnap()` lay it at rest with its own length: straight
   when the gap takes it all, otherwise one round arc of length `rest_len`
-  bowed behind the pair (or the other way, or straight, rather than through
-  a pole), so the start and a re-clip do not buckle into a zigzag. Rope
+  bowed behind the pair, or past half a circle's worth of slack a U
+  trailing behind them (`_lay_bight`, equal chords; an arc would close into
+  a ring round them), or the other way, or straight, rather than through
+  a pole, so the start and a re-clip do not buckle into a zigzag. Rope
   fixtures that wind a pole from a known start pass `straight = true`.
   `used_length()` is the solver polyline length. `visible_path()` is the
   public, fixed-size visual path: every solver point is pinned, a span with
@@ -363,10 +365,10 @@ hidden page barely renders and the game runs in fits:
 godot\Godot_v4.7-stable_win64.exe --path . --rendering-method gl_compatibility --script res://tools/playtest.gd -- --level=market --steps="up:4;shot;turbo+up:3;shot" --out=C:/tmp/pt
 ```
 
-Release (both platforms, both itch channels). v1.84 is the last tag.
+Release (both platforms, both itch channels). v1.86 is the last tag.
 The next release is tagged only when Santtu says to tag:
 ```
-git tag v1.85 && git push --tags
+git tag v1.87 && git push --tags
 ```
 Before asking to tag, the release notes must already describe the release
 (1.65 and 1.66 went to the Store with 1.64's): "What's new in this version"

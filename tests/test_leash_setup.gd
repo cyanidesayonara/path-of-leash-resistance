@@ -69,7 +69,8 @@ func _initialize() -> void:
 				and leash.prev[i].is_equal_approx(leash.pts[i])
 	_check(straight, "a gap longer than the leash lays it straight, at rest")
 
-	# a short gap: the slack is an arc, not a squeezed line
+	# a short gap: the slack bows out (an arc, or a U past a half circle's
+	# worth), not a squeezed line
 	dog.global_position = Vector2(100, 100)
 	human.global_position = Vector2(120, 80)
 	leash.resnap()
@@ -83,8 +84,8 @@ func _initialize() -> void:
 	# no poles near: it bows behind the pair (down the screen)
 	var apex: Vector2 = leash.pts[Leash.N / 2]
 	_check(apex.y > (a.y + b.y) * 0.5, "with no pole near, the slack lies behind the pair")
-	# a pole on that side: it bows the other way
-	leash.poles = [Vector2(110, 160)]
+	# a pole where it lay: it bows the other way
+	leash.poles = [apex]
 	leash.resnap()
 	apex = leash.pts[Leash.N / 2]
 	_check(apex.y < (a.y + b.y) * 0.5, "the slack bows away from a pole beside it")
@@ -109,6 +110,37 @@ func _initialize() -> void:
 			through = through or leash.pts[i].distance_to(q) < Leash.POLE_PAD
 	_check(not through, "a rope boxed in by posts is not laid through one")
 	leash.poles = []
+
+	# much more slack than a half circle across the gap: a U trailing off to
+	# one side of the gap, never a ring round the pair
+	dog.global_position = Vector2(0, 0)
+	human.global_position = Vector2(30, -40)
+	leash.resnap()
+	_check_rest(leash, 320.0, "long-slack resnap")
+	a = leash.pts[0]
+	b = leash.pts[Leash.N - 1]
+	var nrm := (b - a).orthogonal().normalized()
+	if nrm.y < 0.0:
+		nrm = -nrm
+	var one_side := true
+	var far := 0.0
+	for i in range(Leash.N):
+		var d := (leash.pts[i] - a).dot(nrm)
+		one_side = one_side and d > -1.0
+		far = maxf(far, d)
+	_check(one_side, "long slack lies all on one side of the gap, not round the pair")
+	_check(far > 100.0, "long slack trails well off behind the pair (%.1f)" % far)
+	# a little slack: one shallow arc
+	human.global_position = Vector2(250, -100)
+	leash.resnap()
+	_check_rest(leash, 320.0, "little-slack resnap")
+	a = leash.pts[0]
+	b = leash.pts[Leash.N - 1]
+	var c := (a + b) * 0.5
+	# its middle a modest way off the chord: not a ring, not a U
+	var m: Vector2 = leash.pts[Leash.N / 2]
+	var mid_off := m.distance_to(c)
+	_check(mid_off > 10.0 and mid_off < 120.0, "a little slack bows gently (%.1f)" % mid_off)
 
 	print("\n%d checks, %d failures" % [checks, failures.size()])
 	if failures.is_empty():

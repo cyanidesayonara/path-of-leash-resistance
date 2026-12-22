@@ -83,6 +83,24 @@ limit like every player-facing change.
 6. **New films, if play asks:** a chapter's opening (the city map turning
    to the next district), a new dog's arrival, a first perfect walk.
 
+7. **What players said of the live build:** Santtu, 2026-12-22, after playing
+   it on CrazyGames. Done in 1.87: solids and the van, the stutter at the
+   start, every sound effect (`audio/foley.gd`), the dogs, Tofu and people
+   redrawn, mood signs (`systems/ground_signs.gd`), the first walks one thing
+   at a time (`Game.OPENS_AFTER`). Next, in this order:
+   - **Measure on real devices:** frame times of the web build on a mid-range
+     phone and a cheap laptop. Everything so far is measured without a GPU.
+   - **Where players stop:** the game does not count which walk they lose or
+     leave on. Decide what may be counted and how it is told to the player,
+     then count it.
+   - **Drawing still heavy on the CPU:** El Gat's scenery
+     (`systems/boss_gat.gd`), the hill at Montjuïc, the mascots
+     (`mascot_threat.gd`) and the sign layer, by `Bench` timings.
+   - **Critters and dare-givers** in the outline and shading the dogs have now.
+   - **The new covers up on CrazyGames, itch and the Store:** the icon is
+     Millie as she is; `tools/make_crazygames_covers.gd` and
+     `make_store_art.gd` write the art, and a person has to upload it.
+
 ## Now: the core mechanics to the standard of the rest (1.83, 1.84)
 
 Santtu, 2026-12-08: the game is finished enough to release as a full game;

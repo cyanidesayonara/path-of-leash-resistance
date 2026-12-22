@@ -190,8 +190,8 @@ func _run() -> void:
 	port.sky_at = Vector2(port.size_px.x * 0.27, port.size_px.y * 0.36)
 	port.sky_reach = Vector2(port.size_px.x * 0.9, port.size_px.y * 0.6)
 	port.icon_px = 866.0 * SS
-	port.icon_at = Vector2((port.size_px.x - port.icon_px) * 0.5,
-		port.size_px.y - port.icon_px * 0.98)
+	port.icon_at = Vector2((port.size_px.x - port.icon_px) * 0.5 + 20.0 * SS,
+		port.size_px.y - port.icon_px * 0.90)
 	port.title_center = Vector2(port.size_px.x * 0.5, port.size_px.y * 0.27)
 	port.title_measure = port.size_px.x * 0.82
 	port.title_tilt = -0.05

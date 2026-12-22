@@ -69,8 +69,8 @@ the others at a glance, from above and from behind.
 - Over the collar, on a walk, a red and black harness with a grey reflective
   stripe and a steel ring.
 - **Her red collar `#b82924` with a yellow tag.** The collar is her
-  signature in every game, art and logo. (PoLR 1's icon, box art and poster
-  still give her a pink collar; they are redrawn red when next touched.)
+  signature in every game, art and logo. PoLR 1's icon, box art and poster
+  (`tools/make_icon.gd`) show her with it and are the face for all three.
 - Big round eyes, a white, an amber-brown iris `#6b3d1a`, a large pupil and a
   catchlight, in a dark surround under pale wiry brows; in cartoon moments (films,
   key art) the big googly eyes of PoLR 1's films.
