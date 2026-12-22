@@ -614,13 +614,18 @@ static func _build_torso(b: ShapeBatch, facing: Vector2, h: Vector2, col: Color,
 	else:
 		b.polygon(_disc_points(center + facing * h.x * 0.20, Vector2(h.x * 0.46, h.y * 0.44), facing), col.darkened(0.26))
 	if scarf.a > 0.0:
-		# wrapped round the neck, one end hanging down the front
-		var tail := [[center + facing * h.x * 0.5 + side * h.y * 0.3, h.y * 0.12, scarf, scarf.darkened(0.1)],
-			[center + facing * h.x * 1.12 + side * h.y * 0.42, h.y * 0.12, scarf, scarf.darkened(0.1)]]
-		Form.outline(b, tail, 0.7)
-		b.polygon(_disc_points(center + facing * h.x * 0.32, Vector2(h.x * 0.34, h.y * 0.56) + Vector2(0.8, 0.8), facing), Form.INK)
-		Form.tube(b, tail, 0.12, 0.4)
-		Form.lump(b, center + facing * h.x * 0.32, Vector2(h.x * 0.34, h.y * 0.56), facing, scarf, scarf.darkened(0.12), 0.14, 0.4)
+		draw_scarf(b, center, facing, h, scarf)
+
+
+static func draw_scarf(b: ShapeBatch, center: Vector2, facing: Vector2, h: Vector2, scarf: Color) -> void:
+	var side := facing.orthogonal()
+	# wrapped round the neck, one end hanging down the front
+	var tail := [[center + facing * h.x * 0.5 + side * h.y * 0.3, h.y * 0.12, scarf, scarf.darkened(0.1)],
+		[center + facing * h.x * 1.12 + side * h.y * 0.42, h.y * 0.12, scarf, scarf.darkened(0.1)]]
+	Form.outline(b, tail, 0.7)
+	b.polygon(_disc_points(center + facing * h.x * 0.32, Vector2(h.x * 0.34, h.y * 0.56) + Vector2(0.8, 0.8), facing), Form.INK)
+	Form.tube(b, tail, 0.12, 0.4)
+	Form.lump(b, center + facing * h.x * 0.32, Vector2(h.x * 0.34, h.y * 0.56), facing, scarf, scarf.darkened(0.12), 0.14, 0.4)
 
 
 static func draw_head(canvas: Object, center: Vector2, facing: Vector2, r: float, skin: Color, hair: Color,

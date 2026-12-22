@@ -6,6 +6,11 @@ extends RefCounted
 # already knows how to step around, and a carry if they walk into it. The
 # horses are bodies. They are not rope contacts.
 
+const HorseArt := preload("res://entities/horse_art.gd")
+const Parked := preload("res://entities/parked.gd")
+const Things := preload("res://entities/things.gd")
+const AWAY := Color(0.86, 0.46, 0.16)
+const SLATE := Color(0.33, 0.37, 0.44)
 const COL_W := 150.0
 const COL_L := 360.0
 const SPEED := 55.0
@@ -116,19 +121,31 @@ func tick(m: Node2D, dt: float) -> void:
 
 func draw(b: ShapeBatch) -> void:
 	if on:
+		# an escort on a motorbike leads them south, its blue light going
+		var stride := foot.position.y * 0.13
 		var bike := Vector2(foot.get_center().x, foot.end.y + 28.0)
-		b.circle(bike + Vector2(2.0, 4.0), 10.0, Color(0, 0, 0, 0.2))
-		b.rect(Rect2(bike.x - 7.0, bike.y - 16.0, 14.0, 28.0), Color(0.12, 0.13, 0.16))
+		Parked.moped(b, bike, Vector2.DOWN, Color(0.90, 0.90, 0.88), 1)
+		NpcFigure.person(b, bike + Vector2(0.0, -7.0), Vector2.DOWN, 3, -1.0, {"top": HorseArt.NAVY, "legs": HorseArt.NAVY.darkened(0.2),
+			"arms": NpcFigure.Arms.READY, "headwear": "cap", "headwear_col": Color(0.93, 0.93, 0.90)})
 		var _ml := Engine.get_main_loop()
 		var _gm: Node = _ml.root.get_node_or_null("Game") if _ml != null and _ml is SceneTree else null
 		var flashes_on := true if _gm == null else bool(_gm.flashes)
 		var blink := 0.85 if not flashes_on else 0.55 + 0.45 * sin(AnimClock.msec() * 0.02)
-		b.circle(bike + Vector2(0.0, -18.0), 4.0, Color(0.25, 0.55, 1.0, blink))
-		for i in 6:
-			var p := Vector2(foot.position.x + 28.0 + float(i % 3) * 42.0, foot.position.y + 50.0 + float(i / 3) * 80.0)
-			b.coarse(p, 7.0, Color(0.92, 0.50, 0.16) if i % 2 == 0 else Color(0.36, 0.40, 0.46))
+		b.circle(bike + Vector2(0.0, -21.0), 4.8, Color(0.10, 0.12, 0.20))
+		b.circle(bike + Vector2(0.0, -21.0), 4.0, Color(0.25, 0.55, 1.0, blink))
+		# the column, three abreast between the horses, a drum in the front rank
+		for i in 12:
+			var row := i / 3
+			var p := Vector2(foot.position.x + 42.0 + float(i % 3) * 33.0, foot.end.y - 74.0 - float(row) * 62.0 - float(i % 2) * 9.0)
+			var drums := i == 1
+			NpcFigure.person(b, p, Vector2.DOWN, 40 + i * 7, stride + float(i) * 1.9, {
+				"top": AWAY if i % 3 != 2 else SLATE, "scarf": SLATE if i % 3 != 2 else AWAY,
+				"arms": NpcFigure.Arms.READY if drums else (NpcFigure.Arms.UP if i % 4 == 3 else NpcFigure.Arms.SIDE)})
+			if drums:
+				Things.plate(b, p + Vector2(0.0, 19.0), 11.0, AWAY, Color(0.93, 0.90, 0.84))
 	for i in horses.size():
-		_horse(b, horses[i], i == shifting)
+		# walking with the column, or stood across the road facing it
+		HorseArt.mounted(b, horses[i], Vector2.DOWN, i, foot.position.y * 0.10 + float(i) * 1.6 if on else -1.0, i == shifting)
 
 
 func _corners() -> Array[Vector2]:
@@ -242,12 +259,3 @@ func _bodies_at(m: Node2D) -> void:
 		if i < horses.size():
 			_bodies[i].global_position = horses[i]
 			_bodies[i].visible = false
-
-
-func _horse(b: ShapeBatch, p: Vector2, swish: bool) -> void:
-	b.circle(p + Vector2(3.0, 5.0), 16.0, Color(0, 0, 0, 0.18))
-	b.coarse(p, 14.0, Color(0.42, 0.28, 0.16))
-	b.coarse(p + Vector2(0.0, -8.0), 5.0, Color(0.36, 0.24, 0.14))
-	b.coarse(p + Vector2(-2.0, -16.0), 5.5, Color(0.12, 0.16, 0.28))
-	var tail := Vector2(-16.0, 6.0) if not swish else Vector2(-8.0, -12.0)
-	b.line(p, p + tail, Color(0.20, 0.12, 0.08), 2.2)

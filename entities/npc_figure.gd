@@ -51,7 +51,8 @@ static func _oval(c: Vector2, rx: float, ry: float, facing: Vector2) -> PackedVe
 # One person at `at` facing `facing`. `stride` is a walk-cycle phase in
 # radians, or a negative number standing still. Options (all optional):
 # top, legs, skin, hair, hair_style, headwear, headwear_col (Color), size
-# (1.0 an adult), arms (Arms), step (0..1, how far the feet swing).
+# (1.0 an adult), arms (Arms), step (0..1, how far the feet swing), scarf
+# (Color), stripes (Color, down a team's shirt), coat (bool).
 static func person(c: ShapeBatch, at: Vector2, facing: Vector2, key: int, stride := -1.0, o := {}) -> void:
 	var f := facing.normalized() if facing.length() > 0.01 else Vector2.DOWN
 	var side := f.orthogonal()
@@ -94,6 +95,14 @@ static func person(c: ShapeBatch, at: Vector2, facing: Vector2, key: int, stride
 			_:
 				hand = shoulder + f * (-sw * s * 3.6 * size if walking else 0.4 * size) + side * s * 0.8 * size
 		HumanLook._draw_arm(c, shoulder, shoulder.lerp(hand, 0.5) + side * s * 0.7 * size, hand, 3.1 * size, top, skin, 0.3)
-	HumanLook.draw_torso(c, at, f, Vector2(4.6, sh_half) * size, top)
+	HumanLook.draw_torso(c, at, f, Vector2(4.6 * size, sh_half), top, bool(o.get("coat", false)))
+	if o.has("stripes"):
+		# a team's shirt: bands from front to back over the shoulders
+		for y: float in [-0.72, -0.24, 0.24, 0.72]:
+			var q := at + side * sh_half * y
+			var deep := 4.6 * size * sqrt(1.0 - y * y) * 0.94
+			c.draw_line(q - f * deep, q + f * deep, o["stripes"], sh_half * 0.24)
+	if o.has("scarf"):
+		HumanLook.draw_scarf(c, at, f, Vector2(4.6 * size, sh_half), o["scarf"])
 	HumanLook.draw_head(c, at + f * 0.8 * size, f, 4.4 * size, skin, hair, style,
 		String(o.get("headwear", "none")), o.get("headwear_col", Color.BLACK))
