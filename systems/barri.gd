@@ -8,6 +8,7 @@ extends RefCounted
 # "barri" there too), so every hook here also runs in the tutorial.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
+const Parked := preload("res://entities/parked.gd")
 const Woods := preload("res://world/woods.gd")
 const CityRoofs := preload("res://world/city_roofs.gd")
 const HOOKS := ["build_layer", "draw_edge_layer", "draw_fountain", "draw_freedom_ground", "draw_gate_fence", "draw_live", "draw_overhead", "draw_performer", "draw_threshold", "grass_blocked", "night_fronts", "night_lights", "surface", "tree_kind"]
@@ -1549,27 +1550,13 @@ static func _desire_paths(_m: Node2D, b: ShapeBatch, top: float, bot: float) -> 
 
 
 static func _motorbike(b: ShapeBatch, p: Vector2, side: float, v: float) -> void:
-	var col := Color(0.16, 0.18, 0.22)
+	var col := Color(0.24, 0.26, 0.32)
 	if v > 0.66:
-		col = Color(0.70, 0.18, 0.16)
+		col = Color(0.72, 0.20, 0.18)
 	elif v > 0.33:
-		col = Color(0.86, 0.84, 0.80)
-	var ax := Vector2(side, 0.0)
-	b.rect(Rect2(p.x - 18.0 + 3.0, p.y - 4.0 + 5.0, 36.0, 10.0), Color(0, 0, 0, 0.25))
-	b.circle(p - ax * 14.0, 5.0, Color(0.10, 0.10, 0.10))
-	b.circle(p + ax * 14.0, 5.0, Color(0.10, 0.10, 0.10))
-	b.rect(Rect2(p.x - 12.0, p.y - 5.5, 24.0, 11.0), col)
-	# scooter leg-shield fairing & windshield glint
-	b.circle(p - ax * 8.0, 5.5, col.lightened(0.12))
-	b.line(p - ax * 10.0 + Vector2(0, -5), p - ax * 10.0 + Vector2(0, 5), Color(0.74, 0.86, 0.94, 0.7), 1.6)
-	# dark saddle
-	b.rect(Rect2(p.x - 3.0, p.y - 4.0, 11.0, 8.0), Color(0.12, 0.12, 0.13))
-	b.line(p - ax * 13.0 + Vector2(0, -8), p - ax * 13.0 + Vector2(0, 8), Color(0.60, 0.62, 0.64), 2.0)
-	# rear top-box on some scooters, or a helmet left on the seat
-	if v > 0.55:
-		b.rect(Rect2(p.x + ax.x * 9.0 - 4.0, p.y - 5.0, 8.0, 10.0), Color(0.18, 0.18, 0.20))
-	elif v < 0.2:
-		b.circle(p + ax * 3.0, 4.5, Color(0.92, 0.90, 0.30))
+		col = Color(0.88, 0.86, 0.82)
+	# nosed in to the kerb; a top box on some, a helmet left on others
+	Parked.moped(b, p, Vector2(-side, 0.0), col, 1 if v > 0.55 else (2 if v < 0.2 else 0))
 
 
 # The Bicing dock on the west street: concrete apron, red-and-white totem,
@@ -1590,13 +1577,7 @@ static func _bicing(m: Node2D, b: ShapeBatch, at: Vector2) -> void:
 	while y < at.y + 104.0:
 		b.circle(Vector2(at.x, y), 3.4, Color(0.24, 0.24, 0.26))
 		if k % 4 != 2:
-			b.line(Vector2(at.x - 17.0, y + 3.0), Vector2(at.x + 17.0, y + 3.0), _shadow(m), 3.0)
-			b.circle(Vector2(at.x - 15.0, y), 4.0, Color(0.12, 0.12, 0.12))
-			b.circle(Vector2(at.x + 15.0, y), 4.0, Color(0.12, 0.12, 0.12))
-			b.line(Vector2(at.x - 15.0, y), Vector2(at.x + 14.0, y), BICING_RED, 3.4)
-			b.line(Vector2(at.x - 12.0, y - 6.0), Vector2(at.x - 12.0, y + 6.0), Color(0.70, 0.72, 0.74), 1.6)
-			b.rect(Rect2(at.x - 19.0, y - 4.0, 6.0, 8.0), Color(0.94, 0.94, 0.92))
-			b.rect(Rect2(at.x + 4.0, y - 3.0, 6.0, 6.0), Color(0.16, 0.16, 0.18))
+			Parked.bicing(b, Vector2(at.x, y), Vector2.LEFT)
 		y += 24.0
 		k += 1
 

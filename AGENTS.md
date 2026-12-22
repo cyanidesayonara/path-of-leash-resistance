@@ -245,6 +245,14 @@ explain every changed snapshot line; this does not relax the refactor rule.
   and posts stand is held by `tests/test_post_places.gd` (`tools/post_audit.gd`:
   not in a road, a bike lane, water, a doorway or each other), and
   `tools/post_sheet.gd` photographs every one on a walk.
+- **What is parked** (`entities/parked.gd`): bikes, Bicing's bikes, mopeds,
+  cars, taxis and vans are one set for every walk (`Parked.bike`, `bicing`,
+  `moped`, `car`, `van`), each cached by `ShapeBatch.rigid`. A walk adds its
+  livery on top (the market van's band, the police van's lamps), never a
+  vehicle of its own. People a walk draws for itself go through
+  `entities/npc_figure.gd`, where `size` 1 is an adult as big as the tourists,
+  and whoever sits on a bench goes in `main.bench_sitters`, which is drawn
+  after the benches.
 - **The leash conversation** (`entities/human.gd`, `_converse`): your human
   answers the leash like a person. `_leash_tug` hands them the frame's pull
   (`feel_pull`: toward the dog along the rope, times tension); a steady,

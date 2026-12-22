@@ -67,6 +67,7 @@ var shot_cam := Vector2(INF, INF)
 var shot_zoom_set := false
 const JunkArt := preload("res://entities/junk_art.gd")
 const NpcFigure := preload("res://entities/npc_figure.gd")
+const Parked := preload("res://entities/parked.gd")
 const LampArt := preload("res://world/lamp_art.gd")
 const Woods := preload("res://world/woods.gd")
 const CityRoofs := preload("res://world/city_roofs.gd")
@@ -4667,42 +4668,15 @@ func box_shadow(c: Object, r: Rect2, rad: float, h: float) -> void:
 		Color(SHADOW_COL.r, SHADOW_COL.g, SHADOW_COL.b, 0.18))
 
 
-# The service van: a van seen from above is a roof, so it gets one - rounded
-# corners, ribs across it, a vent, roof bars, the windscreen raked under the
-# front edge, mirrors sticking out past the body, and the long shadow a
-# two-metre box throws.
+# The service van: the parked set's van, with a vent and bars on its roof and
+# a hazard beacon.
 func _draw_service_van(v: Vector2) -> void:
-	var body := Rect2(v.x - 32.0, v.y - 66.0, 64.0, 132.0)
-	box_shadow(_wc, body, 12.0, 26.0)
-	# tyres, visible past the body on both sides
-	for w: Vector2 in [Vector2(-35, -42), Vector2(29, -42), Vector2(-35, 28), Vector2(29, 28)]:
-		_wc.draw_colored_polygon(round_rect_pts(Rect2(v.x + w.x, v.y + w.y, 6.0, 17.0), 2.5), Color(0.10, 0.10, 0.12))
-	# the roof, plasticine white, lit on its upper-left corner
-	clay_slab(_wc, body, 12.0, Color(0.88, 0.88, 0.86), 3.0)
-	# pressed ribs along the roof, each a groove with a lit lip behind it
-	for ri in range(5):
-		var ry := body.position.y + 26.0 + float(ri) * 20.0
-		_wc.draw_line(Vector2(body.position.x + 6.0, ry), Vector2(body.end.x - 7.0, ry), Color(0.72, 0.72, 0.71), 2.0)
-		_wc.draw_line(Vector2(body.position.x + 6.0, ry + 2.0), Vector2(body.end.x - 7.0, ry + 2.0), Color(0.97, 0.97, 0.95), 1.0)
-	# windscreen at the front (north), raked, with a glare streak and a wiper
-	_wc.draw_colored_polygon(PackedVector2Array([v + Vector2(-27, -62), v + Vector2(27, -62),
-		v + Vector2(24, -43), v + Vector2(-24, -43)]), Color(0.27, 0.35, 0.43))
-	_wc.draw_colored_polygon(PackedVector2Array([v + Vector2(-24, -61), v + Vector2(-10, -61),
-		v + Vector2(-17, -44), v + Vector2(-22, -44)]), Color(0.62, 0.72, 0.80, 0.55))
-	_wc.draw_line(v + Vector2(-18, -46), v + Vector2(6, -52), Color(0.16, 0.16, 0.18), 1.6)
-	# mirrors, which is what makes it read as a VEHICLE and not a crate
-	for mx: float in [-1.0, 1.0]:
-		_wc.draw_colored_polygon(round_rect_pts(Rect2(v.x + mx * 38.0 - 3.0, v.y - 52.0, 6.0, 9.0), 2.5), Color(0.28, 0.28, 0.30))
+	Parked.van(_wc, v, Vector2.UP, Vector2(66.0, 32.0), Color(0.88, 0.88, 0.86), Color(0.70, 0.32, 0.27))
 	# roof vent and bars
-	clay_slab(_wc, Rect2(v.x - 11.0, v.y - 16.0, 22.0, 16.0), 4.0, Color(0.76, 0.76, 0.74), 2.0)
-	for bx: float in [-20.0, 20.0]:
-		_wc.draw_line(v + Vector2(bx, -34.0), v + Vector2(bx, 46.0), Color(0.58, 0.58, 0.58), 3.0)
-		_wc.draw_line(v + Vector2(bx - 1.0, -34.0), v + Vector2(bx - 1.0, 46.0), Color(0.78, 0.78, 0.78), 1.0)
-	# the back doors and a livery stripe down the side
-	_wc.draw_line(v + Vector2(-29, 58), v + Vector2(29, 58), Color(0.58, 0.58, 0.59), 2.0)
-	_wc.draw_line(v + Vector2(0, 58), v + Vector2(0, 65), Color(0.58, 0.58, 0.59), 2.0)
-	_wc.draw_rect(Rect2(v.x - 31.0, v.y + 4.0, 61.0, 7.0), Color(0.66, 0.30, 0.25))
-	_wc.draw_rect(Rect2(v.x - 31.0, v.y + 4.0, 61.0, 2.0), Color(0.80, 0.42, 0.35))
+	clay_slab(_wc, Rect2(v.x - 11.0, v.y - 10.0, 22.0, 16.0), 4.0, Color(0.76, 0.76, 0.74), 2.0)
+	for bx: float in [-18.0, 18.0]:
+		_wc.draw_line(v + Vector2(bx, -20.0), v + Vector2(bx, 48.0), Color(0.42, 0.42, 0.43), 3.0)
+		_wc.draw_line(v + Vector2(bx - 1.0, -20.0), v + Vector2(bx - 1.0, 48.0), Color(0.80, 0.80, 0.80), 1.0)
 	# a hazard beacon on the cab, because it is parked where it should not be
 	var beat := 0.55 + 0.45 * sin(AnimClock.msec() / 190.0)
 	_wc.draw_circle(v + Vector2(0, -38.0), 5.0, Color(0.55, 0.36, 0.10))
@@ -13669,11 +13643,7 @@ func _draw_world() -> void:
 	if not wrecked.is_empty():
 		ChaseWrecks.draw(self, _wc, vt, vb)
 	# parked service vans, half on the walkway, hazards blinking in spirit
-	# The service van: the biggest object in the game and, until now, a white
-	# rectangle with four black tabs. A van seen from above is a roof - so it
-	# gets a roof: ribs across it, a vent, roof bars, the windscreen raked
-	# under the front edge, mirrors sticking out past the body, and the long
-	# shadow a two-metre box actually throws.
+	# the service vans, or what a walk has standing in their place
 	for v in vans:
 		if v.y < vt - 140.0 or v.y > vb + 140.0:
 			continue

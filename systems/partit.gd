@@ -27,6 +27,7 @@ extends RefCounted
 const HOOKS := ["draw_bollard", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_van", "night_fronts"]
 
 
+const Parked := preload("res://entities/parked.gd")
 const Woods := preload("res://world/woods.gd")
 const JunkArt := preload("res://entities/junk_art.gd")
 const NightFronts := preload("res://world/night_fronts.gd")
@@ -648,18 +649,7 @@ static func _draw_furniture(m: Node2D, c: ShapeBatch, top: float, bot: float) ->
 
 
 static func _car(c: ShapeBatch, r: Rect2, col: Color) -> void:
-	_box_shadow(c, r, 14.0)
-	for w: Vector2 in [Vector2(-3, 16), Vector2(r.size.x - 3, 16), Vector2(-3, r.size.y - 30), Vector2(r.size.x - 3, r.size.y - 30)]:
-		c.polygon(_rr(Rect2(r.position + w, Vector2(6, 15)), 2.5), Color(0.10, 0.10, 0.12))
-	c.polygon(_rr(r, 12.0), col.darkened(0.3))
-	c.polygon(_rr(Rect2(r.position, r.size - Vector2(2.5, 2.5)), 12.0), col)
-	# windscreen to the north, rear window to the south, the roof between
-	c.polygon(PackedVector2Array([r.position + Vector2(6, 22), r.position + Vector2(r.size.x - 6, 22),
-		r.position + Vector2(r.size.x - 9, 38), r.position + Vector2(9, 38)]), Color(0.24, 0.30, 0.38))
-	c.polygon(PackedVector2Array([r.position + Vector2(9, r.size.y - 30), r.position + Vector2(r.size.x - 9, r.size.y - 30),
-		r.position + Vector2(r.size.x - 7, r.size.y - 18), r.position + Vector2(7, r.size.y - 18)]), Color(0.24, 0.30, 0.38))
-	c.polygon(_rr(Rect2(r.position + Vector2(8, 40), Vector2(r.size.x - 16, r.size.y - 72)), 6.0), col.lightened(0.08))
-	c.line(r.position + Vector2(10, 24), r.position + Vector2(18, 24), Color(1, 1, 1, 0.5), 2.0)
+	Parked.car(c, r.get_center(), Vector2.UP, Vector2(r.size.y, r.size.x) * 0.5, col, Parked.Kind.SALOON if int(r.position.y) % 2 == 0 else Parked.Kind.HATCH)
 
 
 static func _scarf_stall(c: ShapeBatch, r: Rect2) -> void:
@@ -1201,18 +1191,8 @@ static func draw_bollard(m: Node2D, wc: ShapeBatch, h: Dictionary) -> void:
 # blue lights turning; no insignia.
 # main.WALK_MODULES draw_van: the police vans along the avenue
 static func draw_van(m: Node2D, wc: ShapeBatch, v: Vector2) -> void:
-	var body := Rect2(v.x - 32.0, v.y - 66.0, 64.0, 132.0)
-	_box_shadow(wc, body, 24.0)
-	for w: Vector2 in [Vector2(-35, -42), Vector2(29, -42), Vector2(-35, 28), Vector2(29, 28)]:
-		wc.polygon(_rr(Rect2(v.x + w.x, v.y + w.y, 6.0, 17.0), 2.5), Color(0.10, 0.10, 0.12))
-	wc.polygon(_rr(body, 12.0), POLICE_NAVY.darkened(0.3))
-	wc.polygon(_rr(Rect2(body.position, body.size - Vector2(3, 3)), 12.0), POLICE_NAVY)
-	wc.polygon(_rr(Rect2(body.position + Vector2(8, 36), Vector2(48, 82)), 6.0), Color(0.90, 0.90, 0.88))
-	wc.polygon(PackedVector2Array([v + Vector2(-27, -62), v + Vector2(27, -62), v + Vector2(24, -43), v + Vector2(-24, -43)]),
-		Color(0.27, 0.35, 0.43))
-	wc.rect(Rect2(v.x - 31.0, v.y + 10.0, 61.0, 6.0), Color(0.86, 0.20, 0.18))
-	for mx: float in [-1.0, 1.0]:
-		wc.polygon(_rr(Rect2(v.x + mx * 38.0 - 3.0, v.y - 52.0, 6.0, 9.0), 2.5), Color(0.20, 0.20, 0.22))
+	Parked.van(wc, v, Vector2.UP, Vector2(66.0, 32.0), POLICE_NAVY.lightened(0.08), Color(0.86, 0.20, 0.18), false)
+	wc.polygon(_rr(Rect2(v.x - 20.0, v.y - 10.0, 40.0, 58.0), 5.0), Color(0.90, 0.90, 0.88))
 	# the light bar, two blue lamps taking turns
 	var ph := fmod(AnimClock.msec() / 260.0, 2.0)
 	wc.polygon(_rr(Rect2(v.x - 20.0, v.y - 38.0, 40.0, 10.0), 3.0), Color(0.20, 0.20, 0.24))

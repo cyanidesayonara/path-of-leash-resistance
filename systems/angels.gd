@@ -20,6 +20,7 @@ extends RefCounted
 #   with a 0.8 s "Board!" warning and their runaway board shoots across the plaza.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
+const Parked := preload("res://entities/parked.gd")
 const Woods := preload("res://world/woods.gd")
 const JunkArt := preload("res://entities/junk_art.gd")
 const CityRoofs := preload("res://world/city_roofs.gd")
@@ -1001,13 +1002,7 @@ static func _draw_bike_rack(b: ShapeBatch, y0: float, y1: float) -> void:
 	for bk in range(2):
 		var by := r.position.y + 28.0 + float(bk) * 64.0
 		var col := Color(0.20, 0.44, 0.62) if bk == 0 else Color(0.74, 0.22, 0.20)
-		b.line(Vector2(r.position.x - 2.0, by) + Shade.light * 3.0, Vector2(r.end.x + 2.0, by) + Shade.light * 3.0, SHADOW, 6.0)
-		b.circle(Vector2(r.position.x + 2.0, by), 7.0, Color(0.10, 0.10, 0.11))
-		b.circle(Vector2(r.end.x - 2.0, by), 7.0, Color(0.10, 0.10, 0.11))
-		b.circle(Vector2(r.position.x + 2.0, by), 4.5, Color(0.40, 0.40, 0.42))
-		b.circle(Vector2(r.end.x - 2.0, by), 4.5, Color(0.40, 0.40, 0.42))
-		b.line(Vector2(r.position.x + 2.0, by), Vector2(r.end.x - 2.0, by), col, 3.0)
-		b.line(Vector2(r.end.x - 6.0, by - 5.0), Vector2(r.end.x - 6.0, by + 5.0), Color(0.16, 0.16, 0.18), 2.0)
+		Parked.bike(b, Vector2(r.get_center().x, by), Vector2.RIGHT if bk == 0 else Vector2.LEFT, col, bk == 1)
 
 
 # Three skaters rolling laps of the open plaza, out of the pair's way: each

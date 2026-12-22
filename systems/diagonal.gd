@@ -20,6 +20,7 @@ extends RefCounted
 const HOOKS := ["draw_cross_section", "draw_edge_layer", "draw_live", "draw_overhead", "grass_blocked", "idle_status", "is_lamp", "name_place", "on_bark", "rider_lane", "surface", "tick", "tree_kind"]
 
 
+const Parked := preload("res://entities/parked.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const EventFeed := preload("res://hud/event_feed.gd")
@@ -648,14 +649,7 @@ static func _bicing(wc: ShapeBatch) -> void:
 		wc.circle(Vector2(x + 4.5, by), 3.0, IRON)
 		if _h(i * 7 + 2) < 0.22:
 			continue        # this one is out on a ride
-		wc.line(Vector2(x + 8.0, by) + l * 4.0, Vector2(x + 33.0, by) + l * 4.0, SHADOW, 5.0)
-		wc.line(Vector2(x + 7.0, by), Vector2(x + 15.0, by), IRON, 3.0)
-		wc.line(Vector2(x + 25.0, by), Vector2(x + 33.0, by), IRON, 3.0)
-		wc.line(Vector2(x + 11.0, by), Vector2(x + 29.0, by), BICING_RED, 2.6)
-		wc.line(Vector2(x + 24.0, by), Vector2(x + 33.0, by), TRAM_WHITE, 1.6)
-		wc.line(Vector2(x + 12.0, by - 5.5), Vector2(x + 12.0, by + 5.5), IRON, 1.8)
-		wc.rect(Rect2(x + 6.0, by - 3.5, 4.5, 7.0), BICING_RED.darkened(0.2))
-		wc.circle(Vector2(x + 23.0, by), 2.6, IRON)
+		Parked.bicing(wc, Vector2(x + 25.0, by), Vector2.LEFT)
 
 
 # --- beyond the walls: roads, pavements and the grid cut off by the avenue -------------
@@ -728,22 +722,12 @@ static func _edges(b: ShapeBatch, lo: float, hi: float) -> void:
 
 
 static func _car(b: ShapeBatch, p: Vector2, col: Color) -> void:
-	var l: Vector2 = Shade.light
-	b.rect(Rect2(p - Vector2(15.0, 41.0) + l * 5.0, Vector2(30.0, 82.0)), SHADOW)
-	b.rect(Rect2(p - Vector2(15.0, 37.0), Vector2(30.0, 74.0)), col)
-	b.rect(Rect2(p - Vector2(13.0, 41.0), Vector2(26.0, 82.0)), col)
-	b.rect(Rect2(p - Vector2(12.0, 22.0), Vector2(24.0, 46.0)), CAR_GLASS)
-	b.rect(Rect2(p - Vector2(11.0, 11.0), Vector2(22.0, 26.0)), col.lightened(0.12))
-	b.rect(Rect2(p - Vector2(13.0, 41.0), Vector2(26.0, 2.0)), col.darkened(0.25))
+	var k := absi(int(p.y))
+	Parked.car(b, p, Vector2.UP, Vector2(41.0, 15.0), col, Parked.Kind.TAXI if k % 7 == 0 else (Parked.Kind.SALOON if k % 2 == 0 else Parked.Kind.HATCH))
 
 
 static func _moto(b: ShapeBatch, p: Vector2, side: float, k: int) -> void:
-	var a := p - Vector2(side * 11.0, 3.0)
-	var c := p + Vector2(side * 11.0, 3.0)
-	b.line(a + Shade.light * 3.0, c + Shade.light * 3.0, SHADOW, 6.0)
-	b.line(a, c, IRON, 4.0)
-	b.line(a.lerp(c, 0.3), a.lerp(c, 0.75), CAR_TONES[k % CAR_TONES.size()], 5.5)
-	b.circle(a.lerp(c, 0.42), 3.0, IRON)
+	Parked.moped(b, p, Vector2(side, -0.27).normalized(), CAR_TONES[k % CAR_TONES.size()], k % 3)
 
 
 # --- the grid ------------------------------------------------------------------------

@@ -23,6 +23,7 @@ const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_
 	"night_fronts", "on_bark", "surface", "tick", "tree_kind"]
 
 
+const Parked := preload("res://entities/parked.gd")
 const Woods := preload("res://world/woods.gd")
 const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -594,12 +595,8 @@ static func _plane_tree(b: ShapeBatch, p: Vector2, k: int) -> void:
 
 
 static func _scooter(b: ShapeBatch, p: Vector2, k: int) -> void:
-	var col: Color = [Color(0.82, 0.16, 0.16), Color(0.92, 0.92, 0.90), Color(0.16, 0.18, 0.22), Color(0.20, 0.44, 0.66)][k % 4]
-	b.capsule(p + Shade.light * 4.0 + Vector2(-14.0, 0.0), p + Shade.light * 4.0 + Vector2(14.0, 0.0), 6.0, SHADOW)
-	b.capsule(p + Vector2(-14.0, 0.0), p + Vector2(14.0, 0.0), 2.5, Color(0.10, 0.10, 0.11))
-	b.capsule(p + Vector2(-8.0, 0.0), p + Vector2(8.0, 0.0), 6.0, col)
-	b.capsule(p + Vector2(-4.0, 0.0), p + Vector2(4.0, 0.0), 3.5, Color(0.12, 0.12, 0.13))
-	b.line(p + Vector2(12.0, -8.0), p + Vector2(12.0, 8.0), Color(0.30, 0.30, 0.32), 2.0)
+	var col: Color = [Color(0.82, 0.16, 0.16), Color(0.92, 0.92, 0.90), Color(0.26, 0.28, 0.34), Color(0.20, 0.44, 0.66)][k % 4]
+	Parked.moped(b, p, Vector2.RIGHT, col, k % 3)
 
 
 # A modern office block from above: a flat roof inside a parapet, plant on it,
@@ -1514,16 +1511,9 @@ static func _trinket(b: ShapeBatch, p: Vector2, k: int) -> void:
 
 
 static func _bike(b: ShapeBatch, p: Vector2, w: float, k: int) -> void:
-	var col: Color = BIKES[k % BIKES.size()]
-	var hw := w * 0.5
-	b.capsule(p + Vector2(-hw + 2.0, 0.0) + Shade.light * 4.0, p + Vector2(hw - 2.0, 0.0) + Shade.light * 4.0, 2.5, SHADOW)
-	b.capsule(p + Vector2(-hw + 2.0, 0.0), p + Vector2(-hw * 0.3, 0.0), 1.6, Color(0.10, 0.10, 0.10))
-	b.capsule(p + Vector2(hw * 0.3, 0.0), p + Vector2(hw - 2.0, 0.0), 1.6, Color(0.10, 0.10, 0.10))
-	b.line(p + Vector2(-hw * 0.6, 0.0), p + Vector2(hw * 0.6, 0.0), col, 2.2)
-	b.line(p + Vector2(hw * 0.55, -4.0), p + Vector2(hw * 0.55, 4.0), Color(0.72, 0.74, 0.76), 1.6)
-	b.capsule(p + Vector2(-hw * 0.3, 0.0), p + Vector2(-hw * 0.15, 0.0), 1.8, Color(0.20, 0.14, 0.10))
-	if k % 3 == 0:
-		b.rect(Rect2(p.x - hw * 0.7 - 3.0, p.y - 3.0, 6.0, 6.0), Color(0.62, 0.48, 0.28))
+	var from := b.size()
+	Parked.bike(b, p, Vector2.RIGHT, BIKES[k % BIKES.size()], k % 3 == 0, true)
+	b.grow(from, p, w / 44.0)
 
 
 static func _frame(b: ShapeBatch, r: Rect2, k: int, mirror: bool) -> void:
