@@ -55,6 +55,10 @@ func _crowded(m: Node2D, band: Rect2) -> bool:
 	var my: float = band.get_center().y
 	if m._stepped_line() and absf(my - roundf(my / m.EDGE_MOD) * m.EDGE_MOD) < 40.0:
 		return true
+	# El Gotic's delivery vans, solid wherever they stand
+	for g: Dictionary in m.gotic_pilones:
+		if band.grow(40.0).intersects(load("res://systems/pilones_retractils.gd").van_rect(g)):
+			return true
 	for ly: float in m.lane_ys:
 		if absf(band.get_center().y - ly) < float(m.LANE_HALF) + 80.0:
 			return true

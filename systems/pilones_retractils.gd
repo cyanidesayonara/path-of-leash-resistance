@@ -22,10 +22,44 @@ const LIFT_RATE := 6.5
 const BARK_R := 110.0
 const VAN_SPEED := 95.0
 const VAN_WAIT_GAP := 92.0
-const VAN_SPAN := 240.0
+const VAN_SIZE := Vector2(48.0, 88.0)
+const VAN_CLEAR := 26.0           # it stops this far short of anyone in its way
+const VAN_HONK_CD := 2.5
 const VAN_BODY := Color(0.94, 0.93, 0.90)
 const VAN_GLASS := Color(0.24, 0.32, 0.40)
 const VAN_STRIPE := Color(0.20, 0.52, 0.56)
+
+
+# Everything a gate's van passes over, end to end: walkers keep out of it.
+static func lane(m: Node2D, i: int) -> Rect2:
+	var c := Vector2(m.walk_edges(GATE_YS[i]).x + WALL_INSET, GATE_YS[i])
+	return Rect2(c - VAN_SIZE * 0.5, VAN_SIZE).grow_individual(0.0, VAN_WAIT_GAP, 0.0, VAN_WAIT_GAP)
+
+
+static func van_rect(g: Dictionary) -> Rect2:
+	return Rect2((g["pos"] as Vector2) + Vector2(0.0, float(g["van_off"])) - VAN_SIZE * 0.5, VAN_SIZE)
+
+
+# Anyone the van would drive into on its next stretch: her or your human.
+static func _in_the_way(m: Node2D, g: Dictionary) -> bool:
+	var ahead := van_rect(g).grow_individual(10.0, 0.0, 10.0, 0.0)
+	if float(g["van_dir"]) > 0.0:
+		ahead.size.y += VAN_CLEAR
+	else:
+		ahead = ahead.grow_individual(0.0, VAN_CLEAR, 0.0, 0.0)
+	for b: Node2D in [m.dog, m.human]:
+		if b != null and ahead.has_point(b.global_position):
+			return true
+	return false
+
+
+# The van's body and the leash's obstacle go where it is drawn.
+static func _place_van(m: Node2D, g: Dictionary) -> void:
+	var r := van_rect(g)
+	(g["van"] as Node2D).position = r.get_center()
+	var i := int(g["rope_i"])
+	if i < m.rope_rects.size():
+		m.rope_rects[i] = r
 
 
 static func _ensure(m: Node2D) -> Array[Dictionary]:
@@ -44,7 +78,23 @@ static func _ensure(m: Node2D) -> Array[Dictionary]:
 		cs.shape = sh
 		body.add_child(cs)
 		m.add_child(body)
+		var van := StaticBody2D.new()
+		van.collision_layer = 1
+		var vcs := CollisionShape2D.new()
+		var vsh := RectangleShape2D.new()
+		vsh.size = VAN_SIZE
+		vcs.shape = vsh
+		van.add_child(vcs)
+		m.add_child(van)
+		# the bollard's and the van's own places among the leash's obstacles,
+		# empty while there is nothing up to catch on
+		m.rope_rects.append(Rect2())
+		m.rope_rects.append(Rect2())
 		m.gotic_pilones.append({
+			"van": van,
+			"rope_i": m.rope_rects.size() - 1,
+			"post_i": m.rope_rects.size() - 2,
+			"honk_t": 0.0,
 			"id": i,
 			"pos": pos,
 			"state": State.UP,
@@ -57,6 +107,7 @@ static func _ensure(m: Node2D) -> Array[Dictionary]:
 			"bark_paid": false,
 			"warn_shown": false,
 		})
+		_place_van(m, m.gotic_pilones[-1])
 	return m.gotic_pilones
 
 
@@ -87,9 +138,18 @@ static func tick(m: Node2D, delta: float) -> void:
 					g["t"] = DOWN_SECS
 			State.DOWN:
 				g["lift"] = move_toward(float(g["lift"]), 0.0, LIFT_RATE * delta)
-				var vdir := float(g["van_dir"])
-				g["van_off"] = clampf(float(g["van_off"]) + vdir * VAN_SPEED * delta, -VAN_SPAN * 0.5, VAN_SPAN * 0.5)
-				if float(g["t"]) <= 0.0:
+				# it goes through, and stops for anyone in front of it; the
+				# bollard stays down until it is out of the gate
+				g["honk_t"] = maxf(0.0, float(g["honk_t"]) - delta)
+				var goal := float(g["van_dir"]) * VAN_WAIT_GAP
+				if not is_equal_approx(float(g["van_off"]), goal):
+					if not _in_the_way(m, g):
+						g["van_off"] = move_toward(float(g["van_off"]), goal, VAN_SPEED * delta)
+						_place_van(m, g)
+					elif float(g["honk_t"]) <= 0.0:
+						g["honk_t"] = VAN_HONK_CD
+						m.float_text(van_rect(g).get_center(), I18n.t("w_honk"), Color(1.0, 0.95, 0.7))
+				elif float(g["t"]) <= 0.0:
 					g["state"] = State.WARN_UP
 					g["t"] = WARN_SECS
 					g["warn_shown"] = false
@@ -102,12 +162,15 @@ static func tick(m: Node2D, delta: float) -> void:
 				if float(g["t"]) <= 0.0:
 					g["state"] = State.UP
 					g["t"] = UP_SECS
+					# next time it backs out the way it came
 					g["van_dir"] = -float(g["van_dir"])
-					g["van_off"] = -float(g["van_dir"]) * VAN_WAIT_GAP
 					_nudge_clear(m, pos)
 		var cs: CollisionShape2D = g["shape"]
 		if cs != null:
 			cs.disabled = float(g["lift"]) <= 0.45
+			var ri := int(g["post_i"])
+			if ri < m.rope_rects.size():
+				m.rope_rects[ri] = Rect2() if cs.disabled else Rect2(pos - Vector2.ONE * (BOLLARD_R - 1.0), Vector2.ONE * (BOLLARD_R - 1.0) * 2.0)
 
 
 static func _nudge_clear(m: Node2D, pos: Vector2) -> void:
@@ -182,7 +245,7 @@ static func draw(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 
 		# Delivery van waiting or passing through the gate
 		var vp := Vector2(pos.x, pos.y + float(g["van_off"]))
-		_draw_delivery_van(wc, vp, float(g["van_dir"]), st == State.UP or warning, t)
+		_draw_delivery_van(wc, vp, 1.0, st == State.UP or warning, t)
 
 
 static func _draw_delivery_van(wc: ShapeBatch, p: Vector2, dir: float, waiting: bool, t: float) -> void:

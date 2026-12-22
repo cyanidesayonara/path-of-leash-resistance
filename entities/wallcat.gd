@@ -61,6 +61,7 @@ func _draw() -> void:
 	if Clay.offscreen(self, main):
 		return
 	var b := ShapeBatch.new(self)
+	b.lod = true
 	# the top of the wall it lords over: coping stones, lit along the top edge
 	var stone := Color(0.42, 0.37, 0.33)
 	b.draw_rect(Rect2(-18, -7, 36, 15), Clay.rim_of(stone))

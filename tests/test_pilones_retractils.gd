@@ -64,9 +64,28 @@ func _run() -> void:
 	_check(float(g0["lift"]) < 0.2 and cs0.disabled, "collision disabled when sunk")
 	_check(not is_equal_approx(float(g0["van_off"]), van0), "delivery van advances through lowered gate")
 
-	# Place dog on plate and advance to UP -> nudged clear
+	# The van is as solid as it looks, for bodies and for the leash, and it
+	# waits for anyone standing in front of it
+	var body: Node2D = g0["van"]
+	_check(body.position.is_equal_approx(PR.van_rect(g0).get_center()), "the van's body is where it is drawn")
+	_check(m.rope_rects[int(g0["rope_i"])].is_equal_approx(PR.van_rect(g0)), "and so is the leash's obstacle")
+	_check(m.bypasser_blockers.any(func(b: Dictionary) -> bool: return b.get("rect", Rect2()) == PR.lane(m, 0)), "walkers keep out of its lane")
 	m.dog.global_position = g0["pos"]
 	for _i in range(90):
+		PR.tick(m, 0.05)
+	_check(int(g0["state"]) == PR.State.DOWN, "the van waits while she stands in its way")
+	_check(not PR.van_rect(g0).has_point(m.dog.global_position), "and never drives into her")
+
+	# Out of its way it goes on through; then back on the plate, the rising
+	# bollard nudges her clear
+	m.dog.global_position = g0["pos"] + Vector2(160.0, 0.0)
+	for _i in range(200):
+		PR.tick(m, 0.05)
+		if int(g0["state"]) == PR.State.WARN_UP:
+			break
+	_check(int(g0["state"]) == PR.State.WARN_UP and is_equal_approx(float(g0["van_off"]), PR.VAN_WAIT_GAP), "the bollard waits for the van to be through")
+	m.dog.global_position = g0["pos"]
+	for _i in range(25):
 		PR.tick(m, 0.05)
 	_check(int(g0["state"]) == PR.State.UP and not cs0.disabled, "bollard rises back to UP")
 	_check(m.dog.global_position.distance_to(g0["pos"]) >= PR.BOLLARD_R + 13.0, "dog nudged clear when bollard rises")

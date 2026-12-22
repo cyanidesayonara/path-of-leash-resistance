@@ -1,5 +1,6 @@
 extends Node2D
 
+const Solids := preload("res://systems/solids.gd")
 const DogAppearanceScript := preload("res://entities/dog_appearance.gd")
 const Clay := preload("res://entities/clay.gd")
 
@@ -73,6 +74,10 @@ static func _breed_key(key: int) -> int:
 	var k := key ^ (key >> 16)
 	k = (k * 0x45D9F3B) & 0x7FFFFFFF
 	return k ^ (k >> 13)
+
+
+const BODY_R := 10.0         # kept this far outside anything solid
+const PROP_REACH := 52.0     # near enough to sniff something solid from its edge
 
 
 func setup(m: Node2D, mine: Node2D, y_lo: float, y_hi: float) -> void:
@@ -235,6 +240,16 @@ func _physics_process(delta: float) -> void:
 			var out := -1.0 if position.y < ag.ly else 1.0
 			vel = vel.move_toward(Vector2(vel.x * 0.5, out * BOLT), ACCEL * 2.0 * delta)
 	position += vel * delta
+	# round the benches and the trees, not through them; one she was off to
+	# sniff is reached at its edge
+	var clear := Solids.push_out(main, position, BODY_R)
+	if clear != position:
+		vel = vel.slide((clear - position).normalized())
+		position = clear
+		if state == S.SEEK and target.x < INF and position.distance_to(target) < PROP_REACH:
+			state = S.SNIFF
+			state_t = rng.randf_range(0.9, 1.8)
+			vel = Vector2.ZERO
 	if state == S.WANDER:
 		vel = vel.move_toward(Vector2.ZERO, 120.0 * delta)
 	position.x = clampf(position.x, 90.0, 1190.0)

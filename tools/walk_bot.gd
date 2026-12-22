@@ -21,6 +21,7 @@ extends SceneTree
 #   pause      pauses mid-walk and in the off-leash space, then resumes
 #   mash       presses random buttons for MASH_S, seeded by the walk
 #   overshoot  walks back up the path from the door before going in
+# --clip adds what moved through something solid (tools/clip_watch.gd).
 
 const OUT_CAP := 160.0          # seconds to reach the gate before giving up
 const FREE_S := 10.0            # off the leash, before heading home
@@ -157,6 +158,7 @@ func _play(lv: String) -> Dictionary:
 		"shouts": 0, "pops": 0, "phone_lost": 0, "human_falls": 0, "dog_tumbles": 0,
 		"tangles": 0, "leash_caught": false, "marks": 0, "hops": 0, "combo_best": 0,
 		"stuck_at": []}
+	var clip: RefCounted = load("res://tools/clip_watch.gd").new() if "--clip" in OS.get_cmdline_user_args() else null
 	var hp0: int = m.phone_hp
 	var t := 0.0
 	var leg_t := 0.0
@@ -346,6 +348,8 @@ func _play(lv: String) -> Dictionary:
 			sample_t = 0.0
 		_press(acts)
 		await physics_frame
+		if clip != null:
+			clip.look(m)
 		t += dt
 		leg_t += dt
 		frames += 1
@@ -390,6 +394,8 @@ func _play(lv: String) -> Dictionary:
 	r["top_shouts"] = _top(m.feed.said_texts, 6)
 	r["end_state"] = "human %s at %s, dog at %s" % [m.human.HState.keys()[m.human.state], m.human.global_position.round(), m.dog.global_position.round()]
 	_shot("%s_end" % lv)
+	if clip != null:
+		r["clips"] = clip.report()
 	m.queue_free()
 	await physics_frame
 	await physics_frame

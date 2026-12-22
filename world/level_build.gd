@@ -56,6 +56,7 @@ const Outdoors := preload("res://systems/outdoors.gd")
 const Angels := preload("res://systems/angels.gd")
 const Poble := preload("res://systems/poble.gd")
 const Sitges := preload("res://systems/sitges.gd")
+const PilonesRetractils := preload("res://systems/pilones_retractils.gd")
 const GoticCastellers := preload("res://systems/gotic_castellers.gd")
 # the tutorial's pond for the brink lesson, beside the path at its station
 const TUT_POND_W := 150.0
@@ -112,6 +113,71 @@ static func add_rope_rect(m: Node2D, r: Rect2, soft := true) -> void:
 		m.rope_radii.append(sample.z)
 		if soft:
 			m.rope_soft.append(p)
+
+
+# How far a walk's fountains reach, as drawn: what bodies, the leash and
+# walkers all go round, and how near she has to stand to drink.
+static func fountain_radius(m: Node2D) -> float:
+	return GOTIC_BASIN_R if m.lvl == "oldtown" else m.FOUNTAIN_RADIUS
+
+
+# The leash goes round what is solid. The rope keeps its own list of obstacles
+# (poles, rope_rects), and a solid nobody added to it was one the leash passed
+# through: El Mercat's stall blocks, L'Eixample's planters. So after the bodies
+# are built, any standing solid on the path the rope does not know is added
+# from its own collision shape. Left alone: what is smaller than ROPE_SOLID_MIN
+# (a hydrant, a flowerpot: the strap lies over it), ledges she hops up on, the
+# side walls, and anything turned at an angle.
+const ROPE_SOLID_MIN := 22.0
+const ROPE_SOLID_MAX := 460.0
+const ROPE_SOLID_LONG := 120.0
+
+static func rope_from_solids(m: Node2D) -> void:
+	for b: Node in m.get_children():
+		if not (b is StaticBody2D) or (b as StaticBody2D).collision_layer & 1 == 0 or m.ledge_bodies.has(b):
+			continue
+		for cs: Node in b.get_children():
+			if not (cs is CollisionShape2D) or cs.disabled:
+				continue
+			var rect := cs.shape is RectangleShape2D
+			if not rect and not (cs.shape is CircleShape2D):
+				continue
+			var xf: Transform2D = (b as Node2D).transform * (cs as Node2D).transform
+			if rect and absf(sin(xf.get_rotation() * 2.0)) > 0.01:
+				continue
+			var r: Rect2 = xf * cs.shape.get_rect()
+			if minf(r.size.x, r.size.y) < ROPE_SOLID_MIN or maxf(r.size.x, r.size.y) > ROPE_SOLID_MAX:
+				continue
+			var e: Vector2 = m.walk_edges(r.get_center().y)
+			if r.get_center().x < e.x or r.get_center().x > e.y:
+				continue
+			if _rope_knows(m, r):
+				# a long block known by its corners alone let the strap lie
+				# across its middle
+				if rect and maxf(r.size.x, r.size.y) > ROPE_SOLID_LONG and not _rope_rect_at(m, r):
+					m.rope_rects.append(r)
+				continue
+			if rect:
+				add_rope_rect(m, r)
+			else:
+				add_rope_point(m, r.get_center(), r.size.x * 0.5 + 2.0)
+
+
+# true when the rope already has an obstacle in this solid
+static func _rope_knows(m: Node2D, r: Rect2) -> bool:
+	if _rope_rect_at(m, r):
+		return true
+	for p: Vector2 in m.poles:
+		if r.grow(2.0).has_point(p):
+			return true
+	return false
+
+
+static func _rope_rect_at(m: Node2D, r: Rect2) -> bool:
+	for rr: Rect2 in m.rope_rects:
+		if rr.grow(4.0).has_point(r.get_center()) or rr.intersection(r).get_area() > r.get_area() * 0.5:
+			return true
+	return false
 
 
 static func add_rope_point(m: Node2D, p: Vector2, radius: float, soft := true) -> void:
@@ -214,6 +280,7 @@ static func tutorial_pond(m: Node2D) -> Rect2:
 const GOTIC_BRIDGE_Y := -1150.0
 const GOTIC_STEPS_Y := -2000.0
 const GOTIC_PLACA := Vector2(680.0, -2800.0)
+const GOTIC_BASIN_R := 42.0          # its fountain, to the plinth's edge
 
 
 # a point this far in from the west (east=false) or east wall at height y
@@ -252,8 +319,8 @@ static func gotic(m: Node2D) -> void:
 		gotic_wall(m, -3650.0, false, 26.0), gotic_wall(m, -4400.0, true, 26.0)], TYPE_VECTOR2, &"", null)
 	m.benches = Array([GOTIC_PLACA + Vector2(-250.0, 80.0), GOTIC_PLACA + Vector2(250.0, -80.0)], TYPE_VECTOR2, &"", null)
 	m.bins = Array([gotic_wall(m, -900.0, true, 26.0), gotic_wall(m, -3200.0, false, 26.0)], TYPE_VECTOR2, &"", null)
-	# the drink is at the basin's rim, where a dog can reach it
-	m.fountains = Array([GOTIC_PLACA + Vector2(0.0, 48.0)], TYPE_VECTOR2, &"", null)
+	# the stone basin itself: she drinks anywhere round its rim (fountain_radius)
+	m.fountains = Array([GOTIC_PLACA], TYPE_VECTOR2, &"", null)
 	m.performers = Array([GOTIC_PLACA + Vector2(150.0, 110.0)], TYPE_VECTOR2, &"", null)
 	m.wallcat_spots = Array([
 		gotic_wall(m, -900.0, false, 8.0), gotic_wall(m, -1450.0, true, 8.0),
@@ -2618,7 +2685,7 @@ static func build_level_data(m: Node2D) -> void:
 	for tb: Rect2 in tutorial_benches(m):
 		add_rope_rect(m, tb)
 	for f: Vector2 in m.fountains:
-		add_rope_point(m, f, m.FOUNTAIN_RADIUS + 2.0)
+		add_rope_point(m, f, fountain_radius(m) + 2.0)
 	if m.lvl == "carmel":
 		# El Carmel's cannon parapets, at their own radius, and furniture to the
 		# rope: wider than a whirl's reach, so a wrap on one must be able to let
@@ -4096,8 +4163,12 @@ static func build_bypasser_blockers(m: Node2D) -> void:
 		m.bypasser_blockers.append({
 			"id": "fountain_%d" % i,
 			"center": m.fountains[i],
-			"radius": m.FOUNTAIN_RADIUS,
+			"radius": fountain_radius(m),
 		})
+	if m.lvl == "oldtown":
+		# the delivery vans' runs through the alley's bollards
+		for i in range(PilonesRetractils.GATE_YS.size()):
+			m.bypasser_blockers.append({"id": "gate_van_%d" % i, "rect": PilonesRetractils.lane(m, i)})
 	for i in range(m.performers.size()):
 		m.bypasser_blockers.append({
 			"id": "performer_%d" % i,
@@ -4153,6 +4224,11 @@ static func build_bypasser_blockers(m: Node2D) -> void:
 	# solid rect a walker could meet is also one their route steers round
 	for sr: Array in level_solid_rects(m):
 		m.bypasser_blockers.append({"id": String(sr[0]), "rect": Rect2(sr[1])})
+	if m.lvl == "carmel":
+		# the battery's gun pits
+		for i in range(Carmel.cannons().size()):
+			var pit: Vector3 = Carmel.cannons()[i]
+			m.bypasser_blockers.append({"id": "gun_pit_%d" % i, "center": Vector2(pit.x, pit.y), "radius": pit.z})
 	var rails := balustrade_rects(m)
 	for i in range(rails.size()):
 		m.bypasser_blockers.append({"id": "balustrade_%d" % i, "rect": rails[i]})
@@ -4408,15 +4484,6 @@ static func build_walls(m: Node2D) -> void:
 	for br: Rect2 in balustrade_rects(m):
 		add_rect_body(m, br.get_center(), br.size)
 	if m.lvl == "oldtown":
-		var fb := StaticBody2D.new()
-		fb.collision_layer = 1
-		fb.position = GOTIC_PLACA
-		var fcs := CollisionShape2D.new()
-		var fsh := CircleShape2D.new()
-		fsh.radius = 34.0
-		fcs.shape = fsh
-		fb.add_child(fcs)
-		m.add_child(fb)
 		add_rect_body(m, GoticCastellers.COLLISION_RECT.get_center(), GoticCastellers.COLLISION_RECT.size)
 	if m.lvl == "park":
 		add_rect_body(m, PARK_STATUE, STATUE_BODY)
@@ -4670,7 +4737,7 @@ static func build_walls(m: Node2D) -> void:
 	for bn: Vector2 in m.benches:
 		add_rect_body(m, bn, m.BENCH_BODY_SIZE)
 	for f: Vector2 in m.fountains:
-		add_circle_body(m, f, m.FOUNTAIN_RADIUS)
+		add_circle_body(m, f, fountain_radius(m))
 	# vans and stalls are solid rectangles: no walking over the van roof
 	for v in m.vans:
 		add_rect_body(m, v, m.VAN_BODY_SIZE)
@@ -4987,6 +5054,7 @@ static func build_entities(m: Node2D) -> void:
 	m.add_child(m.human)
 	m.human.setup(m)
 
+	rope_from_solids(m)
 	m.leash.setup(m.dog, m.human, m.poles, m.LEASH_LENGTH)
 	m.leash.pole_radii = m.rope_radii
 	m.leash.hero = true  # the player's rope draws every frame; NPC ropes at 30fps

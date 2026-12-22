@@ -1,5 +1,6 @@
 extends Node2D
 
+const Solids := preload("res://systems/solids.gd")
 const DogAppearanceScript := preload("res://entities/dog_appearance.gd")
 const Clay := preload("res://entities/clay.gd")
 
@@ -111,6 +112,7 @@ func _physics_process(delta: float) -> void:
 			if sulk_t <= 0.0:
 				state = S.PROWL
 				_pick_wander()
+	position = Solids.push_out(main, position, 12.0)
 	position.x = clampf(position.x, bounds.position.x, bounds.end.x)
 	position.y = clampf(position.y, bounds.position.y, bounds.end.y)
 	if Engine.get_physics_frames() % 2 == 0:

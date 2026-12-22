@@ -538,6 +538,7 @@ func _night() -> float:
 # one ShapeBatch: one draw call per rider.
 func _draw() -> void:
 	var b := ShapeBatch.new(self)
+	b.lod = true
 	var sh := Shade.light.rotated(-rotation)       # where shadows fall, in local space
 	var hi := -sh                            # where the light comes from
 	match style:

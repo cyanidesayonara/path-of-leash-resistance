@@ -21,6 +21,9 @@ const FALL_SETTLE := 0.25
 const FALL_DUST_T := 0.45
 # the last part of a fall: they gather their legs, grab the phone and get up
 const FALL_RISE := 0.45
+# a sunhat's brim reaches past the hands: they hold the phone this much further
+# out, so it stays in their hands and not on the hat
+const BRIM_REACH := 9.0
 # a stumble from above: the arms windmill, the phone is juggled, the body
 # lurches the way they were thrown; fades out over its last STUMBLE_FADE s
 const STUMBLE_FLAIL := 15.0
@@ -1750,11 +1753,12 @@ func _draw_shapes() -> void:
 			_b.draw_circle(WHIRL_HAND, 3.4, skin)
 		# arms reaching forward to the phone, sleeves then hands
 		var sleeve := shirt.darkened(0.08)
+		var reach := fd * BRIM_REACH if String(dress["headwear"]) == "sunhat" else Vector2.ZERO
 		for sg: float in [-1.0, 1.0]:
 			var shoulder := sway + side * 10.0 * sg - fd * roll * sg
 			var elbow := side * 7.0 * sg + fd * 9.0 + (sway - fd * roll * sg) * 0.5
-			var wrist := side * 4.0 * sg + fd * 17.0
-			var hand := side * 4.0 * sg + fd * 17.5
+			var wrist := side * 4.0 * sg + fd * 17.0 + reach
+			var hand := side * 4.0 * sg + fd * 17.5 + reach
 			if stum > 0.0:
 				# flung out wide and wheeling, each arm its own way round
 				var wheel := Vector2.from_angle(t * STUMBLE_FLAIL * sg + sg * 1.9) * 9.0
@@ -1792,7 +1796,7 @@ func _draw_shapes() -> void:
 		# the phone, held out front until an arrival puts it in the pocket
 		var away := clampf(phone_away, 0.0, 1.0)
 		var glow := (0.55 + 0.2 * sin(t * 7.3)) * (1.0 - away)
-		var phone_at := fd * lerpf(24.0, -4.0, away) + side * 16.0 * away
+		var phone_at := (fd * 24.0 + reach).lerp(fd * -4.0, away) + side * 16.0 * away
 		var phone_sc := lerpf(1.0, 0.42, away)
 		var phone_rot := fd.angle() + PI / 2.0
 		if stum > 0.0:

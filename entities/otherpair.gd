@@ -5,6 +5,7 @@ extends Node2D
 # crosses yours, the two ropes drape over each other and TANGLE - the
 # flagship dog-park mayhem, emergent from the shared rope physics.
 
+const Solids := preload("res://systems/solids.gd")
 const BypasserRouteScript := preload("res://systems/bypasser_route.gd")
 const Clay := preload("res://entities/clay.gd")
 const DogAppearanceScript := preload("res://entities/dog_appearance.gd")
@@ -299,6 +300,11 @@ func configure_route(
 	return true
 
 
+# how far each is kept outside anything solid (systems/solids.gd)
+const OWNER_R := 11.0
+const DOG_R := 7.0
+
+
 func configure_park_area(gate_y: float, bounds: Rect2) -> void:
 	park_gate_y = gate_y
 	park_bounds = bounds
@@ -309,7 +315,7 @@ func begin_park_arrival(slot_id: int, spot: Vector2) -> bool:
 	if not park_area_configured or pair_state != PairState.WALKING or slot_id < 0:
 		return false
 	park_slot_id = slot_id
-	park_spot = spot
+	park_spot = Solids.push_out(main, spot, OWNER_R)
 	pair_state = PairState.ARRIVING
 	return true
 
@@ -323,8 +329,8 @@ func initialize_parked_departure(
 	if not park_area_configured or pair_state != PairState.WALKING or slot_id < 0:
 		return false
 	park_slot_id = slot_id
-	park_spot = spot
-	npc_owner.position = spot
+	park_spot = Solids.push_out(main, spot, OWNER_R)
+	npc_owner.position = park_spot
 	npc_dog.position = Vector2(
 		clampf(dog_position.x, park_bounds.position.x, park_bounds.end.x),
 		clampf(dog_position.y, park_bounds.position.y, park_bounds.end.y)
@@ -416,6 +422,7 @@ func _physics_process(delta: float) -> void:
 		# its wander and its detour lead ignore benches: it stops short instead,
 		# but a towed dog follows the strap, or it would leap the bench once freed
 		npc_dog.position = dog_was
+	npc_dog.position = Solids.push_out(main, npc_dog.position, DOG_R)
 	_update_pose(owner_was, dog_was, delta)
 	# owner/dog move via transform every frame; redraw the pose at ~30fps
 	if Engine.get_physics_frames() % 2 == 0 and seen:
@@ -484,12 +491,18 @@ func _tick_walking(delta: float, _allow_arrival: bool) -> void:
 			right_offsets,
 			clear_offsets
 		)
-		npc_owner.position = Vector2(
+		var to := Vector2(
 			float(result.x),
 			before.y
 				if bool(result.blocked) or bool(result.formation_transitioning)
 				else before.y + desired_vertical_speed * delta * _owner_pace()
 		)
+		# the route knows the big things; trees and odd furniture it was never
+		# told of (main.route_blockers) they go round as they meet them
+		npc_owner.position = to
+		if Solids.blocked(main, to, OWNER_R * 0.8):
+			npc_owner.position = Solids.step_to(main, before, to + Vector2(0.0, signf(desired_vertical_speed) * 40.0),
+				maxf(before.distance_to(to), absf(desired_vertical_speed) * delta), OWNER_R * 0.8)
 	var detour_side := int(route.get("detour_side")) if route != null else 0
 	var route_blocked := bool(route.get("blocked")) if route != null else false
 	if detour_side != 0:
@@ -646,7 +659,7 @@ func _update_pose(owner_was: Vector2, dog_was: Vector2, delta: float) -> void:
 
 func _tick_arriving(delta: float) -> void:
 	var before := npc_owner.position
-	npc_owner.position = npc_owner.position.move_toward(park_spot, PARK_OWNER_SPEED * delta)
+	npc_owner.position = Solids.step_to(main, npc_owner.position, park_spot, PARK_OWNER_SPEED * delta, OWNER_R)
 	vel = (npc_owner.position - before) / delta if delta > 0.0 else Vector2.ZERO
 	var target := npc_owner.position + _lead_offset(park_spot - npc_owner.position) * 0.55
 	npc_dog.position = npc_dog.position.move_toward(target, DOG_SPEED * delta)
@@ -690,7 +703,7 @@ func _tick_recalling(delta: float) -> void:
 	_cancel_tangle()
 	_suspend_leash()
 	park_dog_vel = Vector2.ZERO
-	npc_dog.position = npc_dog.position.move_toward(npc_owner.position, PARK_RECALL_SPEED * delta)
+	npc_dog.position = Solids.step_to(main, npc_dog.position, npc_owner.position, PARK_RECALL_SPEED * delta, DOG_R)
 	if npc_dog.position.distance_to(npc_owner.position) <= RELEASH_DISTANCE:
 		leash.detached = false
 		_cancel_tangle()
@@ -715,7 +728,7 @@ func _suspend_leash() -> void:
 func _tick_departing(delta: float) -> void:
 	var gate_exit := Vector2(walking_lane_x, park_gate_y + 80.0)
 	var before := npc_owner.position
-	npc_owner.position = npc_owner.position.move_toward(gate_exit, PARK_OWNER_SPEED * delta)
+	npc_owner.position = Solids.step_to(main, npc_owner.position, gate_exit, PARK_OWNER_SPEED * delta, OWNER_R)
 	vel = (npc_owner.position - before) / delta if delta > 0.0 else Vector2.ZERO
 	var target := npc_owner.position + _lead_offset(gate_exit - npc_owner.position)
 	npc_dog.position = npc_dog.position.move_toward(target, DOG_SPEED * delta)

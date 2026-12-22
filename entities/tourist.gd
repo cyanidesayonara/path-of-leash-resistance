@@ -1,5 +1,6 @@
 extends Node2D
 
+const Solids := preload("res://systems/solids.gd")
 const HumanLook := preload("res://entities/human_appearance.gd")
 
 # One of La Rambla's or El Mosaic's crowd: a tourist ambling up or down the
@@ -9,7 +10,7 @@ const HumanLook := preload("res://entities/human_appearance.gd")
 # and what the dog and her owner have to thread. Tourists are not bodies: they
 # step aside from the dog, the owner and each other rather than blocking, so a
 # crowd can be dense without ever wedging the walk shut. Solid bodies (stalls,
-# vans, the salamander: main.solid_rects) are another matter: an ambler sees
+# lampposts, the salamander: systems/solids.gd) are another matter: an ambler sees
 # one coming and steps round it, and nobody ever stands inside one.
 #
 # Self-managing and order-independent, like the other critters and bikes.
@@ -137,7 +138,7 @@ func _clear_x(x: float) -> float:
 	var y := global_position.y
 	var best_ahead := INF
 	var goal := x
-	for r: Rect2 in main.solid_rects:
+	for r: Rect2 in Solids.near(main, y):
 		var g := r.grow(BODY_R + BODY_GAP)
 		if x < g.position.x or x > g.end.x:
 			continue
@@ -164,24 +165,7 @@ func _clear_x(x: float) -> float:
 
 # `p` moved the shortest way out of any solid body it is inside
 func _out_of_bodies(p: Vector2) -> Vector2:
-	for r: Rect2 in main.solid_rects:
-		var g := r.grow(BODY_R)
-		if not g.has_point(p):
-			continue
-		var to_w := p.x - g.position.x
-		var to_e := g.end.x - p.x
-		var to_n := p.y - g.position.y
-		var to_s := g.end.y - p.y
-		var least := minf(minf(to_w, to_e), minf(to_n, to_s))
-		if least == to_w:
-			p.x = g.position.x
-		elif least == to_e:
-			p.x = g.end.x
-		elif least == to_n:
-			p.y = g.position.y
-		else:
-			p.y = g.end.y
-	return p
+	return Solids.push_out(main, p, BODY_R)
 
 
 func _tick_standing(delta: float) -> void:
@@ -230,6 +214,7 @@ func _draw() -> void:
 	var t := AnimClock.msec() / 1000.0
 	var bob := 0.0 if photo_t > 0.0 or mode != "amble" else sin(t * 7.0 + lane_x) * 1.2
 	var b := ShapeBatch.new(self)
+	b.lod = true
 	b.circle(Vector2(3, 4), 11.0, Color(0, 0, 0, 0.18))
 	var fwd := facing()
 	# drawn like every other person: from above, dressed for the weather,

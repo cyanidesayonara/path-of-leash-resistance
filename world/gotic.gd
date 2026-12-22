@@ -673,9 +673,9 @@ static func draw_roofs(m: Node2D, c: Object, vt: float, vb: float) -> void:
 static func draw_roofs_round_placa(m: Node2D, c: Object) -> void:
 	var r: Rect2 = m._freedom_rect()
 	var hole := Rect2(r.position.x - 40.0, r.position.y - 46.0, r.size.x + 80.0, r.size.y + 46.0)
-	var cy: float = m.cam.position.y
-	var iy0 := int(floorf((cy - 900.0 - ROOF_Y0) / ROOF_H))
-	var iy1 := int(ceilf((cy + 900.0 - ROOF_Y0) / ROOF_H))
+	# all of them: this is drawn once, from wherever the camera happens to be
+	var iy0 := int(floorf((r.position.y - 900.0 - ROOF_Y0) / ROOF_H))
+	var iy1 := int(ceilf((float(m.GATE_Y) - 30.0 - ROOF_Y0) / ROOF_H))
 	for iy in range(iy0, iy1):
 		var y0 := float(iy) * ROOF_H + ROOF_Y0
 		var y1 := minf(y0 + ROOF_H, m.GATE_Y - 30.0)
