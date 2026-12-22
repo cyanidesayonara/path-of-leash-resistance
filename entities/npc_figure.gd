@@ -103,6 +103,6 @@ static func person(c: ShapeBatch, at: Vector2, facing: Vector2, key: int, stride
 			var deep := 4.6 * size * sqrt(1.0 - y * y) * 0.94
 			c.draw_line(q - f * deep, q + f * deep, o["stripes"], sh_half * 0.24)
 	if o.has("scarf"):
-		HumanLook.draw_scarf(c, at, f, Vector2(4.6 * size, sh_half), o["scarf"])
+		HumanLook._draw_scarf(c, at, f, Vector2(4.6 * size, sh_half), o["scarf"])
 	HumanLook.draw_head(c, at + f * 0.8 * size, f, 4.4 * size, skin, hair, style,
 		String(o.get("headwear", "none")), o.get("headwear_col", Color.BLACK))

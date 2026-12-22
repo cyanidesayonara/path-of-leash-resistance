@@ -614,10 +614,10 @@ static func _build_torso(b: ShapeBatch, facing: Vector2, h: Vector2, col: Color,
 	else:
 		b.polygon(_disc_points(center + facing * h.x * 0.20, Vector2(h.x * 0.46, h.y * 0.44), facing), col.darkened(0.26))
 	if scarf.a > 0.0:
-		draw_scarf(b, center, facing, h, scarf)
+		_draw_scarf(b, center, facing, h, scarf)
 
 
-static func draw_scarf(b: ShapeBatch, center: Vector2, facing: Vector2, h: Vector2, scarf: Color) -> void:
+static func _draw_scarf(b: ShapeBatch, center: Vector2, facing: Vector2, h: Vector2, scarf: Color) -> void:
 	var side := facing.orthogonal()
 	# wrapped round the neck, one end hanging down the front
 	var tail := [[center + facing * h.x * 0.5 + side * h.y * 0.3, h.y * 0.12, scarf, scarf.darkened(0.1)],
