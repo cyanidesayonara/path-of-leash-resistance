@@ -96,8 +96,10 @@ limit like every player-facing change.
    - **Drawing still heavy on the CPU:** El Gat's scenery
      (`systems/boss_gat.gd`), the hill at Montjuïc, the mascots
      (`mascot_threat.gd`) and the sign layer, by `Bench` timings.
-   - **Critters, dare-givers and icons** in the outline and shading the dogs
-     have now; the collar in the icons is still the old pink.
+   - **Critters and dare-givers** in the outline and shading the dogs have now.
+   - **The new covers up on CrazyGames, itch and the Store:** the icon is
+     Millie as she is; `tools/make_crazygames_covers.gd` and
+     `make_store_art.gd` write the art, and a person has to upload it.
 
 ## Now: the core mechanics to the standard of the rest (1.83, 1.84)
 
