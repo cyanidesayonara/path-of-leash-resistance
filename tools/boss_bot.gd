@@ -245,6 +245,11 @@ func _fight(id: String, run: int) -> Dictionary:
 				if id == "lleons":
 					# both noses: the left one's first, then his twin's
 					face = b.lion_a.pos if not b.lion_a.booped else b.lion_b.pos
+					# behind a plinth, back out the way she came first
+					if dog.y < -4330.0:
+						face = Vector2(400.0 if dog.x < 640.0 else 864.0, -4290.0)
+						if absf(dog.x - face.x) > 30.0:
+							face.y = -4440.0
 					c = face - Vector2(0.0, 40.0)
 				want = face + (face - c).normalized() * 30.0 - dog
 				if dog.distance_to(face) < 90.0 and bark_cd <= 0.0:

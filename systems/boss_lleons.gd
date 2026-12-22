@@ -1132,10 +1132,10 @@ func _hold_human() -> void:
 	# the autowalk bot cannot fight, so it passes, as it passes the other bosses
 	if main.human == null or main.auto_walk:
 		return
-	# in the last stand your human waits midway between the plinths, the whole
+	# in the last stand, until both noses are booped, your human waits midway between the plinths, the whole
 	# leash out: reeled in, or wandered off to one side, it does not reach
 	# round the far one
-	if state == State.STAND or state == State.RETREAT:
+	if state in [State.RETREAT, State.STAND, State.WRAPPED, State.SAT]:
 		main.human.tut_hold_y = HOLD_Y
 		main.human.tut_hold_x = (PLINTH_L.x + PLINTH_R.x) * 0.5
 		if main.leash_target < main.LEASH_LENGTH:

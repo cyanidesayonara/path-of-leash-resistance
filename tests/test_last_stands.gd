@@ -113,10 +113,11 @@ func _stand(game: Node, st: Array, sense: float) -> void:
 	if st[1] == "lleons":
 		b.transition_to(names.SAT)
 		b.tick_state(1.0 / 60.0)
+		_check(m.human.tut_hold_y == b.HOLD_Y and m.leash_target >= m.LEASH_LENGTH, "sat, they still wait for the boops with the leash out")
 		_check(not m.poles.has(b.NET_POST), "the net's cleat lets the leash slide in the last stand")
 		b.transition_to(names.CONTENT)
 		_check(m.poles.has(b.NET_POST), "and holds it again after")
-		_check(m.human.tut_hold_y == -INF and m.human.tut_hold_x == INF, "once they sit, your human is let go")
+		_check(m.human.tut_hold_y == -INF and m.human.tut_hold_x == INF, "once they are content, your human is let go")
 	print("%s %+.0f: %s in %.1f s" % [st[1], sense, names.keys()[b.state], t])
 	m.queue_free()
 	await process_frame

@@ -11,6 +11,7 @@
 - Since the leash learned what is solid (not released), it was kept off El
   Mamut's and El Drac's plinths and caught on the planters beside La Lleona, so
   it never reached their legs. Nothing new catches it within reach of a boss.
+- They wait there with the leash out until both noses are booped.
 - Els Lleons' rush always ends: a lion stopped by a bollard short of his end
   ran on the spot for good.
 - `tests/test_last_stands.gd` ties all five, both ways round, with the arrow
