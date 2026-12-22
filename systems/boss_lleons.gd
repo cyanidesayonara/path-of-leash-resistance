@@ -1095,15 +1095,32 @@ func transition_to(new_state: State) -> void:
 	state = new_state
 	state_t = 0.0
 	act_t = 0.0
+	if new_state == State.CONTENT and main != null and main.human != null and main.human.tut_hold_y == HOLD_Y:
+		_let_human_go()
 	if new_state == State.CONTENT and main != null:
 		main.lleons_settled = true
 		Ach.on_boss_settled(main, "boss_lleons")
+
+
+func _let_human_go() -> void:
+	main.human.tut_hold_y = -INF
+	main.human.tut_hold_x = INF
 
 
 func _hold_human() -> void:
 	# the autowalk bot cannot fight, so it passes, as it passes the other bosses
 	if main.human == null or main.auto_walk:
 		return
+	# in the last stand your human waits midway between the plinths, the whole
+	# leash out: reeled in, or wandered off to one side, it does not reach
+	# round the far one
+	if state == State.STAND or state == State.RETREAT:
+		main.human.tut_hold_y = HOLD_Y
+		main.human.tut_hold_x = (PLINTH_L.x + PLINTH_R.x) * 0.5
+		if main.leash_target < main.LEASH_LENGTH:
+			main.set_leash_target(main.LEASH_LENGTH)
+	elif main.human.tut_hold_y == HOLD_Y:
+		_let_human_go()
 	if main.human.global_position.y < HOLD_Y:
 		main.human.global_position.y = HOLD_Y
 		main.human.velocity.y = maxf(main.human.velocity.y, 0.0)

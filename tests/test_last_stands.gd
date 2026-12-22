@@ -84,11 +84,15 @@ func _stand(game: Node, st: Array, sense: float) -> void:
 	var hold: float = load(st[2]).HOLD_Y
 	for a: Node in m.get_tree().get_nodes_in_group("pairs"):
 		a.queue_free()
-	m.human.global_position = Vector2(c.x + 30.0, hold + 30.0)
+	# wandered off to the far side from where she starts winding
+	m.human.global_position = Vector2(c.x + 30.0 + (90.0 * -sense if st[1] == "lleons" else 0.0), hold + 30.0)
 	m.dog.global_position = Vector2(c.x, minf(hold - 20.0, c.y + 190.0))
 	m.leash.resnap()
 	b.hp = 0.0
 	b.transition_to(names[st[3]])
+	# a cross human has just reeled her in: the stand gives the leash back
+	m.set_leash_target(180.0, true)
+	m.leash_len = 180.0
 	var want: int = names[st[3]]
 	var t := 0.0
 	var at := 0 if sense > 0.0 else 4
@@ -105,6 +109,10 @@ func _stand(game: Node, st: Array, sense: float) -> void:
 		t += 1.0 / 60.0
 	_check(b.state == names.WRAPPED, "%s: running round him %s ties him (%s after %.1f s)" % [
 		st[1], "one way" if sense > 0.0 else "the other way", names.keys()[b.state], t])
+	if st[1] == "lleons":
+		b.transition_to(names.SAT)
+		b.tick_state(1.0 / 60.0)
+		_check(m.human.tut_hold_y == -INF and m.human.tut_hold_x == INF, "once they sit, your human is let go")
 	print("%s %+.0f: %s in %.1f s" % [st[1], sense, names.keys()[b.state], t])
 	m.queue_free()
 	await process_frame

@@ -27,6 +27,9 @@ const WARN_WORDS := ["WARN", "SWIPE", "STOMP", "RAKE", "SWAT", "ROAR", "GAZE", "
 const DAZED_WORDS := ["STUNNED", "SPENT", "SAT", "TOPPLED", "WRAPPED", "SLIDE", "SKID"]
 const LAST_WORDS := ["STAND", "RETREAT"]
 # each boss's last stand, wound round on his plinth (El Gat's is his ROAR)
+const LIONS_LOOP := [Vector2(400.0, -4290.0), Vector2(404.0, -4400.0), Vector2(400.0, -4290.0),
+	Vector2(640.0, -4250.0), Vector2(858.0, -4250.0), Vector2(864.0, -4400.0), Vector2(858.0, -4250.0),
+	Vector2(640.0, -4250.0)]
 const LAST_STAND := {"mamut": "STAND", "drac": "STAND", "lleons": "STAND", "lleona": "STAND", "gat": "ROAR"}
 const DONE_WORDS := ["CONTENT", "PURR"]
 const ON_PLINTH := ["IDLE", "AWAKEN", "STAND", "WRAPPED", "SAT", "CONTENT", "RETREAT", "PURR"]
@@ -181,6 +184,10 @@ func _fight(id: String, run: int) -> Dictionary:
 	var was_fallen := false
 	var was_tumbling := false
 	var bark_cd := 0.0
+	var lions_at := 0
+	# caught on a post in the last stand, she turns back the other way
+	var wound_from := Vector2.INF
+	var wound_t := 0.0
 	var space := (m as Node2D).get_world_2d().direct_space_state
 	while true:
 		b = _boss(id)
@@ -235,13 +242,31 @@ func _fight(id: String, run: int) -> Dictionary:
 				var face: Vector2 = circles[1][0] if circles.size() > 1 else c
 				if b.get("snout_pos") != null and st == "TOPPLED":
 					face = b.snout_pos
+				if id == "lleons":
+					# both noses: the left one's first, then his twin's
+					face = b.lion_a.pos if not b.lion_a.booped else b.lion_b.pos
+					c = face - Vector2(0.0, 40.0)
 				want = face + (face - c).normalized() * 30.0 - dog
 				if dog.distance_to(face) < 90.0 and bark_cd <= 0.0:
 					acts.append("bark")
 					bark_cd = 0.5
 			elif last:
+				wound_t += dt
+				if dog.distance_to(wound_from) > 40.0:
+					wound_from = dog
+					wound_t = 0.0
+				elif wound_t > 1.5:
+					wound_t = 0.0
+					orbit_sense = -orbit_sense
+					# off to the other lion, which takes the leash back off the post
+					lions_at = posmod(lions_at + 2 * int(orbit_sense), LIONS_LOOP.size())
 				# close round him, winding the leash
 				want = n.orthogonal() * orbit_sense * 120.0 + n * (reach + 30.0 - dist)
+				if id == "lleons":
+					# never both plinths at once: round one, then the other
+					if dog.distance_to(LIONS_LOOP[lions_at]) < 26.0:
+						lions_at = posmod(lions_at + int(orbit_sense), LIONS_LOOP.size())
+					want = LIONS_LOOP[lions_at] - dog
 			elif _has(WARN_WORDS, st):
 				# out of reach, sideways and away
 				want = n * 160.0 + n.orthogonal() * orbit_sense * 80.0
