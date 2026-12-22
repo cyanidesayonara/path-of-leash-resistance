@@ -1103,6 +1103,9 @@ func _hold_human() -> void:
 		and h.global_position.y < HOLD_Y + 260.0
 	if want:
 		h.tut_hold_y = HOLD_Y
+		# in the last stand they wait on his line: off to one side they would
+		# hold the leash short of going round him
+		h.tut_hold_x = PEDESTAL_POS.x if state in [State.ROAR, State.WRAPPED] else INF
 		# the hold stops the reel's fiddling, and the tangle round his plinth
 		# needs the whole leash, as the tutorial's holds do
 		if main.leash_target < main.LEASH_LENGTH:
@@ -1112,6 +1115,7 @@ func _hold_human() -> void:
 			h.notice(I18n.t("w_not_past_that_cat"), 1.8)
 	elif h.tut_hold_y == HOLD_Y:
 		h.tut_hold_y = -INF
+		h.tut_hold_x = INF
 
 
 # --- State Machine Tick ------------------------------------------------------

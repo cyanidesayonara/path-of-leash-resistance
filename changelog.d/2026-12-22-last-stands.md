@@ -14,8 +14,10 @@
 - They wait there with the leash out until both noses are booped.
 - Els Lleons' rush always ends: a lion stopped by a bollard short of his end
   ran on the spot for good.
+- At every boss your human now waits on his line in the last stand. Standing
+  well off to one side of El Mamut they held the leash too short to go round
+  him.
 - `tests/test_last_stands.gd` ties all five, both ways round, with the arrow
   keys and the real leash.
-- The boss bot goes round one plinth and then the other, turns back when the
-  leash is caught, and barks at both noses, so it now plays all five fights to
-  the end.
+- The boss bot (`tools/boss_bot.gd`) unwinds a leash caught on a post, circles
+  close enough to be attacked, and goes from one lion to the other.

@@ -27,6 +27,7 @@ const WARN_WORDS := ["WARN", "SWIPE", "STOMP", "RAKE", "SWAT", "ROAR", "GAZE", "
 const DAZED_WORDS := ["STUNNED", "SPENT", "SAT", "TOPPLED", "WRAPPED", "SLIDE", "SKID"]
 const LAST_WORDS := ["STAND", "RETREAT"]
 # each boss's last stand, wound round on his plinth (El Gat's is his ROAR)
+const BAIT_AT := 55.0          # px outside him she circles to draw an attack
 const LIONS_LOOP := [Vector2(400.0, -4290.0), Vector2(404.0, -4400.0), Vector2(400.0, -4290.0),
 	Vector2(640.0, -4250.0), Vector2(858.0, -4250.0), Vector2(864.0, -4400.0), Vector2(858.0, -4250.0),
 	Vector2(640.0, -4250.0)]
@@ -267,6 +268,12 @@ func _fight(id: String, run: int) -> Dictionary:
 					lions_at = posmod(lions_at + 2 * int(orbit_sense), LIONS_LOOP.size())
 				# close round him, winding the leash
 				want = n.orthogonal() * orbit_sense * 120.0 + n * (reach + 30.0 - dist)
+				# the leash is round a post away from him: go back round it first
+				var post := _caught_on(c, reach + 90.0)
+				if post < Vector2.INF and id != "lleons":
+					var bend := (post - hum).cross(dog - post)
+					var arm := dog - post
+					want = arm.normalized().orthogonal() * 120.0 * signf(bend) + arm.normalized() * (70.0 - arm.length())
 				if id == "lleons":
 					# never both plinths at once: round one, then the other
 					if dog.distance_to(LIONS_LOOP[lions_at]) < 26.0:
@@ -277,7 +284,8 @@ func _fight(id: String, run: int) -> Dictionary:
 				want = n * 160.0 + n.orthogonal() * orbit_sense * 80.0
 				acts.append("turbo")
 			else:
-				want = n.orthogonal() * orbit_sense * 120.0 + n * (reach + 110.0 - dist)
+				# close enough to be swiped at, or he never tires
+				want = n.orthogonal() * orbit_sense * 120.0 + n * (reach + BAIT_AT - dist)
 			acts.append_array(_dir_acts(want))
 		_press(acts)
 		await physics_frame
@@ -382,3 +390,13 @@ func _fight(id: String, run: int) -> Dictionary:
 	await physics_frame
 	await physics_frame
 	return r
+
+
+# a post the leash rests on, further than `far` from the boss; INF if none
+func _caught_on(c: Vector2, far: float) -> Vector2:
+	var lsh = m.leash
+	for i in range(mini(lsh.N, lsh._touch.size())):
+		var k: int = lsh._touch[i]
+		if k >= 0 and k < lsh._obs_pos.size() and lsh._obs_pos[k].distance_to(c) > far:
+			return lsh._obs_pos[k]
+	return Vector2.INF

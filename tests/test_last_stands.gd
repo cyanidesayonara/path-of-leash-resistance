@@ -7,13 +7,14 @@ extends SceneTree
 # by hand, where no leash could hold her back, and missed the plinths turning
 # solid to the rope (LevelBuild._by_a_boss).
 
-# walk, main's boss, its script, its last stand, how far out she runs
+# walk, main's boss, its script, its last stand, how far out she runs,
+# how far to one side your human starts
 const STANDS := [
-	["ciutadella", "mamut", "res://systems/boss_mamut.gd", "STAND", 120.0],
-	["guell", "drac", "res://systems/boss_drac.gd", "STAND", 120.0],
-	["port", "lleons", "res://systems/boss_lleons.gd", "STAND", 110.0],
-	["girona", "lleona", "res://systems/boss_lleona.gd", "STAND", 110.0],
-	["raval", "boss_gat", "res://systems/boss_gat.gd", "ROAR", 110.0],
+	["ciutadella", "mamut", "res://systems/boss_mamut.gd", "STAND", 120.0, -170.0],
+	["guell", "drac", "res://systems/boss_drac.gd", "STAND", 120.0, -120.0],
+	["port", "lleons", "res://systems/boss_lleons.gd", "STAND", 110.0, 90.0],
+	["girona", "lleona", "res://systems/boss_lleona.gd", "STAND", 110.0, 120.0],
+	["raval", "boss_gat", "res://systems/boss_gat.gd", "ROAR", 110.0, 120.0],
 ]
 # the two lions are tied one after the other: round one plinth, back out, and
 # round the other
@@ -84,8 +85,8 @@ func _stand(game: Node, st: Array, sense: float) -> void:
 	var hold: float = load(st[2]).HOLD_Y
 	for a: Node in m.get_tree().get_nodes_in_group("pairs"):
 		a.queue_free()
-	# wandered off to the far side from where she starts winding
-	m.human.global_position = Vector2(c.x + 30.0 + (90.0 * -sense if st[1] == "lleons" else 0.0), hold + 30.0)
+	# your human has wandered off to one side: they come back to his line
+	m.human.global_position = Vector2(c.x + float(st[5]) * (-sense if st[1] == "lleons" else 1.0), hold + 30.0)
 	m.dog.global_position = Vector2(c.x, minf(hold - 20.0, c.y + 190.0))
 	m.leash.resnap()
 	b.hp = 0.0
