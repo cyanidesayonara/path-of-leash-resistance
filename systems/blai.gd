@@ -30,6 +30,7 @@ extends RefCounted
 const HOOKS := ["draw_column", "draw_cross_section", "draw_edge_layer", "draw_live", "draw_overhead", "draw_performer", "draw_snack", "draw_table", "draw_top", "idle_status", "is_lamp", "night_fronts", "on_bark", "surface", "tick", "tree_kind"]
 
 
+const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const Panot := preload("res://world/panot.gd")
@@ -1377,22 +1378,8 @@ static func _pintxo_top(b: ShapeBatch, p: Vector2, kind: int, s: float) -> void:
 
 
 # a dropped pintxo on its napkin, on the floor (main's kebabs)
-# the napkin and its shadow, reused for every dropped pintxo (the batch
-# copies what it is given)
-static var _napkin := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
-static var _napkin_shadow := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
-
-
-static func draw_snack(_m: Node2D, wc: ShapeBatch, kp: Vector2) -> void:
-	var k := int(absf(kp.x * 0.37 + kp.y * 0.11))
-	var a := _h(k) * TAU
-	for q in range(4):
-		_napkin[q] = kp + Vector2.from_angle(a + float(q) * TAU / 4.0 + 0.785) * 10.0
-		_napkin_shadow[q] = _napkin[q] + Vector2(1.5, 2.0)
-	wc.polygon(_napkin_shadow, SHADOW)
-	wc.polygon(_napkin, NAPKIN)
-	wc.line(_napkin[0].lerp(_napkin[1], 0.5), _napkin[2].lerp(_napkin[3], 0.5), NAPKIN_SHADE, 1.0)
-	_pintxo(wc, kp, k % TOPPINGS.size(), 1.15, a)
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, ["pintxo_prawn", "pintxo_tortilla", "pintxo_jamon"][int(absf(kp.x * 0.37 + kp.y * 0.11)) % 3])
 
 
 # A terrace table at Blai: a marble top in its iron rim and, where someone

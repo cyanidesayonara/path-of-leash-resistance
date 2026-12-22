@@ -23,6 +23,7 @@ const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_
 	"night_fronts", "on_bark", "surface", "tick", "tree_kind"]
 
 
+const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const NightFronts := preload("res://world/night_fronts.gd")
@@ -2189,10 +2190,8 @@ static func draw_column(m: Node2D, wc: ShapeBatch, p: Vector2) -> void:
 	wc.circle(p + Vector2(-2.5, -2.5), 4.5, STILT.lightened(0.35))
 
 
-static func draw_snack(m: Node2D, wc: ShapeBatch, kp: Vector2) -> void:
-	m.contact_shadow(wc, kp, 9.0, 3.0, 0.20)
-	wc.circle(kp, 7.0, Color(0.86, 0.62, 0.28))
-	wc.line(kp + Vector2(-4.0, 0.0), kp + Vector2(4.0, -2.0), Color(0.95, 0.85, 0.55), 3.0)
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, "coca")
 
 
 # --- night fronts ------------------------------------------------------------------

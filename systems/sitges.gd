@@ -8,6 +8,7 @@ extends RefCounted
 # down onto Platja de la Fragata off the leash.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
+const JunkArt := preload("res://entities/junk_art.gd")
 const CityRoofs := preload("res://world/city_roofs.gd")
 const Woods := preload("res://world/woods.gd")
 const HOOKS := ["draw_bin", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_live", "draw_overhead", "draw_snack", "draw_table", "draw_top", "idle_status", "is_lamp", "night_fronts", "on_bark", "surface", "takes_prints", "tick", "tree_kind"]
@@ -909,12 +910,8 @@ static func draw_live(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 		if np.y < vt - 40.0 or np.y > vb + 40.0:
 			continue
 		var lift := absf(sin(float(n.hop))) * 7.0
-		var ax := Vector2.from_angle(float(n.spin)) * 6.5
-		var ay := ax.orthogonal() * 0.75
-		b.circle(np + Vector2(2.0, 3.0), 4.5, Color(0.08, 0.08, 0.12, 0.16))
-		var c := np + Vector2(0.0, -lift)
-		b.quad(c - ax - ay, c + ax - ay, c + ax + ay, c - ax + ay, WHITEWASH)
-		b.line(c - ax, c + ax, Color(0.76, 0.78, 0.82), 1.0)
+		b.circle(np + Vector2(2.0, 3.0), 5.0, Color(0.08, 0.08, 0.12, 0.16))
+		JunkArt.draw(b, "napkin", np + Vector2(0.0, -lift), Vector2.from_angle(float(n.spin)))
 
 	b.lod = keep_lod
 
@@ -1033,10 +1030,8 @@ static func draw_table(m: Node2D, wc: ShapeBatch, tb: Vector2) -> void:
 	wc.circle(tb + Vector2(3.5, 2.5), 2.4, DRINK_CAVA)
 
 
-static func draw_snack(m: Node2D, wc: ShapeBatch, kp: Vector2) -> void:
-	m.contact_shadow(wc, kp, 6.0, 4.0, 0.16)
-	wc.circle(kp, 6.0, WHITEWASH)
-	wc.circle(kp, 3.8, Color(0.84, 0.54, 0.24))
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, "xuixo")
 
 
 # --- overhead: wind-swept palm crowns, awnings, church cupola & bell tower --

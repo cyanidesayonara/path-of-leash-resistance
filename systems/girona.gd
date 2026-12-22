@@ -26,6 +26,7 @@ const OVERHEAD_FOLLOWS_CAMERA := true
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
 const HOOKS := ["cam_lean", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "hush_banner", "idle_status", "is_lamp", "keep_out", "night_fronts", "night_lights", "on_bark", "surface", "tick", "tree_kind", "urgent_status"]
 
+const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const EdgePath := preload("res://world/edge_path.gd")
@@ -932,11 +933,8 @@ static func draw_bollard(m: Node2D, wc: ShapeBatch, h) -> void:
 	m._draw_waymarker(wc, h)
 
 
-static func draw_snack(_m: Node2D, wc: ShapeBatch, kp: Vector2) -> void:
-	# A crisp sugared xuixo pastry dropped on bakery paper
-	wc.polygon(PackedVector2Array([kp + Vector2(-8, -5), kp + Vector2(7, -6), kp + Vector2(8, 5), kp + Vector2(-6, 6)]), Color(0.92, 0.90, 0.84))
-	wc.capsule(kp + Vector2(-5.0, 1.0), kp + Vector2(5.0, -1.0), 3.2, Color(0.80, 0.54, 0.24))
-	wc.circle(kp + Vector2(-1.0, -1.0), 1.8, Color(0.96, 0.92, 0.82))
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, "xuixo")
 
 
 # --- lighting after dark ------------------------------------------------------

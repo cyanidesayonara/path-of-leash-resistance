@@ -14,6 +14,7 @@ extends RefCounted
 const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_grove", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "night_fronts", "on_bark", "surface", "tick", "tree_kind"]
 # draw_bollard receives the hydrant Dictionary (main._draw_world), not a Vector2
 
+const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const Panot := preload("res://world/panot.gd")
@@ -2155,10 +2156,8 @@ static func draw_bollard(_m: Node2D, wc: ShapeBatch, h) -> void:
 		wc.draw_arc(p, 14.0, -PI / 2.0, -PI / 2.0 + TAU * float(h.progress) / 0.8, 16, Color(1, 0.95, 0.7), 2.5)
 
 
-static func draw_snack(_m: Node2D, wc: ShapeBatch, kp: Vector2) -> void:
-	wc.circle(kp + Vector2(1, 1), 5.0, SHADOW)
-	wc.circle(kp, 4.5, Color(0.86, 0.62, 0.28))
-	wc.circle(kp + Vector2(-1, -1), 2.0, Color(0.94, 0.78, 0.40))
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, "panellet")
 
 
 # the lit fronts after dark: a doorway on each house plot, by the same hash

@@ -1,0 +1,123 @@
+extends SceneTree
+
+# Every dare-giver and every small animal on one sheet, large, to judge a
+# change to how they are drawn side by side:
+#   godot --rendering-method gl_compatibility --path . --script res://tools/cast_sheet.gd -- OUT.png [givers|critters] [ZOOM]
+# Each is the real one, set up as a walk would and frozen. The bottom right
+# corner of a critter's cell shows it at about the size it is played at.
+
+const ORIGIN := Vector2(-3200.0, -4000.0)   # off the walk: nothing else draws here
+
+
+class Backdrop:
+	extends Node2D
+	var rect := Rect2()
+	var labels: Array = []
+
+	func _draw() -> void:
+		draw_rect(rect, Color(0.62, 0.60, 0.55))
+		for l: Array in labels:
+			draw_string(ThemeDB.fallback_font, l[0], String(l[1]), HORIZONTAL_ALIGNMENT_LEFT, -1.0, int(l[2]), Color(0.12, 0.11, 0.10))
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	seed(5)
+	var args := OS.get_cmdline_user_args()
+	var out: String = args[0] if args.size() > 0 else "user://cast.png"
+	var critters: bool = args.size() > 1 and args[1] == "critters"
+	var game: Node = root.get_node("Game")
+	game.persist = false
+	game.level_id = "barri"
+	var m: Node2D = load("res://main.tscn").instantiate()
+	root.add_child(m)
+	if not m.is_node_ready():
+		await m.ready
+	for k in range(10):
+		await process_frame
+	m.frozen = true
+	m.set_process(false)
+	m.set_physics_process(false)
+	var cell := Vector2(56.0, 44.0) if critters else Vector2(128.0, 112.0)
+	var cols := 6 if critters else 10
+	var bd := Backdrop.new()
+	bd.z_index = -40
+	var i := 0
+	var at := func(k: int) -> Vector2:
+		return ORIGIN + Vector2((float(k % cols) + 0.5) * cell.x, (float(k / cols) + 0.5) * cell.y)
+	var put := func(script: String, label: String, k: int) -> Node2D:
+		var n := Node2D.new()
+		n.set_script(load(script))
+		n.position = at.call(k)
+		n.z_index = 10
+		m.add_child(n)
+		n.set_physics_process(false)
+		bd.labels.append([at.call(k) + Vector2(-cell.x * 0.48, cell.y * 0.47), label, 4 if critters else 10])
+		return n
+	if critters:
+		for state in range(3):
+			for kind: String in ["squirrel", "rat", "cat"]:
+				var sq: Node2D = put.call("res://entities/squirrel.gd", "%s %s" % [kind, ["idle", "alert", "running"][state]], i)
+				sq.setup(m, m.dog, kind)
+				sq.seed_o = 0.35
+				sq.state = state
+				sq.flee_dir = Vector2(1.0, 0.35).normalized()
+				i += 1
+		for kind: String in ["pigeon", "gull", "parakeet"]:
+			for flying: bool in [false, true]:
+				var pg: Node2D = put.call("res://entities/pigeon.gd", kind + (" flying" if flying else ""), i)
+				pg.setup(m, m.dog, m.human, kind == "gull")
+				if kind == "parakeet":
+					pg.make_parakeet(1.0)
+				pg.seed_o = 0.3
+				pg.flying = flying
+				pg.fly_dir = Vector2(0.8, -0.6)
+				i += 1
+		for lead: bool in [true, false]:
+			var du: Node2D = put.call("res://entities/duckling.gd", "duck" if lead else "duckling", i)
+			du.setup(m, m.dog, 1.0, lead)
+			i += 1
+		for a: float in [0.0, 1.0]:
+			var wc: Node2D = put.call("res://entities/wallcat.gd", "wall cat", i)
+			wc.setup(m, m.dog, 1.0)
+			wc.arch = a
+			i += 1
+	else:
+		var script: GDScript = load("res://entities/challenger.gd")
+		var seen: Array = ["kid"]
+		for lv: String in script.WHO:
+			if not script.WHO[lv] in seen:
+				seen.append(script.WHO[lv])
+		for who: String in seen:
+			var ch: Node2D = put.call("res://entities/challenger.gd", who, i)
+			ch.setup(m, m.dog, who)
+			ch.set_physics_process(false)
+			i += 1
+	var rows := int(ceil(float(i) / float(cols)))
+	bd.rect = Rect2(ORIGIN, Vector2(cell.x * cols, cell.y * rows))
+	m.add_child(bd)
+	for c in m.get_children():
+		if c is CanvasLayer:
+			c.visible = false
+	var zoom := float(args[2]) if args.size() > 2 else (5.0 if critters else 1.6)
+	var px := Vector2i(bd.rect.size * zoom)
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	root.size = px
+	m.cam.limit_left = -10000000
+	m.cam.limit_top = -10000000
+	m.cam.position_smoothing_enabled = false
+	m.cam.zoom = Vector2.ONE * zoom
+	m.cam.offset = Vector2.ZERO
+	m.cam.position = bd.rect.get_center()
+	for n in m.get_children():
+		if n is Node2D:
+			n.queue_redraw()
+	for k in range(6):
+		await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(out)
+	print("cast: %s (%d)" % [out, i])
+	quit(0)

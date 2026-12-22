@@ -21,6 +21,7 @@ extends RefCounted
 const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_live", "draw_overhead", "draw_snack", "is_lamp", "on_bark", "surface", "tick", "tree_kind"]
 
 
+const JunkArt := preload("res://entities/junk_art.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const EventFeed := preload("res://hud/event_feed.gd")
@@ -1191,13 +1192,5 @@ static func draw_bollard(m: Node2D, wc: ShapeBatch, h) -> void:
 
 # a dropped snack: a carquinyoli (the almond biscuit sold by the monastery)
 # spilt from its paper bag
-static func draw_snack(m: Node2D, wc: ShapeBatch, kp: Vector2) -> void:
-	m.contact_shadow(wc, kp, 11.0, 3.0, 0.20)
-	wc.polygon(PackedVector2Array([kp + Vector2(-12, -7), kp + Vector2(0, -9), kp + Vector2(2, 5), kp + Vector2(-11, 6)]), Color(0.86, 0.80, 0.68))
-	wc.line(kp + Vector2(-12, -7), kp + Vector2(0, -9), Color(0.66, 0.58, 0.46), 1.4)
-	for i in range(3):
-		var bp := kp + Vector2(4.0 + float(i) * 3.5, -2.0 + float(i % 2) * 5.0)
-		var along := Vector2.from_angle(0.5 + float(i) * 0.9)
-		wc.capsule(bp - along * 4.0, bp + along * 4.0, 2.6, Color(0.70, 0.48, 0.24))
-		wc.capsule(bp - along * 3.2, bp + along * 3.2, 1.6, Color(0.86, 0.64, 0.36))
-		wc.circle(bp + along * 1.0, 0.9, Color(0.96, 0.90, 0.78))
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, "carquinyoli")

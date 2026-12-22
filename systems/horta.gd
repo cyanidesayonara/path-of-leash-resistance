@@ -25,6 +25,7 @@ extends RefCounted
 const HOOKS := ["draw_bollard", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_live", "draw_snack", "tick", "tree_kind"]
 
 
+const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const EventFeed := preload("res://hud/event_feed.gd")
 const NpcFigure := preload("res://entities/npc_figure.gd")
@@ -607,13 +608,8 @@ static func draw_bollard(m: Node2D, wc: ShapeBatch, h) -> void:
 
 
 # a dropped snack: a torn piece of ensaïmada, the spiral and its sugar
-static func draw_snack(m: Node2D, wc: ShapeBatch, kp: Vector2) -> void:
-	m.contact_shadow(wc, kp, 10.0, 3.0, 0.20)
-	wc.circle(kp, 9.0, Color(0.86, 0.66, 0.38))
-	wc.draw_arc(kp, 6.0, 0.0, PI * 1.6, 10, Color(0.72, 0.50, 0.26), 1.6)
-	wc.draw_arc(kp, 3.0, PI, PI * 2.6, 8, Color(0.72, 0.50, 0.26), 1.4)
-	wc.circle(kp + Vector2(-3, -3), 2.2, Color(0.98, 0.97, 0.94))
-	wc.circle(kp + Vector2(4, 1), 1.8, Color(0.98, 0.97, 0.94))
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, "ensaimada")
 
 
 # the font in the terrace wall: a stone mask, the spout, the basin below

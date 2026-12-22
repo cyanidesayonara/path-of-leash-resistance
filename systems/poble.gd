@@ -25,6 +25,7 @@ extends RefCounted
 const HOOKS := ["draw_bin", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "night_fronts", "on_bark", "surface", "tick"]
 
 
+const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const PobleBalcony := preload("res://systems/poble_balcony.gd")
@@ -1215,15 +1216,8 @@ static func draw_bin(_m: Node2D, wc: Object, bn: Vector2) -> void:
 	b.flush(wc)
 
 
-static func draw_snack(_m: Node2D, wc: Object, kp: Vector2) -> void:
-	var b := ShapeBatch.new()
-	b.circle(kp + (POBLE_SUN * Shade.throw) * 3.0, 9.5, SHADOW)
-	# Wax paper square with a golden crimped Spanish empanadilla & sugar-dusted rosquilla
-	b.rect(Rect2(kp.x - 9.0, kp.y - 8.0, 18.0, 16.0), Color(0.95, 0.92, 0.84))
-	b.circle(kp + Vector2(-2.0, 1.0), 6.0, Color(0.84, 0.58, 0.22))
-	b.circle(kp + Vector2(4.0, -2.0), 4.0, Color(0.76, 0.48, 0.18))
-	b.circle(kp + Vector2(4.0, -2.0), 1.6, Color(0.95, 0.92, 0.84))
-	b.flush(wc)
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, "empanadilla")
 
 
 # --- live pass: cafe patrons, tour guide with umbrella, prize & balcony pour -

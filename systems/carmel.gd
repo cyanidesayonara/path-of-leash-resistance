@@ -25,6 +25,7 @@ extends RefCounted
 const HOOKS := ["draw_bin", "draw_bollard", "draw_column", "draw_conveyor", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "on_bark", "surface", "takes_prints", "tick"]
 
 
+const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 # the overhead layer redraws this walk at 30 fps: its overhead follows the camera
 const OVERHEAD_FOLLOWS_CAMERA := true
@@ -932,16 +933,8 @@ static func draw_fountain(m: Node2D, f: Vector2) -> void:
 	c.circle(f + Vector2(0.0, 5.0), 4.2, Color(0.55, 0.85, 1.0, 0.55))
 
 
-static func draw_snack(_m: Node2D, wc: ShapeBatch, pos: Vector2) -> void:
-	# Cardboard boat tray of golden patates braves with salsa brava and aioli
-	wc.circle(pos + Vector2(2.0, 3.0), 10.0, SHADOW)
-	wc.rect(Rect2(pos - Vector2(9.0, 6.5), Vector2(18.0, 13.0)), Color(0.86, 0.78, 0.64))
-	wc.rect(Rect2(pos - Vector2(7.5, 5.0), Vector2(15.0, 10.0)), Color(0.76, 0.66, 0.52))
-	for off: Vector2 in [Vector2(-4.0, -2.0), Vector2(1.0, -2.5), Vector2(4.5, 1.0), Vector2(-2.0, 2.0), Vector2(2.0, 2.5)]:
-		wc.circle(pos + off, 3.0, Color(0.92, 0.68, 0.24))
-	# Spicy red salsa brava & white garlic aioli drizzle
-	wc.circle(pos + Vector2(-2.0, -1.0), 2.0, Color(0.84, 0.22, 0.16))
-	wc.circle(pos + Vector2(2.5, 1.0), 1.8, Color(0.96, 0.94, 0.86))
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, "braves")
 
 
 # --- live entities & sunset picnic prize -------------------------------------

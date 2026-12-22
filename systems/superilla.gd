@@ -21,6 +21,7 @@ extends RefCounted
 #   gliding along the green cycle lane, ringing a cheerful bell ("ding-ding!").
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
+const JunkArt := preload("res://entities/junk_art.gd")
 const CityRoofs := preload("res://world/city_roofs.gd")
 const HOOKS := ["draw_bin", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "night_fronts", "on_bark", "surface", "tick", "tree_kind"]
 
@@ -839,20 +840,8 @@ static func draw_fountain(m: Node2D, f: Vector2) -> void:
 	b.flush(m._wc)
 
 
-static func draw_snack(_m: Node2D, wc: Object, kp: Vector2) -> void:
-	var b := ShapeBatch.new()
-	b.circle(kp + Shade.light * 3.0, 10.0, SHADOW)
-	# Crumpled bakery wax paper napkin
-	b.polygon(PackedVector2Array([
-		kp + Vector2(-11.0, 2.0), kp + Vector2(-6.0, -9.0),
-		kp + Vector2(8.0, -7.0), kp + Vector2(11.0, 4.0), kp + Vector2(-1.0, 9.0),
-	]), Color(0.95, 0.92, 0.84))
-	# Two golden Poblenou fartons (glazed sweet pastries) with sugar glaze
-	b.line(kp + Vector2(-6.0, -3.0), kp + Vector2(5.0, -1.0), Color(0.78, 0.52, 0.22), 4.6)
-	b.line(kp + Vector2(-5.0, -3.2), kp + Vector2(3.0, -1.6), Color(0.98, 0.96, 0.92, 0.85), 2.0)
-	b.line(kp + Vector2(-5.0, 3.0), kp + Vector2(6.0, 5.0), Color(0.74, 0.48, 0.20), 4.4)
-	b.line(kp + Vector2(-3.5, 2.8), kp + Vector2(4.0, 4.2), Color(0.98, 0.96, 0.92, 0.85), 1.8)
-	b.flush(wc)
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, "farton")
 
 
 # --- live pass: un-taken artisan horchata prize & El Patí de Càrrega ---------

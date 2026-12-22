@@ -20,6 +20,7 @@ extends RefCounted
 #   with a 0.8 s "Board!" warning and their runaway board shoots across the plaza.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
+const JunkArt := preload("res://entities/junk_art.gd")
 const CityRoofs := preload("res://world/city_roofs.gd")
 # its marking spots are skateboards lying on the plaza: walked over, not into
 # (LevelBuild.build_walls gives every other walk's hydrants a body)
@@ -1116,18 +1117,8 @@ static func draw_fountain(m: Node2D, f: Vector2) -> void:
 	b.flush(m._wc)
 
 
-static func draw_snack(_m: Node2D, wc: Object, kp: Vector2) -> void:
-	var b := ShapeBatch.new()
-	b.circle(kp + Shade.light * 3.0, 9.5, SHADOW)
-	# Paper cone with two golden sugared churros
-	b.polygon(PackedVector2Array([
-		kp + Vector2(-10.0, 2.0), kp + Vector2(-4.0, -8.0),
-		kp + Vector2(7.0, -5.0), kp + Vector2(3.0, 6.0),
-	]), CHURRO_SUGAR)
-	b.line(kp + Vector2(-3.0, -3.0), kp + Vector2(8.0, 2.0), CHURRO_GOLD, 4.2)
-	b.line(kp + Vector2(-2.0, 1.0), kp + Vector2(9.0, 5.0), CHURRO_GOLD.darkened(0.08), 4.0)
-	b.line(kp + Vector2(-2.0, -3.0), kp + Vector2(6.0, 1.0), CHURRO_SUGAR, 1.4)
-	b.flush(wc)
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, "churros")
 
 
 # --- live pass: un-taken churro bag prize & runaway skateboard event ---------

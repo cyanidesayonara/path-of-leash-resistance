@@ -27,6 +27,7 @@ const SOFT_WEAR := true
 # the overhead culls to the camera and runs the trains: redrawn at 30 fps
 const OVERHEAD_FOLLOWS_CAMERA := true
 
+const JunkArt := preload("res://entities/junk_art.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const EventFeed := preload("res://hud/event_feed.gd")
@@ -3472,16 +3473,5 @@ static func draw_bollard(m: Node2D, wc: ShapeBatch, h) -> void:
 		wc.draw_arc(hp, 18.0, -PI / 2.0, -PI / 2.0 + TAU * h.progress / 0.8, 20, Color(1, 0.95, 0.7), 3.0)
 
 
-static func draw_snack(m: Node2D, wc: ShapeBatch, kp: Vector2) -> void:
-	m.contact_shadow(wc, kp, 12.0, 3.0, 0.20)
-	var kind := int(_h(kp.x * 0.1 + kp.y * 0.01) * 3.0)
-	if kind == 0:
-		wc.rect(Rect2(kp.x - 8.0, kp.y - 6.0, 16.0, 14.0), Color(0.92, 0.30, 0.28))
-		wc.circle(kp + Vector2(-3.0, -8.0), 3.0, Color(0.98, 0.94, 0.80))
-		wc.circle(kp + Vector2(3.0, -9.0), 3.0, Color(0.98, 0.94, 0.80))
-	elif kind == 1:
-		wc.capsule(kp + Vector2(-10.0, 0.0), kp + Vector2(10.0, -2.0), 3.5, Color(0.78, 0.52, 0.22))
-		wc.capsule(kp + Vector2(-8.0, 0.0), kp + Vector2(8.0, -1.5), 1.8, Color(0.92, 0.72, 0.36))
-	else:
-		wc.circle(kp, 7.0, Color(0.95, 0.55, 0.70))
-		wc.circle(kp + Vector2(-2.0, -2.0), 2.0, Color(1.0, 1.0, 1.0, 0.5))
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, ["popcorn", "churro", "floss"][int(_h(kp.x * 0.1 + kp.y * 0.01) * 3.0) % 3])

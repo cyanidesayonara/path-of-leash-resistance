@@ -25,6 +25,7 @@ extends RefCounted
 const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "night_fronts", "on_bark", "surface", "tick", "tree_kind"]
 
 
+const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const EdgePath := preload("res://world/edge_path.gd")
@@ -986,11 +987,8 @@ static func draw_bollard(m: Node2D, wc: ShapeBatch, h) -> void:
 	m._draw_waymarker(wc, h)
 
 
-static func draw_snack(m: Node2D, wc: ShapeBatch, kp: Vector2) -> void:
-	m.contact_shadow(wc, kp, 11.0, 3.0, 0.20)
-	wc.polygon(PackedVector2Array([kp + Vector2(-11, -5), kp + Vector2(5, -7), kp + Vector2(9, 4), kp + Vector2(-9, 6)]), Color(0.92, 0.90, 0.84))
-	wc.capsule(kp + Vector2(-4, 0), kp + Vector2(9, -2), 4.4, Color(0.84, 0.64, 0.36))
-	wc.capsule(kp + Vector2(-2, -1), kp + Vector2(7, -3), 1.8, Color(0.46, 0.56, 0.64))
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, "sardine")
 
 
 # --- live pass: whitecaps, blowing hats/maps, gust particles, prize, sitters -

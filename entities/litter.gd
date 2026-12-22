@@ -1,5 +1,7 @@
 extends Node2D
 
+const JunkArt := preload("res://entities/junk_art.gd")
+
 # A paper bag loose on Montjuïc's wind (systems/montjuic.gd blow_litter):
 # every gust shoves it on along the path in skittering hops, and between
 # gusts it drifts and settles. She catches it with a pounce, at speed. Self
@@ -13,18 +15,12 @@ const POUNCE := 120.0          # she has to be moving at least this fast
 const GONE_BEHIND := 720.0
 const GONE_AHEAD := 900.0
 const EDGE_IN := 10.0
-# white paper, not brown: brown vanishes on a sandy path
-const PAPER := Color(0.96, 0.95, 0.91)
-const INK := Color(0.45, 0.43, 0.40)
 
 var main: Node2D
 var vel := Vector2.ZERO
 var hop := 0.0
 var lift := 0.0
 var spin := 0.0
-var _bag := PackedVector2Array([Vector2(-9, -8), Vector2(1, -10), Vector2(10, -5),
-	Vector2(8, 8), Vector2(-2, 10), Vector2(-10, 4), Vector2(-9, -8)])
-var _fold := PackedVector2Array([Vector2(-6, -2), Vector2(0, 1), Vector2(6, -1)])
 
 
 func setup(m: Node2D, at: Vector2, v: Vector2) -> void:
@@ -82,10 +78,9 @@ func _keep_on_path() -> void:
 
 func _draw() -> void:
 	main.contact_shadow(self, Vector2.ZERO, 10.0, 3.0 + lift * 0.5, 0.18)
-	# a crumpled paper bag: a lumpy white square with its folds, turning over
-	draw_set_transform(Vector2(0, -lift), spin, Vector2(1.0, 0.7 + 0.3 * absf(cos(spin * 0.7))))
-	draw_colored_polygon(_bag, PAPER)
-	draw_polyline(_bag, INK, 1.2)
-	draw_polyline(_fold, INK, 1.0)
-	draw_line(Vector2(0, 1), Vector2(-1, 7), INK, 1.0)
+	# a paper carrier, turning over as it goes
+	draw_set_transform(Vector2(0, -lift), 0.0, Vector2(1.0, 0.7 + 0.3 * absf(cos(spin * 0.7))))
+	var b := ShapeBatch.new(self)
+	JunkArt.draw(b, "bag", Vector2.ZERO, Vector2.from_angle(spin))
+	b.flush()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

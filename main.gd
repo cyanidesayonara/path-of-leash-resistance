@@ -65,6 +65,7 @@ var detour_layer: Node2D = null
 # where --shot-cam points the camera (INF: follow the pair as usual)
 var shot_cam := Vector2(INF, INF)
 var shot_zoom_set := false
+const JunkArt := preload("res://entities/junk_art.gd")
 const Woods := preload("res://world/woods.gd")
 const CityRoofs := preload("res://world/city_roofs.gd")
 const CamTricks := preload("res://systems/cam_tricks.gd")
@@ -6281,7 +6282,7 @@ func _draw_ground_detail(vt: float, vb: float) -> void:
 	var crack := Color(0.24, 0.23, 0.22, 0.30)
 	var grit := Color(0.32, 0.31, 0.29, 0.36)
 	var stain := Color(0.30, 0.30, 0.27, 0.13)
-	var litter := [Color(0.72, 0.68, 0.58, 0.5), Color(0.55, 0.6, 0.5, 0.5)]
+	var litter := [Color(0.66, 0.48, 0.24, 0.75), Color(0.52, 0.52, 0.28, 0.70), Color(0.58, 0.36, 0.20, 0.75)]
 	for d in ground_detail:
 		var p: Vector2 = d.pos
 		if p.y < vt - 30.0 or p.y > vb + 30.0:
@@ -6330,9 +6331,13 @@ func _draw_ground_detail(vt: float, vb: float) -> void:
 				_wc.draw_line(rq[5], rq[0], seam_col, 1.1)
 				_wc.draw_line(rq[0], rq[1], seam_col, 1.1)
 			_:
-				# a bit of litter: a leaf or a scrap of paper
-				var c: Color = litter[int(d.sz) % litter.size()]
-				_wc.draw_line(p - dir * float(d.sz) * 1.6, p + dir * float(d.sz) * 1.6, c, float(d.sz))
+				# a fallen leaf, curled up a little along its rib
+				var c: Color = litter[int(float(d.len)) % litter.size()]
+				var ln := 2.6 + float(d.sz) * 1.1
+				var o := dir.orthogonal() * ln * 0.46
+				_wc.draw_colored_polygon(PackedVector2Array([p - dir * ln, p - dir * ln * 0.2 + o, p + dir * ln, p - dir * ln * 0.1]), c)
+				_wc.draw_colored_polygon(PackedVector2Array([p - dir * ln, p - dir * ln * 0.1, p + dir * ln, p - dir * ln * 0.2 - o]), c.darkened(0.22))
+				_wc.draw_line(p - dir * ln * 1.5, p + dir * ln * 0.8, c.darkened(0.45), 0.7)
 
 
 # A parasol from above, as the dog beach draws them: eight panels in two
@@ -13685,9 +13690,8 @@ func _draw_world() -> void:
 		_draw_pilona(_wc, hp, h.done)
 		if not h.done and h.progress > 0.0:
 			_wc.draw_arc(hp, 17.0, -PI / 2.0, -PI / 2.0 + TAU * h.progress / 0.8, 20, Color(1, 0.95, 0.7), 3.0)
-	# the dropped snack. A brown circle could have been anything; this is a
-	# half-eaten kebab lying in its paper, which is unmistakably Barcelona
-	# pavement and unmistakably worth eating off it.
+	# the dropped snack: half a dürüm, unmistakably Barcelona pavement and
+	# unmistakably worth eating off it, unless the walk has a snack of its own
 	for k in kebabs:
 		if k.eaten or k.pos.y < vt - 30.0 or k.pos.y > vb + 30.0:
 			continue
@@ -13695,37 +13699,15 @@ func _draw_world() -> void:
 		if walk_mod != null and walk_mod.has_method("draw_snack"):
 			walk_mod.draw_snack(self, _wc, kp)
 			continue
-		contact_shadow(_wc, kp, 9.0, 4.0, 0.20)
-		# the paper wrapper, screwed open
-		_wc.draw_colored_polygon(
-			PackedVector2Array([
-				kp + Vector2(-11, 3), kp + Vector2(-6, -8), kp + Vector2(7, -7),
-				kp + Vector2(11, 5), kp + Vector2(0, 9),
-			]), Color(0.90, 0.87, 0.79))
-		_wc.draw_colored_polygon(
-			PackedVector2Array([
-				kp + Vector2(-7, 2), kp + Vector2(-3, -5), kp + Vector2(5, -4),
-				kp + Vector2(7, 3), kp + Vector2(0, 6),
-			]), Color(0.80, 0.77, 0.70))
-		# the meat, and a sad shred of salad nobody wants
-		_wc.draw_circle(kp + Vector2(-1, -1), 5.2, Color(0.62, 0.40, 0.22))
-		_wc.draw_circle(kp + Vector2(-2.5, -2.5), 3.0, Color(0.74, 0.50, 0.28))
-		_wc.draw_circle(kp + Vector2(3, 2), 2.4, Color(0.55, 0.34, 0.19))
-		_wc.draw_line(kp + Vector2(-5, 4), kp + Vector2(1, 5), Color(0.45, 0.62, 0.32), 2.0)
+		JunkArt.snack(self, _wc, kp, "durum")
 	# candy: shiny wrapped sweets - tempting, forbidden, faintly glinting
-	var candy_cols := [Color(0.85, 0.25, 0.35), Color(0.3, 0.5, 0.85), Color(0.55, 0.35, 0.7)]
 	for ci in range(candy.size()):
 		var c: Dictionary = candy[ci]
 		if c.eaten or c.pos.y < vt - 20.0 or c.pos.y > vb + 20.0:
 			continue
-		var cc: Color = candy_cols[ci % candy_cols.size()]
-		var gl := 0.6 + 0.4 * sin(prize_glow + ci)
-		_wc.draw_circle(c.pos, 6.0, cc)
-		_wc.draw_line(c.pos + Vector2(-6, -3), c.pos + Vector2(-9, -5), cc, 2.0)  # wrapper twists
-		_wc.draw_line(c.pos + Vector2(-6, 3), c.pos + Vector2(-9, 5), cc, 2.0)
-		_wc.draw_line(c.pos + Vector2(6, -3), c.pos + Vector2(9, -5), cc, 2.0)
-		_wc.draw_line(c.pos + Vector2(6, 3), c.pos + Vector2(9, 5), cc, 2.0)
-		_wc.draw_circle(c.pos + Vector2(-2, -2), 1.6, Color(1, 1, 1, 0.4 + gl * 0.4))
+		contact_shadow(_wc, c.pos, 8.0, 3.0, 0.20)
+		JunkArt.draw(_wc, ["sweet_red", "sweet_blue", "sweet_violet"][ci % 3], c.pos, Vector2.from_angle(float(ci) * 1.7))
+		_wc.draw_circle(c.pos + Vector2(-2, -2), 1.8, Color(1, 1, 1, 0.24 + 0.24 * sin(prize_glow + ci)))
 	# the hazardous prize: a glinting collectible with a beckoning ring
 	if not prize_taken and prize_pos.x < INF and prize_pos.y > vt - 40.0 and prize_pos.y < vb + 40.0:
 		var pg := 0.5 + 0.5 * sin(prize_glow)
@@ -13738,8 +13720,8 @@ func _draw_world() -> void:
 	# the parcel riding in Millie's mouth while she totes it
 	if carry_pickup.x < INF and carry_state < 2:
 		if carry_state == 0:
-			_wc.draw_rect(Rect2(carry_pickup.x - 8.0, carry_pickup.y - 5.0, 16.0, 10.0), Color(0.7, 0.6, 0.4))
-			_wc.draw_line(carry_pickup + Vector2(-8, -1), carry_pickup + Vector2(8, -1), Color(0.4, 0.32, 0.2), 1.0)
+			contact_shadow(_wc, carry_pickup, 9.0, 4.0, 0.22)
+			JunkArt.draw(_wc, "parcel", carry_pickup, Vector2.from_angle(-0.25))
 		# the drop-off: a doormat with a downward chevron
 		var dp := 0.5 + 0.5 * sin(prize_glow)
 		_wc.draw_rect(Rect2(carry_drop.x - 16.0, carry_drop.y - 10.0, 32.0, 20.0), Color(0.35, 0.4, 0.5, 0.4 + dp * 0.25))
@@ -13747,7 +13729,7 @@ func _draw_world() -> void:
 		_wc.draw_string(font, carry_drop + Vector2(-40, -16), I18n.t("w_drop_here"), HORIZONTAL_ALIGNMENT_CENTER, 80, 13, Color(0.8, 0.9, 1.0, 0.8))
 	if carry_state == 1:
 		var mp: Vector2 = dog.global_position + dog.facing * 20.0
-		_wc.draw_rect(Rect2(mp.x - 7.0, mp.y - 4.0, 14.0, 8.0), Color(0.7, 0.6, 0.4))
+		JunkArt.draw(_wc, "parcel", mp, dog.facing.orthogonal())
 	_dprof("lanes to pickups")
 	# the chairs by Dia de Partit's terrace jump when it is kicked
 	var kick := terrace_kick if lvl == "partit" else 0.0

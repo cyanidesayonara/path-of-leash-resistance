@@ -39,6 +39,7 @@ const HOOKS := [
 
 const SOFT_WEAR := true
 
+const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const EdgePath := preload("res://world/edge_path.gd")
@@ -618,11 +619,8 @@ static func draw_bollard(m: Node2D, wc: ShapeBatch, h) -> void:
 	m._draw_waymarker(wc, h)
 
 
-static func draw_snack(_m: Node2D, wc: ShapeBatch, kp: Vector2) -> void:
-	# warm folded empanada with crimped golden crust
-	wc.circle(kp + Vector2(1.0, 1.5), 7.5, SHADOW)
-	wc.arc(kp + Vector2(0.0, 3.0), 7.5, PI, TAU, 10, Color(0.86, 0.58, 0.24), 5.0)
-	wc.line(kp + Vector2(-7.0, 2.5), kp + Vector2(7.0, 2.5), Color(0.72, 0.42, 0.14), 2.4)
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, "empanada")
 
 
 # --- live pass & overhead -----------------------------------------------------
