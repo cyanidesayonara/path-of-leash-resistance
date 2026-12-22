@@ -66,6 +66,7 @@ var detour_layer: Node2D = null
 var shot_cam := Vector2(INF, INF)
 var shot_zoom_set := false
 const JunkArt := preload("res://entities/junk_art.gd")
+const LampArt := preload("res://world/lamp_art.gd")
 const Woods := preload("res://world/woods.gd")
 const CityRoofs := preload("res://world/city_roofs.gd")
 const CamTricks := preload("res://systems/cam_tricks.gd")
@@ -2575,15 +2576,8 @@ func _draw_stump(c: Object, at: Vector2) -> void:
 
 
 func _draw_verge_bush(c: Object, at: Vector2) -> void:
-	# clustered lobes with the light on the upper-left of each, same as the
-	# tree canopies, so a bush belongs to the same world as everything else
 	contact_shadow(c, at, 21.0, 14.0, 0.18)
-	var dark := Color(0.17, 0.30, 0.18)
-	var lit := Color(0.30, 0.46, 0.26)
-	for lobe: Vector2 in [Vector2(-9.0, 3.0), Vector2(9.0, 5.0), Vector2(0.0, -8.0)]:
-		c.draw_circle(at + lobe, 13.0, dark)
-	for lobe2: Vector2 in [Vector2(-11.0, -1.0), Vector2(-2.0, -11.0)]:
-		c.draw_circle(at + lobe2, 8.0, lit)
+	Woods.bush(c, at, 23.0, int(absf(at.y)))
 
 
 func _scent_sources() -> Array:
@@ -2749,12 +2743,6 @@ func cast_shadow(c: Object, at: Vector2, w: float, h: float, a := 0.20) -> void:
 		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-const BROADLEAF_LOBES: Array[Vector2] = [
-	Vector2(-0.42, -0.30), Vector2(0.40, -0.34), Vector2(0.46, 0.32),
-	Vector2(-0.38, 0.40), Vector2(0.02, -0.06),
-]
-
-
 # what of a broadleaf lies on the ground: the crown's shadow, thrown clear of
 # the trunk so the tree stands up
 func _broadleaf_ground(c: Object, p: Vector2, scale: float) -> void:
@@ -2784,33 +2772,10 @@ func broadleaf_grove(c: Object, p: Vector2) -> void:
 	b.flush(c)
 
 
-# a broadleaf's crown, into a batch (the canopy layer draws it over everyone);
-# `trunk` false for a faded crown, whose trunk shows from the ground pass
-func _broadleaf_crown(crown: ShapeBatch, p: Vector2, scale: float, trunk := true) -> void:
-	var r := 34.0 * scale
-	var dark := Color(0.15, 0.27, 0.16)
-	var mid := Color(0.21, 0.36, 0.20)
-	var lit := Color(0.31, 0.48, 0.26)
-	# The underside, then a solid crown, then lobes only on the lit side. Lobes
-	# ringed evenly around the centre left a dark hole in the middle and the
-	# canopy read as a doughnut.
-	crown.circle(p + Vector2(2, 3) * scale, r, dark)
-	crown.circle(p - Shade.light * r * 0.10, r * 0.86, mid)
-	for lv: Vector2 in BROADLEAF_LOBES:
-		crown.circle(p + lv * r, r * 0.50, mid)
-	# the light falls on the upper-left of the crown, so only those lobes catch
-	for lv: Vector2 in BROADLEAF_LOBES:
-		if lv.dot(Shade.light) > 0.10:
-			continue          # this lobe is on the shaded side
-		crown.circle(p + lv * r - Shade.light * r * 0.14, r * 0.34, lit)
-	crown.circle(p - Shade.light * r * 0.42, r * 0.30, lit.lightened(0.08))
-	# the trunk, visible in the middle where the canopy parts
-	if trunk:
-		_broadleaf_trunk(crown, p, scale)
-	# a few leaf tips breaking the outline, so it is not a perfect circle
-	for i in range(7):
-		var a := TAU * float(i) / 7.0 + p.x * 0.013
-		crown.circle(p + Vector2.from_angle(a) * r * 0.95, r * 0.17, mid)
+# a broadleaf's crown, into a batch (the canopy layer draws it over everyone):
+# green, and turning on La Castanyada
+func _broadleaf_crown(crown: ShapeBatch, p: Vector2, scale: float) -> void:
+	Woods.crown(crown, Woods.K.OAK if lvl == "spook" else Woods.K.TOWN, p, 34.0 * scale, int(absf(p.x) + absf(p.y)))
 
 
 # El Barri's plane trees (TREE_PLANE): a London plane's bark flakes off in
@@ -2826,34 +2791,6 @@ func _plane_trunk(b: Object, p: Vector2) -> void:
 	b.circle(p + Vector2(-2.5, 0.5), 2.4, PLANE_BARK[0])
 	b.circle(p + Vector2(1.8, -2.2), 2.0, PLANE_BARK[1])
 	b.circle(p + Vector2(0.8, 2.4), 1.6, PLANE_BARK[0])
-
-
-func _plane_crown(crown: ShapeBatch, p: Vector2, trunk := true) -> void:
-	var r := 34.0 * PLANE_SCALE
-	var dark := Color(0.22, 0.34, 0.17)
-	var mid := Color(0.32, 0.47, 0.22)
-	var lit := Color(0.48, 0.62, 0.30)
-	var tip := Color(0.60, 0.72, 0.36)
-	crown.circle(p + Vector2(2, 3), r, dark)
-	crown.circle(p - Shade.light * r * 0.10, r * 0.86, mid)
-	for lv: Vector2 in BROADLEAF_LOBES:
-		crown.circle(p + lv * r, r * 0.48, mid)
-	# clumps of leaves catching the light, more of them than an oak's
-	for k in range(9):
-		var a := TAU * float(k) / 9.0 + p.y * 0.01
-		var lv := Vector2.from_angle(a)
-		if lv.dot(Shade.light) > 0.35:
-			continue
-		var cp := p + lv * r * (0.42 + 0.18 * float(k % 2)) - Shade.light * r * 0.12
-		crown.circle(cp, r * 0.24, lit)
-		crown.circle(cp - Shade.light * 3.0, r * 0.11, tip)
-	crown.circle(p - Shade.light * r * 0.40, r * 0.26, lit)
-	if trunk:
-		_plane_trunk(crown, p)
-	# the broad leaves breaking the outline
-	for i in range(9):
-		var a := TAU * float(i) / 9.0 + p.x * 0.013
-		crown.circle(p + Vector2.from_angle(a) * r * 0.94, r * 0.16, mid)
 
 
 # El Bosc's ground: packed dark earth on the trail, leaf litter either side
@@ -3101,6 +3038,9 @@ func canopy_trees() -> Array[Dictionary]:
 		var t: Vector2 = trees[gi]
 		if t.y < vt or t.y > vb:
 			continue
+		# a walk that lists its street trees in both (Tarragona) crowns them once
+		if t.y > GATE_Y and walk_mod != null and walk_mod.has_method("tree_kind") and int(walk_mod.tree_kind(self, t)) != TREE_NONE:
+			continue
 		if lvl == "scrap":
 			continue        # the scrapyard's grove is tyre stacks and drums: no crowns
 		var gk := TREE_PALM if (freedom_kind == "beach" or lvl == "beach") else TREE_FOREST
@@ -3125,13 +3065,12 @@ func _crown_r(kind: int, i: int) -> float:
 	return 0.0
 
 
-# `faded`: the crown is drawn see-through (canopylayer.gd), so it leaves out
-# the trunk, which the ground pass draws solid beneath it
-func draw_tree_crown(b: ShapeBatch, t: Dictionary, faded := false) -> void:
+# The crown hides its trunk, which the ground pass draws: it shows once the
+# crown is faded for somebody under it (canopylayer.gd)
+func draw_tree_crown(b: ShapeBatch, t: Dictionary) -> void:
 	var p: Vector2 = t["p"]
-	var trunk := not faded
 	match int(t["kind"]):
-		TREE_OAK: _broadleaf_crown(b, p, 1.0, trunk)
+		TREE_OAK: _broadleaf_crown(b, p, 1.0)
 		TREE_FOREST:
 			if lvl == "molina":
 				Woods.crown(b, Woods.K.SNOW_FIR, p, 40.0, int(p.x) + int(p.y))
@@ -3139,13 +3078,10 @@ func draw_tree_crown(b: ShapeBatch, t: Dictionary, faded := false) -> void:
 				# holm oak or stone pine, as the wood beside it (world/woods.gd)
 				var holm := int(t["i"]) % 3 == 1
 				Woods.crown(b, Woods.K.HOLM if holm else Woods.K.PINE, p, 33.0 if holm else 42.0, int(absf(p.x) + absf(p.y)))
-				if trunk:
-					b.circle(p, 5.2, Color(0.20, 0.14, 0.10))
-					b.circle(p - Vector2(1, 1), 3.4, Color(0.40, 0.29, 0.20))
-		TREE_PALM: _palm_crown(b, p, trunk)
-		TREE_STREET: _broadleaf_crown(b, p, 0.72, trunk)
-		TREE_PIT: _broadleaf_crown(b, p, 0.8, trunk)
-		TREE_PLANE: _plane_crown(b, p, trunk)
+		TREE_PALM: _palm_crown(b, p)
+		TREE_STREET: _broadleaf_crown(b, p, 0.76)
+		TREE_PIT: _broadleaf_crown(b, p, 0.8)
+		TREE_PLANE: Woods.crown(b, Woods.K.PLANE, p, 34.0 * PLANE_SCALE, int(absf(p.x) + absf(p.y)))
 
 
 # What else is over her head, drawn by the canopy layer with the crowns: above
@@ -4656,30 +4592,10 @@ func _palm_ground(c: Object, p: Vector2) -> void:
 			Color(SHADOW_COL.r, SHADOW_COL.g, SHADOW_COL.b, 0.14), 7.0)
 
 
-# a palm from above: a ring of long fronds, each with a spine and leaflets,
-# radiating from a fat trunk
+# a palm's crown (world/woods.gd), nodding in the sea breeze
 # (still: on a layer drawn once, where it could only freeze mid-nod)
-func _palm_crown(crown: ShapeBatch, p: Vector2, trunk := true, still := false) -> void:
-	var t := 0.0 if still else AnimClock.msec() / 1000.0
-	for j in range(7):
-		var fa := TAU * float(j) / 7.0 + p.x * 0.01 + p.y * 0.007
-		# the whole frond nods in the sea breeze
-		fa += sin(t * 0.7 + float(j) * 1.3 + p.y * 0.01) * 0.05
-		var dir := Vector2.from_angle(fa)
-		var tip := p + dir * 38.0
-		crown.line(p, tip, Color(0.20, 0.36, 0.19), 6.0)
-		crown.line(p, tip, Color(0.29, 0.47, 0.24), 3.0)
-		# leaflets down both sides of the spine
-		var side := dir.orthogonal()
-		for k in range(4):
-			var f := 0.35 + float(k) * 0.2
-			var at := p + dir * (38.0 * f)
-			var ln := 9.0 * (1.0 - f * 0.5)
-			crown.line(at, at + (side + dir * 0.5).normalized() * ln, Color(0.24, 0.41, 0.21), 2.5)
-			crown.line(at, at - (side - dir * 0.5).normalized() * ln, Color(0.24, 0.41, 0.21), 2.5)
-	# the trunk's top, and the coconuts nobody should be under
-	if trunk:
-		_palm_trunk(crown, p)
+func _palm_crown(crown: ShapeBatch, p: Vector2, _trunk := true, still := false) -> void:
+	Woods.palm(crown, p, 40.0, p.x * 0.01 + p.y * 0.007, 0.0 if still else AnimClock.msec() / 1000.0)
 
 
 func _palm_trunk(b: Object, p: Vector2) -> void:
@@ -4690,38 +4606,16 @@ func _palm_trunk(b: Object, p: Vector2) -> void:
 
 
 func _draw_lamppost(p: Vector2) -> void:
-	# A lamppost seen from above is mostly a shadow: the column is directly
-	# under the lantern, so the long shadow lying away from it is what tells
-	# you it is three metres tall and not a manhole cover.
-	cast_shadow(_wc, p, 6.0, 52.0, 0.18)
-	if Game.lamp_glow() <= 0.0:
-		_wc.glow(p, 66.0, Color(1.0, 0.9, 0.6, 0.12))
-	# the base plinth it is bolted to
-	_wc.draw_circle(p + Vector2(0, 2), POLE_RADIUS + 6.0, Color(0.24, 0.24, 0.27))
-	_wc.draw_circle(p + Vector2(0, 1), POLE_RADIUS + 3.5, Color(0.33, 0.33, 0.36))
-	# the fluted column, lit down one side
-	_wc.draw_circle(p, POLE_RADIUS, Color(0.38, 0.38, 0.42))
-	_wc.draw_circle(p + Vector2(-1.5, -1.5), POLE_RADIUS * 0.62, Color(0.52, 0.52, 0.57))
+	LampArt.ground(_wc, p, POLE_RADIUS, SHADOW_COL)
 	# (its head, up top, is overhead: _lamp_head)
 
 
-const LAMP_ARMS: Array[Vector2] = [Vector2(11, 0), Vector2(-11, 0), Vector2(0, 11), Vector2(0, -11)]
-
-
-# a lamppost's head: four cross arms, each with a lantern on the end, glass and
-# all. Overhead (draw_overhead_piece): the rope wound on the column runs under it.
+# a lamppost's head. Overhead (draw_overhead_piece): the rope wound on the
+# column runs under it.
 func _lamp_head(b: ShapeBatch, p: Vector2) -> void:
-	for bo: Vector2 in LAMP_ARMS:
-		b.line(p, p + bo, Color(0.30, 0.30, 0.33), 3.5)
-		b.line(p, p + bo, Color(0.46, 0.46, 0.5), 1.5)
-		var lp := p + bo * 1.4
-		b.circle(lp, 5.0, Color(0.26, 0.26, 0.29))
-		var lit := Game.lamp_glow()
-		if lit > 0.0:
-			b.glow(lp, 12.0, SkyLook.light(Color(1.0, 0.90, 0.62, 0.55 * lit), night_cm.color), 0.3)
-			b.circle(lp, 3.6, SkyLook.light(Color(1.0, 0.97, 0.86), night_cm.color))
-		else:
-			b.circle(lp, 3.6, Color(0.86, 0.88, 0.9))
+	var lit := Game.lamp_glow()
+	var glass := SkyLook.light(Color(1.0, 0.96, 0.80), night_cm.color) if lit > 0.0 else Color(0.86, 0.92, 0.95)
+	LampArt.head(b, p, lit, glass, SkyLook.light(Color(1.0, 0.90, 0.62, 0.50 * lit), night_cm.color))
 
 
 # A rounded rectangle as one polygon: four corners of three steps each. One
@@ -6195,17 +6089,17 @@ func _draw_park_props(c: Object, vt: float, vb: float) -> void:
 					# glazed terracotta Eixample interior-courtyard olive tub
 					c.draw_circle(p, 17.0, Color(0.68, 0.36, 0.22))
 					c.draw_circle(p, 13.5, Color(0.30, 0.22, 0.16))
-					c.draw_circle(p, 11.5, Color(0.28, 0.42, 0.28))
-					c.draw_circle(p - Shade.light * 3.5, 6.5, Color(0.42, 0.56, 0.38))
+					Woods.bush(c, p, 14.0, 1)
 					continue
 				# a stone planter with a clipped bush in it: solid, go round it
-				c.draw_rect(Rect2(p - Vector2(17, 17), Vector2(34, 34)), Color(0.74, 0.70, 0.62))
-				c.draw_rect(Rect2(p - Vector2(17, 17), Vector2(34, 34)), Color(0.56, 0.52, 0.46), false, 2.0)
+				c.draw_rect(Rect2(p - Vector2(18.2, 18.2), Vector2(36.4, 36.4)), Woods.INK)
+				c.draw_rect(Rect2(p - Vector2(17, 17), Vector2(34, 34)), Color(0.60, 0.56, 0.49))
+				c.draw_rect(Rect2(p - Vector2(17, 17), Vector2(31, 31)), Color(0.80, 0.76, 0.68))
+				c.draw_rect(Rect2(p - Vector2(13.5, 13.5), Vector2(27, 27)), Color(0.30, 0.23, 0.17))
 				if lvl == "partit":
 					c.draw_rect(Rect2(p.x - 16.0, p.y + 11.0, 16.0, 4.0), Color(0.12, 0.26, 0.58))
 					c.draw_rect(Rect2(p.x, p.y + 11.0, 16.0, 4.0), Color(0.62, 0.12, 0.24))
-				c.draw_circle(p, 12.0, Color(0.26, 0.42, 0.24))
-				c.draw_circle(p - Shade.light * 4.0, 7.0, Color(0.34, 0.52, 0.30))
+				Woods.bush(c, p, 14.5, int(absf(p.x) + absf(p.y)))
 			"post" when lvl == "guell":
 				# rough quarry-stone and trencadís mosaic cairn post
 				c.draw_circle(p, 14.0, Color(0.58, 0.44, 0.28, 0.35))
@@ -6219,6 +6113,8 @@ func _draw_park_props(c: Object, vt: float, vb: float) -> void:
 				# worn round its foot.
 				c.draw_circle(p, 15.0, Color(0.44, 0.40, 0.28, 0.40))
 				var pcol := Color(0.28, 0.42, 0.26) if lvl in ["trail", "besos"] else Color(0.40, 0.29, 0.19)
+				c.draw_rect(Rect2(p.x - 6.2, p.y - 26.0, 12.4, 31.2), Woods.INK)
+				c.draw_circle(p + Vector2(0.0, -27.0), 8.2, Woods.INK)
 				c.draw_rect(Rect2(p.x - 5.0, p.y - 26.0, 10.0, 30.0), pcol)
 				c.draw_rect(Rect2(p.x - 5.0, p.y - 26.0, 4.0, 30.0), pcol.lightened(0.22))
 				if lvl in ["trail", "besos"]:
@@ -6256,19 +6152,7 @@ func _draw_park_props(c: Object, vt: float, vb: float) -> void:
 						Color(0.72, 0.86, 0.92, 0.30), 1.5)
 				c.draw_circle(p + Vector2(-9.0, -3.0), 3.0, Color(0.86, 0.94, 0.98, 0.35))
 			_:
-				# a shrub: clustered lobes, lit per lobe rather than one blob
-				# with a highlight, plus leaf tips breaking the outline
-				var g1 := Color(0.17, 0.28, 0.17)
-				for i in range(5):
-					var a := TAU * float(i) / 5.0 + p.y * 0.01
-					c.draw_circle(p + Vector2.from_angle(a) * 8.0, 10.0, g1)
-				for i in range(5):
-					var a2 := TAU * float(i) / 5.0 + p.y * 0.01
-					c.draw_circle(p + Vector2.from_angle(a2) * 8.0 - Shade.light * 4.0, 5.5,
-						Color(0.28, 0.43, 0.25))
-				for i in range(6):
-					var a3 := TAU * float(i) / 6.0 + p.x * 0.02
-					c.draw_circle(p + Vector2.from_angle(a3) * 16.0, 3.0, g1.lightened(0.10))
+				Woods.bush(c, p, 21.0, int(absf(p.x) + absf(p.y)))
 				if done:
 					c.draw_circle(p + Vector2(9, -12), 2.6, Color(0.85, 0.85, 0.6, 0.7))
 		# the sniff affordance: a soft scent bloom while she is working on it

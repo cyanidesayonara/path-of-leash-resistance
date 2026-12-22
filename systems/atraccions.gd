@@ -27,6 +27,7 @@ const SOFT_WEAR := true
 # the overhead culls to the camera and runs the trains: redrawn at 30 fps
 const OVERHEAD_FOLLOWS_CAMERA := true
 
+const Woods := preload("res://world/woods.gd")
 const JunkArt := preload("res://entities/junk_art.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -1865,8 +1866,7 @@ static func _edge_picnic(b: ShapeBatch, top: float, bot: float) -> void:
 		while ty < s.y:
 			var tc := Vector2(fx + side * (40.0 + _h(ty) * 60.0), ty + 30.0)
 			b.circle(tc + Shade.light * 14.0, 30.0, Color(SHADOW, 0.3))
-			b.circle(tc, 30.0, Color(0.16, 0.34, 0.22))
-			b.circle(tc - Vector2(6.0, 6.0), 18.0, Color(0.24, 0.44, 0.26))
+			Woods.crown(b, Woods.K.HOLM if _h(ty + 3.0) < 0.6 else Woods.K.PINE, tc, 33.0, int(absf(ty)), true)
 			ty += 60.0
 		b.rect(Rect2(fx - 6.0, s.x, 12.0, s.y - s.x), Color(0.74, 0.70, 0.64))
 		b.rect(Rect2(fx - 6.0, s.x, 3.0, s.y - s.x), Color(0.86, 0.84, 0.78))
@@ -2951,16 +2951,7 @@ static func _festoons(m: Node2D, b: ShapeBatch, vt: float, vb: float, t_ms: floa
 
 static func _palm_crown(b: ShapeBatch, p: Vector2, r: float, seed_n: float) -> void:
 	b.coarse(p + Shade.light * (r * 0.9), r * 0.9, Color(SHADOW, 0.22))
-	for i in range(8):
-		var a := float(i) * TAU / 8.0 + seed_n
-		var dir := Vector2.from_angle(a)
-		var tip := p + dir * r
-		var n := dir.orthogonal() * 7.0
-		b.quad(p, p + dir * r * 0.5 + n, tip, p + dir * r * 0.5 - n, Color(0.20, 0.50, 0.30))
-		b.quad(p, p + dir * r * 0.5 + n * 0.5, tip - dir * 4.0, p + dir * r * 0.5, Color(0.36, 0.66, 0.36))
-		b.line(p, tip - dir * 3.0, Color(0.50, 0.72, 0.40), 1.2)
-	b.coarse(p, 7.0, Color(0.55, 0.40, 0.22))
-	b.coarse(p + Vector2(3.0, 2.0), 3.0, Color(0.42, 0.28, 0.14))
+	Woods.palm(b, p, r, seed_n)
 
 
 static func _jungle_crown(b: ShapeBatch, p: Vector2, r: float, seed_n: float) -> void:

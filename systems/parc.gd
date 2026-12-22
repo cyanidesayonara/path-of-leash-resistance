@@ -222,10 +222,7 @@ static func _slackline(m: Node2D, b: ShapeBatch) -> void:
 		b.circle(e + Shade.light * 26.0, 40.0, Color(m.SHADOW_COL.r, m.SHADOW_COL.g, m.SHADOW_COL.b, 0.20))
 		b.circle(e, LevelBuild.PARK_SLACK_TRUNK + 3.0, Color(0.20, 0.22, 0.36))
 		b.circle(e, LevelBuild.PARK_SLACK_TRUNK, Color(0.52, 0.46, 0.36))
-		for k in range(5):
-			var lobe := e + Vector2.from_angle(float(k) * TAU / 5.0 + 0.4) * 20.0
-			b.circle(lobe, 22.0, Color(0.26, 0.44, 0.24, 0.92))
-		b.circle(e - Shade.light * 10.0, 18.0, Color(0.36, 0.54, 0.30, 0.9))
+		Woods.crown(b, Woods.K.PLANE, e, 42.0, int(absf(e.y)))
 	# the slackliner, walking slowly along it and back
 	var u := 0.5 + 0.32 * sin(t * 0.25)
 	var p := a.lerp(z, u)
@@ -1031,14 +1028,7 @@ static func _reader(m: Node2D, b: ShapeBatch) -> void:
 	b.circle(t, LevelBuild.PARK_TREE_TRUNK, Color(0.66, 0.62, 0.50))
 	b.circle(t + Vector2(-4, 3), 5.0, Color(0.80, 0.76, 0.62))
 	b.circle(t + Vector2(5, -4), 4.0, Color(0.52, 0.50, 0.40))
-	for k in range(6):
-		var lobe := t + Vector2.from_angle(float(k) * TAU / 6.0 + 0.2) * 26.0
-		b.circle(lobe, 28.0, Color(0.14, 0.27, 0.15))
-	for k in range(6):
-		var lobe := t + Vector2.from_angle(float(k) * TAU / 6.0 + 0.2) * 26.0
-		b.circle(lobe, 25.0, Color(0.22, 0.40, 0.21))
-	b.circle(t - Shade.light * 12.0, 22.0, Color(0.34, 0.52, 0.28, 0.9))
-	b.circle(t - Shade.light * 20.0 + Vector2(10, 0), 10.0, Color(0.44, 0.60, 0.34, 0.85))
+	Woods.crown(b, Woods.K.CHESTNUT, t, 56.0, 3)
 
 
 # two friends throwing a frisbee across the west lawn
@@ -1156,19 +1146,7 @@ static func _tree(m: Node2D, b: ShapeBatch, t: Vector2, lean: float, i: int) -> 
 	b.glow(c + Shade.light * 26.0 + Vector2(lean * 22.0, 10.0), r * 0.7, Color(m.SHADOW_COL.r, m.SHADOW_COL.g, m.SHADOW_COL.b, 0.14), 0.2)
 	b.circle(t, LevelBuild.PARK_AVENUE_TRUNK + 2.0, Color(0.30, 0.28, 0.24))
 	b.circle(t, LevelBuild.PARK_AVENUE_TRUNK, Color(0.64, 0.60, 0.48) if not chestnut else Color(0.42, 0.34, 0.26))
-	var rim := Color(0.13, 0.26, 0.14) if not chestnut else Color(0.10, 0.20, 0.12)
-	var leaf := Color(0.24, 0.42, 0.21) if not chestnut else Color(0.18, 0.34, 0.18)
-	var lobes := 6 if not chestnut else 5
-	for k in range(lobes):
-		b.circle(c + Vector2.from_angle(float(k) * TAU / float(lobes) + float(i)) * r * 0.62, r * 0.62 + 2.5, rim)
-	for k in range(lobes):
-		b.circle(c + Vector2.from_angle(float(k) * TAU / float(lobes) + float(i)) * r * 0.62, r * 0.62, leaf)
-	b.circle(c - Shade.light * r * 0.35, r * 0.55, leaf.lightened(0.12))
-	b.circle(c - Shade.light * r * 0.6 + Vector2(r * 0.25, 0.0), r * 0.22, leaf.lightened(0.26))
-	if chestnut:
-		# its candles of white flower
-		for k in range(4):
-			b.circle(c + Vector2.from_angle(float(k) * 1.7 + float(i)) * r * 0.5, 2.4, Color(0.96, 0.94, 0.88))
+	Woods.crown(b, Woods.K.CHESTNUT if chestnut else Woods.K.PLANE, c, r * 1.26, i)
 
 
 # the avenue along the path and the groups on the lawns
@@ -1200,8 +1178,7 @@ static func _shrubs(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 		for j in range(7):
 			var off := Vector2.from_angle(float(j) * 0.9 + float(k)) * (12.0 + float(j % 3) * 9.0)
 			off.y *= 1.25
-			b.circle(s + off, 15.0, Color(0.16, 0.32, 0.18))
-			b.circle(s + off - Shade.light * 3.0, 12.0, Color(0.26, 0.46, 0.24) if j % 3 != 0 else Color(0.40, 0.30, 0.46))
+			Woods.crown(b, Woods.K.SHRUB if j % 3 != 0 else Woods.K.OLIVE, s + off, 17.0, j)
 
 
 # the benches on the verge, facing the path; someone on some of them

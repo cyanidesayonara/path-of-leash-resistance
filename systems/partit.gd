@@ -27,6 +27,7 @@ extends RefCounted
 const HOOKS := ["draw_bollard", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_van", "night_fronts"]
 
 
+const Woods := preload("res://world/woods.gd")
 const JunkArt := preload("res://entities/junk_art.gd")
 const NightFronts := preload("res://world/night_fronts.gd")
 const Panot := preload("res://world/panot.gd")
@@ -955,8 +956,7 @@ static func _parcel(m: Node2D, c: ShapeBatch, k: int, side: float, y0: float, y1
 	if int(h) % 2 == 1:
 		var tp := Vector2(line + out * (320.0 + fmod(h * 4.0, 160.0)), mid)
 		c.circle(tp + Shade.light * 14.0, 34.0, SHADOW)
-		c.circle(tp, 34.0, Color(0.26, 0.40, 0.22))
-		c.circle(tp - Shade.light * 10.0, 20.0, Color(0.34, 0.48, 0.26))
+		Woods.crown(c, Woods.K.TOWN, tp, 34.0, int(h), true)
 	if y1 - y0 < PARCEL * 0.5:
 		return
 	# the party wall to the next parcel

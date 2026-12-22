@@ -14,6 +14,7 @@ extends RefCounted
 const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_grove", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "night_fronts", "on_bark", "surface", "tick", "tree_kind"]
 # draw_bollard receives the hydrant Dictionary (main._draw_world), not a Vector2
 
+const Woods := preload("res://world/woods.gd")
 const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Surfaces := preload("res://world/surfaces.gd")
@@ -44,9 +45,6 @@ const STONE_LIT := Color(0.88, 0.78, 0.58)
 const STONE_DARK := Color(0.42, 0.38, 0.32)
 const ROMAN := Color(0.62, 0.54, 0.44)
 const ROMAN_LIT := Color(0.78, 0.68, 0.52)
-const PLANE_TRUNK := Color(0.48, 0.36, 0.24)
-const PLANE_CROWN := Color(0.22, 0.42, 0.22)
-const PLANE_LIT := Color(0.36, 0.54, 0.28)
 const RAIL := Color(0.28, 0.30, 0.34)
 const LAMP_IRON := Color(0.18, 0.18, 0.22)
 const FASCIA := Color(0.82, 0.74, 0.62)
@@ -102,6 +100,7 @@ const ROMAN_STONES: Array[Vector2] = [
 	Vector2(780.0, -4120.0), Vector2(540.0, -4320.0),
 ]
 
+const PLANE_LIT := Color(0.36, 0.54, 0.28)
 const PLANE_SPOTS: Array[Vector2] = [
 	Vector2(480.0, -1900.0), Vector2(800.0, -1900.0),
 	Vector2(480.0, -2140.0), Vector2(800.0, -2140.0),
@@ -487,10 +486,7 @@ const PAVERS := [26.0, 26.0, 1, 1.2]
 const GAP := Color(0.24, 0.21, 0.19)
 const LAWN := Color(0.36, 0.46, 0.26)
 const LAWN_LIT := Color(0.48, 0.58, 0.32)
-const PALM_LEAF := Color(0.26, 0.42, 0.22)
-const PALM_LIT := Color(0.44, 0.58, 0.30)
 const CYPRESS := Color(0.14, 0.26, 0.16)
-const CYPRESS_LIT := Color(0.26, 0.40, 0.24)
 const SEA_SHALLOW := Color(0.28, 0.72, 0.82)
 const FOAM := Color(0.94, 0.96, 0.96)
 const SHINGLE := Color(0.66, 0.62, 0.56)
@@ -1172,30 +1168,18 @@ static func _cypress(wc: ShapeBatch, p: Vector2, r: float) -> void:
 	var L := Shade.light
 	wc.glow(p + L * r * 0.6, r * 1.45, Color(0.04, 0.04, 0.08, 0.18), 0.45)
 	_soft_shadow_band(wc, p, p + L * r * 5.2, r * 0.85, r * 0.35, Color(0.04, 0.04, 0.08, 0.28), true)
-	wc.circle(p, r, CYPRESS)
-	wc.circle(p + Vector2(-r * 0.25, -r * 0.3), r * 0.6, CYPRESS_LIT)
-	wc.circle(p + Vector2(-r * 0.35, -r * 0.45), r * 0.25, CYPRESS_LIT.lightened(0.15))
+	Woods.crown(wc, Woods.K.CYPRESS, p, r * 1.5, int(absf(p.x) + absf(p.y)))
 
 
 static func _palm(b: ShapeBatch, p: Vector2, r: float, h: float) -> void:
-	# a palm from above: its trunk's shadow long across the lawn, a star of
-	# fronds, each lit along its sunward edge
+	# a palm from above: its trunk's shadow long across the lawn, then its crown
 	var L := Shade.light
 	b.capsule(p, p + L * r * 4.0, 3.0, Color(0.05, 0.04, 0.10, 0.20))
 	var sp := p + L * r * 4.0
 	for k in range(9):
 		var a := TAU * float(k) / 9.0 + h * 2.0
 		b.line(sp, sp + Vector2.from_angle(a) * r * 0.9, Color(0.05, 0.04, 0.10, 0.16), 5.0)
-	for k in range(9):
-		var a := TAU * float(k) / 9.0 + h * 2.0
-		var d := Vector2.from_angle(a)
-		var mid := p + d * r * 0.55 + d.orthogonal() * 2.0
-		var end := p + d * r + d.orthogonal() * 5.0
-		b.line(p, mid, PALM_LEAF, 6.0)
-		b.line(mid, end, PALM_LEAF, 4.0)
-		if d.dot(Vector2(-0.5, -0.86)) > -0.2:
-			b.line(p + d * 3.0, mid, PALM_LIT, 2.4)
-	b.circle(p, 4.5, Color(0.40, 0.32, 0.20))
+	Woods.palm(b, p, r * 1.1, h * 2.0)
 
 
 # --- the edge layer: coast, gardens, walls and houses -------------------------
@@ -1305,9 +1289,7 @@ static func _coast(b: ShapeBatch, lo: float, hi: float) -> void:
 
 static func _pine(b: ShapeBatch, p: Vector2, r: float) -> void:
 	b.glow(p + Shade.light * r * 0.9, r * 1.35, Color(0.05, 0.04, 0.10, 0.22), 0.55)
-	b.circle(p, r, Color(0.20, 0.34, 0.20))
-	b.circle(p + Vector2(-r * 0.3, -r * 0.3), r * 0.62, Color(0.30, 0.46, 0.26))
-	b.circle(p + Vector2(r * 0.35, r * 0.2), r * 0.4, Color(0.18, 0.30, 0.18))
+	Woods.crown(b, Woods.K.PINE, p, r, int(absf(p.x) + absf(p.y)))
 
 
 # The garden terrace above the amphitheatre (the Passeig de les Palmeres'

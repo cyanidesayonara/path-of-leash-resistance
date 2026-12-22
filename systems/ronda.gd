@@ -25,6 +25,7 @@ extends RefCounted
 const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "night_fronts", "on_bark", "surface", "tick", "tree_kind"]
 
 
+const Woods := preload("res://world/woods.gd")
 const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Surfaces := preload("res://world/surfaces.gd")
@@ -78,11 +79,7 @@ const TIMBER_LIT := Color(0.64, 0.46, 0.28)
 const NEEDLE_BED := Color(0.34, 0.40, 0.22)
 const NEEDLE_DARK := Color(0.24, 0.30, 0.17)
 const NEEDLE_LIT := Color(0.48, 0.48, 0.26)
-const PINE_DARK := Color(0.16, 0.28, 0.14)
-const PINE_MID := Color(0.24, 0.40, 0.18)
-const PINE_LIT := Color(0.36, 0.50, 0.23)
 const PINE_TRUNK := Color(0.44, 0.26, 0.16)
-const SCRUB_GREEN := Color(0.28, 0.38, 0.21)
 const BROOM_GOLD := Color(0.92, 0.78, 0.22)
 
 const BOAT_HULL_A := Color(0.93, 0.92, 0.88)
@@ -216,11 +213,11 @@ static func wrap_rects(_m: Node2D = null) -> Array[Rect2]:
 static func _pine_poles() -> Array[Vector2]:
 	var specs: Array = [
 		[-880.0, true, 30.0],
-		[-1260.0, true, 28.0],
+		[-1320.0, true, 28.0],
 		[-1720.0, true, 28.0],
 		[-2080.0, true, 30.0],
 		[-2460.0, true, 30.0],
-		[-2820.0, true, 28.0],
+		[-2770.0, true, 28.0],
 		[-3260.0, true, 28.0],
 		[-3640.0, true, 32.0],
 		[-3880.0, false, 34.0],
@@ -282,6 +279,13 @@ static func tree_kind(m: Node2D, p: Vector2) -> int:
 	if _is_in(_pine_poles(), p):
 		return m.TREE_FOREST
 	return m.TREE_NONE
+
+
+static func _by_pine(y: float) -> bool:
+	for p: Vector2 in _pine_poles():
+		if absf(p.y - y) < 80.0:
+			return true
+	return false
 
 
 static func is_lamp(_m: Node2D, p: Vector2) -> bool:
@@ -844,11 +848,12 @@ static func _draw_land_flank(b: ShapeBatch, lo: float, hi: float) -> void:
 			b.quad(Vector2(ea.x - bank, y), Vector2(ea.x + 2.0, y), Vector2(eb.x + 2.0, y + step + 1.0), Vector2(eb.x - bank, y + step + 1.0), NEEDLE_BED if wood else CLIFF_TOP)
 			# Coastal maquis scrub & yellow broom
 			if not wood:
-				b.coarse(Vector2(ea.x - 56.0 - hk * 40.0, y + 16.0), 16.0 + hk * 8.0, SCRUB_GREEN)
+				Woods.bush(b, Vector2(ea.x - 56.0 - hk * 40.0, y + 16.0), 18.0 + hk * 9.0, k)
 				if k % 3 == 1:
-					b.coarse(Vector2(ea.x - 42.0 - hk * 24.0, y + 10.0), 7.5, BROOM_GOLD)
+					for f in range(6):
+						b.coarse(Vector2(ea.x - 42.0 - hk * 24.0, y + 10.0) + Vector2.from_angle(float(f) * 2.4) * (2.0 + float(f) * 1.7), 2.8, BROOM_GOLD)
 			else:
-				b.coarse(Vector2(ea.x - 62.0 - hk * 50.0, y + 16.0), 22.0 + hk * 10.0, PINE_DARK)
+				Woods.crown(b, Woods.K.PINE, Vector2(ea.x - 62.0 - hk * 50.0, y + 16.0), 24.0 + hk * 12.0, k)
 			ea = eb
 			y += step
 
@@ -1079,7 +1084,8 @@ static func draw_overhead(m: Node2D, ci: Object) -> void:
 	var py := -760.0
 	var idx := 0
 	while py > GATE + 80.0:
-		if py >= vt - 100.0 and py <= vb + 100.0:
+		# (not beside a path pine: two crowns there grew into one)
+		if py >= vt - 100.0 and py <= vb + 100.0 and not _by_pine(py):
 			var e := _edges_at(py)
 			var root := Vector2(e.x - 16.0, py)
 			var sway := sin(wt * 2.2 + float(idx) * 1.4) * (5.0 * wind_mult + 5.0 * bow)
@@ -1087,10 +1093,7 @@ static func draw_overhead(m: Node2D, ci: Object) -> void:
 			var crown := root + lean
 			b.line(root, crown, PINE_TRUNK, 7.0)
 			b.line(root + Vector2(-1.0, -1.0), crown + Vector2(-1.0, -1.0), PINE_TRUNK.lightened(0.2), 2.5)
-			var r := 32.0 + _h(idx * 13) * 10.0
-			b.circle(crown + Vector2(2.0, 3.0), r, PINE_DARK)
-			b.circle(crown - Vector2(2.0, 2.0), r * 0.82, PINE_MID)
-			b.circle(crown - Vector2(6.0, 6.0), r * 0.52, PINE_LIT)
+			Woods.crown(b, Woods.K.ALEPPO, crown, 32.0 + _h(idx * 13) * 10.0, idx)
 		py -= 230.0
 		idx += 1
 	b.flush()

@@ -115,8 +115,8 @@ const TREES: Array[Vector2] = [
 const LAMPS: Array[Vector2] = [
 	Vector2(465.0, -440.0), Vector2(815.0, -820.0),
 	Vector2(420.0, -1200.0), Vector2(860.0, -1860.0),
-	Vector2(420.0, -2480.0), Vector2(860.0, -3460.0),
-	Vector2(450.0, -4180.0), Vector2(830.0, -4760.0),
+	Vector2(420.0, -2480.0), Vector2(860.0, -3560.0),
+	Vector2(450.0, -4090.0), Vector2(830.0, -4760.0),
 ]
 
 const PILONES: Array[Vector2] = [

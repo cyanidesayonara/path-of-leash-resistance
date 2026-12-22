@@ -17,6 +17,7 @@ extends RefCounted
 
 # Per walk: [left strip, width, right strip, width]. Walks not listed (the
 # park, the trail, the seafront) have no building line. See main.frontage.
+const Surfaces := preload("res://world/surfaces.gd")
 const TUT := preload("res://systems/tutorial.gd")
 const Detour := preload("res://systems/detour.gd")
 const Hop := preload("res://systems/hop.gd")
@@ -1002,6 +1003,11 @@ static func diluvi(m: Node2D) -> void:
 		var ok := true
 		for ly: float in m.lane_ys:
 			ok = ok and absf(y - ly) > m.LANE_HALF + 60.0
+		# never up through a shop's awning
+		for aw: Array in DILUVI_AWNINGS:
+			var half := float(aw[1]) * 0.5 + 26.0
+			if absf(y - float(aw[0])) < half:
+				y = float(aw[0]) + half * (1.0 if y > float(aw[0]) else -1.0)
 		if ok:
 			m.poles.append(Vector2(980.0, y))
 	var e: Vector2 = m.walk_edges(DILUVI_ARCADE_Y1)
@@ -1735,6 +1741,31 @@ static func fit_x(m: Node2D, x: float, lo: float, hi: float) -> float:
 	return lerpf(lo, hi, f)
 
 
+# Between what a prop may stand at `y`: the walk's edges, but never out on La
+# Rambla's bike lane, which the paving runs up to and, round the mosaic, over
+static func prop_edges(m: Node2D, y: float) -> Vector2:
+	var e: Vector2 = m.walk_edges(y)
+	if m.lvl == "street":
+		e.y = minf(e.y, float(m.BLANE_L))
+	return e
+
+
+# The draws put trees down one by one without looking at each other, and only
+# the walk knows where its sea is: leave out any tree in the water and any
+# grown into one already standing. After the draws too, for the same reason.
+const TREE_GAP := 48.0
+
+static func thin_grove(m: Node2D) -> void:
+	var kept: Array[Vector2] = []
+	for t: Vector2 in m.trees:
+		var ok: bool = int(m.surface_at(t)) != Surfaces.S.WATER
+		for k: Vector2 in kept:
+			ok = ok and k.distance_to(t) >= TREE_GAP
+		if ok:
+			kept.append(t)
+	m.trees.assign(kept)
+
+
 static func fit_props_to_corridor(m: Node2D) -> void:
 	# El Gotic, El Mercat, La Castanyada and El Mosaic place everything in
 	# level space
@@ -1773,7 +1804,7 @@ static func fit_props_to_corridor(m: Node2D) -> void:
 			continue
 		for i in range(arr.size()):
 			var p: Vector2 = arr[i]
-			var e = m.walk_edges(p.y)
+			var e := prop_edges(m, p.y)
 			# remap proportionally so left-side props stay left, right stay right
 			arr[i] = Vector2(fit_x(m, p.x, e.x + pad, e.y - pad), p.y)
 	# the dictionary-based pickups need the same treatment
@@ -1782,7 +1813,7 @@ static func fit_props_to_corridor(m: Node2D) -> void:
 			if bool(d.get("off_path", false)):
 				continue
 			var dp: Vector2 = d.pos
-			var de = m.walk_edges(dp.y)
+			var de := prop_edges(m, dp.y)
 			d.pos = Vector2(fit_x(m, dp.x, de.x + pad, de.y - pad), dp.y)
 	# FUR-GONETA is authored against sw_l/sw_r already, so it is not remapped
 	# here. Its rope flanks are appended after this fit from that same centre.
@@ -2602,6 +2633,7 @@ static func build_level_data(m: Node2D) -> void:
 	# after the draws, so the rest of the grove and the walk replay as seeded
 	var band := gate_sign_band(m).grow(GATE_SIGN_CROWN)
 	m.trees.assign(m.trees.filter(func(t: Vector2) -> bool: return not band.has_point(t)))
+	thin_grove(m)
 	# THE FUR-GONETA, where a mobile groomer would actually work: the
 	# boulevard (a trade in nervous poodles), the seafront promenade (washing
 	# sandy beach dogs), the Poblenou superblock (curbside by the rain gardens),
@@ -3513,7 +3545,7 @@ const FREEDOM_PROPS := {
 		[Vector2(762.0, -222.0), "shrub"],
 	],
 	"angels": [
-		[Vector2(314.0, -448.0), "dig"], [Vector2(644.0, -422.0), "dig"], [Vector2(886.0, -236.0), "dig"],
+		[Vector2(314.0, -448.0), "dig"], [Vector2(660.0, -318.0), "dig"], [Vector2(886.0, -236.0), "dig"],
 		[Vector2(392.0, -468.0), "planter"], [Vector2(1042.0, -246.0), "planter"],
 		[Vector2(276.0, -352.0), "post"], [Vector2(538.0, -450.0), "post"], [Vector2(768.0, -436.0), "post"],
 		[Vector2(1034.0, -462.0), "post"], [Vector2(326.0, -246.0), "shrub"], [Vector2(554.0, -242.0), "post"],

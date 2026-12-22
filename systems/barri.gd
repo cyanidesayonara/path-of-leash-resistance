@@ -8,6 +8,7 @@ extends RefCounted
 # "barri" there too), so every hook here also runs in the tutorial.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
+const Woods := preload("res://world/woods.gd")
 const CityRoofs := preload("res://world/city_roofs.gd")
 const HOOKS := ["build_layer", "draw_edge_layer", "draw_fountain", "draw_freedom_ground", "draw_gate_fence", "draw_live", "draw_overhead", "draw_performer", "draw_threshold", "grass_blocked", "night_fronts", "night_lights", "surface", "tree_kind"]
 
@@ -488,7 +489,6 @@ const GYM_STEEL := Color(0.22, 0.46, 0.66)
 const GYM_YELLOW := Color(0.94, 0.78, 0.22)
 const KIOSK_GREEN := Color(0.20, 0.40, 0.30)
 const BOUGAINVILLEA := Color(0.80, 0.22, 0.52)
-const ROSEMARY := Color(0.34, 0.44, 0.34)
 const LAVENDER := Color(0.58, 0.48, 0.74)
 const SOIL := Color(0.36, 0.26, 0.18)
 # the gravel's marks, level space: puddle stains (x, y, radius), leaf drifts
@@ -869,9 +869,7 @@ static func _draw_streets(m: Node2D, b: ShapeBatch, top: float, bot: float) -> v
 			var clear_ends: bool = tp.y > _rail_top(m) + 34.0 and tp.y < float(m.START_Y) + 54.0
 			if clear_ends and absf(tp.y - BICING_Y) > 150.0 and not (side > 0.0 and _near_shop(tp.y, 60.0)):
 				b.circle(tp + Shade.light * 14.0, 30.0, Color(0, 0, 0, 0.18))
-				b.circle(tp, 30.0, Color(0.24, 0.40, 0.22))
-				b.circle(tp - Shade.light * 8.0, 20.0, Color(0.32, 0.50, 0.28))
-				b.circle(tp - Shade.light * 13.0, 9.0, Color(0.42, 0.60, 0.34))
+				Woods.crown(b, Woods.K.PLANE, tp, 31.0, int(absf(ty2)) + int(side))
 			ty2 += STREET_TREE_STEP
 
 
@@ -1218,11 +1216,11 @@ static func _awning(b: ShapeBatch, r: Rect2, a: Color, c: Color) -> void:
 # The lawns' pieces, in the order she meets them
 static func _draw_lawns(m: Node2D, b: ShapeBatch, top: float, bot: float) -> void:
 	if _in_view(ROSEMARY_BED, top, bot):
-		_shrub_bed(m, b, ROSEMARY_BED, ROSEMARY, Color(0.66, 0.70, 0.90), 1)
+		_shrub_bed(m, b, ROSEMARY_BED, Color(0.66, 0.70, 0.90), 1)
 	if _in_view(FLOWER_BED, top, bot):
 		_flower_bed(m, b)
 	if _in_view(ROSE_BED, top, bot):
-		_shrub_bed(m, b, ROSE_BED, Color(0.24, 0.40, 0.22), Color(0.86, 0.18, 0.24), 3)
+		_shrub_bed(m, b, ROSE_BED, Color(0.86, 0.18, 0.24), 3)
 	if CHESS.y > top - 60.0 and CHESS.y < bot + 60.0:
 		_chess(m, b)
 	if _in_view(PICNIC, top, bot):
@@ -1239,7 +1237,7 @@ static func _draw_lawns(m: Node2D, b: ShapeBatch, top: float, bot: float) -> voi
 	if _in_view(GYM_PAD, top, bot):
 		_gym(m, b)
 	if _in_view(LAVENDER_BED, top, bot):
-		_shrub_bed(m, b, LAVENDER_BED, Color(0.46, 0.52, 0.44), LAVENDER, 2)
+		_shrub_bed(m, b, LAVENDER_BED, LAVENDER, 2)
 	if top < -2280.0 and bot > -2520.0:
 		_kiosk_bar(m, b)
 	if _in_view(PERGOLA, top, bot):
@@ -1260,7 +1258,7 @@ static func _in_view(r: Rect2, top: float, bot: float) -> bool:
 
 
 # a raised bed edged in timber, clipped shrubs in a double row, in flower
-static func _shrub_bed(m: Node2D, b: ShapeBatch, r: Rect2, leaf: Color, bloom: Color, salt: int) -> void:
+static func _shrub_bed(m: Node2D, b: ShapeBatch, r: Rect2, bloom: Color, salt: int) -> void:
 	b.rect(Rect2(r.position + Shade.light * 4.0, r.size), _shadow(m))
 	b.rect(r, TIMBER)
 	b.rect(r.grow(-4.0), SOIL)
@@ -1271,8 +1269,7 @@ static func _shrub_bed(m: Node2D, b: ShapeBatch, r: Rect2, leaf: Color, bloom: C
 			var p := Vector2(r.position.x + r.size.x * (0.28 + 0.44 * float(col)), y + float(col) * 12.0)
 			var rr := (16.0 if salt == 1 else 12.0) + _h1(k * 2 + col, float(salt)) * 4.0
 			b.circle(p + Shade.light * 4.0, rr, Color(0, 0, 0, 0.16))
-			b.circle(p, rr, leaf.darkened(0.15))
-			b.circle(p - Shade.light * 4.0, rr * 0.7, leaf)
+			Woods.crown(b, Woods.K.SHRUB if salt == 3 else Woods.K.OLIVE, p, rr * 1.08, k * 2 + col)
 			var nf := 4 if salt == 1 else 9
 			for f in range(nf):
 				var fa := TAU * _h1(k * 16 + col * 8 + f, float(salt) + 3.0)
@@ -1514,9 +1511,7 @@ static func _young_tree(m: Node2D, b: ShapeBatch, t: Vector2) -> void:
 	for sx: float in [-9.0, 9.0]:
 		b.circle(t + Vector2(sx, 0), 2.2, Color(0.66, 0.54, 0.36))
 		b.line(t + Vector2(sx, 0), t, Color(0.86, 0.80, 0.60), 1.0)
-	b.circle(t, 15.0, Color(0.30, 0.50, 0.26))
-	b.circle(t - Shade.light * 4.0, 10.0, Color(0.40, 0.62, 0.32))
-	b.circle(t, 2.4, Color(0.42, 0.32, 0.22))
+	Woods.crown(b, Woods.K.TOWN, t, 16.0, int(absf(t.y)))
 
 
 # the dog-bag dispenser: a green post, the roll's box, a bin under it

@@ -26,6 +26,7 @@ const SOFT_WEAR := true
 const HOOKS := ["draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_grove", "draw_live", "draw_overhead", "idle_status", "is_lamp", "night_fronts", "night_lights", "on_bark", "surface", "tick", "tree_kind"]
 
 
+const Woods := preload("res://world/woods.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const EdgePath := preload("res://world/edge_path.gd")
 const NightFronts := preload("res://world/night_fronts.gd")
@@ -1191,10 +1192,7 @@ static func _lot(b: ShapeBatch, side: float, k: int, y0: float, y1: float) -> vo
 		0:
 			# a lemon tree
 			b.circle(pc + Shade.light * 5.0, 15.0, SHADOW)
-			b.circle(pc, 15.0, LEAF.darkened(0.15))
-			b.circle(pc - Vector2(3.0, 4.0), 10.0, LEAF.lightened(0.08))
-			b.circle(pc + Vector2(5.0, 2.0), 2.0, Color(0.96, 0.84, 0.24))
-			b.circle(pc + Vector2(-6.0, 5.0), 2.0, Color(0.96, 0.84, 0.24))
+			Woods.crown(b, Woods.K.ORANGE, pc, 17.0, k, true)
 		1:
 			# a paved pati, a table and pots
 			b.rect(Rect2(pc.x - pw * 0.5 + 4.0, y0 + 8.0, pw - 8.0, len - 16.0), Color(0.62, 0.52, 0.44))

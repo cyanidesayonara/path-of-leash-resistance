@@ -20,6 +20,7 @@ extends RefCounted
 #   with a 0.8 s "Board!" warning and their runaway board shoots across the plaza.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
+const Woods := preload("res://world/woods.gd")
 const JunkArt := preload("res://entities/junk_art.gd")
 const CityRoofs := preload("res://world/city_roofs.gd")
 # its marking spots are skateboards lying on the plaza: walked over, not into
@@ -75,8 +76,6 @@ const RAVAL_TERRA := Color(0.72, 0.44, 0.34)
 const RAVAL_SLATE := Color(0.52, 0.54, 0.56)
 const CLOISTER_STONE := Color(0.82, 0.74, 0.60)
 const CLOISTER_ARCH := Color(0.66, 0.58, 0.46)
-const ORANGE_LEAF := Color(0.26, 0.46, 0.24)
-const ORANGE_FRUIT := Color(0.94, 0.54, 0.16)
 const BENCH_STONE := Color(0.64, 0.62, 0.58)
 
 # Skate & furniture palette
@@ -1249,11 +1248,7 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 			var ty := bed.position.y + 70.0 + float(ti) * 125.0
 			var tp := Vector2(bed.get_center().x, ty)
 			b.circle(tp + Shade.light * 6.0, 22.0, SHADOW)
-			b.circle(tp, 21.0, ORANGE_LEAF.darkened(0.18))
-			b.circle(tp - Shade.light * 3.0, 15.0, ORANGE_LEAF)
-			b.circle(tp + Vector2(-5.0, -4.0), 3.0, ORANGE_FRUIT)
-			b.circle(tp + Vector2(6.0, 3.0), 2.8, ORANGE_FRUIT)
-			b.circle(tp + Vector2(2.0, -7.0), 2.6, ORANGE_FRUIT)
+			Woods.crown(b, Woods.K.ORANGE, tp, 23.0, ti)
 
 	# 3. Central sandstone cloister walkway & courtyard (x = 300 .. 980 -> Surfaces.S.PAVEMENT)
 	var court := Rect2(300.0, r.position.y, 680.0, r.size.y)
@@ -1304,6 +1299,9 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 static func surface(m: Node2D, p: Vector2) -> int:
 	var gate_y: float = float(m.GATE_Y) if "GATE_Y" in m else -5000.0
 	if p.y < gate_y:
+		# the cloister's fountain is water: nothing grows in it
+		if p.distance_to(Vector2(640.0, m._freedom_rect().position.y + 220.0)) < 30.0:
+			return Surfaces.S.WATER
 		if p.x >= 300.0 and p.x <= 980.0:
 			return Surfaces.S.PAVEMENT
 		return Surfaces.S.GRASS

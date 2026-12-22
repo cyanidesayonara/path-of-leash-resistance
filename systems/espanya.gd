@@ -23,6 +23,7 @@ extends RefCounted
 const HOOKS := ["draw_column", "draw_cross_section", "draw_edge_layer", "draw_live", "draw_overhead", "is_lamp", "night_fronts", "on_bark", "surface", "tick", "tree_kind"]
 
 
+const Woods := preload("res://world/woods.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const EspanyaBubble := preload("res://systems/espanya_bubble.gd")
@@ -294,8 +295,6 @@ const LAWN := Color(0.40, 0.56, 0.30)
 const LAWN_STRIPE := Color(0.45, 0.61, 0.34)
 const HEDGE := Color(0.20, 0.36, 0.20)
 const HEDGE_TOP := Color(0.27, 0.45, 0.25)
-const CROWN := Color(0.28, 0.44, 0.24)
-const CROWN_LIT := Color(0.38, 0.55, 0.30)
 const CYPRESS := Color(0.16, 0.30, 0.18)
 const HALL_ROOF := Color(0.85, 0.79, 0.67)
 const HALL_PARAPET := Color(0.70, 0.63, 0.51)
@@ -665,9 +664,7 @@ static func _avenue_side(b: ShapeBatch, side: float, lo: float, hi: float) -> vo
 			var k := int(absf(ty) / 140.0) + (0 if side < 0.0 else 11)
 			var rr := 28.0 + _h(k) * 6.0
 			b.circle(Vector2(tx + 10.0, ty + 14.0), rr, SHADOW)
-			b.circle(Vector2(tx, ty), rr, CROWN)
-			b.circle(Vector2(tx - 6.0, ty - 7.0), rr * 0.62, CROWN_LIT)
-			b.circle(Vector2(tx + 8.0, ty + 5.0), rr * 0.35, CROWN.darkened(0.15))
+			Woods.crown(b, Woods.K.PLANE, Vector2(tx, ty), rr, k)
 		ty += 140.0
 
 

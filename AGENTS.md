@@ -231,6 +231,16 @@ explain every changed snapshot line; this does not relax the refactor rule.
   head: they are at the chest, and the brim goes over them. `Game.OWN_COATS`
   gives each dog the coat she walks in. Judge a change on
   `tools/model_sheet.gd`'s sheet, then at the size it is played.
+- **Scenery and small things have one drawing each too**: a tree crown, a bush
+  or a palm is `world/woods.gd` (`crown`, `bush`, `palm`; `far` for one behind
+  the roofs), a lamp `world/lamp_art.gd`, litter and food
+  `entities/junk_art.gd` and `things.gd`, a small animal
+  `entities/critter_art.gd`, a dare-giver `entities/challenger_cast.gd` over
+  `figure.gd`. Never a flat disc in their place. Sheets to judge them on:
+  `tools/tree_sheet.gd`, `junk_sheet.gd`, `cast_sheet.gd`. Where trees, lamps
+  and posts stand is held by `tests/test_post_places.gd` (`tools/post_audit.gd`:
+  not in a road, a bike lane, water, a doorway or each other), and
+  `tools/post_sheet.gd` photographs every one on a walk.
 - **The leash conversation** (`entities/human.gd`, `_converse`): your human
   answers the leash like a person. `_leash_tug` hands them the frame's pull
   (`feel_pull`: toward the dog along the rope, times tension); a steady,

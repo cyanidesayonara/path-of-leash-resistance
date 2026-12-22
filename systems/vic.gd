@@ -27,6 +27,7 @@ extends RefCounted
 const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "night_fronts", "night_lights", "on_bark", "surface", "tick", "tree_kind"]
 
 
+const Woods := preload("res://world/woods.gd")
 const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Surfaces := preload("res://world/surfaces.gd")
@@ -153,10 +154,10 @@ const ARCADE_COLS: Array[Vector2] = [
 const COL_R := 14.0
 
 const STREET_LAMPS: Array[Vector2] = [
-	Vector2(480.0, -120.0), Vector2(800.0, -320.0), Vector2(480.0, -520.0),
-	Vector2(800.0, -700.0),
-	Vector2(400.0, -2400.0), Vector2(880.0, -2600.0),
-	Vector2(500.0, -3400.0), Vector2(780.0, -4100.0),
+	Vector2(500.0, -120.0), Vector2(780.0, -320.0), Vector2(500.0, -520.0),
+	Vector2(780.0, -640.0),
+	Vector2(462.0, -2400.0), Vector2(462.0, -2800.0),
+	Vector2(540.0, -3400.0), Vector2(748.0, -4100.0),
 ]
 
 const PLANE_TREES: Array[Vector2] = [
@@ -1119,11 +1120,7 @@ static func _palace(b: ShapeBatch, pal: Rect2) -> void:
 		var op := Vector2(court.position.x + 34.0, court.get_center().y + oy)
 		b.circle(op + Shade.light * 9.0, 17.0, Color(0.04, 0.05, 0.08, _shade_a(0.24)))
 		b.circle(op, 11.0, TERRACOTTA)
-		b.circle(op, 15.0, Color(0.16, 0.30, 0.16))
-		b.circle(op + Vector2(-3.0, -3.0), 10.0, Color(0.24, 0.42, 0.22))
-		b.circle(op + Vector2(-5.0, -5.0), 4.5, Color(0.34, 0.52, 0.28))
-		for q in range(5):
-			b.circle(op + Vector2.from_angle(float(q) * 1.3 + oy) * 8.5, 1.9, Color(0.96, 0.56, 0.12))
+		Woods.crown(b, Woods.K.ORANGE, op, 17.0, int(oy) + 200)
 	# the court's eaves cast onto its flags
 	b.band(PackedVector2Array([court.position, Vector2(court.end.x, court.position.y),
 		court.position + Vector2(0.0, 18.0), Vector2(court.end.x, court.position.y + 18.0)]), 2,

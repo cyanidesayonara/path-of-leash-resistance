@@ -13,6 +13,7 @@ extends Node2D
 # into a CanvasGroup, which fades it as one sheet: the crown is a stack of
 # overlapping discs, and fading each disc would show every overlap as a blotch.
 
+const Woods := preload("res://world/woods.gd")
 const FADE_A := 0.36
 # under a crown: within its radius plus this
 const UNDER_PAD := 6.0
@@ -29,6 +30,7 @@ var _drawn_y := 1.0e20
 
 func setup(m: Node2D) -> void:
 	main = m
+	Woods.snowy = Game.weather == "snow"
 	_group = CanvasGroup.new()
 	_group.self_modulate = Color(1, 1, 1, FADE_A)
 	add_child(_group)
@@ -51,6 +53,7 @@ func _has_animated(items: Array[Dictionary]) -> bool:
 func _physics_process(_delta: float) -> void:
 	if main == null:
 		return
+	Woods.snowy = Game.weather == "snow"
 	_collect()
 	var key := ""
 	for t: Dictionary in _faded:
@@ -115,5 +118,5 @@ func _draw_set(items: Array[Dictionary], canvas: CanvasItem, faded: bool) -> voi
 		if t.has("over"):
 			main.draw_overhead_piece(b, t, faded)
 		else:
-			main.draw_tree_crown(b, t, faded)
+			main.draw_tree_crown(b, t)
 	b.flush()

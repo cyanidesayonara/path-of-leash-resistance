@@ -22,7 +22,7 @@ extends RefCounted
 #   the open pavement practicing an ollie.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bin", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "on_bark", "surface", "tick"]
+const HOOKS := ["draw_bin", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "on_bark", "surface", "tick", "tree_kind"]
 
 
 const JunkArt := preload("res://entities/junk_art.gd")
@@ -672,6 +672,11 @@ static func draw_freedom(m: Node2D, ci: Object) -> void:
 	# Standard benches and authentic entrance title sign
 	m._draw_freedom_benches(ci, r, Color(0.35, 0.38, 0.42))
 	m._freedom_sign(ci, r, "BANYS DEL FÒRUM", I18n.t("w_the_seaside_bathing_park_off_leash"))
+
+
+# the esplanade's posts are windsock masts: nothing here grows
+static func tree_kind(m: Node2D, _p: Vector2) -> int:
+	return m.TREE_NONE
 
 
 static func draw_column(m: Node2D, wc: ShapeBatch, p: Vector2) -> void:

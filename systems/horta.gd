@@ -25,6 +25,7 @@ extends RefCounted
 const HOOKS := ["draw_bollard", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_live", "draw_snack", "tick", "tree_kind"]
 
 
+const Woods := preload("res://world/woods.gd")
 const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const EventFeed := preload("res://hud/event_feed.gd")
@@ -586,9 +587,7 @@ static func _draw_cypresses(m: Node2D, b: ShapeBatch, top: float, bot: float) ->
 						or CANAL.grow(30.0).has_point(Vector2(x, y)):
 					continue
 				b.circle(Vector2(x, y) + Shade.light * 10.0, 13.0, SHADOW)
-				b.circle(Vector2(x, y), 13.0, CYPRESS)
-				b.circle(Vector2(x, y) - Shade.light * 3.0, 8.0, HEDGE)
-				b.circle(Vector2(x, y) - Shade.light * 5.0, 3.5, HEDGE_LIT)
+				Woods.crown(b, Woods.K.CYPRESS, Vector2(x, y), 19.0, int(absf(x) + absf(y)))
 		y += 70.0
 
 

@@ -8,6 +8,7 @@ extends RefCounted
 # forwards main's draw hooks here; the laundry lines, the plaça's trees and
 # the geranium pots' props stay in main.
 
+const Woods := preload("res://world/woods.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const LevelBuild := preload("res://world/level_build.gd")
 const GoticCastellers := preload("res://systems/gotic_castellers.gd")
@@ -842,8 +843,7 @@ static func _draw_roof(m: Node2D, c: Object, r: Rect2, h: int) -> void:
 		if (h >> 8) % 2 == 0:
 			# a tree in the patio, its crown up in the light
 			var tp := well.get_center() + Vector2(4.0, 4.0)
-			c.draw_circle(tp, 15.0, Color(0.17, 0.30, 0.17))
-			c.draw_circle(tp - Shade.light * 4.0, 10.0, Color(0.26, 0.42, 0.23))
+			Woods.bush(c, tp, 16.0, h % 97)
 		else:
 			c.draw_circle(well.get_center() + Vector2(6.0, 6.0), 5.0, Color(0.62, 0.34, 0.22))
 			c.draw_circle(well.get_center() + Vector2(6.0, 6.0), 3.8, Color(0.30, 0.46, 0.24))

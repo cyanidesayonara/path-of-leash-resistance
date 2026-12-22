@@ -432,8 +432,7 @@ static func _trailhead(b: ShapeBatch, m: Node2D, c: Vector2) -> void:
 	# pines round the car park
 	for tp: Vector2 in [Vector2(c.x - 300.0, front + 120.0), Vector2(c.x - 200.0, front + 230.0), Vector2(c.x + 320.0, front + 200.0), Vector2(c.x - 420.0, front + 60.0), Vector2(c.x + 450.0, front + 90.0)]:
 		b.circle(tp - LIGHT * 14.0, 36.0, SHADOW)
-		b.circle(tp, 34.0, Color(0.20, 0.36, 0.20))
-		b.circle(tp + Vector2(-8.0, -8.0), 20.0, Color(0.26, 0.44, 0.24))
+		Woods.crown(b, Woods.K.PINE, tp, 36.0, int(absf(tp.x)))
 	# the fence: posts and two rails, open at the gate
 	for x0: float in [LEFT, c.x + 40.0]:
 		var x1: float = c.x - 40.0 if x0 == LEFT else RIGHT

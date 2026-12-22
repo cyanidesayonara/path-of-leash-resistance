@@ -15,6 +15,7 @@ extends RefCounted
 const HOOKS := ["draw_log_prop", "draw_performer", "draw_top", "draw_van"]
 
 
+const Form := preload("res://entities/form.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const LevelBuild := preload("res://world/level_build.gd")
 const SHADOW := Color(0.05, 0.05, 0.08, 0.22)
@@ -367,15 +368,23 @@ static func draw_footway(m: Node2D, b: Object, vt: float, vb: float) -> void:
 			"offcuts":
 				for i in range(3):
 					var o := Vector2.from_angle(ang + float(i) * 0.5) * 18.0
-					b.line(p - o + Shade.light * 1.5, p + o + Shade.light * 1.5, SHADOW, 2.0)
-					b.line(p - o, p + o, RUST, 2.0)
+					b.line(p - o + Shade.light * 2.5, p + o + Shade.light * 2.5, SHADOW, 3.0)
+					b.line(p - o * 1.03, p + o * 1.03, Form.INK, 4.2)
+					b.line(p - o, p + o, RUST, 2.4)
+					b.line(p - o - Shade.light * 0.7, p + o - Shade.light * 0.7, RUST.lightened(0.3), 0.9)
 			"bag":
-				b.polygon(_quad(p, Vector2(13.0, 8.0), ang), Color(0.84, 0.80, 0.70))
-				b.polygon(_quad(p, Vector2(13.0, 3.0), ang), Color(0.70, 0.30, 0.20))
-				b.circle(p + Vector2.from_angle(ang) * 16.0, 5.0, Color(0.70, 0.70, 0.68, 0.6))
+				# a cement sack, slumped, its paper lit along one side, spilling
+				b.glow(p + Vector2.from_angle(ang) * 17.0, 9.0, Color(0.74, 0.74, 0.72, 0.9), 0.5)
+				b.polygon(_quad(p + Shade.light * 3.0, Vector2(14.0, 9.0), ang), SHADOW)
+				Form.lump(b, p, Vector2(15.6, 10.4), Vector2.from_angle(ang), Form.INK, Form.INK, 0.0, 0.0)
+				Form.lump(b, p, Vector2(14.4, 9.2), Vector2.from_angle(ang), Color(0.88, 0.83, 0.72), Color(0.76, 0.70, 0.58), 0.3, 0.3)
+				b.polygon(_quad(p, Vector2(4.0, 8.4), ang), Color(0.74, 0.28, 0.20))
+				b.polygon(_quad(p, Vector2(1.6, 5.0), ang), Color(0.92, 0.88, 0.78))
 			"plank":
 				b.polygon(_quad(p + Shade.light * 2.0, Vector2(40.0, 5.0), ang), SHADOW)
+				b.polygon(_quad(p, Vector2(41.2, 6.2), ang), Form.INK)
 				b.polygon(_quad(p, Vector2(40.0, 5.0), ang), Color(0.70, 0.56, 0.36))
+				b.polygon(_quad(p - Vector2.from_angle(ang).orthogonal() * 3.0, Vector2(40.0, 1.6), ang), Color(0.82, 0.68, 0.46))
 				b.line(p - Vector2.from_angle(ang) * 30.0, p + Vector2.from_angle(ang) * 26.0, Color(0.56, 0.44, 0.28), 1.0)
 			"gravel":
 				for i in range(16):

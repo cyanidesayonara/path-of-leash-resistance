@@ -11,6 +11,7 @@ extends RefCounted
 # Nothing here is random: each house is its own by a hash, so it is the same
 # every time it comes back into view.
 
+const Woods := preload("res://world/woods.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 
 const DARK := Color(0.16, 0.13, 0.14)
@@ -301,8 +302,7 @@ static func _terrat(b: ShapeBatch, r: Rect2, k: int) -> void:
 				_pot(b, at.call(fmod(0.02 + 0.17 * float(i), 1.0), (0.98 if i % 2 == 0 else 0.86) if corner < 2 else (0.02 if i % 2 == 0 else 0.14)), k * 7 + i)
 			var p: Vector2 = at.call(fu, 0.5)
 			b.circle(p + Vector2(4, 6), 11.0, SHADE)
-			b.circle(p, 10.0, LEAF)
-			b.circle(p - Vector2(2.5, 3.0), 6.0, LEAF_LIT)
+			Woods.crown(b, Woods.K.OLIVE, p, 11.0, k, true)
 	# an aerial on the stair house
 	if _h(k + 23) < 0.5:
 		var a := hp + Vector2(hs.x * 0.7, 6.0)
@@ -338,9 +338,7 @@ static func _yard(b: ShapeBatch, r: Rect2, k: int) -> void:
 			var t := p.get_center() + Vector2((_h(k + i) - 0.5) * p.size.x * 0.4, (_h(k + i + 4) - 0.5) * p.size.y * 0.4)
 			var rr := minf(p.size.x, p.size.y) * (0.24 + 0.12 * _h(k + i * 3))
 			b.circle(t + Vector2(6, 9), rr, SHADE)
-			b.circle(t, rr, LEAF)
-			for q in range(5):
-				b.circle(t + Vector2.from_angle(float(q) * TAU / 5.0 + _h(k + q) * 2.0) * rr * 0.52, rr * 0.5, LEAF.lerp(LEAF_LIT, 0.2 + 0.4 * _h(k + q * 5)))
+			Woods.crown(b, Woods.K.TOWN if _h(k + i) < 0.6 else Woods.K.HOLM, t, rr, k + i, true)
 		y += h
 		i += 1
 	for e: float in [r.position.x, r.end.x - 9.0]:
