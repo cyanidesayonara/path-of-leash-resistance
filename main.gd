@@ -8974,7 +8974,10 @@ func round_pole_dir(h_dir: Vector2) -> Vector2:
 		var to_dog: Vector2 = dog.global_position - human.global_position
 		s = 1.0 if radial.rotated(PI / 2.0).dot(to_dog) >= 0.0 else -1.0
 	var tangent := radial.rotated(signf(s) * PI / 2.0)
-	return (h_dir - n * into + tangent * into).normalized()
+	var round_it := h_dir - n * into + tangent * into
+	# a pull at 45 degrees against the way round cancels it to nothing, which
+	# left them unpulled at the post: then the way round wins
+	return round_it.normalized() if round_it.length() > 0.05 else tangent
 
 
 # Which way round, and how far, from the coil averaged over the arming window:
