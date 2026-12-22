@@ -8,6 +8,8 @@ extends SceneTree
 #     round does not
 #  4. a dash between two tourists threads the needle; between an owner and
 #     their own dog it does not, nor through a gap too wide, nor at a trot
+#  5. a taut leash on a post swings her when she runs onto it, never when she
+#     strains on the spot at the end of it
 
 const SwingMath := preload("res://systems/swing.gd")
 var checks := 0
@@ -123,6 +125,30 @@ func _run() -> void:
 	_check(m.needles_done == 1, "not through a gap you could walk a bus through")
 	a.queue_free()
 	b.queue_free()
+
+	# 5) running onto the end of it, and only straining at it
+	for moving: bool in [false, true]:
+		var post: Vector2 = Vector2(640.0, -900.0)
+		m.vault_t = 0.0
+		m.vault_arc = 0.0
+		m.vault_cd = 0.0
+		m.vault_done_pole = Vector2(INF, INF)
+		m.leash.contact_pole = post
+		m.leash.static_contacts = 1
+		m.leash.contact_static = true
+		m.leash.taut = true
+		m.dog.turbo_active = true
+		m.dog.velocity = Vector2(0.0, -460.0)
+		m.dog.global_position = post + Vector2(13.0, -100.0)
+		m._tick_vault(1.0 / 60.0)
+		m.vault_t = 0.0
+		m.vault_arc = 0.0
+		m.vault_done_pole = Vector2(INF, INF)
+		m.dog.velocity = Vector2(0.0, -460.0)
+		if moving:
+			m.dog.global_position.y -= 460.0 / 60.0
+		m._tick_vault(1.0 / 60.0)
+		_check((m.vault_t > 0.0) == moving, "running onto a caught leash swings her" if moving else "straining on the spot does not")
 
 	m.free()
 	print("test_leash_tricks: %d checks, %s" % [checks, "OK" if failures.is_empty() else "%d FAILED" % failures.size()])

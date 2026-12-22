@@ -741,6 +741,7 @@ var vault_t := 0.0
 var vault_cd := 0.0
 var vault_arc := 0.0
 var vault_pole := Vector2.ZERO
+var vault_last_pos := Vector2(INF, INF)   # where she was a step ago
 var vault_elapsed := 0.0
 var vault_speed_sum := 0.0
 # the last swing, for the figure eight: {"pole", "sense"} while it counts
@@ -984,6 +985,10 @@ var gotic_aleta_cheered := false
 # (unlimited combo points from one lamppost).
 var vault_done_pole := Vector2(INF, INF)
 const VAULT_TRIGGER_SPEED := 200.0
+# and she must be getting somewhere: straining at the end of a tight leash her
+# legs go flat out while she stands still, and a leash that brushed a post
+# then threw her sideways round it
+const VAULT_MOVING := 60.0
 const VAULT_MIN_SPEED := 210.0
 const VAULT_MAX_SPEED := 430.0
 const VAULT_LAUNCH := 470.0
@@ -10632,6 +10637,8 @@ func _tick_vault(delta: float) -> void:
 	last_swing_t = maxf(0.0, last_swing_t - delta)
 	if last_swing_t <= 0.0:
 		last_swing.clear()
+	var covered := dog.global_position.distance_to(vault_last_pos) if vault_last_pos.x < INF else 0.0
+	vault_last_pos = dog.global_position
 	_tick_needle(delta)
 	var pole: Vector2 = leash.contact_pole
 	var wrapped: bool = pole.x < INF and leash.static_contacts > 0 and leash.contact_static
@@ -10706,6 +10713,8 @@ func _tick_vault(delta: float) -> void:
 	# needs real pace and a rope under tension - a gentle wrap is not a vault
 	var r := dog.global_position.distance_to(pole)
 	if dog.velocity.length() < VAULT_TRIGGER_SPEED or r < 18.0 or r > 190.0:
+		return
+	if covered < VAULT_MOVING * delta:
 		return
 	if not leash.taut:
 		return
