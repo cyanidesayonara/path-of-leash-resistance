@@ -2382,7 +2382,7 @@ static func _stall_folk(wc: ShapeBatch, i: int) -> void:
 	_folk(wc, c1, Vector2(-face, 0.1), 5200 + i * 3, -1.0, {"arms": NpcFigure.Arms.READY})
 	_basket(wc, c1 + Vector2(face * 3.0, 9.0))
 	if i % 3 != 2:
-		_folk(wc, s + Vector2(face * 58.0, 18.0), Vector2(-face, -0.3), 5201 + i * 3, -1.0, {})
+		_folk(wc, c1 + Vector2(face * 3.0, 26.0), Vector2(-face, -0.3), 5201 + i * 3, -1.0, {})
 
 
 # after dark, a stall's stallholder turned to the crates with one in hand

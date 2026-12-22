@@ -159,11 +159,11 @@ func _run() -> void:
 	_check(Outdoors.sketchers_out("clear", "dusk") and not Outdoors.sketchers_out("rain", "day") and not Outdoors.sketchers_out("clear", "night"),
 		"sketchers out in dry light/dusk, not in rain or at night")
 	m = await _load("santpau", "clear", "dusk")
-	var dusk_sitters: int = m.santpau_sitters.size()
+	var dusk_sitters: int = m.bench_sitters.size()
 	var dusk_sketchers: int = m.performers.size()
 	_check(dusk_sitters > 0 and dusk_sketchers > 0, "Sant Pau has sitters and sketchers at dusk (%d, %d)" % [dusk_sitters, dusk_sketchers])
 	m = await _load("santpau", "rain", "dusk")
-	_check(m.santpau_sitters.is_empty() and m.performers.is_empty(), "nobody sits or sketches in Sant Pau in the rain")
+	_check(m.bench_sitters.is_empty() and m.performers.is_empty(), "nobody sits or sketches in Sant Pau in the rain")
 	_check(Outdoors.beach_parasols_open("clear", "day") and not Outdoors.beach_parasols_open("wind", "day")
 		and not Outdoors.beach_parasols_open("rain", "day") and not Outdoors.beach_parasols_open("clear", "night"),
 		"Sitges parasols are open only on calm fair days")
@@ -182,9 +182,9 @@ func _run() -> void:
 	_check(Outdoors.coastal_hikers("rain", "day") == 0.0 and Outdoors.coastal_hikers("snow", "day") == 0.0,
 		"coastal hikers empty in rain and snow")
 	m = await _load("ronda", "wind", "day")
-	_check(m.ronda_sitters.size() > 0, "Ronda has bench sitters in dry day wind (%d)" % m.ronda_sitters.size())
+	_check(m.bench_sitters.size() > 0, "Ronda has bench sitters in dry day wind (%d)" % m.bench_sitters.size())
 	m = await _load("ronda", "rain", "day")
-	_check(m.ronda_sitters.is_empty(), "nobody sits on Ronda benches in the rain")
+	_check(m.bench_sitters.is_empty(), "nobody sits on Ronda benches in the rain")
 
 	# Els Encants: browsers stay under the canopy in rain; sellers by day
 	_check(Outdoors.flea_browsers("rain", "day") > 0.5, "flea browsers fill the market in the rain")

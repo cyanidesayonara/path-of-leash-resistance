@@ -436,7 +436,7 @@ static func build(m: Node2D) -> Array:
 	m.santpau_chime_home = false
 	m.santpau_chime_howled = false
 	m.santpau_beds_visited = {}
-	m.santpau_sitters = []
+	m.bench_sitters = []
 	m.santpau_sketchers = []
 
 	for tp: Vector2 in ORANGE_TREES:
@@ -467,7 +467,7 @@ static func build(m: Node2D) -> Array:
 		if _h(i * 19 + 7) < sit_share:
 			var bp: Vector2 = BENCH_SPOTS[i]
 			var face := Vector2.RIGHT if bp.x < CX else Vector2.LEFT
-			m.santpau_sitters.append({"pos": bp + Vector2(0.0, -6.0), "face": face, "key": 3800 + i * 13})
+			m.bench_sitters.append({"pos": bp + Vector2(0.0, -6.0), "face": face, "key": 3800 + i * 13, "arms": NpcFigure.Arms.SIDE})
 
 	var sketch_pos: Array[Vector2] = []
 	if Outdoors.sketchers_out(weather, hour):
@@ -850,12 +850,6 @@ static func draw_live(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 		b.circle(CLOCK_TOWER_POS, ring_r, Color(CLOCK_GLOW.r, CLOCK_GLOW.g, CLOCK_GLOW.b, 0.16 * pulse))
 		b.circle(CLOCK_TOWER_POS, 24.0, Color(CLOCK_GLOW.r, CLOCK_GLOW.g, CLOCK_GLOW.b, 0.35 * pulse))
 
-	# Garden visitors sitting on benches
-	for s: Dictionary in m.santpau_sitters:
-		var sp: Vector2 = s["pos"]
-		if sp.y < vt - 40.0 or sp.y > vb + 40.0:
-			continue
-		NpcFigure.person(b, sp, s["face"], int(s["key"]), -1.0, {"arms": NpcFigure.Arms.SIDE})
 
 	# Unique walk prize: candied orange on the garden bench table
 	if not bool(m.prize_taken) and PRIZE.y + 40.0 >= vt and PRIZE.y - 40.0 <= vb:

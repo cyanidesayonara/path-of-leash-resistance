@@ -66,6 +66,7 @@ var detour_layer: Node2D = null
 var shot_cam := Vector2(INF, INF)
 var shot_zoom_set := false
 const JunkArt := preload("res://entities/junk_art.gd")
+const NpcFigure := preload("res://entities/npc_figure.gd")
 const LampArt := preload("res://world/lamp_art.gd")
 const Woods := preload("res://world/woods.gd")
 const CityRoofs := preload("res://world/city_roofs.gd")
@@ -358,6 +359,9 @@ var kebabs: Array = []
 var tufts: Array[Vector2] = []
 var trees: Array[Vector2] = []
 var benches: Array[Vector2] = []
+# who sits on them ({pos, face, key, arms}), drawn right after them, or the
+# bench goes over its sitter
+var bench_sitters: Array = []
 var cellars: Array[Rect2] = []
 # An open manhole or cellar hatch is the top tier of danger, but a walk
 # forgives your human one: the first they step in trips them (a crack, a
@@ -857,7 +861,6 @@ var santpau_chime_out := false
 var santpau_chime_home := false
 var santpau_chime_howled := false
 var santpau_beds_visited: Dictionary = {}
-var santpau_sitters: Array = []
 var santpau_sketchers: Array = []
 # Camí de Ronda: tramuntana gusts, coves, boats, flying hats/maps and cliff sitters
 var ronda_gust: Dictionary = {}
@@ -867,7 +870,6 @@ var ronda_boats_barked: Dictionary = {}
 var ronda_wind_props: Array = []
 var ronda_wind_caught := 0
 var ronda_wind_next := 3.0
-var ronda_sitters: Array = []
 # Els Encants: chair-stack spill, auction bark, flea-market browsers
 var encants_spill: Dictionary = {}
 var encants_spill_held := 0
@@ -879,7 +881,6 @@ var tarragona_castell: Dictionary = {}
 var tarragona_balco := false
 var tarragona_balco_t := 0.0
 var tarragona_stones: Dictionary = {}
-var tarragona_sitters: Array = []
 # Vic: loose fuet, fog find-your-human, arcade column marks (systems/vic.gd)
 var vic_sausage: Dictionary = {}
 var vic_sausage_returned := 0
@@ -13109,6 +13110,10 @@ func _draw_furniture(vt: float, vb: float) -> void:
 		for ey: float in [-19.0, 19.0]:
 			for bx: float in [-5.5, 0.0, 5.5]:
 				_wc.draw_circle(Vector2(b.x + bx, b.y + ey), 0.9, Color(0.20, 0.18, 0.16))
+	for s: Dictionary in bench_sitters:
+		var sp: Vector2 = s["pos"]
+		if sp.y >= vt - 40.0 and sp.y <= vb + 40.0:
+			NpcFigure.person(_wc, sp, s["face"], int(s["key"]), -1.0, {"arms": s["arms"]})
 	# terrace chairs: round seats, four legs, a hint of backrest; a toppled
 	# one is drawn by ChaseWrecks
 	var chair_idx: Array = ChairTopple.pole_index(self) if not wrecked.is_empty() else []

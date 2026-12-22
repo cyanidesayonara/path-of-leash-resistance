@@ -82,6 +82,10 @@ const VIEW_STILL := 22.0
 const VIEW_REACH := 110.0
 const VIEW_HOLD := 1.35
 
+# places in the two rings round the tower (each count shares no factor with its
+# stride in _draw_crowd, so every place fills once)
+const CROWD_INNER := 18
+const CROWD_OUTER := 23
 const CROWD_RECT := Rect2(520.0, -3340.0, 240.0, 280.0)
 const EDGE_LANE_W := 70.0
 const CRAWL_PACE := 0.18
@@ -196,7 +200,7 @@ static func build(m: Node2D) -> Array:
 	m.tarragona_balco = false
 	m.tarragona_balco_t = 0.0
 	m.tarragona_stones = {}
-	m.tarragona_sitters = []
+	m.bench_sitters = []
 
 	for p: Vector2 in PLANE_SPOTS:
 		m.poles.append(p)
@@ -245,7 +249,7 @@ static func build(m: Node2D) -> Array:
 	for i in range(m.benches.size()):
 		if _h(float(i) * 17.0 + 5.0) < sit_share:
 			var bp: Vector2 = m.benches[i]
-			m.tarragona_sitters.append({"pos": bp + Vector2(0.0, -4.0), "face": Vector2.RIGHT if bp.x < 640.0 else Vector2.LEFT, "key": 4700 + i * 13})
+			m.bench_sitters.append({"pos": bp + Vector2(0.0, -4.0), "face": Vector2.RIGHT if bp.x < 640.0 else Vector2.LEFT, "key": 4700 + i * 13, "arms": NpcFigure.Arms.READY})
 
 	var hyd_list: Array[Vector2] = [
 		Vector2(700.0, -180.0), Vector2(540.0, -1100.0), Vector2(760.0, -2200.0),
@@ -1577,13 +1581,13 @@ static func _ajuntament(b: ShapeBatch, r: Rect2, face: float) -> void:
 static func _terrace(b: ShapeBatch, x: float, top: float, bot: float, h: int, dir: float) -> void:
 	var fill := Outdoors.terrace_diners(Game.weather, Game.hour)
 	var open := Outdoors.terrace_parasols(Game.weather, Game.hour)
-	var y := top + 22.0
+	var y := top + 28.0
 	var k := 0
-	while y < bot - 18.0:
+	while y < bot - 26.0:
 		var tp := Vector2(x, y)
 		var kk := h + k * 7
 		for s: float in [-1.0, 1.0]:
-			var chair := tp + Vector2(0.0, s * 11.0)
+			var chair := tp + Vector2(0.0, s * 18.0)
 			b.rect(Rect2(chair.x - 4.0, chair.y - 4.0, 8.0, 8.0), Color(0.36, 0.34, 0.32))
 			if _h(float(kk) + s, 3.0) < fill:
 				NpcFigure.person(b, chair, Vector2(0.0, -s), kk * 3 + int(s + 1.0), -1.0, {"arms": NpcFigure.Arms.READY})
@@ -1598,7 +1602,7 @@ static func _terrace(b: ShapeBatch, x: float, top: float, bot: float, h: int, di
 				var a := float(q) * PI * 0.5 + 0.4
 				b.polygon(PackedVector2Array([tp, tp + Vector2.from_angle(a) * 17.0, tp + Vector2.from_angle(a + PI * 0.25) * 17.0]), col.lightened(0.16))
 			b.circle(tp, 2.0, col.darkened(0.3))
-		y += 40.0
+		y += 60.0
 		k += 1
 	# the planters that mark the terrace off from the walk
 	var py := top + 6.0
@@ -1704,12 +1708,7 @@ static func draw_live(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 			var tier := int(cst.get("tier", 0))
 			if tier > 0:
 				_draw_castell(b, CASTELL_CENTER, tier, t_sec, cstate == "crowned")
-		_draw_band(b, CASTELL_CENTER + Vector2(-118.0, 70.0), cstate, t_sec)
-	for s: Dictionary in m.tarragona_sitters:
-		var sp: Vector2 = s.pos
-		if sp.y < vt - 40.0 or sp.y > vb + 40.0:
-			continue
-		NpcFigure.person(b, sp, s.face, int(s.key), -1.0, {"arms": NpcFigure.Arms.READY})
+		_draw_band(b, CASTELL_CENTER + Vector2(-190.0, 92.0), cstate, t_sec)
 	if not bool(m.prize_taken) and PRIZE.y >= vt - 40.0 and PRIZE.y <= vb + 40.0:
 		# a doorstep, and on it the bowl of olives
 		b.rect(Rect2(PRIZE.x - 18.0 + 3.0, PRIZE.y - 12.0 + 4.0, 36.0, 24.0), Color(0.05, 0.04, 0.10, 0.22))
@@ -1756,7 +1755,7 @@ static func _lookers(b: ShapeBatch, vt: float, vb: float) -> void:
 		var arms := NpcFigure.Arms.READY if i % 3 == 0 else (NpcFigure.Arms.UP if i % 3 == 1 else NpcFigure.Arms.BEHIND)
 		NpcFigure.person(b, p, Vector2(1.0, (_h(float(i), 6.0) - 0.5) * 0.6), 4300 + i * 7, -1.0, {"arms": arms})
 		if i % 2 == 1:
-			NpcFigure.person(b, p + Vector2(-4.0, 16.0), Vector2(1.0, -0.2), 4301 + i * 7, -1.0, {"arms": NpcFigure.Arms.SIDE})
+			NpcFigure.person(b, p + Vector2(-3.0, 25.0), Vector2(1.0, -0.2), 4301 + i * 7, -1.0, {"arms": NpcFigure.Arms.SIDE})
 
 
 # Strollers on the promenades, each pacing its own stretch and back: the
@@ -1789,7 +1788,7 @@ static func _strollers(b: ShapeBatch, vt: float, vb: float, t: float) -> void:
 		NpcFigure.person(b, p, Vector2(0.0, -1.0 if up else 1.0), key, t * 8.0 + float(key))
 		if key % 20 == 0:
 			# a couple, arm in arm
-			NpcFigure.person(b, p + Vector2(14.0, 2.0), Vector2(0.0, -1.0 if up else 1.0), key + 1, t * 8.0 + float(key) + 0.6)
+			NpcFigure.person(b, p + Vector2(23.0, 2.0), Vector2(0.0, -1.0 if up else 1.0), key + 1, t * 8.0 + float(key) + 0.6)
 
 
 # the colla's band: grallers and a drummer by the plaça's corner, playing
@@ -1797,20 +1796,20 @@ static func _strollers(b: ShapeBatch, vt: float, vb: float, t: float) -> void:
 static func _draw_band(b: ShapeBatch, p: Vector2, state: String, t: float) -> void:
 	var playing := state == "telegraph" or state == "build" or state == "crowned"
 	for k in range(3):
-		var q := p + Vector2(float(k) * 18.0, float(k % 2) * 8.0)
+		var q := p + Vector2(float(k) * 27.0, float(k % 2) * 8.0)
 		NpcFigure.person(b, q, Vector2(0.4, -1.0), 4400 + k, -1.0, {"arms": NpcFigure.Arms.READY, "top": COLLA})
 		if k < 2:
-			var tip := q + Vector2(5.0 + sin(t * 14.0 + float(k)) * (1.5 if playing else 0.0), -14.0)
-			b.line(q + Vector2(1.0, -5.0), tip, Color(0.62, 0.48, 0.30), 2.4)
+			var tip := q + Vector2(5.0 + sin(t * 14.0 + float(k)) * (1.5 if playing else 0.0), -20.0)
+			b.line(q + Vector2(1.0, -8.0), tip, Color(0.62, 0.48, 0.30), 2.4)
 			b.circle(tip, 2.4, Color(0.70, 0.56, 0.34))
 			if playing:
 				b.glow(tip, 14.0 + sin(t * 10.0 + float(k)) * 4.0, Color(1.0, 0.92, 0.55, 0.30 if state == "telegraph" else 0.14))
 		else:
-			b.circle(q + Vector2(0.0, -9.0), 5.5, Color(0.80, 0.70, 0.52))
-			b.circle(q + Vector2(0.0, -9.0), 4.0, Color(0.92, 0.88, 0.80))
+			b.circle(q + Vector2(0.0, -14.0), 5.5, Color(0.80, 0.70, 0.52))
+			b.circle(q + Vector2(0.0, -14.0), 4.0, Color(0.92, 0.88, 0.80))
 			if playing:
 				var beat := absf(sin(t * 6.0))
-				b.circle(q + Vector2(0.0, -9.0), 7.0 + beat * 3.0, Color(1, 1, 1, 0.12 * beat))
+				b.circle(q + Vector2(0.0, -14.0), 7.0 + beat * 3.0, Color(1, 1, 1, 0.12 * beat))
 
 
 static func _draw_crowd(b: ShapeBatch, cst: Dictionary, t_sec: float) -> void:
@@ -1824,9 +1823,12 @@ static func _draw_crowd(b: ShapeBatch, cst: Dictionary, t_sec: float) -> void:
 	b.glow(CASTELL_CENTER + Vector2(4.0, 8.0), 110.0 + pack * 40.0, Color(0.05, 0.04, 0.10, 0.10 + pack * 0.10), 0.5)
 	var n := int(16.0 + pack * 22.0)
 	for i in range(n):
-		var a := TAU * float(i) / float(n) + 0.2 * _h(float(i), 2.0)
-		var r := 62.0 + _h(float(i), 8.0) * 40.0 * (1.2 - pack)
-		var p := CASTELL_CENTER + Vector2(cos(a) * r * 0.9, sin(a) * r)
+		# two rings of places, shoulder to shoulder, filled from all round
+		var inner := i < CROWD_INNER
+		var a := TAU * float(i * 7 % CROWD_INNER) / float(CROWD_INNER) if inner \
+				else TAU * (float((i - CROWD_INNER) * 9 % CROWD_OUTER) + 0.5) / float(CROWD_OUTER)
+		var r := (74.0 if inner else 100.0) + _h(float(i), 8.0) * 7.0 + 8.0 * (1.0 - pack)
+		var p := CASTELL_CENTER + Vector2(cos(a) * r, sin(a) * r)
 		if not CROWD_RECT.grow(36.0).has_point(p):
 			continue
 		var face := (CASTELL_CENTER - p).normalized()
@@ -1963,7 +1965,7 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	for i in range(4):
 		var tp := Vector2(r.end.x - 260.0 + float(i % 2) * 60.0, r.position.y + 200.0 + float(i >> 1) * 60.0)
 		for s: float in [-1.0, 1.0]:
-			var ch := tp + Vector2(s * 12.0, 0.0)
+			var ch := tp + Vector2(s * 18.0, 0.0)
 			b.rect(Rect2(ch.x - 4.0, ch.y - 4.0, 8.0, 8.0), Color(0.36, 0.34, 0.32))
 			if _h(float(i) + s, 9.0) < fill:
 				NpcFigure.person(b, ch, Vector2(-s, 0.0), 4700 + i * 3 + int(s + 1.0), -1.0, {"arms": NpcFigure.Arms.READY})

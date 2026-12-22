@@ -427,7 +427,7 @@ static func build(m: Node2D) -> Array:
 	m.ronda_wind_props = []
 	m.ronda_wind_caught = 0
 	m.ronda_wind_next = 3.0
-	m.ronda_sitters = []
+	m.bench_sitters = []
 
 	for pp: Vector2 in _pine_poles():
 		m.poles.append(pp)
@@ -476,7 +476,7 @@ static func build(m: Node2D) -> Array:
 	for i in range(m.benches.size()):
 		if _h(i * 23 + 11) < hiker_share:
 			var bp: Vector2 = m.benches[i]
-			m.ronda_sitters.append({"pos": bp + Vector2(0.0, -6.0), "face": Vector2.RIGHT, "key": 4300 + i * 17})
+			m.bench_sitters.append({"pos": bp + Vector2(0.0, -6.0), "face": Vector2.RIGHT, "key": 4300 + i * 17, "arms": NpcFigure.Arms.SIDE})
 
 	var hyd_list: Array[Vector2] = [
 		Vector2(736.0, -140.0),
@@ -1015,12 +1015,6 @@ static func draw_live(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 		wc.line(Vector2(wx - crest * 0.5, wpy + 4.0), Vector2(wx + crest * 0.4, wpy + 7.0), Color(1.0, 1.0, 1.0, 0.40), 1.6)
 		wy += 110.0
 
-	# 2. Bench hikers (Outdoors.coastal_hikers)
-	for s: Dictionary in m.ronda_sitters:
-		var sp: Vector2 = s["pos"]
-		if sp.y < vt - 40.0 or sp.y > vb + 40.0:
-			continue
-		NpcFigure.person(wc, sp, s["face"], int(s["key"]), -1.0, {"arms": NpcFigure.Arms.SIDE})
 
 	# 3. Blowing hats & maps along the path
 	for it: Dictionary in m.ronda_wind_props:
