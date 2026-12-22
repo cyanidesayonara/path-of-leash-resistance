@@ -1,0 +1,2 @@
+# Every piece of litter and food draws, and no walk asks for one that does not exist
+--headless --path . --script res://tests/test_junk_art.gd

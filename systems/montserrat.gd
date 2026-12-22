@@ -60,6 +60,8 @@ const OAK_LIT := Color(0.33, 0.45, 0.25)
 const SCRUB := Color(0.40, 0.47, 0.31)
 const BLOSSOM := Color(0.66, 0.62, 0.86)
 const BROOM := Color(0.93, 0.78, 0.24)
+const PINE_NEEDLE := Color(0.22, 0.37, 0.22)     # the goat film's pines
+const PINE_LIT := Color(0.42, 0.54, 0.28)
 const PINE_TRUNK := Color(0.44, 0.29, 0.19)
 # the monastery
 const MONASTERY_WALL := Color(0.84, 0.78, 0.68)
