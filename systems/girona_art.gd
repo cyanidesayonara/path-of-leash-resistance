@@ -10,6 +10,7 @@ extends RefCounted
 # along the path or the water, with its shutters, balconies and flowers; and
 # every house on the river lays its colour in the water in front of it.
 
+const Woods := preload("res://world/woods.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 
 const FAR_L := -320.0
@@ -170,19 +171,13 @@ static func _pot(b: ShapeBatch, p: Vector2, k: int) -> void:
 
 static func _bush(b: ShapeBatch, p: Vector2, r: float, k: int) -> void:
 	b.circle(p + Vector2(r * 0.4, r * 0.55), r * 1.05, SHADOW)
-	b.circle(p, r, LEAF)
-	for i in range(5):
-		var a := float(i) * TAU / 5.0 + _h(k) * 6.0
-		b.circle(p + Vector2.from_angle(a) * r * 0.55, r * 0.52, LEAF.lerp(LEAF_LIT, 0.25 + 0.3 * _h(k + i)))
-	b.circle(p - Vector2(r * 0.28, r * 0.34), r * 0.40, LEAF_LIT)
+	Woods.bush(b, p, r * 1.1, k)
 
 
 # a tall dark cypress seen from above, its shadow thrown long
 static func _cypress(b: ShapeBatch, p: Vector2, r: float) -> void:
 	b.capsule(p + Vector2(4.0, 6.0), p + Vector2(22.0, 34.0), r * 0.8, Color(SHADOW, 0.22))
-	b.circle(p, r, Color(0.12, 0.22, 0.17))
-	b.circle(p - Vector2(1.5, 2.0), r * 0.72, Color(0.17, 0.30, 0.21))
-	b.circle(p - Vector2(3.0, 3.5), r * 0.36, Color(0.25, 0.40, 0.27))
+	Woods.crown(b, Woods.K.CYPRESS, p, r * 1.5, int(absf(p.x) + absf(p.y)))
 
 
 # One quarter of the old town: plots of roofs, terraces and wells filling a

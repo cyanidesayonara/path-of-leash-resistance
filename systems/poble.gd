@@ -22,9 +22,11 @@ extends RefCounted
 #      and a daytime panoramic view of Barcelona and the sea below (y = -5000 .. -5620)
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bin", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "night_fronts", "on_bark", "surface", "tick"]
+const HOOKS := ["draw_bin", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "night_fronts", "on_bark", "surface", "tick", "tree_kind"]
 
 
+const Woods := preload("res://world/woods.gd")
+const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const PobleBalcony := preload("res://systems/poble_balcony.gd")
@@ -993,8 +995,7 @@ static func _house_lots(m: Node2D, b: ShapeBatch, side: float, lo: float, hi: fl
 				b.circle(pa.get_center(), 6.0, Color(0.36, 0.62, 0.80))
 			var tc := pa.get_center() + Vector2(side * 22.0, -10.0)
 			b.circle(tc + (POBLE_SUN * Shade.throw) * 6.0, 15.0, SHADOW)
-			b.circle(tc, 14.0, Color(0.20, 0.40, 0.22))
-			b.circle(tc - (POBLE_SUN * Shade.throw) * 4.0, 8.0, Color(0.30, 0.50, 0.28))
+			Woods.crown(b, Woods.K.TOWN, tc, 16.0, int(absf(tc.y)), true)
 			if style != "aragon":
 				b.circle(tc + Vector2(4.0, 2.0), 2.2, Color(0.96, 0.82, 0.22))
 			b.rect(Rect2(pa.position.x, pa.position.y, pa.size.x, 6.0), Color(0.0, 0.0, 0.0, 0.18))
@@ -1124,6 +1125,11 @@ static func _draw_crenellated_gate_tower(b: ShapeBatch, center: Vector2) -> void
 
 # --- custom furniture hooks (cached in main's furniture pass) ----------------
 
+# piers, columns and a wayside cross: nothing here grows
+static func tree_kind(m: Node2D, _p: Vector2) -> int:
+	return m.TREE_NONE
+
+
 static func draw_column(_m: Node2D, wc: Object, p: Vector2) -> void:
 	var b := ShapeBatch.new()
 	b.circle(p + (POBLE_SUN * Shade.throw) * 9.0, 14.0, SHADOW)
@@ -1215,15 +1221,8 @@ static func draw_bin(_m: Node2D, wc: Object, bn: Vector2) -> void:
 	b.flush(wc)
 
 
-static func draw_snack(_m: Node2D, wc: Object, kp: Vector2) -> void:
-	var b := ShapeBatch.new()
-	b.circle(kp + (POBLE_SUN * Shade.throw) * 3.0, 9.5, SHADOW)
-	# Wax paper square with a golden crimped Spanish empanadilla & sugar-dusted rosquilla
-	b.rect(Rect2(kp.x - 9.0, kp.y - 8.0, 18.0, 16.0), Color(0.95, 0.92, 0.84))
-	b.circle(kp + Vector2(-2.0, 1.0), 6.0, Color(0.84, 0.58, 0.22))
-	b.circle(kp + Vector2(4.0, -2.0), 4.0, Color(0.76, 0.48, 0.18))
-	b.circle(kp + Vector2(4.0, -2.0), 1.6, Color(0.95, 0.92, 0.84))
-	b.flush(wc)
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, "empanadilla")
 
 
 # --- live pass: cafe patrons, tour guide with umbrella, prize & balcony pour -
@@ -1422,12 +1421,7 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	]:
 		b.circle(olive_p + (POBLE_SUN * Shade.throw) * 12.0, 32.0, SHADOW)
 		b.circle(olive_p, 8.0, Color(0.38, 0.28, 0.20))
-		for lobe: Vector2 in [
-			Vector2(-14.0, -8.0), Vector2(14.0, -7.0),
-			Vector2(-12.0, 10.0), Vector2(12.0, 9.0), Vector2(0.0, -14.0),
-		]:
-			b.circle(olive_p + lobe, 18.0, Color(0.42, 0.54, 0.38))
-			b.circle(olive_p + lobe - (POBLE_SUN * Shade.throw) * 3.0, 11.0, Color(0.56, 0.68, 0.50))
+		Woods.crown(b, Woods.K.OLIVE, olive_p, 36.0, int(olive_p.x))
 
 	# 5. Low crenellated stone parapet along the old bastion walls
 	var wall_col := Color(0.62, 0.54, 0.44)

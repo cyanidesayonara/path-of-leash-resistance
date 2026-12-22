@@ -20,6 +20,7 @@ extends RefCounted
 const HOOKS := ["draw_live", "draw_overhead", "draw_scenery", "on_bark", "tick"]
 
 
+const Woods := preload("res://world/woods.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const DimoniThreat := preload("res://entities/dimoni_threat.gd")
 const Outdoors := preload("res://systems/outdoors.gd")
@@ -95,7 +96,6 @@ const PALMS: Array[Vector2] = [
 	Vector2(462.0, -4640.0), Vector2(818.0, -4640.0), Vector2(462.0, -4900.0), Vector2(818.0, -4900.0),
 ]
 const PALM_TRUNK := Color(0.42, 0.32, 0.22)
-const PALM_FROND := Color(0.16, 0.34, 0.20)
 const RAMBLA_TILE := Color(0.62, 0.52, 0.46, 0.22)
 
 
@@ -466,10 +466,4 @@ static func _rail_deck(b: ShapeBatch) -> void:
 # a palm's crown from above: fronds fanned out round the top, darker ribs
 static func _palm_crown(b: ShapeBatch, p: Vector2) -> void:
 	b.circle(p + Vector2(10.0, 16.0), 46.0, Color(0.02, 0.03, 0.05, 0.22))
-	for i in range(9):
-		var a := float(i) * TAU / 9.0 + p.y * 0.01
-		var tip := p + Vector2.from_angle(a) * 54.0
-		var side := Vector2.from_angle(a).orthogonal() * 11.0
-		b.polygon(PackedVector2Array([p + side * 0.4, p + Vector2.from_angle(a) * 26.0 + side, tip, p + Vector2.from_angle(a) * 26.0 - side, p - side * 0.4]), PALM_FROND.lightened(0.06 * float(i % 3)))
-		b.line(p, tip, PALM_FROND.darkened(0.3), 1.5)
-	b.circle(p, 8.0, PALM_TRUNK.darkened(0.2))
+	Woods.palm(b, p, 54.0, p.y * 0.01)

@@ -1,0 +1,3 @@
+# Trees, lamps and posts on every walk stand on ground they belong on
+# cost 60
+--headless --path . --script res://tests/test_post_places.gd

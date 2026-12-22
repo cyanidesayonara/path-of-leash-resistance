@@ -23,6 +23,8 @@ const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_
 	"night_fronts", "on_bark", "surface", "tick", "tree_kind"]
 
 
+const Woods := preload("res://world/woods.gd")
+const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const NightFronts := preload("res://world/night_fronts.gd")
@@ -588,12 +590,7 @@ static func _plane_tree(b: ShapeBatch, p: Vector2, k: int) -> void:
 			var a := float(j) * TAU / 5.0 + _h(k) * 2.0
 			b.line(p, p + Vector2.from_angle(a) * r * 0.9, Color(0.42, 0.36, 0.30), 3.0)
 		return
-	var leaf := Color(0.30, 0.46, 0.24) if Game.hour != "night" else Color(0.18, 0.28, 0.18)
-	b.circle(p, r, leaf.darkened(0.15))
-	for j in range(6):
-		var a := float(j) * TAU / 6.0 + _h(k + j) * 0.8
-		b.circle(p + Vector2.from_angle(a) * r * 0.45, r * 0.5, leaf.lightened(0.04 * float(j % 3)))
-	b.circle(p + Vector2(-8.0, -9.0), r * 0.42, leaf.lightened(0.18))
+	Woods.crown(b, Woods.K.PLANE, p, r, k)
 
 
 static func _scooter(b: ShapeBatch, p: Vector2, k: int) -> void:
@@ -2189,10 +2186,8 @@ static func draw_column(m: Node2D, wc: ShapeBatch, p: Vector2) -> void:
 	wc.circle(p + Vector2(-2.5, -2.5), 4.5, STILT.lightened(0.35))
 
 
-static func draw_snack(m: Node2D, wc: ShapeBatch, kp: Vector2) -> void:
-	m.contact_shadow(wc, kp, 9.0, 3.0, 0.20)
-	wc.circle(kp, 7.0, Color(0.86, 0.62, 0.28))
-	wc.line(kp + Vector2(-4.0, 0.0), kp + Vector2(4.0, -2.0), Color(0.95, 0.85, 0.55), 3.0)
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, "coca")
 
 
 # --- night fronts ------------------------------------------------------------------

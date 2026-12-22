@@ -2,9 +2,10 @@ class_name Montjuic
 extends RefCounted
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["build_layer", "draw_bollard", "draw_conveyor", "draw_edge_layer", "draw_freedom", "draw_ground", "draw_live", "draw_threshold", "grass_blocked", "surface", "tick"]
+const HOOKS := ["build_layer", "draw_bollard", "draw_conveyor", "draw_edge_layer", "draw_freedom", "draw_ground", "draw_live", "draw_threshold", "grass_blocked", "is_lamp", "surface", "tick", "tree_kind"]
 
 
+const Woods := preload("res://world/woods.gd")
 const EventFeed := preload("res://hud/event_feed.gd")
 const CableCar := preload("res://systems/cable_car.gd")
 const Detour := preload("res://systems/detour.gd")
@@ -121,6 +122,18 @@ static func terrace_ys(m: Node2D) -> Array[float]:
 	return out
 
 
+# a lamp stands at the head of each flight, one each side; the rest are pines
+static func is_lamp(m: Node2D, p: Vector2) -> bool:
+	for wy: float in terrace_ys(m):
+		if absf(p.y - (wy - STEP_H - 2.0)) < 0.5:
+			return true
+	return false
+
+
+static func tree_kind(m: Node2D, p: Vector2) -> int:
+	return m.TREE_NONE if is_lamp(m, p) else m.TREE_FOREST
+
+
 static func on_steps(m: Node2D, y: float) -> bool:
 	var k := maxf(1.0, roundf((m.START_Y - 260.0 - y) / TERRACE_STEP))
 	var wy: float = m.START_Y - 260.0 - k * TERRACE_STEP
@@ -167,19 +180,26 @@ static func build(m: Node2D) -> Array:
 	var y := -380.0
 	var side := 0
 	while y > m.GATE_Y + 260.0:
-		if not on_steps(m, y):
+		# clear of the steps, and of the lamps at their head
+		var ok := not on_steps(m, y)
+		for wy: float in terrace_ys(m):
+			ok = ok and absf(y - (wy - STEP_H - 2.0)) > 80.0
+		if ok:
 			m.poles.append(Vector2(300.0 if side % 2 == 0 else 980.0, y))
 		y -= 230.0
 		side += 1
 	# the handrails up each flight of steps: a post each side, top and bottom
 	for wy: float in terrace_ys(m):
 		for px: float in [300.0, 980.0]:
+			# (none in the doorway of the L'Estel exhibition: systems/detour.gd)
+			if px < 640.0 and absf(wy - Detour.ESTEL_DOOR_Y) < 60.0:
+				continue
 			m.poles.append(Vector2(px, wy - STEP_H - 2.0))
 	m.deco_pole_count = m.poles.size()
 	m.bins = Array([Vector2(m.sw_l + 30, -700), Vector2(m.sw_r - 30, -2900), Vector2(m.sw_l + 30, -4400)],
 		TYPE_VECTOR2, &"", null)
 	# benches where the view is, on the outside of the bends
-	m.benches = Array([Vector2(960, -1350), Vector2(320, -2200), Vector2(960, -3050)], TYPE_VECTOR2, &"", null)
+	m.benches = Array([Vector2(960, -1350), Vector2(320, -2310), Vector2(960, -3110)], TYPE_VECTOR2, &"", null)
 	m.cone_spots = Array([Vector2(700, -1700), Vector2(560, -3500)], TYPE_VECTOR2, &"", null)
 	# a drinking fountain at the halfway viewpoint, as the hill's paths have
 	m.fountains = Array([Vector2(m.sw_r - 50, -2650)], TYPE_VECTOR2, &"", null)
@@ -1037,12 +1057,9 @@ static func _prickly_pear(b: ShapeBatch, p: Vector2) -> void:
 
 
 static func _cypress(b: ShapeBatch, p: Vector2) -> void:
-	# tall slender Italian cypress (xiprer): long shadow downhill, slender dark evergreen crown
-	b.polygon(PackedVector2Array([p + Vector2(2.0, 4.0), p + Vector2(9.0, 42.0), p + Vector2(-7.0, 42.0)]), Color(0, 0, 0, 0.18))
-	b.polygon(PackedVector2Array([p + Vector2(0.0, -26.0), p + Vector2(7.5, 6.0), p + Vector2(5.5, 18.0), p + Vector2(-5.5, 18.0), p + Vector2(-7.5, 6.0)]), Color(0.12, 0.24, 0.14))
-	b.polygon(PackedVector2Array([p + Vector2(0.0, -22.0), p + Vector2(5.5, 4.0), p + Vector2(-5.5, 4.0)]), Color(0.18, 0.34, 0.20))
-	b.polygon(PackedVector2Array([p + Vector2(0.0, -14.0), p + Vector2(3.5, 10.0), p + Vector2(-3.5, 10.0)]), Color(0.24, 0.44, 0.26))
-	b.circle(p + Vector2(0.0, 14.0), 5.5, Color(0.16, 0.28, 0.16))
+	# a slender Italian cypress (xiprer): a tight crown and a long shadow downhill
+	b.capsule(p + Shade.light * 8.0, p + Shade.light * 52.0, 6.0, Color(0, 0, 0, 0.18))
+	Woods.crown(b, Woods.K.CYPRESS, p, 17.0, int(absf(p.y)))
 
 
 static func _oval_pts(center: Vector2, rx: float, ry: float, segs := 16) -> PackedVector2Array:
@@ -1058,8 +1075,7 @@ static func _pine(b: ShapeBatch, p: Vector2, s: float) -> void:
 	var crown := p + Vector2(s * 16.0, -6.0)
 	b.circle(crown + Vector2(10, 12), 24.0, Color(0, 0, 0, 0.16))
 	b.line(p, crown, Color(0.42, 0.30, 0.20), 4.0)
-	b.circle(crown, 22.0, Color(0.20, 0.34, 0.20))
-	b.circle(crown + Vector2(-5, -5), 14.0, Color(0.26, 0.42, 0.24))
+	Woods.crown(b, Woods.K.PINE, crown, 25.0, int(absf(p.y)))
 
 
 # The city below, past the rims (drawn on the edge layer, behind the hill):

@@ -38,6 +38,7 @@ const HOOKS := [
 
 const SOFT_WEAR := true
 
+const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const EdgePath := preload("res://world/edge_path.gd")
@@ -647,11 +648,8 @@ static func draw_bollard(m: Node2D, wc: ShapeBatch, h) -> void:
 	m._draw_waymarker(wc, h)
 
 
-static func draw_snack(_m: Node2D, wc: ShapeBatch, kp: Vector2) -> void:
-	# crisp golden farton on wax paper
-	wc.polygon(PackedVector2Array([kp + Vector2(-8, -5), kp + Vector2(7, -6), kp + Vector2(8, 5), kp + Vector2(-7, 6)]), Color(0.96, 0.94, 0.88))
-	wc.capsule(kp + Vector2(-5.5, 0.5), kp + Vector2(5.5, -0.5), 2.8, Color(0.84, 0.62, 0.30))
-	wc.capsule(kp + Vector2(-4.0, -0.5), kp + Vector2(4.0, -1.2), 1.4, Color(0.98, 0.96, 0.92))
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, "farton")
 
 
 # --- live pass & overhead -----------------------------------------------------

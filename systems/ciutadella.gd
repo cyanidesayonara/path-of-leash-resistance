@@ -26,6 +26,7 @@ const SOFT_WEAR := true
 const HOOKS := ["cam_lean", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_live", "draw_overhead", "draw_threshold", "grass_blocked", "hush_banner", "idle_status", "is_lamp", "keep_out", "on_bark", "surface", "tick", "tree_kind", "urgent_status"]
 
 
+const Woods := preload("res://world/woods.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const BossMamut := preload("res://systems/boss_mamut.gd")
@@ -910,14 +911,12 @@ static func _draw_zoo(b: ShapeBatch, y0: float, y1: float) -> void:
 	if ZOO_TOP >= y0 - 120.0 and ZOO_TOP - 120.0 <= y1:
 		for sp: Vector2 in [Vector2(960.0, -4965.0), Vector2(1060.0, -4950.0), Vector2(1170.0, -4970.0)]:
 			b.circle(sp + Shade.light * 8.0, 24.0, SHADOW)
-			b.circle(sp, 24.0, Color(0.24, 0.42, 0.20))
-			b.circle(sp - Shade.light * 6.0, 14.0, Color(0.32, 0.52, 0.26))
+			Woods.bush(b, sp, 26.0, int(sp.x))
 	# acacia crowns in the giraffe yard
 	for ap: Vector2 in [Vector2(1180.0, -4380.0), Vector2(1240.0, -4680.0)]:
 		if ap.y > top - 80.0 and ap.y < bot + 80.0:
 			b.circle(ap + Shade.light * 10.0, 60.0, SHADOW)
-			b.circle(ap, 60.0, Color(0.36, 0.52, 0.26))
-			b.circle(ap - Shade.light * 10.0, 36.0, Color(0.46, 0.62, 0.32))
+			Woods.crown(b, Woods.K.PLANE, ap, 62.0, int(-ap.y))
 
 
 static func _draw_parlament(b: ShapeBatch, y0: float, y1: float) -> void:

@@ -533,9 +533,11 @@ static func _build_hair_fall(b: ShapeBatch, facing: Vector2, r: float, hair: Col
 
 
 # An arm: a sleeve from the shoulder to `cuff`, the bare forearm after it and
-# the hand, one shaded form with its ink line.
-static func _draw_arm(b: ShapeBatch, shoulder: Vector2, elbow: Vector2, hand: Vector2, w: float, sleeve: Color, skin: Color) -> void:
-	var cuff := elbow.lerp(hand, 0.12)
+# the hand, one shaded form with its ink line. `sleeve_to` is how far down the
+# forearm the sleeve comes, 0 the elbow and 1 the hand.
+static func _draw_arm(b: ShapeBatch, shoulder: Vector2, elbow: Vector2, hand: Vector2, w: float, sleeve: Color, skin: Color,
+		sleeve_to := 0.12) -> void:
+	var cuff := elbow.lerp(hand, sleeve_to)
 	var upper := Form.smooth([[shoulder, w * 0.62, sleeve, sleeve.darkened(0.08)], [elbow, w * 0.55, sleeve, sleeve.darkened(0.08)],
 		[cuff, w * 0.52, sleeve, sleeve.darkened(0.08)]], 2)
 	var lower := [[elbow, w * 0.40, skin, skin.darkened(0.08)], [elbow.lerp(hand, 0.6), w * 0.36, skin, skin.darkened(0.08)],

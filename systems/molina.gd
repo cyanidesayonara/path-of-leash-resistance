@@ -25,6 +25,7 @@ extends RefCounted
 const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "on_bark", "surface", "tick", "tree_kind"]
 
 
+const JunkArt := preload("res://entities/junk_art.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const EventFeed := preload("res://hud/event_feed.gd")
@@ -714,9 +715,5 @@ static func draw_bollard(m: Node2D, wc: ShapeBatch, h) -> void:
 
 
 # a dropped snack: half a bocata in its foil
-static func draw_snack(m: Node2D, wc: ShapeBatch, kp: Vector2) -> void:
-	m.contact_shadow(wc, kp, 12.0, 3.0, 0.20)
-	wc.polygon(PackedVector2Array([kp + Vector2(-13, -6), kp + Vector2(4, -8), kp + Vector2(6, 6), kp + Vector2(-12, 7)]), Color(0.80, 0.82, 0.86))
-	wc.line(kp + Vector2(-13, -6), kp + Vector2(4, -8), Color(0.96, 0.97, 1.0), 1.6)
-	wc.capsule(kp + Vector2(-2, 0), kp + Vector2(12, -2), 5.0, Color(0.86, 0.66, 0.36))
-	wc.capsule(kp + Vector2(0, 1), kp + Vector2(11, -1), 2.2, Color(0.80, 0.30, 0.30))
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, "bocata")

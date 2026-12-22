@@ -21,6 +21,8 @@ extends RefCounted
 const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_live", "draw_overhead", "draw_snack", "is_lamp", "on_bark", "surface", "tick", "tree_kind"]
 
 
+const Woods := preload("res://world/woods.gd")
+const JunkArt := preload("res://entities/junk_art.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const EventFeed := preload("res://hud/event_feed.gd")
@@ -58,7 +60,7 @@ const OAK_LIT := Color(0.33, 0.45, 0.25)
 const SCRUB := Color(0.40, 0.47, 0.31)
 const BLOSSOM := Color(0.66, 0.62, 0.86)
 const BROOM := Color(0.93, 0.78, 0.24)
-const PINE_NEEDLE := Color(0.22, 0.37, 0.22)
+const PINE_NEEDLE := Color(0.22, 0.37, 0.22)     # the goat film's pines
 const PINE_LIT := Color(0.42, 0.54, 0.28)
 const PINE_TRUNK := Color(0.44, 0.29, 0.19)
 # the monastery
@@ -1138,18 +1140,7 @@ static func _draw_spire_top(b: ShapeBatch, p: Vector2, seed_n: float) -> void:
 # the north-west
 static func _draw_pine_crown(b: ShapeBatch, p: Vector2, seed_n: float) -> void:
 	var r := PINE_CROWN
-	b.circle(p + Vector2(2.0, 3.0), r * 0.80, Color(PINE_NEEDLE.darkened(0.42), 0.94))
-	for k in range(8):
-		var a := TAU * float(k) / 8.0 + seed_n * 0.7
-		var lr := r * (0.50 + 0.14 * float((k + int(seed_n)) % 3))
-		var lp := p + Vector2.from_angle(a) * lr
-		b.circle(lp, r * 0.38, PINE_NEEDLE)
-		b.circle(lp - Shade.light * (r * 0.10), r * 0.26, PINE_NEEDLE.lightened(0.10))
-	for k in range(5):
-		var a := TAU * float(k) / 5.0 + seed_n * 1.3
-		var lp := p + Vector2.from_angle(a) * r * 0.30 - Shade.light * 4.0
-		b.circle(lp, r * 0.28, PINE_NEEDLE.lightened(0.07))
-		b.circle(lp - Shade.light * 3.0, r * 0.15, PINE_LIT)
+	Woods.crown(b, Woods.K.PINE, p, r, int(seed_n))
 	# cones
 	for k in range(3):
 		var a := seed_n * 2.1 + float(k) * 2.3
@@ -1191,13 +1182,5 @@ static func draw_bollard(m: Node2D, wc: ShapeBatch, h) -> void:
 
 # a dropped snack: a carquinyoli (the almond biscuit sold by the monastery)
 # spilt from its paper bag
-static func draw_snack(m: Node2D, wc: ShapeBatch, kp: Vector2) -> void:
-	m.contact_shadow(wc, kp, 11.0, 3.0, 0.20)
-	wc.polygon(PackedVector2Array([kp + Vector2(-12, -7), kp + Vector2(0, -9), kp + Vector2(2, 5), kp + Vector2(-11, 6)]), Color(0.86, 0.80, 0.68))
-	wc.line(kp + Vector2(-12, -7), kp + Vector2(0, -9), Color(0.66, 0.58, 0.46), 1.4)
-	for i in range(3):
-		var bp := kp + Vector2(4.0 + float(i) * 3.5, -2.0 + float(i % 2) * 5.0)
-		var along := Vector2.from_angle(0.5 + float(i) * 0.9)
-		wc.capsule(bp - along * 4.0, bp + along * 4.0, 2.6, Color(0.70, 0.48, 0.24))
-		wc.capsule(bp - along * 3.2, bp + along * 3.2, 1.6, Color(0.86, 0.64, 0.36))
-		wc.circle(bp + along * 1.0, 0.9, Color(0.96, 0.90, 0.78))
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, "carquinyoli")

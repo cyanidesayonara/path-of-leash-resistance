@@ -25,6 +25,8 @@ extends RefCounted
 const HOOKS := ["draw_bollard", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_live", "draw_snack", "tick", "tree_kind"]
 
 
+const Woods := preload("res://world/woods.gd")
+const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const EventFeed := preload("res://hud/event_feed.gd")
 const NpcFigure := preload("res://entities/npc_figure.gd")
@@ -585,9 +587,7 @@ static func _draw_cypresses(m: Node2D, b: ShapeBatch, top: float, bot: float) ->
 						or CANAL.grow(30.0).has_point(Vector2(x, y)):
 					continue
 				b.circle(Vector2(x, y) + Shade.light * 10.0, 13.0, SHADOW)
-				b.circle(Vector2(x, y), 13.0, CYPRESS)
-				b.circle(Vector2(x, y) - Shade.light * 3.0, 8.0, HEDGE)
-				b.circle(Vector2(x, y) - Shade.light * 5.0, 3.5, HEDGE_LIT)
+				Woods.crown(b, Woods.K.CYPRESS, Vector2(x, y), 19.0, int(absf(x) + absf(y)))
 		y += 70.0
 
 
@@ -607,13 +607,8 @@ static func draw_bollard(m: Node2D, wc: ShapeBatch, h) -> void:
 
 
 # a dropped snack: a torn piece of ensaïmada, the spiral and its sugar
-static func draw_snack(m: Node2D, wc: ShapeBatch, kp: Vector2) -> void:
-	m.contact_shadow(wc, kp, 10.0, 3.0, 0.20)
-	wc.circle(kp, 9.0, Color(0.86, 0.66, 0.38))
-	wc.draw_arc(kp, 6.0, 0.0, PI * 1.6, 10, Color(0.72, 0.50, 0.26), 1.6)
-	wc.draw_arc(kp, 3.0, PI, PI * 2.6, 8, Color(0.72, 0.50, 0.26), 1.4)
-	wc.circle(kp + Vector2(-3, -3), 2.2, Color(0.98, 0.97, 0.94))
-	wc.circle(kp + Vector2(4, 1), 1.8, Color(0.98, 0.97, 0.94))
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, "ensaimada")
 
 
 # the font in the terrace wall: a stone mask, the spout, the basin below

@@ -1,6 +1,7 @@
 class_name ChaseWrecks
 extends RefCounted
 
+const Woods := preload("res://world/woods.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 
 # Fallen wrecks left behind by plowing chase threats (sweeper, Dimoni, snowcat,
@@ -169,8 +170,7 @@ static func draw(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 				b.circle(pos, 7.0, Color(0.68, 0.54, 0.36))
 				var tip := pos + dir * (42.0 * k)
 				b.line(pos, tip, Color(0.34, 0.24, 0.14), 10.0)
-				b.circle(tip, 18.0, Color(0.22, 0.38, 0.18, 0.90))
-				b.circle(tip - dir * 10.0 + perp * 8.0, 13.0, Color(0.28, 0.46, 0.22, 0.85))
+				Woods.crown(b, Woods.K.TOWN, tip, 24.0, int(absf(pos.y)))
 			_:
 				var r: Rect2 = w["rect"]
 				var half_s := clampf(maxf(r.size.x, r.size.y) * 0.45, 10.0, 32.0)

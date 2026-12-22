@@ -8,6 +8,7 @@ extends RefCounted
 # down onto Platja de la Fragata off the leash.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
+const JunkArt := preload("res://entities/junk_art.gd")
 const CityRoofs := preload("res://world/city_roofs.gd")
 const Woods := preload("res://world/woods.gd")
 const HOOKS := ["draw_bin", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_live", "draw_overhead", "draw_snack", "draw_table", "draw_top", "idle_status", "is_lamp", "night_fronts", "on_bark", "surface", "takes_prints", "tick", "tree_kind"]
@@ -90,8 +91,6 @@ const BOUGAINVILLEA := Color(0.84, 0.16, 0.48)
 const BOUGAINVILLEA_LT := Color(0.94, 0.34, 0.62)
 const LEAF_GREEN := Color(0.18, 0.44, 0.22)
 const PALM_TRUNK := Color(0.46, 0.34, 0.22)
-const PALM_FROND := Color(0.22, 0.52, 0.24)
-const PALM_FROND_LT := Color(0.32, 0.64, 0.30)
 const TERRACOTTA := Color(0.76, 0.38, 0.22)
 const RAIL_BLUE := Color(0.16, 0.42, 0.68)
 const SHADOW := Color(0.06, 0.08, 0.14, 0.20)
@@ -363,7 +362,7 @@ static func takes_prints(m: Node2D, p: Vector2) -> bool:
 
 
 static func tree_kind(_m: Node2D, _p: Vector2) -> int:
-	return 0     # sitges draws its own wind-leaning palms + animated fronds in draw_live/draw_overhead
+	return 0     # the palms are in main.trees, which the canopy crowns
 
 
 static func is_lamp(_m: Node2D, p: Vector2) -> bool:
@@ -879,16 +878,14 @@ static func draw_live(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 				b.circle(Vector2(rail.get_center().x, post_y), 4.5, RAIL_BLUE.darkened(0.15))
 				post_y += 56.0
 
-	# 4. Wind-leaning palm trunks & sandy root plinths
+	# 4. The palms' feet, in rings of sand
 	for p: Vector2 in PALM_SPOTS:
 		if p.y < vt - 80.0 or p.y > vb + 80.0:
 			continue
-		var lean := Vector2(18.0 + sin(t_sec * 2.4 + p.y * 0.02) * 3.0, -28.0)
 		b.circle(p, 14.0, Color(0.68, 0.62, 0.50))
 		b.circle(p, 11.0, SAND_DRY)
-		b.line(p + Vector2(6.0, 5.0), p + lean + Vector2(14.0, 12.0), SHADOW, 7.0)
-		b.line(p, p + lean, PALM_TRUNK, 9.0)
-		b.circle(p + lean, 5.5, PALM_TRUNK.lightened(0.12))
+		b.circle(p, 8.0, PALM_TRUNK)
+		b.circle(p + Vector2(-1.5, -2.0), 5.0, PALM_TRUNK.lightened(0.14))
 
 	# 5. Live breaking wave spray & wash at the bend
 	_draw_wave(m, b, vt, vb, t_sec)
@@ -909,12 +906,8 @@ static func draw_live(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 		if np.y < vt - 40.0 or np.y > vb + 40.0:
 			continue
 		var lift := absf(sin(float(n.hop))) * 7.0
-		var ax := Vector2.from_angle(float(n.spin)) * 6.5
-		var ay := ax.orthogonal() * 0.75
-		b.circle(np + Vector2(2.0, 3.0), 4.5, Color(0.08, 0.08, 0.12, 0.16))
-		var c := np + Vector2(0.0, -lift)
-		b.quad(c - ax - ay, c + ax - ay, c + ax + ay, c - ax + ay, WHITEWASH)
-		b.line(c - ax, c + ax, Color(0.76, 0.78, 0.82), 1.0)
+		b.circle(np + Vector2(2.0, 3.0), 5.0, Color(0.08, 0.08, 0.12, 0.16))
+		JunkArt.draw(b, "napkin", np + Vector2(0.0, -lift), Vector2.from_angle(float(n.spin)))
 
 	b.lod = keep_lod
 
@@ -1033,10 +1026,8 @@ static func draw_table(m: Node2D, wc: ShapeBatch, tb: Vector2) -> void:
 	wc.circle(tb + Vector2(3.5, 2.5), 2.4, DRINK_CAVA)
 
 
-static func draw_snack(m: Node2D, wc: ShapeBatch, kp: Vector2) -> void:
-	m.contact_shadow(wc, kp, 6.0, 4.0, 0.16)
-	wc.circle(kp, 6.0, WHITEWASH)
-	wc.circle(kp, 3.8, Color(0.84, 0.54, 0.24))
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, "xuixo")
 
 
 # --- overhead: wind-swept palm crowns, awnings, church cupola & bell tower --
@@ -1064,27 +1055,7 @@ static func draw_overhead(m: Node2D, ci: CanvasItem) -> void:
 		if lit > 0.0:
 			b.glow(Vector2(EAST_WALL - 18.0, cy), 40.0, SkyLook.light(Color(1.0, 0.86, 0.58, 0.26 * lit), tint), 0.25)
 
-	# 2. Wind-bent palm fronds swaying smoothly inland
-	for p: Vector2 in PALM_SPOTS:
-		var sway := sin(t_sec * (2.6 + w_mul * 1.4) + p.y * 0.025) * (0.14 + 0.10 * w_mul)
-		var top := p + Vector2(18.0 + sin(t_sec * 2.4 + p.y * 0.02) * 3.0, -28.0)
-		b.circle(top + Vector2(18.0, 20.0), 22.0, Color(SHADOW.r, SHADOW.g, SHADOW.b, 0.14))
-		for k in range(7):
-			var ang := -0.55 + float(k) * 0.44 + sway
-			if k >= 5:
-				ang += 1.65
-			var fwd := Vector2.from_angle(ang)
-			var side := fwd.orthogonal()
-			var tip := top + fwd * 38.0 + Vector2(8.0 * w_mul, 2.0)
-			var mid := top.lerp(tip, 0.46) + side * 4.0
-			b.polygon(PackedVector2Array([
-				top - side * 2.5,
-				mid - side * 7.5,
-				tip,
-				mid + side * 6.5,
-				top + side * 2.5,
-			]), PALM_FROND if k % 2 == 0 else PALM_FROND_LT)
-			b.line(top, tip, PALM_FROND.darkened(0.25), 1.6)
+	# (2. the palms' crowns are the canopy's, which fades them over her)
 
 	# 3. Church upper cupola, two-tone tower gables & clock bell tower
 	var c_cen := CHURCH_RECT.get_center()

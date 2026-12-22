@@ -7,6 +7,7 @@ extends RefCounted
 # way markers, the forest spring and the bocadillos.
 
 # its off-leash area's worn patch is soft at the edge (main.soft_wear)
+const JunkArt := preload("res://entities/junk_art.gd")
 const Woods := preload("res://world/woods.gd")
 const SOFT_WEAR := true
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
@@ -25,15 +26,7 @@ const Surfaces := preload("res://world/surfaces.gd")
 
 # A half-eaten bocadillo in its foil, dropped off someone's picnic.
 static func draw_bocadillo(m: Node2D, c: Object, kp: Vector2) -> void:
-	m.contact_shadow(c, kp, 11.0, 4.0, 0.20)
-	c.draw_colored_polygon(PackedVector2Array([
-		kp + Vector2(-12, -2), kp + Vector2(-4, -8), kp + Vector2(12, -5),
-		kp + Vector2(10, 6), kp + Vector2(-8, 7),
-	]), Color(0.78, 0.80, 0.83))
-	c.draw_line(kp + Vector2(-6, -6), kp + Vector2(8, -3), Color(0.93, 0.94, 0.96), 1.5)
-	c.draw_rect(Rect2(kp.x - 7.0, kp.y - 3.0, 14.0, 6.0), Color(0.80, 0.60, 0.33))
-	c.draw_rect(Rect2(kp.x - 7.0, kp.y - 3.0, 14.0, 2.0), Color(0.88, 0.70, 0.42))
-	c.draw_line(kp + Vector2(-6, 1), kp + Vector2(6, 1), Color(0.72, 0.26, 0.24), 1.6)
+	JunkArt.snack(m, c, kp, "bocata")
 
 
 # The wood either side of El Bosc's trail, from the wood line outward:

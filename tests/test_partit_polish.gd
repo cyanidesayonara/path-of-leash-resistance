@@ -11,6 +11,9 @@ extends SceneTree
 # - Stadium concourse turnstile optical barcode scanners, queue lane guide hatchings, gate signage, and concrete buttresses
 # - Plaça del Gol floodlight lattice gantries and stadium bowl cantilever ribs
 
+const JunkArt := preload("res://entities/junk_art.gd")
+const ShapeBatch := preload("res://systems/shape_batch.gd")
+
 var checks := 0
 var failures: Array[String] = []
 
@@ -41,12 +44,15 @@ func _run() -> void:
 	var P: GDScript = load("res://systems/partit.gd")
 
 	# 1. Colors & matchday constants
-	_check(P.TICKET_WHITE.r > 0.9 and P.TICKET_WHITE.g > 0.9, "ticket white defined")
+	# the litter's drawings are entities/junk_art.gd's
+	for what: String in ["ticket", "programme", "can", "cup"]:
+		var litter := ShapeBatch.new()
+		JunkArt.draw(litter, what, Vector2.ZERO, Vector2.RIGHT)
+		_check(litter.size() > 20, "matchday %s is drawn" % what)
 	_check(P.SCANNER_GREEN.g > 0.8 and P.SCANNER_GREEN.r < 0.4, "turnstile barcode scanner emerald green defined")
 	_check(P.LED_RED.r > 0.8 and P.LED_RED.g < 0.3, "ticket office LED red defined")
 	_check(P.HAZARD_RED.r > 0.7 and P.HAZARD_WHITE.r > 0.9, "barrier hazard warning colors defined")
-	_check(P.CAN_RED.r > 0.7 and P.CAN_GOLD.r > 0.8 and P.CAN_SILVER.r > 0.7, "beverage can varieties defined")
-	_check(P.CUP_PLASTIC.a > 0.3 and P.CUP_PLASTIC.a < 0.8, "plastic cup translucency defined")
+	_check(P.CAN_GOLD.r > 0.8 and P.CAN_SILVER.r > 0.7, "beverage can varieties defined")
 
 	# 2. Level solids and keepouts remain preserved and uncorrupted
 	var solids: Array = P.solids(m)

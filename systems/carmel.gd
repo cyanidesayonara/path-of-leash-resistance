@@ -25,6 +25,8 @@ extends RefCounted
 const HOOKS := ["draw_bin", "draw_bollard", "draw_column", "draw_conveyor", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "on_bark", "surface", "takes_prints", "tick"]
 
 
+const Woods := preload("res://world/woods.gd")
+const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 # the overhead layer redraws this walk at 30 fps: its overhead follows the camera
 const OVERHEAD_FOLLOWS_CAMERA := true
@@ -348,7 +350,7 @@ static func _draw_summit_brow(m: Node2D, b: ShapeBatch, vt: float, vb: float) ->
 	while x < 1700.0:
 		var h := _hash(k * 13 + 5)
 		var p := Vector2(x, wall_y + 22.0 + h * 18.0)
-		b.coarse(p, 6.0 + h * 5.0, SCRUB_OLIVE if k % 3 != 0 else PINE_CROWN)
+		Woods.bush(b, p, 7.0 + h * 5.0, k)
 		if k % 4 == 1:
 			b.coarse(p + Vector2(5.0, -3.0), 3.5, BROOM_GOLD)
 		k += 1
@@ -486,17 +488,16 @@ static func _draw_hillside_slopes(m: Node2D, b: ShapeBatch, top: float, bot: flo
 		# Organic olive/rosemary scrub & yellow broom clusters on both slopes
 		var vy := maxf(y + strip * 0.5, lim + 10.0)
 		var vx_w := ea.x - 18.0 - h1 * (drop_a - 28.0)
-		b.coarse(Vector2(vx_w, vy), 9.0 + h2 * 5.0, SCRUB_OLIVE)
+		Woods.bush(b, Vector2(vx_w, vy), 10.0 + h2 * 5.0, k)
 		if k % 3 == 0:
 			b.coarse(Vector2(vx_w + 5.0, vy - 3.0), 4.2, BROOM_GOLD)
 		if k % 5 == 1:
 			_draw_agave(b, Vector2(ea.x - 24.0, vy), 9.5 + h1 * 3.5)
 
 		var vx_e := ea.y + 42.0 + h1 * 44.0
-		b.coarse(Vector2(vx_e, vy), 12.0 + h1 * 6.0, PINE_CROWN)
-		b.coarse(Vector2(vx_e - 3.0, vy - 2.0), 7.0 + h2 * 4.0, SCRUB_OLIVE)
+		Woods.bush(b, Vector2(vx_e, vy), 13.0 + h1 * 6.0, k + 1)
 		var vx_e2 := ea.y + 122.0 + h2 * 48.0
-		b.coarse(Vector2(vx_e2, vy), 13.0 + h2 * 6.0, SCRUB_OLIVE if k % 2 == 0 else PINE_CROWN)
+		Woods.crown(b, Woods.K.SHRUB if k % 2 == 0 else Woods.K.OLIVE, Vector2(vx_e2, vy), 14.0 + h2 * 6.0, k)
 		if k % 2 == 0:
 			b.coarse(Vector2(vx_e + 14.0, vy + 4.0), 4.8, BROOM_GOLD)
 		if k % 4 == 2:
@@ -932,16 +933,8 @@ static func draw_fountain(m: Node2D, f: Vector2) -> void:
 	c.circle(f + Vector2(0.0, 5.0), 4.2, Color(0.55, 0.85, 1.0, 0.55))
 
 
-static func draw_snack(_m: Node2D, wc: ShapeBatch, pos: Vector2) -> void:
-	# Cardboard boat tray of golden patates braves with salsa brava and aioli
-	wc.circle(pos + Vector2(2.0, 3.0), 10.0, SHADOW)
-	wc.rect(Rect2(pos - Vector2(9.0, 6.5), Vector2(18.0, 13.0)), Color(0.86, 0.78, 0.64))
-	wc.rect(Rect2(pos - Vector2(7.5, 5.0), Vector2(15.0, 10.0)), Color(0.76, 0.66, 0.52))
-	for off: Vector2 in [Vector2(-4.0, -2.0), Vector2(1.0, -2.5), Vector2(4.5, 1.0), Vector2(-2.0, 2.0), Vector2(2.0, 2.5)]:
-		wc.circle(pos + off, 3.0, Color(0.92, 0.68, 0.24))
-	# Spicy red salsa brava & white garlic aioli drizzle
-	wc.circle(pos + Vector2(-2.0, -1.0), 2.0, Color(0.84, 0.22, 0.16))
-	wc.circle(pos + Vector2(2.5, 1.0), 1.8, Color(0.96, 0.94, 0.86))
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, "braves")
 
 
 # --- live entities & sunset picnic prize -------------------------------------
@@ -977,16 +970,7 @@ static func _draw_overhead_into(m: Node2D, b: ShapeBatch, vt: float, vb: float) 
 		if p.y < vt - 60.0 or p.y > vb + 60.0:
 			continue
 		var r := 38.0
-		b.circle(p + Vector2(2.0, 3.0), r, Color(0.20, 0.26, 0.14, 0.90))
-		for k in range(7):
-			var a := TAU * float(k) / 7.0 + float(i) * 0.7
-			var lr := r * (0.56 + 0.12 * float((k + i) % 3))
-			b.circle(p + Vector2.from_angle(a) * lr, r * 0.36, PINE_CROWN)
-		for k in range(4):
-			var a := TAU * float(k) / 4.0 + float(i) * 1.3
-			var lp := p + Vector2.from_angle(a) * r * 0.38 - Shade.light * 5.0
-			b.circle(lp, r * 0.24, SCRUB_OLIVE)
-		b.circle(p - Shade.light * r * 0.45, r * 0.20, Color(0.54, 0.56, 0.32))
+		Woods.crown(b, Woods.K.ALEPPO, p, r * 1.08, i)
 
 	# Warm festival string lights over the sunset mirador summit
 	var my := MIRADOR_Y
@@ -1035,8 +1019,8 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 		var ry := top + 55.0 + float(row) * 86.0
 		b.line(Vector2(76.0, ry), Vector2(284.0, ry + 14.0), STONE_WALL, 4.0)
 		b.line(Vector2(996.0, ry + 12.0), Vector2(1196.0, ry), STONE_WALL, 4.0)
-		b.coarse(Vector2(140.0 + float(row % 3) * 42.0, ry - 18.0), 14.0, PINE_CROWN)
-		b.coarse(Vector2(1045.0 + float((row + 1) % 3) * 44.0, ry - 16.0), 14.0, PINE_CROWN)
+		Woods.bush(b, Vector2(140.0 + float(row % 3) * 42.0, ry - 18.0), 16.0, row)
+		Woods.bush(b, Vector2(1045.0 + float((row + 1) % 3) * 44.0, ry - 16.0), 16.0, row)
 		if row % 2 == 0:
 			b.coarse(Vector2(210.0, ry + 20.0), 6.0, BROOM_GOLD)
 			b.coarse(Vector2(1120.0, ry + 18.0), 6.0, BROOM_GOLD)

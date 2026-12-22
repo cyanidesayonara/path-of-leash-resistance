@@ -29,6 +29,7 @@ const TONGUE := 56.0
 const CLEARING := Color(0.34, 0.50, 0.32)
 
 
+const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const EventFeed := preload("res://hud/event_feed.gd")
 
@@ -558,12 +559,8 @@ static func draw_bollard(m: Node2D, wc: ShapeBatch, h) -> void:
 
 
 # a dropped snack: half an energy bar in its torn foil
-static func draw_snack(m: Node2D, wc: ShapeBatch, kp: Vector2) -> void:
-	m.contact_shadow(wc, kp, 10.0, 3.0, 0.20)
-	wc.polygon(PackedVector2Array([kp + Vector2(-11, -4), kp + Vector2(4, -6), kp + Vector2(8, 4), kp + Vector2(-9, 5)]), Color(0.82, 0.30, 0.22))
-	wc.rect(Rect2(kp.x - 2.0, kp.y - 4.0, 12.0, 8.0), Color(0.62, 0.44, 0.26))
-	wc.circle(kp + Vector2(10.0, 0.0), 4.0, Color(0.62, 0.44, 0.26))
-	wc.line(kp + Vector2(-9, -2), kp + Vector2(2, -4), Color(0.95, 0.90, 0.86, 0.8), 1.2)
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, "bar")
 
 
 # the font in the cut bank: a dressed stone back, the bronze spout, the trough

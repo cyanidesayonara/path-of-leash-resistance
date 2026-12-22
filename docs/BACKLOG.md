@@ -87,7 +87,9 @@ limit like every player-facing change.
    it on CrazyGames. Done in 1.87: solids and the van, the stutter at the
    start, every sound effect (`audio/foley.gd`), the dogs, Tofu and people
    redrawn, mood signs (`systems/ground_signs.gd`), the first walks one thing
-   at a time (`Game.OPENS_AFTER`). Next, in this order:
+   at a time (`Game.OPENS_AFTER`), and every dare-giver, small animal, piece
+   of litter, tree and lamp redrawn and stood where it belongs. Next, in this
+   order:
    - **Measure on real devices:** frame times of the web build on a mid-range
      phone and a cheap laptop. Everything so far is measured without a GPU.
    - **Where players stop:** the game does not count which walk they lose or
@@ -96,7 +98,6 @@ limit like every player-facing change.
    - **Drawing still heavy on the CPU:** El Gat's scenery
      (`systems/boss_gat.gd`), the hill at Montjuïc, the mascots
      (`mascot_threat.gd`) and the sign layer, by `Bench` timings.
-   - **Critters and dare-givers** in the outline and shading the dogs have now.
    - **The new covers up on CrazyGames, itch and the Store:** the icon is
      Millie as she is; `tools/make_crazygames_covers.gd` and
      `make_store_art.gd` write the art, and a person has to upload it.

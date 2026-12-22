@@ -27,6 +27,8 @@ extends RefCounted
 const HOOKS := ["draw_bollard", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_van", "night_fronts"]
 
 
+const Woods := preload("res://world/woods.gd")
+const JunkArt := preload("res://entities/junk_art.gd")
 const NightFronts := preload("res://world/night_fronts.gd")
 const Panot := preload("res://world/panot.gd")
 const Letters := preload("res://world/sign_letters.gd")
@@ -59,12 +61,8 @@ const ROOF_COLS: Array[Color] = [Color(0.72, 0.52, 0.42), Color(0.62, 0.60, 0.57
 	Color(0.66, 0.46, 0.38), Color(0.56, 0.55, 0.53)]
 const SKINS: Array[Color] = [Color(0.92, 0.76, 0.62), Color(0.62, 0.44, 0.32), Color(0.82, 0.64, 0.50), Color(0.45, 0.30, 0.22)]
 const HAIRS: Array[Color] = [Color(0.16, 0.12, 0.10), Color(0.42, 0.28, 0.16), Color(0.80, 0.66, 0.40), Color(0.62, 0.60, 0.58)]
-const TICKET_WHITE := Color(0.96, 0.95, 0.92)
-const TICKET_BAR := Color(0.18, 0.18, 0.20)
-const CAN_RED := Color(0.85, 0.22, 0.20)
 const CAN_SILVER := Color(0.78, 0.80, 0.84)
 const CAN_GOLD := Color(0.88, 0.74, 0.26)
-const CUP_PLASTIC := Color(0.92, 0.94, 0.96, 0.55)
 const SCANNER_GREEN := Color(0.20, 0.95, 0.45)
 const LED_RED := Color(0.95, 0.15, 0.15)
 const HAZARD_RED := Color(0.85, 0.18, 0.18)
@@ -461,29 +459,16 @@ static func _draw_matchday_litter(m: Node2D, c: ShapeBatch, top: float, bot: flo
 			var sw := sidewalk(y)
 			if int(h) % 3 == 0:
 				var side_x := (e.x + 12.0 + fmod(h * 3.1, maxf(sw - 24.0, 8.0))) if int(h) % 2 == 0 else (e.y - 12.0 - fmod(h * 3.1, maxf(sw - 24.0, 8.0)))
-				var tr := Rect2(side_x, y, 6.0, 3.5)
-				c.rect(tr, TICKET_WHITE)
-				c.rect(Rect2(tr.position.x, tr.position.y, 2.0, tr.size.y), HOME_CLARET)
-				c.line(Vector2(tr.position.x + 3.0, tr.position.y + 1.0), Vector2(tr.position.x + 5.0, tr.position.y + 1.0), TICKET_BAR, 1.0)
+				JunkArt.draw(c, "ticket", Vector2(side_x, y), Vector2.from_angle(h))
 			if int(h * 2.3) % 7 == 2 and sw > 30.0:
 				var prog_x := (e.x + sw * 0.5) if int(h) % 2 == 0 else (e.y - sw * 0.5)
-				var pr := Rect2(prog_x - 4.0, y - 5.0, 8.0, 10.0)
-				c.rect(Rect2(pr.position + Vector2(1, 1), pr.size), Color(0, 0, 0, 0.15))
-				c.rect(Rect2(pr.position.x, pr.position.y, 4.0, pr.size.y), HOME_BLUE)
-				c.rect(Rect2(pr.position.x + 4.0, pr.position.y, 4.0, pr.size.y), HOME_CLARET)
-				c.rect(Rect2(pr.position.x + 1.0, pr.position.y + 2.0, 6.0, 1.5), STAR_WHITE)
+				JunkArt.draw(c, "programme", Vector2(prog_x, y), Vector2.from_angle(h * 1.7))
 			if int(h * 4.1) % 5 == 1:
 				var can_x := (e.x + sw + 16.0 + fmod(h * 5.7, 30.0)) if int(h) % 2 == 0 else (e.y - sw - 16.0 - fmod(h * 5.7, 30.0))
-				var can_col: Color = [CAN_RED, CAN_SILVER, CAN_GOLD, HOME_BLUE][int(h) % 4]
-				var cr := Rect2(can_x, y, 4.5, 8.0)
-				c.rect(Rect2(cr.position + Vector2(1, 1), cr.size), Color(0, 0, 0, 0.12))
-				c.polygon(_rr(cr, 1.5), can_col)
-				c.rect(Rect2(cr.position.x + 1.0, cr.position.y + 1.5, cr.size.x - 2.0, 2.0), Color(0.20, 0.20, 0.22))
+				JunkArt.draw(c, "can", Vector2(can_x, y), Vector2.from_angle(h * 2.3))
 			if int(h * 1.9) % 6 == 3:
 				var cup_x := (e.x + sw * 0.7) if int(h) % 2 == 1 else (e.y - sw * 0.7)
-				c.circle(Vector2(cup_x + 1.0, y + 1.0), 3.5, Color(0, 0, 0, 0.10))
-				c.circle(Vector2(cup_x, y), 3.5, CUP_PLASTIC)
-				c.circle(Vector2(cup_x, y), 2.2, Color(0.98, 0.98, 1.0, 0.8))
+				JunkArt.draw(c, "cup", Vector2(cup_x, y), Vector2.from_angle(h * 1.3))
 			if int(h) % 4 == 1 and sw > 20.0:
 				var kx := e.x + sw if int(h) % 2 == 0 else e.y - sw
 				for s in range(5):
@@ -971,8 +956,7 @@ static func _parcel(m: Node2D, c: ShapeBatch, k: int, side: float, y0: float, y1
 	if int(h) % 2 == 1:
 		var tp := Vector2(line + out * (320.0 + fmod(h * 4.0, 160.0)), mid)
 		c.circle(tp + Shade.light * 14.0, 34.0, SHADOW)
-		c.circle(tp, 34.0, Color(0.26, 0.40, 0.22))
-		c.circle(tp - Shade.light * 10.0, 20.0, Color(0.34, 0.48, 0.26))
+		Woods.crown(c, Woods.K.TOWN, tp, 34.0, int(h), true)
 	if y1 - y0 < PARCEL * 0.5:
 		return
 	# the party wall to the next parcel

@@ -1,5 +1,7 @@
 extends Node2D
 
+const JunkArt := preload("res://entities/junk_art.gd")
+
 # Loose junk that exists to be kicked. Dog, human, riders and the other dog
 # walkers all send it
 # skittering; it spins, slides and settles wherever physics leaves it,
@@ -8,8 +10,8 @@ extends Node2D
 # One script, several KINDS, because the fun is in the variety of heft: a
 # drink can rattles away twice as far as a cone, a rubbish sack barely
 # shifts and kills your momentum, a lost ball fairly flies. Same physics,
-# different mass and friction, and each one drawn so you can tell at a
-# glance how heavy it is going to feel.
+# different mass and friction, and each one drawn (entities/junk_art.gd) so you
+# can tell at a glance how heavy it is going to feel.
 
 var main: Node2D
 var dog: Node2D
@@ -20,6 +22,7 @@ var vel := Vector2.ZERO
 const SLEEP_DIST := 1250.0
 var spin := 0.0
 var kind := "cone"
+var art := "cone"               # which drawing of its kind (entities/junk_art.gd)
 # the chase sweeper's brooms: how often they have reached this (flung the
 # first time, swallowed the next), and how long a fling can still knock the
 # dog over
@@ -46,6 +49,11 @@ func setup(m: Node2D, d: Node2D, h: Node2D, knd := "cone") -> void:
 	human = h
 	kind = knd if KINDS.has(knd) else "cone"
 	rotation = randf() * TAU
+	# whose drink it was, from where it lies: the walk's random sequence is
+	# not to change with its colours
+	art = kind
+	if kind == "can":
+		art = ["can", "can_gold", "can", "can_blue"][int(absf(position.x * 0.7 + position.y * 1.3)) % 4]
 
 
 func _physics_process(delta: float) -> void:
@@ -111,81 +119,16 @@ func _kick_by(p: Vector2, v: Vector2, r: float) -> void:
 			main.on_junk_kicked(global_position, kind)
 
 
-# the stand-in canvas for this node's drawing, made fresh each _draw
-var _b: ShapeBatch
-
-
 func _draw() -> void:
-	# every draw call goes through a ShapeBatch standing in for the canvas: runs
-	# of shapes become one draw call, same pixels (systems/shape_batch.gd)
-	_b = ShapeBatch.new(self)
-	_draw_shapes()
-	_b.flush()
-
-
-func _draw_shapes() -> void:
-	var k: Dictionary = KINDS[kind]
-	var rr: float = float(k.r)
+	# The node turns as it is punted; the light does not. So the canvas is
+	# turned back, and the thing drawn lying the way the node points.
+	draw_set_transform(Vector2.ZERO, -rotation)
+	var b := ShapeBatch.new(self)
 	# a contact shadow, so it sits on the ground instead of floating. Heavier
 	# things get a bigger, darker one.
-	var heft: float = clampf(620.0 / float(k.drag), 0.35, 1.5)
-	main.contact_shadow(_b, Vector2.ZERO, rr * 1.05, 4.0 + rr * 0.35, 0.14 + 0.10 * heft)
-	match kind:
-		"can":
-			# a crushed drink can: bright metal, a dark rim, a pull tab
-			_b.draw_circle(Vector2.ZERO, rr, Color(0.78, 0.80, 0.83))
-			_b.draw_arc(Vector2.ZERO, rr * 0.72, 0, TAU, 10, Color(0.52, 0.55, 0.58), 2.0)
-			_b.draw_rect(Rect2(-rr * 0.9, -1.4, rr * 1.8, 2.8), Color(0.86, 0.24, 0.20))
-			_b.draw_circle(Vector2(rr * 0.3, -rr * 0.3), 1.4, Color(0.42, 0.44, 0.47))
-		"bottle":
-			# a plastic bottle on its side: body, neck, cap
-			_b.draw_rect(Rect2(-rr, -rr * 0.62, rr * 1.55, rr * 1.24), Color(0.62, 0.78, 0.80, 0.85))
-			_b.draw_rect(Rect2(rr * 0.55, -rr * 0.3, rr * 0.5, rr * 0.6), Color(0.68, 0.83, 0.85, 0.9))
-			_b.draw_circle(Vector2(rr * 1.1, 0.0), rr * 0.34, Color(0.30, 0.55, 0.85))
-			_b.draw_line(Vector2(-rr * 0.6, -rr * 0.5), Vector2(-rr * 0.6, rr * 0.5), Color(1, 1, 1, 0.35), 1.5)
-		"ball":
-			# a lost kids' ball, panelled so the spin reads
-			_b.draw_circle(Vector2.ZERO, rr, Color(0.90, 0.86, 0.78))
-			_b.draw_arc(Vector2.ZERO, rr * 0.98, 0.0, TAU, 14, Color(0.55, 0.52, 0.48), 1.2)
-			for i in range(3):
-				var a := TAU * float(i) / 3.0
-				_b.draw_line(Vector2.ZERO, Vector2.from_angle(a) * rr * 0.92, Color(0.40, 0.46, 0.62), 2.2)
-			_b.draw_circle(Vector2(-rr * 0.32, -rr * 0.34), rr * 0.26, Color(1, 1, 1, 0.45))
-		"sack":
-			# a tied rubbish sack: heavy, slumped, with a knot on top
-			_b.draw_circle(Vector2(0.0, rr * 0.16), rr, Color(0.17, 0.17, 0.20))
-			_b.draw_circle(Vector2(-rr * 0.3, -rr * 0.2), rr * 0.62, Color(0.24, 0.24, 0.28))
-			_b.draw_line(Vector2(-3.0, -rr * 0.9), Vector2(3.0, -rr * 1.25), Color(0.30, 0.30, 0.34), 3.0)
-			_b.draw_circle(Vector2(rr * 0.34, rr * 0.34), rr * 0.28, Color(0.12, 0.12, 0.15))
-		"crate":
-			# a wooden crate: slats and a visible rim, clearly a lump
-			_b.draw_rect(Rect2(-rr, -rr * 0.85, rr * 2.0, rr * 1.7), Color(0.55, 0.40, 0.24))
-			_b.draw_rect(Rect2(-rr, -rr * 0.85, rr * 2.0, rr * 1.7), Color(0.38, 0.27, 0.16), false, 2.0)
-			for s in range(3):
-				var sy := -rr * 0.5 + float(s) * rr * 0.5
-				_b.draw_line(Vector2(-rr * 0.92, sy), Vector2(rr * 0.92, sy), Color(0.40, 0.29, 0.17), 1.6)
-			_b.draw_rect(Rect2(-rr * 0.35, -rr * 0.3, rr * 0.7, rr * 0.6), Color(0.30, 0.22, 0.14, 0.5))
-		"wetfloor":
-			# the yellow folding wet-floor sign, seen from above: the two
-			# boards meeting at a ridge, a slipping figure on the face
-			_b.draw_rect(Rect2(-rr, -rr * 0.75, rr * 2.0, rr * 1.5), Color(0.98, 0.82, 0.16))
-			_b.draw_rect(Rect2(-rr, -rr * 0.75, rr * 2.0, rr * 1.5), Color(0.62, 0.50, 0.08), false, 1.5)
-			_b.draw_line(Vector2(-rr, 0.0), Vector2(rr, 0.0), Color(0.80, 0.64, 0.10), 2.0)
-			_b.draw_circle(Vector2(-rr * 0.2, rr * 0.28), 1.6, Color(0.12, 0.12, 0.12))
-			_b.draw_line(Vector2(-rr * 0.2, rr * 0.36), Vector2(rr * 0.25, rr * 0.55), Color(0.12, 0.12, 0.12), 1.4)
-			_b.draw_line(Vector2(rr * 0.25, rr * 0.55), Vector2(rr * 0.55, rr * 0.40), Color(0.12, 0.12, 0.12), 1.4)
-		_:
-			# The traffic cone, which from above is a bullseye: square base
-			# flange, then rings climbing to the tip, each one a little
-			# brighter, with the reflective collar in white. Concentric
-			# shading is the only way a cone reads as pointed from overhead.
-			_b.draw_rect(Rect2(-rr * 1.15, -rr * 1.15, rr * 2.3, rr * 2.3), Color(0.72, 0.36, 0.11))
-			_b.draw_rect(Rect2(-rr * 1.15, -rr * 1.15, rr * 2.3, rr * 2.3), Color(0.55, 0.27, 0.09), false, 1.5)
-			# the rings as one draw call instead of five (systems/shape_batch.gd)
-			var rings := ShapeBatch.new()
-			rings.circle(Vector2.ZERO, rr, Color(0.80, 0.40, 0.12))
-			rings.circle(Vector2(-rr * 0.05, -rr * 0.05), rr * 0.82, Color(0.94, 0.92, 0.86))
-			rings.circle(Vector2(-rr * 0.10, -rr * 0.10), rr * 0.60, Color(0.93, 0.52, 0.17))
-			rings.circle(Vector2(-rr * 0.15, -rr * 0.15), rr * 0.34, Color(0.99, 0.64, 0.26))
-			rings.circle(Vector2(-rr * 0.18, -rr * 0.18), rr * 0.16, Color(1.0, 0.78, 0.44))
-			rings.flush(_b)
+	var k: Dictionary = KINDS[kind]
+	var rr := float(k.r)
+	var heft := clampf(620.0 / float(k.drag), 0.35, 1.5)
+	main.contact_shadow(b, Vector2.ZERO, rr * 1.15, 3.0 + rr * 0.35, 0.14 + 0.10 * heft)
+	JunkArt.draw(b, art, Vector2.ZERO, Vector2.from_angle(rotation))
+	b.flush()

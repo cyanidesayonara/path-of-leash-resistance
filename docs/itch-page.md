@@ -249,6 +249,7 @@ what players saw go wrong there, the sound, and the looks.
 ```
 - Every sound effect is new. A bark is a bark now, in seven voices, and bumping into somebody, which used to make no sound at all, is a soft thump. The shrill bangs are gone.
 - All seven dogs, Tofu and everybody out on the walks are redrawn, and each dog has her own coat. Millie is drawn after the real Millie.
+- So are the people with dares, the squirrels, cats and birds, and the litter: the white cubes on the path turn out to be takeaway boxes. Every tree and street lamp is redrawn too, and none stands in the bike lane any more.
 - The stutter at the start of a walk is gone: the scenery is drawn once and kept. The leash is two to seven times quicker to work out.
 - People and dogs walk round things, not through them, and the leash catches on what you can see. El Gòtic's delivery van is solid at last, and its fountain holds the leash.
 - Her moods show as a small picture and one sign for where to go.

@@ -27,6 +27,8 @@ const SOFT_WEAR := true
 # the overhead culls to the camera and runs the trains: redrawn at 30 fps
 const OVERHEAD_FOLLOWS_CAMERA := true
 
+const Woods := preload("res://world/woods.gd")
+const JunkArt := preload("res://entities/junk_art.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const EventFeed := preload("res://hud/event_feed.gd")
@@ -1864,8 +1866,7 @@ static func _edge_picnic(b: ShapeBatch, top: float, bot: float) -> void:
 		while ty < s.y:
 			var tc := Vector2(fx + side * (40.0 + _h(ty) * 60.0), ty + 30.0)
 			b.circle(tc + Shade.light * 14.0, 30.0, Color(SHADOW, 0.3))
-			b.circle(tc, 30.0, Color(0.16, 0.34, 0.22))
-			b.circle(tc - Vector2(6.0, 6.0), 18.0, Color(0.24, 0.44, 0.26))
+			Woods.crown(b, Woods.K.HOLM if _h(ty + 3.0) < 0.6 else Woods.K.PINE, tc, 33.0, int(absf(ty)), true)
 			ty += 60.0
 		b.rect(Rect2(fx - 6.0, s.x, 12.0, s.y - s.x), Color(0.74, 0.70, 0.64))
 		b.rect(Rect2(fx - 6.0, s.x, 3.0, s.y - s.x), Color(0.86, 0.84, 0.78))
@@ -2950,16 +2951,7 @@ static func _festoons(m: Node2D, b: ShapeBatch, vt: float, vb: float, t_ms: floa
 
 static func _palm_crown(b: ShapeBatch, p: Vector2, r: float, seed_n: float) -> void:
 	b.coarse(p + Shade.light * (r * 0.9), r * 0.9, Color(SHADOW, 0.22))
-	for i in range(8):
-		var a := float(i) * TAU / 8.0 + seed_n
-		var dir := Vector2.from_angle(a)
-		var tip := p + dir * r
-		var n := dir.orthogonal() * 7.0
-		b.quad(p, p + dir * r * 0.5 + n, tip, p + dir * r * 0.5 - n, Color(0.20, 0.50, 0.30))
-		b.quad(p, p + dir * r * 0.5 + n * 0.5, tip - dir * 4.0, p + dir * r * 0.5, Color(0.36, 0.66, 0.36))
-		b.line(p, tip - dir * 3.0, Color(0.50, 0.72, 0.40), 1.2)
-	b.coarse(p, 7.0, Color(0.55, 0.40, 0.22))
-	b.coarse(p + Vector2(3.0, 2.0), 3.0, Color(0.42, 0.28, 0.14))
+	Woods.palm(b, p, r, seed_n)
 
 
 static func _jungle_crown(b: ShapeBatch, p: Vector2, r: float, seed_n: float) -> void:
@@ -3472,16 +3464,5 @@ static func draw_bollard(m: Node2D, wc: ShapeBatch, h) -> void:
 		wc.draw_arc(hp, 18.0, -PI / 2.0, -PI / 2.0 + TAU * h.progress / 0.8, 20, Color(1, 0.95, 0.7), 3.0)
 
 
-static func draw_snack(m: Node2D, wc: ShapeBatch, kp: Vector2) -> void:
-	m.contact_shadow(wc, kp, 12.0, 3.0, 0.20)
-	var kind := int(_h(kp.x * 0.1 + kp.y * 0.01) * 3.0)
-	if kind == 0:
-		wc.rect(Rect2(kp.x - 8.0, kp.y - 6.0, 16.0, 14.0), Color(0.92, 0.30, 0.28))
-		wc.circle(kp + Vector2(-3.0, -8.0), 3.0, Color(0.98, 0.94, 0.80))
-		wc.circle(kp + Vector2(3.0, -9.0), 3.0, Color(0.98, 0.94, 0.80))
-	elif kind == 1:
-		wc.capsule(kp + Vector2(-10.0, 0.0), kp + Vector2(10.0, -2.0), 3.5, Color(0.78, 0.52, 0.22))
-		wc.capsule(kp + Vector2(-8.0, 0.0), kp + Vector2(8.0, -1.5), 1.8, Color(0.92, 0.72, 0.36))
-	else:
-		wc.circle(kp, 7.0, Color(0.95, 0.55, 0.70))
-		wc.circle(kp + Vector2(-2.0, -2.0), 2.0, Color(1.0, 1.0, 1.0, 0.5))
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, ["popcorn", "churro", "floss"][int(_h(kp.x * 0.1 + kp.y * 0.01) * 3.0) % 3])

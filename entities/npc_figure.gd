@@ -12,6 +12,7 @@ extends RefCounted
 # every frame. Draws into the caller's ShapeBatch, so no draw call of its own.
 
 const HumanLook := preload("res://entities/human_appearance.gd")
+const Form := preload("res://entities/form.gd")
 const GameScript := preload("res://autoload/game.gd")
 
 const SHOE := Color(0.18, 0.16, 0.15)
@@ -70,8 +71,9 @@ static func person(c: ShapeBatch, at: Vector2, facing: Vector2, key: int, stride
 	for s: float in [-1.0, 1.0]:
 		var fwd := sw * s * 4.2 * step * size if walking else 0.6 * size
 		var foot := at + side * s * 3.0 * size + f * fwd
-		c.draw_line(at + side * s * 2.6 * size, foot, legs, 3.0 * size)
-		c.draw_colored_polygon(_oval(foot + f * 1.4 * size, 2.6 * size, 1.6 * size, f), SHOE)
+		HumanLook._draw_shoe(c, foot + f * 2.2 * size, f, 3.0 * size, 1.9 * size, SHOE)
+		c.draw_line(at + side * s * 2.6 * size, foot, Form.INK, 4.4 * size)
+		c.draw_line(at + side * s * 2.6 * size, foot, legs, 3.2 * size)
 	# arms, under the shoulders' edge
 	var sh_half := 7.2 * size
 	for s: float in [-1.0, 1.0]:
@@ -88,8 +90,7 @@ static func person(c: ShapeBatch, at: Vector2, facing: Vector2, key: int, stride
 				hand = at + (f * 9.0 + side * 3.0 * s) * size if s > 0.0 else at - f * 2.0 * size + side * s * 7.0 * size
 			_:
 				hand = shoulder + f * (-sw * s * 3.6 * size if walking else 0.4 * size) + side * s * 0.8 * size
-		c.draw_line(shoulder, hand, top.darkened(0.06), 2.8 * size)
-		c.draw_circle(hand, 1.7 * size, skin)
+		HumanLook._draw_arm(c, shoulder, shoulder.lerp(hand, 0.5) + side * s * 0.7 * size, hand, 3.1 * size, top, skin, 0.3)
 	HumanLook.draw_torso(c, at, f, Vector2(4.6, sh_half) * size, top)
 	HumanLook.draw_head(c, at + f * 0.8 * size, f, 4.4 * size, skin, hair, style,
 		String(o.get("headwear", "none")), o.get("headwear_col", Color.BLACK))

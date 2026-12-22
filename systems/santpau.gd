@@ -21,6 +21,7 @@ extends RefCounted
 const HOOKS := ["draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_performer", "is_lamp", "night_fronts", "on_bark", "surface", "tick", "tree_kind"]
 
 
+const Woods := preload("res://world/woods.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const Panot := preload("res://world/panot.gd")
@@ -178,7 +179,6 @@ const SAGE := Color(0.35, 0.46, 0.34)
 const LAVENDER := Color(0.55, 0.43, 0.73)
 const LAVENDER_LIT := Color(0.70, 0.58, 0.85)
 const ORANGE_FRUIT := Color(0.94, 0.52, 0.14)
-const ORANGE_LEAF := Color(0.23, 0.45, 0.21)
 
 const BRICK := Color(0.68, 0.31, 0.22)
 const BRICK_LIT := Color(0.78, 0.40, 0.29)
@@ -941,11 +941,7 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 		for dx: float in [-85.0, 85.0]:
 			var tp := Vector2(mid.x + dx, mid.y)
 			b.circle(tp + SUN * 5.0, 19.0, SHADOW)
-			b.circle(tp, 18.0, ORANGE_LEAF.darkened(0.18))
-			b.circle(tp - SUN * 2.5, 13.0, ORANGE_LEAF)
-			b.circle(tp + Vector2(-4.0, -3.0), 2.8, ORANGE_FRUIT)
-			b.circle(tp + Vector2(5.0, 2.5), 2.6, ORANGE_FRUIT)
-			b.circle(tp + Vector2(1.5, -6.0), 2.4, ORANGE_FRUIT)
+			Woods.crown(b, Woods.K.ORANGE, tp, 21.0, int(absf(tp.x)))
 
 	# Central octagonal Modernista tiled garden fountain
 	var fp := COURTYARD_FOUNTAIN

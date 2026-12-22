@@ -21,6 +21,8 @@ extends RefCounted
 #   gliding along the green cycle lane, ringing a cheerful bell ("ding-ding!").
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
+const Woods := preload("res://world/woods.gd")
+const JunkArt := preload("res://entities/junk_art.gd")
 const CityRoofs := preload("res://world/city_roofs.gd")
 const HOOKS := ["draw_bin", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "night_fronts", "on_bark", "surface", "tick", "tree_kind"]
 
@@ -418,8 +420,7 @@ static func _draw_poblenou_block(b: ShapeBatch, r: Rect2, side: float, k: int) -
 		# Rooftop olive bush in planter
 		var gp := Vector2(ter_r.end.x - 26.0, ter_r.get_center().y)
 		b.circle(gp + Shade.light * 4.0, 14.0, SHADOW)
-		b.circle(gp, 13.0, OLIVE_LEAF.darkened(0.12))
-		b.circle(gp - Shade.light * 3.0, 8.0, OLIVE_LEAF.lightened(0.14))
+		Woods.crown(b, Woods.K.OLIVE, gp, 14.0, int(absf(gp.y)), true)
 
 
 # --- ground layer: panot sidewalks, reclaimed asphalt & tactical urbanism ----
@@ -760,18 +761,7 @@ static func _draw_planter_olive(b: ShapeBatch, p: Vector2) -> void:
 	# Gnarled olive trunk and silvery-green Mediterranean olive canopy
 	b.circle(p + Vector2(1.0, 1.5), 7.0, OLIVE_TRUNK.darkened(0.25))
 	b.circle(p, 5.5, OLIVE_TRUNK)
-	for off: Vector2 in [
-		Vector2(-10.0, -6.0), Vector2(10.0, -5.0),
-		Vector2(-9.0, 8.0), Vector2(9.0, 7.0), Vector2(0.0, -11.0), Vector2(0.0, 10.0),
-	]:
-		b.circle(p + off + Shade.light * 2.0, 12.5, OLIVE_LEAF.darkened(0.20))
-	for off2: Vector2 in [
-		Vector2(0.0, 0.0), Vector2(-9.0, -6.0), Vector2(9.0, -5.0),
-		Vector2(-8.0, 7.0), Vector2(8.0, 6.0), Vector2(0.0, -10.0),
-	]:
-		b.circle(p + off2, 11.5, OLIVE_LEAF)
-	for lit_off: Vector2 in [Vector2(-7.0, -7.0), Vector2(2.0, -9.0), Vector2(-8.0, 2.0)]:
-		b.circle(p + lit_off, 7.5, OLIVE_LEAF.lightened(0.16))
+	Woods.crown(b, Woods.K.OLIVE, p, 24.0, int(absf(p.y)))
 	# Dark purple-black Arbequina olives glinting in the crown
 	for ol: Vector2 in [Vector2(-5.0, -3.0), Vector2(6.0, -2.0), Vector2(-2.0, 6.0)]:
 		b.circle(p + ol, 1.8, Color(0.22, 0.16, 0.24))
@@ -839,20 +829,8 @@ static func draw_fountain(m: Node2D, f: Vector2) -> void:
 	b.flush(m._wc)
 
 
-static func draw_snack(_m: Node2D, wc: Object, kp: Vector2) -> void:
-	var b := ShapeBatch.new()
-	b.circle(kp + Shade.light * 3.0, 10.0, SHADOW)
-	# Crumpled bakery wax paper napkin
-	b.polygon(PackedVector2Array([
-		kp + Vector2(-11.0, 2.0), kp + Vector2(-6.0, -9.0),
-		kp + Vector2(8.0, -7.0), kp + Vector2(11.0, 4.0), kp + Vector2(-1.0, 9.0),
-	]), Color(0.95, 0.92, 0.84))
-	# Two golden Poblenou fartons (glazed sweet pastries) with sugar glaze
-	b.line(kp + Vector2(-6.0, -3.0), kp + Vector2(5.0, -1.0), Color(0.78, 0.52, 0.22), 4.6)
-	b.line(kp + Vector2(-5.0, -3.2), kp + Vector2(3.0, -1.6), Color(0.98, 0.96, 0.92, 0.85), 2.0)
-	b.line(kp + Vector2(-5.0, 3.0), kp + Vector2(6.0, 5.0), Color(0.74, 0.48, 0.20), 4.4)
-	b.line(kp + Vector2(-3.5, 2.8), kp + Vector2(4.0, 4.2), Color(0.98, 0.96, 0.92, 0.85), 1.8)
-	b.flush(wc)
+static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
+	JunkArt.snack(m, wc, kp, "farton")
 
 
 # --- live pass: un-taken artisan horchata prize & El Patí de Càrrega ---------
