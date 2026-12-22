@@ -392,6 +392,12 @@ standard as the rest of the game.
 
 ## Next: finish and ship
 
+2. **v1.87 (2026-12-22):** Tagged on `7f9fc95e`; the full run passed first
+   time. On itch (both channels), submitted to the Store the same day (in
+   certification, publishes on pass), CrazyGames files handed to Santtu with
+   the three covers. The CrazyGames build's first load is 47.8 MiB (50.1 MB
+   in thousands) against their 50 MB: the next thing added there has to make
+   room first.
 3. **v1.86, polish only (2026-12-15/16):** the third review,
    `docs/grand-review-3.md`. Two rounds of the walk bot on every walk with
    seven odd routes (`--route=`), and the new boss bot (`tools/boss_bot.gd`)
