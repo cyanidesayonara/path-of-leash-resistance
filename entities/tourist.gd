@@ -2,6 +2,7 @@ extends Node2D
 
 const Solids := preload("res://systems/solids.gd")
 const HumanLook := preload("res://entities/human_appearance.gd")
+const Things := preload("res://entities/things.gd")
 
 # One of La Rambla's or El Mosaic's crowd: a tourist ambling up or down the
 # promenade, stopping now and then for a photo; or, at El Mosaic, standing in
@@ -231,27 +232,16 @@ func _draw() -> void:
 	var skin: Color = SKINS[k % SKINS.size()]
 	var c0 := Vector2(0, bob)
 	for sg: float in [-1.0, 1.0]:
-		b.polygon(HumanLook._disc_points(c0 + fwd.orthogonal() * 4.5 * sg + fwd * 3.0, Vector2(4.0, 3.0), fwd),
-			Color(0.24, 0.22, 0.24))
+		var swing := sin(t * 7.0 + lane_x) * sg * 3.0 if photo_t <= 0.0 and mode == "amble" else 0.0
+		HumanLook._draw_shoe(b, c0 + fwd.orthogonal() * 4.6 * sg + fwd * (6.0 + swing), fwd, 4.8, 3.0, Color(0.30, 0.27, 0.28))
 	HumanLook.draw_torso(b, c0, fwd, Vector2(9.0, 11.5), dress["shirt"], bool(dress["coat"]), dress["scarf"])
+	_draw_holding(b, c0, fwd, dress, skin)
 	HumanLook.draw_head(b, c0 + fwd * 3.0, fwd, 6.4, skin, hair, ["short", "long", "curly", "bun", "short"][k % 5],
 		String(dress["headwear"]), dress["headwear_col"])
 	if String(dress["eyewear"]) == "sunglasses":
 		var sd := fwd.orthogonal()
 		b.circle(c0 + fwd * 7.2 + sd * 2.3, 1.7, Color(0.08, 0.08, 0.1))
 		b.circle(c0 + fwd * 7.2 - sd * 2.3, 1.7, Color(0.08, 0.08, 0.1))
-	match look:
-		"map":
-			var mp := fwd * 10.0 + Vector2(0.0, bob)
-			b.rect(Rect2(mp.x - 8.0, mp.y - 4.0, 16.0, 8.0), Color(0.95, 0.93, 0.85))
-			b.line(mp + Vector2(-2, -4), mp + Vector2(-2, 4), Color(0.6, 0.7, 0.8), 1.0)
-		"camera":
-			var cp := fwd * 11.0 + Vector2(0.0, bob)
-			b.rect(Rect2(cp.x - 4.0, cp.y - 3.0, 8.0, 6.0), Color(0.12, 0.12, 0.14))
-		"stick":
-			var tip := fwd * (26.0 if photo_t > 0.0 else 14.0) + fwd.orthogonal() * 8.0
-			b.line(fwd.orthogonal() * 4.0, tip, Color(0.3, 0.3, 0.32), 1.5)
-			b.rect(Rect2(tip.x - 3.0, tip.y - 2.0, 6.0, 4.0), Color(0.1, 0.1, 0.12))
 	var _ml := Engine.get_main_loop()
 	var _gm: Node = _ml.root.get_node_or_null("Game") if _ml != null and _ml is SceneTree else null
 	var flashes_on := true if _gm == null else bool(_gm.flashes)
@@ -263,3 +253,48 @@ func _draw() -> void:
 	if cheer_t > 0.0 and fmod(t, 0.3) < 0.15:
 		draw_line(Vector2(-10, -8), Vector2(-4, -12), Color(1, 1, 1, 0.8), 1.5)
 		draw_line(Vector2(10, -8), Vector2(4, -12), Color(1, 1, 1, 0.8), 1.5)
+
+
+# What they have in their hands, held out in front of the chest: drawn before
+# the head, so nobody wears their map for a hat.
+func _draw_holding(b: ShapeBatch, c0: Vector2, fwd: Vector2, dress: Dictionary, skin: Color) -> void:
+	var side := fwd.orthogonal()
+	var up := photo_t > 0.0
+	var hands: Array[Vector2] = []
+	match look:
+		"map":
+			# the free one from the tourist office, unfolded in both hands
+			var at := c0 + fwd * 16.5
+			for e: float in [-1.0, 1.0]:
+				for k in range(2):
+					var mid := at + side * e * (2.9 + float(k) * 5.6)
+					Things.card(b, Things.bar(mid, side, 5.6, 11.0), Color(0.98, 0.96, 0.88) if (k == 0) == (e > 0.0) else Color(0.88, 0.88, 0.82), 0.7)
+			b.line(at - side * 10.0 - fwd * 2.0, at + side * 9.6 + fwd * 3.0, Color(0.98, 0.72, 0.22), 1.5)
+			b.line(at - side * 6.0 + fwd * 4.6, at + side * 3.0 - fwd * 4.6, Color(0.42, 0.66, 0.86), 1.3)
+			b.line(at + side * 4.0 - fwd * 4.6, at + side * 8.0 + fwd * 4.4, Color(0.42, 0.66, 0.86), 1.1)
+			b.polygon(Things.oval(at - side * 6.4 - fwd * 2.0, Vector2(2.0, 1.6), fwd, 9), Color(0.48, 0.74, 0.42))
+			b.circle(at + side * 1.8, 1.4, Color(0.90, 0.22, 0.24))
+			hands = [at - side * 11.0 - fwd * 3.0, at + side * 11.0 - fwd * 3.0]
+		"camera":
+			# up at the eye for the photo, at the chest on the way
+			var at := c0 + fwd * (18.0 if up else 14.5)
+			Things.turned(b, at + fwd * 2.0, fwd, [[0.0, 2.4], [4.6, 2.9]], Color(0.24, 0.25, 0.29), 0.2, 0.7)
+			b.polygon(Things.oval(at + fwd * 7.4, Vector2(0.8, 2.1), fwd, 9), Color(0.52, 0.76, 0.96))
+			Things.box(b, at, side, 11.0, 6.4, Color(0.22, 0.22, 0.26), 0.9, 0.0)
+			b.line(at - side * 4.6 - fwd * 1.0, at + side * 4.6 - fwd * 1.0, Color(0.74, 0.76, 0.80), 1.2)
+			for e: float in [-1.0, 1.0]:
+				b.line(c0 + fwd * 2.0 + side * e * 5.0, at + side * e * 4.6 - fwd * 2.0, Color(0.78, 0.26, 0.24), 1.1)
+			hands = [at - side * 6.0 - fwd * 0.6, at + side * 6.0 - fwd * 0.6]
+		_:
+			# the selfie stick, run out for the photo, the phone looking back
+			var grip := c0 + fwd * 11.0 + side * 9.0
+			var tip := c0 + fwd * (30.0 if up else 19.0) + side * 7.0
+			Things.rod(b, grip - fwd * 3.0, tip, 1.5, Color(0.40, 0.41, 0.46), 0.6)
+			Things.box(b, tip, side, 11.0, 4.6, Color(0.16, 0.16, 0.20), 0.6, 0.0)
+			b.line(tip - side * 4.0 - fwd * 1.0, tip + side * 4.0 - fwd * 1.0, Color(0.60, 0.84, 0.98), 1.4)
+			hands = [c0 + fwd * 7.0 - side * 13.0, grip]
+	for k in range(2):
+		var s := -1.0 if k == 0 else 1.0
+		var from := c0 + fwd * 2.4 + side * s * 8.2
+		HumanLook._draw_arm(b, from, from.lerp(hands[k], 0.48) + side * s * 2.4, hands[k], 4.4, dress["shirt"], skin,
+			0.80 if bool(dress["coat"]) else 0.12)

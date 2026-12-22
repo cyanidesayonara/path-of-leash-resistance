@@ -11,6 +11,7 @@ extends RefCounted
 const HOOKS := ["cam_lean", "draw_bollard", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "hush_banner", "idle_status", "on_bark", "surface", "tick", "urgent_status"]
 
 
+const CritterArt := preload("res://entities/critter_art.gd")
 const Letters := preload("res://world/sign_letters.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -713,10 +714,8 @@ static func _draw_mooring_bollard(wc: ShapeBatch, p: Vector2) -> void:
 static func _draw_gull(wc: ShapeBatch, p: Vector2, t: float) -> void:
 	var bob := sin(t * 3.0 + p.x) * 1.5
 	var gp := p + Vector2(0.0, bob)
-	wc.circle(p + Shade.light * 4.0, 4.0, SHADOW)
-	wc.circle(gp, 4.5, Color(0.95, 0.95, 0.95))
-	wc.line(gp + Vector2(-3.0, 1.0), gp + Vector2(3.0, 1.0), Color(0.60, 0.65, 0.70), 2.5)
-	wc.line(gp + Vector2(3.0, -1.0), gp + Vector2(7.0, -0.5), Color(0.96, 0.75, 0.15), 1.8)
+	wc.circle(p + Shade.light * 4.0, 7.0, SHADOW)
+	CritterArt.bird_stood(wc, "gull", gp, Vector2.from_angle(sin(p.x * 3.1 + p.y) * 2.6), t * 3.0 + p.x)
 
 
 # wings spread from above and beating as in entities/pigeon.gd; the shadow
@@ -724,18 +723,8 @@ static func _draw_gull(wc: ShapeBatch, p: Vector2, t: float) -> void:
 static func _draw_gull_flying(wc: ShapeBatch, spot: Vector2, dir: Vector2, up: float, anim: float) -> void:
 	var gp := spot + dir * GULL_FLY_SPEED * up
 	var lift := minf(1.0, up / GULL_FLY_SECS)
-	wc.circle(spot + dir * GULL_FLY_SPEED * up * 0.6 + Shade.light * (4.0 + 26.0 * lift), 4.0 * (1.0 - 0.5 * lift), SHADOW)
-	var side := dir.orthogonal()
-	var flap := sin(anim * 24.0)
-	var s := 1.55
-	for sd: float in [-1.0, 1.0]:
-		var root := gp + side * sd * 2.0 * s
-		var wtip := gp + side * sd * (9.0 + flap * 3.0) * s - dir * (2.0 + flap) * s
-		wc.polygon(PackedVector2Array([root + dir * 2.5 * s, wtip, root - dir * 3.0 * s]), Color(0.72, 0.75, 0.80))
-		wc.polygon(PackedVector2Array([wtip, wtip.lerp(root + dir * 2.5 * s, 0.3), wtip.lerp(root - dir * 3.0 * s, 0.3)]), Color(0.12, 0.12, 0.14))
-	wc.circle(gp, 4.5, Color(0.95, 0.95, 0.95))
-	wc.circle(gp + dir * 6.0, 3.0, Color(0.98, 0.98, 0.97))
-	wc.line(gp + dir * 8.5, gp + dir * 12.0, Color(0.96, 0.75, 0.15), 1.8)
+	wc.circle(spot + dir * GULL_FLY_SPEED * up * 0.6 + Shade.light * (4.0 + 26.0 * lift), 7.0 * (1.0 - 0.5 * lift), SHADOW)
+	CritterArt.bird_flying(wc, "gull", gp, dir, sin(anim * 24.0))
 
 
 # Plaça del Far: the pier's head, the harbor all round it, and the green

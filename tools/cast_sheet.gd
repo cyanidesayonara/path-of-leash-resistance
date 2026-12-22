@@ -3,8 +3,7 @@ extends SceneTree
 # Every dare-giver and every small animal on one sheet, large, to judge a
 # change to how they are drawn side by side:
 #   godot --rendering-method gl_compatibility --path . --script res://tools/cast_sheet.gd -- OUT.png [givers|critters] [ZOOM]
-# Each is the real one, set up as a walk would and frozen. The bottom right
-# corner of a critter's cell shows it at about the size it is played at.
+# Each is the real one, set up as a walk would and frozen.
 
 const ORIGIN := Vector2(-3200.0, -4000.0)   # off the walk: nothing else draws here
 
@@ -17,7 +16,10 @@ class Backdrop:
 	func _draw() -> void:
 		draw_rect(rect, Color(0.62, 0.60, 0.55))
 		for l: Array in labels:
-			draw_string(ThemeDB.fallback_font, l[0], String(l[1]), HORIZONTAL_ALIGNMENT_LEFT, -1.0, int(l[2]), Color(0.12, 0.11, 0.10))
+			# set large and shrunk, so the zoom does not blur it
+			draw_set_transform(l[0], 0.0, Vector2.ONE / 6.0)
+			draw_string(ThemeDB.fallback_font, Vector2.ZERO, String(l[1]), HORIZONTAL_ALIGNMENT_LEFT, -1.0, int(l[2]) * 6, Color(0.12, 0.11, 0.10))
+			draw_set_transform(Vector2.ZERO)
 
 
 func _initialize() -> void:
@@ -85,6 +87,14 @@ func _run() -> void:
 			wc.setup(m, m.dog, 1.0)
 			wc.arch = a
 			i += 1
+		for held: String in ["map", "camera", "stick"]:
+			for up: bool in [false, true]:
+				var tr: Node2D = put.call("res://entities/tourist.gd", "tourist " + held, i)
+				tr.setup(m, m.rng if "rng" in m else RandomNumberGenerator.new(), at.call(i), 1.0)
+				tr.position = at.call(i)
+				tr.look = held
+				tr.photo_t = 1.5 if up else 0.0
+				i += 1
 	else:
 		var script: GDScript = load("res://entities/challenger.gd")
 		var seen: Array = ["kid"]
