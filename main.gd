@@ -345,6 +345,8 @@ var cam: Camera2D
 
 var poles: Array[Vector2] = []
 var rope_radii := PackedFloat32Array()
+# the poles that move (a boss's legs), by index (leash.roaming)
+var rope_roaming: Array[int] = []
 var rope_soft: Array[Vector2] = []
 # Solid outlines the strap must go around: stalls, vans, benches, the train.
 var rope_rects: Array[Rect2] = []
@@ -9466,6 +9468,7 @@ func _make_pair(start: Vector2, direction: Vector2, activate := true) -> Node2D:
 	pair.set_script(load("res://entities/otherpair.gd"))
 	pair.setup(self, dog, poles, start, direction)
 	pair.leash.pole_radii = rope_radii
+	pair.leash.roaming = rope_roaming
 	pair.leash.furniture_poles = _furniture_wrap_poles()
 	pair.leash.rope_rects = rope_rects
 	if not pair.configure_route(
@@ -12931,6 +12934,7 @@ func _draw_besos_post(c: Object, h: Dictionary) -> void:
 # El Besòs's river (systems/besos.gd); tests ask main
 func _draw_besos(vt: float, vb: float) -> void:
 	Besos.draw_river(self, vt, vb)
+	Besos.draw_moving_ground(self, _wc, vt, vb)
 
 
 # Sections of the world pass that do not move - the furniture, a hall's stalls,
@@ -13003,11 +13007,16 @@ func _draw_ground(top: float, bottom: float, ctop: float, vt: float, vb: float) 
 		_ground_live = AnimClock.reads != reads
 	if _ground_live or ground_layer == null:
 		_draw_cross_section(top, bottom, ctop, vt, vb)
+		if walk_mod != null and walk_mod.has_method("draw_moving_ground"):
+			walk_mod.draw_moving_ground(self, _wc, vt, vb)
 		return
 	if not ground_layer.on:
 		_ground_args = [top, bottom, ctop]
 		ground_layer.on = true
 		ground_layer.tick()
+	# what moves on it: a sea's waves, a river's reeds
+	if walk_mod != null and walk_mod.has_method("draw_moving_ground"):
+		walk_mod.draw_moving_ground(self, _wc, vt, vb)
 
 
 # the ground canvas's picture (world/ground_layer.gd draws it through this)

@@ -10,7 +10,7 @@ extends RefCounted
 # Gossos where she goes off the leash into the surf.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bin", "draw_cross_section", "draw_edge_layer", "draw_espigo", "draw_overhead", "rider_lane", "surface", "takes_prints"]
+const HOOKS := ["draw_bin", "draw_cross_section", "draw_edge_layer", "draw_espigo", "draw_moving_ground", "draw_overhead", "rider_lane", "surface", "takes_prints"]
 
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -32,27 +32,31 @@ static func draw_edge_layer(_m: Node2D, _c: Object, _vt: float, _vb: float) -> v
 	pass
 
 
-static func draw_cross_section(m: Node2D, wc: ShapeBatch, top: float, bottom: float, ctop: float, vt: float, vb: float) -> void:
+static func draw_cross_section(m: Node2D, wc: ShapeBatch, _top: float, bottom: float, ctop: float, vt: float, vb: float) -> void:
 	var ftop: float = m.GATE_Y - 30.0
 	# Mediterranean sea, shallows, wet sand, foam and shells along the shore
 	wc.draw_rect(Rect2(-400.0, ctop, 630.0, bottom - ctop), m.BEACH_SEA_DEEP)
 	wc.draw_rect(Rect2(m.BEACH_GATE_SHORE_X - m.BEACH_SHALLOW_W, ctop, m.BEACH_SHALLOW_W, bottom - ctop), m.BEACH_SEA_SHALLOW)
-	var wt := AnimClock.msec() / 1000.0
-	var fy := top + 40.0
-	while fy < bottom:
-		if fy > vt and fy < vb:
-			wc.draw_line(Vector2(72.0 + sin(fy * 0.011 + wt * 1.5) * 9.0, fy), Vector2(84.0 + sin(fy * 0.013 + wt * 1.5) * 9.0, fy + 70.0), Color(1, 1, 1, 0.25), 3.0)
-		fy += 150.0
 	wc.draw_rect(Rect2(230.0, ftop, 150.0, bottom - ftop), m.BEACH_SAND)
 	wc.draw_rect(Rect2(m.BEACH_GATE_SHORE_X, ftop, m.BEACH_WET_W, bottom - ftop), m.BEACH_WET)
-	var foam := ShapeBatch.new()
-	var fmy := maxf(ftop, vt - fmod(vt, 52.0) - 52.0)
-	while fmy < minf(bottom, vb + 52.0):
-		var fmx: float = m.BEACH_GATE_SHORE_X + 4.0 + sin(fmy * 0.02 + wt * 1.4) * 4.0
-		var fml := 30.0 + 14.0 * (0.5 + 0.5 * sin(fmy * 0.037))
-		foam.line(Vector2(fmx, fmy), Vector2(fmx - 2.0, fmy + fml), Color(1, 1, 1, 0.26), 3.0)
-		fmy += 52.0
-	foam.flush(wc)
+	_rocks(m, wc, vt, vb)
+	_promenade(m, bottom, ctop, vt, vb)
+	_landmarks(m, vt, vb)
+	_promenade_sand(m, bottom, vt, vb)
+
+
+# What moves on that ground, over the picture of it: the sea and its foam, the
+# rocks they run under, and the surfer.
+static func draw_moving_ground(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
+	var b := ShapeBatch.new()
+	Passeig._sea_moving(m, b, vt, vb, false)
+	b.flush(wc)
+	_rocks(m, wc, vt, vb)
+	if m.surfer != null:
+		m.surfer.draw(m, wc, vt, vb)
+
+
+static func _rocks(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 	# the breakwater across the water, at the gate line only
 	if m.GATE_Y - 30.0 > vt - 60.0 and m.GATE_Y - 30.0 < vb + 60.0:
 		m._draw_espigo(wc)
@@ -63,10 +67,6 @@ static func draw_cross_section(m: Node2D, wc: ShapeBatch, top: float, bottom: fl
 		if gy0 > vt - 80.0 and gy0 < vb + 80.0:
 			_rock_run(bg, Vector2(-130.0, gy0), Vector2(270.0, gy0), 11.0, sh, int(gy0))
 	bg.flush(wc)
-	# the land beside it never moves: recorded, with what does move between
-	m._draw_section("promenade", [], vt, vb, func(lo: float, hi: float) -> void: _promenade(m, bottom, ctop, lo, hi))
-	_landmarks(m, vt, vb)
-	m._draw_section("promenade sand", [], vt, vb, func(lo: float, hi: float) -> void: _promenade_sand(m, bottom, lo, hi))
 
 
 # the deck, the skate lane, the esplanade and the blocks' roofs
@@ -209,8 +209,6 @@ static func _landmarks(m: Node2D, vt: float, vb: float) -> void:
 			m._draw_beach_shower(m._wc, sp)
 	if tw.y > vt - 120.0 and tw.y < vb + 80.0:
 		m._draw_lifeguard_tower(m._wc, tw, true, false)
-	if m.surfer != null:
-		m.surfer.draw(m, m._wc, vt, vb)
 
 
 static func draw_overhead(m: Node2D, c: CanvasItem) -> void:

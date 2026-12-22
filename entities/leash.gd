@@ -117,6 +117,9 @@ var furniture_poles: Array[Vector2] = []
 # The circle samples still provide the grip; these stop the strap resting in
 # the hollow those circles leave inside the body.
 var rope_rects: Array[Rect2] = []
+# those within RECT_NEAR of the rope, gathered as it ticks
+var _near_rects: Array[Rect2] = []
+const RECT_NEAR := 140.0
 # poles typed once and cached, parallel to `poles`. Recovering a pole's kind by
 # scanning furniture_poles with a distance match EVERY frame cost more than the
 # collision it fed, and matching identity by proximity was fragile besides.
@@ -126,6 +129,7 @@ var _kinds_stamp := -1
 var _obs_pos := PackedVector2Array()
 var _obs_kind := PackedInt32Array()
 var _obs_rad := PackedFloat32Array()
+var _obs_reach := PackedFloat32Array()    # its radius and a pixel, for the quick test
 var _obs_custom_radius := false
 # obstacles within BEND_BERTH of the rope's box, which no bent joint may be
 # within BEND_NEAR of
@@ -216,14 +220,65 @@ func _ensure_pole_kinds() -> void:
 	if pole_kinds.size() == poles.size() and _kinds_stamp == furniture_poles.size():
 		return
 	pole_kinds.resize(poles.size())
+	# furniture by the pixel it stands on: every pole against every table was
+	# half a million distances for each walker who turned up in El Mercat
+	var at := {}
+	for f in furniture_poles:
+		var c := Vector2i(f.floor())
+		if at.has(c):
+			at[c].append(f)
+		else:
+			at[c] = [f]
 	for i in range(poles.size()):
+		var p: Vector2 = poles[i]
 		var code := K_POLE
-		for f in furniture_poles:
-			if f.distance_squared_to(poles[i]) < 0.25:
-				code = K_FURNITURE
-				break
+		var pc := Vector2i(p.floor())
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				for f: Vector2 in at.get(pc + Vector2i(dx, dy), []):
+					if f.distance_squared_to(p) < 0.25:
+						code = K_FURNITURE
 		pole_kinds[i] = code
 	_kinds_stamp = furniture_poles.size()
+
+
+# The poles that may be near a rope between y0 and y1, by index and in order.
+# A walk has hundreds and each rope asked about every one, every frame, so
+# they are sorted once into bands down the walk, shared by every rope on the
+# same list. The poles that move (a boss's legs) are in `roaming` and always
+# asked about; one that is taken away is read where it is now.
+const POLE_BAND := 160.0
+const POLE_BANDS_FROM := 48     # poles, below which asking all of them is quicker
+var roaming: Array[int] = []
+static var _band_poles: Array[Vector2] = []
+static var _band_n := -1
+static var _bands := {}
+
+
+func _poles_between(y0: float, y1: float) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var n := poles.size()
+	if n < POLE_BANDS_FROM:
+		for i in range(n):
+			out.append(i)
+		return out
+	if _band_n != n or not is_same(_band_poles, poles):
+		_band_poles = poles
+		_band_n = n
+		_bands.clear()
+		for i in range(n):
+			var k := int(floorf(poles[i].y / POLE_BAND))
+			var band: PackedInt32Array = _bands.get(k, PackedInt32Array())
+			band.append(i)
+			_bands[k] = band
+	for k in range(int(floorf(y0 / POLE_BAND)), int(floorf(y1 / POLE_BAND)) + 1):
+		if _bands.has(k):
+			out.append_array(_bands[k])
+	for i in roaming:
+		if i < n and not out.has(i):
+			out.append(i)
+	out.sort()
+	return out
 
 
 func setup(d: Node2D, h: Node2D, pole_list: Array[Vector2], max_len: float, straight := false) -> void:
@@ -307,8 +362,20 @@ func _lay_arc(a: Vector2, b: Vector2, n: Vector2) -> void:
 func _laid_clear() -> bool:
 	var radii_ok := pole_radii.size() == poles.size()
 	var loop := PackedVector2Array(pts)
+	# nothing outside the rope's own box, by its widest berth, can touch it or
+	# lie in its loop
+	var box := Rect2(pts[0], Vector2.ZERO)
+	for i in range(1, N):
+		box = box.expand(pts[i])
+	var widest := POLE_PAD
+	if radii_ok:
+		for rad in pole_radii:
+			widest = maxf(widest, rad)
+	box = box.grow(widest + 6.0)
 	for k in range(poles.size()):
 		var q: Vector2 = poles[k]
+		if not box.has_point(q):
+			continue
 		var rr := (pole_radii[k] if radii_ok else POLE_PAD) + 4.0
 		if Geometry2D.is_point_in_polygon(q, loop):
 			return false
@@ -316,6 +383,8 @@ func _laid_clear() -> bool:
 			if pts[i].distance_squared_to(q) < rr * rr:
 				return false
 	for q: Vector2 in furniture_poles:
+		if not box.has_point(q):
+			continue
 		var rf := POLE_PAD + 4.0
 		if Geometry2D.is_point_in_polygon(q, loop):
 			return false
@@ -370,7 +439,7 @@ func tick(delta: float) -> void:
 	_obs_custom_radius = false
 	_ensure_pole_kinds()
 	_bend_obs.clear()
-	for pi in range(poles.size()):
+	for pi in _poles_between(rt - BEND_BERTH, rb + BEND_BERTH):
 		if lifted and pole_kinds[pi] == K_FURNITURE:
 			continue
 		var npl: Vector2 = poles[pi]
@@ -392,7 +461,17 @@ func tick(delta: float) -> void:
 				_obs_pos.append(dob)
 				_obs_kind.append(K_DYNAMIC)
 				_obs_rad.append(POLE_PAD)
+	# and the blocks: the solver asks about each of them for every segment,
+	# every pass, so only those the rope could reach this frame
+	_near_rects.clear()
+	var reach_box := Rect2(rl, rt, rr - rl, rb - rt).grow(RECT_NEAR)
+	for rc in rope_rects:
+		if reach_box.intersects(rc, true):
+			_near_rects.append(rc)
 	var obs_n := _obs_pos.size()
+	_obs_reach.resize(obs_n)
+	for k in range(obs_n):
+		_obs_reach[k] = (_obs_rad[k] if _obs_custom_radius else POLE_PAD) + 1.0
 	# which obstacle each rope point ended up against: -1 for none. An int per
 	# point, allocated once, replaces a Dictionary of Dictionaries per frame.
 	if _touch.size() != N:
@@ -439,7 +518,7 @@ func tick(delta: float) -> void:
 		# The circle outline leaves a hollow. A segment that still meets a
 		# solid rect is put just outside it, so the strap cannot rest across
 		# a stall and haul a body into the face.
-		if not rope_rects.is_empty() and not lifted:
+		if not _near_rects.is_empty() and not lifted:
 			_expel_rects(false)
 	contacts = 0
 	static_contacts = 0
@@ -501,7 +580,7 @@ func tick(delta: float) -> void:
 	# Slip slides a contact toward the straight chord, which is through the
 	# body. Put back anything that re-entered, without turning the correction
 	# into a fling.
-	if not rope_rects.is_empty() and not lifted:
+	if not _near_rects.is_empty() and not lifted:
 		for _pass in range(6):
 			if not _expel_rects(true):
 				break
@@ -546,17 +625,22 @@ func _bend(seg: float) -> void:
 
 
 func _collide_circles(obs_n: int) -> void:
+	# This is the solver's innermost loop: where posts stand in rows (the
+	# Ronda's rails, Tarragona's balcony) forty of them are asked about for
+	# every segment, every pass, and nearly all are nowhere near it. So the
+	# segment's bounds are worked out once, and again only when it is pushed.
 	for i in range(N - 1):
 		var sa: Vector2 = pts[i]
 		var sb: Vector2 = pts[i + 1]
+		var lo := sa.min(sb)
+		var hi := sa.max(sb)
 		for oi in range(obs_n):
 			var pl: Vector2 = _obs_pos[oi]
-			var radius := _obs_rad[oi] if _obs_custom_radius else POLE_PAD
-			var reach := radius + 1.0
-			if pl.x + reach < minf(sa.x, sb.x) or pl.x - reach > maxf(sa.x, sb.x) \
-					or pl.y + reach < minf(sa.y, sb.y) or pl.y - reach > maxf(sa.y, sb.y):
+			var reach := _obs_reach[oi]
+			if pl.x + reach < lo.x or pl.x - reach > hi.x or pl.y + reach < lo.y or pl.y - reach > hi.y:
 				continue
-			# _closest_on_segment, inlined: this is the solver's innermost loop
+			var radius := _obs_rad[oi] if _obs_custom_radius else POLE_PAD
+			# _closest_on_segment, inlined
 			var cp := sa
 			var ab := sb - sa
 			var l2 := ab.length_squared()
@@ -574,6 +658,8 @@ func _collide_circles(obs_n: int) -> void:
 					sb += push
 					pts[i + 1] = sb
 					_touch[i + 1] = oi
+				lo = sa.min(sb)
+				hi = sa.max(sb)
 
 
 # Move a free rope point onto the exit side of a rect. Endpoints stay pinned.
@@ -647,7 +733,7 @@ func _corner_off(end: int, other: int, rect: Rect2, kill_velocity: bool) -> bool
 
 # True if a segment was moved. `horizontal` exits left/right; otherwise up/down.
 func _expel_rects(kill_velocity: bool) -> bool:
-	var n := rope_rects.size()
+	var n := _near_rects.size()
 	if n == 0:
 		return false
 	var moved := false
@@ -655,7 +741,7 @@ func _expel_rects(kill_velocity: bool) -> bool:
 		var a: Vector2 = pts[i]
 		var b: Vector2 = pts[i + 1]
 		for ri in range(n):
-			var rect: Rect2 = rope_rects[ri]
+			var rect: Rect2 = _near_rects[ri]
 			if rect.position.x > maxf(a.x, b.x) + RECT_CLEAR or rect.end.x < minf(a.x, b.x) - RECT_CLEAR:
 				continue
 			if rect.position.y > maxf(a.y, b.y) + RECT_CLEAR or rect.end.y < minf(a.y, b.y) - RECT_CLEAR:
@@ -988,8 +1074,8 @@ func visible_path() -> PackedVector2Array:
 					or _closest_on_segment(mid, b, pl).distance_to(pl) < radius:
 				clear = false
 				break
-		if clear and not rope_rects.is_empty():
-			for rect in rope_rects:
+		if clear and not _near_rects.is_empty():
+			for rect in _near_rects:
 				if _segment_hits_rect(a, mid, rect) or _segment_hits_rect(mid, b, rect):
 					clear = false
 					break

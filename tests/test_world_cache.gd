@@ -168,12 +168,19 @@ func _run() -> void:
 	m.queue_free()
 	await process_frame
 
-	# a walk whose cross-section animates
-	m = await _load("llevant")
-	var on_main := _ground(m)
-	_check(m._ground_live and not on_main._points.is_empty(), "Llevant's cross-section reads the clock, so the world pass draws it")
-	m.queue_free()
-	await process_frame
+	# a walk with water: its ground is kept too, and only what moves is drawn
+	# with the world (draw_moving_ground)
+	for walk: String in ["llevant", "beach", "besos"]:
+		m = await _load(walk)
+		var on_main := _ground(m)
+		var whole := ShapeBatch.new()
+		m._wc = whole
+		m._draw_cross_section(m.GATE_Y - 800.0, m.START_Y + 560.0, m.GATE_Y - 40.0, m.view_lo(440.0), m.view_hi(440.0))
+		_check(not m._ground_live and m.ground_layer.on, "%s's ground holds still on its own canvas" % walk)
+		_check(not on_main._points.is_empty() and on_main._points.size() * 2 < whole._points.size(),
+			"%s's world pass draws only its water (%d of %d)" % [walk, on_main._points.size(), whole._points.size()])
+		m.queue_free()
+		await process_frame
 
 	if failures.is_empty():
 		print("test_world_cache: %d checks, OK" % checks)

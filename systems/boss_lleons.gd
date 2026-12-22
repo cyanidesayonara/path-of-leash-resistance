@@ -333,6 +333,7 @@ func register_legs(m: Node2D) -> void:
 	var pos_b: Vector2 = lion_b.pos + Vector2(0.0, 16.0)
 	for lp: Vector2 in [pos_a, pos_b]:
 		leg_indices.append(m.poles.size())
+		m.rope_roaming.append(m.poles.size())
 		leg_soft_indices.append(m.rope_soft.size())
 		m.poles.append(lp)
 		m.rope_radii.append(LEG_RADIUS + 2.0)

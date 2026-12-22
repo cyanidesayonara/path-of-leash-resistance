@@ -5057,6 +5057,7 @@ static func build_entities(m: Node2D) -> void:
 	rope_from_solids(m)
 	m.leash.setup(m.dog, m.human, m.poles, m.LEASH_LENGTH)
 	m.leash.pole_radii = m.rope_radii
+	m.leash.roaming = m.rope_roaming
 	m.leash.hero = true  # the player's rope draws every frame; NPC ropes at 30fps
 	m.leash.furniture_poles = m._furniture_wrap_poles()
 	m.leash.rope_rects = m.rope_rects

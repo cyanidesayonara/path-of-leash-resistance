@@ -16,6 +16,7 @@ const HOOKS := [
 	"draw_bollard",
 	"draw_clearing",
 	"draw_edge_layer",
+	"draw_moving_ground",
 	"draw_over_walkway",
 	"draw_threshold",
 	"night_lights",
@@ -194,6 +195,10 @@ static func draw_post(m: Node2D, c: Object, h: Dictionary) -> void:
 		c.draw_arc(hp, 17.0, -PI / 2.0, -PI / 2.0 + TAU * float(h.progress) / 0.8, 20, Color(1, 0.95, 0.7), 3.0)
 
 
+# the inflatable weir's line across the river
+const WEIR_Y := -3112.0
+
+
 # The river beside the path: shallow margin, the deep channel, the apron the
 # flood holds on, and the gear that warns you. One batch, only while the
 # south end of it is the walk (the meadow past the gate stays grass).
@@ -207,7 +212,6 @@ static func draw_river(m: Node2D, vt: float, vb: float) -> void:
 	var b := ShapeBatch.new()
 	var y0 := maxf(river_top, vt - 20.0)
 	var y1 := minf(river_bot, vb + 20.0)
-	var wt := AnimClock.msec() / 1000.0
 	var apron := LevelBuild.BESOS_APRON
 
 	# 1. Shared pedestrian & two-way cycle track along the west side of the paved path
@@ -361,6 +365,110 @@ static func draw_river(m: Node2D, vt: float, vb: float) -> void:
 			if h > 0.62:
 				var chip := at + Vector2((h - 0.8) * 14.0, rr + 1.5)
 				Stones.stone(b, chip, 2.4 + h * 1.6, stone_c.darkened(0.12), h + 0.71)
+		ry += RIP_STEP
+
+	# 6. Raised concrete maintenance apron & high-water refuge (LevelBuild.BESOS_APRON)
+	if apron.end.y > vt - 20.0 and apron.position.y < vb + 20.0:
+		b.rect(apron.grow(10.0), Color(0.48, 0.46, 0.43))
+		b.rect(apron.grow(6.0), Color(0.62, 0.60, 0.56))
+		b.rect(apron, Color(0.78, 0.74, 0.66))
+		# Concrete slab expansion joints on the apron deck
+		for jx: float in [apron.position.x + 80.0, apron.position.x + 160.0]:
+			b.line(Vector2(jx, apron.position.y + 4.0), Vector2(jx, apron.end.y - 4.0),
+				Color(0.56, 0.53, 0.47, 0.55), 1.6)
+		for jy: float in [apron.position.y + 73.0, apron.position.y + 146.0]:
+			b.line(Vector2(apron.position.x + 4.0, jy), Vector2(apron.end.x - 4.0, jy),
+				Color(0.56, 0.53, 0.47, 0.55), 1.6)
+		# Upstream (north) flood-diverting cutwater kerb with yellow/black hazard stripes
+		var kerb_y := apron.position.y - 6.0
+		b.rect(Rect2(apron.position.x - 6.0, kerb_y, apron.size.x + 12.0, 8.0), Color(0.20, 0.20, 0.22))
+		var sx := apron.position.x - 2.0
+		var s_idx := 0
+		while sx < apron.end.x - 6.0:
+			var scol := Color(0.92, 0.74, 0.16) if s_idx % 2 == 0 else Color(0.18, 0.18, 0.20)
+			b.rect(Rect2(sx, kerb_y + 1.0, 14.0, 6.0), scol)
+			sx += 14.0
+			s_idx += 1
+		# Corner cast-iron drainage scupper grates and refuge chevron emblem
+		for sc_p: Vector2 in [
+			apron.position + Vector2(14.0, 14.0),
+			Vector2(apron.end.x - 14.0, apron.position.y + 14.0),
+			Vector2(apron.position.x + 14.0, apron.end.y - 14.0),
+			apron.end - Vector2(14.0, 14.0),
+		]:
+			b.rect(Rect2(sc_p - Vector2(5.0, 5.0), Vector2(10.0, 10.0)), Color(0.26, 0.27, 0.28))
+			b.rect(Rect2(sc_p - Vector2(3.5, 3.5), Vector2(7.0, 7.0)), Color(0.16, 0.17, 0.18))
+		var ac := apron.get_center()
+		b.rect(Rect2(ac.x - 22.0, ac.y - 16.0, 44.0, 32.0), Color(0.22, 0.52, 0.34, 0.28))
+		b.line(ac + Vector2(-12.0, 5.0), ac + Vector2(0.0, -7.0), Color(0.94, 0.94, 0.90, 0.55), 2.4)
+		b.line(ac + Vector2(0.0, -7.0), ac + Vector2(12.0, 5.0), Color(0.94, 0.94, 0.90, 0.55), 2.4)
+
+	# 8. Inflatable rubber weir (assut inflable) across the river at y = -3112
+	if WEIR_Y > vt - 60.0 and WEIR_Y < vb + 60.0:
+		var weir_y := WEIR_Y
+		var weir_w := deep_w + water.size.x
+		# Concrete abutment piers anchored into the banks
+		b.rect(Rect2(water.position.x - 14.0, weir_y - 5.0, 18.0, 28.0), Color(0.56, 0.54, 0.50))
+		b.rect(Rect2(water.position.x - 12.0, weir_y - 3.0, 14.0, 24.0), Color(0.68, 0.66, 0.61))
+		b.rect(Rect2(channel.position.x - 9.0, weir_y - 4.0, 18.0, 26.0), Color(0.54, 0.52, 0.48))
+		# Cylindrical EPDM elastomer bladder dam
+		b.rect(Rect2(water.position.x - 8.0, weir_y, weir_w + 16.0, 18.0), Color(0.25, 0.32, 0.34))
+		b.rect(Rect2(water.position.x - 4.0, weir_y + 2.0, weir_w + 8.0, 14.0), Color(0.17, 0.21, 0.23))
+		b.rect(Rect2(water.position.x - 4.0, weir_y + 4.0, weir_w + 8.0, 5.0), Color(0.34, 0.40, 0.43))
+		var rx_rib := water.position.x + 18.0
+		while rx_rib < water.position.x + weir_w - 12.0:
+			b.line(Vector2(rx_rib, weir_y + 1.0), Vector2(rx_rib, weir_y + 17.0), Color(0.11, 0.14, 0.16, 0.80), 2.0)
+			rx_rib += 32.0
+		# Downstream white cascading overflow foam and aerated water trails
+		b.rect(Rect2(water.position.x + 4.0, weir_y + 18.0, weir_w - 8.0, 7.0), Color(0.92, 0.97, 0.96, 0.72))
+	_far_bank(b, river_top, river_bot, y0, y1)
+
+	# 9. Mid-walk road bridge shadow (-2560) and cable-stayed Pont de Can Peixauet shadow at GATE_Y
+	if -2560.0 > vt - 60.0 and -2560.0 < vb + 60.0:
+		var mby := -2560.0
+		var mb_w: float = channel.end.x + 260.0 - m.sw_l
+		b.rect(Rect2(m.sw_l, mby, mb_w, 26.0), Color(0.16, 0.17, 0.20, 0.26))
+		b.rect(Rect2(m.sw_l, mby, mb_w, 4.0), Color(0.12, 0.13, 0.16, 0.34))
+		b.rect(Rect2(m.sw_l, mby + 22.0, mb_w, 4.0), Color(0.12, 0.13, 0.16, 0.34))
+		b.rect(Rect2(channel.position.x - 10.0, mby - 4.0, 20.0, 34.0), Color(0.52, 0.50, 0.46))
+
+	if vb > m.GATE_Y - 30.0 and vt < m.GATE_Y + 110.0:
+		var br_y := float(m.GATE_Y) - 2.0
+		var br_w: float = channel.end.x + 260.0 - m.sw_l
+		b.rect(Rect2(m.sw_l, br_y + 4.0, channel.end.x - m.sw_l, 22.0), Color(0.2, 0.2, 0.22, 0.35))
+		b.rect(Rect2(m.sw_l, br_y, br_w, 30.0), Color(0.16, 0.17, 0.20, 0.28))
+		b.rect(Rect2(m.sw_l, br_y, br_w, 4.0), Color(0.10, 0.11, 0.14, 0.38))
+		b.rect(Rect2(m.sw_l, br_y + 26.0, br_w, 4.0), Color(0.10, 0.11, 0.14, 0.38))
+		# Cable-stayed pylon base on the river bank and radiating stay-cable shadows
+		var pylon := Vector2(water.position.x - 16.0, br_y + 15.0)
+		b.rect(Rect2(pylon.x - 11.0, pylon.y - 16.0, 22.0, 32.0), Color(0.58, 0.56, 0.52))
+		b.rect(Rect2(pylon.x - 8.0, pylon.y - 13.0, 16.0, 26.0), Color(0.72, 0.70, 0.66))
+		for ci in range(7):
+			var target_x: float = m.sw_l + 40.0 + float(ci) * 135.0
+			b.line(pylon + Vector2(0.0, -12.0), Vector2(target_x, br_y + 26.0),
+				Color(0.12, 0.13, 0.16, 0.24), 1.8)
+
+	b.flush(m._wc)
+
+
+# What moves on the river and beside it, over the picture of the rest: the
+# laps on the riprap, the ripples, the reeds, the weir's water, the beacons and
+# the board that answer the flood, and the birdwatcher.
+static func draw_moving_ground(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
+	var water := LevelBuild.besos_water_rect(m)
+	var channel := LevelBuild.besos_deep_rect(m)
+	var river_top := float(m.GATE_Y)
+	var river_bot := float(m.START_Y) + 560.0
+	if river_bot < vt - 40.0 or river_top > vb + 40.0:
+		return
+	var b := ShapeBatch.new()
+	var y0 := maxf(river_top, vt - 20.0)
+	var y1 := minf(river_bot, vb + 20.0)
+	var wt := AnimClock.msec() / 1000.0
+	var rip_x := channel.position.x
+	var ry := floorf(y0 / RIP_STEP) * RIP_STEP
+	while ry < y1:
+		var rh: float = m._cell01(ry, 73.0)
 		if int(rh * 31.0) % 3 == 0:
 			var lap := sin(ry * 0.04 + wt * 2.2) * 1.5
 			b.line(Vector2(rip_x - 13.0 + lap, ry + 3.0), Vector2(rip_x - 12.0 + lap, ry + 15.0),
@@ -416,42 +524,6 @@ static func draw_river(m: Node2D, vt: float, vb: float) -> void:
 					b.line(r_cluster, tip2, Color(0.26, 0.48, 0.26), 1.8)
 		cy += 55.0
 
-	# 6. Raised concrete maintenance apron & high-water refuge (LevelBuild.BESOS_APRON)
-	if apron.end.y > vt - 20.0 and apron.position.y < vb + 20.0:
-		b.rect(apron.grow(10.0), Color(0.48, 0.46, 0.43))
-		b.rect(apron.grow(6.0), Color(0.62, 0.60, 0.56))
-		b.rect(apron, Color(0.78, 0.74, 0.66))
-		# Concrete slab expansion joints on the apron deck
-		for jx: float in [apron.position.x + 80.0, apron.position.x + 160.0]:
-			b.line(Vector2(jx, apron.position.y + 4.0), Vector2(jx, apron.end.y - 4.0),
-				Color(0.56, 0.53, 0.47, 0.55), 1.6)
-		for jy: float in [apron.position.y + 73.0, apron.position.y + 146.0]:
-			b.line(Vector2(apron.position.x + 4.0, jy), Vector2(apron.end.x - 4.0, jy),
-				Color(0.56, 0.53, 0.47, 0.55), 1.6)
-		# Upstream (north) flood-diverting cutwater kerb with yellow/black hazard stripes
-		var kerb_y := apron.position.y - 6.0
-		b.rect(Rect2(apron.position.x - 6.0, kerb_y, apron.size.x + 12.0, 8.0), Color(0.20, 0.20, 0.22))
-		var sx := apron.position.x - 2.0
-		var s_idx := 0
-		while sx < apron.end.x - 6.0:
-			var scol := Color(0.92, 0.74, 0.16) if s_idx % 2 == 0 else Color(0.18, 0.18, 0.20)
-			b.rect(Rect2(sx, kerb_y + 1.0, 14.0, 6.0), scol)
-			sx += 14.0
-			s_idx += 1
-		# Corner cast-iron drainage scupper grates and refuge chevron emblem
-		for sc_p: Vector2 in [
-			apron.position + Vector2(14.0, 14.0),
-			Vector2(apron.end.x - 14.0, apron.position.y + 14.0),
-			Vector2(apron.position.x + 14.0, apron.end.y - 14.0),
-			apron.end - Vector2(14.0, 14.0),
-		]:
-			b.rect(Rect2(sc_p - Vector2(5.0, 5.0), Vector2(10.0, 10.0)), Color(0.26, 0.27, 0.28))
-			b.rect(Rect2(sc_p - Vector2(3.5, 3.5), Vector2(7.0, 7.0)), Color(0.16, 0.17, 0.18))
-		var ac := apron.get_center()
-		b.rect(Rect2(ac.x - 22.0, ac.y - 16.0, 44.0, 32.0), Color(0.22, 0.52, 0.34, 0.28))
-		b.line(ac + Vector2(-12.0, 5.0), ac + Vector2(0.0, -7.0), Color(0.94, 0.94, 0.90, 0.55), 2.4)
-		b.line(ac + Vector2(0.0, -7.0), ac + Vector2(12.0, 5.0), Color(0.94, 0.94, 0.90, 0.55), 2.4)
-
 	# 7. Enamelled hydrological depth gauges (escales limnimetriques) & SAHBE beacons on the flood wall
 	var alert_on := String(m.chase_phase) != ""
 	var gy: float = floorf(maxf(y0, m.GATE_Y) / 800.0) * 800.0
@@ -476,57 +548,15 @@ static func draw_river(m: Node2D, vt: float, vb: float) -> void:
 				b.circle(siren_p, 9.5, Color(1.0, 0.56, 0.12, pulse))
 		gy += 800.0
 
-	# 8. Inflatable rubber weir (assut inflable) across the river at y = -3112
-	if absf(-3100.0 - (vt + vb) * 0.5) < 520.0:
-		var weir_y := -3112.0
-		var weir_w := deep_w + water.size.x
-		# Concrete abutment piers anchored into the banks
-		b.rect(Rect2(water.position.x - 14.0, weir_y - 5.0, 18.0, 28.0), Color(0.56, 0.54, 0.50))
-		b.rect(Rect2(water.position.x - 12.0, weir_y - 3.0, 14.0, 24.0), Color(0.68, 0.66, 0.61))
-		b.rect(Rect2(channel.position.x - 9.0, weir_y - 4.0, 18.0, 26.0), Color(0.54, 0.52, 0.48))
-		# Cylindrical EPDM elastomer bladder dam
-		b.rect(Rect2(water.position.x - 8.0, weir_y, weir_w + 16.0, 18.0), Color(0.25, 0.32, 0.34))
-		b.rect(Rect2(water.position.x - 4.0, weir_y + 2.0, weir_w + 8.0, 14.0), Color(0.17, 0.21, 0.23))
-		b.rect(Rect2(water.position.x - 4.0, weir_y + 4.0, weir_w + 8.0, 5.0), Color(0.34, 0.40, 0.43))
-		var rx_rib := water.position.x + 18.0
-		while rx_rib < water.position.x + weir_w - 12.0:
-			b.line(Vector2(rx_rib, weir_y + 1.0), Vector2(rx_rib, weir_y + 17.0), Color(0.11, 0.14, 0.16, 0.80), 2.0)
-			rx_rib += 32.0
-		# Downstream white cascading overflow foam and aerated water trails
-		b.rect(Rect2(water.position.x + 4.0, weir_y + 18.0, weir_w - 8.0, 7.0), Color(0.92, 0.97, 0.96, 0.72))
+	if WEIR_Y > vt - 60.0 and WEIR_Y < vb + 60.0:
+		var weir_y := WEIR_Y
+		var weir_w := channel.size.x + 180.0 + water.size.x
 		var fx := water.position.x + 14.0
 		while fx < water.position.x + weir_w - 16.0:
 			var flen := 14.0 + 7.0 * sin(fx * 0.09 + wt * 4.5)
 			b.line(Vector2(fx, weir_y + 20.0), Vector2(fx + 2.0, weir_y + 20.0 + flen),
 				Color(0.94, 0.98, 0.98, 0.46), 2.4)
 			fx += 16.0
-
-	_far_bank(b, river_top, river_bot, y0, y1)
-
-	# 9. Mid-walk road bridge shadow (-2560) and cable-stayed Pont de Can Peixauet shadow at GATE_Y
-	if absf(-2560.0 - (vt + vb) * 0.5) < 480.0:
-		var mby := -2560.0
-		var mb_w: float = channel.end.x + 260.0 - m.sw_l
-		b.rect(Rect2(m.sw_l, mby, mb_w, 26.0), Color(0.16, 0.17, 0.20, 0.26))
-		b.rect(Rect2(m.sw_l, mby, mb_w, 4.0), Color(0.12, 0.13, 0.16, 0.34))
-		b.rect(Rect2(m.sw_l, mby + 22.0, mb_w, 4.0), Color(0.12, 0.13, 0.16, 0.34))
-		b.rect(Rect2(channel.position.x - 10.0, mby - 4.0, 20.0, 34.0), Color(0.52, 0.50, 0.46))
-
-	if vb > m.GATE_Y - 30.0 and vt < m.GATE_Y + 110.0:
-		var br_y := float(m.GATE_Y) - 2.0
-		var br_w: float = channel.end.x + 260.0 - m.sw_l
-		b.rect(Rect2(m.sw_l, br_y + 4.0, channel.end.x - m.sw_l, 22.0), Color(0.2, 0.2, 0.22, 0.35))
-		b.rect(Rect2(m.sw_l, br_y, br_w, 30.0), Color(0.16, 0.17, 0.20, 0.28))
-		b.rect(Rect2(m.sw_l, br_y, br_w, 4.0), Color(0.10, 0.11, 0.14, 0.38))
-		b.rect(Rect2(m.sw_l, br_y + 26.0, br_w, 4.0), Color(0.10, 0.11, 0.14, 0.38))
-		# Cable-stayed pylon base on the river bank and radiating stay-cable shadows
-		var pylon := Vector2(water.position.x - 16.0, br_y + 15.0)
-		b.rect(Rect2(pylon.x - 11.0, pylon.y - 16.0, 22.0, 32.0), Color(0.58, 0.56, 0.52))
-		b.rect(Rect2(pylon.x - 8.0, pylon.y - 13.0, 16.0, 26.0), Color(0.72, 0.70, 0.66))
-		for ci in range(7):
-			var target_x: float = m.sw_l + 40.0 + float(ci) * 135.0
-			b.line(pylon + Vector2(0.0, -12.0), Vector2(target_x, br_y + 26.0),
-				Color(0.12, 0.13, 0.16, 0.24), 1.8)
 
 	# 10. SAHBE electronic entrance information sign (OBERT / ALERTA RIU),
 	# tucked east of the cycle lane, below the walk's name and gloss
@@ -559,7 +589,7 @@ static func draw_river(m: Node2D, vt: float, vb: float) -> void:
 				b.circle(bp, 7.0, Color(1.0, 0.60, 0.12, pulse))
 	if m.ornitoleg != null:
 		m.ornitoleg.draw(m, b, vt, vb)
-	b.flush(m._wc)
+	b.flush(wc)
 
 
 # --- main's walk hooks (main.WALK_MODULES) ---------------------------------------

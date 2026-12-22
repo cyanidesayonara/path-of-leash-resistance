@@ -72,6 +72,14 @@ class PhaseMark extends Node:
 		probe._phys_t = Time.get_ticks_usec()
 
 
+class Tail extends Node2D:
+	func _draw() -> void:
+		pass
+
+
+var _tail: Tail
+
+
 func setup(m: Node2D, seconds: float) -> void:
 	main = m
 	secs = seconds
@@ -125,11 +133,18 @@ func _ready() -> void:
 		get_tree().node_added.connect(_watch_draw)
 		_watch_tree(get_tree().root)
 		RenderingServer.frame_pre_draw.connect(_end_draw)
+		# headless never says it is about to draw, so whatever drew last was
+		# charged with the engine's work and the next physics step. A node of
+		# the probe's own, queued after every other, closes the list instead.
+		_tail = Tail.new()
+		_tail.draw.connect(_end_draw)
+		add_child(_tail)
 	else:
 		set_physics_process(false)
 
 
 func _physics_process(_delta: float) -> void:
+	_tail.queue_redraw()
 	if _phys_t > 0:
 		_phase_us.physics += Time.get_ticks_usec() - _phys_t
 
@@ -170,6 +185,8 @@ func _end_draw() -> void:
 func _process(_delta: float) -> void:
 	_frames += 1
 	var now := Time.get_ticks_usec()
+	if _scripts:
+		_tail.queue_redraw()
 	if _scripts and _proc_t > 0:
 		_phase_us.process += now - _proc_t
 	if _frames == 2:

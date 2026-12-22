@@ -10,7 +10,7 @@ extends RefCounted
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
 const CityRoofs := preload("res://world/city_roofs.gd")
-const HOOKS := ["draw_bin", "draw_cross_section", "draw_edge_layer", "draw_espigo", "draw_freedom", "draw_gate", "draw_live", "draw_overhead", "draw_parasol", "draw_threshold", "on_bark", "surface", "takes_prints", "tick"]
+const HOOKS := ["draw_bin", "draw_cross_section", "draw_edge_layer", "draw_espigo", "draw_freedom", "draw_gate", "draw_live", "draw_moving_ground", "draw_overhead", "draw_parasol", "draw_threshold", "on_bark", "surface", "takes_prints", "tick"]
 
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -1019,7 +1019,14 @@ static func _volley_court(m: Node2D, court: Rect2) -> void:
 		b.circle(p + Shade.light * 4.0, 6.0, Color(m.SHADOW_COL.r, m.SHADOW_COL.g, m.SHADOW_COL.b, 0.22))
 		b.circle(p, 5.5, Color(0.30, 0.30, 0.33))
 		b.circle(p + Vector2(-1.2, -1.2), 3.2, Color(0.70, 0.72, 0.76))
-	# beach volleyball players: 2 south of net, 2 north of net
+	b.flush(m._wc)
+
+
+# beach volleyball players: 2 south of net, 2 north of net
+static func _volley_players(m: Node2D) -> void:
+	if m.volleyball == null:
+		return
+	var b := ShapeBatch.new()
 	var skins: Array[Color] = [
 		Color(0.86, 0.70, 0.54), Color(0.72, 0.54, 0.40),
 		Color(0.88, 0.74, 0.60), Color(0.65, 0.48, 0.35)
@@ -1270,14 +1277,13 @@ static func draw_edge_layer(_m: Node2D, _c: Object, _vt: float, _vb: float) -> v
 # Scalloped shoreline bands along the walk so deep sea, shallow turquoise water,
 # wet sand, damp swash and dry sand blend organically instead of meeting on
 # three straight vertical ruler lines.
-static func _shore_seams(m: Node2D, b: ShapeBatch, ftop: float, bottom: float, vt: float, vb: float, wt: float) -> void:
+static func _shore_seams(m: Node2D, b: ShapeBatch, ftop: float, bottom: float, vt: float, vb: float) -> void:
 	const STEP := 24.0
 	var y0 := maxf(ftop, floorf((vt - 48.0) / STEP) * STEP)
 	var y1 := minf(bottom, ceilf((vb + 48.0) / STEP) * STEP)
 	if y1 <= y0:
 		return
 	var sx0: float = m.BEACH_GATE_SHORE_X - m.BEACH_SHALLOW_W
-	var sx1: float = m.BEACH_GATE_SHORE_X
 	var sx2: float = m.BEACH_GATE_SHORE_X + m.BEACH_WET_W
 	var mid_sea: Color = m.BEACH_SEA_DEEP.lerp(m.BEACH_SEA_SHALLOW, 0.52)
 	var damp_sand: Color = m.BEACH_WET.lerp(m.BEACH_SAND, 0.54)
@@ -1295,19 +1301,7 @@ static func _shore_seams(m: Node2D, b: ShapeBatch, ftop: float, bottom: float, v
 			Vector2(sx0 + d0 - 6.0, y), Vector2(sx0 + d0 + 7.0, y),
 			Vector2(sx0 + d1 + 7.0, yn), Vector2(sx0 + d1 - 6.0, yn),
 		]), mid_sea)
-		# 2. Shallow-to-wet-sand waterline at x ≈ 230
-		var w0 := sin(y * 0.024 + wt * 1.1) * 3.2 + sin(y * 0.053) * 1.8
-		var w1 := sin(yn * 0.024 + wt * 1.1) * 3.2 + sin(yn * 0.053) * 1.8
-		b.polygon(PackedVector2Array([
-			Vector2(sx1 - 6.0, y), Vector2(sx1 + w0, y),
-			Vector2(sx1 + w1, yn), Vector2(sx1 - 6.0, yn),
-		]), m.BEACH_SEA_SHALLOW)
-		b.polygon(PackedVector2Array([
-			Vector2(sx1 + w0, y), Vector2(sx1 + 6.0, y),
-			Vector2(sx1 + 6.0, yn), Vector2(sx1 + w1, yn),
-		]), m.BEACH_WET)
-		b.line(Vector2(sx1 + w0 + 1.2, y), Vector2(sx1 + w1 + 1.2, yn),
-			Color(0.96, 0.99, 1.0, 0.32 + 0.12 * sin(y * 0.03 + wt * 1.6)), 2.6)
+		# 2. the shallow-to-wet-sand waterline moves (_waterline)
 		# 3. Wet-sand-to-dry-sand swash margin at x ≈ 264
 		var t0 := sin(y * 0.041) * 3.4 + sin(y * 0.017 + 1.4) * 2.4
 		var t1 := sin(yn * 0.041) * 3.4 + sin(yn * 0.017 + 1.4) * 2.4
@@ -1425,7 +1419,7 @@ static func _station_south_edge(m: Node2D, wc: ShapeBatch, vt: float, vb: float)
 
 
 # the ground from the sea to the blocks, in place of main's lawn and walkway
-static func draw_cross_section(m: Node2D, wc: ShapeBatch, top: float, bottom: float, ctop: float, vt: float, vb: float) -> void:
+static func draw_cross_section(m: Node2D, wc: ShapeBatch, _top: float, bottom: float, ctop: float, vt: float, vb: float) -> void:
 	# where the dog beach's own ground stops: the land starts there, so its
 	# edge meets the beach's rather than lying 10 px over it. The sea starts at
 	# ctop, under the espigo, and so do the blocks, past the beach's side
@@ -1437,24 +1431,12 @@ static func draw_cross_section(m: Node2D, wc: ShapeBatch, top: float, bottom: fl
 	# colour actually comes from - sand under clear water.
 	wc.draw_rect(Rect2(-400, ctop, 630, bottom - ctop), m.BEACH_SEA_DEEP)
 	wc.draw_rect(Rect2(m.BEACH_GATE_SHORE_X - m.BEACH_SHALLOW_W, ctop, m.BEACH_SHALLOW_W, bottom - ctop), m.BEACH_SEA_SHALLOW)
-	var wt := AnimClock.msec() / 1000.0
-	var fy := top + 40.0
-	while fy < bottom:
-		if fy > vt and fy < vb:
-			wc.draw_line(Vector2(72 + sin(fy * 0.011 + wt * 1.5) * 9.0, fy), Vector2(84 + sin(fy * 0.013 + wt * 1.5) * 9.0, fy + 70.0), Color(1, 1, 1, 0.25), 3.0)
-		fy += 150.0
 	wc.draw_rect(Rect2(230, ftop, 150, bottom - ftop), m.BEACH_SAND)
 	# the wet sand at the waterline and the foam on it: the dog beach's
 	# shore has both, so here they carry its shore on down the walk
 	wc.draw_rect(Rect2(m.BEACH_GATE_SHORE_X, ftop, m.BEACH_WET_W, bottom - ftop), m.BEACH_WET)
 	var foam := ShapeBatch.new()
-	_shore_seams(m, foam, ftop, bottom, vt, vb, wt)
-	var fmy := maxf(ftop, vt - fmod(vt, 52.0) - 52.0)
-	while fmy < minf(bottom, vb + 52.0):
-		var fmx: float = m.BEACH_GATE_SHORE_X + 4.0 + sin(fmy * 0.02 + wt * 1.4) * 4.0
-		var fml := 30.0 + 14.0 * (0.5 + 0.5 * sin(fmy * 0.037))
-		foam.line(Vector2(fmx, fmy), Vector2(fmx - 2.0, fmy + fml), Color(1, 1, 1, 0.26), 3.0)
-		fmy += 52.0
+	_shore_seams(m, foam, ftop, bottom, vt, vb)
 	# tide drift line: cockle shells (petxines), sea pebbles (codols), posidonia along waterline
 	var tdy := maxf(ftop, vt - fmod(vt, 32.0) - 32.0)
 	while tdy < minf(bottom, vb + 32.0):
@@ -1483,11 +1465,77 @@ static func draw_cross_section(m: Node2D, wc: ShapeBatch, top: float, bottom: fl
 	# under the dog beach's (ctop) so no gap shows, and without them the sea's
 	# straight top edge cut across the breakwater
 	m._draw_espigo(wc)
-	# the land beside it never moves: recorded, with what does move between
-	m._draw_section("promenade", [], vt, vb, func(lo: float, hi: float) -> void: _promenade(m, bottom, ctop, lo, hi))
+	_promenade(m, bottom, ctop, vt, vb)
 	_works(m, vt, vb)
-	m._draw_section("promenade sand", [], vt, vb, func(lo: float, hi: float) -> void: _promenade_sand(m, lo, hi))
+	_promenade_sand(m, vt, vb)
 	_landmarks(m, vt, vb)
+	_station_south_edge(m, wc, vt, vb)
+
+
+# What moves on that ground, over the picture of it: the sea's lines, the
+# waterline and its foam, and the volleyball.
+static func draw_moving_ground(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
+	var b := ShapeBatch.new()
+	_sea_moving(m, b, vt, vb, true)
+	b.flush(wc)
+	_rocks_again(m, wc, vt, vb)
+	if _drawn_window(LevelBuild.BEACH_COURT, vt, vb):
+		_volley_players(m)
+	_station_foot_again(m, wc, vt, vb)
+
+
+# The sea's lines and the foam along the sand, here and on Llevant.
+static func _sea_moving(m: Node2D, b: ShapeBatch, vt: float, vb: float, waterline: bool) -> void:
+	var ftop: float = m.GATE_Y - 30.0
+	var bottom: float = m.START_Y + 560.0
+	var wt := AnimClock.msec() / 1000.0
+	var fy: float = m.GATE_Y - 760.0
+	fy += maxf(0.0, ceilf((vt - fy) / 150.0)) * 150.0
+	while fy < minf(bottom, vb):
+		if fy > vt:
+			b.line(Vector2(72.0 + sin(fy * 0.011 + wt * 1.5) * 9.0, fy), Vector2(84.0 + sin(fy * 0.013 + wt * 1.5) * 9.0, fy + 70.0), Color(1, 1, 1, 0.25), 3.0)
+		fy += 150.0
+	if waterline:
+		_waterline(m, b, ftop, bottom, vt, vb, wt)
+	var fmy := maxf(ftop, vt - fmod(vt, 52.0) - 52.0)
+	while fmy < minf(bottom, vb + 52.0):
+		var fmx: float = m.BEACH_GATE_SHORE_X + 4.0 + sin(fmy * 0.02 + wt * 1.4) * 4.0
+		var fml := 30.0 + 14.0 * (0.5 + 0.5 * sin(fmy * 0.037))
+		b.line(Vector2(fmx, fmy), Vector2(fmx - 2.0, fmy + fml), Color(1, 1, 1, 0.26), 3.0)
+		fmy += 52.0
+
+
+# the shallow water against the wet sand, washing in and out by a few pixels
+static func _waterline(m: Node2D, b: ShapeBatch, ftop: float, bottom: float, vt: float, vb: float, wt: float) -> void:
+	const STEP := 24.0
+	var y := maxf(ftop, floorf((vt - 48.0) / STEP) * STEP)
+	var y1 := minf(bottom, ceilf((vb + 48.0) / STEP) * STEP)
+	var sx1: float = m.BEACH_GATE_SHORE_X
+	while y < y1:
+		var yn := minf(y + STEP, y1)
+		var w0 := sin(y * 0.024 + wt * 1.1) * 3.2 + sin(y * 0.053) * 1.8
+		var w1 := sin(yn * 0.024 + wt * 1.1) * 3.2 + sin(yn * 0.053) * 1.8
+		b.polygon(PackedVector2Array([
+			Vector2(sx1 - 6.0, y), Vector2(sx1 + w0, y),
+			Vector2(sx1 + w1, yn), Vector2(sx1 - 6.0, yn),
+		]), m.BEACH_SEA_SHALLOW)
+		b.polygon(PackedVector2Array([
+			Vector2(sx1 + w0, y), Vector2(sx1 + 6.0, y),
+			Vector2(sx1 + 6.0, yn), Vector2(sx1 + w1, yn),
+		]), m.BEACH_WET)
+		b.line(Vector2(sx1 + w0 + 1.2, y), Vector2(sx1 + w1 + 1.2, yn),
+			Color(0.96, 0.99, 1.0, 0.32 + 0.12 * sin(y * 0.03 + wt * 1.6)), 2.6)
+		y = yn
+
+
+# The espigó's rocks once more, over the foam that runs under them.
+static func _rocks_again(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
+	if m.GATE_Y - 30.0 > vt - 60.0 and m.GATE_Y - 30.0 < vb + 60.0:
+		m._draw_espigo(wc)
+
+
+# and the sea wall at the foot of the walk, where the water stops
+static func _station_foot_again(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 	_station_south_edge(m, wc, vt, vb)
 
 
