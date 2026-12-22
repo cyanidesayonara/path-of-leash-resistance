@@ -39,7 +39,9 @@ static func tick(m: Node2D, delta: float) -> void:
 	# A mood belongs to the walk. The menu has nothing to react to, and the
 	# tutorial teaches one thing at a time - a re-graded screen mid-lesson
 	# would read as a fault rather than a feeling.
-	if not m.started or m.tutorial_mode:
+	if not m.started or m.tutorial_mode or not Game.has_opened("moods"):
+		if not Game.has_opened("moods"):
+			m.mood.asleep = true
 		m.dog.mood_speed = 1.0
 		m.dog.mood_accel = 1.0
 		m.dog.mood_wobble = 0.0

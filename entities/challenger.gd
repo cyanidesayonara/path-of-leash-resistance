@@ -386,6 +386,9 @@ func _physics_process(delta: float) -> void:
 	# the First Walk's kid waits for the dare lesson
 	if bool(main.tutorial_mode) and not main.tut_dares_open():
 		return
+	# and a new player's first walks have none (Game.OPENS_AFTER)
+	if not main.tutorial_mode and not Game.has_opened("dares"):
+		return
 	var d: float = my_dog.global_position.distance_to(global_position)
 	# walked off without barking: the offer lapses, and is made again when
 	# she comes back (never for the bot, which takes it by itself)

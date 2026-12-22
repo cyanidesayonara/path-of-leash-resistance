@@ -302,6 +302,11 @@ explain every changed snapshot line; this does not relax the refactor rule.
   thinned against each walk's own campaign sky). A new kind of person or prop
   says which skies it is out in there. Spawners keep their RNG draws and
   filter afterwards, so seeded walks replay. Test: `tests/test_outdoors.gd`.
+- **The first walks** (`Game.OPENS_AFTER`): a new player meets things one at a
+  time. Moods start on the second walk and dares on the third; ask
+  `Game.has_opened()` before adding anything else that talks over the walk.
+  Everything is on for tests, tools and any run with arguments, unless
+  `--first-walk=N` says otherwise. Test: `tests/test_first_walks.gd`.
 - **Dog skills** (`systems/dog_skills.gd`): each dog's signature skill opens
   one skill goal on every walk, for her only, drawn under the walk's goals and
   never counted toward its goals or stars. Met for the first time on a walk it

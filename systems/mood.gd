@@ -203,8 +203,12 @@ func reset() -> void:
 # Something happened. amount is how much of a mood it is worth: roughly, 0.2 is
 # a nudge that needs company to matter, 0.5 lands a mood on its own, and 1.0 is
 # the whole thing at once.
+# no moods on a new player's first walk (Game.OPENS_AFTER): nothing charges
+var asleep := false
+
+
 func bump(m: int, amount: float) -> void:
-	if m == M.HAPPY or not charge.has(m):
+	if asleep or m == M.HAPPY or not charge.has(m):
 		return
 	charge[m] = clampf(float(charge[m]) + amount, 0.0, 1.0)
 

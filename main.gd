@@ -1534,6 +1534,7 @@ const MIDWALK_SCRIPTS := [
 
 
 func _ready() -> void:
+	Game.count_first_walks()
 	Engine.time_scale = 1.0
 	font = ThemeDB.fallback_font
 	var autowalk_requested := "--autowalk" in OS.get_cmdline_user_args()
@@ -6804,6 +6805,8 @@ func start_challenge(giver: Node2D, target: int, seconds: float, follow_up := fa
 	if (boss_gat != null and boss_gat.in_fight()) or (mamut != null and mamut.in_fight()) or (drac != null and drac.in_fight()) or (lleons != null and lleons.in_fight()) or (lleona != null and lleona.in_fight()):
 		return
 	if challenge_offered and not follow_up:
+		return
+	if not Game.has_opened("dares") and not tutorial_mode:
 		return
 	challenge_offered = true
 	challenge_giver = giver
