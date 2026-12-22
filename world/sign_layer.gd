@@ -32,6 +32,9 @@ const MAX_SIDE := 4096
 # bucket SubViewport allocations so small rolling-piece bounds growth does not
 # reallocate the offscreen texture every redraw
 const ALLOC_STEP := 128
+# and room to spare whenever one is sized: kicked fruit rolls a long way, and a
+# texture made anew for every step of it was a hitch each time
+const ALLOC_ROOM := 512
 
 
 class Painter extends Node2D:
@@ -144,8 +147,8 @@ func _repaint(shown: Array[int], now: float) -> void:
 			continue
 		var px := Vector2i(mini(ceili(r.size.x * SUPERSAMPLE), MAX_SIDE), mini(ceili(r.size.y * SUPERSAMPLE), MAX_SIDE))
 		var alloc := Vector2i(
-			mini(((px.x + ALLOC_STEP - 1) / ALLOC_STEP) * ALLOC_STEP, MAX_SIDE),
-			mini(((px.y + ALLOC_STEP - 1) / ALLOC_STEP) * ALLOC_STEP, MAX_SIDE),
+			mini(((px.x + ALLOC_ROOM + ALLOC_STEP - 1) / ALLOC_STEP) * ALLOC_STEP, MAX_SIDE),
+			mini(((px.y + ALLOC_ROOM + ALLOC_STEP - 1) / ALLOC_STEP) * ALLOC_STEP, MAX_SIDE),
 		)
 		if e.is_empty():
 			var vp := SubViewport.new()

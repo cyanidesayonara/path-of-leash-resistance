@@ -307,11 +307,13 @@ static func draw_live(m: Node2D, _wc: ShapeBatch, vt: float, vb: float) -> void:
 		_draw_south_pavement(m, tb, vt, vb)
 		tb.flush(m._wc)
 		return
-	var gb := ShapeBatch.new()
-	_draw_gravel(m, gb, vt, vb)
-	gb.flush(m._wc)
+	m._draw_section("gravel", [], vt, vb, func(lo: float, hi: float) -> void:
+		var gb := ShapeBatch.new()
+		_draw_gravel(m, gb, lo, hi)
+		gb.flush(m._wc))
 	_draw_square(m, maxf(vt, m.GATE_Y - 30.0), vb)
-	_draw_neighbourhood(m, maxf(vt, _rail_top(m)), minf(vb, _rail_bottom(m)))
+	m._draw_section("lawns", [], vt, vb, func(lo: float, hi: float) -> void:
+		_draw_neighbourhood(m, maxf(lo, _rail_top(m)), minf(hi, _rail_bottom(m))))
 
 
 # the square's deco poles: plane trees, and the lamp posts between them

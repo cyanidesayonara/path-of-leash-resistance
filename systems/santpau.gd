@@ -687,7 +687,7 @@ static func _draw_outer_grounds(b: ShapeBatch, lo: float, hi: float) -> void:
 		b.rect(Rect2(x0 + 4.0, lo, 10.0, hi - lo), ROOF_CLAY)
 		# Outer side-pavilion terracotta roof blocks outside the perimeter
 		var ry := floorf(lo / 320.0) * 320.0
-		var k := 0
+		var k := posmod(int(ry / 320.0), 2)
 		while ry < hi:
 			var bx := (wx - 240.0) if side < 0.0 else (wx + 36.0)
 			var br := Rect2(bx, ry + 24.0, 204.0, 250.0)

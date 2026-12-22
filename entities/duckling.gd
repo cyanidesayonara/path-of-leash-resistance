@@ -70,6 +70,7 @@ func _draw() -> void:
 	fwd = fwd.rotated(sin(t * (16.0 if flustered else 8.0) + bob_seed) * 0.12)
 	var side := fwd.orthogonal()
 	var b := ShapeBatch.new(self)
+	b.lod = true
 	var bill := Color(0.95, 0.58, 0.16)
 	if leader:
 		# a mallard hen from above: a speckled brown teardrop, the folded

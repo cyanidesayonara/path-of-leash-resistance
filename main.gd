@@ -345,6 +345,8 @@ var cam: Camera2D
 
 var poles: Array[Vector2] = []
 var rope_radii := PackedFloat32Array()
+# the poles that move (a boss's legs), by index (leash.roaming)
+var rope_roaming: Array[int] = []
 var rope_soft: Array[Vector2] = []
 # Solid outlines the strap must go around: stalls, vans, benches, the train.
 var rope_rects: Array[Rect2] = []
@@ -1169,8 +1171,6 @@ var edge_layer: Node2D
 # the verge scenery's own cached canvas. Cannot share the edge layer: that
 # one is at z -5, behind the ground pass that would paint over it.
 var verge_layer: Node2D
-var _verge_drawn_y := 1.0e20
-var _edge_drawn_y := 1.0e20
 # La Castanyada: candy you must NOT eat (chocolate is poison to dogs)
 var candy_spots: Array[Vector2] = []
 var candy: Array[Dictionary] = []
@@ -2044,8 +2044,9 @@ func _draw_yards(c: Object, vt: float, vb: float) -> void:
 		return
 	var y := maxf(floorf((vt - 320.0) / EDGE_MOD) * EDGE_MOD, GATE_Y - 30.0)
 	while y < vb + 320.0:
-		var y1 := y + EDGE_MOD
-		var bl := building_line(y + EDGE_MOD * 0.5)
+		# on the buildings' own grid, whatever row the gate starts it on
+		var y1 := (floorf(y / EDGE_MOD) + 1.0) * EDGE_MOD
+		var bl := building_line((y + y1) * 0.5)
 		for side: float in [-1.0, 1.0]:
 			if lvl == "besos" and side > 0.0:
 				continue
@@ -2053,6 +2054,8 @@ func _draw_yards(c: Object, vt: float, vb: float) -> void:
 			var col := walkway_col()
 			if kind == "grass":
 				col = grass_col()
+			elif lvl == "site":
+				col = Obres.YARD     # past the fence is the works, not pavement
 			elif kind != "none":
 				col = STRIP_SIDEWALK
 			var pts := PackedVector2Array()
@@ -2068,6 +2071,9 @@ func _draw_yards(c: Object, vt: float, vb: float) -> void:
 			c.draw_colored_polygon(pts, col)
 		# the end wall of a building standing forward of the next: its shadow
 		# lying across the yard, a few steps of soft dark
+		if lvl == "site":
+			y = y1
+			continue          # a fence casts none
 		var nb := building_line(y1 + 0.01)
 		for side: float in [-1.0, 1.0]:
 			if lvl == "besos" and side > 0.0:
@@ -2119,16 +2125,11 @@ func building_line(y: float) -> Vector2:
 	return out
 
 
-func draw_edges_onto(c: Object) -> void:
-	# called by the edge layer, which decides WHEN rather than what
-	var vt: float = view_lo(560.0)
-	var vb: float = view_hi(560.0)
-	# drawn through a ShapeBatch: the modules alternate rects, lines and discs,
-	# and every switch was a new draw call (316 of street's 781 a frame). Same
-	# pixels, see systems/shape_batch.gd. c is a CanvasItem or that stand-in.
-	var b := ShapeBatch.new(c)
+func draw_edges_onto(b: ShapeBatch, vt: float, vb: float) -> void:
+	# called by the edge layer, which decides WHEN rather than what. Through a
+	# ShapeBatch: the modules alternate rects, lines and discs, and every
+	# switch was a new draw call (316 of street's 781 a frame).
 	_draw_edges(b, vt, vb)
-	b.flush()
 
 
 func _edge_base_color() -> Color:
@@ -4652,8 +4653,9 @@ func _palm_ground(c: Object, p: Vector2) -> void:
 
 # a palm from above: a ring of long fronds, each with a spine and leaflets,
 # radiating from a fat trunk
-func _palm_crown(crown: ShapeBatch, p: Vector2, trunk := true) -> void:
-	var t := AnimClock.msec() / 1000.0
+# (still: on a layer drawn once, where it could only freeze mid-nod)
+func _palm_crown(crown: ShapeBatch, p: Vector2, trunk := true, still := false) -> void:
+	var t := 0.0 if still else AnimClock.msec() / 1000.0
 	for j in range(7):
 		var fa := TAU * float(j) / 7.0 + p.x * 0.01 + p.y * 0.007
 		# the whole frond nods in the sea breeze
@@ -4885,6 +4887,11 @@ func draw_freedom_onto(c: Object) -> void:
 			_draw_tree_ground(c, t, 0, TREE_OAK)
 		else:
 			_draw_tree_ground(c, t, 1, TREE_FOREST)
+
+
+# what the off-leash space has that does change: its furniture, as she digs,
+# sniffs and drinks at it (freedomlayer draws it over the picture above)
+func draw_freedom_props_onto(c: Object) -> void:
 	_draw_park_props(c, -1e9, 1e9)
 
 
@@ -7290,14 +7297,12 @@ func _process(_delta: float) -> void:
 					leash.resnap()
 					cam.position = dog.global_position
 					# everything world-space is drawn for where the camera WAS:
-					# redraw it all here, or the shot shows the start line's
-					# ground under this stretch's props
+					# redraw it here, or the shot shows the start line's ground
+					# under this stretch's props
+					for still: Node2D in [edge_layer, ground_layer, verge_layer]:
+						if still != null:
+							still.finish()
 					queue_redraw()
-					edge_layer.queue_redraw()
-					_edge_drawn_y = cam.position.y
-					if verge_layer != null:
-						verge_layer.queue_redraw()
-						_verge_drawn_y = cam.position.y
 			# --shot-zoom=Z magnifies the shot Z times, to judge how a prop or a
 			# person is drawn: the play zoom is too far out to tell; and
 			# --shot-cam=X,Y points the camera there instead of at the pair;
@@ -7312,11 +7317,6 @@ func _process(_delta: float) -> void:
 					var xy := a.substr(11).split(",")
 					shot_cam = Vector2(float(xy[0]), float(xy[1]))
 					queue_redraw()
-					edge_layer.queue_redraw()
-					_edge_drawn_y = shot_cam.y
-					if verge_layer != null:
-						verge_layer.queue_redraw()
-						_verge_drawn_y = shot_cam.y
 			# --shot-home turns the pair for home there, so a chase can be
 			# photographed without walking the whole way out first
 			if "--shot-home" in OS.get_cmdline_user_args():
@@ -7427,13 +7427,9 @@ func _process(_delta: float) -> void:
 	# frees the big per-frame draw cost that hurt the web build most.
 	_redraw_acc += _delta
 	# the teeter is a reflex moment, so it gets every frame, not 30fps
-	# the frontage only needs redrawing when new frontage comes into view
-	if absf(cam.position.y - _edge_drawn_y) > 150.0:
-		_edge_drawn_y = cam.position.y
-		edge_layer.queue_redraw()
-	if verge_layer != null and absf(cam.position.y - _verge_drawn_y) > 150.0:
-		_verge_drawn_y = cam.position.y
-		verge_layer.queue_redraw()
+	for still: Node2D in [edge_layer, ground_layer, verge_layer]:
+		if still != null:
+			still.tick()
 	if _redraw_acc >= 0.033 or shake_t > 0.0 or teeter.active or grind.active:
 		_redraw_acc = 0.0
 		queue_redraw()
@@ -8861,7 +8857,9 @@ func _leash_tug(delta: float) -> void:
 	if excess > cap:
 		var over := excess - cap
 		var w_d := (1.0 / dog_m) / (1.0 / dog_m + 1.0 / human_m)
-		if flying:
+		# nor does an owner braced at a lesson give ground to the rope's end:
+		# a few percent of every frame's overrun still towed them out of it
+		if flying or (human.tut_holding() and not tut_loose()):
 			w_d = 1.0
 		var yank_speed := maxf(human.velocity.dot(-h_dir), 0.0)
 		dog.move_and_collide(d_dir * over * w_d)
@@ -9470,6 +9468,7 @@ func _make_pair(start: Vector2, direction: Vector2, activate := true) -> Node2D:
 	pair.set_script(load("res://entities/otherpair.gd"))
 	pair.setup(self, dog, poles, start, direction)
 	pair.leash.pole_radii = rope_radii
+	pair.leash.roaming = rope_roaming
 	pair.leash.furniture_poles = _furniture_wrap_poles()
 	pair.leash.rope_rects = rope_rects
 	if not pair.configure_route(
@@ -11495,7 +11494,7 @@ func _bodily(delta: float) -> void:
 		if wrecked.has("fountain_%d" % fi):
 			continue
 		var f := fountains[fi]
-		var reach := Reial.FOUNTAIN_DRINK_R if lvl == "reial" else 34.0
+		var reach := Reial.FOUNTAIN_DRINK_R if lvl == "reial" else LevelBuild.fountain_radius(self) + 22.0
 		if dog.global_position.distance_to(f) < reach and dog.velocity.length() < 40.0:
 			fountain_drinking = true
 			pee = minf(1.0, pee + 0.3 * delta)
@@ -12366,7 +12365,8 @@ func on_ball_returned(thrower: Node2D) -> void:
 func _tick_gate(delta: float) -> void:
 	gate_say_cd = maxf(0.0, gate_say_cd - delta)
 	if gate_body == null:
-		if dog.global_position.y > GATE_Y + GATE_CLEAR and human.global_position.y > GATE_Y + GATE_CLEAR:
+		if dog.global_position.y > GATE_Y + GATE_CLEAR and human.global_position.y > GATE_Y + GATE_CLEAR \
+				and not _pairs_leaving():
 			_shut_gate()
 		return
 	gate_shut = minf(1.0, gate_shut + delta / GATE_SHUT_S)
@@ -12374,6 +12374,14 @@ func _tick_gate(delta: float) -> void:
 	if gate_say_cd <= 0.0 and d.y < GATE_Y + 40.0 and d.x > gate_l - 20.0 and d.x < gate_r + 20.0:
 		gate_say_cd = 6.0
 		human.notice(I18n.t("w_home_is_this_way"), 1.4)
+
+
+# somebody else is still on the way out of the park: the gate waits for them
+func _pairs_leaving() -> bool:
+	for pair: Node2D in get_tree().get_nodes_in_group("pairs"):
+		if not pair.is_queued_for_deletion() and pair.is_park_lifecycle_active():
+			return true
+	return false
 
 
 func _shut_gate() -> void:
@@ -12903,10 +12911,11 @@ func _draw() -> void:
 	# Every draw call on main goes through one ShapeBatch standing in for the
 	# canvas: runs of shapes become one draw call, same pixels
 	# (systems/shape_batch.gd), and anything else passes straight through.
+	ShapeBatch.world_lod = true
 	_wc = ShapeBatch.new(self)
-	_wc.lod = true
 	_draw_world()
 	_wc.flush()
+	ShapeBatch.world_lod = false
 	if _draw_cost_on:
 		last_draw_us = Time.get_ticks_usec() - _t0
 		_draw_us += last_draw_us
@@ -12925,17 +12934,21 @@ func _draw_besos_post(c: Object, h: Dictionary) -> void:
 # El Besòs's river (systems/besos.gd); tests ask main
 func _draw_besos(vt: float, vb: float) -> void:
 	Besos.draw_river(self, vt, vb)
+	Besos.draw_moving_ground(self, _wc, vt, vb)
 
 
-# Sections of the world pass that do not move - the cross-section (ground,
-# strips, walkway, paving), the furniture - are redrawn with it at about 30 fps
-# for what does. Each is recorded once per stretch of camera travel, reaching
-# SECTION_BAND past the view, and replayed in its place in the pass: the same
-# shapes and the same canvas calls in the same order (ShapeBatch.append_to).
-# It is recorded again when the camera has gone SECTION_BAND or its key
-# changes (the weather, night, a detour, plus whatever state the section
-# shows). A section on a walk where it reads the animation clock is drawn live,
-# found out the first time it is recorded.
+# Sections of the world pass that do not move - the furniture, a hall's stalls,
+# a park's borders - are redrawn with it at about 30 fps for what does. Each is
+# recorded once for the whole walk and replayed in its place in the pass: the
+# same shapes and the same canvas calls in the same order, the long runs from
+# the GPU's own copy (ShapeBatch.append_to). A section too big to keep whole
+# (SECTION_WHOLE vertices; only the beach's promenade) is recorded for the view
+# and SECTION_BAND past it instead, again each time the camera has gone that
+# far. Either is recorded again when its key changes (the weather, night, a
+# detour, plus whatever state the section shows). A section on a walk where it
+# reads the animation clock is drawn live, found out the first time it is
+# recorded.
+const SECTION_WHOLE := 250000
 const SECTION_BAND := 240.0
 
 
@@ -12944,23 +12957,17 @@ class SectionCache:
 	var cam := 1.0e20
 	var key := []
 	var live := false
+	var whole := false
 
 
 var _sections := {}
 # the cross-section's own canvas (world/ground_layer.gd), and what it was last
 # drawn for; _ground_live once a walk's cross-section is found to animate
 var ground_layer: Node2D
-var _ground_cam := 1.0e20
-var _ground_key := []
 var _ground_live := false
 var _ground_args := []
 
 
-# The cross-section, on its own canvas behind main's when it does not animate:
-# the canvas is redrawn when the camera has gone SECTION_BAND or the key
-# changes, and the world pass draws nothing for it. The first time, it is
-# recorded once to see whether it reads the animation clock; if it does, it
-# is drawn in the world pass every time instead.
 # What is on screen, give or take a margin. The camera is smoothed
 # (level_build), so after a jump - a shot, a restart, the turn for home - the
 # screen trails cam.position by hundreds of pixels for a while. Everything
@@ -12983,8 +12990,12 @@ func _rot_pad() -> float:
 	return half.x * absf(sin(cam.rotation)) + half.y * absf(cos(cam.rotation)) - half.y
 
 
+# The cross-section, on its own canvas behind main's when it does not animate
+# (world/ground_layer.gd draws the whole walk's, once), and the world pass
+# draws nothing for it. The first time, it is recorded to see whether it reads
+# the animation clock; if it does, it is drawn in the world pass every time.
 func _draw_ground(top: float, bottom: float, ctop: float, vt: float, vb: float) -> void:
-	if not _ground_live and ground_layer != null and _ground_key.is_empty():
+	if not _ground_live and ground_layer != null and not ground_layer.on:
 		var rec := ShapeBatch.new()
 		if _wc != null:
 			rec.lod = _wc.lod
@@ -12996,17 +13007,16 @@ func _draw_ground(top: float, bottom: float, ctop: float, vt: float, vb: float) 
 		_ground_live = AnimClock.reads != reads
 	if _ground_live or ground_layer == null:
 		_draw_cross_section(top, bottom, ctop, vt, vb)
+		if walk_mod != null and walk_mod.has_method("draw_moving_ground"):
+			walk_mod.draw_moving_ground(self, _wc, vt, vb)
 		return
-	var key := [Game.weather, Game.hour, detour_active, tutorial_mode]
-	var cy: float = cam.position.y
-	if key != _ground_key or absf(cy - _ground_cam) > SECTION_BAND:
-		_ground_key = key
-		_ground_cam = cy
+	if not ground_layer.on:
 		_ground_args = [top, bottom, ctop]
-		ground_layer.vt = vt - SECTION_BAND
-		ground_layer.vb = vb + SECTION_BAND
 		ground_layer.on = true
-		ground_layer.queue_redraw()
+		ground_layer.tick()
+	# what moves on it: a sea's waves, a river's reeds
+	if walk_mod != null and walk_mod.has_method("draw_moving_ground"):
+		walk_mod.draw_moving_ground(self, _wc, vt, vb)
 
 
 # the ground canvas's picture (world/ground_layer.gd draws it through this)
@@ -13031,19 +13041,26 @@ func _draw_section(sec: String, key: Array, vt: float, vb: float, draw: Callable
 	var want_lod := _wc.lod if _wc != null else false
 	var full := [Game.weather, Game.hour, detour_active, tutorial_mode, want_lod, wrecked.size()] + key
 	var cy: float = cam.position.y
-	if sc.rec == null or full != sc.key or absf(cy - sc.cam) > SECTION_BAND:
+	if sc.rec == null or full != sc.key or (not sc.whole and absf(cy - sc.cam) > SECTION_BAND):
 		var rec := ShapeBatch.new()
 		rec.lod = want_lod
 		var keep := _wc
 		_wc = rec
 		var reads := AnimClock.reads
-		draw.call(vt - SECTION_BAND, vb + SECTION_BAND)
+		draw.call(freedom_lo - 900.0, START_Y + 900.0)
+		sc.whole = rec.size() <= SECTION_WHOLE
+		if not sc.whole:
+			rec = ShapeBatch.new()
+			rec.lod = want_lod
+			_wc = rec
+			draw.call(vt - SECTION_BAND, vb + SECTION_BAND)
 		_wc = keep
 		if AnimClock.reads != reads:
 			sc.live = true
 			sc.rec = null
 			draw.call(vt, vb)
 			return
+		rec.freeze()
 		sc.rec = rec
 		sc.cam = cy
 		sc.key = full

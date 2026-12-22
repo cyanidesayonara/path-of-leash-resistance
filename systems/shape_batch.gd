@@ -51,10 +51,15 @@ static var _unit_fan := PackedVector2Array()
 static var _coarse_fan := PackedVector2Array()
 static var _half_buf := PackedByteArray([0, 0])
 
+static var stats = null
 var canvas: CanvasItem
 # fewer sides for small circles (LOD_SAG). Off by default: circle() then
 # matches draw_circle pixel for pixel, which tests/test_shape_batch.gd checks
-var lod := false
+var lod := world_lod
+# what a new batch starts with. main turns it on round everything it draws of
+# the walk (main._draw, the ground, edge and off-leash layers), so the batches
+# each walk's own code makes along the way are drawn no finer than a walk shows
+static var world_lod := false
 # A batch with no canvas records, to be replayed later (append_to): its shapes,
 # and in their place among them every call only a canvas can make (text,
 # arcs, outlines, a transform), with its arguments. A replay makes the same
@@ -376,6 +381,11 @@ func glow(pos: Vector2, radius: float, color: Color, core := 0.0) -> void:
 	_colors.append_array(cols)
 
 
+# how many vertices are waiting to be drawn
+func size() -> int:
+	return _points.size()
+
+
 # Draws what is queued onto ci (the batch's own canvas by default). ci may be
 # another ShapeBatch standing in for a canvas: the shapes then join its queue,
 # still in order, and go out in its draw call.
@@ -383,6 +393,9 @@ func flush(ci: Object = null) -> void:
 	if _points.is_empty():
 		return
 	var target: Object = ci if ci != null else canvas
+	if stats != null and target is Node and (target as Node).get_script() != null:
+		var sk: String = (target as Node).get_script().resource_path.get_file()
+		stats[sk] = int(stats.get(sk, 0)) + _points.size()
 	if target == null:
 		# recording: the shapes stay queued, in order, for append_to
 		return
@@ -399,23 +412,77 @@ func flush(ci: Object = null) -> void:
 
 # Append retained geometry without consuming it. Static, expensive shape runs
 # can be built once and still join the caller's single draw call each frame.
-# A recording's canvas calls are made on the target in their place.
+# A recording's canvas calls are made on the target in their place. A long run
+# of a frozen recording is drawn as a mesh the GPU keeps instead of joining the
+# queue: same place in the order, one more draw call, nothing uploaded.
 func append_to(target: ShapeBatch) -> void:
-	if _ops.is_empty():
+	if target.canvas != null:
+		_plays += 1
+		if _plays == FREEZE_PLAYS and _meshes.is_empty():
+			freeze()
+	if _ops.is_empty() and _meshes.is_empty():
 		target._points.append_array(_points)
 		target._colors.append_array(_colors)
 		return
 	var at := 0
 	for op: Array in _ops:
-		var upto: int = op[0]
-		if upto > at:
-			target._points.append_array(_points.slice(at, upto))
-			target._colors.append_array(_colors.slice(at, upto))
-			at = upto
+		_append_run(target, at, int(op[0]))
+		at = maxi(at, int(op[0]))
 		target.callv(op[1], op[2])
-	if at < _points.size():
-		target._points.append_array(_points.slice(at))
-		target._colors.append_array(_colors.slice(at))
+	_append_run(target, at, _points.size())
+
+
+func _append_run(target: ShapeBatch, from: int, to: int) -> void:
+	if to <= from:
+		return
+	var mesh: ArrayMesh = _meshes.get(from)
+	if mesh != null and target.canvas != null:
+		target.flush()
+		RenderingServer.canvas_item_add_mesh(target.canvas.get_canvas_item(), mesh.get_rid())
+	elif from == 0 and to == _points.size():
+		target._points.append_array(_points)
+		target._colors.append_array(_colors)
+	else:
+		target._points.append_array(_points.slice(from, to))
+		target._colors.append_array(_colors.slice(from, to))
+
+
+# Fewer vertices than this are cheaper joined to the caller's draw call than
+# drawn on their own.
+const FREEZE_MIN := 1500
+# A recording freezes by itself once it has been replayed this many times:
+# nothing is recorded over again that often.
+const FREEZE_PLAYS := 3
+var _meshes := {}     # first vertex of a run -> its ArrayMesh
+var _plays := 0
+# A canvas shows a mesh until its next redraw, which can be after the recording
+# is dropped (the weather turns, a chase starts): the last few are held here.
+const HELD := 24
+static var _held: Array = []
+
+
+# Keep a finished recording's long runs on the GPU.
+func freeze() -> void:
+	_meshes.clear()
+	var at := 0
+	for i in range(_ops.size() + 1):
+		var to: int = _points.size() if i == _ops.size() else int(_ops[i][0])
+		if to - at >= FREEZE_MIN:
+			_meshes[at] = mesh_of(_points.slice(at, to), _colors.slice(at, to))
+			_held.append(_meshes[at])
+			if _held.size() > HELD:
+				_held.pop_front()
+		at = maxi(at, to)
+
+
+static func mesh_of(points: PackedVector2Array, colors: PackedColorArray) -> ArrayMesh:
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_COLOR] = colors
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
 
 
 # --- the stand-in canvas: CanvasItem's signatures -----------------------------

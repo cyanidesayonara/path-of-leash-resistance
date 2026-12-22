@@ -1085,8 +1085,13 @@ static func draw_edge_layer(m: Node2D, c: Object, vt: float, vb: float) -> void:
 	# the blocks, on their own grid so they do not jump between strips
 	var cell := 64.0
 	var lit: float = Game.lamp_glow()
-	var by := maxf(floorf((vt - 300.0) / cell) * cell, gate_bot + 4.0)
+	# always counted from the esplanade: the rows are not evenly spaced, so a
+	# count begun anywhere else puts every block somewhere else
+	var by := gate_bot + 4.0
 	while by < vb + 300.0:
+		if by < vt - 300.0:
+			by += cell * lerpf(1.0, 0.45, climb(m, by))
+			continue
 		var h2 := climb(m, by)
 		var haze2 := 0.18 + 0.55 * h2 * h2
 		var s := lerpf(1.0, 0.45, h2)            # further below, smaller

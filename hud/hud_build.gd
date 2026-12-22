@@ -216,6 +216,7 @@ static func build(m: Node2D) -> void:
 	m.feed.set_script(load("res://hud/event_feed.gd"))
 	m.hud.add_child(m.feed)
 	m.feed.setup(m)
+	m.hud.add_child(preload("res://hud/glyph_warm.gd").new())
 	m.settings_panel = Control.new()
 	m.settings_panel.set_script(load("res://hud/settings_panel.gd"))
 	m.settings_panel.visible = false

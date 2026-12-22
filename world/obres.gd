@@ -89,7 +89,7 @@ static func _on_road(m: Node2D, y0: float, y1: float) -> bool:
 # contractor's banner zip-tied to a panel, which throws a solid shadow.
 static func draw_fence(m: Node2D, b: Object, vt: float, vb: float) -> void:
 	var top: float = float(m.GATE_Y) - 30.0
-	var y := maxf(top, floorf((vt - PANEL) / PANEL) * PANEL)
+	var y := top + maxf(floorf((vt - PANEL - top) / PANEL), 0.0) * PANEL
 	var off := Shade.light * FENCE_CAST
 	while y < vb + PANEL:
 		var y1 := y + PANEL

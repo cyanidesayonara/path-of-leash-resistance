@@ -51,8 +51,6 @@ func _run() -> void:
 	var i := 0
 	while true:
 		m.shot_cam = Vector2(640.0, y)
-		m._edge_drawn_y = 1.0e9
-		m._verge_drawn_y = 1.0e9
 		for k in range(8):
 			await process_frame
 		var img := root.get_viewport().get_texture().get_image()

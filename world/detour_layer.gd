@@ -84,6 +84,7 @@ func _draw() -> void:
 	if main == null:
 		return
 	var b := ShapeBatch.new(self)
+	b.lod = true
 	var t: float = AnimClock.msec() / 1000.0
 
 	# 1. STREET ENTRANCE (El Gòtic or Montjuïc)
@@ -428,6 +429,7 @@ func _draw_estel_gallery(b: ShapeBatch, t: float) -> void:
 	var o: Vector2 = DetourScript.ESTEL_ORIGIN
 	if _estel_static == null:
 		_estel_static = ShapeBatch.new()
+		_estel_static.lod = true
 		_build_estel_static(_estel_static, o)
 	_estel_static.append_to(b)
 
@@ -665,6 +667,7 @@ func _draw_somni_gallery(b: ShapeBatch, t: float) -> void:
 	var o: Vector2 = DetourScript.DETOUR_ORIGIN
 	if _somni_static == null:
 		_somni_static = ShapeBatch.new()
+		_somni_static.lod = true
 		_build_somni_static(_somni_static, o)
 	_somni_static.append_to(b)
 
@@ -957,6 +960,7 @@ func _draw_drac_gallery(b: ShapeBatch, t: float) -> void:
 	var o: Vector2 = DetourScript.origin_for(main)
 	if _drac_static == null:
 		_drac_static = ShapeBatch.new()
+		_drac_static.lod = true
 		_build_drac_static(_drac_static, o)
 	_drac_static.append_to(b)
 
@@ -1210,6 +1214,7 @@ func _draw_colom_gallery(b: ShapeBatch, t: float) -> void:
 	var o: Vector2 = DetourScript.origin_for(main)
 	if _colom_static == null:
 		_colom_static = ShapeBatch.new()
+		_colom_static.lod = true
 		_build_colom_static(_colom_static, o)
 	_colom_static.append_to(b)
 

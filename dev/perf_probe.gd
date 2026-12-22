@@ -35,14 +35,13 @@ extends Node
 
 const WARMUP_SECS := 2.0       # first-use shader compiles land here; reported apart
 const SPIKE_MS := 33.4         # a frame slower than 30 fps
-const TOP_SPIKES := 8
+const TOP_SPIKES := 16
 
 var main: Node2D
 var secs := 60.0
 var _frames := 0
 var _t_start := 0
 var _t_last := 0
-var _edge_y := 0.0
 var _rows: Array[Dictionary] = []
 var _warm: Array[Dictionary] = []
 var _disable: PackedStringArray = []
@@ -50,6 +49,8 @@ var _disable_proc: PackedStringArray = []
 var _hide: PackedStringArray = []
 # main.prof_us as of the previous frame, so each frame's own split is known
 var _prof_last := {}
+var _phase_last := {}
+var _draw_last := {}
 # --perf-scripts: phase totals and each script's _draw, in usec over the run
 var _scripts := false
 var _phase_us := {"physics": 0, "process": 0, "draw": 0}
@@ -69,6 +70,14 @@ class PhaseMark extends Node:
 		probe._proc_t = Time.get_ticks_usec()
 	func _physics_process(_d: float) -> void:
 		probe._phys_t = Time.get_ticks_usec()
+
+
+class Tail extends Node2D:
+	func _draw() -> void:
+		pass
+
+
+var _tail: Tail
 
 
 func setup(m: Node2D, seconds: float) -> void:
@@ -124,11 +133,18 @@ func _ready() -> void:
 		get_tree().node_added.connect(_watch_draw)
 		_watch_tree(get_tree().root)
 		RenderingServer.frame_pre_draw.connect(_end_draw)
+		# headless never says it is about to draw, so whatever drew last was
+		# charged with the engine's work and the next physics step. A node of
+		# the probe's own, queued after every other, closes the list instead.
+		_tail = Tail.new()
+		_tail.draw.connect(_end_draw)
+		add_child(_tail)
 	else:
 		set_physics_process(false)
 
 
 func _physics_process(_delta: float) -> void:
+	_tail.queue_redraw()
 	if _phys_t > 0:
 		_phase_us.physics += Time.get_ticks_usec() - _phys_t
 
@@ -169,13 +185,14 @@ func _end_draw() -> void:
 func _process(_delta: float) -> void:
 	_frames += 1
 	var now := Time.get_ticks_usec()
+	if _scripts:
+		_tail.queue_redraw()
 	if _scripts and _proc_t > 0:
 		_phase_us.process += now - _proc_t
 	if _frames == 2:
 		main._skip_title()
 		_t_start = now
 		_t_last = now
-		_edge_y = float(main._edge_drawn_y)
 		return
 	if _frames < 2:
 		return
@@ -191,7 +208,6 @@ func _process(_delta: float) -> void:
 		"calls": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
 		"rcpu_ms": RenderingServer.viewport_get_measured_render_time_cpu(get_viewport().get_viewport_rid()),
 		"rgpu_ms": RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()),
-		"edge_redraw": float(main._edge_drawn_y) != _edge_y,
 		"slowmo": Engine.time_scale < 1.0,
 		"riders": get_tree().get_node_count_in_group("bikes"),
 		"walkers": get_tree().get_node_count_in_group("pairs") + get_tree().get_node_count_in_group("freedogs"),
@@ -208,9 +224,25 @@ func _process(_delta: float) -> void:
 	var top := []
 	for i in range(mini(3, parts.size())):
 		top.append("%s=%.1f" % [parts[i][1], float(parts[i][0]) / 1000.0])
+	if _scripts:
+		# this frame by phase, and the three costliest things drawn in it
+		var ph := {}
+		for k: String in _phase_us:
+			ph[k] = float(int(_phase_us[k]) - int(_phase_last.get(k, 0))) / 1000.0
+		_phase_last = _phase_us.duplicate()
+		var dr := []
+		for k: String in _draw_us:
+			var du := int(_draw_us[k]) - int(_draw_last.get(k, 0))
+			if du > 200:
+				dr.append([du, k])
+		_draw_last = _draw_us.duplicate()
+		dr.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) > int(b[0]))
+		var dt := []
+		for i in range(mini(3, dr.size())):
+			dt.append("%s=%.1f" % [dr[i][1], float(dr[i][0]) / 1000.0])
+		row["split"] = "physics=%.1f process=%.1f draw=%.1f (%s)" % [ph.physics, ph.process, ph.draw, ",".join(dt)]
 	row["phys_top"] = ",".join(top) if not top.is_empty() else "-"
 	_t_last = now
-	_edge_y = float(main._edge_drawn_y)
 	# a zero means no world draw this frame (the world redraws at ~30fps)
 	main.last_draw_us = 0
 	if row.t < WARMUP_SECS:
@@ -278,12 +310,13 @@ func _report() -> void:
 	if _scripts:
 		_report_scripts(frames, total_s * 1000.0 / maxf(1.0, ft.size()))
 	var worst := _rows.duplicate()
+	worst.append_array(_warm)
 	worst.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.frame_ms) > float(b.frame_ms))
 	for i in range(mini(TOP_SPIKES, worst.size())):
 		var r: Dictionary = worst[i]
-		print("PERF spike t=%.2f frame=%.2fms mon_proc=%.2f mon_phys=%.2f draw=%.2f nodes=%d calls=%d edge_redraw=%s slowmo=%s riders=%d walkers=%d physics_top=%s" % [
+		print("PERF spike t=%.2f frame=%.2fms mon_proc=%.2f mon_phys=%.2f draw=%.2f nodes=%d calls=%d slowmo=%s riders=%d walkers=%d physics_top=%s %s" % [
 			r.t, r.frame_ms, r.proc_ms, r.phys_ms, r.draw_ms, r.nodes, r.calls,
-			r.edge_redraw, r.slowmo, r.riders, r.walkers, r.phys_top])
+			r.slowmo, r.riders, r.walkers, r.phys_top, r.get("split", "")])
 
 
 func _report_scripts(frames: float, frame_ms: float) -> void:

@@ -307,6 +307,7 @@ func register_legs(m: Node2D) -> void:
 	for k in range(LEG_OFFSETS.size()):
 		var lp: Vector2 = _leg_at(k)
 		leg_indices.append(m.poles.size())
+		m.rope_roaming.append(m.poles.size())
 		leg_soft_indices.append(m.rope_soft.size())
 		m.poles.append(lp)
 		m.rope_radii.append(LEG_RADIUS + 2.0)

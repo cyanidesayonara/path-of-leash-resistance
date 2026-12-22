@@ -32,7 +32,8 @@ the skill rather than improvising the steps.
 - Godot 4.7 (GDScript only, no C#)
 - Renderer: GL Compatibility (required for the web export)
 - All art is vectors drawn in `_draw()`. The only file assets are `icon.png`
-  (generated - see `tools/make_icon.gd`) and the two OFL fonts in `fonts/`
+  and `boot_splash.png` (generated - see `tools/make_icon.gd` and
+  `tools/make_splash.gd`; the web page round the game is `web/shell.html`) and the two OFL fonts in `fonts/`
   with their licences: Bricolage Grotesque (headings, `UiKit.display()`) and
   Inter (body, `UiKit.body()`; `Game._ready` also makes it the default
   theme's font, which every Control uses, and `ThemeDB.fallback_font`)
@@ -194,6 +195,26 @@ explain every changed snapshot line; this does not relax the refactor rule.
   mid-tighten orbit adds five calls (one ghost batch, three speed arcs, one
   grit batch), and settled orbit adds four after the grit is gone. Keep
   focused sequence captures with performance evidence for any visual change.
+- **What is solid is one thing** (`systems/solids.gd`): the physics bodies on
+  layer 1 are the only list. Whoever moves by hand (walkers, their dogs,
+  tourists, free dogs, Brutus) asks `Solids.push_out` or `Solids.step_to`, and
+  the leash's obstacles are filled in from the same bodies
+  (`LevelBuild.rope_from_solids`). Never keep a second list of what is in the
+  way: every one there was had gaps, and people walked through them. A solid
+  that comes and goes (El Gòtic's bollards and van) keeps its own entry in
+  `rope_rects`, emptied while it is down. `tools/clip_audit.gd` and
+  `tools/walk_bot.gd --clip` report who is inside what. Test:
+  `tests/test_solids.gd`.
+- **Scenery is drawn once** (`world/still_pages.gd`): the edge, ground and
+  verge layers are cut into pages down the walk, each drawn once and kept; the
+  world's sections are recorded whole and a long recording is frozen into a
+  mesh (`ShapeBatch.freeze`); the off-leash ground is one frozen picture with
+  its moving props on top. So a still picture must not read the clock, the
+  camera or the view: **count rows, tiles and roofs from the walk, never from
+  the top of the view (`vt`)**, or they change as she walks. What moves goes
+  in a live layer. Letters are warmed as the walk comes up
+  (`hud/glyph_warm.gd`): a new text style that appears mid-walk is a line in
+  its `styles()`. Test: `tests/test_world_cache.gd`.
 - **The leash conversation** (`entities/human.gd`, `_converse`): your human
   answers the leash like a person. `_leash_tug` hands them the frame's pull
   (`feel_pull`: toward the dog along the rope, times tension); a steady,
@@ -375,6 +396,11 @@ Regenerate the icon (after changing `tools/make_icon.gd`):
 ```
 godot\Godot_v4.7-stable_win64_console.exe --rendering-method gl_compatibility --path . --script res://tools/make_icon.gd
 python tools/make_ico.py
+```
+
+Regenerate the opening picture (after changing `tools/make_splash.gd`):
+```
+godot\Godot_v4.7-stable_win64_console.exe --rendering-method gl_compatibility --path . --script res://tools/make_splash.gd
 ```
 
 Photograph a screen without playing (writes `user://shot.png`):

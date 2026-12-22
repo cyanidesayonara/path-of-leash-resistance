@@ -68,8 +68,6 @@ func _run() -> void:
 		if absf(c.y - at_y) > view.y * 0.5 - 90.0 - r.size.y * 0.5 or img == null:
 			at_y = c.y - view.y * 0.25
 			m.shot_cam = Vector2(640.0, at_y)
-			m._edge_drawn_y = 1.0e9
-			m._verge_drawn_y = 1.0e9
 			for k in range(6):
 				await process_frame
 			img = root.get_viewport().get_texture().get_image()

@@ -380,7 +380,9 @@ static func draw_cross_section(m: Node2D, wc: Object, _top: float, bottom: float
 	var step := 32.0
 	var sy := floorf(y0 / step) * step
 	while sy < y1:
-		var sb := minf(sy + step, y1)
+		# to the next line of the grid, not one step on: a row cut at a border
+		# would put every row after it off the grid
+		var sb := minf((floorf(sy / step) + 1.0) * step, y1)
 		for split_y: float in [POOL_TOP, POOL_BOT, GATE_TOP, PASSEIG_TOP]:
 			if sy < split_y and sb > split_y:
 				sb = split_y
@@ -431,7 +433,7 @@ static func draw_cross_section(m: Node2D, wc: Object, _top: float, bottom: float
 
 	# mosaic stars along the Passeig's stone band, drawn over the tile courses so no row shears them
 	var star_step := 256.0
-	var st_y := maxf(floorf(y0 / star_step) * star_step, PASSEIG_TOP + 64.0)
+	var st_y := PASSEIG_TOP + 64.0 + maxf(floorf((y0 - PASSEIG_TOP - 64.0) / star_step), 0.0) * star_step
 	while st_y < minf(y1, bottom - 32.0):
 		var cy := st_y + 16.0
 		# never under the walk's name and its gloss
@@ -564,7 +566,7 @@ static func draw_edge_layer(m: Node2D, c: Object, vt: float, vb: float) -> void:
 	var step := 32.0
 	var sy := floorf(y_top / step) * step
 	while sy < y_bot:
-		var sb := minf(sy + step, y_bot)
+		var sb := minf((floorf(sy / step) + 1.0) * step, y_bot)
 		for split_y: float in [GATE_TOP, PASSEIG_TOP]:
 			if sy < split_y and sb > split_y:
 				sb = split_y
@@ -657,7 +659,7 @@ static func draw_edge_layer(m: Node2D, c: Object, vt: float, vb: float) -> void:
 				b.rect(Rect2(pp - Vector2(14.0, 14.0), Vector2(28.0, 28.0)), Color(0.70, 0.67, 0.60))
 				b.rect(Rect2(pp - Vector2(10.0, 10.0), Vector2(20.0, 20.0)), Color(0.34, 0.27, 0.20))
 				b.circle(pp + Shade.light * 12.0, 30.0, SHADOW)
-				m._palm_crown(b, pp)
+				m._palm_crown(b, pp, true, true)
 		py += p_step
 
 	# iron railings along the park's edge, running all the way behind the gate piers

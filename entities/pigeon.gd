@@ -110,6 +110,7 @@ func _draw() -> void:
 		head = Color(0.72, 0.80, 0.70)
 		bill = Color(0.95, 0.72, 0.40)
 	var b := ShapeBatch.new(self)
+	b.lod = true
 	if flying:
 		# wings spread wide from above, beating; the shadow left far below
 		var flap := sin(t * 24.0 + seed_o)

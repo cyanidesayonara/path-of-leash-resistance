@@ -46,7 +46,7 @@ func _run() -> void:
 		dog.velocity = Vector2(0, -400)
 		dog.move_and_slide()
 	_check(dog.global_position.distance_to(fp) > 40.0, "the fountain basin is solid")
-	_check(dog.global_position.distance_to(m.fountains[0]) < 34.0, "and a dog stopped at its rim can drink")
+	_check(dog.global_position.distance_to(m.fountains[0]) < LevelBuild.fountain_radius(m) + 22.0, "and a dog stopped at its rim can drink")
 	var human: CharacterBody2D = m.human
 	var round_it := true
 	for y in [fp.y + 30.0, fp.y, fp.y - 30.0]:

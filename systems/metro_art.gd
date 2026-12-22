@@ -582,7 +582,7 @@ static func _footprints(wc: ShapeBatch, lo: float, hi: float) -> void:
 	for trail in range(7):
 		var tx := 520.0 + float(trail) * 40.0 + _h(trail * 9) * 30.0
 		var y := floorf(y0 / 30.0) * 30.0
-		var side := 0
+		var side := posmod(int(y / 30.0), 2)
 		while y < y1:
 			var depth := clampf((M.STAIR_TOP - y) / (M.STAIR_TOP - M.TURN_Y), 0.0, 1.0)
 			var a := 0.32 * (1.0 - depth)

@@ -257,7 +257,6 @@ static func on_bark(m: Node2D, _pos: Vector2 = Vector2.ZERO) -> bool:
 static func draw_edge_layer(m: Node2D, c: Object, vt: float, vb: float) -> void:
 	var b: ShapeBatch = c as ShapeBatch if c is ShapeBatch else ShapeBatch.new(c)
 	var sh := Color(m.SHADOW_COL.r, m.SHADOW_COL.g, m.SHADOW_COL.b, 0.26)
-	var t_sec := AnimClock.msec() / 1000.0
 
 	# =========================================================================
 	# EAST SIDE: Open Mediterranean Sea, Waves, Tetrapods, and Port Fòrum Marina
@@ -274,20 +273,6 @@ static func draw_edge_layer(m: Node2D, c: Object, vt: float, vb: float) -> void:
 			Vector2(sea_x, sea_top), Vector2(sea_x + 46.0, sea_top), Vector2(sea_x + 110.0, sea_top), Vector2(sea_x + 190.0, sea_top),
 			Vector2(sea_x, sea_bot), Vector2(sea_x + 46.0, sea_bot), Vector2(sea_x + 110.0, sea_bot), Vector2(sea_x + 190.0, sea_bot),
 		]), 4, SEA_SHALLOW, PackedFloat32Array([1.0, 1.0]), PackedFloat32Array([0.78, 0.40, 0.14, 0.0]))
-
-		# Animated rhythmic coastal waves
-		var wave_step := 110.0
-		var wave_start := floorf((vt - 40.0) / wave_step) * wave_step
-		var wy := wave_start
-		while wy < vb + 60.0:
-			var wave_phase := sin(t_sec * 2.2 + wy * 0.02)
-			var wave_x := SEAWALL_EDGE_X + 24.0 + wave_phase * 12.0
-			var wave_w := 48.0 + cos(t_sec * 1.8 + wy * 0.03) * 16.0
-			b.rect(Rect2(wave_x, wy, wave_w, 4.0), SEA_FOAM)
-			# Outer wave crest
-			var wave2_x := SEAWALL_EDGE_X + 90.0 + cos(t_sec * 1.6 + wy * 0.02) * 18.0
-			b.rect(Rect2(wave2_x, wy + 45.0, 38.0, 3.0), Color(SEA_FOAM.r, SEA_FOAM.g, SEA_FOAM.b, 0.55))
-			wy += wave_step
 
 		# Breakwater armoring: interlocking concrete tetrapods along the waterline
 		var tetra_step := 52.0
@@ -796,7 +781,22 @@ static func draw_snack(m: Node2D, wc: ShapeBatch, kp: Vector2) -> void:
 	wc.rect(Rect2(kp.x - 2.0, kp.y - 1.0, 4.0, 3.0), Color(0.95, 0.50, 0.15))
 
 
+# The swell along the breakwater, rolling in and drawing back. Live: the sea
+# itself is on the edge layer, which is drawn once.
+static func _waves(b: ShapeBatch, vt: float, vb: float) -> void:
+	var t := AnimClock.msec() / 1000.0
+	var step := 110.0
+	var y := floorf((vt - 40.0) / step) * step
+	while y < vb + 60.0:
+		var x := SEAWALL_EDGE_X + 30.0 + sin(t * 2.2 + y * 0.02) * 10.0
+		b.rect(Rect2(x, y, 48.0 + cos(t * 1.8 + y * 0.03) * 16.0, 4.0), SEA_FOAM)
+		b.rect(Rect2(SEAWALL_EDGE_X + 90.0 + cos(t * 1.6 + y * 0.02) * 18.0, y + 45.0, 38.0, 3.0),
+			Color(SEA_FOAM.r, SEA_FOAM.g, SEA_FOAM.b, 0.55))
+		y += step
+
+
 static func draw_live(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
+	_waves(wc, vt, vb)
 	# Signature live event: El Skater de l'Esplanada
 	if m.skater != null:
 		m.skater.draw(m, wc, vt, vb)

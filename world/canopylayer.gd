@@ -110,6 +110,7 @@ func _draw_faded() -> void:
 # through to it in order
 func _draw_set(items: Array[Dictionary], canvas: CanvasItem, faded: bool) -> void:
 	var b := ShapeBatch.new(canvas)
+	b.lod = true
 	for t: Dictionary in items:
 		if t.has("over"):
 			main.draw_overhead_piece(b, t, faded)

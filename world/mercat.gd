@@ -1065,7 +1065,8 @@ static func draw_overhead(m: Node2D, c: CanvasItem) -> void:
 # the hall's floor, its stall blocks and what stands along its walls, up to
 # the gate
 static func draw_live(m: Node2D, _wc: ShapeBatch, vt: float, vb: float) -> void:
-	_draw_floor_and_stalls(m, maxf(vt, m.GATE_Y - 30.0), vb)
+	m._draw_section("hall", [], vt, vb, func(lo: float, hi: float) -> void:
+		_draw_floor_and_stalls(m, maxf(lo, m.GATE_Y - 30.0), hi))
 
 
 static func draw_column(m: Node2D, wc: ShapeBatch, p: Vector2) -> void:

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>$GODOT_PROJECT_NAME</title>
+		<!--
+		The page the web builds load in (export_presets.cfg, custom_html_shell):
+		Godot's own shell with the game's splash and a leash that pays out as
+		the game downloads. Its background is boot_splash.png's own sky.
+		-->
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: #fff1d6;
+	background-color: #fadb94;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status {
+	position: absolute;
+	inset: 0;
+	background-color: #feeebf;
+	visibility: hidden;
+}
+
+#status-splash {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+/* a window squarer than the picture shows all of it, standing at the bottom
+   with more sky above; the leash fades out up there instead of being cut */
+@media (max-aspect-ratio: 17/10) {
+	#status-splash {
+		object-fit: contain;
+		object-position: bottom;
+		top: auto;
+		bottom: 0;
+		height: 56.25vw;
+		-webkit-mask-image: linear-gradient(transparent, #000 14%);
+		mask-image: linear-gradient(transparent, #000 14%);
+	}
+
+	#status-progress {
+		bottom: 3.5vw;
+		height: clamp(8px, 1.4vw, 18px);
+		border-width: clamp(1px, 0.24vw, 3px);
+	}
+}
+
+/* the leash: a dim strap, the paid-out part of it, and a light that keeps
+   running along it while the browser is busy starting the game */
+#status-progress {
+	display: none;
+	position: absolute;
+	left: 70%;
+	bottom: 9%;
+	box-sizing: border-box;
+	width: min(480px, 40vw);
+	height: 18px;
+	margin-left: calc(min(480px, 40vw) / -2);
+	border: 3px solid #fff1d6;
+	border-radius: 9px;
+	overflow: hidden;
+	background-color: #14203d;
+}
+
+#status-fill {
+	position: absolute;
+	inset: 0;
+	background-color: #c0452f;
+	transform: scaleX(0);
+	transform-origin: left;
+	transition: transform 0.25s ease-out;
+}
+
+#status-shine {
+	position: absolute;
+	inset: 0;
+	width: 25%;
+	background: linear-gradient(90deg, transparent, rgba(255, 241, 214, 0.55), transparent);
+	animation: run 1.5s linear infinite;
+	will-change: transform;
+}
+
+@keyframes run {
+	from { transform: translateX(-100%); }
+	to { transform: translateX(400%); }
+}
+
+#status-notice {
+	display: none;
+	position: absolute;
+	left: 50%;
+	bottom: 8%;
+	transform: translateX(-50%);
+	max-width: 80vw;
+	padding: 1rem;
+	border-radius: 0.5rem;
+	background-color: #1d2c52;
+	color: #fff1d6;
+	font-family: Inter, 'Noto Sans', Arial, sans-serif;
+	line-height: 1.4;
+	text-align: center;
+}
+		</style>
+		$GODOT_HEAD_INCLUDE
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" src="$GODOT_SPLASH" alt="Path of Leash Resistance">
+			<div id="status-progress"><div id="status-fill"></div><div id="status-shine"></div></div>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="$GODOT_URL"></script>
+		<script>
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusFill = document.getElementById('status-fill');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusFill.style.transform = 'scaleX(' + Math.min(1, current / total) + ')';
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+				</script>
+	</body>
+</html>

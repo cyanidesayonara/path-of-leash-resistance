@@ -76,7 +76,16 @@ func _run() -> void:
 	var LB: GDScript = load("res://world/level_build.gd")
 	var samples := 0
 	var kept := 0
-	for rr: Rect2 in m.rope_rects:
+	# (the delivery vans move and their bollards sink, so those are outlines
+	# without fixed points)
+	var moving := {}
+	for g: Dictionary in m.gotic_pilones:
+		moving[int(g["rope_i"])] = true
+		moving[int(g["post_i"])] = true
+	for ri in range(m.rope_rects.size()):
+		var rr: Rect2 = m.rope_rects[ri]
+		if moving.has(ri):
+			continue
 		for smp: Vector3 in LB.rect_rope_samples(rr):
 			samples += 1
 			var i: int = m.poles.find(Vector2(smp.x, smp.y))

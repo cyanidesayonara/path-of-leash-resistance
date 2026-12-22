@@ -303,7 +303,7 @@ static func _draw_ground(m: Node2D, c: ShapeBatch, top: float, bot: float) -> vo
 			rr.append(Vector2(e.y - sw, yy))
 			if yy >= bot:
 				break
-			y += 40.0
+			y = (floorf(y / 40.0) + 1.0) * 40.0
 		c.polygon(_ribbon(rl, rr), ASPHALT)
 		# the kerbs: a pale granite edge, and its shadow on the road
 		for pts: PackedVector2Array in [rl, rr]:
