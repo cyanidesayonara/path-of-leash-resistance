@@ -145,7 +145,7 @@ func advance(delta: float, gap := -1.0, aim := 0.0) -> void:
 			cur_speed = 0.0
 			jammed_now = true
 			if main != null and main.has_node("/root/Sfx"):
-				main.get_node("/root/Sfx").play("crack", 1.0)
+				main.get_node("/root/Sfx").play("stone", 1.1)
 			break
 
 	var target_x := cx + clampf(aim, -half * 0.55, half * 0.55)
@@ -234,7 +234,7 @@ func _resolve_boulder_impact(b: Dictionary) -> void:
 	dust_puffs.append({"at": impact_pos, "t": 0.0})
 
 	if main.has_node("/root/Sfx"):
-		main.get_node("/root/Sfx").play("crack", 1.2)
+		main.get_node("/root/Sfx").play("stone", 1.2)
 	if bool(main.get("auto_walk")):
 		return
 

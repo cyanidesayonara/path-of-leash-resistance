@@ -33,10 +33,10 @@ const PALM_LEAF := Color(0.20, 0.48, 0.24)
 const INK := IntroKit.INK
 # the sound cues: [time, sound, pitch, volume dB]
 const CUES := [
-	[1.30, "crack", 1.1, -10.0],
+	[1.30, "stone", 1.35, -10.0],
 	[EYES_AT, "gat_purr", 0.9, -6.0],
-	[CRACK_AT, "crack", 0.7, -3.0],
-	[DROP_AT, "drum", 0.45, -1.0],
+	[CRACK_AT, "stone", 1.0, -3.0],
+	[DROP_AT, "drum", 0.82, -1.0],
 	[DROP_AT + 0.05, "ooooh", 0.9, -8.0],
 	[3.20, "gat_roar", 0.8, -4.0],
 	[BOLT_AT, "bark", 1.0, -3.0],

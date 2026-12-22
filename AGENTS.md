@@ -42,8 +42,12 @@ the skill rather than improvising the steps.
   take them from there, never a new hard-coded gold. The website's colours
   are generated from them (`tools/site_palette.gd` writes `site/palette.css`,
   held to it by `tests/test_site_palette.gd`)
-- All music and sound is synthesized in code (`audio/music.gd`,
-  `autoload/sfx.gd`). An export plays the soundtrack pre-rendered by
+- All music and sound is synthesized in code (`audio/music.gd` the music,
+  `audio/foley.gd` the effects; `autoload/sfx.gd` plays both). An effect is a
+  source going through a body (a struck thing's partials, a throat's formants,
+  noise with its band chosen), never raw noise or a bare sine, and is named for
+  what makes it: use the one that fits, not one sound at another pitch. A name
+  with no recipe is silence, and fails `tests/test_foley.gd`. An export plays the soundtrack pre-rendered by
   `tools/bake_music.gd` from that same code (gitignored `music/baked/`,
   baked by `release.yml` before it exports); the editor synthesizes live
 - Two itch channels, both pushed by CI on a version tag: `html5` (played in

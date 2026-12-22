@@ -40,7 +40,7 @@ const INK := IntroKit.INK
 const CUES := [
 	[RAIN_AT, "rustle", 0.6, -14.0],
 	[FilmKit.HEAR_AT, "whistle", 0.8, -4.0],
-	[2.3, "roar", 0.4, -8.0],
+	[2.3, "rumble", 1.0, -8.0],
 	[3.4, "splash", 0.6, -6.0],
 	[BOLT_AT, "bark", 1.0, -3.0],
 	[BOLT_AT + 0.08, "intro_taut", 1.0, -8.0],

@@ -214,8 +214,8 @@ static func kind_behavior(kind: String) -> Dictionary:
 			return {
 				"kind": "dimoni", "speed": 118.0, "flee": false,
 				"warning": "THE DIMONI IS LOOSE! RUN!",
-				"freed": "CRUNCH", "freed_sfx": "crack", "caught_shout": "SCORCHED!",
-				"jammed": "WEDGED", "jammed_sfx": "crack", "jammed_shout": "THE FLOAT'S WEDGED!",
+				"freed": "CRUNCH", "freed_sfx": "crash", "caught_shout": "SCORCHED!",
+				"jammed": "WEDGED", "jammed_sfx": "crash", "jammed_shout": "THE FLOAT'S WEDGED!",
 				"jammed_banner": "THE FLOAT'S WEDGED! CATCH YOUR BREATH", "run_banner": "RUN! KEEP OUT OF THE RINGS",
 				"warning_banner": "THE DIMONI'S COMING! HEAD FOR HOME", "hold_banner": "STILL WEDGED! GO  %d",
 				"rocket_banner": "ROCKET! OUT OF THE RING",
@@ -233,7 +233,7 @@ You will smell of fireworks for a week.",
 				"kind": "security", "speed": 136.0, "flee": false,
 				"warning": "AIRPORT SECURITY! RUN FOR IT!",
 				"freed": "PHWEEET", "freed_sfx": "whistle", "caught_shout": "STOP RIGHT THERE!",
-				"jammed": "CRASH", "jammed_sfx": "crack", "jammed_shout": "SECURITY IS TANGLED UP!",
+				"jammed": "CRASH", "jammed_sfx": "crash", "jammed_shout": "SECURITY IS TANGLED UP!",
 				"jammed_banner": "SECURITY IS TANGLED UP! CATCH YOUR BREATH", "run_banner": "RUN! WATCH FOR SKIDDING BAGS",
 				"warning_banner": "SECURITY'S COMING! HEAD FOR THE EXIT", "hold_banner": "THEY'RE STILL TANGLED! GO  %d",
 				"suitcase_banner": "SUITCASE! STEP CLEAR",
@@ -245,7 +245,7 @@ You will smell of fireworks for a week.",
 				"kind": "goat", "speed": 138.0, "flee": false,
 				"warning": "WILD GOATS! WATCH FOR BOULDERS",
 				"freed": "BLEAT", "freed_sfx": "bleat", "caught_shout": "HEADBUTTED!",
-				"jammed": "HORNS WEDGED", "jammed_sfx": "crack", "jammed_shout": "THE GOAT'S HORNS ARE STUCK!",
+				"jammed": "HORNS WEDGED", "jammed_sfx": "clack", "jammed_shout": "THE GOAT'S HORNS ARE STUCK!",
 				"jammed_banner": "THE GOAT'S HORNS ARE STUCK! CATCH YOUR BREATH", "run_banner": "RUN! WATCH FOR BOUNCING ROCKS",
 				"warning_banner": "WILD GOATS! HEAD DOWN THE TRAIL", "hold_banner": "STILL WEDGED! GO  %d",
 				"boulder_banner": "BOULDER! STEP CLEAR",
@@ -257,7 +257,7 @@ You will smell of fireworks for a week.",
 				"kind": "groomer", "speed": 128.0, "flee": false,
 				"warning": "THE SNOWCAT'S BRAKE IS OFF! RUN!",
 				"freed": "VROOM", "freed_sfx": "diesel", "caught_shout": "PACKED FLAT!",
-				"jammed": "CLONK", "jammed_sfx": "crack", "jammed_shout": "THE SNOWCAT'S STUCK!",
+				"jammed": "CLONK", "jammed_sfx": "crash", "jammed_shout": "THE SNOWCAT'S STUCK!",
 				"jammed_banner": "THE SNOWCAT'S STUCK! CATCH YOUR BREATH", "run_banner": "RUN! WATCH FOR ROLLING SNOWBALLS",
 				"warning_banner": "THE SNOWCAT'S LOOSE! HEAD DOWN THE PISTE", "hold_banner": "STILL STUCK! GO  %d",
 				"snowball_banner": "SNOWBALL! STEP OUT OF ITS TRACK",
@@ -613,7 +613,7 @@ static func _say_freed(m: Node2D, sweeper: Node2D) -> void:
 		m.float_text(Vector2(m.walk_cx, sweeper.front_y - 40.0), I18n.t("w_spill"), Color(0.7, 0.88, 1.0))
 		return
 	var behavior := _behavior(m, held_profile(m))
-	Sfx.play(String(behavior.get("freed_sfx", "hiss")), 0.6, -6.0)
+	Sfx.play(String(behavior.get("freed_sfx", "hiss")), 0.9, -6.0)
 	m.float_text(Vector2(m.walk_cx + sweeper.sway, sweeper.front_y - 60.0), String(behavior.get("freed", I18n.t("w_vrrroom"))), Color(1.0, 0.7, 0.4))
 
 
@@ -736,19 +736,19 @@ static func tick(m: Node2D, delta: float) -> void:
 	if sweeper.jammed_now:
 		m.shake_t = maxf(m.shake_t, 0.6)
 		if String(m.chase_kind) == "flood":
-			Sfx.play("splash", 0.7, -8.0)
+			Sfx.play("splash", 0.85, -8.0)
 			m.float_text(Vector2(m.walk_cx, sweeper.front_y), I18n.t("w_hold"), Color(0.75, 0.9, 1.0))
 			m.feed.say(I18n.t("w_it_s_holding"), EventFeed.Tone.GOOD)
 		else:
 			var jb := _behavior(m, held_profile(m))
-			Sfx.play(String(jb.get("jammed_sfx", "crack")), 0.5, -4.0)
+			Sfx.play(String(jb.get("jammed_sfx", "crash")), 0.9, -4.0)
 			m.float_text(Vector2(m.walk_cx + sweeper.jam_side * (m.walk_half - 40.0), sweeper.front_y),
 				String(jb.get("jammed", "CLONK")), Color(1.0, 0.85, 0.5))
 			m.feed.say(String(jb.get("jammed_shout", I18n.t("w_its_jammed"))), EventFeed.Tone.GOOD)
 	elif sweeper.freed_now:
 		_say_freed(m, sweeper)
 	if sweeper.sweep_junk(m.get_tree().get_nodes_in_group("cones")) > 0:
-		Sfx.play("tangle", 0.8, -10.0)
+		Sfx.play("clatter", 0.9, -8.0)
 	if sweeper.has_method("touch"):
 		# soak only. The flood already shoved, before the leash.
 		sweeper.touch(m, delta, false)

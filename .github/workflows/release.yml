@@ -118,6 +118,7 @@ jobs:
           ./Godot_v4.7-stable_linux.x86_64 --headless --path . --script res://tools/bake_music.gd
           test "$(ls music/baked/*.res | wc -l)" -gt 40
           test -f music/early/menu.res
+          test "$(ls music/fx/*.res | wc -l)" -gt 80
 
       # the title's version label: this tag plus the short commit hash
       - name: Stamp the build label

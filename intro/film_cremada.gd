@@ -49,16 +49,16 @@ const ShapeBatch := preload("res://systems/shape_batch.gd")
 const CUES := [
 	[1.30, "hiss", 1.4, -8.0],
 	[1.70, "hiss", 1.6, -6.0],
-	[LIGHT_AT, "groan", 0.7, -6.0],
+	[LIGHT_AT, "strain", 0.9, -6.0],
 	[FIRE_AT, "cracker", 0.8, -4.0],
-	[ROLL_AT, "crack", 0.7, -2.0],
+	[ROLL_AT, "thud", 0.85, -2.0],
 	[ROCKET_AT, "whistle", 1.6, -8.0],
 	[BURST_AT, "cracker", 1.0, -2.0],
 	[BURST_AT + 0.12, "cracker", 1.3, -6.0],
 	[4.40, "cracker", 1.1, -6.0],
 	[BOLT_AT, "bark", 1.0, -3.0],
 	[BOLT_AT + 0.08, "intro_taut", 1.0, -8.0],
-	[TITLE_AT, "cracker", 0.6, -2.0],
+	[TITLE_AT, "cracker", 0.8, -2.0],
 ]
 
 

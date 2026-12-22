@@ -531,7 +531,7 @@ static func tick(m: Node2D, delta: float) -> void:
 					st["t"] = GUST_WARN
 					st["saved"] = false
 					st["hit"] = false
-					_sfx(m, "hiss", 0.52)
+					_sfx(m, "wind", 0.8)
 					m.feed.say(I18n.t("w_tramuntana_gust_plant_landward"), EventFeed.Tone.LOUD)
 					if m.human.can_warn_external():
 						m.human.notice(I18n.t("w_whoa_feel_that_wind"), 1.2)
@@ -546,7 +546,7 @@ static func tick(m: Node2D, delta: float) -> void:
 			if t <= 0.0:
 				st["state"] = "blowing"
 				st["t"] = GUST_BLOW
-				_sfx(m, "hiss", 0.72)
+				_sfx(m, "wind", 1.0)
 		"blowing":
 			t -= delta
 			st["t"] = t

@@ -23,7 +23,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var Kit: GDScript = load("res://intro/film_kit.gd")
 	var Boss: GDScript = load("res://systems/boss_lleona.gd")
-	var lib: Dictionary = root.get_node("Sfx").lib
+	var sfx: Node = root.get_node("Sfx")
 	for path: String in [Boss.FILM, Boss.FILM_WIN]:
 		_check(ResourceLoader.exists(path), "%s is there for the fight to play" % path)
 		var film: GDScript = load(path)
@@ -33,7 +33,7 @@ func _run() -> void:
 			var cam: Array = film.camera(float(i) * 0.1)
 			_check(cam.size() == 2 and cam[0] is Vector2 and cam[1] > 0.5 and cam[1] < 2.0, "%s camera at %.1f" % [path, float(i) * 0.1])
 		for cue: Array in film.CUES:
-			_check(lib.has(String(cue[1])) and float(cue[0]) >= 0.0 and float(cue[0]) < film.LENGTH, "%s cue %s" % [path, cue])
+			_check(sfx.sound(String(cue[1])) != null and float(cue[0]) >= 0.0 and float(cue[0]) < film.LENGTH, "%s cue %s" % [path, cue])
 	var W: GDScript = load(Boss.FILM)
 	_check(W.STONE_AT < Kit.STARE_AT and W.EYES_AT > Kit.LOOK_AT, "she wakes after the dog looks and before the stare")
 	_check(W.BIRD_POS.x < 440.0, "the pigeon is short of your human")

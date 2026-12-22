@@ -227,7 +227,7 @@ static func tick(m: Node2D, delta: float) -> void:
 					Sfx.play("cannon_whir", 1.0, -6.0)
 			elif now == 2:
 				if absf(dp.y - nz.y) < 600.0:
-					Sfx.play("poof", 0.5, -4.0)
+					Sfx.play("poof", 0.8, -4.0)
 			elif was == 2:
 				# a blast that came by the pair and touched neither: dodged
 				if bool(c["involved"]) and not bool(c["hit"]):

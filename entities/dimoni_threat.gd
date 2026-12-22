@@ -196,7 +196,7 @@ func _run_over(delta: float) -> void:
 		main.shake_t = maxf(float(main.shake_t), 0.6)
 	if drive.bonk(main, body, delta):
 		if sfx != null:
-			sfx.play("crack", 1.1, -8.0)
+			sfx.play("thud", 1.0, -8.0)
 		main.shake_t = maxf(float(main.shake_t), 0.3)
 		# the sound every time, the word at most every CRUNCH_TEXT_S: on every
 		# step it was noise (second grand review, finding 8)

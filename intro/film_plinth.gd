@@ -44,7 +44,7 @@ const CUES := [
 	[1.8, "bark", 1.25, -2.0],
 	[2.5, "bark", 1.35, -3.0],
 	[3.1, "ui", 1.0, -4.0],
-	[FLASH_AT, "crack", 1.3, -2.0],
+	[FLASH_AT, "clack", 1.2, -2.0],
 	[FLASH_AT + 0.05, "star", 1.1, -2.0],
 	[FLASH_AT + 0.2, "ooooh", 1.0, -6.0],
 	[4.0, "cracker", 1.0, -3.0],

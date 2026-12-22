@@ -57,15 +57,15 @@ static var cause := "phone"
 
 # the sound cues per cause: [time, sound, pitch, volume dB]
 const CUES_BY := {
-	"phone": [[1.05, "bump", 0.8, -6.0], [1.75, "crack", 1.3, -6.0], [2.0, "crack", 1.1, -4.0],
-		[2.25, "crack", 0.8, -2.0], [2.7, "groan", 0.9, -10.0]],
-	"manhole": [[1.30, "whoop", 0.7, -6.0], [1.75, "grunt", 0.7, -4.0], [2.35, "chime", 1.4, -8.0]],
-	"cellar": [[1.30, "whoop", 0.7, -6.0], [1.70, "bump", 0.6, -2.0], [1.95, "rustle", 0.8, -6.0],
+	"phone": [[1.05, "bump", 0.8, -6.0], [1.75, "clack", 1.1, -6.0], [2.0, "clack", 0.95, -4.0],
+		[2.25, "crack", 1.0, -2.0], [2.7, "groan", 0.9, -10.0]],
+	"manhole": [[1.30, "whoa", 1.0, -4.0], [1.75, "grunt", 0.7, -4.0], [2.35, "chime", 1.4, -8.0]],
+	"cellar": [[1.30, "whoa", 1.0, -4.0], [1.70, "thud", 0.85, -2.0], [1.95, "rustle", 0.8, -6.0],
 		[2.35, "chime", 1.4, -8.0]],
-	"dog_hole": [[1.55, "whoop", 1.2, -6.0], [1.85, "intro_taut", 1.0, -8.0], [2.45, "bark", 1.1, -6.0]],
-	"edge": [[1.45, "intro_taut", 1.0, -8.0], [1.65, "whoop", 0.8, -4.0], [2.15, "splash", 0.9, -2.0],
-		[2.32, "splash", 0.7, -2.0]],
-	"chase": [[1.0, "groan", 0.45, -6.0], [1.25, "hiss", 0.8, -10.0], [2.0, "roar", 0.55, -6.0]],
+	"dog_hole": [[1.55, "whoa", 1.1, -4.0], [1.85, "intro_taut", 1.0, -8.0], [2.45, "bark", 1.1, -6.0]],
+	"edge": [[1.45, "intro_taut", 1.0, -8.0], [1.65, "whoa", 0.95, -3.0], [2.15, "splash", 0.9, -2.0],
+		[2.32, "splash", 0.85, -2.0]],
+	"chase": [[1.0, "rumble", 1.0, -4.0], [1.25, "hiss", 0.8, -10.0], [2.0, "rumble", 1.2, -3.0]],
 }
 # the playing cause's cues, as every film's CUES (set by for_cause)
 static var CUES: Array = CUES_BY["phone"]

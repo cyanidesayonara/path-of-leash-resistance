@@ -63,13 +63,13 @@ const SOUNDER := [
 const CUES := [
 	[1.30, "rustle", 0.7, -6.0],
 	[2.00, "snort", 0.8, -6.0],
-	[OUT_AT, "crack", 0.5, -4.0],
-	[OUT_AT + 0.1, "grunt", 0.6, -4.0],
+	[OUT_AT, "crash", 0.95, -4.0],
+	[OUT_AT + 0.1, "grunt", 0.85, -4.0],
 	[3.10, "snort", 1.1, -8.0],
 	[4.55, "whistle", 1.3, -10.0],
 	[BOLT_AT, "bark", 1.0, -3.0],
 	[BOLT_AT + 0.08, "intro_taut", 1.0, -8.0],
-	[TITLE_AT, "grunt", 0.45, -3.0],
+	[TITLE_AT, "grunt", 0.75, -3.0],
 ]
 
 

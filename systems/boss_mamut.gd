@@ -390,7 +390,7 @@ func transition_to(s: State) -> void:
 	match s:
 		State.AWAKEN:
 			gasp = 1.0
-			Sfx.play("drum", 0.6, -4.0)
+			Sfx.play("drum", 0.90, -4.0)
 			Sfx.play("ooooh", 0.9, -10.0)
 			card_t = 0.0
 			_ensure_card()
@@ -421,13 +421,13 @@ func transition_to(s: State) -> void:
 			state_t = CHARGE_TIME
 			charge_hit_done = false
 			charge_from_tree = _near_tree()
-			Sfx.play("fling", 0.6, -4.0)
+			Sfx.play("fling", 0.8, -4.0)
 		State.STUNNED:
 			state_t = JETTY_STUN if stun_jetty else (SPLASH_STUN if stun_splash else STUN_TIME)
 			stun_jetty = false
 			stun_booped = false
 			stun_bowled = false
-			Sfx.play("groan", 0.8, -5.0)
+			Sfx.play("strain", 0.8, -5.0)
 			main.shake_t = maxf(float(main.shake_t), 0.6)
 			_burst(trunk_tip(), 12, Color(1.0, 0.9, 0.45), 160.0, 340.0, 2.5, 0.35, true)
 		State.SPRAY:
@@ -454,13 +454,13 @@ func transition_to(s: State) -> void:
 		State.WRAPPED:
 			state_t = WOBBLE_TIME
 			Sfx.play("intro_taut", 0.8, -5.0)
-			Sfx.play("groan", 0.9, -5.0)
+			Sfx.play("strain", 0.9, -5.0)
 			Sfx.play("ooooh", 1.0, -8.0)
 			main.shake_t = maxf(float(main.shake_t), 0.8)
 			gasp = 1.0
 		State.SAT:
-			Sfx.play("crack", 0.5, -3.0)
-			Sfx.play("drum", 0.4, -1.0)
+			Sfx.play("stone", 0.85, -3.0)
+			Sfx.play("drum", 0.80, -1.0)
 			Sfx.play("whoop", 1.0, -6.0)
 			main.mamut_sat = true
 			main.shake_t = 1.4
@@ -510,7 +510,7 @@ func in_sector(p: Vector2, dir: Vector2, reach: float, half: float) -> bool:
 func _strike_swipe(reach: float) -> void:
 	swipe_struck = true
 	Sfx.play("fling", 0.8, -3.0)
-	Sfx.play("crack", 1.2, -8.0)
+	Sfx.play("stone", 1.3, -8.0)
 	var dog_p: Vector2 = main.dog.global_position
 	var push := swipe_dir.orthogonal() * swipe_side
 	if in_sector(dog_p, swipe_dir, reach + 12.0, SWIPE_HALF):
@@ -532,7 +532,7 @@ func _strike_swipe(reach: float) -> void:
 
 
 func _scatter_chairs(at: Vector2, push: Vector2) -> void:
-	Sfx.play("crack", 1.4, -6.0)
+	Sfx.play("clatter", 0.9, -5.0)
 	main.feed.say(I18n.t("w_chairs_everywhere_lead_him_through"), EventFeed.Tone.PLAIN)
 	for k in range(CHAIRS_PER_STACK):
 		var off := push.rotated(lerpf(-0.9, 0.9, float(k) / float(CHAIRS_PER_STACK - 1))) * CHAIR_SCATTER * (0.6 + 0.4 * float(k % 2))
@@ -542,8 +542,8 @@ func _scatter_chairs(at: Vector2, push: Vector2) -> void:
 
 
 func _strike_stomp() -> void:
-	Sfx.play("drum", 0.35, 0.0)
-	Sfx.play("crack", 0.6, -4.0)
+	Sfx.play("drum", 0.77, 0.0)
+	Sfx.play("stone", 0.9, -4.0)
 	main.shake_t = maxf(float(main.shake_t), 0.7)
 	var dog_p: Vector2 = main.dog.global_position
 	var d := dog_p.distance_to(pos)
@@ -602,7 +602,7 @@ func check_bowled() -> bool:
 func _bowl() -> void:
 	main.mamut_bowled = true
 	damage(BOWL_DAMAGE)
-	Sfx.play("drum", 0.5, -2.0)
+	Sfx.play("drum", 0.85, -2.0)
 	main.shake_t = 1.2
 	main.human.bumped((main.human.global_position - pos).normalized())
 	main.feed.say(I18n.t("w_human_bowling"), EventFeed.Tone.LOUD)
@@ -620,15 +620,15 @@ func _hit(kind: String) -> void:
 			main.mamut_tripped = true
 			damage(TRIP_DAMAGE)
 			Sfx.play("intro_taut", 0.9, -4.0)
-			Sfx.play("drum", 0.45, -1.0)
+			Sfx.play("drum", 0.82, -1.0)
 			main.feed.say(I18n.t("w_tripped"), EventFeed.Tone.LOUD)
 			main.combo.add("TRIP", 8)
 			main.float_text(pos, I18n.t("w_tripped_8"), Color(1.0, 0.85, 0.2))
 		"tree":
 			main.mamut_bonked = true
 			damage(BONK_DAMAGE)
-			Sfx.play("crack", 0.55, -3.0)
-			Sfx.play("drum", 0.6, -3.0)
+			Sfx.play("thud", 0.85, -2.0)
+			Sfx.play("drum", 0.90, -3.0)
 			main.feed.say(I18n.t("w_bonk_right_into_the_tree"), EventFeed.Tone.LOUD)
 			main.combo.add("BONK", 6)
 			main.float_text(pos, I18n.t("w_bonk_6"), Color(0.9, 0.5, 0.3))
@@ -637,8 +637,8 @@ func _hit(kind: String) -> void:
 			jetty_broken = true
 			main.mamut_splashed = true
 			damage(JETTY_DAMAGE)
-			Sfx.play("crack", 0.45, 0.0)
-			Sfx.play("splash", 0.5, 0.0)
+			Sfx.play("crash", 0.85, 0.0)
+			Sfx.play("splash", 0.75, 0.0)
 			main.feed.say(I18n.t("w_crash_through_the_jetty"), EventFeed.Tone.LOUD)
 			main.combo.add("JETTY", 14)
 			main.float_text(pos, I18n.t("w_through_the_jetty_14"), Color(0.6, 0.85, 1.0))
@@ -650,8 +650,8 @@ func _hit(kind: String) -> void:
 		"chair":
 			main.mamut_tripped = true
 			damage(TRIP_DAMAGE)
-			Sfx.play("crack", 1.1, -4.0)
-			Sfx.play("drum", 0.5, -2.0)
+			Sfx.play("crash", 1.1, -4.0)
+			Sfx.play("drum", 0.85, -2.0)
 			main.feed.say(I18n.t("w_tripped_over_a_deckchair"), EventFeed.Tone.LOUD)
 			main.combo.add("TRIP", 8)
 			main.float_text(pos, I18n.t("w_chair_trip_8"), Color(1.0, 0.85, 0.2))
@@ -659,7 +659,7 @@ func _hit(kind: String) -> void:
 		"lake":
 			main.mamut_splashed = true
 			damage(SPLASH_DAMAGE)
-			Sfx.play("splash", 0.55, 0.0)
+			Sfx.play("splash", 0.78, 0.0)
 			Sfx.play("splash", 0.8, -4.0)
 			main.feed.say(I18n.t("w_splash_into_the_lake"), EventFeed.Tone.LOUD)
 			main.combo.add("SPLASH", 10)
@@ -732,7 +732,7 @@ func tick_state(delta: float) -> void:
 			var was := act_t - delta
 			if was < AWAKEN_EAR and act_t >= AWAKEN_EAR:
 				ear_t = 0.6
-				Sfx.play("crack", 1.3, -10.0)
+				Sfx.play("stone", 1.35, -10.0)
 			if was < AWAKEN_TRUMPET and act_t >= AWAKEN_TRUMPET:
 				Sfx.play("mamut_trumpet", 1.0, 0.0)
 				main.shake_t = maxf(float(main.shake_t), 0.9)
@@ -748,7 +748,7 @@ func tick_state(delta: float) -> void:
 				hop_z = sin(k * PI) * 30.0 + (1.0 - k) * 14.0
 				face_dir = Vector2.DOWN.slerp((LANDING - PLINTH).normalized(), 0.4)
 				if k >= 1.0 and was < AWAKEN_TIME - 0.2:
-					Sfx.play("drum", 0.4, -1.0)
+					Sfx.play("drum", 0.80, -1.0)
 					main.shake_t = maxf(float(main.shake_t), 0.7)
 					rings.append({"pos": pos, "r": 110.0, "life": 0.6, "max": 0.6})
 					_burst(pos, 14, DUST, 60.0, 180.0, 4.0, 0.6, false, 120.0)

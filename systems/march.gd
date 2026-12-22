@@ -103,7 +103,7 @@ func tick(m: Node2D, dt: float) -> void:
 		_drum_in -= dt
 		if _drum_in <= 0.0:
 			_drum_in = 0.55
-			Sfx.play("drum", 0.7, -8.0)
+			Sfx.play("drum", 0.95, -8.0)
 	_carry(m, dt)
 	_horses_hit(m)
 	_drop(m, dt)

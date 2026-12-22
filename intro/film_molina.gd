@@ -37,7 +37,7 @@ const BEAM := Color(1.0, 0.95, 0.72)
 const EAR_PINK := Color(0.96, 0.62, 0.66)
 # the sound cues: [time, sound, pitch, volume dB]
 const CUES := [
-	[CLUNK_AT, "crack", 0.55, -3.0],
+	[CLUNK_AT, "thud", 0.9, -3.0],
 	[LAMPS_AT, "ui", 0.6, -8.0],
 	[LAMPS_AT + 0.2, "diesel", 0.8, -3.0],
 	[OUT_AT, "diesel", 1.0, -2.0],
@@ -45,7 +45,7 @@ const CUES := [
 	[3.3, "diesel", 1.2, -4.0],
 	[BOLT_AT, "bark", 1.0, -3.0],
 	[BOLT_AT + 0.08, "intro_taut", 1.0, -8.0],
-	[TITLE_AT, "poof", 0.5, -2.0],
+	[TITLE_AT, "poof", 0.8, -2.0],
 ]
 
 

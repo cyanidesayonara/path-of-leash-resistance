@@ -515,7 +515,7 @@ static func _sausage_interact(m: Node2D, st: Dictionary, dp: Vector2, delta: flo
 		m.shake_t = maxf(float(m.shake_t), 0.4)
 		m.float_text(pos, I18n.t("w_bleh_not_for_dogs_3"), Color(1.0, 0.5, 0.45))
 		m.feed.say(I18n.t("w_ate_the_fuet"), EventFeed.Tone.BAD)
-		_sfx(m, "tangle", 0.7)
+		_sfx(m, "squelch", 0.9)
 		m._update_hud()
 
 

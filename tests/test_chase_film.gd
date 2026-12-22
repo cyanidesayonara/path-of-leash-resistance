@@ -51,7 +51,7 @@ func _run() -> void:
 	_check(not FP.should_play(m, PackedStringArray()), "never for the autowalk")
 	m.auto_walk = false
 	_check(not FP.should_play(m, PackedStringArray(["--no-films"])), "--no-films stops it")
-	var lib: Dictionary = root.get_node("Sfx").lib
+	var sfx: Node = root.get_node("Sfx")
 	var Kit: GDScript = load("res://intro/film_kit.gd")
 	var boss: GDScript = load("res://systems/boss_gat.gd")
 	var boss_mamut: GDScript = load("res://systems/boss_mamut.gd")
@@ -64,7 +64,7 @@ func _run() -> void:
 		_check(float(f.LENGTH) == float(Kit.LENGTH) and float(f.TITLE_AT) == float(Kit.TITLE_AT),
 			"%s's film keeps the shared beats" % walk[0])
 		for cue: Array in f.CUES:
-			_check(lib.has(String(cue[1])), "%s's cue %s is a sound" % [walk[0], cue[1]])
+			_check(sfx.sound(String(cue[1])) != null, "%s's cue %s is a sound" % [walk[0], cue[1]])
 			_check(float(cue[0]) < float(f.LENGTH), "%s's cue %s plays inside the film" % [walk[0], cue[1]])
 
 	# played to the end: frozen under it, handed back once, then gone

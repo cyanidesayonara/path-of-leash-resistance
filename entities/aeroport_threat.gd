@@ -160,7 +160,7 @@ func advance(delta: float, gap := -1.0, aim := 0.0) -> void:
 			jam_t = JAM_SECS
 			jammed_now = true
 			if Sfx != null:
-				Sfx.play("crack", 0.9)
+				Sfx.play("crash", 1.0)
 			break
 
 	# Steer toward the dog/human
@@ -247,7 +247,7 @@ func _drop_suitcase() -> void:
 	var col := SUITCASE_RED if drop_count % 2 == 0 else SUITCASE_BLUE
 	suitcases.append({"from": squad_pos(), "at": at, "t": 0.0, "color": col})
 	if Sfx != null:
-		Sfx.play("whoop", 1.4, -6.0)
+		Sfx.play("fling", 0.95, -6.0)
 
 
 func _tick_suitcases(delta: float) -> void:
@@ -267,7 +267,7 @@ func _tick_suitcases(delta: float) -> void:
 func _land_suitcase(at: Vector2) -> void:
 	impacts.append({"at": at, "t": IMPACT_TIME})
 	if Sfx != null:
-		Sfx.play("crack", 1.2, -4.0)
+		Sfx.play("thud", 1.0, -3.0)
 
 	if main == null or main.auto_walk:
 		return

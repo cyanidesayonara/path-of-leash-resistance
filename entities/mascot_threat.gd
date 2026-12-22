@@ -248,7 +248,7 @@ func _start_flop() -> void:
 		"near": INF, "hit_dog": false, "hit_human": false}
 	flop_count += 1
 	if Sfx != null:
-		Sfx.play("whoop", 0.7, -5.0)
+		Sfx.play("whoop", 0.88, -5.0)
 
 
 func _tick_flop(delta: float) -> void:
@@ -266,7 +266,7 @@ func _tick_flop(delta: float) -> void:
 		mb["slip_t"] = FLOP_DOWN
 		mb["said"] = true
 		if Sfx != null:
-			Sfx.play("squelch", 0.6, -3.0)
+			Sfx.play("squelch", 0.85, -3.0)
 		return
 	var p: Vector2 = mb["pos"]
 	if float(flop["t"]) <= FLOP_SLIDE:

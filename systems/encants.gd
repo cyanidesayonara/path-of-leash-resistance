@@ -375,7 +375,7 @@ static func tick(m: Node2D, delta: float) -> void:
 					m.human.patience = maxf(0.0, m.human.patience - m.LIVE_EVENT_BUMP_PATIENCE)
 					m.human.bumped(Vector2(-0.6, 0.2))
 					m.float_text(hp + Vector2(0.0, -34.0), I18n.t("w_whoa_my_phone"), Color(1.0, 0.65, 0.55), m.POP_SAY)
-					_sfx(m, "thump", 0.85)
+					_sfx(m, "thud", 0.85)
 			if t <= 0.0:
 				st["state"] = "done"
 				st["wobble"] = 0.0

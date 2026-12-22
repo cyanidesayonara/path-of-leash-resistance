@@ -38,7 +38,7 @@ func _cues() -> void:
 	var intro_constants := IntroPlayerScript.get_script_constant_map()
 	var cues: Array = intro_constants["CUES"]
 	var end_at: float = intro_constants["END_AT"]
-	var rate: int = int(sfx.get_script().get_script_constant_map()["RATE"])
+	var rate: int = Foley.RATE
 	var want: Array = [
 		[3.12, "intro_hook", 1.0, -10.0],
 		[3.34, "intro_paws", 1.0, -12.0],
@@ -54,11 +54,12 @@ func _cues() -> void:
 		var t := float(row[0])
 		var name := String(row[1])
 		_check(t >= 0.0 and t <= end_at, "cue time %s" % name)
-		_check(sfx.lib.has(name), "library has %s" % name)
+		_check(sfx.sound(name) != null, "library has %s" % name)
 		if name == "bark":
 			continue
-		var dur := float(sfx.lib[name].data.size()) / 2.0 / float(rate)
-		var limit := 0.6 if name == "intro_sigh" else 0.4
+		var dur := float(sfx.sound(name).data.size()) / 2.0 / float(rate)
+		# with the street's echo in it (Foley._room)
+		var limit := 0.7
 		_check(dur > 0.02 and dur < limit, "%s lasts %s s" % [name, dur])
 	for old in ["pickup", "ui", "tangle", "hiss", "fling", "crack", "star"]:
 		var found := false

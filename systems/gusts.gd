@@ -106,7 +106,7 @@ static func tick(m: Node2D, delta: float) -> void:
 		m.wind_warn = GUST_WARN
 		m.wind_next = _every(m, wk)
 		m.wind_dir = wind_dir(m, m.dog.global_position.y)
-		Sfx.play("hiss", 0.4 + 0.2 * wk, -9.0 + 4.0 * wk)
+		Sfx.play("wind", 0.8 + 0.3 * wk, -9.0 + 4.0 * wk)
 
 
 static func _every(m: Node2D, wk: float) -> float:

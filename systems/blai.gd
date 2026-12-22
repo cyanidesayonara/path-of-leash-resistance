@@ -587,7 +587,7 @@ static func _tip(m: Node2D, w: TrayRun) -> void:
 		to.x = clampf(to.x, e.x + 18.0, e.y - 18.0)
 		m.blai_pieces.append({"from": tray, "to": to, "t": 0.0, "T": 0.42 + 0.14 * _h(i * 5 + w.key),
 			"kind": (i + w.key) % TOPPINGS.size()})
-	Sfx.play("crack", 1.5, -4.0)
+	Sfx.play("crash", 1.2, -6.0)
 	Sfx.play("bell", 2.2, -10.0)
 	m.float_text(tray + Vector2(0.0, -20.0), I18n.t("w_crash"), Color(1.0, 0.96, 0.86))
 	m.float_text(w.pos + Vector2(0.0, -36.0), I18n.t("w_mare_meva"), Color(0.96, 0.94, 0.88), m.POP_SAY)

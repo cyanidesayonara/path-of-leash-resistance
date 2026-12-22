@@ -27,7 +27,7 @@ func _run() -> void:
 	var sfx: Node = root.get_node("Sfx")
 	game.set("dog", dog_key)
 	DirAccess.make_dir_recursive_absolute(out_dir + "/frames")
-	var bark: AudioStreamWAV = sfx.lib[game.dog_bark(dog_key)]
+	var bark: AudioStreamWAV = sfx.sound(game.dog_bark(dog_key))
 	bark.save_to_wav("%s/%s-bark.wav" % [out_dir, dog_key])
 	AnimClock.frame_clock = true
 	var vp := SubViewport.new()

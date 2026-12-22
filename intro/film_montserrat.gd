@@ -49,13 +49,13 @@ const HERD := [
 const CUES := [
 	[1.30, "bleat", 1.0, -4.0],
 	[2.00, "bleat", 0.7, -4.0],
-	[OUT_AT, "crack", 0.7, -5.0],
+	[OUT_AT, "stone", 0.95, -5.0],
 	[OUT_AT + 0.12, "bleat", 1.1, -5.0],
-	[3.10, "crack", 1.0, -8.0],
+	[3.10, "stone", 1.15, -8.0],
 	[3.60, "bleat", 1.2, -7.0],
 	[BOLT_AT, "bark", 1.0, -3.0],
 	[BOLT_AT + 0.08, "intro_taut", 1.0, -8.0],
-	[TITLE_AT, "crack", 0.6, -3.0],
+	[TITLE_AT, "stone", 0.85, -3.0],
 ]
 
 

@@ -528,7 +528,7 @@ static func _warn_bells(m: Node2D, st: State, strikes: int) -> void:
 	st.bell = "warn"
 	st.bell_t = WARN
 	st.strikes_left = strikes
-	Sfx.play("head_bump", 0.7, -6.0)
+	Sfx.play("head_bump", 0.9, -6.0)
 	m.float_text(tower_top() + Vector2(40.0, -40.0), I18n.t("w_whirr_clunk"), Color(0.96, 0.94, 0.88))
 	m.feed.say(I18n.t("w_the_bells_hold_on_tight"), EventFeed.Tone.LOUD)
 

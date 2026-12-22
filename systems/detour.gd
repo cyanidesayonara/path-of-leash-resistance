@@ -367,7 +367,7 @@ static func tick(m: Node2D, delta: float) -> void:
 			if dp.distance_to(dove_p) < 36.0 and dove_cooldown[i] <= 0.0:
 				dove_cooldown[i] = 1.0
 				m.colom_doves_greeted += 1
-				_play_sfx(m, "hi", 1.20 + i * 0.1)
+				_play_sfx(m, "boop", 1.0 + i * 0.1)
 				m.float_text(dp + Vector2(0.0, -22.0), I18n.t("w_coo_pigeon"), Color(0.9, 0.95, 1.0))
 
 		# 2. Check secret Golden Cubist Bone collection
