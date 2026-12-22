@@ -180,8 +180,9 @@ func _draw() -> void:
 # shoulders, the hackles up in a ragged crest down the spine, grizzled flanks,
 # ears flat back, the long head ending in the pink snout disc. An adult has
 # curved tusks hooking out of the jaw and red eyes glowing under a scowl; a
-# piglet has stripes and a piglet's eyes.
-static func boar(b: ShapeBatch, snout: Vector2, k: float, phase: float, piglet: bool, fwd := Vector2.DOWN) -> void:
+# piglet has stripes and a piglet's eyes. Not `angry`, she is a mother out with
+# her young (entities/boar.gd): dark eyes and no steam.
+static func boar(b: ShapeBatch, snout: Vector2, k: float, phase: float, piglet: bool, fwd := Vector2.DOWN, angry := true) -> void:
 	# drawn at one size about the snout, then grown to hers: x across her, y
 	# along her toward the snout
 	var from := b.size()
@@ -200,7 +201,13 @@ static func boar(b: ShapeBatch, snout: Vector2, k: float, phase: float, piglet: 
 	for s: float in [-1.0, 0.0, 1.0]:
 		b.line(te, te + X.basis_xform(Vector2(s * 3.0, -5.0)), INK, 1.8)
 	b.rigid(hash(["boar", piglet]), c, fwd, _build_piglet if piglet else _build_sow)
-	if not piglet:
+	if not piglet and not angry:
+		for s: float in [-1.0, 1.0]:
+			var e := X * Vector2(s * 8.2, 33.6)
+			b.circle(e, 2.6, Color(0.40, 0.27, 0.16))
+			b.circle(e, 1.6, INK)
+			b.circle(e + Vector2(-0.7, -0.7), 0.7, Color.WHITE)
+	elif not piglet:
 		# her small red eyes, burning under the scowl
 		for s: float in [-1.0, 1.0]:
 			b.glow(X * Vector2(s * 8.4, 33.4), 11.0, Color(EYE_RED, 0.60), 0.2)

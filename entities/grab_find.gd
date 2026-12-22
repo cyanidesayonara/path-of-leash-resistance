@@ -6,6 +6,8 @@ extends Node2D
 # the way a dog carries a stick. systems/grab_finds.gd owns the rules.
 
 const Clay := preload("res://entities/clay.gd")
+const Form := preload("res://entities/form.gd")
+const Things := preload("res://entities/things.gd")
 
 const Z_GROUND := 1
 const Z_HELD := 12
@@ -62,58 +64,68 @@ func _draw() -> void:
 
 
 # The find itself, its long axis along `rot`.
-static func draw_find(c: Object, at: Vector2, rot: float, k: String) -> void:
-	var ax := Vector2.from_angle(rot)
+static func draw_find(c: ShapeBatch, at: Vector2, rot: float, k: String) -> void:
+	c.rigid(hash(["find", k]), at, Vector2.from_angle(rot), _build_find.bind(k), true)
+
+
+static func _build_find(c: ShapeBatch, ax: Vector2, k: String) -> void:
 	var sd := ax.orthogonal()
 	match k:
 		"stick", "driftwood":
-			var bark := Color(0.46, 0.32, 0.20) if k == "stick" else Color(0.70, 0.64, 0.56)
-			var core := Color(0.80, 0.66, 0.46) if k == "stick" else Color(0.86, 0.82, 0.74)
-			var pts := PackedVector2Array([at - ax * 13.0 + sd * 0.6, at - ax * 4.0 - sd * 0.5, at + ax * 5.0 + sd * 0.4, at + ax * 13.0])
-			Clay.stroke(c, pts, 4.6, 3.6, Clay.rim_of(bark))
-			Clay.stroke(c, pts, 3.4, 2.6, bark)
-			# a twig off one side, and the pale end grain
-			var tw := at + ax * 3.0
-			c.line(tw, tw + (ax * 0.6 - sd).normalized() * 6.0, bark, 1.6)
-			c.circle(at - ax * 13.0, 1.5, core)
-			c.circle(at + ax * 13.0, 1.2, core)
+			var bark := Color(0.52, 0.36, 0.22) if k == "stick" else Color(0.76, 0.70, 0.62)
+			var core := Color(0.90, 0.76, 0.54) if k == "stick" else Color(0.92, 0.88, 0.80)
+			var edge := bark.darkened(0.14)
+			var rows := Form.smooth([[-ax * 14.0 + sd * 1.2, 2.5, bark, edge], [-ax * 5.0 - sd * 1.0, 2.1, bark, edge],
+				[ax * 4.0 + sd * 0.8, 2.3, bark, edge], [ax * 14.0 - sd * 0.4, 1.7, bark, edge]], 3)
+			var twig := [[ax * 3.0, 1.5, bark, edge], [ax * 8.6 - sd * 6.6, 0.9, bark, edge]]
+			Form.outline(c, twig, 0.8)
+			Form.outline(c, rows, 0.9)
+			Form.tube(c, twig, 0.2, 0.4)
+			Form.tube(c, rows, 0.22, 0.42)
+			# the grain, a knot and the pale sawn ends
+			for q: float in [-9.0, -2.0, 7.0]:
+				c.line(ax * q + sd * 0.5, ax * (q + 4.0) + sd * 0.9, bark.darkened(0.32), 0.6)
+			c.ellipse(-ax * 4.6 - sd * 0.6, 1.1, 0.9, bark.darkened(0.4))
+			c.polygon(Things.oval(-ax * 14.2 + sd * 1.2, Vector2(0.9, 2.1), ax, 10), core)
+			c.polygon(Things.oval(ax * 14.2 - sd * 0.4, Vector2(0.7, 1.4), ax, 10), core)
+			c.polygon(Things.oval(ax * 8.8 - sd * 6.8, Vector2(0.8, 0.8), ax, 8), core)
 		"cone":
-			var brown := Color(0.50, 0.32, 0.18)
-			c.ellipse(at, 5.6, 5.6, Clay.rim_of(brown))
-			for i in range(4):
-				var f := float(i) / 3.0
-				c.circle(at + ax * lerpf(-4.0, 4.0, f), lerpf(4.4, 2.8, f), brown.lightened(0.08 * float(i)))
-			for i in range(3):
-				var p := at + ax * (-2.5 + float(i) * 2.6)
-				c.line(p - sd * 2.4, p + sd * 2.4, Color(0.30, 0.18, 0.10), 0.8)
+			# scales in rows, each row a little smaller, overlapping to the tip
+			var brown := Color(0.58, 0.38, 0.22)
+			Form.outline(c, [[-ax * 6.0, 3.6], [-ax * 2.0, 5.4], [ax * 3.0, 4.4], [ax * 7.4, 1.4]], 1.0)
+			for i in range(6):
+				var f := float(i) / 5.0
+				var w := [3.4, 5.2, 5.2, 4.4, 3.2, 1.6][i] as float
+				var y := lerpf(-5.6, 6.6, f)
+				for j in range(5):
+					var u := float(j) / 4.0 * 2.0 - 1.0
+					var q := ax * (y - absf(u) * 1.4) + sd * u * w * 0.82
+					c.ellipse(q, 1.9, 1.9, Color(0.26, 0.15, 0.09))
+					var lit := (sd * u).dot(Form.LIGHT)
+					c.ellipse(q + ax * 0.7, 1.4, 1.4, brown.lightened(maxf(lit, 0.0) * 0.3 + 0.04 * float(i)).darkened(maxf(-lit, 0.0) * 0.35))
 		"ball":
-			var felt := Color(0.82, 0.90, 0.24)
-			c.circle(at, 5.4, Clay.rim_of(felt))
-			c.circle(at, 4.6, felt)
-			c.circle(at - Vector2(1.4, 1.6), 1.6, felt.lightened(0.35))
-			var seam := PackedVector2Array()
-			for i in range(7):
-				var a := -1.1 + float(i) * 0.37
-				seam.append(at + Vector2.from_angle(a + rot) * 3.2 + sd * 1.6)
-			for i in range(seam.size() - 1):
-				c.line(seam[i], seam[i + 1], Color(1.0, 1.0, 0.96), 0.9)
+			var felt := Color(0.82, 0.92, 0.26)
+			Things.ball(c, Vector2.ZERO, 5.6, felt, 0.2, 0.9)
+			for s: float in [-1.0, 1.0]:
+				c.arc(sd * s * 6.4, 4.4, (-sd * s).angle() - 0.95, (-sd * s).angle() + 0.95, 8, Color(1.0, 1.0, 0.95), 1.0)
 		"sock":
-			var wool := Color(0.92, 0.90, 0.86)
-			var band := Color(0.86, 0.30, 0.28)
-			var leg := PackedVector2Array([at - ax * 9.0, at + ax * 2.0])
-			Clay.stroke(c, leg, 7.0, 7.0, Clay.rim_of(wool))
-			Clay.stroke(c, leg, 5.8, 5.8, wool)
-			c.circle(at + ax * 4.0 + sd * 2.4, 3.6, Clay.rim_of(wool))
-			c.circle(at + ax * 4.0 + sd * 2.4, 2.9, wool)
-			c.line(at - ax * 7.0 - sd * 2.9, at - ax * 7.0 + sd * 2.9, band, 1.6)
-			c.line(at - ax * 4.8 - sd * 2.9, at - ax * 4.8 + sd * 2.9, band, 1.2)
+			var wool := Color(0.94, 0.92, 0.88)
+			var edge := wool.darkened(0.08)
+			var rows := Form.smooth([[-ax * 10.0, 3.6, wool, edge], [-ax * 3.0, 3.3, wool, edge], [ax * 3.0 + sd * 0.6, 3.7, wool, edge],
+				[ax * 5.6 + sd * 4.4, 3.3, wool, edge], [ax * 5.6 + sd * 8.6, 2.6, wool, edge], [ax * 5.4 + sd * 10.4, 1.2, wool, edge]], 3)
+			Form.outline(c, rows, 0.9)
+			Form.tube(c, rows, 0.14, 0.34)
+			for q: Array in [[-8.4, 1.6, Color(0.86, 0.30, 0.28)], [-5.6, 1.2, Color(0.24, 0.48, 0.66)]]:
+				c.line(ax * float(q[0]) - sd * 3.3, ax * float(q[0]) + sd * 3.3, q[2], float(q[1]))
+			c.arc(ax * 4.6 + sd * 1.0, 2.6, ax.angle() - 0.9, ax.angle() + 0.9, 7, Color(0.86, 0.30, 0.28), 1.3)
 		"newspaper":
-			var paper := Color(0.90, 0.88, 0.82)
-			var corners := PackedVector2Array([at - ax * 9.0 - sd * 6.0, at + ax * 9.0 - sd * 6.0, at + ax * 9.0 + sd * 6.0, at - ax * 9.0 + sd * 6.0])
-			c.polygon(PackedVector2Array([corners[0] - ax - sd, corners[1] + ax - sd, corners[2] + ax + sd, corners[3] - ax + sd]), Clay.rim_of(paper))
-			c.polygon(corners, paper)
-			c.line(at - sd * 6.0, at + sd * 6.0, Color(0.66, 0.64, 0.60), 0.8)
-			for i in range(3):
-				var y := -3.6 + float(i) * 3.0
-				c.line(at - ax * 7.5 + sd * y, at - ax * 1.5 + sd * y, Color(0.42, 0.42, 0.44), 1.0)
-				c.line(at + ax * 1.5 + sd * y, at + ax * 7.5 + sd * y, Color(0.42, 0.42, 0.44), 1.0)
+			# folded once, the top sheet a little off the one under it
+			var paper := Color(0.93, 0.91, 0.85)
+			Things.card(c, Things.bar(ax * 0.8 + sd * 0.9, ax.rotated(0.07), 19.0, 12.6), paper.darkened(0.16))
+			Things.card(c, Things.bar(Vector2.ZERO, ax, 18.6, 12.4), paper)
+			c.line(-ax * 8.0 - sd * 4.4, ax * 8.0 - sd * 4.4, Color(0.20, 0.20, 0.24), 1.8)
+			c.polygon(Things.bar(-ax * 4.6 + sd * 0.8, ax, 6.4, 5.0), Color(0.52, 0.58, 0.62))
+			for i in range(4):
+				var y := -1.8 + float(i) * 1.8
+				c.line(ax * 0.6 + sd * y, ax * (8.0 if i < 3 else 5.0) + sd * y, Color(0.50, 0.50, 0.54), 0.7)
+			c.line(-ax * 8.0 + sd * 5.0, -ax * 1.6 + sd * 5.0, Color(0.50, 0.50, 0.54), 0.7)

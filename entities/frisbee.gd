@@ -11,6 +11,10 @@ extends Node2D
 # Local RNG: the deterministic autowalk crosses this space (and never gets a
 # frisbee, but the habit is the rule here).
 
+const Form := preload("res://entities/form.gd")
+const Things := preload("res://entities/things.gd")
+const DISC := Color(0.16, 0.66, 0.68)
+
 enum State { WAIT, FLYING, LANDED, CARRIED, DONE }
 
 const THROWS := 5
@@ -139,13 +143,7 @@ func _physics_process(delta: float) -> void:
 # in her jaws by the rim: the disc out in front of her nose, the muzzle over its edge
 func draw_held(c: ShapeBatch, bite: Vector2, fwd: Vector2, _side: Vector2, _jaw: float) -> void:
 	var at := bite + fwd * 8.5
-	var rot := fwd.angle()
-	c.polygon(_ellipse(at, Vector2(8.0, 9.8), rot), Color(0.12, 0.1, 0.09))
-	c.polygon(_ellipse(at, Vector2(6.8, 8.5), rot), Color(0.95, 0.42, 0.2))
-	c.polygon(_ellipse(at + fwd * 1.2 + Vector2(-0.6, -1.04), Vector2(3.6, 4.6), rot), Color(1.0, 0.62, 0.36))
-	var ridge := _ellipse(at, Vector2(5.0, 6.2), rot)
-	for i in range(ridge.size()):
-		c.line(ridge[i], ridge[(i + 1) % ridge.size()], Color(0.76, 0.28, 0.12, 0.55), 0.9)
+	_disc(c, at, Vector2(7.6, 9.2), fwd)
 
 
 # held: in her mouth, drawn by her between her head and her muzzle
@@ -188,18 +186,22 @@ func _draw() -> void:
 	var sr := 9.0 - h * 0.06
 	_b.polygon(_ellipse(Vector2(h * 0.25, h * 0.3 + 2.0), Vector2(sr, sr * 0.6), 0.0), Color(0, 0, 0, 0.2))
 	var c := Vector2(0, -h)
-	var tilt := sin(spin) * 0.25
-	_b.polygon(_ellipse(c, Vector2(10.5, 8.0), tilt), Color(0.12, 0.1, 0.09))
-	_b.polygon(_ellipse(c, Vector2(9.0, 6.6), tilt), Color(0.95, 0.42, 0.2))
-	_b.polygon(_ellipse(c + Vector2(-1.5, -1.2), Vector2(5.0, 3.4), tilt), Color(1.0, 0.62, 0.36))
-	# molded flight-ring ridge on top of the disc
-	var ridge := _ellipse(c, Vector2(6.6, 4.7), tilt)
-	for i in range(ridge.size()):
-		_b.line(ridge[i], ridge[(i + 1) % ridge.size()], Color(0.76, 0.28, 0.12, 0.55), 1.0)
+	var tilt := Vector2.from_angle(sin(spin) * 0.25)
+	_disc(_b, c, Vector2(9.6, 7.2), tilt)
 	# the spin, as a mark going round the rim
-	var m := c + Vector2(cos(spin * 3.0) * 7.0, sin(spin * 3.0) * 5.0)
-	_b.circle(m, 1.6, Color(1, 0.95, 0.85))
+	_b.circle(c + Vector2(cos(spin * 3.0) * 8.0, sin(spin * 3.0) * 5.8), 1.5, Color(1, 0.95, 0.85))
 	_b.flush()
+
+
+# the disc, in the air or in her mouth: a rolled rim, the dished top inside it
+# and the maker's rings
+static func _disc(b: ShapeBatch, c: Vector2, half: Vector2, ax: Vector2) -> void:
+	b.polygon(Things.oval(c, half + Vector2.ONE, ax), Form.INK)
+	Form.lump(b, c, half, ax, DISC, DISC.darkened(0.10), 0.22, 0.38)
+	b.polygon(Things.oval(c, half * 0.77, ax), DISC.darkened(0.24))
+	b.polygon(Things.oval(c + Vector2(0.5, 0.6), half * 0.70, ax), DISC)
+	for r: Array in [[0.52, Color(0.98, 0.97, 0.92)], [0.40, DISC], [0.16, Color(0.98, 0.97, 0.92)]]:
+		b.polygon(Things.oval(c, half * float(r[0]), ax), r[1])
 
 
 static func _arc_ring(b: ShapeBatch, c: Vector2, r: float, a0: float, a1: float, steps: int, col: Color, w: float) -> void:
