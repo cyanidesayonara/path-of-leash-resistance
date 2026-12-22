@@ -29,5 +29,14 @@ func _initialize() -> void:
 	_check(String(sfx.text) == "Splat!", "a sound pop is drawn with its capital (%s)" % sfx.text)
 	var score: Dictionary = layer.add(Vector2.ZERO, "marked! +3", Color.WHITE)
 	_check(String(score.get("word", "")) == "marked!", "a score keeps its lower-case word (%s)" % score.get("word", ""))
+	# a chip that comes up under a bubble moves clear of it, and one beside
+	# it stays where it is
+	var bubble: Array[Rect2] = [Rect2(-100.0, -40.0, 200.0, 40.0)]
+	P._clear_of_speech(score, bubble)
+	_check(not bubble[0].intersects(P._rect_of(score)), "a score is not printed over a bubble")
+	var far: Dictionary = layer.add(Vector2(600.0, 0.0), "boop +2", Color.WHITE)
+	var was: Vector2 = far.pos
+	P._clear_of_speech(far, bubble)
+	_check(far.pos == was, "a score clear of the bubbles stays put")
 	print("test_pop_capital: %d checks, %d failures" % [checks, failures.size()])
 	quit(1 if failures.size() > 0 else 0)

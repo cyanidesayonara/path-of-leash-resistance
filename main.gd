@@ -1101,6 +1101,9 @@ const FREEDOM_WALL_W := -180.0
 # how quickly the camera's x catches up when it starts or stops following her
 # sideways (it eases, so crossing the gate never jumps the view)
 const CAM_X_EASE := 5.0
+# how near the view's side they may come before it leans, and how far it leans
+const CAM_KEEP := 80.0
+const CAM_LEAN := 80.0
 var cam_x_now := 1e9
 # autowalk stall watchdog: how long a travelling leg may make no headway
 # the goals card: wide enough that the longest goal name cannot spill out
@@ -4895,8 +4898,8 @@ func draw_freedom_props_onto(c: Object) -> void:
 	_draw_park_props(c, -1e9, 1e9)
 
 
-# Off the leash the camera follows her sideways too. On the walk its x is
-# fixed at 640 and the path fits the view; the off-leash space is wider than
+# Off the leash the camera follows her sideways too. On the walk the
+# path fits the view (walk_cam_x); the off-leash space is wider than
 # the view at play zoom (and far wider on a phone), so she could run off
 # either side, and on the beach swim out of sight. It follows her, clamped so
 # the view never shows past the space's walls.
@@ -4906,14 +4909,23 @@ func _cam_x() -> float:
 	# off the leash, or on it again but still inside the space going home;
 	# never on the way out, where the path fits the view
 	var inside := dog.global_position.y < GATE_Y + 20.0
-	if not (phase == "freedom" or (phase == "home" and inside)):
-		return 640.0
 	var hw := get_viewport_rect().size.x / (2.0 * cam.zoom.x)
+	if not (phase == "freedom" or (phase == "home" and inside)):
+		return walk_cam_x(dog.global_position.x, human.global_position.x, hw)
 	var lo := FREEDOM_WALL_W + 50.0 if (freedom_kind == "beach" or lvl == "beach") else _freedom_rect().position.x - 20.0
 	var hi := _freedom_rect().end.x + 20.0
 	if hi - lo <= hw * 2.0:
 		return (lo + hi) * 0.5
 	return clampf(dog.global_position.x, lo + hw, hi - hw)
+
+
+# On the walk the view stands still at 640 while they are well inside it, and
+# leans no more than CAM_LEAN when either comes within CAM_KEEP of its side:
+# the side walls are at the view's edges, and at a wall half of her was cut off.
+static func walk_cam_x(dog_x: float, human_x: float, hw: float) -> float:
+	var east := maxf(0.0, maxf(dog_x, human_x) + CAM_KEEP - (640.0 + hw))
+	var west := maxf(0.0, (640.0 - hw) - (minf(dog_x, human_x) - CAM_KEEP))
+	return 640.0 + clampf(east - west, -CAM_LEAN, CAM_LEAN)
 
 
 func _freedom_rect() -> Rect2:
