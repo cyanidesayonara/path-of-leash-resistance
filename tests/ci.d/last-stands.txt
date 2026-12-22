@@ -1,0 +1,2 @@
+# cost 45
+--headless --path . --script res://tests/test_last_stands.gd

@@ -152,6 +152,8 @@ static func rope_from_solids(m: Node2D) -> void:
 			var e: Vector2 = m.walk_edges(r.get_center().y)
 			if r.get_center().x < e.x or r.get_center().x > e.y:
 				continue
+			if _by_a_boss(m, r):
+				continue
 			if _rope_knows(m, r):
 				# a long block known by its corners alone let the strap lie
 				# across its middle
@@ -162,6 +164,20 @@ static func rope_from_solids(m: Node2D) -> void:
 				add_rope_rect(m, r)
 			else:
 				add_rope_point(m, r.get_center(), r.size.x * 0.5 + 2.0)
+
+
+# Round a statue boss's stand the rope meets his legs and nothing new: the
+# last stand is won by winding them. With the plinth he stands on or the
+# planters beside him solid to the rope it never reached a leg, and no boss
+# could be beaten (tests/test_last_stands.gd).
+const BOSS_ROPE_ROOM := 200.0
+
+static func _by_a_boss(m: Node2D, r: Rect2) -> bool:
+	for i: int in m.rope_roaming:
+		var leg: Vector2 = m.poles[i]
+		if leg.distance_to(leg.clamp(r.position, r.end)) < BOSS_ROPE_ROOM:
+			return true
+	return false
 
 
 # true when the rope already has an obstacle in this solid

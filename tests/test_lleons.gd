@@ -303,6 +303,20 @@ func _run() -> void:
 	_check(not boss.held(0), "the bump unties him")
 	_check(m.lleons_bumped, "and it counts as tricking them into colliding")
 	m.lleons_bumped = false
+	# a rush always ends: a lion stopped short of his end by a bollard ran on the
+	# spot for good (the boss bot, 191 s)
+	boss.transition_to(BL.State.RUSH_CHARGE)
+	boss.rush_hit = true
+	boss.rush_ends[0] = Vector2(-4000.0, -4400.0)
+	boss.rush_ends[1] = Vector2(-4000.0, -4300.0)
+	boss.rush_speeds[0] = 0.0
+	boss.rush_speeds[1] = 0.0
+	var rush_t := 0.0
+	while boss.state == BL.State.RUSH_CHARGE and rush_t < 6.0:
+		boss.tick_state(DT)
+		rush_t += DT
+	_check(boss.state != BL.State.RUSH_CHARGE and rush_t < 3.0, "a rush cut short still ends (%.1f s)" % rush_t)
+	boss.transition_to(BL.State.PROWL)
 	# tied too long, he strains free and cannot be tied again at once
 	boss.lion_a.dazed = 0.0
 	boss.lion_b.dazed = 0.0

@@ -1060,6 +1060,17 @@ func touches(p: Vector2, tol := 6.0) -> bool:
 	return false
 
 
+# true while the rope lies against anything standing in `r`
+func touches_in(r: Rect2) -> bool:
+	if _touch.size() != N:
+		return false
+	for i in range(N):
+		var k := _touch[i]
+		if k >= 0 and k < _obs_pos.size() and r.has_point(_obs_pos[k]):
+			return true
+	return false
+
+
 func dog_pull_dir() -> Vector2:
 	return _end_tangent(0, 1)
 

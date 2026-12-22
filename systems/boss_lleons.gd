@@ -98,10 +98,16 @@ const RUSH_CLEAR := 70.0
 const ARENA_X := Vector2(440.0, 840.0)
 const ARENA_Y := Vector2(-4520.0, -4280.0)
 const RUSH_COOLDOWN := 4.2
+const RUSH_MAX := 2.5          # s, longer than any clear rush
 const BUMP_STUN := 3.2
 const BOOP_REACH := 65.0
-const LEG_MEMORY := 2.0
 const LEGS_TO_TIE := 2        # 1 leg on each lion
+# Back on their plinths, the leash against a plinth ties its lion, and he stays
+# tied this long: the leash reaches round one plinth from where your human is
+# held and never both, and their legs are inside stone it cannot enter. Asked for
+# both at once, the last stand could not be won.
+const STAND_MEMORY := 10.0
+const STAND_REACH := 14.0
 
 # --- The arena: the harbor crane's cargo net (docs/BOSSES.md, the arenas) ----
 # A portal crane on the coping swings its jib out over the boardwalk, a cargo
@@ -662,6 +668,9 @@ func _tick_rush_charge(delta: float) -> void:
 
 	if (held(0) or lion_a.pos.distance_to(rush_ends[0]) < 10.0) and (held(1) or lion_b.pos.distance_to(rush_ends[1]) < 10.0):
 		transition_to(State.PROWL)
+	elif act_t > RUSH_MAX:
+		# one of them came up against a bollard or the crane short of his end
+		transition_to(State.PROWL)
 
 
 func _trigger_head_bump() -> void:
@@ -729,12 +738,18 @@ func update_leg_tangle() -> void:
 	var now: float = main.elapsed
 	legs_tied = 0
 	for k in range(leg_poles.size()):
-		if main.leash != null and main.leash.touches(leg_poles[k]):
+		if main.leash != null and (main.leash.touches(leg_poles[k])
+				or main.leash.touches_in(plinth_rect(k).grow(STAND_REACH))):
 			leg_touch_t[k] = now
-		if now - leg_touch_t[k] <= LEG_MEMORY:
+		if now - leg_touch_t[k] <= STAND_MEMORY:
 			legs_tied += 1
 	if legs_tied >= LEGS_TO_TIE:
 		transition_to(State.WRAPPED)
+
+
+static func plinth_rect(k: int) -> Rect2:
+	var c: Vector2 = PLINTH_L if k == 0 else PLINTH_R
+	return Rect2(c - PLINTH_HALF, PLINTH_HALF * 2.0)
 
 
 func _tick_wrapped(_delta: float) -> void:
@@ -1843,7 +1858,7 @@ func _draw_marks(b: ShapeBatch, t: float) -> void:
 					_ring(b, bp, 18.0, col, 3.0)
 	if state == State.STAND or state == State.WRAPPED:
 		for k in range(leg_poles.size()):
-			var held: bool = state == State.WRAPPED or (main != null and main.elapsed - leg_touch_t[k] <= LEG_MEMORY)
+			var held: bool = state == State.WRAPPED or (main != null and main.elapsed - leg_touch_t[k] <= STAND_MEMORY)
 			var col := Color(1.0, 0.90, 0.20, 0.9) if held else Color(0.98, 0.85, 0.30, 0.35 + 0.25 * pulse)
 			_ring(b, leg_poles[k], LEG_RADIUS + 8.0 + (0.0 if held else pulse * 3.0), col, 3.0)
 	if state == State.STUNNED or state == State.SAT:
