@@ -250,6 +250,8 @@ what players saw go wrong there, the sound, and the looks.
 - Every sound effect is new. A bark is a bark now, in seven voices, and bumping into somebody, which used to make no sound at all, is a soft thump. The shrill bangs are gone.
 - All seven dogs, Tofu and everybody out on the walks are redrawn, and each dog has her own coat. Millie is drawn after the real Millie.
 - So is everything that chases you home: the vets, the boars, the fire devils and their dragon, the snowcat and the rest.
+- The five statue bosses are redrawn: El Mamut in a shaggy coat, El Drac with light along his tiles, Els Lleons in manes of bronze and verdigris, La Lleona in worn stone and El Gat, who was always round.
+- So are the people in every crowd, match and tower of castellers, the cabins' passengers, and the parked cars and mopeds. The mounted police ride horses.
 - So are the people with dares, the squirrels, cats and birds, and the litter: the white cubes on the path turn out to be takeaway boxes. Every tree and street lamp is redrawn too, and none stands in the bike lane any more.
 - The stutter at the start of a walk is gone: the scenery is drawn once and kept. The leash is two to seven times quicker to work out.
 - People and dogs walk round things, not through them, and the leash catches on what you can see. El Gòtic's delivery van is solid at last, and its fountain holds the leash.
