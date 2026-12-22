@@ -57,6 +57,10 @@ func _physics_process(delta: float) -> void:
 			global_position.distance_to(human.global_position))
 		if threat < wary:
 			scare()
+		elif _chased():
+			scare()
+			# off ahead of it and out to the sides, not back over it
+			fly_dir = Vector2(randf_range(-1.0, 1.0), 0.7).normalized()
 		else:
 			# traffic scatters pigeons too
 			for b in main.riders_cache:
@@ -65,6 +69,17 @@ func _physics_process(delta: float) -> void:
 					break
 	if Engine.get_physics_frames() % 2 == 0 and Clay.in_view(self, main, Rect2(global_position, Vector2.ZERO), VIEW_MARGIN):
 		Redraw.later(self)
+
+
+# whatever is coming down the walk behind the pair puts them up too: a flock
+# stood on the river as it came over them
+const CHASED_AHEAD := 190.0
+
+
+func _chased() -> bool:
+	var th: Node2D = main.get("chase_sweeper")
+	return th != null and is_instance_valid(th) and global_position.y < th.global_position.y + CHASED_AHEAD \
+		and global_position.y > th.global_position.y - 120.0
 
 
 func scare() -> void:

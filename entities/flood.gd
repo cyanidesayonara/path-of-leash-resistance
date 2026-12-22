@@ -12,6 +12,11 @@ const LevelBuild := preload("res://world/level_build.gd")
 const HumanScript := preload("res://entities/human.gd")
 const CurrentFlow := preload("res://systems/current_flow.gd")
 const ChaseVehicle := preload("res://systems/chase_vehicle.gd")
+const Form := preload("res://entities/form.gd")
+const Things := preload("res://entities/things.gd")
+const Finds := preload("res://entities/grab_find.gd")
+const JunkArt := preload("res://entities/junk_art.gd")
+const CritterArt := preload("res://entities/critter_art.gd")
 const ChaseWrecks := preload("res://systems/chase_wrecks.gd")
 
 const SHALLOW_LEAD := 110.0
@@ -31,15 +36,12 @@ const BRANCH_HIT := 22.0
 # its foot, front_y.
 const WALL_H := 100.0
 const DEEP := Color(0.08, 0.20, 0.28, 0.96)
-const FACE := Color(0.16, 0.34, 0.40)
 const PALE := Color(0.62, 0.80, 0.78)
 const PALE_DEEP := Color(0.62, 0.80, 0.78, 0.35)
 const SHALLOW := Color(0.62, 0.80, 0.78, 0.55)
 const FOAM := Color(0.93, 0.97, 0.96)
-const CONE_ORANGE := Color(0.98, 0.50, 0.10)
-const DUCK_BODY := Color(0.50, 0.40, 0.30)
-const DUCK_HEAD := Color(0.16, 0.36, 0.22)
-const DUCK_BILL := Color(0.96, 0.74, 0.20)
+# the underside of a heap of foam, where the light does not reach
+const FOAM_UNDER := Color(0.44, 0.60, 0.66)
 const BRANCH_BROWN := Color(0.32, 0.22, 0.12)
 const LEAF := Color(0.36, 0.50, 0.24)
 const BENCH_WOOD := Color(0.52, 0.36, 0.20)
@@ -328,10 +330,7 @@ func _draw() -> void:
 		var fx := left + (float(i) + h) * 38.0
 		var fy := _wash(fx) - 6.0
 		var r := 5.0 + 7.0 * h + sin(rumble * 6.0 + float(i)) * 1.5
-		b.circle(Vector2(fx, fy + 2.0), r, Color(PALE, 0.9))
-		b.circle(Vector2(fx, fy), r, FOAM)
-		if h > 0.55:
-			b.circle(Vector2(fx + r, fy - r * 0.5), r * 0.6, FOAM)
+		_heap(b, Vector2(fx, fy), r, i)
 	# the river reaching in sideways off the channel into the path
 	var reach := swell()
 	if reach > 8.0:
@@ -347,6 +346,14 @@ func _draw() -> void:
 			tongue.append(p)
 			tongue_c.append(GLOW)
 			ty += 11.0
+		# and round its end, where it runs out over the paving
+		var bx := side + 22.0
+		while bx < right:
+			var q := Vector2(bx, SHALLOW_LEAD + sin(bx * 0.045 + rumble * 3.0) * 6.0 + sin(bx * 0.11 - rumble * 5.0) * 3.0)
+			rim.append(q)
+			tongue.append(q)
+			tongue_c.append(GLOW)
+			bx += 22.0
 		b.shaded(tongue, tongue_c)
 		for i in range(rim.size() - 1):
 			b.line(rim[i], rim[i + 1], FOAM, 5.0)
@@ -354,7 +361,7 @@ func _draw() -> void:
 			var h := _hash(float(i) + 77.0)
 			if h > 0.45:
 				var r := 4.0 + 6.0 * h
-				b.circle(rim[i] + Vector2(r * 0.4, 0.0), r, FOAM)
+				_heap(b, rim[i] + Vector2(r * 0.4, 0.0), r, i)
 	_wall(b, left, right)
 	# the hold keeps the apron dry. This batch is drawn after the world's
 	# concrete, so paint that slab back over whatever water landed on it.
@@ -370,7 +377,7 @@ func _draw() -> void:
 		b.rect(Rect2(left, -14.0, right - left, 26.0), Color(0.94, 0.97, 0.98, 0.75))
 		for k in range(10):
 			var fx := left + float(k) * (right - left) / 9.0 + sin(rumble * 10.0 + float(k) * 1.5) * 12.0
-			b.circle(Vector2(fx, 2.0), 8.0 + sin(rumble * 7.0 + float(k)) * 3.0, Color(1.0, 1.0, 1.0, 0.85))
+			_heap(b, Vector2(fx, 2.0), 9.0 + sin(rumble * 7.0 + float(k)) * 3.0, k)
 	# what the river carries, as in the film: a traffic cone, a duck, sticks,
 	# and a park bench and a litter bin it took off the plain, turning over
 	for i in range(6):
@@ -379,34 +386,22 @@ func _draw() -> void:
 		# in the wash, where the water is carrying it, never out on the dry
 		var at := Vector2(dx, SHALLOW_LEAD * (0.15 + 0.6 * along / DEBRIS_SPAN))
 		# churned white round whatever it is carrying
-		b.circle(at + Vector2(-10.0, 4.0), 6.0, Color(FOAM, 0.5))
 		match i:
 			0:
-				b.polygon(PackedVector2Array([at + Vector2(-12, -6), at + Vector2(12, 0), at + Vector2(-12, 6)]), CONE_ORANGE)
-				b.rect(Rect2(at.x - 5.0, at.y - 4.0, 3.0, 8.0), FOAM)
+				JunkArt.draw(b, "cone", at, Vector2.from_angle(rumble * 1.2))
 			1:
-				b.circle(at, 7.0, DUCK_BODY)
-				b.circle(at - Vector2(5, 0), 5.5, DUCK_BODY)
-				b.circle(at + Vector2(7, -3), 4.5, DUCK_HEAD)
-				b.polygon(PackedVector2Array([at + Vector2(10, -4), at + Vector2(15, -3), at + Vector2(10, -1)]), DUCK_BILL)
+				CritterArt.hen(b, at, Vector2.from_angle(0.4 + sin(rumble * 2.0) * 0.3), rumble * 6.0)
 			3:
-				var turn := rumble * 1.8 + float(i)
-				for k in range(3):
-					_turned_rect(b, at, Vector2(0.0, -7.0 + float(k) * 6.0), Vector2(32.0, 4.0), turn, BENCH_WOOD)
-				_turned_rect(b, at, Vector2(-13.0, 0.0), Vector2(3.0, 20.0), turn, BENCH_IRON)
-				_turned_rect(b, at, Vector2(13.0, 0.0), Vector2(3.0, 20.0), turn, BENCH_IRON)
+				b.rigid(hash("flood bench"), at, Vector2.from_angle(rumble * 1.8 + float(i)), _build_bench)
 			5:
-				var roll := -rumble * 2.4 + float(i)
-				_turned_rect(b, at, Vector2.ZERO, Vector2(10.0, 16.0), roll, BIN_GREEN)
-				_turned_rect(b, at, Vector2(0.0, -8.0), Vector2(12.0, 3.0), roll, BENCH_IRON)
+				b.rigid(hash("flood bin"), at, Vector2.from_angle(-rumble * 2.4 + float(i)), _build_bin)
 			_:
-				b.line(at - Vector2(9, 2), at + Vector2(9, 2), BRANCH_BROWN, 4.0)
+				Finds.draw_find(b, at, sin(rumble * 1.4 + float(i)) * 0.7, "driftwood")
+		# churned white round whatever it is carrying
+		_heap(b, at + Vector2(-13.0, 5.0), 5.0, i)
+		_heap(b, at + Vector2(12.0, 7.0), 4.0, i + 1)
 	# the branch that can trip either of them, leaves and all
-	var branch := _branch_pos() - global_position
-	b.line(branch + Vector2(-16, 4), branch + Vector2(16, -4), BRANCH_BROWN, 6.0)
-	b.line(branch + Vector2(2, -1), branch + Vector2(10, -12), BRANCH_BROWN, 3.0)
-	b.circle(branch + Vector2(11, -14), 6.0, LEAF)
-	b.circle(branch + Vector2(-12, 0), 4.0, LEAF)
+	b.rigid(hash("flood branch"), _branch_pos() - global_position, Vector2(16, -4).normalized(), _build_branch)
 	if main != null and String(main.chase_phase) in ["warning", "head_start"]:
 		var pulse := 0.35 + 0.65 * absf(sin(rumble * 10.0))
 		var n: int = mini(main.poles.size(), int(main.deco_pole_count))
@@ -414,9 +409,9 @@ func _draw() -> void:
 			var wp: Vector2 = main.poles[i]
 			if wp.y < float(main.GATE_Y):
 				continue
-			b.circle(wp - global_position, 8.0, Color(1.0, 0.82, 0.28, pulse))
-		var ride := clampf(1.0 - float(main.chase_phase_t) / 1.2, 0.0, 1.0)
-		b.rect(Rect2(-18.0, 220.0 - ride * 180.0, 22.0, 10.0), Color(0.95, 0.78, 0.15))
+			# the flood lights on the posts, flashing
+			b.glow(wp - global_position, 26.0, Color(1.0, 0.76, 0.28, 0.55 * pulse), 0.1)
+			b.circle(wp - global_position, 4.0, Color(1.0, 0.90, 0.58, pulse))
 	for sp: Dictionary in _splash:
 		var a := clampf(float(sp["t"]) / 0.45, 0.0, 1.0)
 		b.circle((sp["p"] as Vector2) - global_position, 4.5 * a + 1.5, Color(FOAM, a * 0.85))
@@ -473,8 +468,7 @@ func _wall(b: ShapeBatch, left: float, right: float) -> void:
 		var bob := sin(rumble * 7.0 + float(i) * 0.9) * 3.0
 		var r := 6.0 + 11.0 * h * h
 		var at := Vector2(fx, _crest(fx) + bob - r * 0.3)
-		b.circle(at + Vector2(0.0, r * 0.35), r, PALE)
-		b.circle(at, r, FOAM)
+		_heap(b, at, r, i)
 	# spray flung forward off the lip, arcing out over the wash and gone
 	for p in range(int((right - left) / 30.0)):
 		var h := _hash(float(p) + 53.0)
@@ -493,7 +487,7 @@ func _wall(b: ShapeBatch, left: float, right: float) -> void:
 		var h := _hash(float(i) + 97.0)
 		var fx := left + (float(i) + h) * 30.0
 		var fy := (h - 0.5) * 14.0 + sin(rumble * 6.0 + float(i)) * 3.0
-		b.circle(Vector2(fx, fy), 3.0 + 8.0 * h * h, Color(FOAM, 0.6 + 0.3 * h))
+		_heap(b, Vector2(fx, fy), 4.0 + 8.0 * h * h, i + 2)
 
 
 # how far ahead of the foot the wash's leading edge is at x: an uneven tongue
@@ -514,13 +508,63 @@ func _crest(x: float) -> float:
 	return -WALL_H + sin(x * 0.011 + rumble * 0.9) * 18.0 + sin(x * 0.033 - rumble * 1.7) * 7.0
 
 
-# a rect of `size` centred `off` from `at`, the whole turned by `angle` about `at`
-func _turned_rect(b: ShapeBatch, at: Vector2, off: Vector2, size: Vector2, angle: float, col: Color) -> void:
-	var h := size * 0.5
-	var pts := PackedVector2Array()
-	for q: Vector2 in [Vector2(-h.x, -h.y), Vector2(h.x, -h.y), Vector2(h.x, h.y), Vector2(-h.x, h.y)]:
-		pts.append(at + (off + q).rotated(angle))
-	b.polygon(pts, col)
+# A heap of foam about `r` across: bubbles crowded together, white where the
+# light is and blue-grey underneath. Kept by its size and which of four it is.
+func _heap(b: ShapeBatch, at: Vector2, r: float, i: int) -> void:
+	var step := clampi(roundi(r / 1.5), 2, 13)
+	b.rigid(hash(["foam", step, i % 4]), at, Vector2.RIGHT, _build_heap.bind(float(step) * 1.5, i % 4))
+
+
+static func _build_heap(b: ShapeBatch, _fwd: Vector2, r: float, which: int) -> void:
+	var spots: Array = [[Vector2.ZERO, 0.62]]
+	for k in range(6):
+		var a := TAU * float(k) / 6.0 + float(which) * 0.7
+		var reach := 0.56 + 0.16 * sin(float(k * 3 + which * 5))
+		spots.append([Vector2(cos(a) * reach * 1.25, sin(a) * reach * 0.8), 0.40 + 0.12 * sin(float(k * 7 + which * 3))])
+	for q: Array in spots:
+		b.circle((q[0] as Vector2) * r + Vector2(0.0, r * 0.26), float(q[1]) * r + 0.6, FOAM_UNDER)
+	for q: Array in spots:
+		b.circle((q[0] as Vector2) * r, float(q[1]) * r, PALE.lerp(FOAM, 0.55))
+	for q: Array in spots:
+		b.circle((q[0] as Vector2) * r + Form.LIGHT * float(q[1]) * r * 0.20, float(q[1]) * r * 0.78, FOAM)
+
+
+static func _build_bench(b: ShapeBatch, ax: Vector2) -> void:
+	var sd := ax.orthogonal()
+	for e: float in [-1.0, 1.0]:
+		Things.box(b, ax * e * 13.0, ax, 3.0, 21.0, BENCH_IRON.lightened(0.12), 0.6, 0.0)
+	Things.planks(b, sd * 3.0, ax, 34.0, 12.0, BENCH_WOOD.lightened(0.12), 3, 1.0)
+	Things.planks(b, -sd * 7.6, ax, 34.0, 5.0, BENCH_WOOD.lightened(0.18), 1, 1.0)
+
+
+static func _build_bin(b: ShapeBatch, ax: Vector2) -> void:
+	Things.turned(b, Vector2.ZERO, ax, [[-8.0, 5.4], [7.0, 6.6]], BIN_GREEN, 0.2, 0.9)
+	for k: float in [-4.0, 0.0, 4.0]:
+		b.line(ax * k - ax.orthogonal() * 5.4, ax * k + ax.orthogonal() * 5.4, BIN_GREEN.darkened(0.28), 0.9)
+	Things.box(b, ax * 9.6, ax.orthogonal(), 15.0, 3.2, BENCH_IRON.lightened(0.14), 0.7, 0.0)
+
+
+static func _build_branch(b: ShapeBatch, ax: Vector2) -> void:
+	var sd := ax.orthogonal()
+	var bark := BRANCH_BROWN.lightened(0.10)
+	var edge := bark.darkened(0.16)
+	var twigs := [[Vector2(2.0, 0.0), Vector2(11.0, -12.0)], [Vector2(-7.0, 0.0), Vector2(-13.0, 9.0)]]
+	var trunk := Form.smooth([[ax * -18.0 + sd * 1.0, 3.8, bark, edge], [ax * -4.0 - sd * 1.2, 3.2, bark, edge], [ax * 8.0 + sd * 0.8, 2.8, bark, edge], [ax * 18.0, 1.6, bark, edge]], 3)
+	for t: Array in twigs:
+		var rows := [[ax * t[0].x + sd * t[0].y, 1.9, bark, edge], [ax * t[1].x + sd * t[1].y, 1.0, bark, edge]]
+		Form.outline(b, rows, 0.9)
+		Form.tube(b, rows, 0.2, 0.4)
+	Form.outline(b, trunk, 1.0)
+	Form.tube(b, trunk, 0.22, 0.42)
+	b.polygon(Things.oval(ax * -18.3 + sd * 1.0, Vector2(1.2, 3.1), ax, 10), Color(0.80, 0.64, 0.42))
+	for t: Array in twigs + [[Vector2.ZERO, Vector2(19.0, 0.0)]]:
+		var tip: Vector2 = ax * t[1].x + sd * t[1].y
+		for k in range(5):
+			var d := Vector2.from_angle(TAU * float(k) / 5.0 + 0.4)
+			var leaf := Things.oval(tip + d * 4.4, Vector2(4.4, 2.1), d, 8)
+			b.polygon(Things.oval(tip + d * 4.4, Vector2(5.2, 2.9), d, 8), Form.INK)
+			b.polygon(leaf, LEAF.lightened(0.16) if d.dot(Form.LIGHT) > 0.0 else LEAF.darkened(0.12))
+			b.line(tip + d * 1.0, tip + d * 7.6, LEAF.darkened(0.3), 0.6)
 
 
 # a wavy stroke across the water at y

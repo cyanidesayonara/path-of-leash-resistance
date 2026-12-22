@@ -3,8 +3,8 @@ extends Node2D
 const Fig := preload("res://entities/figure.gd")
 const Things := preload("res://entities/things.gd")
 const Form := preload("res://entities/form.gd")
-# the dare-givers' figure, at a passer-by's size
-const SIZE := 0.84
+# the dare-givers' figure, as big as the marks he works
+const SIZE := 1.2
 const HOODIE := Color(0.27, 0.27, 0.33)
 const TROUSERS := Color(0.19, 0.19, 0.23)
 const SKIN := Color(0.80, 0.62, 0.48)

@@ -145,7 +145,8 @@ func _run() -> void:
 			await _drop(main)
 			continue
 		# behind the living: it must never draw over the human or the leash
-		_check(int(sw.z_index) == 0 and sw.get_index() < main.dog.get_index() and sw.get_index() < main.human.get_index(),
+		_check(sw.z_index < main.dog.z_index and sw.z_index < main.human.z_index and sw.z_index < main.leash.z_index
+				and sw.get_index() < main.dog.get_index() and sw.get_index() < main.human.get_index(),
 			"%s: the machine draws behind the dog and the human" % kind)
 		# the closest approach is tracked for the "outrun" goal
 		sw.front_y = main.dog.global_position.y - 300.0
