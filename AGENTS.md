@@ -275,6 +275,14 @@ explain every changed snapshot line; this does not relax the refactor rule.
   the nearest shade, `MoodWiring.shade_spots`). Signs lie at `GroundSigns.Z`,
   under the leash. A new telegraph uses these, not a new shape or colour.
   Test: `tests/test_ground_signs.gd`.
+- **Riders** (`entities/rider_art.gd`): every style on wheels in two kept
+  drawings, `UNDER` (the machine and the legs, one per stroke) and `OVER` (the
+  rest of them), so a rider costs two look-ups a frame. See them all with
+  `tools/cast_sheet.gd`'s `riders` mode.
+- **A passing line follows its speaker** (`main._speaker_at`,
+  `PopsLayer.follow`): `float_text(..., POP_SAY)` put straight above somebody
+  (the same x) goes with them. A new kind of mover with a `pos` is a name in
+  `SPEAKERS_WITH_POS`. Test: `tests/test_bubble_follows.gd`.
 - **Human events** are telegraphed with a speech bubble 0.8s before firing.
   Never add an untelegraphed hazard to the human - predictable-but-dumb is
   the design contract (see PROJECT.md pillars).

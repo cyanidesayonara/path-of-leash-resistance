@@ -12754,7 +12754,41 @@ func float_text(pos: Vector2, text: String, color: Color = Color.WHITE, kind := 
 	text = I18n.of_english(text)
 	var sz := Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 30.0, 30.0)
 	var at := clear_of_feed(pos + Vector2(-sz.x * 0.5, -40.0), sz) + Vector2(sz.x * 0.5, 30.0)
-	pops.add(at, text, color, k)
+	var p: Dictionary = pops.add(at, text, color, k)
+	if k == PopsLayer.Kind.SAY and String(p.text) == text and float(p.t) == 0.0:
+		var by: Variant = _speaker_at(pos)
+		if by != null:
+			pops.follow(p, by, at)
+
+
+# Who is talking, from where the words were put: every line is put straight
+# above whoever says it, so theirs is the only place with that very x. The
+# bubble then goes with them (a rider's "On your left!" hung in the air long
+# after the rider had gone). Null for a line from somewhere that stands still.
+const SPEAKER_GROUPS := ["bikes", "tourists", "challengers", "rivals", "pickpockets"]
+const SPEAKERS_WITH_POS := ["banderer", "boletaire", "botanic", "castanyera", "cone_dog", "escombriaire", "florista", "forklift", "gardener", "gegant", "lost_tourist", "mercat_cart", "ornitoleg", "petanca", "scooter", "surfer", "trail_runner", "unicyclist", "volleyball", "waiter", "wild_boar", "skater", "espanya_bubble"]
+
+
+func _speaker_at(at: Vector2) -> Variant:
+	if human != null and _says_it(human.global_position, at):
+		return human
+	for g: String in SPEAKER_GROUPS:
+		for n: Node in get_tree().get_nodes_in_group(g):
+			if n is Node2D and _says_it((n as Node2D).global_position, at):
+				return n
+	for pair: Node in get_tree().get_nodes_in_group("pairs"):
+		var o: Variant = pair.get("npc_owner")
+		if o is Node2D and is_instance_valid(o) and _says_it((o as Node2D).global_position, at):
+			return o
+	for prop: String in SPEAKERS_WITH_POS:
+		var o: Variant = get(prop)
+		if o is Object and is_instance_valid(o) and o.get("pos") is Vector2 and _says_it(o.pos, at):
+			return o
+	return null
+
+
+static func _says_it(who: Vector2, at: Vector2) -> bool:
+	return who.x == at.x and absf(who.y - at.y) <= 60.0
 
 
 func _pops_layer() -> Node2D:
