@@ -342,7 +342,10 @@ func setup(m: Node2D, mine: Node2D, giver := "kid") -> void:
 	cs.shape = shape
 	body.add_child(cs)
 	add_child(body)
-	main.add_rope_rect(Rect2(global_position + centre - size * 0.5, size))
+	var ground := Rect2(global_position + centre - size * 0.5, size)
+	main.add_rope_rect(ground)
+	# riders and walkers plan their line round whoever is standing here
+	main.bypasser_blockers.append({"id": "prop_giver", "rect": ground})
 
 
 # Who gives the dare on this walk.

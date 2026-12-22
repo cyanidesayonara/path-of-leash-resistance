@@ -36,6 +36,9 @@ class FakeMain:
 	func close_call(_position: Vector2) -> void:
 		pass
 
+	func walk_edges(_y: float) -> Vector2:
+		return Vector2(-2000.0, 2000.0)
+
 
 class FakeDog:
 	extends Node2D

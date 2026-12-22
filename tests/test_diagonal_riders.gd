@@ -24,6 +24,9 @@ class FakeMain:
 	var walk_mod: GDScript = null
 	const POP_SAY := 0
 
+	func walk_edges(_y: float) -> Vector2:
+		return Vector2(-2000.0, 2000.0)
+
 	func _init() -> void:
 		add_child(cam)
 

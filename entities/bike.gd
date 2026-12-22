@@ -406,8 +406,14 @@ func _plan_dodge(people: Array[float]) -> bool:
 	var hi := lane_hi if route != null else CROSS_DODGE
 	var cur := global_position.x if route != null else lat
 	if stall_t > STALL_T:
-		lo -= STALL_WIDEN
-		hi += STALL_WIDEN
+		if route != null:
+			# off the lane, but never into the walls of the walk
+			var e: Vector2 = main.walk_edges(global_position.y)
+			lo = maxf(lo - STALL_WIDEN, minf(lo, e.x + RIDER_CLEARANCE))
+			hi = minf(hi + STALL_WIDEN, maxf(hi, e.y - RIDER_CLEARANCE))
+		else:
+			lo -= STALL_WIDEN
+			hi += STALL_WIDEN
 	var best := NAN
 	for p: float in people:
 		for c: float in [p - PASS_ROOM, p + PASS_ROOM]:

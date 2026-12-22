@@ -192,6 +192,48 @@ func _run() -> void:
 	pp.run_to = pp.global_position + Vector2(0, -30)
 	_step(pp, 0.5)
 	_check(m.owner_wallet_lost and pp.state == pp.S.GONE, "he gets away, and the human's wallet is gone")
+	await process_frame
+
+	# his way off: to the side street and down it, never through a house, and
+	# round what stands on the pavement
+	const Solids := preload("res://systems/solids.gd")
+	human.global_position = Vector2(640.0, -600.0)
+	for from: Vector2 in [Vector2(250.0, -3500.0), Vector2(1000.0, -3500.0), Vector2(420.0, -4400.0)]:
+		pp = _thief(m, from, human, false)
+		pp._pick_exit()
+		pp.state = pp.S.RUN
+		pp.state_t = 0.0
+		var inside := 0
+		var lane: float = pp.run_to.y
+		var last: Vector2 = from
+		for i in range(600):
+			_step(pp, 1.0 / 60.0)
+			if not is_instance_valid(pp) or pp.state != pp.S.RUN:
+				break
+			last = pp.global_position
+			if absf(last.y - lane) > 26.0 and Solids.blocked(m, last, 2.0):
+				inside += 1
+		_check(inside == 0, "from %s he runs clear of every solid (%d frames inside)" % [from, inside])
+		_check(absf(last.y - lane) < 30.0 and absf(last.x - 640.0) > 600.0, "from %s he leaves down the side street (last seen %s, street at %.0f)" % [from, last, lane])
+		if is_instance_valid(pp):
+			pp.queue_free()
+		await process_frame
+	# caught, he slinks to a doorway and not through the wall behind it
+	pp = _thief(m, Vector2(420.0, -3400.0), human, false)
+	pp._start_slink()
+	var through := 0
+	for i in range(900):
+		_step(pp, 1.0 / 60.0)
+		if not is_instance_valid(pp) or pp.is_queued_for_deletion():
+			break
+		if Solids.blocked(m, pp.global_position, 2.0):
+			through += 1
+	_check(through == 0 and (not is_instance_valid(pp) or pp.is_queued_for_deletion()), "caught, he slips into a doorway (%d frames inside)" % through)
+	# whoever gives the dare is something riders steer round
+	var giver := false
+	for bl: Dictionary in m.route_blockers():
+		giver = giver or String(bl.id) == "prop_giver"
+	_check(giver, "riders route round the dare-giver")
 	m.queue_free()
 	await process_frame
 	game.persist = keep_persist
