@@ -1,6 +1,8 @@
 class_name Botanic
 extends RefCounted
 
+const Things := preload("res://entities/things.gd")
+
 # EL BOTÀNIC DE MONTJUÏC (Montjuïc live event)
 #
 # A botanical gardener and succulent specialist ("el botànic de Montjuïc") in a straw sunhat
@@ -66,11 +68,8 @@ var _toss: RandomNumberGenerator = RandomNumberGenerator.new()
 # Attire & botanical colors
 const SHADOW := Color(0.04, 0.05, 0.06, 0.22)
 const HAT_STRAW := Color(0.88, 0.80, 0.56)
-const HAT_BAND := Color(0.22, 0.44, 0.26)
 const APRON_GREEN := Color(0.20, 0.42, 0.24)
-const APRON_STRAP := Color(0.48, 0.36, 0.24)
 const SHIRT_LINEN := Color(0.92, 0.88, 0.80)
-const TROUSERS_BROWN := Color(0.42, 0.34, 0.26)
 const SKIN_TONE := Color(0.88, 0.72, 0.58)
 const HAIR_GREY := Color(0.50, 0.50, 0.52)
 const POT_CLAY := Color(0.78, 0.44, 0.28)
@@ -78,7 +77,6 @@ const POT_DARK := Color(0.60, 0.32, 0.18)
 const SOIL_DARK := Color(0.28, 0.22, 0.16)
 const SUCCULENT_GREEN := Color(0.36, 0.66, 0.40)
 const SUCCULENT_BLOSSOM := Color(0.95, 0.28, 0.28)
-const TROWEL_STEEL := Color(0.75, 0.76, 0.78)
 
 
 func _init() -> void:
@@ -202,38 +200,9 @@ func draw(_m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 		b.circle(pot_pos + Vector2(-0.5, -0.5), 2.4, SUCCULENT_GREEN)
 		b.circle(pot_pos + Vector2(-0.5, -0.5), 1.2, SUCCULENT_BLOSSOM)
 
-	# Botanist character drawing
+	# the botanist, a prize succulent carried in both hands
 	var wobble := sin(anim_time * 16.0) * 4.0 if wobble_t > 0.0 else 0.0
-	var bob := sin(anim_time * 8.0) * 1.5 if state == State.WALKING else 0.0
-	var draw_p := pos + Vector2(0.0, bob)
-
-	# Shadow
-	b.circle(draw_p + Vector2(2.0, 4.0), 16.0, SHADOW)
-
-	# Linen shirt & dark green gardening apron
-	b.circle(draw_p, 13.0, SHIRT_LINEN)
-	b.circle(draw_p + Vector2(-1.0, 0.0), 11.5, APRON_GREEN)
-
-	# Apron straps & steel trowel in pocket
-	b.line(draw_p + Vector2(-5.0, -8.0), draw_p + Vector2(5.0, 8.0), APRON_STRAP, 1.8)
-	b.line(draw_p + Vector2(3.0, -3.0), draw_p + Vector2(7.0, -6.0), TROWEL_STEEL, 2.2)
-
-	# Terracotta clay pot held in hands (facing west)
-	var pot_held := draw_p + Vector2(-14.0 + wobble, 0.0)
-	b.circle(pot_held + Vector2(1.0, 2.5), 8.0, SHADOW)
-	b.circle(pot_held, 6.5, POT_DARK)
-	b.circle(pot_held + Vector2(-0.5, -0.5), 5.5, POT_CLAY)
-	b.circle(pot_held + Vector2(-0.5, -0.5), 4.2, SOIL_DARK)
-	# Blooming rosette succulent
-	b.circle(pot_held + Vector2(-0.5, -0.5), 3.2, SUCCULENT_GREEN)
-	b.circle(pot_held + Vector2(-0.5, -0.5), 1.6, SUCCULENT_BLOSSOM)
-
-	# Head & grey hair
-	var head_p := draw_p + Vector2(1.5, -1.0)
-	b.circle(head_p, 8.5, HAIR_GREY)
-	b.circle(head_p + Vector2(-2.0, 0.0), 6.5, SKIN_TONE)
-
-	# Wide straw sunhat with dark green band
-	b.circle(head_p + Vector2(-0.5, -0.5), 9.2, HAT_STRAW)
-	b.circle(head_p + Vector2(-0.5, -0.5), 7.4, HAT_BAND)
-	b.circle(head_p + Vector2(-0.5, -0.5), 5.8, HAT_STRAW)
+	var pot := pos + Vector2(-20.0 + wobble, 0.0)
+	NpcFigure.person(b, pos, Vector2.LEFT, 19, fposmod(anim_time * 8.0, TAU) if state == State.WALKING else -1.0, {"top": SHIRT_LINEN, "apron": APRON_GREEN,
+		"skin": SKIN_TONE, "hair": HAIR_GREY, "headwear": "sunhat", "headwear_col": HAT_STRAW, "hands": [pot + Vector2(2.0, -6.0), pot + Vector2(2.0, 6.0)]})
+	Things.potted(b, pot, 7.0, POT_CLAY, SUCCULENT_GREEN, SUCCULENT_BLOSSOM)

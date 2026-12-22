@@ -24,6 +24,7 @@ extends RefCounted
 #   him: a happy trumpet, a fountain from his trunk with a rainbow in it, and
 #   your human walks on.
 
+const NpcFigure := preload("res://entities/npc_figure.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const EventFeed := preload("res://hud/event_feed.gd")
 const Kit := preload("res://hud/ui_kit.gd")
@@ -1445,24 +1446,14 @@ func draw_crowd(b: ShapeBatch, vt: float, vb: float, t: float) -> void:
 			var oar := sin(t * 2.4 + ph) * 0.5
 			for sd: float in [-1.0, 1.0]:
 				b.line(p + Vector2(sd * 8.0, 0.0), p + Vector2(sd * 38.0, 10.0 * oar * sd), Color(0.70, 0.56, 0.36), 2.5)
-			b.circle(p, 8.0, shirt)
-			b.circle(p + Vector2(0.0, -2.0), 5.0, skin)
-			b.circle(p + Vector2(0.0, -3.0), 4.2, pp.hair)
+			NpcFigure.extra(b, p, Vector2.UP, int(ph * 100.0), -1.0, {"top": shirt, "skin": skin, "hair": pp.hair,
+				"arms": NpcFigure.Arms.READY, "size": 0.86})
 			continue
 		var away := Vector2(signf(p.x - pos.x), 0.0)
 		var jump := absf(sin(t * 9.0 + ph)) * 7.0 * cheer
 		var at := p + away * gasp * 4.0 + Vector2(0.0, -jump)
-		b.circle(p + Shade.light * 3.0, 9.0, SHADOW)
-		if cheer > 0.3 or gasp > 0.5:
-			var up := 14.0 if cheer > 0.3 else 9.0
-			for sd: float in [-1.0, 1.0]:
-				var hand := at + Vector2(sd * 9.0, -up)
-				b.line(at + Vector2(sd * 6.0, -2.0), hand, shirt, 4.0)
-				b.circle(hand, 2.6, skin)
-		b.circle(at, 9.0, shirt.darkened(0.25))
-		b.circle(at - Shade.light * 1.2, 7.6, shirt)
-		b.circle(at + Vector2(0.0, -2.0), 5.4, skin)
-		b.circle(at + Vector2(0.0, -3.4), 4.6, pp.hair)
+		NpcFigure.extra(b, at, pos - p, int(ph * 100.0), -1.0, {"top": shirt, "skin": skin, "hair": pp.hair,
+			"arms": NpcFigure.Arms.UP if cheer > 0.3 else (NpcFigure.Arms.READY if gasp > 0.5 else NpcFigure.Arms.SIDE), "size": 0.9})
 
 
 # The telegraphs: the swipe's sector, the stomp's ring, the charge's lane and

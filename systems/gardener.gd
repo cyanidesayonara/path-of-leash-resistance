@@ -1,6 +1,8 @@
 class_name Gardener
 extends RefCounted
 
+const Things := preload("res://entities/things.gd")
+
 # WALK 14: EL MOSAIC (Park Guell) - GARDENER & FLOWER WHEELBARROW
 # Signature live event for Park Guell (the hilltop mosaic garden):
 # A municipal park gardener in straw hat and dark green apron pushes a
@@ -69,11 +71,8 @@ const SHADOW := Color(0.04, 0.04, 0.06, 0.22)
 
 # Attire
 const HAT_STRAW := Color(0.92, 0.84, 0.52)
-const HAT_BAND := Color(0.18, 0.36, 0.20)
 const SHIRT_BEIGE := Color(0.86, 0.82, 0.74)
 const APRON_GREEN := Color(0.22, 0.38, 0.24)
-const APRON_STRAP := Color(0.16, 0.28, 0.18)
-const TROUSERS_KHAKI := Color(0.48, 0.44, 0.36)
 const BOOTS_LEATHER := Color(0.32, 0.22, 0.14)
 const SKIN_TONE := Color(0.88, 0.72, 0.58)
 
@@ -86,7 +85,6 @@ const TERRACOTTA_RIM := Color(0.88, 0.50, 0.32)
 const SOIL_DARK := Color(0.30, 0.22, 0.16)
 const LEAF_GREEN := Color(0.24, 0.50, 0.20)
 const GERANIUM_RED := Color(0.92, 0.18, 0.22)
-const GERANIUM_CORE := Color(0.98, 0.82, 0.30)
 
 
 func _init() -> void:
@@ -199,87 +197,30 @@ func draw(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 	if pos.y < vt - 120.0 or pos.y > vb + 120.0:
 		return
 
-	var bob := sin(anim_time * 10.0) * 1.8 if state == State.WALKING else 0.0
 	var wobble := sin(anim_time * 26.0) * 3.5 if wobble_t > 0.0 else 0.0
-	var draw_pos := pos + Vector2(0.0, bob + wobble)
+	var at := pos + Vector2(0.0, wobble)
+	b.polygon(Things.oval(at + Vector2(12.0, 0.0) + Shade.light * 7.0, Vector2(22.0, 13.0), Vector2.RIGHT), SHADOW)
 
-	# 1. Contact shadow under gardener & wheelbarrow
-	b.circle(draw_pos + Vector2(14.0, 6.0) + Shade.light * 6.0, 22.0, SHADOW)
-	b.circle(draw_pos + Vector2(-10.0, 10.0) + Shade.light * 5.0, 16.0, SHADOW)
+	# the barrow: its wheel in front, a tray of planks, two long handles
+	Things.rod(b, at + Vector2(25.0, 0.0), at + Vector2(37.0, 0.0), 5.0, WHEEL_IRON)
+	for s: float in [-1.0, 1.0]:
+		Things.rod(b, at + Vector2(31.0, s * 4.6), at + Vector2(-13.0, s * 9.5), 2.6, WOOD_DARK)
+	Things.planks(b, at + Vector2(13.0, 0.0), Vector2.RIGHT, 28.0, 25.0, WOOD_PLANK, 4)
+	for s: float in [-1.0, 1.0]:
+		Things.rod(b, at + Vector2(-1.0, s * 12.6), at + Vector2(27.0, s * 11.4), 2.4, WOOD_DARK, 0.6)
+	for p_off: Vector2 in [Vector2(19.0, -5.5), Vector2(20.0, 5.5), Vector2(7.0, -0.5)]:
+		Things.potted(b, at + p_off, 5.8, TERRACOTTA, LEAF_GREEN, GERANIUM_RED)
 
-	# 2. Wheelbarrow:
-	# Front wheel (rolls forward at front of barrow)
-	var barrow_front := draw_pos + Vector2(30.0, 0.0)
-	b.circle(barrow_front, 6.5, WHEEL_IRON)
-	b.circle(barrow_front, 4.0, WOOD_DARK)
-	b.line(barrow_front + Vector2(-5, 0), barrow_front + Vector2(5, 0), WHEEL_IRON, 1.4)
-	b.line(barrow_front + Vector2(0, -5), barrow_front + Vector2(0, 5), WHEEL_IRON, 1.4)
-
-	# Wooden barrow body (slanted tray)
-	var tray := PackedVector2Array([
-		draw_pos + Vector2(26.0, -11.0),
-		draw_pos + Vector2(28.0, 11.0),
-		draw_pos + Vector2(0.0, 14.0),
-		draw_pos + Vector2(-2.0, -14.0)
-	])
-	b.polygon(tray, WOOD_PLANK)
-	b.line(draw_pos + Vector2(26.0, -11.0), draw_pos + Vector2(-2.0, -14.0), WOOD_DARK, 2.0)
-	b.line(draw_pos + Vector2(28.0, 11.0), draw_pos + Vector2(0.0, 14.0), WOOD_DARK, 2.0)
-	b.line(draw_pos + Vector2(13.0, -12.5), draw_pos + Vector2(14.0, 12.5), WOOD_DARK, 1.2)
-
-	# Wheelbarrow handles extending back to gardener's hands
-	b.line(draw_pos + Vector2(2.0, -9.0), draw_pos + Vector2(-16.0, -11.0), WOOD_DARK, 2.4)
-	b.line(draw_pos + Vector2(4.0, 9.0), draw_pos + Vector2(-14.0, 11.0), WOOD_DARK, 2.4)
-
-	# Potted Geraniums inside barrow tray
-	for p_off: Vector2 in [Vector2(16.0, -4.0), Vector2(18.0, 5.0), Vector2(7.0, -2.0)]:
-		var pp := draw_pos + p_off
-		b.circle(pp, 5.5, TERRACOTTA)
-		b.circle(pp, 4.2, SOIL_DARK)
-		# Green leaves cluster
-		for la in range(4):
-			var lang := float(la) * 1.57 + 0.3
-			b.circle(pp + Vector2(cos(lang), sin(lang)) * 3.5, 2.8, LEAF_GREEN)
-		# Red geranium bloom
-		b.circle(pp, 3.2, GERANIUM_RED)
-		b.circle(pp, 1.2, GERANIUM_CORE)
-
-	# 3. Gardener (walking behind wheelbarrow):
-	# Boots
-	var l_stride := sin(anim_time * 10.0) * 5.0 if state == State.WALKING else 0.0
-	b.circle(draw_pos + Vector2(-24.0 + l_stride, -7.0), 4.2, BOOTS_LEATHER)
-	b.circle(draw_pos + Vector2(-24.0 - l_stride, 7.0), 4.2, BOOTS_LEATHER)
-
-	# Body / Apron
-	b.circle(draw_pos + Vector2(-18.0, 0.0), 9.0, APRON_GREEN)
-	b.line(draw_pos + Vector2(-22.0, -5.0), draw_pos + Vector2(-12.0, -5.0), APRON_STRAP, 1.5)
-	b.line(draw_pos + Vector2(-22.0, 5.0), draw_pos + Vector2(-12.0, 5.0), APRON_STRAP, 1.5)
-
-	# Arms pushing handles
-	b.line(draw_pos + Vector2(-16.0, -7.0), draw_pos + Vector2(-14.0, -10.0), SHIRT_BEIGE, 3.0)
-	b.circle(draw_pos + Vector2(-14.0, -10.0), 2.2, SKIN_TONE)
-	b.line(draw_pos + Vector2(-16.0, 7.0), draw_pos + Vector2(-12.0, 10.0), SHIRT_BEIGE, 3.0)
-	b.circle(draw_pos + Vector2(-12.0, 10.0), 2.2, SKIN_TONE)
-
-	# Head & Straw Hat
-	var head_pos := draw_pos + Vector2(-16.0, 0.0)
-	b.circle(head_pos, 5.0, SKIN_TONE)
-	b.circle(head_pos, 10.5, HAT_STRAW)
-	b.circle(head_pos, 6.5, HAT_BAND)
-	b.circle(head_pos, 5.2, HAT_STRAW)
+	# the gardener, pushing it
+	NpcFigure.person(b, at + Vector2(-23.0, 0.0), Vector2.RIGHT, 6, fposmod(anim_time * 10.0, TAU) if state == State.WALKING else -1.0,
+		{"top": SHIRT_BEIGE, "apron": APRON_GREEN, "legs": BOOTS_LEATHER, "skin": SKIN_TONE,
+		"headwear": "sunhat", "headwear_col": HAT_STRAW, "hands": [at + Vector2(-12.0, -9.5), at + Vector2(-12.0, 9.5)]})
 
 	# 4. Dropped terracotta pot (if on ground)
 	if pot_dropped:
 		var dp := pot_pos
 		if not pot_snatched:
-			b.circle(dp + Shade.light * 3.0, 7.0, SHADOW)
-			b.circle(dp, 6.5, TERRACOTTA)
-			b.circle(dp, 4.8, SOIL_DARK)
-			for la in range(4):
-				var lang := float(la) * 1.57 + 0.4
-				b.circle(dp + Vector2(cos(lang), sin(lang)) * 4.2, 3.0, LEAF_GREEN)
-			b.circle(dp, 3.6, GERANIUM_RED)
-			b.circle(dp, 1.4, GERANIUM_CORE)
+			Things.potted(b, dp, 6.6, TERRACOTTA, LEAF_GREEN, GERANIUM_RED)
 		else:
 			# Snatched: a crumb of soil and broken terracotta shard
 			b.circle(dp, 3.0, TERRACOTTA_RIM)

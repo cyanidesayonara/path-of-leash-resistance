@@ -1,6 +1,8 @@
 class_name Fisherman
 extends RefCounted
 
+const Things := preload("res://entities/things.gd")
+
 # WALK 18: EL PORT - QUAYSIDE REEL-IN & SEA BASS CATCH
 # Signature live event for El Port: an old fisherman on the quayside stone
 # coping hooks an energetic Mediterranean sea bass (llobarro), reeling it up
@@ -54,11 +56,9 @@ const CAP_NAVY := Color(0.12, 0.20, 0.35)
 const SWEATER_CREAM := Color(0.86, 0.86, 0.82)
 const VEST_YELLOW := Color(0.92, 0.74, 0.16)
 const PANTS_NAVY := Color(0.18, 0.24, 0.34)
-const BOOTS_RUBBER := Color(0.70, 0.58, 0.20)
 const SKIN_WEATHERED := Color(0.82, 0.64, 0.52)
 const BEARD_GREY := Color(0.88, 0.88, 0.88)
 const CRATE_WOOD := Color(0.56, 0.44, 0.30)
-const CRATE_BAND := Color(0.28, 0.22, 0.16)
 const ROD_CARBON := Color(0.22, 0.22, 0.24)
 const ROD_GUIDE := Color(0.82, 0.84, 0.88)
 const LINE_NYLON := Color(0.88, 0.94, 1.0, 0.75)
@@ -180,86 +180,43 @@ func draw(b: ShapeBatch, vt: float, vb: float) -> void:
 
 
 func _draw_furniture(b: ShapeBatch) -> void:
-	# Wooden crate stool under fisherman
-	var crate_rect := Rect2(FISHERMAN_POS.x - 12.0, FISHERMAN_POS.y - 10.0, 24.0, 20.0)
-	b.rect(Rect2(crate_rect.position + Shade.light * 5.0, crate_rect.size), SHADOW)
-	b.rect(crate_rect, CRATE_WOOD)
-	b.rect(Rect2(crate_rect.position.x + 3.0, crate_rect.position.y, 2.5, crate_rect.size.y), CRATE_BAND)
-	b.rect(Rect2(crate_rect.position.x + crate_rect.size.x - 5.5, crate_rect.position.y, 2.5, crate_rect.size.y), CRATE_BAND)
-
-	# Tackle box on flagstones
-	var tb_rect := Rect2(TACKLE_POS.x - 8.0, TACKLE_POS.y - 6.0, 16.0, 12.0)
-	b.rect(Rect2(tb_rect.position + Shade.light * 4.0, tb_rect.size), SHADOW)
-	b.rect(tb_rect, TACKLE_RED)
-	b.rect(Rect2(tb_rect.position.x + 4.0, tb_rect.position.y - 2.0, 8.0, 2.0), ROD_CARBON)
-	b.rect(Rect2(tb_rect.position.x + 2.0, tb_rect.position.y + 4.0, 12.0, 4.0), TACKLE_RED.darkened(0.2))
-
-	# Bait bucket with water and sardine tails
-	b.circle(BUCKET_POS + Shade.light * 4.0, 8.0, SHADOW)
-	b.circle(BUCKET_POS, 7.5, BUCKET_METAL)
-	b.circle(BUCKET_POS, 5.5, WATER_INNER)
-	b.line(BUCKET_POS + Vector2(-6.0, 0.0), BUCKET_POS + Vector2(6.0, 0.0), BUCKET_METAL.lightened(0.2), 1.5)
-	# Sardine tail sticking out
-	b.line(BUCKET_POS + Vector2(1.0, 1.0), BUCKET_POS + Vector2(4.0, -4.0), FISH_SILVER, 2.2)
-	b.circle(BUCKET_POS + Vector2(4.5, -4.5), 1.5, FISH_FIN)
+	# the crate he sits on, his tackle box, and the bait bucket
+	Things.planks(b, FISHERMAN_POS + Vector2(-3.0, 0.0), Vector2.DOWN, 26.0, 26.0, CRATE_WOOD, 4)
+	Things.box(b, TACKLE_POS, Vector2.RIGHT, 18.0, 13.0, TACKLE_RED)
+	b.line(TACKLE_POS + Vector2(-7.0, 1.0), TACKLE_POS + Vector2(7.0, 1.0), TACKLE_RED.darkened(0.3), 1.0)
+	Things.rod(b, TACKLE_POS + Vector2(-4.0, -2.5), TACKLE_POS + Vector2(4.0, -2.5), 2.0, ROD_CARBON, 0.5)
+	Things.tub(b, BUCKET_POS, 7.8, BUCKET_METAL, WATER_INNER, 1.6)
+	Things.turned(b, BUCKET_POS + Vector2(0.0, 1.0), Vector2(0.6, -0.8), [[-3.0, 1.4], [2.0, 1.8], [6.0, 0.6]], FISH_SILVER, 0.3, 0.6)
+	b.line(BUCKET_POS + Vector2(-7.0, 1.0), BUCKET_POS + Vector2(7.0, 1.0), BUCKET_METAL.lightened(0.3), 1.2)
 
 
 func _draw_fisherman(b: ShapeBatch, t: float) -> void:
-	var p: Vector2 = FISHERMAN_POS
-
-	# Contact shadow
-	b.circle(p + Shade.light * 6.0, 12.0, SHADOW)
-
-	# Seated legs in dark navy trousers and rubber sea boots
-	var boot_l := p + Vector2(10.0, -5.0)
-	var boot_r := p + Vector2(10.0, 5.0)
-	b.circle(boot_l, 4.2, BOOTS_RUBBER)
-	b.circle(boot_r, 4.2, BOOTS_RUBBER)
-	b.line(p + Vector2(2.0, -4.0), boot_l, PANTS_NAVY, 4.5)
-	b.line(p + Vector2(2.0, 4.0), boot_r, PANTS_NAVY, 4.5)
-
-	# Torso in cream knit sweater and yellow oilskin vest
-	var body_pos := p + Vector2(-2.0, 0.0)
+	# sat on his crate facing the water, in an oilskin vest, both hands on the rod
+	var at := FISHERMAN_POS + Vector2(-2.0, 0.0)
 	if state == State.TELEGRAPH:
-		# Straining back toward west
-		body_pos.x -= 4.0 + sin(t * 36.0) * 0.8
+		at.x -= 4.0 + sin(t * 36.0) * 0.8
 	elif state == State.REELING:
-		# Pumping torso while reeling
-		body_pos.x -= 3.0 + sin(t * 16.0) * 1.5
-
-	b.circle(body_pos, 9.5, SWEATER_CREAM)
-	b.rect(Rect2(body_pos.x - 7.0, body_pos.y - 7.0, 14.0, 14.0), VEST_YELLOW)
-	b.line(Vector2(body_pos.x, body_pos.y - 7.0), Vector2(body_pos.x, body_pos.y + 7.0), VEST_YELLOW.darkened(0.2), 1.5)
-
-	# Head, weathered face, beard, navy watch cap
-	var head_pos := body_pos + Vector2(1.0, 0.0)
-	b.circle(head_pos, 6.0, SKIN_WEATHERED)
-	# Full white/grey fisherman beard around chin and cheeks
-	b.circle(head_pos + Vector2(3.0, 0.0), 4.2, BEARD_GREY)
-	# Beanie cap
-	b.circle(head_pos + Vector2(-1.5, 0.0), 5.5, CAP_NAVY)
-	b.rect(Rect2(head_pos.x - 6.0, head_pos.y - 5.0, 3.5, 10.0), CAP_NAVY.lightened(0.15))
-
-	# Arms holding rod
-	var hand_pos := body_pos + Vector2(8.0, 0.0)
+		at.x -= 3.0 + sin(t * 16.0) * 1.5
+	var grip := _grip()
+	var reel := grip + Vector2(-5.0, 3.0)
 	if state == State.REELING:
-		# Circular spinning motion for reeling hand
-		var reel_angle := t * 24.0
-		var reel_hand := hand_pos + Vector2(cos(reel_angle) * 3.5, sin(reel_angle) * 3.5)
-		b.line(body_pos + Vector2(4.0, -3.0), hand_pos, SWEATER_CREAM, 3.2)
-		b.line(body_pos + Vector2(4.0, 3.0), reel_hand, SWEATER_CREAM, 3.2)
-		b.circle(hand_pos, 2.5, SKIN_WEATHERED)
-		b.circle(reel_hand, 2.5, SKIN_WEATHERED)
-	else:
-		b.line(body_pos + Vector2(4.0, -3.0), hand_pos, SWEATER_CREAM, 3.2)
-		b.line(body_pos + Vector2(4.0, 3.0), hand_pos, SWEATER_CREAM, 3.2)
-		b.circle(hand_pos, 3.0, SKIN_WEATHERED)
+		reel += Vector2.from_angle(t * 24.0) * 3.0
+	NpcFigure.person(b, at, Vector2.RIGHT, 4, -1.0, {"sit": true, "top": SWEATER_CREAM, "vest": VEST_YELLOW, "legs": PANTS_NAVY,
+		"skin": SKIN_WEATHERED, "hair": BEARD_GREY, "headwear": "beanie", "headwear_col": CAP_NAVY, "hands": [grip + Vector2(-1.0, -1.0), reel]})
+	# the beard
+	b.polygon(Things.oval(at + Vector2(7.6, 0.0), Vector2(4.4, 5.6), Vector2.RIGHT), BEARD_GREY.darkened(0.45))
+	b.polygon(Things.oval(at + Vector2(7.4, 0.0), Vector2(3.8, 5.0), Vector2.RIGHT), BEARD_GREY)
+	b.circle(at + Vector2(7.8, 0.0), 1.6, SKIN_WEATHERED)
+	Things.ball(b, reel + Vector2(1.0, 0.0), 2.6, ROD_GUIDE, 0.3, 0.7)
+
+
+# where he holds the rod
+func _grip() -> Vector2:
+	return FISHERMAN_POS + Vector2(12.0 if state == State.TELEGRAPH else 16.0, 0.0)
 
 
 func _draw_tackle_and_fish(b: ShapeBatch, t: float) -> void:
-	var hand_pos := FISHERMAN_POS + Vector2(6.0, 0.0)
-	if state == State.TELEGRAPH:
-		hand_pos.x -= 4.0
+	var hand_pos := _grip()
 
 	var rod_tip: Vector2
 	var water_target := Vector2(WATER_SURFACE_X, FISHERMAN_POS.y)
@@ -267,7 +224,7 @@ func _draw_tackle_and_fish(b: ShapeBatch, t: float) -> void:
 	match state:
 		State.IDLE:
 			# Calm rod resting over the water, line dropping to floating bobber
-			rod_tip = hand_pos + Vector2(50.0, 0.0)
+			rod_tip = hand_pos + Vector2(40.0, 0.0)
 			b.line(hand_pos, rod_tip, ROD_CARBON, 2.4)
 			b.line(hand_pos + Vector2(20.0, 0.0), hand_pos + Vector2(20.0, -2.0), ROD_GUIDE, 1.2)
 			b.line(hand_pos + Vector2(36.0, 0.0), hand_pos + Vector2(36.0, -2.0), ROD_GUIDE, 1.2)
@@ -285,7 +242,7 @@ func _draw_tackle_and_fish(b: ShapeBatch, t: float) -> void:
 		State.TELEGRAPH:
 			# Straining curved rod bent down hard toward water with vibration
 			var vib: float = sin(t * 40.0) * 2.2
-			rod_tip = hand_pos + Vector2(56.0, 4.0 + vib)
+			rod_tip = hand_pos + Vector2(46.0, 4.0 + vib)
 
 			# Curved rod drawn as two segments
 			var rod_mid := hand_pos + Vector2(28.0, -3.0)

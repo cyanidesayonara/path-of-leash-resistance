@@ -568,10 +568,7 @@ static func _draw_platforms(m: Node2D, b: ShapeBatch, tr: Rect2, vt: float, vb: 
 		if p.y < vt - 30.0 or p.y > vb + 30.0:
 			continue
 		var col: Color = wp[1]
-		b.circle(p + Shade.light * 4.0, 8.5, Color(m.SHADOW_COL.r, m.SHADOW_COL.g, m.SHADOW_COL.b, 0.20))
-		b.rect(Rect2(p.x - 8.0, p.y - 5.0, 16.0, 10.0), col)
-		b.circle(p, 5.2, Color(0.88, 0.72, 0.60))
-		b.circle(p + Vector2(1.5, 0.0), 4.6, Color(0.22, 0.18, 0.16))
+		NpcFigure.person(b, p, Vector2.RIGHT, int(p.y) + int(p.x), -1.0, {"top": col, "coat": true, "size": 0.9})
 
 
 static func _coach_badge(m: Node2D, b: ShapeBatch, cx: float, cy: float, label: String) -> void:
@@ -617,10 +614,8 @@ static func _draw_cafe(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 	b.draw_string(m.font, Vector2(cr.position.x + 56.0, cr.position.y + 22.0), "CAFÈ", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.96, 0.84, 0.44))
 	# barista behind counter
 	var bp := Vector2(cr.position.x + 68.0, cr.get_center().y)
-	b.circle(bp + Shade.light * 4.0, 8.5, Color(m.SHADOW_COL.r, m.SHADOW_COL.g, m.SHADOW_COL.b, 0.20))
-	b.rect(Rect2(bp.x - 7.0, bp.y - 8.0, 14.0, 16.0), Color(0.16, 0.18, 0.22))
-	b.circle(bp, 5.2, Color(0.88, 0.72, 0.60))
-	b.circle(bp + Vector2(1.5, 0.0), 4.8, Color(0.24, 0.16, 0.12))
+	NpcFigure.person(b, bp, Vector2.LEFT, 41, -1.0, {"top": Color(0.94, 0.93, 0.90), "apron": Color(0.18, 0.20, 0.25), "arms": NpcFigure.Arms.READY,
+		"hair": Color(0.24, 0.16, 0.12), "hair_style": "bun", "size": 0.92})
 	# 4 bar stools along the concourse side
 	for k in range(4):
 		var sp := Vector2(cr.position.x - 16.0, cr.position.y + 24.0 + float(k) * 36.0)

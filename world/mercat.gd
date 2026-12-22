@@ -16,6 +16,7 @@ const HOOKS := [
 const SOFT_WEAR := true
 
 
+const Parked := preload("res://entities/parked.gd")
 const LevelBuild := preload("res://world/level_build.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const Gotic := preload("res://world/gotic.gd")
@@ -563,30 +564,14 @@ static func _fish(b: ShapeBatch, p: Vector2, dir: Vector2, length: float, width:
 static func draw_van(m: Node2D, c: Object, v: Vector2) -> void:
 	var b := ShapeBatch.new()
 	var body := Rect2(v.x - 32.0, v.y - 66.0, 64.0, 132.0)
-	b.rect(Rect2(body.position + Shade.light * 24.0, body.size), Color(0.05, 0.05, 0.08, 0.16))
-	b.rect(Rect2(body.position + Shade.light * 14.0, body.size), Color(0.05, 0.05, 0.08, 0.14))
-	for w: Vector2 in [Vector2(-35, -44), Vector2(29, -44), Vector2(-35, 26), Vector2(29, 26)]:
-		b.rect(Rect2(v.x + w.x, v.y + w.y, 6.0, 18.0), Color(0.10, 0.10, 0.12))
 	# the back doors, swung right open
 	for s: float in [-1.0, 1.0]:
 		var hinge := Vector2(v.x + s * 31.0, body.end.y - 1.0)
 		b.line(hinge, hinge + Vector2(s * 6.0, 28.0), Color(0.30, 0.30, 0.32), 5.0)
 		b.line(hinge, hinge + Vector2(s * 6.0, 28.0), Color(0.86, 0.86, 0.82), 3.0)
-	b.rect(body, Color(0.80, 0.80, 0.78))
-	b.rect(body.grow(-3.0), Color(0.92, 0.92, 0.89))
-	# the cab and its windscreen at the front (north)
-	b.polygon(PackedVector2Array([v + Vector2(-27, -60), v + Vector2(27, -60), v + Vector2(25, -44), v + Vector2(-25, -44)]),
-		Color(0.22, 0.29, 0.36))
-	b.polygon(PackedVector2Array([v + Vector2(-25, -59), v + Vector2(-14, -59), v + Vector2(-19, -45), v + Vector2(-24, -45)]),
-		Color(0.58, 0.68, 0.76, 0.5))
-	for s: float in [-1.0, 1.0]:
-		b.rect(Rect2(v.x + s * 37.0 - 3.0, v.y - 56.0, 6.0, 8.0), Color(0.24, 0.24, 0.26))
-		b.circle(v + Vector2(s * 21.0, -65.0), 3.4, Color(0.98, 0.94, 0.78))
-	# the box: ribs across the roof, the green livery band, a crate painted on
-	for k in range(6):
-		var ry := v.y - 30.0 + float(k) * 16.0
-		b.line(Vector2(body.position.x + 4.0, ry), Vector2(body.end.x - 4.0, ry), Color(0.80, 0.80, 0.77), 1.6)
-	b.rect(Rect2(body.position.x + 3.0, v.y - 18.0, 58.0, 30.0), Color(0.20, 0.46, 0.28))
+	Parked.van(b, v, Vector2.UP, Vector2(66.0, 32.0), Color(0.90, 0.90, 0.87))
+	# the livery: a green band and the fruit painted on
+	b.rect(Rect2(body.position.x + 6.0, v.y - 18.0, 52.0, 30.0), Color(0.20, 0.46, 0.28))
 	for k in range(3):
 		b.circle(Vector2(v.x - 14.0 + float(k) * 14.0, v.y + 22.0), 5.0, PRODUCE[k])
 		b.circle(Vector2(v.x - 15.0 + float(k) * 14.0, v.y + 21.0), 1.6, PRODUCE[k].lightened(0.4))
@@ -1207,13 +1192,8 @@ static func _draw_handcart(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> vo
 			b.circle(cp + Vector2(ox, oy), 3.0, Color(0.96, 0.56, 0.12))
 	# the porter pushing the cart
 	var pp := Vector2(cp.x - 34.0, cp.y)
-	b.circle(pp + Shade.light * 5.0, 7.5, SHADOW)
-	b.circle(pp, 7.5, Color(0.24, 0.44, 0.68))
-	b.circle(pp + Vector2(2.0, 0.0), 5.5, Color(0.85, 0.72, 0.58))
-	b.circle(pp + Vector2(2.5, -1.0), 4.5, Color(0.18, 0.26, 0.38))
-	b.line(pp + Vector2(5.0, -1.5), pp + Vector2(7.5, 0.5), Color(0.12, 0.16, 0.24), 2.0)
-	b.circle(Vector2(cp.x - 33.0, cp.y - 9.0), 2.2, Color(0.85, 0.72, 0.58))
-	b.circle(Vector2(cp.x - 33.0, cp.y + 9.0), 2.2, Color(0.85, 0.72, 0.58))
+	NpcFigure.person(b, pp + Vector2(-9.0, 0.0), Vector2.RIGHT, 44, -1.0, {"top": Color(0.24, 0.44, 0.68), "apron": Color(0.30, 0.36, 0.30), "skin": Color(0.85, 0.72, 0.58),
+		"headwear": "cap", "headwear_col": Color(0.22, 0.31, 0.46), "hands": [Vector2(cp.x - 32.0, cp.y - 9.0), Vector2(cp.x - 32.0, cp.y + 9.0)]})
 
 	# dropped orange on the floor
 	if cart.orange_dropped and not cart.orange_eaten:

@@ -1,5 +1,7 @@
 class_name Atraccions
 extends RefCounted
+const NpcFigure := preload("res://entities/npc_figure.gd")
+const Things := preload("res://entities/things.gd")
 
 # WALK: LES ATRACCIONS (an original theme park on the Costa Daurada)
 # Bright day. Through the gates, past invented lands, off-leash on the picnic
@@ -717,39 +719,28 @@ static func _person(b: ShapeBatch, p: Vector2, k: float, s := 1.0, face := Vecto
 	var shirt: Color = _pick(SHIRTS, k, 1.0)
 	var skin: Color = _pick(SKINS, k, 2.0)
 	var hair: Color = _pick(HAIRS, k, 3.0)
-	var side := face.orthogonal()
-	b.circle(p + Shade.light * 5.0 * s, 7.0 * s, Color(SHADOW, 0.26))
-	if hat == "poncho":
-		b.circle(p, 9.0 * s, Color(PONCHO if _hk(k, 4.0) < 0.5 else Color(0.20, 0.56, 0.82), 0.92))
-		b.circle(p - Vector2(1.5, 1.5) * s, 6.0 * s, Color(1.0, 1.0, 1.0, 0.18))
-		b.circle(p + face * 1.0 * s, 4.2 * s, skin)
-		b.circle(p - face * 0.6 * s, 4.4 * s, Color(PONCHO.darkened(0.1) if _hk(k, 4.0) < 0.5 else Color(0.16, 0.46, 0.72)))
-		return
-	b.capsule(p - side * 5.5 * s, p + side * 5.5 * s, 4.0 * s, shirt.darkened(0.18))
-	b.capsule(p - side * 5.0 * s - face * 0.6 * s, p + side * 5.0 * s - face * 0.6 * s, 3.2 * s, shirt)
-	b.circle(p - side * 9.0 * s + face * 2.5 * s, 1.9 * s, skin)
-	b.circle(p + side * 9.0 * s + face * 2.5 * s, 1.9 * s, skin)
-	var head := p + face * 0.8 * s
-	b.circle(head, 4.2 * s, skin)
+	var trim: Color = _pick([MAGENTA, TURQ, SAFFRON, Color(0.22, 0.34, 0.62)], k, 5.0)
+	var o := {"top": shirt, "skin": skin, "hair": hair, "size": s * 0.9}
 	match hat:
+		"poncho":
+			o["top"] = PONCHO if _hk(k, 4.0) < 0.5 else Color(0.20, 0.56, 0.82)
+			o["coat"] = true
+			o["headwear"] = "hood"
+			o["headwear_col"] = o["top"]
 		"cowboy":
-			b.circle(head, 7.0 * s, Color(0.56, 0.38, 0.20))
-			b.circle(head - Vector2(0.8, 0.8) * s, 4.0 * s, Color(0.66, 0.46, 0.26))
-			b.line(head - side * 3.5 * s, head + side * 3.5 * s, Color(0.36, 0.22, 0.12), 1.4 * s)
-		"ears":
-			b.circle(head - face * 1.0 * s, 4.1 * s, hair)
-			b.circle(head - side * 4.5 * s, 2.6 * s, INK)
-			b.circle(head + side * 4.5 * s, 2.6 * s, INK)
-		"cap":
-			b.circle(head - face * 0.6 * s, 4.3 * s, _pick([MAGENTA, TURQ, SAFFRON, Color(0.22, 0.34, 0.62)], k, 5.0))
-			b.capsule(head + face * 2.5 * s - side * 2.0 * s, head + face * 2.5 * s + side * 2.0 * s, 1.8 * s, _pick([MAGENTA, TURQ, SAFFRON, Color(0.22, 0.34, 0.62)], k, 5.0))
+			o["headwear"] = "sunhat"
+			o["headwear_col"] = Color(0.56, 0.38, 0.20)
 		"sunhat":
-			b.circle(head, 6.6 * s, Color(0.94, 0.86, 0.64))
-			b.circle(head, 3.8 * s, Color(0.88, 0.78, 0.54))
-			b.line(head - side * 3.6 * s, head + side * 3.6 * s, MAGENTA, 1.2 * s)
-		_:
-			b.circle(head - face * 1.2 * s, 3.9 * s, hair)
-			b.circle(head - face * 1.4 * s - Vector2(0.8, 0.8) * s, 2.2 * s, hair.lightened(0.15))
+			o["headwear"] = "sunhat"
+			o["headwear_col"] = Color(0.94, 0.86, 0.64)
+		"cap":
+			o["headwear"] = "cap"
+			o["headwear_col"] = trim
+	NpcFigure.person(b, p, face, int(k), -1.0, o)
+	if hat == "ears":
+		# the park's ears on a band
+		for e: float in [-1.0, 1.0]:
+			Things.ball(b, p - face * 1.0 * s + face.orthogonal() * e * 6.6 * s, 3.4 * s, Color(0.16, 0.14, 0.17), 0.3)
 
 
 # A row of plots along one side of the path between y_hi (nearer the start)
@@ -2457,12 +2448,7 @@ static func _pirate_ship(wc: ShapeBatch, t_ms: float) -> void:
 		for col in range(2):
 			var rp := Vector2(c.x + (-8.0 + float(col) * 16.0) * sc, ry)
 			var k := float(row * 2 + col)
-			wc.circle(rp, 5.5 * sc, _pick(SHIRTS, k, 1.0))
-			wc.circle(rp + Vector2(0.0, -1.0) * sc, 3.8 * sc, _pick(SKINS, k, 2.0))
-			wc.circle(rp + Vector2(0.0, 0.8) * sc, 3.4 * sc, _pick(HAIRS, k, 3.0))
-			if peak:
-				wc.circle(rp + Vector2(-6.0, -5.0) * sc, 1.8 * sc, _pick(SKINS, k, 2.0))
-				wc.circle(rp + Vector2(6.0, -5.0) * sc, 1.8 * sc, _pick(SKINS, k, 2.0))
+			_rider(wc, rp, Vector2.UP, k, 0.52 * sc, peak)
 	# the stern's flag: black, a white skull dot
 	var fl := c + Vector2(0.0, 58.0) * sc
 	wc.quad(fl, fl + Vector2(18.0, 4.0) * sc, fl + Vector2(18.0, 14.0) * sc, fl + Vector2(0.0, 12.0) * sc, INK)
@@ -2598,8 +2584,7 @@ static func _flume_live(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void
 	wc.capsule(boat + Vector2(0.0, -17.0) * tilt, boat + Vector2(0.0, 17.0) * tilt, 7.5, WOOD)
 	for i in range(4):
 		var rp := boat + Vector2(0.0, (-12.0 + float(i) * 8.0) * tilt)
-		wc.circle(rp, 4.5, PONCHO if i % 2 == 0 else Color(0.20, 0.56, 0.82))
-		wc.circle(rp + Vector2(0.0, -1.0), 2.8, _pick(SKINS, float(i), 2.0))
+		_rider(wc, rp, Vector2.UP, float(i), 0.46, st == "splash", PONCHO if i % 2 == 0 else Color(0.20, 0.56, 0.82))
 	if st == "climb":
 		wc.glow(boat + Vector2(0.0, -10.0), 30.0, Color(1.0, 0.85, 0.4, 0.30), 0.4)
 	if st == "splash":
@@ -3067,9 +3052,7 @@ static func _draw_mine_train(b: ShapeBatch, t_ms: float) -> void:
 			for d: float in [-1.0, 1.0]:
 				var rp := p + n * d * 4.5
 				var k := float(ci * 2) + d
-				b.circle(rp, 4.2, _pick(SHIRTS, k, 1.0))
-				b.circle(rp, 3.0, _pick(SKINS, k, 2.0))
-				b.circle(rp - dir * 0.8, 2.6, _pick(HAIRS, k, 3.0))
+				_rider(b, rp, dir, k, 0.42, false)
 
 
 static var _coaster_pv := PackedVector2Array()
@@ -3267,10 +3250,14 @@ static func _draw_coaster(b: ShapeBatch, t_ms: float) -> void:
 			for d: float in [-1.0, 1.0]:
 				var rp := p + n * d * 4.0 * sc
 				var k := float(ci * 2) + d
-				b.circle(rp, 3.4 * sc, _pick(SKINS, k, 2.0))
-				b.circle(rp - dir * 0.8 * sc, 2.8 * sc, _pick(HAIRS, k, 3.0))
-				if on_loop:
-					b.circle(rp + n * d * 5.0 * sc + dir * 3.0 * sc, 1.6 * sc, _pick(SKINS, k, 2.0))
+				_rider(b, rp, dir, k, 0.42 * sc, on_loop)
+
+
+# somebody on a ride, their hands in the air when it drops
+static func _rider(b: ShapeBatch, p: Vector2, face: Vector2, k: float, size: float, up: bool, coat := Color(0, 0, 0, 0)) -> void:
+	NpcFigure.extra(b, p, face, int(k * 2.0) + 7, -1.0, {"top": coat if coat.a > 0.0 else _pick(SHIRTS, k, 1.0),
+		"skin": _pick(SKINS, k, 2.0), "hair": _pick(HAIRS, k, 3.0), "size": snappedf(size, 0.04),
+		"arms": NpcFigure.Arms.UP if up else NpcFigure.Arms.SIDE})
 
 
 # --- night ---------------------------------------------------------------------------

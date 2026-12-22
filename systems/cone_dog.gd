@@ -1,6 +1,10 @@
 class_name ConeDog
 extends RefCounted
 
+const Form := preload("res://entities/form.gd")
+const DogLook := preload("res://entities/dog_appearance.gd")
+const Things := preload("res://entities/things.gd")
+
 # WALK 20: EL VETERINARI - RUNAWAY CONE-OF-SHAME DOG & DROPPED TREAT
 # Signature live event for El Veterinari (the vet clinic):
 # A panicked little dog wearing an oversized translucent white Elizabethan
@@ -65,10 +69,6 @@ var _toss := RandomNumberGenerator.new()
 const SHADOW := Color(0.04, 0.05, 0.08, 0.20)
 
 # Dog colors
-const COAT_FAWN := Color(0.82, 0.62, 0.38)
-const COAT_DARK := Color(0.55, 0.36, 0.20)
-const BELLY_CREAM := Color(0.92, 0.85, 0.72)
-const NOSE_BLACK := Color(0.12, 0.10, 0.10)
 
 # Cone of shame
 const CONE_WHITE := Color(0.95, 0.97, 1.0, 0.85)
@@ -212,81 +212,41 @@ func draw(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 
 		# Vet nurse standing at the doorway
 		var np := Vector2(dp.x - 12.0, dp.y + 10.0)
-		b.circle(np + Shade.light * 4.0, 10.0, SHADOW)
-		# scrub top & trousers
-		b.circle(np + Vector2(0.0, -8.0), 7.0, SCRUB_TEAL)
-		b.rect(Rect2(np.x - 6.0, np.y - 8.0, 12.0, 14.0), SCRUB_TEAL)
-		b.rect(Rect2(np.x - 5.0, np.y + 6.0, 4.0, 10.0), PANTS_WHITE)
-		b.rect(Rect2(np.x + 1.0, np.y + 6.0, 4.0, 10.0), PANTS_WHITE)
-		# nurse head & hair
-		b.circle(np + Vector2(0.0, -14.0), 5.5, SKIN_TONE)
-		b.circle(np + Vector2(0.0, -16.0), 4.5, HAIR_BROWN)
-		# clipboard
-		b.rect(Rect2(np.x + 4.0, np.y - 6.0, 7.0, 10.0), CLIPBOARD_WOOD)
-		b.rect(Rect2(np.x + 5.0, np.y - 5.0, 5.0, 8.0), CLIPBOARD_PAPER)
+		# her scrubs, and a clipboard held at her front
+		NpcFigure.person(b, np, Vector2.RIGHT, 21, -1.0, {"top": SCRUB_TEAL, "legs": PANTS_WHITE.darkened(0.08), "skin": SKIN_TONE,
+			"hair": HAIR_BROWN, "hair_style": "bun", "hands": [np + Vector2(14.0, 7.0), np + Vector2(15.0, -5.0)]})
+		Things.box(b, np + Vector2(18.0, 1.0), Vector2.DOWN, 13.0, 10.0, CLIPBOARD_WOOD, 0.8, 0.0)
+		b.rect(Rect2(np.x + 14.6, np.y - 3.6, 6.8, 9.2), CLIPBOARD_PAPER)
 
 	# 2. Dropped treat on linoleum floor
 	if treat_dropped and not treat_snatched:
 		b.circle(treat_pos + Shade.light * 2.0, 4.0, SHADOW)
-		b.circle(treat_pos, 4.2, TREAT_BROWN)
-		b.circle(treat_pos, 2.4, TREAT_TAN)
-		b.circle(treat_pos + Vector2(1.0, -1.0), 1.0, Color(0.95, 0.45, 0.35))
+		Things.ball(b, treat_pos, 4.2, TREAT_BROWN, 0.24)
+		b.circle(treat_pos + Vector2(0.6, 0.8), 1.8, TREAT_TAN)
 
 	# 3. Cone Dog
 	if state == State.RUNNING or state == State.SETTLED or state == State.TELEGRAPH:
 		var dp := pos
-		var wobble: float = sin(anim_time * 22.0) if state == State.RUNNING else 0.0
-		var scramble: float = cos(anim_time * 28.0) if state == State.RUNNING else 0.0
+		var running := state == State.RUNNING
+		var fwd := Vector2.RIGHT.rotated(sin(anim_time * 22.0) * 0.12 if running else 0.0)
+		var sd := fwd.orthogonal()
+		b.polygon(Things.oval(dp + Shade.light * 5.0, Vector2(20.0, 9.0), fwd), SHADOW)
+		if running:
+			# claws finding nothing to hold on the lino
+			for q: Vector2 in [Vector2(-24.0, -4.0), Vector2(-27.0, 5.0), Vector2(-22.0, 10.0)]:
+				b.line(dp + q, dp + q + Vector2(9.0, 0.0), Color(0.92, 0.96, 0.95, 0.5), 1.2)
+		var who: Dictionary = DogLook.get_profile("compact_point_ear")
+		DogLook.draw_dog(b, who, dp, fwd, anim_time * 28.0 if running else 0.0, anim_time * (30.0 if running else 6.0))
 
-		# Shadow on glossy linoleum
-		b.circle(dp + Shade.light * 5.0, 14.0, SHADOW)
-
-		# Scrambling paws with comic motion lines
-		var paw_col := BELLY_CREAM
-		var p1 := dp + Vector2(-6.0 + scramble * 4.0, -8.0)
-		var p2 := dp + Vector2(8.0 - scramble * 4.0, -8.0)
-		var p3 := dp + Vector2(-6.0 - scramble * 4.0, 8.0)
-		var p4 := dp + Vector2(8.0 + scramble * 4.0, 8.0)
-		b.circle(p1, 2.5, paw_col)
-		b.circle(p2, 2.5, paw_col)
-		b.circle(p3, 2.5, paw_col)
-		b.circle(p4, 2.5, paw_col)
-
-		if state == State.RUNNING:
-			# subtle slippery floor scratch lines behind paws
-			b.line(dp - Vector2(16.0, -2.0), dp - Vector2(8.0, -2.0), Color(0.92, 0.96, 0.95, 0.5), 1.2)
-			b.line(dp - Vector2(18.0, 4.0), dp - Vector2(10.0, 4.0), Color(0.92, 0.96, 0.95, 0.5), 1.2)
-
-		# Dog body (fawn coat)
-		b.circle(dp, 9.0, COAT_FAWN)
-		b.rect(Rect2(dp.x - 10.0, dp.y - 6.0, 14.0, 12.0), COAT_FAWN)
-		b.circle(dp + Vector2(3.0, 0.0), 7.5, COAT_FAWN)
-
-		# Tiny perky wagging tail
-		var tail_wobble: float = sin(anim_time * 30.0) * 4.0 if state == State.RUNNING else 0.0
-		b.line(dp - Vector2(10.0, 0.0), dp - Vector2(18.0, tail_wobble), COAT_DARK, 2.5)
-
-		# Head with brown ears
-		var head_p := dp + Vector2(8.0, wobble * 2.0)
-		b.circle(head_p, 6.5, COAT_FAWN)
-		b.circle(head_p + Vector2(-2.0, -6.0), 3.0, COAT_DARK)
-		b.circle(head_p + Vector2(-2.0, 6.0), 3.0, COAT_DARK)
-		b.circle(head_p + Vector2(5.0, 0.0), 2.2, NOSE_BLACK)
-
-		# Giant Elizabethan Collar (Cone of Shame!)
-		# The cone flares wide towards the east (+x)
-		var collar_p := head_p + Vector2(2.0, 0.0)
-		b.circle(collar_p, 5.0, COLLAR_BLUE)
-
-		# The flared translucent cone
-		var cone_pts: PackedVector2Array = [
-			collar_p + Vector2(0.0, -5.0),
-			collar_p + Vector2(16.0, -17.0 + wobble * 3.0),
-			collar_p + Vector2(18.0, wobble * 3.0),
-			collar_p + Vector2(16.0, 17.0 + wobble * 3.0),
-			collar_p + Vector2(0.0, 5.0),
-		]
-		b.polygon(cone_pts, CONE_WHITE)
-		b.line(collar_p + Vector2(16.0, -17.0 + wobble * 3.0), collar_p + Vector2(16.0, 17.0 + wobble * 3.0), CONE_RIM, 2.0)
-		b.line(collar_p + Vector2(0.0, -5.0), collar_p + Vector2(16.0, -17.0 + wobble * 3.0), CONE_SHADE, 1.2)
-		b.line(collar_p + Vector2(0.0, 5.0), collar_p + Vector2(16.0, 17.0 + wobble * 3.0), CONE_SHADE, 1.2)
+		# the cone of shame: buckled at the neck, flaring out past the nose,
+		# clear enough to see the face inside
+		var muzzle := dp + DogLook.mouth_offset(who, fwd)
+		var neck := muzzle - fwd * 14.0
+		var rim := muzzle + fwd * 4.0
+		var cone := PackedVector2Array([neck - sd * 6.0, rim - sd * 17.0, rim + fwd * 3.4 - sd * 9.0, rim + fwd * 4.6, rim + fwd * 3.4 + sd * 9.0, rim + sd * 17.0, neck + sd * 6.0])
+		b.shaded(cone, PackedColorArray([Color(CONE_WHITE, 0.62), Color(CONE_WHITE, 0.42), Color(CONE_WHITE, 0.30), Color(CONE_WHITE, 0.26), Color(CONE_SHADE, 0.34), Color(CONE_SHADE, 0.52), Color(CONE_SHADE, 0.62)]))
+		for k in range(cone.size() - 1):
+			b.line(cone[k], cone[k + 1], Form.INK, 2.4 if k > 0 and k < 5 else 1.6)
+		for k in range(1, 5):
+			b.line(cone[k], cone[k + 1], CONE_RIM, 1.2)
+		Things.rod(b, neck - sd * 6.4, neck + sd * 6.4, 3.4, COLLAR_BLUE)

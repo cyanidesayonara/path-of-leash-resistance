@@ -1,6 +1,8 @@
 class_name AwningDump
 extends RefCounted
 
+const Things := preload("res://entities/things.gd")
+
 # WALK 5: EL DILUVI - AWNING RAIN DUMP ("Water coming down!")
 # Signature live event for El Diluvi: shopkeepers poke waterlogged sagging
 # canvas awnings with a broom handle during torrential downpours, dumping
@@ -147,19 +149,6 @@ func draw(b: ShapeBatch, vt: float, vb: float) -> void:
 
 func _draw_shopkeeper(b: ShapeBatch, t: float) -> void:
 	var p: Vector2 = SHOPKEEPER_POS
-	# Contact shadow
-	b.circle(p + Vector2(2.0, 4.0), 10.0, Color(0.04, 0.05, 0.08, 0.25))
-
-	# Body / Apron
-	b.circle(p, 9.5, APRON_NAVY)
-	b.rect(Rect2(p.x - 6.0, p.y - 4.0, 12.0, 10.0), APRON_NAVY.darkened(0.1))
-	b.line(Vector2(p.x - 3.0, p.y - 4.0), Vector2(p.x + 3.0, p.y + 4.0), SHIRT_WHITE, 1.8)
-
-	# Head / Hair
-	var head_pos: Vector2 = p + Vector2(-2.0, -1.0)
-	b.circle(head_pos, 5.5, SKIN)
-	b.circle(head_pos + Vector2(0.5, -1.0), 5.0, Color(0.30, 0.22, 0.16))
-
 	# Broom handle extending up and out toward the awning canvas
 	var broom_tip: Vector2
 	if state == State.TELEGRAPH:
@@ -173,11 +162,18 @@ func _draw_shopkeeper(b: ShapeBatch, t: float) -> void:
 		# Resting at shopkeeper's side
 		broom_tip = p + Vector2(-18.0, 12.0)
 
-	var hand_pos: Vector2 = p + Vector2(-5.0, 1.0)
-	b.line(hand_pos + Vector2(6.0, 8.0), broom_tip, BROOM_WOOD, 2.2)
-	# Broom straw head at tip
-	b.line(broom_tip, broom_tip + Vector2(-4.0, -5.0), BROOM_STRAW, 5.0)
-	b.line(broom_tip + Vector2(-1.0, -1.0), broom_tip + Vector2(-5.0, -6.0), BROOM_STRAW.darkened(0.2), 2.0)
+	# the shopkeeper in an apron, both hands on the broom, looking where it goes
+	var ax := (broom_tip - p).normalized()
+	var butt := p + ax * 5.0 + ax.orthogonal() * 7.0
+	var along := (broom_tip - butt).normalized()
+	Things.rod(b, butt - along * 12.0, broom_tip, 2.4, BROOM_WOOD)
+	NpcFigure.person(b, p, ax, 18, -1.0, {"top": SHIRT_WHITE, "apron": APRON_NAVY, "skin": SKIN, "hair": Color(0.30, 0.22, 0.16),
+		"hair_style": "bald_spot", "hands": [butt + along * 4.0, butt + along * 13.0]})
+	# the straw head, splayed
+	for k in range(5):
+		var d := along.rotated((float(k) - 2.0) * 0.22)
+		Things.rod(b, broom_tip, broom_tip + d * 9.0, 2.6, BROOM_STRAW if k % 2 == 0 else BROOM_STRAW.darkened(0.16), 0.6)
+	Things.rod(b, broom_tip - along.orthogonal() * 3.0, broom_tip + along.orthogonal() * 3.0, 3.0, BROOM_STRAW.darkened(0.4), 0.6)
 
 
 func _draw_canvas_water(b: ShapeBatch, t: float) -> void:

@@ -167,3 +167,25 @@ static func paper(b: ShapeBatch, at: Vector2, half: Vector2, ax: Vector2, col: C
 static func _h(a: float) -> float:
 	var x := sin(a * 12.9898 + 4.1) * 43758.5453
 	return x - floorf(x)
+
+
+# a flowerpot: the clay rim, its leaves all round, the bloom in the middle
+static func potted(b: ShapeBatch, at: Vector2, r: float, clay: Color, leaf: Color, bloom: Color) -> void:
+	tub(b, at, r, clay, Color(0.26, 0.18, 0.13), r * 0.22)
+	for k in range(6):
+		var d := Vector2.from_angle(TAU * float(k) / 6.0 + 0.3)
+		b.polygon(oval(at + d * r * 0.62, Vector2(r * 0.52 + 0.6, r * 0.32 + 0.6), d, 8), Form.INK)
+	for k in range(6):
+		var d := Vector2.from_angle(TAU * float(k) / 6.0 + 0.3)
+		b.polygon(oval(at + d * r * 0.62, Vector2(r * 0.52, r * 0.32), d, 8), leaf.lightened(0.14 * maxf(0.0, d.dot(Form.LIGHT))).darkened(0.2 * maxf(0.0, -d.dot(Form.LIGHT))))
+	for k in range(3):
+		ball(b, at + Vector2.from_angle(TAU * float(k) / 3.0 + 0.9) * r * 0.24, r * 0.27, bloom, 0.2, 0.5)
+
+
+# a suitcase lying flat, seen from above: its shell, two ribs and a handle
+static func suitcase(b: ShapeBatch, at: Vector2, sd: Vector2, length: float, depth: float, col: Color) -> void:
+	box(b, at, sd, length, depth, col, 1.6, 1.0)
+	var f := sd.orthogonal()
+	for x: float in [-0.24, 0.24]:
+		b.line(at + sd * length * x - f * (depth * 0.5 - 1.8), at + sd * length * x + f * (depth * 0.5 - 1.8), col.darkened(0.22), 1.2)
+	b.line(at + sd * -3.0, at + sd * 3.0, Color(0.13, 0.12, 0.14), 2.0)

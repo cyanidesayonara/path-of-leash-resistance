@@ -1,5 +1,7 @@
 class_name AeroportArt
 extends RefCounted
+const NpcFigure := preload("res://entities/npc_figure.gd")
+const Things := preload("res://entities/things.gd")
 
 # L'Aeroport's picture (systems/aeroport.gd owns the walk's rules and solids).
 # Terminal 1's pier, seen from above:
@@ -98,19 +100,9 @@ static func pick(arr: Array, i: int) -> Color:
 # Someone standing or walking, facing `dir`: shoulders, a head of hair, the
 # face showing at the front of it. `swing` (-1..1) puts a foot and an arm out.
 static func person(b: ShapeBatch, p: Vector2, dir: float, shirt: Color, hair: Color, skin: Color, swing := 0.0, k := 1.0) -> void:
-	var f := Vector2.from_angle(dir)
-	var s := f.orthogonal()
-	b.circle(p + Shade.light * 5.0 * k, 9.0 * k, Color(SHADOW, 0.20))
-	if swing != 0.0:
-		# feet, striding
-		b.circle(p + f * 7.0 * swing * k + s * 4.0 * k, 3.4 * k, shirt.darkened(0.55))
-		b.circle(p - f * 7.0 * swing * k - s * 4.0 * k, 3.4 * k, shirt.darkened(0.55))
-	b.capsule(p - s * 7.0 * k, p + s * 7.0 * k, 6.2 * k, shirt.darkened(0.22))
-	b.capsule(p - s * 6.4 * k - f * 0.8 * k, p + s * 6.4 * k - f * 0.8 * k, 5.0 * k, shirt)
-	if swing != 0.0:
-		b.circle(p + s * 10.0 * k - f * 5.0 * swing * k, 2.8 * k, skin)
-	b.circle(p, 5.8 * k, hair)
-	b.circle(p + f * 2.4 * k, 4.2 * k, skin)
+	var key := int(hair.r * 211.0 + shirt.g * 97.0)
+	NpcFigure.person(b, p, Vector2.from_angle(dir), key, asin(clampf(swing, -1.0, 1.0)) + TAU if swing != 0.0 else -1.0,
+		{"top": shirt, "hair": hair, "skin": skin, "size": 0.86 * k})
 
 
 # a box lying along `dir`: a suitcase, a crate, a cart bed
@@ -168,24 +160,15 @@ static func runner(b: ShapeBatch, p: Vector2, dir: float, i: int, t: float) -> v
 # someone sitting, facing `dir`: knees out front, maybe a phone or a paper
 static func sitter(b: ShapeBatch, p: Vector2, dir: float, i: int) -> void:
 	var f := Vector2.from_angle(dir)
-	var s := f.orthogonal()
-	var shirt := pick(CLOTHES, i)
-	var skin := pick(SKIN, i * 3 + 1)
-	b.capsule(p + f * 6.0 - s * 3.6, p + f * 11.0 - s * 3.6, 3.0, shirt.darkened(0.45))
-	b.capsule(p + f * 6.0 + s * 3.6, p + f * 11.0 + s * 3.6, 3.0, shirt.darkened(0.45))
-	b.capsule(p - s * 5.6, p + s * 5.6, 5.4, shirt)
-	b.circle(p - f * 0.5, 5.2, pick(HAIR, i * 5 + 2))
-	b.circle(p + f * 1.8, 3.8, skin)
+	NpcFigure.person(b, p, f, i * 3 + 1, -1.0, {"sit": true, "arms": NpcFigure.Arms.READY if i % 4 < 2 else NpcFigure.Arms.SIDE,
+		"top": pick(CLOTHES, i), "hair": pick(HAIR, i * 5 + 2), "skin": pick(SKIN, i * 3 + 1), "size": 0.86})
 	match i % 4:
 		0:
-			box(b, p + f * 9.0, dir, 2.6, 4.2, Color(0.10, 0.11, 0.13))       # a phone
-			box(b, p + f * 9.0, dir, 1.8, 3.4, Color(0.62, 0.80, 0.96))
+			Things.box(b, p + f * 13.0, f.orthogonal(), 5.6, 9.0, Color(0.10, 0.11, 0.13), 0.8, 0.0)       # a phone
+			box(b, p + f * 13.0, dir, 3.2, 1.9, Color(0.62, 0.80, 0.96))
 		1:
-			box(b, p + f * 10.0, dir, 4.5, 8.0, Color(0.95, 0.94, 0.90))      # a newspaper
-			b.line(p + f * 6.0, p + f * 14.0, Color(0.70, 0.70, 0.68), 1.0)
-		2:
-			b.circle(p + f * 9.0 + s * 4.0, 2.6, Color(0.96, 0.96, 0.94))     # a coffee
-			b.circle(p + f * 9.0 + s * 4.0, 1.6, Color(0.36, 0.24, 0.16))
+			Things.box(b, p + f * 13.0, f.orthogonal(), 19.0, 10.0, Color(0.95, 0.94, 0.90), 0.8, 0.0)      # a newspaper
+			b.line(p + f * 8.0, p + f * 18.0, Color(0.70, 0.70, 0.68), 1.0)
 
 
 # --- the apron ---------------------------------------------------------------
@@ -1195,10 +1178,8 @@ static func _desk(m: Node2D, b: ShapeBatch, d: Rect2, i: int) -> void:
 	b.circle(Vector2(d.position.x + 14.0, d.get_center().y), 3.0, Color(0.20, 0.86, 0.46))
 	# the agent behind it, facing the hall
 	var agent := Vector2(d.end.x - 4.0, d.position.y + 18.0 + float(i % 2) * 24.0)
-	b.capsule(agent + Vector2(0.0, -6.0), agent + Vector2(0.0, 6.0), 5.4, SIGN_NAVY.lightened(0.12))
-	b.circle(agent, 5.4, pick(HAIR, i * 3 + 1))
-	b.circle(agent + Vector2(-2.2, 0.0), 4.0, pick(SKIN, i))
-	b.line(agent + Vector2(-4.0, 5.0), agent + Vector2(-4.0, 8.0), PAINT_RED, 2.4)      # a neckerchief
+	NpcFigure.person(b, agent, Vector2.LEFT, i * 3 + 1, -1.0, {"top": SIGN_NAVY.lightened(0.12), "scarf": PAINT_RED,
+		"hair": pick(HAIR, i * 3 + 1), "skin": pick(SKIN, i), "size": 0.8})
 
 
 static func _perfume(m: Node2D, b: ShapeBatch, r: Rect2) -> void:

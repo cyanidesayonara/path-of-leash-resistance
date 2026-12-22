@@ -1,5 +1,6 @@
 class_name EstacioCrowd
 extends RefCounted
+const Things := preload("res://entities/things.gd")
 
 # L'Estacio's train-call commuter waves: when a departure is called, the
 # departure boards flash and a PA chime sounds 1.2 s before a wave of
@@ -250,7 +251,6 @@ func draw(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 		if p.y < vt - 40.0 or p.y > vb + 40.0:
 			continue
 		var ph: float = float(c["phase"])
-		var swing := sin(ph) * 3.2
 		var coat: Color = c["coat"]
 		var skin: Color = c["skin"]
 		var hair: Color = c["hair"]
@@ -258,17 +258,8 @@ func draw(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 		# Rolling suitcase trailing behind
 		if bool(c["has_case"]):
 			var cp := p + Vector2(8.0, -dir_y * 14.0)
-			b.rect(Rect2(cp - Vector2(5.0, 7.0) + Shade.light * 3.0, Vector2(10.0, 14.0)), Color(m.SHADOW_COL.r, m.SHADOW_COL.g, m.SHADOW_COL.b, 0.18))
-			b.rect(Rect2(cp - Vector2(5.0, 7.0), Vector2(10.0, 14.0)), c["case_col"])
-			b.line(p + Vector2(5.0, 0.0), cp, Color(0.24, 0.24, 0.28), 1.4)
+			Things.suitcase(b, cp, Vector2.DOWN, 18.0, 12.0, c["case_col"])
+			Things.rod(b, cp + Vector2(0.0, dir_y * 9.0), p + Vector2(10.0, -dir_y * 1.0), 1.6, Color(0.24, 0.24, 0.28), 0.5)
 
-		# Shadow
-		b.circle(p + Shade.light * 4.0, 9.0, Color(m.SHADOW_COL.r, m.SHADOW_COL.g, m.SHADOW_COL.b, 0.20))
-		# Shoulders / coat
-		b.rect(Rect2(p.x - 9.0, p.y - 5.0 + swing * 0.2, 18.0, 10.0), coat)
-		# Swinging arms
-		b.circle(p + Vector2(-9.0, dir_y * swing), 3.0, coat.darkened(0.12))
-		b.circle(p + Vector2(9.0, -dir_y * swing), 3.0, coat.darkened(0.12))
-		# Head & hair
-		b.circle(p, 5.5, skin)
-		b.circle(p + Vector2(0.0, -dir_y * 1.4), 5.2, hair)
+		NpcFigure.person(b, p, Vector2(0.0, dir_y), absi(hash(coat)) % 97 + int(hair.r * 50.0), fposmod(ph, TAU), {"top": coat, "coat": true, "skin": skin, "hair": hair,
+			"hair_style": ["short", "bun", "curly", "long"][absi(hash(coat)) % 4], "size": 0.92})

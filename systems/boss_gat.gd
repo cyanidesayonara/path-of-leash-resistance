@@ -32,6 +32,7 @@ extends RefCounted
 #   into the plaça.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
+const NpcFigure := preload("res://entities/npc_figure.gd")
 const CityRoofs := preload("res://world/city_roofs.gd")
 const HOOKS := ["cam_lean", "draw_edge_layer", "draw_live", "draw_overhead", "hush_banner", "idle_status", "keep_out", "night_fronts", "night_lights", "on_bark", "surface", "tick", "urgent_status"]
 
@@ -2358,20 +2359,9 @@ func draw_crowd(c: Object, vt: float, vb: float, t: float) -> void:
 		var away := Vector2(signf(p.x - pos.x), 0.0)
 		var jump := absf(sin(t * 9.0 + ph)) * 7.0 * cheer
 		var at := p + away * gasp * 4.0 + Vector2(0.0, -jump + sin(t * 1.3 + ph) * 0.6)
-		sb.circle(p + Shade.light * 3.0, 9.0, SHADOW)
-		var shirt: Color = pp.shirt
-		var skin: Color = pp.skin
-		if cheer > 0.3 or gasp > 0.5:
-			# both arms up, hands on high
-			var up := 14.0 if cheer > 0.3 else 9.0
-			for sd: float in [-1.0, 1.0]:
-				var hand := at + Vector2(sd * (9.0 + sin(t * 12.0 + ph) * 2.0 * cheer), -up)
-				sb.line(at + Vector2(sd * 6.0, -2.0), hand, shirt, 4.0)
-				sb.circle(hand, 2.6, skin)
-		sb.circle(at, 9.0 if not pp.seated else 8.0, shirt.darkened(0.25))
-		sb.circle(at - Shade.light * 1.2, 7.6 if not pp.seated else 6.6, shirt)
-		sb.circle(at + Vector2(0.0, -2.0), 5.4, skin)
-		sb.circle(at + Vector2(0.0, -3.4), 4.6, pp.hair)
+		var up := cheer > 0.3
+		NpcFigure.extra(sb, at, Vector2.DOWN if pp.seated else pos - p, int(ph * 100.0), -1.0, {"top": pp.shirt, "skin": pp.skin, "hair": pp.hair,
+			"arms": NpcFigure.Arms.UP if up else (NpcFigure.Arms.READY if gasp > 0.5 else NpcFigure.Arms.SIDE), "size": 0.8 if pp.seated else 0.9})
 	sb.flush(c)
 
 

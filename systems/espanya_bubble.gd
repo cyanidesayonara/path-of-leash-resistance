@@ -1,6 +1,8 @@
 class_name EspanyaBubble
 extends RefCounted
 
+const Things := preload("res://entities/things.gd")
+
 # WALK 31: PLAÇA D'ESPANYA - EL BUFADOR DE BOMBOLLES LIVE EVENT
 #
 # A vibrant street artist in a striped sailor jersey and beret blowing colossal
@@ -165,30 +167,22 @@ func draw(batch: ShapeBatch) -> void:
 				var fx := trail_cur + 20.0 + float(i) * 35.0
 				batch.circle(Vector2(fx, CROSSING_Y - 4.0), 3.5, SOAP_SUDS)
 
-	# Performer shadow
-	batch.circle(pos + Vector2(0.0, 6.0), 14.0, Color(0.04, 0.05, 0.07, 0.25))
-
-	# Performer body: pants, striped jersey torso, head, yellow beret
-	batch.rect(Rect2(pos.x - 6.0, pos.y - 12.0, 12.0, 18.0), PANTS_TERRACOTTA)
-	batch.rect(Rect2(pos.x - 8.0, pos.y - 28.0, 16.0, 16.0), SHIRT_STRIPE_NAVY)
-	batch.rect(Rect2(pos.x - 8.0, pos.y - 25.0, 16.0, 3.5), SHIRT_STRIPE_WHITE)
-	batch.rect(Rect2(pos.x - 8.0, pos.y - 19.0, 16.0, 3.5), SHIRT_STRIPE_WHITE)
-	# Head
-	batch.circle(pos + Vector2(0.0, -35.0), 7.0, Color(0.88, 0.72, 0.58))
-	# Yellow beret tilted
-	batch.circle(pos + Vector2(2.0, -39.0), 8.5, BERET_YELLOW)
-
-	# Soapy bucket beside artist
-	var bucket_pos := pos + Vector2(16.0, 4.0)
-	batch.circle(bucket_pos + Vector2(0.0, 4.0), 8.0, Color(0.04, 0.05, 0.07, 0.22))
-	batch.rect(Rect2(bucket_pos.x - 7.0, bucket_pos.y - 10.0, 14.0, 14.0), BUCKET_BLUE)
-	batch.circle(bucket_pos + Vector2(0.0, -10.0), 7.0, SOAP_SUDS)
-
-	# Wand loop held high
-	var wand_pos := pos + Vector2(-12.0, -36.0)
-	batch.rect(Rect2(wand_pos.x - 2.0, wand_pos.y - 2.0, 4.0, 18.0), WAND_BRASS)
-	batch.circle(wand_pos + Vector2(0.0, -8.0), 10.0, WAND_BRASS)
-	batch.circle(wand_pos + Vector2(0.0, -8.0), 8.0, SOAP_SUDS)
+	# the bubble artist: a striped jersey, a yellow beret, the big wand held out
+	var sway := sin(anim_t * 3.0) * 3.0 if state == State.BLOWING else 0.0
+	var bucket_pos := pos + Vector2(20.0, 12.0)
+	Things.tub(batch, bucket_pos, 9.0, BUCKET_BLUE, SOAP_SUDS, 1.8)
+	for q: Vector2 in [Vector2(-2.5, -1.0), Vector2(2.0, 2.0), Vector2(2.5, -3.0)]:
+		batch.circle(bucket_pos + q, 2.2, Color(1.0, 1.0, 1.0, 0.7))
+	var grip := pos + Vector2(-17.0, sway - 3.0)
+	var hoop := grip + Vector2(-24.0, sway - 3.0)
+	batch.circle(hoop + Shade.light * 12.0, 11.0, Color(0.04, 0.05, 0.07, 0.12))
+	Things.rod(batch, grip + Vector2(7.0, 1.0), hoop + Vector2(11.0, 0.0), 2.2, WAND_BRASS)
+	batch.arc(hoop, 11.0, 0.0, TAU, 24, Color(0.05, 0.045, 0.06), 3.8)
+	batch.arc(hoop, 11.0, 0.0, TAU, 24, WAND_BRASS, 2.2)
+	batch.circle(hoop, 9.6, Color(SOAP_SUDS, 0.35))
+	NpcFigure.person(batch, pos, Vector2.LEFT, 20, fposmod(anim_t * 8.0, TAU) if state == State.BLOWING else -1.0, {"top": SHIRT_STRIPE_NAVY,
+		"stripes": SHIRT_STRIPE_WHITE, "legs": PANTS_TERRACOTTA, "skin": Color(0.88, 0.72, 0.58), "headwear": "beret", "headwear_col": BERET_YELLOW,
+		"hands": [grip, pos + Vector2(-5.0, 15.0)]})
 
 	# Giant floating bubbles drifting across the avenue
 	if state == State.BLOWING and not bubble_popped:

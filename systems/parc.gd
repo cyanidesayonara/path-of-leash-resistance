@@ -1,5 +1,8 @@
 class_name Parc
 extends RefCounted
+const DogLook := preload("res://entities/dog_appearance.gd")
+const HumanLook := preload("res://entities/human_appearance.gd")
+const Things := preload("res://entities/things.gd")
 
 # WALK: EL PARC (the park). Its drawing as static functions over main's state
 # (main.WALK_MODULES): the box-hedged flowerbeds, the bandstand, the
@@ -148,7 +151,6 @@ static func _draw_borders(m: Node2D, vt: float, vb: float) -> void:
 	if LevelBuild.PARK_BOAT_HUT.y > vt - 120.0 and LevelBuild.PARK_BOAT_HUT.y < vb + 120.0:
 		_boat_hut(m, b)
 	b.flush(m._wc)
-
 
 
 # The rotary lawn sprinkler on the west lawn verge: turf cup, brass rotating
@@ -965,27 +967,17 @@ static func _bike_lane(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 
 # a seated person seen from above: shoulders, the head, the arms forward
 static func _sitter(b: ShapeBatch, p: Vector2, facing: float, shirt: Color, hair: Color, skin: Color) -> void:
-	var f := Vector2.from_angle(facing)
-	var s := f.orthogonal()
-	b.capsule(p - s * 7.0, p + s * 7.0, 6.0, shirt)
-	b.line(p + s * 7.0, p + s * 6.0 + f * 9.0, skin, 3.0)
-	b.line(p - s * 7.0, p - s * 6.0 + f * 9.0, skin, 3.0)
-	b.capsule(p + f * 8.0 + s * 3.0, p + f * 14.0 + s * 3.0, 2.6, Color(0.22, 0.26, 0.38))
-	b.capsule(p + f * 8.0 - s * 3.0, p + f * 14.0 - s * 3.0, 2.6, Color(0.22, 0.26, 0.38))
-	b.circle(p + f * 1.0, 5.2, skin)
-	b.circle(p - f * 0.6, 5.0, hair)
+	NpcFigure.person(b, p, Vector2.from_angle(facing), int(shirt.r * 97.0 + hair.g * 53.0), -1.0,
+		{"sit": true, "arms": NpcFigure.Arms.READY, "top": shirt, "hair": hair, "skin": skin, "size": 0.92})
 
 
 # a standing person seen from above
 static func _stander(b: ShapeBatch, p: Vector2, facing: float, arm: float, shirt: Color, hair: Color, skin: Color) -> void:
+	# `arm` is how far the throwing hand is up: over a half, it is let go
 	var f := Vector2.from_angle(facing)
 	var s := f.orthogonal()
-	b.circle(p + Vector2(6, 8), 10.0, Color(0.04, 0.05, 0.07, 0.20))
-	b.line(p + s * 8.0, p + s * 9.0 + f.rotated(-arm) * 11.0, skin, 3.0)
-	b.line(p - s * 8.0, p - s * 9.0 + f * 5.0, skin, 3.0)
-	b.capsule(p - s * 8.0, p + s * 8.0, 6.5, shirt)
-	b.circle(p, 5.4, skin)
-	b.circle(p - f * 1.0, 5.2, hair)
+	NpcFigure.person(b, p, f, int(shirt.r * 97.0 + hair.g * 53.0), -1.0, {"top": shirt, "hair": hair, "skin": skin,
+		"hands": [p + s * 10.0 + f.rotated(-arm) * 13.0, Vector2.INF]})
 
 
 # the picnic on the west lawn: a checked blanket, two friends on it, the
@@ -1242,13 +1234,20 @@ static func _lier(b: ShapeBatch, p: Vector2, skin: Color, wear: Color) -> void:
 	b.rect(Rect2(p - Vector2(16.0, 34.0), Vector2(32.0, 68.0)), Color(0.20, 0.62, 0.70))
 	for k in range(4):
 		b.rect(Rect2(p.x - 16.0, p.y - 30.0 + float(k) * 18.0, 32.0, 5.0), Color(0.96, 0.94, 0.86))
-	b.capsule(p + Vector2(-4, -6), p + Vector2(-4, 26), 3.0, skin)
-	b.capsule(p + Vector2(4, -6), p + Vector2(4, 26), 3.0, skin)
-	b.capsule(p + Vector2(0, -18), p + Vector2(0, 2), 7.0, wear)
-	b.capsule(p + Vector2(-9, -18), p + Vector2(-12, -2), 2.4, skin)
-	b.capsule(p + Vector2(9, -18), p + Vector2(12, -2), 2.4, skin)
-	b.circle(p + Vector2(0, -24), 5.6, skin)
-	b.rect(Rect2(p + Vector2(-5, -27), Vector2(10, 3)), Color(0.10, 0.10, 0.12))
+	for s: float in [-1.0, 1.0]:
+		Things.rod(b, p + Vector2(4.4 * s, 2.0), p + Vector2(4.8 * s, 24.0), 6.4, skin)
+		Things.ball(b, p + Vector2(5.0 * s, 27.5), 2.9, skin, 0.14, 0.7)
+		Things.rod(b, p + Vector2(9.0 * s, -15.0), p + Vector2(13.0 * s, -1.0), 4.4, skin)
+		Things.ball(b, p + Vector2(13.4 * s, 2.0), 2.5, skin, 0.14, 0.7)
+	HumanLook.draw_torso(b, p + Vector2(0.0, -14.0), Vector2.UP, Vector2(6.4, 11.0), skin)
+	Things.turned(b, p + Vector2(0.0, -7.0), Vector2.DOWN, [[-6.0, 8.0], [2.0, 6.6], [9.0, 7.6]], wear, 0.18)
+	# on their back: the hair spread out behind, the face up
+	Things.ball(b, p + Vector2(0.0, -26.6), 7.6, Color(0.40, 0.26, 0.15), 0.16)
+	b.circle(p + Vector2(0.0, -24.4), 5.6, skin.darkened(0.10))
+	b.circle(p + Vector2(0.0, -24.6), 5.2, skin)
+	b.circle(p + Vector2(0.0, -22.6), 1.0, skin.darkened(0.14))
+	# asleep behind dark glasses
+	b.line(p + Vector2(-4.4, -25.4), p + Vector2(4.4, -25.4), Color(0.10, 0.10, 0.12), 2.8)
 
 
 # the sunbather, the dog walker with a sniffing terrier, the parent at the
@@ -1265,20 +1264,14 @@ static func _lawn_people(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void
 		_stander(b, dw, (sniff - dw).angle(), 0.4, Color(0.36, 0.40, 0.30), Color(0.40, 0.30, 0.22), Color(0.80, 0.62, 0.50))
 		b.line(dw + Vector2(6, 2), sniff, Color(0.82, 0.24, 0.20), 1.2)
 		var dd := Vector2.from_angle(t * 0.9 + 1.0)
-		b.circle(sniff + Vector2(4, 5), 6.0, Color(0.04, 0.05, 0.07, 0.2))
-		b.capsule(sniff - dd * 5.0, sniff + dd * 4.0, 4.4, Color(0.90, 0.88, 0.82))
-		b.circle(sniff + dd * 6.5, 3.4, Color(0.90, 0.88, 0.82))
-		b.circle(sniff + dd * 6.0 + dd.orthogonal() * 2.6, 1.6, Color(0.50, 0.34, 0.22))
-		b.circle(sniff + dd * 6.0 - dd.orthogonal() * 2.6, 1.6, Color(0.50, 0.34, 0.22))
+		DogLook.draw_dog(b, DogLook.get_profile("compact_point_ear"), sniff, dd, t * 3.0, t * 7.0)
 	var pa: Vector2 = LevelBuild.PARK_PARENT
 	if pa.y > vt - 80.0 and pa.y < vb + 80.0:
 		var tod := pa + Vector2(36.0 + sin(t * 0.6) * 14.0, 6.0 + cos(t * 0.8) * 10.0)
 		_stander(b, pa, (tod - pa).angle(), 0.6, Color(0.52, 0.66, 0.76), Color(0.22, 0.16, 0.12), Color(0.74, 0.56, 0.44))
-		var bob := sin(t * 6.0) * 0.8
-		b.circle(tod + Vector2(3, 4), 5.0, Color(0.04, 0.05, 0.07, 0.2))
-		b.capsule(tod + Vector2(-4, bob), tod + Vector2(4, -bob), 3.6, Color(0.98, 0.78, 0.30))
-		b.circle(tod, 3.6, Color(0.80, 0.62, 0.50))
-		b.circle(tod + Vector2(0, -0.6), 3.2, Color(0.66, 0.48, 0.26))
+		var way := Vector2(cos(t * 0.6) * 0.6 * 14.0, -sin(t * 0.8) * 0.8 * 10.0)
+		NpcFigure.person(b, tod, way, 31, fposmod(t * 6.0, TAU), {"size": 0.58, "arms": NpcFigure.Arms.UP, "top": Color(0.98, 0.78, 0.30),
+			"skin": Color(0.80, 0.62, 0.50), "hair": Color(0.66, 0.48, 0.26), "hair_style": "curly"})
 	# the jogger: up the lane and back down it, about half a minute a lap
 	var ln: Rect2 = LevelBuild.PARK_BIKE_LANE
 	var u := fposmod(t / 14.0, 2.0)
@@ -1288,13 +1281,5 @@ static func _lawn_people(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void
 		var up := u < 1.0
 		var jp := Vector2(ln.position.x + 12.0 if up else ln.end.x - 12.0, jy)
 		var face := -PI * 0.5 if up else PI * 0.5
-		var stride := sin(t * 9.0)
-		var f := Vector2.from_angle(face)
-		var s := f.orthogonal()
-		b.circle(jp + Vector2(5, 7), 8.0, Color(0.04, 0.05, 0.07, 0.2))
-		b.line(jp + s * 7.0, jp + s * 7.0 + f * 7.0 * stride, Color(0.86, 0.68, 0.54), 3.0)
-		b.line(jp - s * 7.0, jp - s * 7.0 - f * 7.0 * stride, Color(0.86, 0.68, 0.54), 3.0)
-		b.capsule(jp - s * 6.5, jp + s * 6.5, 5.6, Color(0.20, 0.72, 0.56))
-		b.circle(jp, 4.8, Color(0.86, 0.68, 0.54))
-		b.circle(jp - f * 1.0, 4.4, Color(0.18, 0.12, 0.08))
-		b.capsule(jp - f * 4.0, jp - f * 9.0, 1.8, Color(0.18, 0.12, 0.08))
+		NpcFigure.person(b, jp, Vector2.from_angle(face), 33, fposmod(t * 9.0, TAU), {"top": Color(0.20, 0.72, 0.56), "step": 1.5,
+			"legs": Color(0.16, 0.17, 0.22), "skin": Color(0.86, 0.68, 0.54), "hair": Color(0.18, 0.12, 0.08), "hair_style": "bun"})

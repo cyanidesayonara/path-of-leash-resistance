@@ -895,11 +895,9 @@ static func _hotel(m: Node2D, b: ShapeBatch, g: float) -> void:
 
 # a person from above: a shadow, shoulders in their coat, a head; `face` is
 # the way they look
-static func _person(b: ShapeBatch, p: Vector2, coat: Color, face: Vector2) -> void:
-	b.circle(p + Shade.light * 3.0, 7.4, SHADOW)
-	b.circle(p, 7.0, coat)
-	b.circle(p - face * 1.0, 5.4, coat.lightened(0.12))
-	b.circle(p + face * 1.6, 4.0, Color(0.30, 0.22, 0.16) if int(absf(p.x + p.y)) % 3 == 0 else Color(0.56, 0.40, 0.28))
+static func _person(b: ShapeBatch, p: Vector2, coat: Color, face: Vector2, stride := -1.0) -> void:
+	var key := absi(hash(coat)) % 89 + (absi(int(p.x)) % 3) * 100
+	NpcFigure.extra(b, p, face, key, stride, {"top": coat, "size": 0.86})
 
 
 static func _car_pt(p: Vector2, f: Vector2, s: Vector2, a: float, w: float) -> Vector2:
@@ -985,8 +983,7 @@ static func _night_live(m: Node2D, b: ShapeBatch, t: float, vt: float, vb: float
 			var y := (PLAZA_TOP + 200.0 - along) if up else (lo + along)
 			if y < vt - 30.0 or y > vb + 30.0 or y < AVENUE_TOP or y > PLAZA_TOP:
 				continue
-			var bob := sin(t * 7.0 + float(k)) * 0.8
-			_person(b, Vector2(x + bob, y), COAT_COLS[(k + (3 if side > 0.0 else 0)) % COAT_COLS.size()], Vector2(0.0, -1.0 if up else 1.0))
+			_person(b, Vector2(x, y), COAT_COLS[(k + (3 if side > 0.0 else 0)) % COAT_COLS.size()], Vector2(0.0, -1.0 if up else 1.0), fposmod(t * 7.0 + float(k), TAU))
 	# the vendors by the fountain and their light-up toys, flung up and
 	# spinning down
 	for i in range(VENDORS.size()):

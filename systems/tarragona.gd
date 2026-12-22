@@ -1837,12 +1837,8 @@ static func _draw_crowd(b: ShapeBatch, cst: Dictionary, t_sec: float) -> void:
 
 
 static func _casteller(b: ShapeBatch, q: Vector2, sc: float, face: Vector2) -> void:
-	b.circle(q + Vector2(2.0, 3.0) * sc, 8.0 * sc, Color(0.05, 0.04, 0.10, 0.30))
-	b.circle(q, 7.6 * sc, COLLA)
-	b.circle(q + Vector2(-1.8, -1.6) * sc, 4.0 * sc, COLLA_LIT)
-	b.line(q + face.orthogonal() * 6.5 * sc + face * 1.5, q - face.orthogonal() * 6.5 * sc + face * 1.5, FAIXA, 2.4 * sc)
-	b.circle(q + face * 2.0 * sc, 4.2 * sc, Color(0.84, 0.66, 0.52))
-	b.circle(q + face * 1.0 * sc, 4.0 * sc, MOCADOR)
+	NpcFigure.person(b, q, face, int(q.x * 3.0) + int(sc * 40.0), -1.0, {"top": COLLA_LIT, "legs": Color(0.94, 0.93, 0.90), "arms": NpcFigure.Arms.READY,
+		"headwear": "beret", "headwear_col": MOCADOR, "size": sc * 0.78})
 
 
 static func _draw_castell(b: ShapeBatch, at: Vector2, tiers: int, t_sec: float, crowned: bool) -> void:
@@ -1871,12 +1867,11 @@ static func _draw_castell(b: ShapeBatch, at: Vector2, tiers: int, t_sec: float, 
 	if tiers >= 4:
 		# the enxaneta at the top, small, her hand up when it is crowned
 		var tip := at + Vector2(wob * 2.0, -lift - 2.0)
-		b.circle(tip + Vector2(2.0, 2.0), 5.0, Color(0.05, 0.04, 0.10, 0.3))
-		b.circle(tip, 4.8, COLLA_LIT)
-		b.circle(tip + Vector2(0.0, -4.0), 3.2, Color(0.86, 0.68, 0.54))
-		b.circle(tip + Vector2(0.0, -4.6), 2.6, MOCADOR)
+		var up := Vector2.INF
 		if crowned:
-			b.line(tip + Vector2(2.0, -3.0), tip + Vector2(6.0, -13.0 - absf(sin(t_sec * 6.0)) * 2.0), Color(0.86, 0.68, 0.54), 2.0)
+			up = tip + Vector2(5.0, -13.0 - absf(sin(t_sec * 6.0)) * 2.0)
+		NpcFigure.person(b, tip, Vector2.DOWN, 77, -1.0, {"top": COLLA_LIT, "legs": Color(0.94, 0.93, 0.90), "headwear": "helmet", "headwear_col": MOCADOR,
+			"size": 0.5, "hands": [up, Vector2.INF]})
 
 
 static func draw_overhead(_m: Node2D, ci: CanvasItem) -> void:

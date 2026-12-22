@@ -27,6 +27,7 @@ extends RefCounted
 const HOOKS := ["draw_bollard", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_van", "night_fronts"]
 
 
+const Parked := preload("res://entities/parked.gd")
 const Woods := preload("res://world/woods.gd")
 const JunkArt := preload("res://entities/junk_art.gd")
 const NightFronts := preload("res://world/night_fronts.gd")
@@ -573,18 +574,13 @@ static func letters(c: ShapeBatch, txt: String, at: Vector2, h: float, col: Colo
 # One person from above, standing: a home shirt in halves when `kit`.
 static func person(c: ShapeBatch, p: Vector2, face: Vector2, k: int, shirt: Color, kit := false,
 		headwear := "none", hcol := Color.BLACK, scarf := Color(0, 0, 0, 0)) -> void:
-	c.circle(p + Vector2(3, 4), 10.0, Color(0, 0, 0, 0.16))
-	var half := Vector2(8.0, 10.5)
-	HumanLook.draw_torso(c, p, face, half, HOME_CLARET if kit else shirt, false, scarf)
+	var o := {"top": HOME_BLUE if kit else shirt, "skin": SKINS[k % SKINS.size()], "hair": HAIRS[(k / 2) % HAIRS.size()],
+		"hair_style": ["short", "bun", "curly", "long", "bald_spot"][k % 5], "headwear": headwear, "headwear_col": hcol, "size": 0.94}
 	if kit:
-		var side := face.orthogonal()
-		var pts := PackedVector2Array()
-		for i in range(9):
-			var t := PI + PI * float(i) / 8.0
-			pts.append(p + face * cos(t) * half.x + side * sin(t) * half.y)
-		c.polygon(pts, HOME_BLUE)
-	HumanLook.draw_head(c, p + face * 3.0, face, 6.0, SKINS[k % SKINS.size()], HAIRS[(k / 2) % HAIRS.size()],
-		["short", "bun", "curly", "long", "bald_spot"][k % 5], headwear, hcol)
+		o["stripes"] = HOME_CLARET
+	if scarf.a > 0.0:
+		o["scarf"] = scarf
+	NpcFigure.person(c, p, face, k * 5 + 2, -1.0, o)
 
 
 static func _draw_furniture(m: Node2D, c: ShapeBatch, top: float, bot: float) -> void:
@@ -648,18 +644,7 @@ static func _draw_furniture(m: Node2D, c: ShapeBatch, top: float, bot: float) ->
 
 
 static func _car(c: ShapeBatch, r: Rect2, col: Color) -> void:
-	_box_shadow(c, r, 14.0)
-	for w: Vector2 in [Vector2(-3, 16), Vector2(r.size.x - 3, 16), Vector2(-3, r.size.y - 30), Vector2(r.size.x - 3, r.size.y - 30)]:
-		c.polygon(_rr(Rect2(r.position + w, Vector2(6, 15)), 2.5), Color(0.10, 0.10, 0.12))
-	c.polygon(_rr(r, 12.0), col.darkened(0.3))
-	c.polygon(_rr(Rect2(r.position, r.size - Vector2(2.5, 2.5)), 12.0), col)
-	# windscreen to the north, rear window to the south, the roof between
-	c.polygon(PackedVector2Array([r.position + Vector2(6, 22), r.position + Vector2(r.size.x - 6, 22),
-		r.position + Vector2(r.size.x - 9, 38), r.position + Vector2(9, 38)]), Color(0.24, 0.30, 0.38))
-	c.polygon(PackedVector2Array([r.position + Vector2(9, r.size.y - 30), r.position + Vector2(r.size.x - 9, r.size.y - 30),
-		r.position + Vector2(r.size.x - 7, r.size.y - 18), r.position + Vector2(7, r.size.y - 18)]), Color(0.24, 0.30, 0.38))
-	c.polygon(_rr(Rect2(r.position + Vector2(8, 40), Vector2(r.size.x - 16, r.size.y - 72)), 6.0), col.lightened(0.08))
-	c.line(r.position + Vector2(10, 24), r.position + Vector2(18, 24), Color(1, 1, 1, 0.5), 2.0)
+	Parked.car(c, r.get_center(), Vector2.UP, Vector2(r.size.y, r.size.x) * 0.5, col, Parked.Kind.SALOON if int(r.position.y) % 2 == 0 else Parked.Kind.HATCH)
 
 
 static func _scarf_stall(c: ShapeBatch, r: Rect2) -> void:
@@ -847,7 +832,7 @@ static func _taquilles(c: ShapeBatch, r: Rect2) -> void:
 	for k in range(4):
 		var wy := r.position.y + 26.0 + float(k) * 50.0
 		c.rect(Rect2(r.end.x - 6.0, wy, 6.0, 26.0), Color(0.22, 0.30, 0.38))
-		c.circle(Vector2(r.end.x - 12.0, wy + 13.0), 5.0, SKINS[k % SKINS.size()])
+		NpcFigure.person(c, Vector2(r.end.x - 13.0, wy + 13.0), Vector2.RIGHT, k * 5 + 2, -1.0, {"top": HOME_CLARET, "arms": NpcFigure.Arms.READY, "size": 0.72})
 		c.circle(Vector2(r.end.x - 3.0, wy + 13.0), 1.8, Color(0.70, 0.72, 0.75))
 		c.line(Vector2(r.end.x - 5.0, wy + 4.0), Vector2(r.end.x - 1.0, wy + 10.0), Color(1.0, 1.0, 1.0, 0.45), 1.2)
 		var px := r.end.x + 26.0
@@ -855,9 +840,17 @@ static func _taquilles(c: ShapeBatch, r: Rect2) -> void:
 		c.circle(Vector2(px, wy + 34.0), 3.0, Color(0.20, 0.20, 0.22))
 		c.line(Vector2(px, wy - 4.0), Vector2(px, wy + 34.0), HOME_CLARET, 2.0)
 	c.rect(Rect2(r.position.x, r.position.y, r.size.x, 4.0), Color(0.80, 0.78, 0.74))
-	var led_r := Rect2(r.end.x - 8.0, r.position.y + 6.0, 6.0, r.size.y - 12.0)
+	# the board along the roof, read from the queue's side
+	var led_r := Rect2(r.end.x - 42.0, r.position.y + 10.0, 15.0, r.size.y - 20.0)
+	c.rect(led_r.grow(1.0), Color(0.05, 0.05, 0.07))
 	c.rect(led_r, Color(0.12, 0.12, 0.14))
-	letters(c, "ENTRADES EXHAURIDES", Vector2(led_r.get_center().x, led_r.get_center().y), 6.5, LED_RED, 1.4, r.size.y - 16.0)
+	var lay: Array = Letters.layout("ENTRADES EXHAURIDES", Vector2.ZERO, 7.5, led_r.size.y - 14.0)
+	for pl: PackedVector2Array in lay[0]:
+		for i in range(pl.size()):
+			var q := led_r.get_center() + Vector2(-3.75 - pl[i].y, pl[i].x)
+			c.circle(q, 0.7, LED_RED)
+			if i > 0:
+				c.line(led_r.get_center() + Vector2(-3.75 - pl[i - 1].y, pl[i - 1].x), q, LED_RED, 1.4)
 
 
 static func _drum_stand(c: ShapeBatch, r: Rect2) -> void:
@@ -1201,18 +1194,8 @@ static func draw_bollard(m: Node2D, wc: ShapeBatch, h: Dictionary) -> void:
 # blue lights turning; no insignia.
 # main.WALK_MODULES draw_van: the police vans along the avenue
 static func draw_van(m: Node2D, wc: ShapeBatch, v: Vector2) -> void:
-	var body := Rect2(v.x - 32.0, v.y - 66.0, 64.0, 132.0)
-	_box_shadow(wc, body, 24.0)
-	for w: Vector2 in [Vector2(-35, -42), Vector2(29, -42), Vector2(-35, 28), Vector2(29, 28)]:
-		wc.polygon(_rr(Rect2(v.x + w.x, v.y + w.y, 6.0, 17.0), 2.5), Color(0.10, 0.10, 0.12))
-	wc.polygon(_rr(body, 12.0), POLICE_NAVY.darkened(0.3))
-	wc.polygon(_rr(Rect2(body.position, body.size - Vector2(3, 3)), 12.0), POLICE_NAVY)
-	wc.polygon(_rr(Rect2(body.position + Vector2(8, 36), Vector2(48, 82)), 6.0), Color(0.90, 0.90, 0.88))
-	wc.polygon(PackedVector2Array([v + Vector2(-27, -62), v + Vector2(27, -62), v + Vector2(24, -43), v + Vector2(-24, -43)]),
-		Color(0.27, 0.35, 0.43))
-	wc.rect(Rect2(v.x - 31.0, v.y + 10.0, 61.0, 6.0), Color(0.86, 0.20, 0.18))
-	for mx: float in [-1.0, 1.0]:
-		wc.polygon(_rr(Rect2(v.x + mx * 38.0 - 3.0, v.y - 52.0, 6.0, 9.0), 2.5), Color(0.20, 0.20, 0.22))
+	Parked.van(wc, v, Vector2.UP, Vector2(66.0, 32.0), POLICE_NAVY.lightened(0.08), Color(0.86, 0.20, 0.18), false)
+	wc.polygon(_rr(Rect2(v.x - 20.0, v.y - 10.0, 40.0, 58.0), 5.0), Color(0.90, 0.90, 0.88))
 	# the light bar, two blue lamps taking turns
 	var ph := fmod(AnimClock.msec() / 260.0, 2.0)
 	wc.polygon(_rr(Rect2(v.x - 20.0, v.y - 38.0, 40.0, 10.0), 3.0), Color(0.20, 0.20, 0.24))

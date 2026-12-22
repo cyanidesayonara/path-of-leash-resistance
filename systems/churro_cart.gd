@@ -1,6 +1,8 @@
 class_name ChurroCart
 extends RefCounted
 
+const Things := preload("res://entities/things.gd")
+
 # LA RAMBLA DE BADALONA (Walk 36: La Cremada) - THE CHURRO CART
 # A live event for La Cremada's palm-lined Rambla between the railway underpass
 # and the beach. A traditional xurreria ambulant (mobile churro cart) is parked
@@ -157,30 +159,31 @@ func draw(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 	var r := Rect2(cp.x - CART_SIZE.x * 0.5, cp.y - CART_SIZE.y * 0.5, CART_SIZE.x, CART_SIZE.y)
 	wc.rect(Rect2(r.position + Shade.light * 8.0, r.size), sh)
 
+	# the churrero behind the cart, working the oil with a pair of tongs
+	var vp := Vector2(cp.x - 2.0, cp.y - 28.0)
+	var stir := sin(t * 4.0) * 3.0 if state == State.ACTIVE else 0.0
+	NpcFigure.person(wc, vp, Vector2.DOWN, 16, -1.0, {"top": Color(0.90, 0.88, 0.84), "apron": VENDOR_APRON, "skin": VENDOR_SKIN,
+		"headwear": "beret", "headwear_col": VENDOR_CAP, "hands": [vp + Vector2(-9.0 + stir, 13.0), vp + Vector2(9.0, 11.0)]})
+
 	# 2. Wheels
-	var wy := cp.y + CART_SIZE.y * 0.5 - 2.0
 	for wx: float in [cp.x - CART_SIZE.x * 0.4, cp.x + CART_SIZE.x * 0.4]:
-		wc.circle(Vector2(wx, wy), 7.0, CART_WHEEL)
-		wc.circle(Vector2(wx, wy), 4.0, CART_WOOD)
-		wc.circle(Vector2(wx, wy), 1.5, CART_WHEEL)
+		Things.rod(wc, Vector2(wx - 5.0, r.end.y), Vector2(wx + 5.0, r.end.y), 5.0, CART_WHEEL)
 
 	# 3. Wooden cart body
-	wc.rect(r, CART_WOOD.darkened(0.2))
-	wc.rect(r.grow(-2.0), CART_WOOD)
+	Things.planks(wc, cp, Vector2.RIGHT, CART_SIZE.x, CART_SIZE.y, CART_WOOD, 4)
 
 	# 4. Fryer vat and hot oil
-	var fryer_c := Vector2(cp.x - 10.0, cp.y)
-	wc.circle(fryer_c, 8.0, FRYER_STEEL)
-	wc.circle(fryer_c, 6.0, OIL_GOLD)
-	# Little simmer bubble
-	var bubble_off := Vector2(sin(t * 7.0) * 2.5, cos(t * 8.3) * 2.5)
-	wc.circle(fryer_c + bubble_off, 1.5, CHURRO_GOLD.lightened(0.2))
+	var fryer_c := Vector2(cp.x - 10.0, cp.y + 2.0)
+	Things.tub(wc, fryer_c, 9.0, FRYER_STEEL, OIL_GOLD, 1.8)
+	for k in range(3):
+		wc.circle(fryer_c + Vector2(sin(t * 7.0 + float(k) * 2.1), cos(t * 8.3 + float(k) * 1.7)) * 4.0, 1.1, CHURRO_GOLD.lightened(0.35))
+	Things.turned(wc, fryer_c + Vector2(0.0, 1.0), Vector2(0.9, 0.4), [[-4.0, 1.5], [4.0, 1.5]], CHURRO_GOLD, 0.2, 0.6)
 
 	# 5. Paper cone and stacked churros on counter
-	var cone_p := Vector2(cp.x + 12.0, cp.y + 2.0)
-	wc.polygon(PackedVector2Array([cone_p + Vector2(-5, -4), cone_p + Vector2(5, -4), cone_p + Vector2(0, 6)]), AWNING_CREAM)
-	for d: float in [-2.5, 0.0, 2.5]:
-		wc.line(cone_p + Vector2(d, -3), cone_p + Vector2(d * 1.5, -10), CHURRO_GOLD, 2.0)
+	var cone_p := Vector2(cp.x + 13.0, cp.y + 2.0)
+	for d: float in [-3.0, 0.0, 3.0]:
+		Things.rod(wc, cone_p + Vector2(d * 0.6, -1), cone_p + Vector2(d * 1.5, -9), 2.6, CHURRO_GOLD, 0.6)
+	Things.card(wc, PackedVector2Array([cone_p + Vector2(-5, -3), cone_p + Vector2(5, -3), cone_p + Vector2(0, 8)]), AWNING_CREAM)
 
 	# 6. Striped awning over the cart
 	var aw_y := r.position.y - 2.0
@@ -209,24 +212,14 @@ func draw(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 	wc.circle(bell_p, 3.0, Color(0.92, 0.78, 0.24))
 	wc.circle(bell_p + Vector2(0.0, -1.0), 1.5, Color(1.0, 0.90, 0.40))
 
-	# 9. Vendor (standing behind/beside cart at north edge)
-	var vp := Vector2(cp.x + 4.0, cp.y - 18.0)
-	wc.circle(vp + Shade.light * 4.0, 6.0, sh)
-	# Body / Apron
-	wc.capsule(vp + Vector2(-4.0, 0.0), vp + Vector2(4.0, 0.0), 5.0, VENDOR_APRON)
-	# Head & Red cap (barretina)
-	wc.circle(vp + Vector2(0.0, -5.0), 4.5, VENDOR_SKIN)
-	wc.circle(vp + Vector2(1.0, -7.0), 3.5, VENDOR_CAP)
-	# Arm / Tongs
-	var arm_swing := sin(t * 4.0) * 2.0 if state == State.ACTIVE else 0.0
-	wc.line(vp + Vector2(-4.0, 0.0), fryer_c + Vector2(0.0, -3.0 + arm_swing), FRYER_STEEL, 1.5)
-
 	# 10. Dropped churro on paving (if not eaten)
 	if state >= State.ACTIVE and not churro_eaten:
 		var ch_p := CHURRO_DROP_POS
+		var ax := Vector2(12.0, 5.0).normalized()
 		wc.capsule(ch_p + Shade.light * 3.0, ch_p + Vector2(12.0, 5.0) + Shade.light * 3.0, 3.2, sh)
-		wc.capsule(ch_p, ch_p + Vector2(12.0, 5.0), 3.0, CHURRO_CRUST)
-		wc.capsule(ch_p + Vector2(0.8, 0.6), ch_p + Vector2(11.2, 4.4), 2.2, CHURRO_GOLD)
+		Things.turned(wc, ch_p + Vector2(6.0, 2.5), ax, [[-6.5, 2.8], [0.0, 3.2], [6.5, 2.8]], CHURRO_GOLD, 0.24, 0.8)
+		for e: float in [-1.2, 1.2]:
+			wc.line(ch_p + ax.orthogonal() * e, ch_p + Vector2(12.0, 5.0) + ax.orthogonal() * e, CHURRO_CRUST, 0.8)
 		# A few tiny golden crumbs
 		wc.circle(ch_p + Vector2(-3.0, 2.0), 1.2, CHURRO_GOLD)
 		wc.circle(ch_p + Vector2(14.0, 7.0), 1.0, CHURRO_GOLD)

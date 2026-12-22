@@ -65,8 +65,10 @@ var detour_layer: Node2D = null
 # where --shot-cam points the camera (INF: follow the pair as usual)
 var shot_cam := Vector2(INF, INF)
 var shot_zoom_set := false
+const Things := preload("res://entities/things.gd")
 const JunkArt := preload("res://entities/junk_art.gd")
 const NpcFigure := preload("res://entities/npc_figure.gd")
+const Parked := preload("res://entities/parked.gd")
 const LampArt := preload("res://world/lamp_art.gd")
 const Woods := preload("res://world/woods.gd")
 const CityRoofs := preload("res://world/city_roofs.gd")
@@ -2563,13 +2565,11 @@ func _draw_picnic(c: Object, at: Vector2) -> void:
 	var seats := [Vector2(-30.0, -22.0), Vector2(32.0, -18.0), Vector2(6.0, 26.0)]
 	for i in range(3):
 		var s: Vector2 = at + seats[i]
-		contact_shadow(c, s, 11.0, 5.0, 0.14)
-		c.draw_circle(s, 11.0, shirts[i])
-		# head pushed toward the blanket's middle, so they read as facing in
-		var inward := (at - s).normalized() * 4.0
-		c.draw_circle(s + inward, 7.0, skins[i])
-		var back := (s - at).normalized().angle()
-		c.draw_arc(s + inward, 7.0, back - 1.1, back + 1.1, 10, Color(0.26, 0.19, 0.13), 4.0)
+		var pic: ShapeBatch = c if c is ShapeBatch else ShapeBatch.new(c)
+		NpcFigure.person(pic, s, at - s, i * 9 + int(absf(at.y)) % 7, -1.0, {"sit": true, "top": shirts[i], "skin": skins[i],
+			"arms": NpcFigure.Arms.READY if i != 1 else NpcFigure.Arms.BEHIND})
+		if pic != c:
+			pic.flush()
 
 
 func _draw_stump(c: Object, at: Vector2) -> void:
@@ -4202,9 +4202,8 @@ func _draw_rambla(vt: float, vb: float) -> void:
 			var gp := r.position + Vector2(13.0 + float(gi % 3) * 24.0 + jx, 14.0 + float(gi / 3) * 23.0 + jy)
 			var tilt := (float((gi + bi) % 5) - 2.0) * 0.18
 			_draw_blanket_good(b, goods, gp, tilt, gi + bi)
-		b.circle(sp + Vector2(2, 3), 11.0, Color(0, 0, 0, 0.18))
-		b.circle(sp, 11.0, Color(0.20, 0.24, 0.32))
-		b.circle(sp + Vector2(0, -3), 6.5, Color(0.36, 0.24, 0.17))
+		NpcFigure.person(b, sp, Vector2.DOWN, bi * 7 + 3, -1.0, {"top": Color(0.20, 0.24, 0.32), "skin": Color(0.36, 0.24, 0.17),
+			"hair": Color(0.12, 0.10, 0.10), "hair_style": "short", "arms": NpcFigure.Arms.READY})
 	# the shell game: a cardboard box, three cups, the man working it and his
 	# shills leaning in; scattered and gone once it is busted
 	if not shell_game.is_empty():
@@ -4226,12 +4225,14 @@ func _draw_rambla(vt: float, vb: float) -> void:
 				b.circle(cup + Vector2(-0.6, -0.6), 3.8, Color(0.32, 0.32, 0.36))
 				b.circle(cup + Vector2(-1.6, -1.6), 1.4, Color(0.70, 0.70, 0.74))
 			if not busted:
-				b.circle(sg + Vector2(0, -28), 11.0, Color(0.30, 0.26, 0.22))      # the man with the cups
-				b.circle(sg + Vector2(0, -31), 6.5, Color(0.72, 0.56, 0.42))
+				# the man with the cups, a hand on the nearest two, and his shills
+				var slide := sin(tt2 * 6.0) * 6.0
+				NpcFigure.person(b, sg + Vector2(0, -30), Vector2.DOWN, 6, -1.0, {"top": Color(0.34, 0.29, 0.25), "skin": Color(0.72, 0.56, 0.42),
+					"headwear": "cap", "headwear_col": Color(0.24, 0.25, 0.28), "hands": [sg + Vector2(-13.0 + slide, -7.0), sg + Vector2(13.0 - slide, -7.0)]})
 				for k in range(4):
-					var on := sg + Vector2.from_angle(PI * 0.25 + float(k) * PI * 0.33) * 34.0
-					b.circle(on, 10.0, [Color(0.55, 0.40, 0.60), Color(0.35, 0.55, 0.45), Color(0.70, 0.50, 0.30), Color(0.40, 0.45, 0.60)][k])
-					b.circle(on + Vector2(0, -3), 6.0, Color(0.86, 0.70, 0.56))
+					var on := sg + Vector2.from_angle(PI * 0.12 + float(k) * PI * 0.253) * 38.0
+					NpcFigure.person(b, on, sg - on, 30 + k * 7, -1.0, {"arms": NpcFigure.Arms.BEHIND if k % 2 == 0 else NpcFigure.Arms.READY, "size": 0.94,
+						"top": [Color(0.55, 0.40, 0.60), Color(0.35, 0.55, 0.45), Color(0.70, 0.50, 0.30), Color(0.40, 0.45, 0.60)][k]})
 	# the human statues: a box, and a figure painted all one metal colour
 	var t := AnimClock.msec() / 1000.0
 	for i in range(statues.size()):
@@ -4247,31 +4248,12 @@ func _draw_rambla(vt: float, vb: float) -> void:
 		# the figure, painted head to foot in one metal: shoulders, the arm
 		# held out frozen (it drops for the bow), the head under a hat, and
 		# a hard sheen on the lit side that says paint, not skin
-		b.polygon(ellipse_pts(sp + Vector2(0, 1), 13.0, 9.0), paint.darkened(0.35))
-		b.polygon(ellipse_pts(sp + Vector2(-0.8, 0.2), 12.0, 8.0), paint)
-		b.polygon(ellipse_pts(sp + Vector2(-4.5, -2.0), 5.0, 3.2), paint.lightened(0.30))
-		var arm := Vector2(18, -10) if bow <= 0.0 else Vector2(8, 10)
-		b.line(sp + Vector2(7, -1), sp + arm, paint.darkened(0.35), 5.5)
-		b.line(sp + Vector2(7, -1.6), sp + arm + Vector2(0, -0.6), paint.darkened(0.02), 3.0)
-		b.circle(sp + arm, 3.2, paint.darkened(0.30))
-		b.circle(sp + arm + Vector2(-0.5, -0.5), 2.5, paint)
-		# the other arm, down at the side
-		b.circle(sp + Vector2(-11.0, 2.5), 3.6, paint.darkened(0.30))
-		b.circle(sp + Vector2(-11.4, 2.0), 2.8, paint.darkened(0.04))
-		var hp := sp + Vector2(0, -3) + lean
-		b.circle(hp + Vector2(0.6, 0.6), 6.6, paint.darkened(0.38))
-		b.circle(hp, 6.0, paint.darkened(0.06))
-		if i % 2 == 1:
-			# a bowler hat: brim and crown
-			b.circle(hp + Vector2(0.4, 0.2), 7.6, paint.darkened(0.42))
-			b.circle(hp + Vector2(-0.3, -0.5), 4.8, paint.darkened(0.12))
-		else:
-			# sculpted curls
-			for cu in range(4):
-				b.circle(hp + Vector2.from_angle(PI * 0.9 + float(cu) * 0.55) * 3.6, 2.0, paint.darkened(0.16))
-		b.circle(hp + Vector2(-2.0, -2.2), 1.8, paint.lightened(0.50))
-		b.circle(hp + Vector2(0.4, 5.6), 1.8, paint.darkened(0.22))    # the nose, to the front
-		b.circle(sp + Vector2(-6.5, -1.5), 1.2, Color(1, 1, 1, 0.75))
+		var arm := sp + (Vector2(20, 10) if bow <= 0.0 else Vector2(8, 15))
+		var hp := sp + Vector2(0, 1.3) + lean
+		NpcFigure.person(b, sp + lean * 0.5, Vector2.DOWN, i, -1.0, {"top": paint, "legs": paint.darkened(0.2), "skin": paint.lightened(0.06),
+			"hair": paint.darkened(0.14), "hair_style": "curly", "headwear": "sunhat" if i % 2 == 1 else "none", "headwear_col": paint.darkened(0.08),
+			"coat": true, "hands": [arm, Vector2.INF]})
+		b.circle(hp + Vector2(-2.6, -2.8), 1.6, Color(paint.lightened(0.6), 0.8))
 		# the hat for coins on the paving in front
 		b.circle(sp + Vector2(-2, 25), 7.0, Color(0.10, 0.09, 0.09))
 		b.circle(sp + Vector2(-2.4, 24.4), 5.4, Color(0.20, 0.18, 0.18))
@@ -4280,8 +4262,8 @@ func _draw_rambla(vt: float, vb: float) -> void:
 		if bow <= 0.0 and float(statue_wait.get(i, 0.0)) > 0.3:
 			# the eyes slide towards her, under the brim: it is alive
 			for ex: float in [-2.6, 2.6]:
-				b.circle(hp + Vector2(ex, 3.6), 1.4, Color(0.98, 0.96, 0.92))
-				b.circle(hp + Vector2(ex + 0.6 * sin(t * 3.0), 3.9), 0.8, Color(0.1, 0.1, 0.1))
+				b.circle(hp + Vector2(ex, 6.2), 1.7, Color(0.98, 0.96, 0.92))
+				b.circle(hp + Vector2(ex + 0.6 * sin(t * 3.0), 6.6), 0.9, Color(0.1, 0.1, 0.1))
 	if florista != null:
 		florista.draw(self, b, vt, vb)
 
@@ -4290,6 +4272,18 @@ func _draw_rambla(vt: float, vb: float) -> void:
 # top, painted black, on a round step.
 func _draw_canaletes(f: Vector2) -> void:
 	Rambla.draw_canaletes(self, _wc, f)
+
+
+# an open paper fan: its leaf in pleats round the pivot, `a` the way it opens
+func _paper_fan(at: Vector2, a: float, r: float, col: Color) -> void:
+	var n := 8
+	var rim := PackedVector2Array([at])
+	for k in range(n + 1):
+		rim.append(at + Vector2.from_angle(a + (float(k) / float(n) - 0.5) * 2.1) * r)
+	Things.card(_wc, rim, col)
+	for k in range(0, n, 2):
+		_wc.draw_colored_polygon(PackedVector2Array([at, rim[k + 1], rim[k + 2]]), col.darkened(0.16))
+	_wc.draw_circle(at, 1.6, Color(0.30, 0.20, 0.12))
 
 
 # A busker, from above: shoulders and a head of hair, a guitar slung across
@@ -4302,7 +4296,6 @@ func _draw_busker(pf: Vector2, idx: int, pt: float) -> void:
 	var hair: Color = [Color(0.20, 0.14, 0.10), Color(0.46, 0.28, 0.14), Color(0.12, 0.11, 0.11)][k % 3]
 	var skin: Color = [Color(0.86, 0.70, 0.56), Color(0.64, 0.44, 0.32), Color(0.92, 0.76, 0.62)][(k / 3) % 3]
 	var wood := Color(0.86, 0.50, 0.20)
-	contact_shadow(_wc, pf, 14.0, 5.0, 0.22)
 	# the open case, on the paving to his right: lid, red lining, coins
 	var cs := pf + Vector2(28.0, 13.0)
 	contact_shadow(_wc, cs, 14.0, 2.0, 0.16)
@@ -4313,33 +4306,21 @@ func _draw_busker(pf: Vector2, idx: int, pt: float) -> void:
 		var cp := cs + Vector2(-7.0 + float((k + c * 5) % 14), -2.0 + float((k + c * 3) % 5))
 		_wc.draw_circle(cp, 1.9, Color(0.70, 0.56, 0.20))
 		_wc.draw_circle(cp + Vector2(-0.4, -0.4), 1.3, Color(0.98, 0.86, 0.38))
-	# the shoulders, a ball of jumper lit on its upper-left
-	_wc.draw_colored_polygon(ellipse_pts(pf + Vector2(0.5, 1.0), 13.0, 10.0), jumper.darkened(0.32))
-	_wc.draw_colored_polygon(ellipse_pts(pf + Vector2(-0.6, -0.2), 12.0, 9.0), jumper)
-	_wc.draw_colored_polygon(ellipse_pts(pf + Vector2(-4.5, -3.0), 5.0, 3.4), jumper.lightened(0.22))
-	# the guitar, slung across the front: body low on his left, neck up to
-	# his right with the fretting hand on it
-	var gb := pf + Vector2(-5.0, 9.0)
-	var gn := pf + Vector2(16.0, -3.0)
-	_wc.draw_line(gb, gn, Color(0.30, 0.20, 0.12), 3.6)
-	_wc.draw_line(gb, gn, Color(0.50, 0.34, 0.20), 1.6)
-	_wc.draw_colored_polygon(round_rect_pts(Rect2(gn.x - 1.0, gn.y - 3.5, 6.0, 5.0), 1.5), Color(0.24, 0.16, 0.10))
-	_wc.draw_circle(gb + Vector2(-3.0, 1.5), 7.4, wood.darkened(0.40))
-	_wc.draw_circle(gb + Vector2(-3.4, 1.2), 6.6, wood)
-	_wc.draw_circle(gb + Vector2(2.6, -1.2), 5.4, wood.darkened(0.40))
-	_wc.draw_circle(gb + Vector2(2.2, -1.5), 4.7, wood)
-	_wc.draw_circle(gb + Vector2(-5.4, -0.8), 2.4, wood.lightened(0.30))
-	_wc.draw_circle(gb + Vector2(0.4, -0.2), 2.2, Color(0.14, 0.09, 0.06))
-	# the hands: one on the neck, one strumming over the sound hole
-	var strum := sin(pt * 9.0 + float(idx)) * 2.2
-	_wc.draw_circle(pf + Vector2(10.0, -1.0), 2.8, skin.darkened(0.15))
-	_wc.draw_circle(gb + Vector2(1.5 + strum * 0.3, 2.5 + strum), 2.8, skin)
-	# the head: mostly hair from up here, a sliver of face to the front
-	var hp := pf + Vector2(0.0, -2.0)
-	_wc.draw_circle(hp + Vector2(0.5, 2.6), 6.4, skin.darkened(0.10))
-	_wc.draw_circle(hp, 6.8, hair.darkened(0.20))
-	_wc.draw_circle(hp + Vector2(-0.5, -0.6), 6.0, hair)
-	_wc.draw_circle(hp + Vector2(-2.4, -2.4), 2.2, hair.lightened(0.28))
+	# the busker, one hand up the neck, one strumming over the sound hole
+	var strum := sin(pt * 9.0 + float(idx)) * 2.6
+	NpcFigure.person(_wc, pf, Vector2.DOWN, k, -1.0, {"top": jumper, "hair": hair, "skin": skin, "hair_style": ["curly", "long", "bun"][k % 3],
+		"hands": [pf + Vector2(16.0, 6.0), pf + Vector2(-7.0, 14.0 + strum)]})
+	# the guitar, slung across the front: body low on his left, neck up to his right
+	var gb := pf + Vector2(-7.0, 13.0)
+	var gn := pf + Vector2(20.0, 4.0)
+	var ga := (gn - gb).normalized()
+	Things.turned(_wc, gb, ga, [[-9.0, 5.4], [-4.0, 7.6], [2.0, 4.8], [6.0, 5.8], [9.5, 3.6]], wood, 0.26)
+	Things.rod(_wc, gb + ga * 9.0, gn, 2.8, Color(0.42, 0.28, 0.17))
+	Things.box(_wc, gn + ga * 3.0, ga, 7.0, 5.0, Color(0.24, 0.16, 0.10), 0.7, 0.0)
+	_wc.draw_circle(gb + ga * 2.0, 2.5, Color(0.14, 0.09, 0.06))
+	_wc.draw_line(gb - ga * 5.0, gn, Color(0.95, 0.92, 0.82, 0.7), 0.7)
+	for hand: Vector2 in [pf + Vector2(15.0, 7.0), gb + ga * 1.0 + Vector2(0.0, strum)]:
+		Things.ball(_wc, hand, 2.8, skin, 0.14, 0.7)
 	# music, going up
 	for i in range(2):
 		var ny := fmod(pt * 22.0 + i * 20.0, 44.0)
@@ -4667,42 +4648,15 @@ func box_shadow(c: Object, r: Rect2, rad: float, h: float) -> void:
 		Color(SHADOW_COL.r, SHADOW_COL.g, SHADOW_COL.b, 0.18))
 
 
-# The service van: a van seen from above is a roof, so it gets one - rounded
-# corners, ribs across it, a vent, roof bars, the windscreen raked under the
-# front edge, mirrors sticking out past the body, and the long shadow a
-# two-metre box throws.
+# The service van: the parked set's van, with a vent and bars on its roof and
+# a hazard beacon.
 func _draw_service_van(v: Vector2) -> void:
-	var body := Rect2(v.x - 32.0, v.y - 66.0, 64.0, 132.0)
-	box_shadow(_wc, body, 12.0, 26.0)
-	# tyres, visible past the body on both sides
-	for w: Vector2 in [Vector2(-35, -42), Vector2(29, -42), Vector2(-35, 28), Vector2(29, 28)]:
-		_wc.draw_colored_polygon(round_rect_pts(Rect2(v.x + w.x, v.y + w.y, 6.0, 17.0), 2.5), Color(0.10, 0.10, 0.12))
-	# the roof, plasticine white, lit on its upper-left corner
-	clay_slab(_wc, body, 12.0, Color(0.88, 0.88, 0.86), 3.0)
-	# pressed ribs along the roof, each a groove with a lit lip behind it
-	for ri in range(5):
-		var ry := body.position.y + 26.0 + float(ri) * 20.0
-		_wc.draw_line(Vector2(body.position.x + 6.0, ry), Vector2(body.end.x - 7.0, ry), Color(0.72, 0.72, 0.71), 2.0)
-		_wc.draw_line(Vector2(body.position.x + 6.0, ry + 2.0), Vector2(body.end.x - 7.0, ry + 2.0), Color(0.97, 0.97, 0.95), 1.0)
-	# windscreen at the front (north), raked, with a glare streak and a wiper
-	_wc.draw_colored_polygon(PackedVector2Array([v + Vector2(-27, -62), v + Vector2(27, -62),
-		v + Vector2(24, -43), v + Vector2(-24, -43)]), Color(0.27, 0.35, 0.43))
-	_wc.draw_colored_polygon(PackedVector2Array([v + Vector2(-24, -61), v + Vector2(-10, -61),
-		v + Vector2(-17, -44), v + Vector2(-22, -44)]), Color(0.62, 0.72, 0.80, 0.55))
-	_wc.draw_line(v + Vector2(-18, -46), v + Vector2(6, -52), Color(0.16, 0.16, 0.18), 1.6)
-	# mirrors, which is what makes it read as a VEHICLE and not a crate
-	for mx: float in [-1.0, 1.0]:
-		_wc.draw_colored_polygon(round_rect_pts(Rect2(v.x + mx * 38.0 - 3.0, v.y - 52.0, 6.0, 9.0), 2.5), Color(0.28, 0.28, 0.30))
+	Parked.van(_wc, v, Vector2.UP, Vector2(66.0, 32.0), Color(0.88, 0.88, 0.86), Color(0.70, 0.32, 0.27))
 	# roof vent and bars
-	clay_slab(_wc, Rect2(v.x - 11.0, v.y - 16.0, 22.0, 16.0), 4.0, Color(0.76, 0.76, 0.74), 2.0)
-	for bx: float in [-20.0, 20.0]:
-		_wc.draw_line(v + Vector2(bx, -34.0), v + Vector2(bx, 46.0), Color(0.58, 0.58, 0.58), 3.0)
-		_wc.draw_line(v + Vector2(bx - 1.0, -34.0), v + Vector2(bx - 1.0, 46.0), Color(0.78, 0.78, 0.78), 1.0)
-	# the back doors and a livery stripe down the side
-	_wc.draw_line(v + Vector2(-29, 58), v + Vector2(29, 58), Color(0.58, 0.58, 0.59), 2.0)
-	_wc.draw_line(v + Vector2(0, 58), v + Vector2(0, 65), Color(0.58, 0.58, 0.59), 2.0)
-	_wc.draw_rect(Rect2(v.x - 31.0, v.y + 4.0, 61.0, 7.0), Color(0.66, 0.30, 0.25))
-	_wc.draw_rect(Rect2(v.x - 31.0, v.y + 4.0, 61.0, 2.0), Color(0.80, 0.42, 0.35))
+	clay_slab(_wc, Rect2(v.x - 11.0, v.y - 10.0, 22.0, 16.0), 4.0, Color(0.76, 0.76, 0.74), 2.0)
+	for bx: float in [-18.0, 18.0]:
+		_wc.draw_line(v + Vector2(bx, -20.0), v + Vector2(bx, 48.0), Color(0.42, 0.42, 0.43), 3.0)
+		_wc.draw_line(v + Vector2(bx - 1.0, -20.0), v + Vector2(bx - 1.0, 48.0), Color(0.80, 0.80, 0.80), 1.0)
 	# a hazard beacon on the cab, because it is parked where it should not be
 	var beat := 0.55 + 0.45 * sin(AnimClock.msec() / 190.0)
 	_wc.draw_circle(v + Vector2(0, -38.0), 5.0, Color(0.55, 0.36, 0.10))
@@ -13669,11 +13623,7 @@ func _draw_world() -> void:
 	if not wrecked.is_empty():
 		ChaseWrecks.draw(self, _wc, vt, vb)
 	# parked service vans, half on the walkway, hazards blinking in spirit
-	# The service van: the biggest object in the game and, until now, a white
-	# rectangle with four black tabs. A van seen from above is a roof - so it
-	# gets a roof: ribs across it, a vent, roof bars, the windscreen raked
-	# under the front edge, mirrors sticking out past the body, and the long
-	# shadow a two-metre box actually throws.
+	# the service vans, or what a walk has standing in their place
 	for v in vans:
 		if v.y < vt - 140.0 or v.y > vb + 140.0:
 			continue
@@ -13869,20 +13819,14 @@ func _draw_world() -> void:
 		if lvl == "guell" and idx == 1 and busking:
 			# a fan seller: a tray of paper fans opened out to show, one open
 			# in hand, waving
-			contact_shadow(_wc, pf, 12.0, 5.0, 0.2)
 			var fcols := [Color(0.90, 0.24, 0.30), Color(0.20, 0.50, 0.80), Color(0.98, 0.80, 0.26), Color(0.30, 0.66, 0.40), Color(0.86, 0.46, 0.70)]
-			_wc.draw_rect(Rect2(pf.x + 14.0, pf.y - 16.0, 34.0, 40.0), Color(0.46, 0.34, 0.24))
+			Things.box(_wc, pf + Vector2(35.0, 4.0), Vector2.DOWN, 42.0, 36.0, Color(0.46, 0.34, 0.24))
 			for k in range(4):
-				var fc: Vector2 = pf + Vector2(22.0 + float(k % 2) * 16.0, -6.0 + float(k / 2) * 20.0)
-				_wc.draw_colored_polygon(PackedVector2Array([fc, fc + Vector2(-8, -9), fc + Vector2(0, -12), fc + Vector2(8, -9)]), fcols[(k + 1) % 5])
-			_wc.draw_circle(pf, 12.0, Color(0.30, 0.30, 0.36))
-			_wc.draw_circle(pf + Vector2(0, -4), 7.0, Color(0.72, 0.54, 0.40))
-			var wave := sin(pt * 5.0) * 0.5
-			var fh: Vector2 = pf + Vector2(-12, -8)
-			var fpts := PackedVector2Array([fh])
-			for k in range(7):
-				fpts.append(fh + Vector2.from_angle(-PI * 0.5 + wave + (float(k) / 6.0 - 0.5) * 2.0) * 16.0)
-			_wc.draw_colored_polygon(fpts, fcols[idx % 5])
+				_paper_fan(pf + Vector2(27.0 + float(k % 2) * 16.0, 0.0 + float(k / 2) * 19.0), -PI * 0.5, 13.0, fcols[(k + 1) % 5])
+			var fh: Vector2 = pf + Vector2(-14, 9)
+			NpcFigure.person(_wc, pf, Vector2.DOWN, 26, -1.0, {"top": Color(0.34, 0.34, 0.42), "skin": Color(0.72, 0.54, 0.40), "hair_style": "bun",
+				"hands": [fh, pf + Vector2(15.0, 8.0)]})
+			_paper_fan(fh, PI * 0.72 + sin(pt * 5.0) * 0.4, 17.0, fcols[idx % 5])
 			continue
 		if pf.y < vt - 60.0 or pf.y > vb + 60.0:
 			continue
@@ -13891,8 +13835,7 @@ func _draw_world() -> void:
 		if busking:
 			_draw_busker(pf, idx, pt)
 			continue
-		_wc.draw_circle(pf, 12.0, Color(0.5, 0.35, 0.5))
-		_wc.draw_circle(pf + Vector2(0, -4), 7.0, Color(0.85, 0.72, 0.58))
+		NpcFigure.person(_wc, pf, Vector2.DOWN, idx * 7 + 4, -1.0, {"top": Color(0.5, 0.35, 0.5), "coat": true, "arms": NpcFigure.Arms.READY})
 		# (the wide domed umbrella over the head, on its stick, is overhead:
 		# draw_overhead_piece)
 		for r in range(2 if raining else 0):

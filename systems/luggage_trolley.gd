@@ -1,6 +1,8 @@
 class_name LuggageTrolley
 extends RefCounted
 
+const Things := preload("res://entities/things.gd")
+
 # WALK 9 / 19: L'ESTACIÓ - RUNAWAY STATION LUGGAGE TROLLEY
 # Signature live event for L'Estació: an overloaded station luggage trolley
 # (carretó d'equipatges) slips away on the polished terrazzo concourse floor
@@ -59,7 +61,6 @@ const CHROME_MID := Color(0.62, 0.65, 0.70)
 const CHROME_DARK := Color(0.38, 0.40, 0.44)
 const HANDLE_RED := Color(0.84, 0.20, 0.18)
 const WHEEL_BLACK := Color(0.18, 0.18, 0.20)
-const WHEEL_HUB := Color(0.72, 0.74, 0.78)
 
 # Luggage colors
 const SUITCASE_NAVY := Color(0.18, 0.28, 0.52)
@@ -70,10 +71,8 @@ const BUCKLE_GOLD := Color(0.88, 0.74, 0.32)
 
 # Passenger colors
 const JACKET_TEAL := Color(0.20, 0.52, 0.56)
-const PANTS_DARK := Color(0.22, 0.24, 0.28)
 const SKIN_TONE := Color(0.84, 0.68, 0.56)
 const HAIR_BROWN := Color(0.32, 0.22, 0.16)
-const SHOE_BROWN := Color(0.40, 0.28, 0.20)
 
 
 func reset() -> void:
@@ -186,117 +185,41 @@ func draw(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 	var tp := pos + tremble
 	var cp := chaser_pos
 
-	# Ground shadows
-	b.rect(Rect2(tp.x - 20.0 + 8.0, tp.y - 13.0 + 10.0, 40.0, 26.0), SHADOW)
-	b.circle(cp + Shade.light * 4.0, 9.0, SHADOW)
+	b.rect(Rect2(tp + Vector2(-20.0, -13.0) + Shade.light * 7.0, Vector2(40.0, 26.0)), SHADOW)
 
-	# --- Trolley Frame (Stainless tubular steel) ---
-	# Base wire grid platform
-	b.rect(Rect2(tp.x - 20.0, tp.y - 13.0, 40.0, 26.0), CHROME_DARK)
-	b.rect(Rect2(tp.x - 18.0, tp.y - 11.0, 36.0, 22.0), CHROME_MID)
-	b.rect(Rect2(tp.x - 17.0, tp.y - 10.0, 34.0, 20.0), CHROME_BRIGHT)
+	# the trolley: wheels, a wire deck, the bumper in front, the handle behind
+	for wo: Vector2 in [Vector2(15.0, -13.0), Vector2(15.0, 13.0), Vector2(-15.0, -13.0), Vector2(-15.0, 13.0)]:
+		Things.rod(b, tp + wo - Vector2(2.6, 0.0), tp + wo + Vector2(2.6, 0.0), 3.4, WHEEL_BLACK, 0.6)
+	Things.box(b, tp, Vector2.RIGHT, 40.0, 26.0, CHROME_MID, 1.4, 0.0)
+	for k in range(7):
+		var wx := tp.x - 15.0 + float(k) * 5.0
+		b.line(Vector2(wx, tp.y - 11.0), Vector2(wx, tp.y + 11.0), CHROME_DARK, 0.9)
+	Things.rod(b, tp + Vector2(19.0, -12.0), tp + Vector2(23.0, 0.0), 2.4, CHROME_BRIGHT)
+	Things.rod(b, tp + Vector2(23.0, 0.0), tp + Vector2(19.0, 12.0), 2.4, CHROME_BRIGHT)
+	for s: float in [-1.0, 1.0]:
+		Things.rod(b, tp + Vector2(-19.0, 12.0 * s), tp + Vector2(-26.0, 12.0 * s), 2.4, CHROME_BRIGHT)
+	Things.rod(b, tp + Vector2(-26.0, -13.0), tp + Vector2(-26.0, 13.0), 3.6, HANDLE_RED)
 
-	# Deck cross wires
-	for wire_k in range(4):
-		var wx := tp.x - 14.0 + float(wire_k) * 9.0
-		b.line(Vector2(wx, tp.y - 10.0), Vector2(wx, tp.y + 10.0), CHROME_DARK, 1.2)
-	b.line(Vector2(tp.x - 16.0, tp.y), Vector2(tp.x + 16.0, tp.y), CHROME_DARK, 1.2)
-
-	# Front curved basket bumper
-	b.line(Vector2(tp.x + 18.0, tp.y - 12.0), Vector2(tp.x + 21.0, tp.y), CHROME_BRIGHT, 2.4)
-	b.line(Vector2(tp.x + 21.0, tp.y), Vector2(tp.x + 18.0, tp.y + 12.0), CHROME_BRIGHT, 2.4)
-
-	# Rear push handle with red/orange grip
-	b.line(Vector2(tp.x - 20.0, tp.y - 13.0), Vector2(tp.x - 24.0, tp.y - 13.0), CHROME_MID, 2.5)
-	b.line(Vector2(tp.x - 20.0, tp.y + 13.0), Vector2(tp.x - 24.0, tp.y + 13.0), CHROME_MID, 2.5)
-	b.line(Vector2(tp.x - 24.0, tp.y - 13.0), Vector2(tp.x - 24.0, tp.y + 13.0), HANDLE_RED, 3.5)
-
-	# Caster wheels (4 corner wheels)
-	var wheel_offsets: Array[Vector2] = [
-		Vector2(16.0, -12.0), Vector2(16.0, 12.0),
-		Vector2(-16.0, -12.0), Vector2(-16.0, 12.0)
-	]
-	for wo: Vector2 in wheel_offsets:
-		var wp := tp + wo
-		b.circle(wp, 3.0, WHEEL_BLACK)
-		b.circle(wp, 1.2, WHEEL_HUB)
-
-	# --- Stacked Luggage ---
+	# the cases, stacked and shifting as it rolls
 	var wobble := sin(timer * 28.0) * 1.5 if state == State.ROLLING else 0.0
+	Things.suitcase(b, tp + Vector2(-1.0 + wobble, 0.0), Vector2.RIGHT, 30.0, 21.0, SUITCASE_NAVY)
+	Things.suitcase(b, tp + Vector2(1.0 + wobble * 0.7, -1.0), Vector2.RIGHT, 21.0, 14.0, SUITCASE_YELLOW)
+	Things.turned(b, tp + Vector2(2.0 + wobble * 0.4, 0.0), Vector2.RIGHT, [[-6.0, 3.4], [0.0, 4.4], [6.0, 3.4]], SUITCASE_CORAL, 0.2, 0.8)
+	b.line(tp + Vector2(-8.0 + wobble, -10.0), tp + Vector2(-8.0 + wobble, 10.0), STRAP_BLACK, 2.0)
+	b.rect(Rect2(tp.x - 10.0 + wobble, tp.y - 9.0, 4.0, 4.0), BUCKLE_GOLD)
 
-	# 1. Base navy blue hard-shell suitcase
-	var navy_rect := Rect2(tp.x - 14.0 + wobble, tp.y - 10.0, 26.0, 20.0)
-	b.rect(navy_rect, SUITCASE_NAVY)
-	b.rect(Rect2(navy_rect.position.x, navy_rect.position.y, navy_rect.size.x, 3.0), SUITCASE_NAVY.lightened(0.25))
-	b.line(Vector2(navy_rect.position.x, navy_rect.get_center().y),
-		Vector2(navy_rect.end.x, navy_rect.get_center().y), SUITCASE_NAVY.darkened(0.3), 1.2)
-	# Corner bumpers
-	for cx: float in [navy_rect.position.x, navy_rect.end.x - 3.0]:
-		for cy: float in [navy_rect.position.y, navy_rect.end.y - 3.0]:
-			b.rect(Rect2(cx, cy, 3.0, 3.0), CHROME_MID)
-
-	# 2. Medium yellow hard-shell suitcase on top
-	var yel_rect := Rect2(tp.x - 8.0 + wobble * 0.7, tp.y - 7.0, 18.0, 14.0)
-	b.rect(yel_rect, SUITCASE_YELLOW)
-	b.rect(Rect2(yel_rect.position.x, yel_rect.position.y, yel_rect.size.x, 2.5), SUITCASE_YELLOW.lightened(0.25))
-	b.line(Vector2(yel_rect.position.x, yel_rect.get_center().y),
-		Vector2(yel_rect.end.x, yel_rect.get_center().y), SUITCASE_YELLOW.darkened(0.25), 1.0)
-
-	# 3. Small coral travel duffel / bag
-	var coral_rect := Rect2(tp.x - 4.0 + wobble * 0.4, tp.y - 4.0, 11.0, 8.0)
-	b.rect(coral_rect, SUITCASE_CORAL)
-	b.rect(Rect2(coral_rect.position.x, coral_rect.position.y, coral_rect.size.x, 2.0), SUITCASE_CORAL.lightened(0.25))
-
-	# Luggage strap & golden buckle
-	b.line(Vector2(tp.x - 1.0 + wobble, tp.y - 10.0), Vector2(tp.x - 1.0 + wobble, tp.y + 10.0), STRAP_BLACK, 2.0)
-	b.rect(Rect2(tp.x - 2.5 + wobble, tp.y - 2.0, 4.0, 4.0), BUCKLE_GOLD)
-
-	# --- Chasing Passenger ---
-	# Head & hair
-	b.circle(cp, 7.5, HAIR_BROWN)
-	b.circle(cp + Vector2(2.5, 0.0), 5.5, SKIN_TONE)
-
-	# Torso & dark pants
-	b.rect(Rect2(cp.x - 5.0, cp.y - 7.0, 10.0, 14.0), JACKET_TEAL)
-	b.rect(Rect2(cp.x - 5.0, cp.y - 7.0, 3.0, 14.0), JACKET_TEAL.lightened(0.2))
-
-	# Arms & animation based on state
+	# the passenger whose it is
+	var o := {"top": JACKET_TEAL, "coat": true, "skin": SKIN_TONE, "hair": HAIR_BROWN, "hair_style": "bun"}
+	var stride := -1.0
 	match state:
 		State.TELEGRAPH:
-			# Hands raised in panic!
-			b.line(cp + Vector2(2.0, -6.0), cp + Vector2(8.0, -15.0), JACKET_TEAL, 2.5)
-			b.line(cp + Vector2(2.0, 6.0), cp + Vector2(8.0, 15.0), JACKET_TEAL, 2.5)
-			b.circle(cp + Vector2(9.0, -16.0), 2.5, SKIN_TONE)
-			b.circle(cp + Vector2(9.0, 16.0), 2.5, SKIN_TONE)
-			# Feet standing
-			b.circle(cp + Vector2(-4.0, -5.0), 2.2, SHOE_BROWN)
-			b.circle(cp + Vector2(-4.0, 5.0), 2.2, SHOE_BROWN)
-
+			o["arms"] = NpcFigure.Arms.UP
 		State.ROLLING:
-			# Frantic forward reaching arms!
-			b.line(cp + Vector2(3.0, -5.0), cp + Vector2(16.0, -3.0), JACKET_TEAL, 2.5)
-			b.line(cp + Vector2(3.0, 5.0), cp + Vector2(16.0, 3.0), JACKET_TEAL, 2.5)
-			b.circle(cp + Vector2(17.0, -3.0), 2.5, SKIN_TONE)
-			b.circle(cp + Vector2(17.0, 3.0), 2.5, SKIN_TONE)
-			# Running stride
-			var leg_stride := sin(timer * 18.0) * 6.0
-			b.circle(cp + Vector2(-4.0 + leg_stride, -5.0), 2.4, SHOE_BROWN)
-			b.circle(cp + Vector2(-4.0 - leg_stride, 5.0), 2.4, SHOE_BROWN)
-
+			stride = fposmod(timer * 18.0, TAU)
+			o["step"] = 1.5
+			o["hands"] = [cp + Vector2(20.0, -5.0 + sin(timer * 18.0) * 2.0), cp + Vector2(20.0, 5.0 - sin(timer * 18.0) * 2.0)]
 		State.SETTLED:
-			# Hands resting on knees catching breath
-			b.line(cp + Vector2(2.0, -5.0), cp + Vector2(10.0, -4.0), JACKET_TEAL, 2.5)
-			b.line(cp + Vector2(2.0, 5.0), cp + Vector2(10.0, 4.0), JACKET_TEAL, 2.5)
-			b.circle(cp + Vector2(11.0, -4.0), 2.5, SKIN_TONE)
-			b.circle(cp + Vector2(11.0, 4.0), 2.5, SKIN_TONE)
-			b.circle(cp + Vector2(-3.0, -5.0), 2.2, SHOE_BROWN)
-			b.circle(cp + Vector2(-3.0, 5.0), 2.2, SHOE_BROWN)
-
+			o["hands"] = [cp + Vector2(8.0, -5.0), cp + Vector2(8.0, 5.0)]        # on the knees, out of breath
 		State.IDLE:
-			# Standing by trolley handle
-			b.line(cp + Vector2(2.0, -5.0), cp + Vector2(8.0, -4.0), JACKET_TEAL, 2.5)
-			b.line(cp + Vector2(2.0, 5.0), cp + Vector2(8.0, 4.0), JACKET_TEAL, 2.5)
-			b.circle(cp + Vector2(9.0, -4.0), 2.5, SKIN_TONE)
-			b.circle(cp + Vector2(9.0, 4.0), 2.5, SKIN_TONE)
-			b.circle(cp + Vector2(-4.0, -5.0), 2.2, SHOE_BROWN)
-			b.circle(cp + Vector2(-4.0, 5.0), 2.2, SHOE_BROWN)
+			o["hands"] = [cp + Vector2(13.0, -6.0), cp + Vector2(13.0, 6.0)]
+	NpcFigure.person(b, cp, Vector2.RIGHT, 5, stride, o)

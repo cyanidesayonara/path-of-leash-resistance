@@ -12,6 +12,7 @@ extends RefCounted
 # every frame. Draws into the caller's ShapeBatch, so no draw call of its own.
 
 const HumanLook := preload("res://entities/human_appearance.gd")
+const Things := preload("res://entities/things.gd")
 const Form := preload("res://entities/form.gd")
 const GameScript := preload("res://autoload/game.gd")
 
@@ -51,9 +52,28 @@ static func _oval(c: Vector2, rx: float, ry: float, facing: Vector2) -> PackedVe
 # One person at `at` facing `facing`. `stride` is a walk-cycle phase in
 # radians, or a negative number standing still. Options (all optional):
 # top, legs, skin, hair, hair_style, headwear, headwear_col (Color), size
-# (1.0 an adult), arms (Arms), step (0..1, how far the feet swing).
+# (1.0 an adult), arms (Arms), step (0..1, how far the feet swing), scarf
+# (Color), stripes (Color, down a team's shirt), coat (bool), apron (Color, over
+# the front with its straps behind), vest (Color, open down the middle), tape
+# (Color, a reflective band across the shoulders), sit (bool, knees out in
+# front), hands ([a, b], where each hand is on the ground plan, in any order;
+# Vector2.INF hangs where `arms` puts it).
+#
+# Somebody standing still, hands where the pose puts them, is drawn once and put
+# down again: most of a walk's people are.
 static func person(c: ShapeBatch, at: Vector2, facing: Vector2, key: int, stride := -1.0, o := {}) -> void:
 	var f := facing.normalized() if facing.length() > 0.01 else Vector2.DOWN
+	if stride < 0.0 and not o.has("hands"):
+		c.rigid(hash(["person", key, o, Shade.light]), at, f, _stood.bind(key, o), true)
+	else:
+		_figure(c, at, f, key, stride, o)
+
+
+static func _stood(c: ShapeBatch, f: Vector2, key: int, o: Dictionary) -> void:
+	_figure(c, Vector2.ZERO, f, key, -1.0, o)
+
+
+static func _figure(c: ShapeBatch, at: Vector2, f: Vector2, key: int, stride: float, o: Dictionary) -> void:
 	var side := f.orthogonal()
 	var k := absi(key)
 	var size := float(o.get("size", 1.0)) * ADULT
@@ -70,15 +90,21 @@ static func person(c: ShapeBatch, at: Vector2, facing: Vector2, key: int, stride
 	var sw := sin(stride) if walking else 0.0
 	# the shadow, cast along the light
 	c.draw_colored_polygon(_oval(at + Shade.light * 4.0 * size, 9.0 * size, 7.5 * size, f), SHADOW)
-	# feet: stepping one ahead of the other, or stood side by side
-	for s: float in [-1.0, 1.0]:
-		var fwd := sw * s * 4.2 * step * size if walking else 0.6 * size
-		var foot := at + side * s * 3.0 * size + f * fwd
-		HumanLook._draw_shoe(c, foot + f * 2.2 * size, f, 3.0 * size, 1.9 * size, SHOE)
-		c.draw_line(at + side * s * 2.6 * size, foot, Form.INK, 4.4 * size)
-		c.draw_line(at + side * s * 2.6 * size, foot, legs, 3.2 * size)
+	if bool(o.get("sit", false)):
+		# sat down: thighs out in front, the shoes beyond the knees
+		for s: float in [-1.0, 1.0]:
+			var knee := at + side * s * 3.4 * size + f * 8.6 * size
+			HumanLook._draw_shoe(c, knee + f * 2.0 * size, f, 2.8 * size, 1.9 * size, SHOE)
+			c.draw_line(at + side * s * 3.0 * size, knee, Form.INK, 5.2 * size)
+			c.draw_line(at + side * s * 3.0 * size, knee, legs, 4.0 * size)
+			c.draw_line(at + side * s * 2.4 * size + f * 4.0 * size, knee - side * s * 0.8 * size, legs.lightened(0.10), 1.2 * size)
+	else:
+		_feet(c, at, f, side, size, legs, walking, sw, step)
 	# arms, under the shoulders' edge
 	var sh_half := 7.2 * size
+	var held: Array = o.get("hands", [])
+	if held.size() == 2 and held[0] != Vector2.INF and held[1] != Vector2.INF and side.dot(held[0] - held[1]) > 0.0:
+		held = [held[1], held[0]]
 	for s: float in [-1.0, 1.0]:
 		var shoulder := at + side * s * sh_half * 0.82
 		var hand: Vector2
@@ -93,7 +119,122 @@ static func person(c: ShapeBatch, at: Vector2, facing: Vector2, key: int, stride
 				hand = at + (f * 9.0 + side * 3.0 * s) * size if s > 0.0 else at - f * 2.0 * size + side * s * 7.0 * size
 			_:
 				hand = shoulder + f * (-sw * s * 3.6 * size if walking else 0.4 * size) + side * s * 0.8 * size
+		if held.size() == 2 and held[0 if s < 0.0 else 1] != Vector2.INF:
+			hand = held[0 if s < 0.0 else 1]
 		HumanLook._draw_arm(c, shoulder, shoulder.lerp(hand, 0.5) + side * s * 0.7 * size, hand, 3.1 * size, top, skin, 0.3)
-	HumanLook.draw_torso(c, at, f, Vector2(4.6, sh_half) * size, top)
+	HumanLook.draw_torso(c, at, f, Vector2(4.6 * size, sh_half), top, bool(o.get("coat", false)))
+	if o.has("stripes"):
+		# a team's shirt: bands from front to back over the shoulders
+		for y: float in [-0.72, -0.24, 0.24, 0.72]:
+			var q := at + side * sh_half * y
+			var deep := 4.6 * size * sqrt(1.0 - y * y) * 0.94
+			c.draw_line(q - f * deep, q + f * deep, o["stripes"], sh_half * 0.24)
+	if o.has("vest"):
+		for s: float in [-1.0, 1.0]:
+			_panel(c, at + side * s * sh_half * 0.48, f, Vector2(4.5 * size, sh_half * 0.36), o["vest"])
+	if o.has("apron"):
+		var cloth: Color = o["apron"]
+		for s: float in [-1.0, 1.0]:
+			c.draw_line(at + f * 3.0 * size + side * s * 2.8 * size, at - f * 3.8 * size + side * s * 1.4 * size, cloth.darkened(0.16), 1.3 * size)
+		_panel(c, at + f * 4.6 * size, f, Vector2(2.6 * size, sh_half * 0.66), cloth, 0.7)
+	if o.has("tape"):
+		for x: float in [-2.4, 1.9]:
+			c.draw_line(at + f * x * size - side * sh_half * 0.78, at + f * x * size + side * sh_half * 0.78, o["tape"], 1.1 * size)
+	if o.has("scarf"):
+		HumanLook._draw_scarf(c, at, f, Vector2(4.6 * size, sh_half), o["scarf"])
 	HumanLook.draw_head(c, at + f * 0.8 * size, f, 4.4 * size, skin, hair, style,
 		String(o.get("headwear", "none")), o.get("headwear_col", Color.BLACK))
+
+
+static func _feet(c: ShapeBatch, at: Vector2, f: Vector2, side: Vector2, size: float, legs: Color, walking: bool, sw: float, step: float) -> void:
+	# feet: stepping one ahead of the other, or stood side by side
+	for s: float in [-1.0, 1.0]:
+		var fwd := sw * s * 4.2 * step * size if walking else 0.6 * size
+		var foot := at + side * s * 3.0 * size + f * fwd
+		HumanLook._draw_shoe(c, foot + f * 2.2 * size, f, 3.0 * size, 1.9 * size, SHOE)
+		c.draw_line(at + side * s * 2.6 * size, foot, Form.INK, 4.4 * size)
+		c.draw_line(at + side * s * 2.6 * size, foot, legs, 3.2 * size)
+
+
+# a piece of clothing over the shoulders, rounded under the same light
+static func _panel(c: ShapeBatch, at: Vector2, f: Vector2, half: Vector2, col: Color, ink := 0.0) -> void:
+	c.rigid(hash(["panel", half, col, ink]), at, f, _build_panel.bind(half, col, ink), true)
+
+
+static func _build_panel(b: ShapeBatch, f: Vector2, half: Vector2, col: Color, ink: float) -> void:
+	if ink > 0.0:
+		b.polygon(_oval(Vector2.ZERO, half.x + ink, half.y + ink, f), Form.INK)
+	Form.lump(b, Vector2.ZERO, half, f, col, col.darkened(0.1), 0.14, 0.36)
+
+
+# --- a crowd ---------------------------------------------------------------------
+# One of a crowd of dozens: the same person of a few hundred points, not a few
+# thousand, drawn once for each of EXTRA_STEPS in a stride and put down again.
+# Options: top, legs, skin, hair, scarf, stripes, cap (Color), arms (SIDE, READY
+# or UP), size.
+const EXTRA_STEPS := 6
+
+
+static func extra(b: ShapeBatch, at: Vector2, face: Vector2, key: int, stride := -1.0, o := {}) -> void:
+	var step := posmod(int(stride / TAU * float(EXTRA_STEPS)), EXTRA_STEPS) if stride >= 0.0 else -1
+	b.rigid(hash(["extra", key, step, o, Shade.light]), at, face, _build_one.bind(key, step, o), true)
+
+
+static func _build_one(b: ShapeBatch, f: Vector2, key: int, step: int, o: Dictionary) -> void:
+	var k := absi(key)
+	var full := {"top": TOPS[k % TOPS.size()], "legs": LEGS[(k / 3) % LEGS.size()], "skin": skin_for(k), "hair": hair_for(k)}
+	full.merge(o, true)
+	build_extra(b, f, TAU * (float(step) + 0.5) / float(EXTRA_STEPS) if step >= 0 else -1.0, full)
+
+
+static func build_extra(b: ShapeBatch, f: Vector2, stride: float, o: Dictionary) -> void:
+	var z := float(o.get("size", 1.0))
+	var sd := f.orthogonal()
+	var top: Color = o["top"]
+	var arms := int(o.get("arms", Arms.SIDE))
+	var sw := sin(stride) if stride >= 0.0 else 0.0
+	b.polygon(Things.oval(Shade.light * 6.0 * z, Vector2(8.0, 12.5) * z, f, 10), Color(0.04, 0.05, 0.07, 0.24))
+	for s: float in [-1.0, 1.0]:
+		# a leg and its shoe, and the arm that swings against it
+		var hip := sd * s * 4.4 * z
+		var foot := hip + f * (sw * s * 7.0 + 1.0) * z
+		b.polygon(Things.oval(foot + f * 3.4 * z, Vector2(5.0, 3.4) * z, f, 8), Form.INK)
+		b.line(hip, foot + f * 2.0 * z, o["legs"], 5.2 * z)
+		var shoulder := sd * s * 9.4 * z
+		var hand := shoulder + (f * (-sw * s * 7.0) + sd * s * 1.2) * z
+		if arms == Arms.UP:
+			hand = (f * 7.0 + sd * s * 14.5) * z
+		elif arms == Arms.READY:
+			hand = (f * 10.0 + sd * s * 6.0) * z
+		b.line(shoulder, hand, Form.INK, 5.0 * z + 2.0)
+		b.polygon(Things.oval(hand, Vector2.ONE * (2.6 * z + 0.9), f, 8), Form.INK)
+		b.line(shoulder, hand, top.darkened(0.12), 5.0 * z)
+		b.polygon(Things.oval(hand, Vector2(2.6, 2.6) * z, f, 8), o["skin"])
+	_round(b, Vector2.ZERO, Vector2(7.2, 11.6) * z, f, top, 14)
+	if o.has("stripes"):
+		for y: float in [-0.74, -0.25, 0.25, 0.74]:
+			var deep := 7.0 * sqrt(1.0 - y * y) * z
+			b.line(sd * 11.6 * y * z - f * deep, sd * 11.6 * y * z + f * deep, o["stripes"], 2.8 * z)
+	if o.has("scarf"):
+		# round the neck, its end over one shoulder
+		b.line((f + sd * 5.0) * z, (sd * 7.4 - f * 7.6) * z, Form.INK, 3.4 * z + 1.4)
+		b.line((f + sd * 5.0) * z, (sd * 7.2 - f * 7.0) * z, o["scarf"], 3.4 * z)
+		_round(b, f * 1.4 * z, Vector2(5.8, 7.6) * z, f, o["scarf"], 10)
+	_round(b, f * 1.6 * z, Vector2(6.0, 5.8) * z, f, o["skin"], 12)
+	if o.has("cap"):
+		b.polygon(Things.oval(f * 6.0 * z, Vector2(4.6, 5.2) * z, f, 8), Form.INK)
+		_round(b, f * 0.8 * z, Vector2(5.8, 5.9) * z, f, o["cap"], 12)
+	else:
+		_round(b, f * 0.2 * z, Vector2(5.4, 5.7) * z, f, o["hair"], 12, 0.0)
+
+
+# an oval with ink round it, paler toward the light and darker away from it
+static func _round(b: ShapeBatch, at: Vector2, half: Vector2, f: Vector2, col: Color, n: int, ink := 0.9) -> void:
+	if ink > 0.0:
+		b.polygon(Things.oval(at, half + Vector2(ink, ink), f, n), Form.INK)
+	var pts := Things.oval(at, half, f, n)
+	var cols := PackedColorArray()
+	for q: Vector2 in pts:
+		var lit := (q - at).normalized().dot(Form.LIGHT)
+		cols.append(col.lightened(0.20 * lit) if lit > 0.0 else col.darkened(-0.34 * lit))
+	b.shaded(pts, cols)
