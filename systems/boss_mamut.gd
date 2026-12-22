@@ -24,6 +24,7 @@ extends RefCounted
 #   him: a happy trumpet, a fountain from his trunk with a rainbow in it, and
 #   your human walks on.
 
+const Form := preload("res://entities/form.gd")
 const NpcFigure := preload("res://entities/npc_figure.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const EventFeed := preload("res://hud/event_feed.gd")
@@ -1525,62 +1526,34 @@ func draw_mamut(b: ShapeBatch, t: float) -> void:
 	var flashes_on := true if _gm == null else bool(_gm.flashes)
 	var hit_f := flash if flashes_on else 0.0
 	var stone := STONE.lerp(Color.WHITE, hit_f * 0.5)
+	# his coat, feet and head are the same from frame to frame: drawn once a
+	# facing, and again only while a hit lights him
+	var lit := snappedf(hit_f, 0.125)
+	var skin_col := STONE.lerp(Color.WHITE, lit * 0.5)
 	# legs: the stone columns he stands on, seen from above as feet
 	if not sat and not in_lake:
 		for k in range(4):
 			var lp := c + LEG_OFFSETS[k].rotated(f.angle() - PI * 0.5)
 			if state in [State.PROWL, State.RETREAT, State.CHARGE]:
 				lp += f * sin(t * 6.0 + float(k) * 1.7) * 4.0
-			b.circle(lp, LEG_RADIUS, STONE_DARK)
-			b.circle(lp - Shade.light * 2.0, LEG_RADIUS - 4.0, stone.darkened(0.12))
-			for n in range(3):
-				var toe := lp + f * 14.0 + s * (float(n) - 1.0) * 7.0
-				b.circle(toe, 3.2, TUSK_DARK)
-	# the body from above: long, the hair's ragged edge all round it, the
-	# shoulders a hump behind the head, ribs of carved hair running out from
-	# the spine to the flanks
+			b.rigid(hash(["mamut foot", lit]), lp, f, _build_foot.bind(skin_col), true)
+	# the body from above: long, a coat of carved locks hanging off it all
+	# round, the shoulders a hump behind the head
 	var body_c := c - f * 10.0
 	if sat:
 		body_c = c - f * 22.0
 	# the tail: a short rope of stone with a tuft, out past the rump
 	var tail_sw := sin(t * 2.2) * (6.0 if awake else 0.0)
-	var tail0 := body_c - f * 62.0
-	var tail1 := tail0 - f * 22.0 + s * tail_sw
-	b.capsule(tail0, tail1, 5.0, STONE_DARK)
-	b.circle(tail1 - f * 3.0, 7.0, FUR.darkened(0.25))
-	# the outline: an egg, broad across the shoulder hump and narrowing to the
-	# rump, its edge the carved locks of hair hanging down the flanks
-	var rim := PackedVector2Array()
-	var rim_in := PackedVector2Array()
-	for i in range(36):
-		var a := float(i) * TAU / 36.0
-		var fwd := cos(a)
-		var wide := 1.0 + 0.16 * fwd           # broad at the front, narrow behind
-		var lock := 0.10 if i % 2 == 0 else -0.02
-		var rr := 1.0 + lock * (1.0 - 0.6 * maxf(0.0, fwd))
-		var e := f * fwd * 70.0 * rr + s * sin(a) * 54.0 * wide * rr
-		rim.append(body_c + e)
-		rim_in.append(body_c + e * 0.90)
-	b.polygon(rim, STONE_DARK)
-	b.polygon(rim_in, stone)
-	# the saddle of the back in shade, the hump over the shoulders in light
-	b.polygon(_ellipse(body_c - f * 26.0, f, 34.0, 36.0, 16), stone.darkened(0.10))
-	b.polygon(_ellipse(body_c + f * 22.0 - Shade.light * 4.0, f, 34.0, 38.0, 18), STONE_LIT.lerp(stone, 0.40))
-	b.polygon(_ellipse(body_c + f * 26.0 - Shade.light * 6.0, f, 16.0, 18.0, 12), STONE_LIT.lerp(stone, 0.10))
-	# the hair: carved locks falling from the spine, swept back and out down
-	# the flanks, the way the statue's coat hangs
-	# the back stays smooth; the hair shows where it falls over the flanks
-	for j in range(9):
-		var a := 0.55 + float(j) * 0.27      # from the shoulder round to the rump
-		for sd: float in [-1.0, 1.0]:
-			var dir := f * cos(a) + s * sd * sin(a)
-			var wide := 1.0 + 0.16 * cos(a)
-			var edge := body_c + f * cos(a) * 70.0 + s * sd * sin(a) * 54.0 * wide
-			var root := body_c + (edge - body_c) * 0.62
-			var hang := (edge - root) - f * 9.0
-			b.capsule(root, root + hang, 3.4, FUR)
-			b.capsule(root - dir * 2.0, root + hang * 0.55 - dir * 2.0, 1.6, STONE_LIT.lerp(stone, 0.5))
-	b.line(body_c - f * 50.0, body_c + f * 40.0, STONE_LIT.lerp(stone, 0.45), 3.0)
+	var tail0 := body_c - f * 58.0
+	var tail1 := tail0 - f * 28.0 + s * tail_sw
+	var rope := [[tail0, 7.0, stone, STONE_DARK], [tail0.lerp(tail1, 0.5), 5.4, stone, STONE_DARK], [tail1, 4.0, FUR, STONE_DARK]]
+	for k in range(3):
+		Form.lock(b, tail1 + f * 5.0, (-f + s * (float(k) - 1.0) * 0.4).normalized(), 24.0, 12.0, Form.INK)
+	Form.outline(b, rope, 1.6)
+	Form.tube(b, rope)
+	for k: int in [0, 2, 1]:
+		Form.tress(b, tail1 + f * 3.0, (-f + s * (float(k) - 1.0) * 0.4).normalized(), 19.0, 8.0, FUR, STONE_DARK)
+	b.rigid(hash(["mamut coat", lit]), body_c, f, _build_coat.bind(skin_col))
 	# wading: the lake round his flanks, his feet under it, a ring of foam
 	if in_lake:
 		var wcol := Color(WATER.r, WATER.g, WATER.b, 0.62)
@@ -1604,15 +1577,12 @@ func draw_mamut(b: ShapeBatch, t: float) -> void:
 		head = c + f * 34.0
 	var ear_w := sin(ear_t * 30.0) * 4.0 if ear_t > 0.0 else 0.0
 	for sd: float in [-1.0, 1.0]:
-		b.circle(head + s * sd * (30.0 + ear_w * sd) - f * 10.0, 12.0, STONE_DARK)
-		b.circle(head + s * sd * (29.0 + ear_w * sd) - f * 10.0, 9.0, FUR)
-	b.circle(head, 35.0, STONE_DARK)
-	b.circle(head, 32.0, stone.darkened(0.03))
-	b.circle(head - f * 8.0 - Shade.light * 4.0, 20.0, STONE_LIT.lerp(stone, 0.3))
-	b.circle(head - f * 12.0 - Shade.light * 5.0, 9.0, STONE_LIT.lightened(0.08))
-	for j in range(6):
-		var a := f.angle() + PI + (float(j) - 2.5) * 0.42
-		b.line(head + Vector2.from_angle(a) * 12.0, head + Vector2.from_angle(a) * 30.0, FUR, 1.8)
+		# small ears, flat to the head
+		var ear := head + s * sd * (31.0 + ear_w * sd) - f * 12.0
+		var ax := (-f + s * sd * 0.5).normalized()
+		Form.dome(b, ear, Vector2(16.0, 9.0), ax, stone.darkened(0.08), STONE_DARK, 1.8)
+		Form.dome(b, ear + s * sd * 1.0, Vector2(10.0, 4.6), ax, FUR.darkened(0.22), FUR.darkened(0.30), 0.0, 0.05)
+	b.rigid(hash(["mamut head", lit]), head, f, _build_head.bind(skin_col))
 	# the eyes, on the sides of the head under a heavy carved brow that
 	# frowns down toward the trunk while he is awake; red when he is enraged
 	var eye_col := EYE_RED if enraged and hp > 0.0 else EYE_AMBER
@@ -1622,53 +1592,134 @@ func draw_mamut(b: ShapeBatch, t: float) -> void:
 		if awake and state != State.SAT:
 			if enraged and hp > 0.0:
 				b.glow(ep, 13.0, Color(EYE_RED.r, EYE_RED.g, EYE_RED.b, 0.45))
-			b.circle(ep, 5.4, Color(0.12, 0.08, 0.06))
-			b.circle(ep, 3.6, eye_col.lerp(Color.WHITE, 0.2 * sin(t * 6.0)))
-			b.circle(ep + f * 1.2, 1.5, Color(0.10, 0.06, 0.04))
+			b.circle(ep, 6.4, Form.INK)
+			b.circle(ep, 4.6, eye_col.lerp(Color.WHITE, 0.2 * sin(t * 6.0)))
+			b.circle(ep + f * 1.4, 1.9, Color(0.10, 0.06, 0.04))
 		else:
 			# closed: asleep as a statue, or content
 			b.line(ep - f * 4.0, ep + f * 4.0, Color(0.30, 0.20, 0.15), 2.0)
 		if glare:
 			var bw := 4.6 if enraged else 3.6
 			b.capsule(ep + s * sd * -10.0 + f * 2.0, ep + s * sd * 8.0 - f * 8.0, bw, STONE_DARK.darkened(0.15))
-	# the tusks: out of the face they sweep forward, then curl outward and back
-	# round into spirals that taper to points, the Ciutadella's great loops
-	for sd: float in [-1.0, 1.0]:
-		var tp := head + f * 22.0 + s * sd * 12.0
-		# each curls outward, staying on its own side of the trunk
-		var ang := f.angle() - sd * 0.12
-		var pts := PackedVector2Array([tp])
-		for j in range(13):
-			tp += Vector2.from_angle(ang) * (10.5 - float(j) * 0.4)
-			ang -= sd * 0.30
-			pts.append(tp)
-		for j in range(pts.size() - 1):
-			var w := lerpf(8.0, 1.4, float(j) / float(pts.size() - 2))
-			b.capsule(pts[j], pts[j + 1], w + 1.8, TUSK_DARK)
-		for j in range(pts.size() - 1):
-			var w := lerpf(8.0, 1.4, float(j) / float(pts.size() - 2))
-			b.capsule(pts[j], pts[j + 1], w, TUSK)
 	# the trunk: a tapering chain from the face to the tip
 	var tip := trunk_tip() + lift
-	var root := head + f * 26.0
+	var root := head + f * 24.0
 	var mid := root.lerp(tip, 0.5) + s * trunk_sweep * 14.0 - f * trunk_lift * 10.0
-	for i in range(9):
-		var u := float(i) / 8.0
-		var p := root.lerp(mid, u).lerp(mid.lerp(tip, u), u)
-		var r := lerpf(13.0, 6.0, u)
-		b.circle(p + Shade.light * 1.5, r, STONE_DARK)
-		b.circle(p, r - 1.5, stone.darkened(0.04))
-		if i % 2 == 1:
-			# the wrinkles ringing the trunk
-			var dn := (root.lerp(mid, u + 0.06).lerp(mid.lerp(tip, u + 0.06), u + 0.06) - p).normalized().orthogonal()
-			b.line(p - dn * (r - 2.0), p + dn * (r - 2.0), FUR, 1.6)
-	b.circle(tip, 6.5, stone.darkened(0.25))
+	var trunk: Array = [[root - f * 9.0, 4.0, stone, FUR], [root - f * 6.0, 11.0, stone, FUR.darkened(0.1)]]
+	for i in range(15):
+		var u := float(i) / 14.0
+		trunk.append([root.lerp(mid, u).lerp(mid.lerp(tip, u), u), lerpf(14.0, 6.6, u) + (0.7 if i % 2 == 0 else -0.5), stone, FUR.darkened(0.1)])
+	Form.outline(b, trunk, 1.8)
+	Form.tube(b, trunk, 0.2, 0.42)
+	for i in range(4, 16):
+		# the wrinkles ringing it, bowed toward the tip
+		var at_i: Vector2 = trunk[i][0]
+		var along: Vector2 = ((trunk[i + 1][0] as Vector2) - (trunk[i - 1][0] as Vector2)).normalized()
+		var w := along.orthogonal() * (float(trunk[i][1]) - 1.6)
+		b.line(at_i - w, at_i + along * 2.0, FUR.darkened(0.16), 1.3)
+		b.line(at_i + along * 2.0, at_i + w, FUR.darkened(0.16), 1.3)
+	Form.dome(b, tip, Vector2(6.8, 7.4), (tip - mid).normalized(), stone.darkened(0.12), STONE_DARK, 1.6)
 	b.circle(tip, 3.0, Color(0.22, 0.20, 0.18))
 	if state == State.STUNNED or state == State.SAT:
 		for i in range(4):
 			var a := t * 3.0 + float(i) * TAU / 4.0
 			var sp := head + Vector2(cos(a) * 34.0, sin(a) * 14.0) - Vector2(0.0, 44.0)
 			b.circle(sp, 4.0, Color(1.0, 0.92, 0.40))
+
+
+static func _build_foot(b: ShapeBatch, f: Vector2, stone: Color) -> void:
+	for n in range(3):
+		Form.dome(b, f * 17.0 + f.orthogonal() * (float(n) - 1.0) * 9.0, Vector2(5.0, 4.4), f, TUSK.darkened(0.12), TUSK_DARK, 1.4)
+	Form.dome(b, Vector2.ZERO, Vector2(LEG_RADIUS, LEG_RADIUS), f, stone.darkened(0.16), STONE_DARK, 1.8, 0.1)
+
+
+# his head round the origin: the tusks out from under it, the dome, the hair
+static func _build_head(b: ShapeBatch, f: Vector2, stone: Color) -> void:
+	var s := f.orthogonal()
+	# the tusks: out of the face they sweep forward, then curl outward and back
+	# round into spirals that taper to points, the Ciutadella's great loops
+	for sd: float in [-1.0, 1.0]:
+		var tp := f * 20.0 + s * sd * 12.0
+		# each curls outward, staying on its own side of the trunk
+		var ang := f.angle() - sd * 0.12
+		var ivory: Array = [[tp, 8.6, TUSK.darkened(0.18), TUSK_DARK]]
+		for j in range(14):
+			tp += Vector2.from_angle(ang) * (10.5 - float(j) * 0.4)
+			ang -= sd * 0.30
+			ivory.append([tp, lerpf(8.4, 1.2, float(j) / 13.0), TUSK, TUSK.lerp(TUSK_DARK, 0.45)])
+		ivory.append([tp + Vector2.from_angle(ang) * 5.0, 0.0, TUSK, TUSK])
+		Form.outline(b, ivory, 1.8)
+		Form.tube(b, ivory, 0.2, 0.4)
+		# the socket it grows from
+		Form.dome(b, f * 23.0 + s * sd * 12.5, Vector2(8.0, 11.0), f, stone.darkened(0.06), STONE_DARK, 0.0, 0.1, 0.35)
+	Form.dome(b, Vector2.ZERO, Vector2(35.0, 33.0), f, stone, STONE_DARK)
+	# the domed crown, and the topknot falling from it, back and to the sides
+	Form.dome(b, -f * 9.0, Vector2(18.0, 19.0), f, STONE_LIT.lerp(stone, 0.45), stone, 0.0, 0.16, 0.2)
+	for j in range(9):
+		var a := f.angle() + PI + (float(j if j % 2 == 0 else 8 - j) - 4.0) * 0.36
+		var d := Vector2.from_angle(a)
+		Form.tress(b, -f * 5.0 + d * 5.0, d, 27.0 + 4.0 * float(j % 3), 11.0, STONE_LIT.lerp(stone, 0.4), FUR, 3.0 * (float(j % 3) - 1.0))
+
+
+# a hank of hair, wide to the last and blunt at the end
+static func _hank(root: Vector2, way: Vector2, length: float, w: float, bend: float) -> PackedVector2Array:
+	var sd := way.orthogonal()
+	var mid := root + way * length * 0.5 + sd * bend * 0.3
+	var low := root + way * length * 0.86 + sd * bend * 0.8
+	return PackedVector2Array([root - sd * w * 0.4, mid - sd * w * 0.5, low - sd * w * 0.34, root + way * length + sd * bend,
+		low + sd * w * 0.34, mid + sd * w * 0.5, root + sd * w * 0.4])
+
+
+# His back and its coat, round the origin and facing `f`: smooth over the spine,
+# breaking into long carved locks down the flanks and off the rump, two deep.
+# A lock in front lies over the one behind, so they go on from the rump up.
+static func _build_coat(b: ShapeBatch, f: Vector2, stone: Color) -> void:
+	var s := f.orthogonal()
+	var rim := func(a: float) -> Vector2: return f * cos(a) * 70.0 + s * sin(a) * 54.0 * (1.0 + 0.16 * cos(a))
+	var rows: Array = []
+	for i in range(19):
+		var a := PI * (1.0 - float(i) / 18.0)
+		rows.append([f * cos(a) * 70.0, sin(a) * 54.0 * (1.0 + 0.16 * cos(a)), stone, stone.lerp(STONE_DARK, 0.55)])
+	# hair hangs in hanks: long, narrow, no two alike, each splitting at its end
+	var hang: Array = []        # [root, way, length, width, bend], rump first
+	for k in range(17):
+		var a := PI - 0.06 - float(k) * 0.158
+		for sd: float in [-1.0, 1.0]:
+			var edge: Vector2 = rim.call(a * sd)
+			var h := absf(sin(float(k) * 2.3 + sd * 0.7))
+			# it ends a little out past his outline, further round toward the rump
+			var root := edge * 0.74
+			var end: Vector2 = (rim.call(minf(PI, a + 0.30 * sin(a)) * sd) as Vector2) * (1.07 + 0.08 * h)
+			hang.append([root, (end - root).normalized(), root.distance_to(end), 17.0 + 3.0 * h, -sd * (1.0 + 4.0 * h)])
+	for h: Array in hang:
+		b.polygon(_hank(h[0], h[1], float(h[2]) + 1.8, float(h[3]) + 3.6, h[4]), Form.INK)
+	Form.outline(b, rows, 1.8)
+	Form.tube(b, rows, 0.2, 0.42)
+	for h: Array in hang:
+		var way: Vector2 = h[1]
+		var sun := way.dot(Form.LIGHT)
+		var skin := stone.lightened(0.08 * sun) if sun > 0.0 else stone.darkened(-0.26 * sun)
+		var end := FUR.lightened(0.10 * sun) if sun > 0.0 else FUR.darkened(-0.30 * sun)
+		var pts := _hank(h[0], way, h[2], h[3], h[4])
+		b.shaded(pts, PackedColorArray([skin, skin.lerp(end, 0.7), end.darkened(0.06), end.darkened(0.1), end.darkened(0.06), skin.lerp(end, 0.7), skin]))
+		# two strands cut into each hank, following its bend
+		var sw := way.orthogonal() * float(h[3])
+		var tip: Vector2 = (h[0] as Vector2) + way * float(h[2]) * 0.94 + way.orthogonal() * float(h[4]) * 0.8
+		b.line((h[0] as Vector2) + sw * 0.22, tip, end.darkened(0.26), 1.3)
+		b.line((h[0] as Vector2) - sw * 0.2, tip.lerp(h[0], 0.25) - sw * 0.1, skin.lightened(0.16), 1.1)
+	# up on the back the coat lies flat: strokes combed from the spine
+	for k in range(34):
+		var a := PI - 0.10 - float(k / 2) * 0.15
+		var sd := 1.0 if k % 2 == 0 else -1.0
+		var edge: Vector2 = rim.call(a * sd)
+		var h := fposmod(sin(float(k) * 12.9898) * 43758.5, 1.0)
+		var from := edge * (0.26 + 0.26 * h)
+		var way := (edge.normalized() - f * 0.9).normalized()
+		var to := from + way * (16.0 + 10.0 * h) - way.orthogonal() * sd * 3.0
+		b.line(from, to, FUR.lerp(stone, 0.25), 1.6)
+		b.line(from + Vector2(-1.2, -1.2), to + Vector2(-1.2, -1.2), STONE_LIT.lerp(stone, 0.35), 1.2)
+	# the hump over the shoulders, with the light on it
+	Form.dome(b, f * 24.0, Vector2(32.0, 36.0), f, STONE_LIT.lerp(stone, 0.55), stone, 0.0, 0.14, 0.16)
 
 
 # the leash's grip on his legs during the last stand, the rings of his

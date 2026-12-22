@@ -8,6 +8,7 @@ extends RefCounted
 # bind, leash trip). No separate charge — the mammoth owns that.
 
 const LevelBuild := preload("res://world/level_build.gd")
+const Form := preload("res://entities/form.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const EventFeed := preload("res://hud/event_feed.gd")
 const Kit := preload("res://hud/ui_kit.gd")
@@ -1875,28 +1876,34 @@ static func draw_salamander(b: ShapeBatch, at: Vector2, f: Vector2, t: float, o:
 		var hip: Vector2 = x * Vector2(24.0 if front else -22.0, sd * 14.0 + wave * sin(phase - (24.0 if front else -22.0) * 0.05))
 		var out: Vector2 = (foot - hip).normalized()
 		var elbow := hip.lerp(foot, 0.55) + out.orthogonal() * sd * (-5.0 if front else 5.0)
-		b.capsule(hip, elbow, 9.4, INK)
-		b.capsule(elbow, foot, 8.4, INK)
-		b.circle(foot, 12.4, INK)
-		var toe_dir := (out + f * 0.8).normalized()
-		for n2 in range(4):
-			var td := toe_dir.rotated((float(n2) - 1.5) * 0.5)
-			b.capsule(foot + td * 9.0, foot + td * 17.0, 4.2, INK)
-		b.capsule(hip, elbow, 7.4, TILE_BLUE)
-		b.capsule(elbow, foot, 6.4, TILE_CYAN)
-		b.circle(foot, 10.4, TILE_BLUE)
-		for n2 in range(4):
-			var td := toe_dir.rotated((float(n2) - 1.5) * 0.5)
-			b.capsule(foot + td * 9.0, foot + td * 17.0, 2.5, TILE_BLUE if n2 % 2 == 0 else TILE_CYAN)
-		_shard(b, hip.lerp(elbow, 0.55), out, 5.4, 4.6, TILE_YELLOW.lerp(Color.WHITE, white * 0.5), float(k))
-		_shard(b, elbow.lerp(foot, 0.5), out, 4.4, 4.0, TILE_BLUE.lerp(Color.WHITE, white * 0.5), float(k) + 3.0)
-		_shard(b, foot - out * 1.0, out, 5.6, 5.6, (TILE_ORANGE if front else TILE_GREEN).lerp(Color.WHITE, white * 0.5), float(k) + 7.0)
+		var limb := [[hip, 10.6, GROUT, GROUT], [hip.lerp(elbow, 0.6), 9.6, GROUT, GROUT], [elbow, 8.4, GROUT, GROUT], [foot, 7.4, GROUT, GROUT]]
+		limb = Form.smooth(limb, 2)
+		# the foot is drawn once for each way it points, and its ink goes under
+		var splay := snappedf(out.angle_to((out + f * 0.8).normalized()), 0.1)
+		var hot := snappedf(white, 0.25)
+		Form.outline(b, limb, 2.2)
+		Form.tube(b, limb, 0.1, 0.4)
+		# broken tile down the limb, two across, and a flower of it on the foot
+		for m in range(limb.size() - 1):
+			var c0: Vector2 = limb[m][0]
+			var c1: Vector2 = limb[m + 1][0]
+			var w0 := (c1 - c0).normalized().orthogonal()
+			for lr: float in [-1.0, 1.0]:
+				var hk := _hash(float(m) + float(k) * 9.0, lr)
+				var tc := TILE_BLUE if hk < 0.4 else (TILE_CYAN if hk < 0.7 else (TILE_YELLOW if hk < 0.88 else TILE_GREEN))
+				var sun := w0.dot(Form.LIGHT) * lr
+				tc = tc.lightened(0.14 * sun) if sun > 0.0 else tc.darkened(-0.34 * sun)
+				b.quad(c0.lerp(c1, 0.07) + w0 * lr * 0.8, c0.lerp(c1, 0.93) + w0 * lr * 0.8, c0.lerp(c1, 0.93) + w0 * lr * float(limb[m + 1][1]) * 0.92,
+					c0.lerp(c1, 0.07) + w0 * lr * float(limb[m][1]) * 0.92, tc.lerp(Color.WHITE, white * 0.5))
+		b.rigid(hash(["drac foot", splay, front, hot]), foot, out, _build_foot.bind(splay, front, hot), true)
 
 	# the skin: ink round it, mortar, then the tile
 	_strip(b, pts, nrm, rad, 2.8, Vector2.ZERO, INK)
 	b.circle(pts[0], rad[0] + 2.8, INK)
+	b.circle(pts[n - 1], rad[n - 1] + 2.8, INK)
 	_strip(b, pts, nrm, rad, 0.0, Vector2.ZERO, GROUT)
-	b.circle(pts[0], rad[0], GROUT)
+	b.circle(pts[0], rad[0], TILE_YELLOW.darkened(0.08).lerp(Color.WHITE, white * 0.55))
+	b.circle(pts[n - 1], rad[n - 1], TILE_CYAN)
 	for i in range(n - 1):
 		var r0 := rad[i]
 		var r1 := rad[i + 1]
@@ -1923,6 +1930,9 @@ static func draw_salamander(b: ShapeBatch, at: Vector2, f: Vector2, t: float, o:
 			var lit := nrm[i].dot(-Shade.light) * mid
 			col = col.lightened(0.16 * lit) if lit > 0.0 else col.darkened(-0.22 * lit)
 			b.quad(q0, q1, q2, q3, col.lerp(Color.WHITE, white * 0.55))
+	# the round of him: the flank away from the light in shade, and the glaze
+	# shining along the other
+	_round(b, pts, nrm, rad)
 	# the crest: a bright boss on every other joint of his back, and raised,
 	# a spine either side of it, swept back, quivering
 	if bristle > 0.0:
@@ -1937,8 +1947,7 @@ static func draw_salamander(b: ShapeBatch, at: Vector2, f: Vector2, t: float, o:
 				b.polygon(PackedVector2Array([base + tn * 4.6, tip, base - tn * 2.8]), TILE_ORANGE.lerp(Color.WHITE, white * 0.5))
 				b.line(base + tn * 1.0, tip.lerp(base, 0.3), TILE_YELLOW, 1.4)
 	for i in range(3, BODY_N + 4, 2):
-		b.circle(pts[i], 3.6, INK)
-		b.circle(pts[i] - Shade.light * 0.8, 2.6, TILE_WHITE)
+		Form.dome(b, pts[i], Vector2(3.6, 3.6), Vector2.UP, TILE_WHITE, TILE_WHITE.darkened(0.2), 1.3, 0.1, 0.4)
 	# the glaze catches the sun here and there
 	for k in range(5):
 		var gi := 2 + k * 4
@@ -2039,6 +2048,37 @@ static func _shard(b: ShapeBatch, at: Vector2, along: Vector2, hl: float, hw: fl
 	var a := along.rotated((h - 0.5) * 0.7) * hl
 	var w := along.orthogonal().rotated((h - 0.5) * 0.5) * hw
 	b.quad(at - a - w * 0.8, at + a - w, at + a * 0.8 + w, at - a + w * 0.9, col)
+
+
+static func _build_foot(b: ShapeBatch, out: Vector2, splay: float, front: bool, white: float) -> void:
+	b.circle(Vector2.ZERO, 12.4, INK)
+	for pass_i in range(2):
+		for k in range(4):
+			var td := out.rotated(splay + (float(k) - 1.5) * 0.5)
+			if pass_i == 0:
+				b.capsule(td * 9.0, td * 17.0, 4.6, INK)
+				continue
+			var tc := (TILE_BLUE if k % 2 == 0 else TILE_CYAN).lerp(Color.WHITE, white * 0.5)
+			Form.tube(b, [[td * 5.0, 3.0, tc, tc], [td * 17.0, 3.2, tc, tc], [td * 20.0, 0.6, tc, tc]], 0.25, 0.4)
+	Form.dome(b, Vector2.ZERO, Vector2(10.4, 10.4), out, TILE_BLUE.lerp(Color.WHITE, white * 0.5), TILE_BLUE.darkened(0.2), 0.0, 0.2, 0.4)
+	for k in range(5):
+		var pd := out.rotated(TAU * float(k) / 5.0)
+		_shard(b, pd * 5.4, pd, 2.9, 2.4, (TILE_ORANGE if front else TILE_GREEN).lerp(Color.WHITE, white * 0.5), float(k))
+	b.circle(Vector2.ZERO, 2.0, TILE_YELLOW)
+
+
+# light and shade laid over the tile, so his back is a barrel and not a mat
+static func _round(b: ShapeBatch, pts: PackedVector2Array, nrm: PackedVector2Array, rad: PackedFloat32Array) -> void:
+	const ACROSS := [-1.0, -0.84, -0.5, 0.0, 0.5, 0.84, 1.0]
+	var out := PackedVector2Array()
+	var cols := PackedColorArray()
+	for i in range(pts.size()):
+		var toward := nrm[i].dot(Form.LIGHT) * 0.75
+		for x: float in ACROSS:
+			out.append(pts[i] + nrm[i] * rad[i] * x)
+			var lit := x * toward + sqrt(maxf(0.0, 1.0 - x * x)) * 0.8
+			cols.append(Color(1.0, 0.98, 0.90, minf(0.34, (lit - 0.86) * 1.5)) if lit > 0.86 else Color(0.03, 0.05, 0.16, minf(0.52, (0.86 - lit) * 0.62)))
+	b.grid(out, ACROSS.size(), cols)
 
 
 # a ribbon along the spine, `grow` wider than his girth, moved by `off`

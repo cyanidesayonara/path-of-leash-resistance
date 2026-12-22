@@ -25,6 +25,7 @@ extends RefCounted
 #   wobbles, slides down, and a bark on her nose settles her.
 
 const Form := preload("res://entities/form.gd")
+const Things := preload("res://entities/things.gd")
 const NpcFigure := preload("res://entities/npc_figure.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const EventFeed := preload("res://hud/event_feed.gd")
@@ -1507,78 +1508,58 @@ func _draw_lioness(b: ShapeBatch, t: float) -> void:
 		b.rect(cap, STONE_DARK)
 		b.rect(cap.grow(-2.5), STONE.darkened(0.10))
 		b.rect(cap.grow(-9.0), STONE.darkened(0.22))
+	# what does not change from frame to frame is drawn once a facing, at each
+	# size, and again only while a hit lights her
+	var lit := snappedf(flash if _flashes_on() else 0.0, 0.125)
+	var zs := snappedf(sc, 0.02)
+	var skin := STONE.lerp(Color.WHITE, lit * 0.5)
 	var walking := state in [State.STALK, State.RETREAT, State.BOUND]
 	# the tail: a carved rope with a leaf for a tuft, curling over her back
 	var tp := c - f * 50.0 * sc
 	var ta := f.angle() + PI
 	var sway := sin(t * 2.2) * 0.10 if awake else 0.0
+	var rope: Array = [[tp, 5.4 * sc, stone, STONE_DARK]]
 	for i in range(8):
-		var nx := tp + Vector2.from_angle(ta) * 8.0 * sc
-		b.capsule(tp, nx, (4.6 - float(i) * 0.2) * sc, STONE_DARK)
-		b.capsule(tp, nx, (3.0 - float(i) * 0.15) * sc, stone)
+		tp += Vector2.from_angle(ta) * 8.0 * sc
 		ta += 0.26 + sway
-		tp = nx
-	b.circle(tp, 8.0 * sc, STONE_DARK)
-	b.circle(tp, 6.0 * sc, stone.darkened(0.06))
-	# the paws, under the body; the raking one swings out in front
+		rope.append([tp, (5.0 - float(i) * 0.22) * sc, stone, STONE_DARK])
+	Form.outline(b, rope, 1.6 * sc)
+	Form.tube(b, rope)
+	var leaf := Vector2.from_angle(ta)
+	for k: float in [-0.36, 0.36, 0.0]:
+		Form.lock(b, tp - leaf * 6.0 * sc, leaf.rotated(k), 24.0 * sc, 15.0 * sc, Form.INK)
+	for k: float in [-0.36, 0.36, 0.0]:
+		Form.tress(b, tp - leaf * 4.0 * sc, leaf.rotated(k), 19.0 * sc, 11.0 * sc, stone, stone.darkened(0.14))
+	# the legs, out from under the body; the raking one swings out in front
 	for k in range(4):
 		var o := LEG_OFFSETS[k]
-		var lp := c + o.rotated(f.angle() - PI * 0.5) * sc
+		var off := o.rotated(f.angle() - PI * 0.5) * sc
+		var lp := c + off
+		var hip := c + off * 0.45
 		if walking:
 			lp += f * sin(t * 7.0 + (PI if k == 1 or k == 2 else 0.0)) * 8.0
 		if k >= 2 and rake_swing != 0.0 and (o.x < 0.0) == (rake_side < 0.0):
 			lp = c + f.rotated(rake_swing * 0.8) * 78.0
-			b.capsule(c + f * 22.0, lp, 11.0, STONE_DARK)
-			b.capsule(c + f * 22.0, lp, 8.5, stone)
-		b.circle(lp, LEG_RADIUS * sc, STONE_DARK)
-		b.circle(lp - Shade.light * 1.6, (LEG_RADIUS - 3.0) * sc, stone.darkened(0.08))
-		for n in range(3):
-			var toe := lp + f * 12.0 * sc + s * (float(n) - 1.0) * 6.5 * sc
-			b.circle(toe, 3.6 * sc, STONE_DARK)
-			b.circle(toe - f * 0.8, 2.4 * sc, STONE_LIT)
-	# haunches, ribs, shoulders: three blocks, as a mason would cut her
-	var spine: Array = [[-30.0, 36.0, 33.0], [0.0, 36.0, 27.0], [24.0, 32.0, 31.0]]
-	for sp: Array in spine:
-		b.polygon(_ellipse(c + f * float(sp[0]) * sc, f, float(sp[1]) * sc, float(sp[2]) * sc, 20), STONE_DARK)
-	for sp: Array in spine:
-		b.polygon(_ellipse(c + f * float(sp[0]) * sc, f, (float(sp[1]) - 2.5) * sc, (float(sp[2]) - 2.5) * sc, 20), stone)
-	for sp: Array in spine:
-		b.polygon(_ellipse(c + (f * float(sp[0]) - Shade.light * 5.0) * sc, f, float(sp[1]) * 0.62 * sc, float(sp[2]) * 0.58 * sc, 16), STONE_LIT.lerp(stone, 0.45))
-	# the carved hair: rows of shallow curls down her flanks, worn at the back
-	for j in range(6):
-		var along := (-34.0 + float(j) * 12.0) * sc
-		for sd: float in [-1.0, 1.0]:
-			var p0 := c + f * along + s * sd * 8.0 * sc
-			var p1 := p0 + s * sd * 13.0 * sc - f * 5.0 * sc
-			b.line(p0, p1, CARVE, 1.8)
-			b.line(p1, p1 + s * sd * 2.0 * sc + f * 6.0 * sc, CARVE, 1.8)
-	b.line(c - f * 46.0 * sc, c + f * 34.0 * sc, STONE_LIT, 3.5 * sc)
-	for cr: Array in [[-38.0, 10.0, -22.0, 20.0], [8.0, -20.0, 20.0, -10.0], [-10.0, -6.0, -4.0, -18.0]]:
-		b.line(c + (f * float(cr[0]) + s * float(cr[1])) * sc, c + (f * float(cr[2]) + s * float(cr[3])) * sc, Color(0.30, 0.27, 0.24, 0.7), 1.5)
+			hip = c + f * 22.0
+		var limb := [[hip, 15.0 * sc, stone, STONE_DARK], [hip.lerp(lp, 0.5), 13.0 * sc, stone, STONE_DARK], [lp, 11.0 * sc, stone, STONE_DARK]]
+		var paw := lp + f * 3.0 * sc
+		Form.outline(b, limb, 1.8 * sc)
+		Form.tube(b, limb, 0.12, 0.4)
+		b.rigid(hash(["lleona paw", lit, zs]), paw, f, _build_paw.bind(skin, zs), true)
+	# the muscle over hip and shoulder slides as she stalks
+	var roll := roundf(sin(t * 7.0) * 3.0) if walking else 0.0
+	b.rigid(hash(["lleona", lit, zs, roll]), c, f, _build_body.bind(skin, zs, roll), true)
 	# the head: round ears, a heavy brow, a blunt muzzle, and the ruff of stone
 	# curls that has the town arguing whether she is a lion
 	var hd := c + f * 46.0 * sc
-	for i in range(9):
-		var a := f.angle() + PI + (float(i) - 4.0) * 0.36
-		b.circle(hd + Vector2.from_angle(a) * 21.0 * sc, 8.0 * sc, STONE_DARK)
-		b.circle(hd + Vector2.from_angle(a) * 20.0 * sc, 6.0 * sc, stone.darkened(0.10))
-	for sd: float in [-1.0, 1.0]:
-		var ear := hd + (s * sd * 19.0 - f * 8.0) * sc
-		b.circle(ear, 8.0 * sc, STONE_DARK)
-		b.circle(ear, 5.5 * sc, stone)
-		b.circle(ear + f * sc, 2.8 * sc, CARVE)
-	b.circle(hd, 23.0 * sc, STONE_DARK)
-	b.circle(hd, 20.5 * sc, stone)
-	b.circle(hd - (f * 5.0 + Shade.light * 3.0) * sc, 12.0 * sc, STONE_LIT.lerp(stone, 0.3))
+	b.rigid(hash(["lleona head", lit, zs]), hd, f, _build_head.bind(skin, zs), true)
 	var roaring := (state == State.AWAKEN and act_t > AWAKEN_ROAR and act_t < AWAKEN_LEAP) or state == State.ENRAGE
 	if roaring:
 		b.polygon(_ellipse(hd + f * 24.0 * sc, f, 11.0 * sc, 13.0 * sc, 14), Color(0.16, 0.10, 0.09))
 		for sd: float in [-1.0, 1.0]:
 			b.line(hd + (f * 18.0 + s * sd * 7.0) * sc, hd + (f * 25.0 + s * sd * 6.0) * sc, STONE_LIT, 3.0)
 			b.line(hd + (f * 33.0 + s * sd * 6.0) * sc, hd + (f * 27.0 + s * sd * 5.0) * sc, STONE_LIT, 3.0)
-	for sd: float in [-1.0, 1.0]:
-		b.circle(hd + (f * 15.0 + s * sd * 6.0) * sc, 8.5 * sc, STONE_DARK)
-		b.circle(hd + (f * 15.0 + s * sd * 6.0) * sc, 7.0 * sc, stone.lightened(0.06))
+	b.rigid(hash(["lleona muzzle", lit, zs]), hd, f, _build_muzzle.bind(skin, zs), true)
 	var ns := hd + f * 20.0 * sc
 	b.polygon(PackedVector2Array([ns - s * 5.0 * sc, ns + s * 5.0 * sc, ns + f * 5.0 * sc]), Color(0.30, 0.24, 0.21))
 	for sd: float in [-1.0, 1.0]:
@@ -1595,7 +1576,7 @@ func _draw_lioness(b: ShapeBatch, t: float) -> void:
 			b.circle(ep + f * 0.8, 3.8 * sc, ec)
 			b.line(ep - s * 1.2 * sc + f * 0.8, ep + s * 1.2 * sc + f * 0.8, Color(0.10, 0.06, 0.04), 1.6)
 			# the brow comes down over the eye, so she glares
-			b.line(ep + (s * sd * 6.0 - f * 5.0) * sc, ep + (-s * sd * 5.0 - f * 1.0) * sc, STONE_DARK, 3.0 * sc)
+			b.line(ep + (s * sd * 6.0 - f * 5.0) * sc, ep + (-s * sd * 5.0 - f * 1.0) * sc, STONE_DARK.darkened(0.3), 4.4 * sc)
 		else:
 			b.line(ep - s * 4.0 * sc, ep + s * 4.0 * sc, Color(0.34, 0.28, 0.24), 2.0)
 	if weak() or state == State.SAT:
@@ -1608,6 +1589,79 @@ func _draw_lioness(b: ShapeBatch, t: float) -> void:
 		for sd: float in [-1.0, 1.0]:
 			b.circle(hp_ + Vector2(sd * 4.5, -3.0), 5.4, Color(1.0, 0.42, 0.56))
 		b.polygon(PackedVector2Array([hp_ + Vector2(-9.4, -1.0), hp_ + Vector2(9.4, -1.0), hp_ + Vector2(0.0, 10.0)]), Color(1.0, 0.42, 0.56))
+
+
+static func _build_paw(b: ShapeBatch, f: Vector2, stone: Color, sc: float) -> void:
+	var s := f.orthogonal()
+	b.polygon(Things.oval(Vector2.ZERO, Vector2(15.8, 14.8) * sc, f, 16), Form.INK)
+	for n in range(3):
+		Form.dome(b, (f * 11.0 + s * (float(n) - 1.0) * 7.6) * sc, Vector2(5.6, 4.6) * sc, f, STONE_LIT, stone.darkened(0.2), 1.6 * sc)
+	Form.dome(b, Vector2.ZERO, Vector2(13.0, 13.0) * sc, f, stone.lightened(0.04), stone.darkened(0.2), 0.0)
+	for n: float in [-0.5, 0.5]:
+		b.line((f * 7.0 + s * n * 7.6) * sc, (f * 13.0 + s * n * 7.6) * sc, CARVE, 1.6 * sc)
+
+
+static func _build_body(b: ShapeBatch, f: Vector2, stone: Color, sc: float, slide: float) -> void:
+	var s := f.orthogonal()
+	# haunches, waist and shoulders in one worn block, as a mason would cut her
+	var spine: Array = []
+	for r: Array in [[-60.0, 5.0], [-55.0, 18.0], [-44.0, 28.0], [-29.0, 32.0], [-8.0, 26.0], [6.0, 25.0], [24.0, 30.0], [40.0, 24.0], [52.0, 12.0]]:
+		spine.append([f * float(r[0]) * sc, float(r[1]) * sc, stone, stone.lerp(STONE_DARK, 0.6)])
+	spine = Form.smooth(spine)
+	Form.outline(b, spine, 2.0 * sc)
+	Form.tube(b, spine, 0.2, 0.46)
+	for sd: float in [-1.0, 1.0]:
+		# the muscle over the hip and the shoulder blade, `slide` apart as she stalks
+		var roll := slide * sd
+		Form.dome(b, (f * (-32.0 - roll) + s * sd * 15.0) * sc, Vector2(21.0, 13.0) * sc, f, STONE_LIT.lerp(stone, 0.5), stone.darkened(0.06), 0.0, 0.12, 0.24)
+		Form.dome(b, (f * (21.0 + roll) + s * sd * 14.0) * sc, Vector2(17.0, 11.5) * sc, f, STONE_LIT.lerp(stone, 0.5), stone.darkened(0.06), 0.0, 0.12, 0.24)
+	# the carved hair: rows of shallow curls down her flanks, worn at the back
+	for j in range(6):
+		var along := (-40.0 + float(j) * 12.0) * sc
+		for sd: float in [-1.0, 1.0]:
+			var p0 := f * along + s * sd * 6.0 * sc
+			var p1 := p0 + s * sd * 11.0 * sc - f * 5.0 * sc
+			var p2 := p1 + s * sd * 3.0 * sc + f * 6.0 * sc
+			b.line(p0 + Vector2(0.9, 1.2), p1 + Vector2(0.9, 1.2), STONE_LIT, 1.3)
+			b.line(p0, p1, CARVE, 1.7)
+			b.line(p1, p2, CARVE, 1.7)
+	for cr: Array in [[-38.0, 10.0, -22.0, 20.0], [8.0, -20.0, 20.0, -10.0], [-10.0, -6.0, -4.0, -18.0]]:
+		b.line((f * float(cr[0]) + s * float(cr[1])) * sc, (f * float(cr[2]) + s * float(cr[3])) * sc, Color(0.30, 0.27, 0.24, 0.7), 1.5)
+	# nine centuries out of doors: lichen in the hollows
+	for li: Array in [[-46.0, -14.0, 6.0], [-40.0, -19.0, 3.6], [-4.0, 17.0, 5.0], [2.0, 20.0, 3.0], [31.0, -17.0, 4.4]]:
+		b.circle((f * float(li[0]) + s * float(li[1])) * sc, float(li[2]) * sc, Color(0.62, 0.60, 0.30, 0.34))
+
+
+static func _build_head(b: ShapeBatch, f: Vector2, stone: Color, sc: float) -> void:
+	var s := f.orthogonal()
+	for i in range(11):
+		var a := f.angle() + PI + (float(i) - 5.0) * 0.36
+		b.circle(Vector2.from_angle(a) * 22.0 * sc, 10.2 * sc, Form.INK)
+	for i in range(11):
+		var a := f.angle() + PI + (float(i if i % 2 == 0 else 10 - i) - 5.0) * 0.36
+		var cu := Vector2.from_angle(a) * 22.0 * sc
+		Form.dome(b, cu, Vector2(8.4, 8.4) * sc, Vector2.from_angle(a), stone.lightened(0.04), STONE_DARK, 0.0, 0.18, 0.4)
+		# each cut with a curl, wound the way the mason went
+		b.arc(cu, 4.6 * sc, a, a + 4.2, 7, CARVE, 1.4)
+	for sd: float in [-1.0, 1.0]:
+		var ear := (s * sd * 19.5 - f * 7.0) * sc
+		Form.dome(b, ear, Vector2(8.0, 8.0) * sc, f, stone, STONE_DARK, 1.7 * sc)
+		Form.dome(b, ear + f * 1.6 * sc, Vector2(4.0, 4.6) * sc, f, CARVE.lerp(stone, 0.25), CARVE, 0.0, 0.0, 0.2)
+	Form.dome(b, Vector2.ZERO, Vector2(22.0, 21.5) * sc, f, stone, stone.lerp(STONE_DARK, 0.6), 1.8 * sc)
+	Form.dome(b, -f * 5.0 * sc, Vector2(11.0, 12.0) * sc, f, STONE_LIT.lerp(stone, 0.3), stone, 0.0, 0.14, 0.12)
+
+
+static func _build_muzzle(b: ShapeBatch, f: Vector2, stone: Color, sc: float) -> void:
+	var s := f.orthogonal()
+	# the muzzle: the bridge of the nose running down into two square jowls
+	for sd: float in [-1.0, 1.0]:
+		b.polygon(Things.oval((f * 15.0 + s * sd * 6.0) * sc, Vector2(9.6, 9.0) * sc, f, 16), Form.INK)
+	for sd: float in [-1.0, 1.0]:
+		var jowl := (f * 15.0 + s * sd * 6.0) * sc
+		Form.dome(b, jowl, Vector2(8.0, 7.4) * sc, f, stone.lightened(0.08), stone.darkened(0.25), 0.0)
+		for w in range(3):
+			b.circle(jowl + (f * (1.0 + 2.2 * float(w % 2)) + s * sd * (float(w) * 2.0 - 0.6)) * sc, 0.9 * sc, CARVE)
+	Form.dome(b, f * 9.0 * sc, Vector2(11.0, 5.0) * sc, f, STONE_LIT.lerp(stone, 0.2), stone, 0.0, 0.12, 0.2)
 
 
 func _draw_rings(b: ShapeBatch, t: float) -> void:

@@ -91,14 +91,13 @@ limit like every player-facing change.
    of litter, tree and lamp redrawn and stood where it belongs, the eight
    chasers, the parked vehicles, the match crowd and its police horses, and
    everybody in a walk's events, crowds and boss arenas
-   (`NpcFigure.person`, `NpcFigure.extra`). Next, in this order:
+   (`NpcFigure.person`, `NpcFigure.extra`), and the five statue bosses
+   (`tools/boss_sheet.gd`). Next, in this order:
    - **Measure on real devices:** frame times of the web build on a mid-range
      phone and a cheap laptop. Everything so far is measured without a GPU.
    - **Where players stop:** the game does not count which walk they lose or
      leave on. Decide what may be counted and how it is told to the player,
      then count it.
-   - **The statue bosses up close:** El Mamut, El Drac, Els Lleons, La Lleona
-     and El Gat, shaded and inked as the people round them now are.
    - **Drawing still heavy on the CPU:** El Gat's scenery
      (`systems/boss_gat.gd`), the hill at Montjuïc, the mascots
      (`mascot_threat.gd`) and the sign layer, by `Bench` timings.

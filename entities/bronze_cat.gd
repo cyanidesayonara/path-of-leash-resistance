@@ -153,6 +153,17 @@ static func top(b: ShapeBatch, at: Vector2, s: Dictionary, t: float) -> void:
 	var side := face.orthogonal()
 	var tint: Color = s.tint
 	var sw: float = s.get("swell", 1.0)
+	# ink round the outside of him first, as one mass, like everybody else
+	var look: Vector2 = s.get("look", face)
+	var hc := at + (face * 30.0 + look * 20.0) * sw
+	var ink := 2.4
+	for paw: Vector2 in s.paws:
+		var out := (paw - at).normalized()
+		b.polygon(_oval(paw + out * 18.0, Vector2(19.0, 17.0) + Vector2(ink, ink), out, 20), INK)
+	for k: float in [-1.0, 1.0]:
+		b.circle(at + back * 30.0 * sw + side * k * 34.0 * sw, 32.0 * sw + ink, INK)
+	b.polygon(_oval(at + back * 2.0, Vector2(78.0, 60.0) * sw + Vector2(ink, ink), face), INK)
+	b.polygon(_oval(at + face * 20.0 * sw, Vector2(42.0, 48.0) * sw + Vector2(ink, ink), face), INK)
 	# the paws: pillars' feet, splayed out from under the bulk
 	for paw: Vector2 in s.paws:
 		var out := (paw - at).normalized()
@@ -168,6 +179,10 @@ static func top(b: ShapeBatch, at: Vector2, s: Dictionary, t: float) -> void:
 	for i in range(7):
 		var u := float(i) / 6.0
 		tail.append(at + back * (54.0 + 46.0 * u - 14.0 * u * u) * sw + side * (u * u * (46.0 + lash)))
+	for i in range(tail.size()):
+		b.circle(tail[i], lerpf(14.5, 13.0, float(i) / 6.0) + ink, INK)
+		if i > 0:
+			b.line(tail[i - 1], tail[i], INK, (lerpf(14.5, 13.0, float(i) / 6.0) + ink) * 2.0)
 	_tail(b, tail, 14.5, 13.0, tint)
 	# the body: haunches, barrel and chest, all one inflated Botero skin
 	var haunch := 32.0 * sw
@@ -179,13 +194,13 @@ static func top(b: ShapeBatch, at: Vector2, s: Dictionary, t: float) -> void:
 	# the patina gathers where the chest meets the neck
 	b.arc(at + face * 6.0 * sw, 42.0 * sw, face.angle() - 0.75, face.angle() + 0.75, 12, Color(PATINA, 0.28), 3.0)
 	# the neck: a fold, no more
-	var look: Vector2 = s.get("look", face)
-	var hc := at + (face * 30.0 + look * 20.0) * sw
 	b.glow(hc - look * 14.0, 46.0, Color(DARK, 0.55))
 	_face_top(b, hc, s, tint, t)
 	# the paw that is up
 	if s.has("paw_to"):
 		var lift: float = s.paw_lift
+		b.capsule(s.paw_from, s.paw_to, 18.6, INK)
+		b.polygon(_oval(s.paw_to, Vector2(27.4, 25.4), Vector2.RIGHT, 24), INK)
 		tube(b, s.paw_from, s.paw_to, 18.0, 15.0, tint)
 		vol(b, s.paw_to, Vector2(25.0, 23.0), Vector2.RIGHT, tint, 1.0)
 		for k: float in [-9.0, 0.0, 9.0]:
@@ -197,6 +212,7 @@ static func top(b: ShapeBatch, at: Vector2, s: Dictionary, t: float) -> void:
 static func _ear(b: ShapeBatch, hc: Vector2, sd: float, r: float, tint: Color, droop: float) -> void:
 	var c := hc + Vector2(sd * r * 0.70, -r * 0.72 + droop)
 	var up := Vector2(sd * 0.45, -0.89).normalized()
+	b.polygon(_oval(c, Vector2(r * 0.34, r * 0.25) + Vector2(2.2, 2.2), up, 18), INK)
 	vol(b, c, Vector2(r * 0.34, r * 0.25), up, tint, 0.7)
 	b.polygon(_oval(c + up * r * 0.05, Vector2(r * 0.18, r * 0.12), up, 14), DARK)
 	if sd > 0.0:
@@ -211,6 +227,7 @@ static func _face_top(b: ShapeBatch, hc: Vector2, s: Dictionary, tint: Color, t:
 	var hot: bool = s.get("hot", false)
 	for sd: float in [-1.0, 1.0]:
 		_ear(b, hc, sd, r, tint, float(s.get("ear", 0.0)))
+	b.polygon(_oval(hc, Vector2(r * 1.16, r * 1.02) + Vector2(2.2, 2.2), Vector2.RIGHT, 36), INK)
 	vol(b, hc, Vector2(r * 1.16, r * 1.02), Vector2.RIGHT, tint)
 	# his face is on the side of the ball he is looking out of: full on as he
 	# comes down the screen, sliding round to a profile, gone as he goes up it
@@ -281,10 +298,15 @@ static func toppled(b: ShapeBatch, at: Vector2, head: Vector2, t: float) -> void
 	for i in range(6):
 		var u := float(i) / 5.0
 		tail.append(at + Vector2(56.0 + 48.0 * u, 8.0 - 34.0 * u * u + sin(t * 4.0) * 5.0 * u))
+	for q in tail:
+		b.circle(q, 15.2, INK)
 	_tail(b, tail, 13.0, 12.0, BASE)
+	b.polygon(_oval(at, Vector2(80.4, 54.4), Vector2.RIGHT, 40), INK)
 	for k in range(4):
 		var root := at + Vector2(-36.0 + 26.0 * float(k), 18.0)
 		var foot := root + Vector2(-6.0 + 5.0 * float(k) + sin(t * 4.0 + float(k) * 1.4) * 4.0, 40.0)
+		b.capsule(root, foot, 18.6, INK)
+		b.polygon(_oval(foot, Vector2(20.2, 17.2), Vector2.RIGHT, 20), INK)
 		tube(b, root, foot, 17.0, 15.0, BASE.darkened(0.1 if k % 2 == 0 else 0.0))
 		vol(b, foot, Vector2(18.0, 15.0), Vector2.RIGHT, BASE, 0.7)
 		b.glow(foot + Vector2(0.0, 6.0), 12.0, Color(GOLD, 0.55))
