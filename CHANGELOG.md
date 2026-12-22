@@ -2,6 +2,568 @@
 
 Append-only session history, newest first.
 
+## 2026-12-22 - Your human stays put at a lesson
+
+- In the tutorial, a dog pulling ahead flat out no longer tows her human
+  slowly past the lesson they are waiting at.
+
+## 2026-12-22 - Trees, lamps, litter and the people with dares
+
+- Every person with a dare is redrawn in the outline and shading the dogs
+  have, with the thing they do in their hands: the baker's tray, the potter's
+  wheel, the juggler's clubs (`entities/challenger_cast.gd`).
+- So are the squirrels, rats, cats, pigeons, gulls, parakeets, ducks and
+  tourists (`entities/critter_art.gd`).
+- Litter and food read as what they are. The white cubes on the path were
+  takeaway boxes; now they look like it, and so do the cans, bottles, bags,
+  peels and everything there is to eat (`entities/junk_art.gd`).
+- Every tree, bush, palm and street lamp is redrawn, each kind of tree with its
+  own leaves and shape (`world/woods.gd`, `world/lamp_art.gd`).
+- No lamp or tree stands in a bike lane, a road, water, a doorway or another
+  tree. La Rambla, Montjuïc, Vic, Santa Llúcia, El Diluvi, La Ronda, Tarragona
+  and Sitges had some that did, and gate piers and masts on two walks had
+  leaves on them. The hole to dig at Els Àngels is out of the fountain.
+- `tools/post_audit.gd` finds a misplaced one on any walk, and
+  `tests/test_post_places.gd` keeps them out.
+
+## 2026-12-22 - The pickpocket's way out, and room for the dare-giver
+
+- The pickpocket runs to the nearest side street and down it, round benches
+  and stalls, instead of cutting the corner through the houses. Caught, he
+  slips into a doorway rather than through a wall.
+- Cyclists and walkers steer round whoever gives the dares. In El Mercat a
+  bike rode over the lady with the shopping trolley.
+- A rider squeezing past somebody stays out of the walls, and the riders in
+  El Mercat keep clear of the ones by the terrace door.
+
+## 2026-12-22 - The pickpocket, the boar family, the little train and what she fetches
+
+- The pickpocket is a person in a hoodie who sidles, reaches, runs with the
+  wallet held out and lies flat on his back seeing stars.
+- El Bosc's sow and piglets are the animals from the stampede, calm until
+  they are crowded.
+- Montjuïc's little train has a steam engine with a chimney and open carriages
+  of passengers.
+- The pavement signs, sticks, pine cones, balls, socks, newspapers and the
+  frisbee (turquoise now) are redrawn. The frisbee is the same one in the air
+  and in her mouth.
+- `tools/cast_sheet.gd` has a `sundry` mode that shows them all.
+- El Besòs's flood carries heaps of foam, a bench, a bin, a cone, a hen duck and
+  branches drawn like everything else. The water reaching across the path has an
+  edge of its own, and no riverbank plant stands up through it.
+- Pigeons fly up ahead of whatever is chasing you home.
+
+## 2026-12-22 - The statue bosses, drawn round
+
+- El Mamut wears a shaggy coat of long hanks, with a topknot, ears, ringed
+  trunk and ivory tusks, in the walk and in both his films. He was a stack of
+  flat ovals.
+- El Drac's tiled back is a barrel with light along it, his legs are tiled and
+  each foot has a flower of broken tile. His snout and tail end in tile too.
+- Els Lleons have manes of cast locks in three rings, bronze where the light
+  falls and verdigris where it does not.
+- La Lleona is one worn block of stone with real shoulders and haunches, a ruff
+  of carved curls, square jowls and nine centuries of lichen.
+- El Gat is inked round the outside like everybody else on the walk.
+- The opening picture shows the Millie of the icon: grizzled face, red collar,
+  yellow tag. It still had the old one in a pink collar.
+- `tools/boss_sheet.gd` draws all five up close in four poses, with what each
+  costs to draw.
+
+## 2026-12-22 - Our own opening
+
+- The game opens on its own mosaic and logo, not on Godot's, on the desktop
+  (`boot_splash.png`, made by `tools/make_splash.gd`) and while the web page
+  loads (`web/shell.html`).
+
+## 2026-12-22 - What is solid is solid to everybody
+
+- Walkers, their dogs, tourists, the park's dogs and Brutus no longer walk
+  through benches, lampposts, stalls and building corners. They were each kept
+  to a hand-written list of what was in the way; now they read the same solid
+  bodies you and your human bump into, and go round them (`systems/solids.gd`).
+- The leash catches on what it looks like it should catch on. Its obstacles
+  are now taken from the solid bodies too, so El Gòtic's fountain holds the
+  strap at its rim, and nothing unseen beside it does. Every walk gets it.
+- The van that uses El Gòtic's sinking bollards is solid. It stops and honks
+  if you stand in its way, and the leash catches on it and on a raised bollard.
+- Carmel's gun pits are on the walkers' routes.
+- The phone sits under the brim of your human's sunhat, not on top of it.
+- `tools/clip_audit.gd` and `tools/walk_bot.gd --clip` find who walks through
+  what without anybody playing: 55 walks played by the bot, and nobody left
+  inside anything. `tests/test_solids.gd` holds it.
+
+## 2026-12-22 - Smoother, above all as a walk starts
+
+- The ground, the edges and the scenery of a walk are drawn once and kept,
+  instead of being sent to the graphics card again as you walk
+  (`world/still_pages.gd`, `ShapeBatch.freeze`).
+- The letters a walk is going to need are ready before it starts
+  (`hud/glyph_warm.gd`): a shout in new letters stalled the browser for a
+  moment each time. So did the first tree you walked under.
+- Roofs, stalls, waves and stripes that shifted or changed as you walked past
+  stay put. They were counted from the edge of the screen; now they are counted
+  from the walk.
+- Every leash on a walk, yours and each dog walker's, checks only what is near
+  it instead of everything on the walk (`leash._poles_between`), and works out
+  each segment's bounds once: about six times quicker on the Ronda, and two to
+  two and a half in Tarragona, El Mercat and El Gòtic, with the same rope to
+  the last digit (`tools/bench_leash.gd`).
+- A dog walker turning up no longer stops the market for a few milliseconds
+  while their leash is laid.
+- La Platja, Llevant and El Besòs keep their ground too: their whole
+  cross-section was drawn again 30 times a second because the water in it
+  moves. Now only the water, the reeds and the volleyball are
+  (`draw_moving_ground`, a walk's hook for what moves on its ground).
+- `--perf-scripts` charged whatever drew last with the engine's own time; its
+  figures can be believed now.
+
+## 2026-12-22 - The series rules live in their own repo
+
+- The series rules moved to the private repo `polr-series`, the only copy;
+  `docs/SERIES.md` points there. That repo also holds each game's status,
+  requests between the games and shared data. `AGENTS.md` says how to use it.
+
+## 2026-12-22 - Round the post at every angle
+
+- Hauled into a lamppost at exactly 45 degrees, against the way that unwinds
+  the leash, your human was pulled nowhere at all. They step round it now, as
+  at every other angle. Found by running every test on the finished 1.87.
+
+## 2026-12-22 - Riders redrawn, rounder slack and bubbles that keep up
+
+- Everybody on wheels (bikes, Bicing, couriers, e-scooters, kids, roller
+  skaters, skateboarders and prams) is drawn from the same shoulders, arms and
+  heads as the people on foot, by `entities/rider_art.gd`.
+- Slack leash lies in round loops beside furniture, lamps it only lies near and
+  other dogs' leashes, where it used to stand in sharp corners. Round a post it
+  winds, holds and whirls as it did.
+- A passer-by's speech bubble goes with whoever said it and leaves the screen
+  with them. A rider's "On your left!" used to hang in the air after the rider
+  had gone.
+- Small beads in the drawings (`Form.lump`) use fewer slices.
+
+## 2026-12-22 - Parked vehicles, the match crowd and the police horses
+
+- Parked bikes, Bicing's docks, mopeds, cars and vans are one drawn set now
+  (`entities/parked.gd`), inked and lit like the people: glass, roofs, lamps,
+  mirrors, top boxes, a helmet left on a seat. There were nine flat ones.
+- Avinguda Diagonal's parked cars include the black and yellow taxi.
+- Match day's crowd are people: striped shirts and scarves, arms and legs that
+  swing, sellers with a tray of cans, arms up on the way home from a win. The
+  rainy walk's shoppers under their umbrellas come from the same figure.
+- The mounted police ride horses. They were brown discs. The away column walks
+  twelve strong behind a drum and a motorbike escort.
+
+## 2026-12-22 - The 1.87 notes, finished
+
+- The Store's What's new in all three languages, its certification note and the itch notes gain El Port's lions and the posts your human jammed beside.
+- The changelog's fragments are folded in for the release.
+
+## 2026-12-22 - Your human no longer jams beside a post
+
+- A post 40 px in from the side of a walk left a gap exactly your human's width,
+  and pulled into it they stuck there for good. About 80 posts on 16 walks did.
+  Such a post now gives up the two pixels it takes to walk through.
+- The one long phone call never comes in a boss fight.
+
+## 2026-12-22 - The sound effects, made again
+
+- Every sound effect is new (`audio/foley.gd`). A bark is a throat: a short
+  growl, the mouth opening on the loud part, and a puff of air after it. Each
+  of the seven dogs has her own size of head, and three takes, so barking twice
+  is not the same bark twice. It was two falling tones.
+- Thirteen effects were the same burst of white noise, played at up to twice
+  its speed for some sixty different things. A shoulder, a suitcase, a
+  volleyball, a trolley, a glass, a petanca ball, a jackhammer and a statue
+  breaking its plinth each have their own sound now, and none has much in the
+  range that hurts.
+- Six sounds the game played did not exist, so nothing was heard: bumping into
+  someone (22 places), the creak, the pop, the prize, a thump at Els Encants
+  and the dogs' hello.
+- What borrowed the wrong sound has its own: people cheer where a police siren
+  went, thunder and wind are not a stadium, a statue about to fall strains, and
+  your human says "whoa" going down a manhole.
+- Exports play the effects from `music/fx`, baked with the soundtrack
+  (`tools/bake_music.gd`), so a launch makes none of them. The editor makes
+  them on a thread.
+- `tests/test_foley.gd`: every sound named anywhere in the game exists and is
+  played, and none is harsh, clipped or clicks.
+
+## 2026-12-22 - The people in the walks' events
+
+- The waiter, the fisherman, the gardener, the trail runner, the kite flyer,
+  the late passenger, the juggler on the unicycle, the baker's trike, the mail
+  scooter, the forklift driver, the festival giant, the churro seller, the
+  jackhammer, the shopkeeper, the botanist, the bubble artist and the dog in
+  the cone are drawn like everybody else, doing what they do with their hands.
+- So are the people each walk stands about: picnickers, café guests, the
+  market porter, station travellers, Tarragona's tower, the busker, the living
+  statues, the cup trickster and his crowd, vets, park visitors, neighbours
+  and passengers.
+- The crowds round El Gat, El Mamut and La Lleona turn to watch the statue,
+  lift their hands when it swings and cheer when she lands one. The plane's
+  passengers, the gate agents and the fairground riders are people too.
+- The lucky scarf's owner is a child on their dad's shoulders.
+- The stadium's sold-out sign runs along its board, not across the pavement.
+- Somebody standing still is drawn once and reused, and a big crowd uses a
+  lighter figure, so Tarragona's square draws faster than it did.
+
+## 2026-12-22 - Every statue boss can be beaten again
+
+- Els Lleons' last stand could not be won: the leash reaches round one of
+  their plinths, never both at once, and their legs are inside the stone. The
+  leash against a plinth now ties its lion, and he stays tied while she runs
+  round the other. This was in 1.86 too.
+- In that last stand your human waits midway between the plinths with the whole
+  leash out, as they do on La Lleona's line. Off to one side, or with the leash
+  reeled in, she could not get round the far plinth. The crane net's cleat lets
+  the leash slide over it by then, so nobody is wound to it.
+- Since the leash learned what is solid (not released), it was kept off El
+  Mamut's and El Drac's plinths and caught on the planters beside La Lleona, so
+  it never reached their legs. Nothing new catches it within reach of a boss.
+- They wait there with the leash out until both noses are booped.
+- Els Lleons' rush always ends: a lion stopped by a bollard short of his end
+  ran on the spot for good.
+- At every boss your human now waits on his line in the last stand. Standing
+  well off to one side of El Mamut they held the leash too short to go round
+  him.
+- `tests/test_last_stands.gd` ties all five, both ways round, with the arrow
+  keys and the real leash.
+- The boss bot (`tools/boss_bot.gd`) unwinds a leash caught on a post, circles
+  close enough to be attacked, and goes from one lion to the other.
+
+## 2026-12-22 - Nobody cut off by the side of the screen
+
+- At the side of a walk half of the dog, or of your human, was off the screen.
+  The view now leans a little to keep them both in it (`main.walk_cam_x`), and
+  stands still everywhere else as before. Test: `tests/test_cam_sides.gd`.
+- A score or a sound no longer prints over a speech bubble: it goes up above it
+  (`PopsLayer._clear_of_speech`).
+
+## 2026-12-22 - The icon is Millie
+
+- The icon, the Store tiles and the covers showed a tidy black dog in a pink
+  collar. It is Millie now, as `docs/SERIES.md` has her: a paler, scruffy head,
+  a tan beard, one ear out and one folded, amber eyes, a white blaze and a red
+  collar with its yellow tag.
+
+## 2026-12-22 - The first walks, one thing at a time
+
+- A new player met the phone, the tank, the zoomies, the goals, a mood and a
+  dare in the first ten seconds of El Barri. Moods now start on the second walk
+  and dares on the third (`Game.OPENS_AFTER`). Nothing changes for a player with
+  walks behind them, or in free play. `--first-walk=N` plays as somebody with N
+  walks finished. Test: `tests/test_first_walks.gd`.
+
+## 2026-12-22 - Millie, Tofu and everybody else, redrawn
+
+- Millie looks like Millie: a grizzled, scruffy head paler than her body, a
+  tan beard, one ear out and one folded, silver on her thighs, a waist, legs
+  you can see and a proper harness. The films' Millie has the same face.
+- Tofu is the calico she really is, white with ginger and smoky patches and a
+  hot pink harness, on the walks and on the sofa at the end.
+- Pipa, Mochi, Bruna, Tito, Perla and Duna have their own heads, ears, tails
+  and builds, and walk in their own coats. Until now every dog wore Millie's
+  black one unless you bought another. The first coat in the wardrobe is
+  now called "Own coat".
+- The dogs you meet, the cats, the pigeons and the rest of the animals are
+  shaded round under the same light (`entities/form.gd`).
+- `docs/SERIES.md` has Millie's look in full and a new section for Tofu, for
+  the other games to copy. `tools/model_sheet.gd` draws everybody on a sheet.
+- Your human and the passers-by too: shoulders, sleeves, hair with strands and
+  a fringe, a nose that says which way they face, shoes with soles, and proper
+  caps, hoods, woolly hats and straw hats.
+- Hands and phones are held out at the chest, under the head and the hat.
+  They were drawn on top, so they seemed to hover over it.
+- A head, a body or a leg is drawn once for each way it faces and reused
+  (`ShapeBatch.rigid`), so a street full of the new people costs less to draw
+  than the old one did.
+
+## 2026-12-22 - Signs you can read
+
+- The coloured rings round the dog's feet are gone. When something is on her
+  mind it is a picture in a bubble over her head: a squirrel to chase, your
+  human to hide by, a tree to rest under or a bolt when she has the zoomies.
+- One sign for "go here", everywhere: four yellow arrows pointing in at the
+  spot, whether it is the critter, your human, the shade or a good place to go.
+- A ring round your human now means one of two things. Red and filling: their
+  patience is running out. White and closing: they are about to do something.
+
+## 2026-12-22 - The chasers, redrawn
+
+- Everything that chases you home is redrawn in the outline and shading the
+  dogs have: the vets with their needles and cones, airport security, the
+  boars, the wild goats, the fire devils and their Drac, the Dimoni on his
+  float, La Molina's snowcat, the street sweeper and the theme park's mascots.
+- The people among them are built from the same figure as every passer-by
+  (`entities/chase_look.gd`), and each pose is drawn once and kept, so they
+  take no longer to draw than the old ones did.
+- `tools/cast_sheet.gd -- OUT.png chasers` draws them all on one sheet.
+
+## 2026-12-22 - Bystanders at full size, and no swing on the spot
+
+- Everybody a walk draws for itself (diners, stallholders, buskers, strollers,
+  the live events' people) is as big as the tourists who walk past them; most
+  stood at about half your human's width.
+- People on benches in Sant Pau, Tarragona and Camí de Ronda sit on them:
+  the bench was drawn over them.
+- Tarragona's terraces and the crowd round the human tower have room for the
+  people in them, and Vic's second customer waits beside the first.
+- A pole swing needs her to be moving. Straining flat out at the end of a
+  tight leash that brushed a post used to throw her sideways round it, and in
+  the swing lesson that dragged your human off their spot.
+
+## 2026-12-21 - The vets in their film's scrubs
+
+- The line of vets coming down El Veterinari's corridor now wears the teal scrubs they wear in its film, not white coats, so the threat she runs from is the one she saw come through the door; a darker V at each neck keeps the shoulders reading from above.
+
+## 2026-12-21 - Your human stumbles like it
+
+- A stumble now shows from above: your human's arms fling out and wheel, the phone is juggled in their hands and the body lurches the way they were thrown, easing back to the walk as they find their feet (`STUMBLE_FLAIL`, `STUMBLE_LURCH`, `STUMBLE_FADE` in `entities/human.gd`). They used to stagger in the plain walking pose. Same batch, no draw call added; the stumble itself plays as before.
+- `tools/pair_capture.gd`: a `stumble:S` step shoves your human sideways, to judge it up close.
+
+## 2026-12-21 - The intro's dawn façade
+
+- The intro's opening shot down the façade has its dawn light: warm under the cornice and cool shade by the street, pilasters, string courses, lintels and keystones over the windows, shadows under the balconies and the laundry, curtains stirring in the open windows and two already lit.
+- The street floor is a stone plinth block by block, the door has its fanlight's iron fan, a house number and a lamp still burning, the shop shutters carry faded tags, and the pavement is laid with panots.
+- Over the roofs the sun rises behind the city in a smooth glow (it was two flat discs that read as rings), the city stands in two depths with haze between, and the terracotta roofs show their courses of tiles.
+- The intro's title gag stands on a trencadís kerb, the series' mosaic, under a cream panel that warms toward the floor with a soft light behind the title.
+
+## 2026-12-21 - The 1.87 notes
+
+- The 1.87 notes: the Store's What's new in English, Catalan and Spanish, its certification note, and the itch devlog notes, for everything since 1.86: the new sounds, the redrawn dogs and people, the smoother and solid walks, the calmer first walks, the lost walk's films, the redrawn films and intro, your human's stride, stumble, fall and get-up, the results' new dog line, the leash's loop, worn paths and the vets' scrubs.
+- AGENTS.md names v1.86 as the last tag and v1.87 as the next.
+
+## 2026-12-21 - The results card names a new dog
+
+- A walk whose stars open a new dog now says so on the results card ("NEW DOG UNLOCKED: PIPA"), as it already did for new walks; dogs used to unlock without a word, to be found in the wardrobe. Never in free play, which has them all. Test: `test_results_new_dog.gd`.
+
+## 2026-12-21 - The leash starts as a loop, not a zigzag
+
+- The leash is laid at the start of a walk, and on every re-clip, as one round loop of its own length instead of a straight line squeezed into the gap, so it no longer buckles into a zigzag for half a second and loops round her clip; the slack draws in smoothly as they set off. It bows behind the pair, or the other way rather than through or round a post. Other dogs' leashes too (`Leash._lay`).
+- Rope fixtures that wind a pole from a known start lay it straight on purpose (`setup(..., true)`, `resnap(true)`); the rope benchmarks keep their fixtures and hashes.
+- Slack she doubles back over now lies in round loops instead of crumpling into square kinks: the strap resists folding a little harder (`BEND_MIN` 1.55 to 1.9; still never near a pole, so wraps and whirls are as they were).
+
+## 2026-12-21 - Long slack lies in a U, not a ring
+
+- When the leash is laid (the start of a walk, a re-clip, the title screen) with far more slack than the gap between the two of them, it lies in a U trailing behind them, two runs and a round end, as a slack leash lies when both walk on. It was one arc, which with that much slack closed into a ring round the pair. Up to half a circle's worth of slack is still one shallow arc (`Leash._lay_bight`).
+- `test_leash_setup.gd`: long slack lies all on one side of the gap and trails off behind; a little slack bows gently; the pole check puts its post where the slack lay.
+
+## 2026-12-21 - Your human walks from above
+
+- Your human's shoes now swing out ahead of and behind the body as they walk, the shoulders roll back against each step and the head carries some of the sway, so the walk reads from above and not only at the feet (`STRIDE`, `SHOULDER_ROLL`, `HEAD_FOLLOW` in `entities/human.gd`). No draw call added.
+- `tools/pair_capture.gd`: the pair from above, up close, played with real input steps, the camera following the dog, your human or the midpoint at any zoom, frames saved for a sheet or GIF.
+
+## 2026-12-21 - Ground that is more than one colour
+
+- The plain corridors wear the marks a walked path collects, laid down the line people walk (`world/ground_wear.gd`): Les Aigües' gravel has the cyclists' tyre tracks and pebbles kicked to its edges, El Mosaic's sand has footprints and scuffs, Llevant's concrete has hairline cracks and sand blown up off the beach, El Parc's dirt has fallen leaves and a bike's track, La Ferralla's yard has oil stains and the forklift's ruts, Les Obres has the trucks' muddy ruts and standing water, and Montjuïc's path has prints, pebbles and leaves.
+- Every mark is drawn into the walk's cached ground, so the walks pay no new draw call, and it lands only on the path's own ground: never on water, a patch, a boardwalk or a lawn.
+
+## 2026-12-21 - Your human falls flat
+
+- A fall now reads from above: your human lies sprawled on the ground, legs out behind, arms flung wide, the phone skidded out of reach past their hands, and a ring of dust kicked up as they land, where they used to be the standing pose turned on its side (`_draw_fallen_body`, `FALL_TIME`, `FALL_SETTLE`, `FALL_DUST_T` in `entities/human.gd`). Same batch, no draw call added.
+- `tools/pair_capture.gd`: a `fall:S` step knocks your human down where they stand, to judge the fall up close.
+- `tools/entity_lineup.gd` runs again (the dare giver's setup had changed under it).
+
+## 2026-12-21 - Your human gets back up
+
+- A fall ends with your human getting up instead of popping upright: over its last moments they draw their legs in, reach for the phone, grab it and rise, the dizzy stars and the spread-out shadow going as they stand (`FALL_RISE` in `entities/human.gd`). Only the drawing changes: the fall lasts as long and plays the same.
+
+## 2026-12-21 - Boss films: she squares up
+
+- In every boss film (El Mamut, El Drac, Els Lleons, La Lleona, El Gat) she now crouches facing the statue before she springs at it. She used to turn away for the crouch, as if to flee, then spin back to charge.
+- La Lleona's chase film no longer shows your human's head poking in at the corner while the camera is on her column.
+- The victory cards of El Drac, Els Lleons and El Mamut spell VICTÒRIA with its accent, as La Lleona's did.
+
+## 2026-12-20 - A short film when a walk is lost
+
+- A lost walk plays a short side-on film before its card, telling the card's joke (`intro/film_loss.gd`): the phone flying out of your human's hand and cracking three times, your human down a manhole with the phone finding its bars down there, down a cellar onto the delivery, her down a hole and pleased about it, both of them over the sea wall and bobbing up, or the chase's shadow falling over them. An iris closes on her and the card comes up. Like every film it is skipped by any key and never plays headless, for the autowalk, in a shot run or with `--no-films`.
+- A walk is lost once: a second loss under its film or its card is ignored; a chase continue takes the card down, so the walk can be lost again.
+- `tools/intro_render.gd` renders each as `loss_phone`, `loss_manhole`, `loss_cellar`, `loss_dog_hole`, `loss_edge` and `loss_chase`. Test: `test_loss_film.gd`.
+
+## 2026-12-20 - La Reina del Raval
+
+- The Rambla del Raval victory film's card now reads LA REINA! instead of EL REI! (the dog who takes the plinth is a girl), over VICTÒRIA AL RAVAL with its accent.
+
+## 2026-12-20 - The films' streets get depth and light
+
+- The films set on a street share one street front side on (`intro/film_street.gd`): buildings of three bays in slightly different stone split by pilasters, parapets with a chimney or a water tank against the sky, balconies throwing their shadows down the wall, flowerpots, washing that stirs, shops and doors, the street's shade gathering at the pavement, lit from the upper left.
+- Its three times of day: day (the lost walk's films), dawn with every shop shutter down, a window lit early, the lamps still burning and a haze of low sun (La Neteja's sweeper film), and night with most windows lit warm and spilling light down the wall (El Gat's chase film and its victory film, La Reina, which now match: the paving and the plinth sit in the night too).
+- The lost walk's films get a kerb with joints, a shaded gutter and a worn lane line.
+- El Besòs' flood film gets depth: storm cloud rolling over the far shore, the three chimneys banded at their tops, rain haze, a nearer row of flats with lit windows over the wall, the embankment streaked by rain with a faded tag or two and a drain, and puddles filling on the path.
+- Both of El Mamut's films share one deeper Ciutadella: far trees soft in the haze with the brick Castell dels Tres Dragons standing in a gap of the nearer, shaded tree line, the trees reflected along the lake's far side, clouds, and a lawn with benches, lamps and edging stones.
+
+## 2026-12-16 - The terrain test samples inside the side walls
+
+- `test_terrain` samples natural ground between the view's edges, where the side walls have stood since PR 885; it sampled from x 100, inside the walls, and failed v1.86's tag CI on four walks.
+
+## 2026-12-16 - 1.86 is live in the Store
+
+- Its What's new is kept in the listing's past notes.
+
+## 2026-12-16 - 1.86 shipped
+
+- v1.86 tagged and published to itch, submitted to the Store, and staged for CrazyGames; the third review records round three, which found nothing to fix.
+
+## 2026-12-16 - Each game its own default leash colour
+
+- `docs/SERIES.md`: each game picks its default leash colour (PoLR 1 her collar red, PoLR 2 saffron); a player's leash and collar still share a colour where players are told apart by it.
+
+## 2026-12-16 - One identity for the series
+
+- `docs/SERIES.md`: what PoLR 1, PoLR 2 and Leash Party share (the logo, Millie with her red collar and yellow tag, your human, the palette, the fonts, the voice), agreed with Santtu; this repo holds its master copy.
+
+## 2026-12-16 - The 1.86 notes and the third review
+
+- The 1.86 notes: the Store's What's new in English, Catalan and Spanish (1.85's moved to the past notes) and the itch devlog notes.
+- `docs/grand-review-3.md`: how the 1.86 rounds were played, what the walk bot and the boss bot found, the numbers and what is left.
+
+## 2026-12-16 - The Store's notes for certification name 1.86
+
+- The first line of the notes for certification describes 1.86 and 1.85 (it still described 1.84 and 1.83).
+
+## 2026-12-15 - The website stops numbering its lists
+
+- The What's new cards lose their 01-06 badges and the three beats on the
+  home and press pages their "01 ·": a short list reads as well without,
+  and leading zeros read as generated. `tools/site_copy.py` and
+  `tools/site_press.py` write them that way.
+
+## 2026-12-15 - No running off the screen, and two places your human got stuck
+
+- The side walls stand at the edges of the view: she could run wholly off
+  screen on the First Walk, El Parc and most open walks, and far out of sight
+  on the seaside walks (the sea wall still stands out in the off-leash bay).
+- Els Búnquers: the summit picnic prize was also a mark spot, so a solid post
+  16 px off the cannon's rim; your human walked into the crook and stayed.
+- La Diagonal: the pilones, a bin and a fountain stood in the gutter between the
+  wall and the plane trees, level with a trunk; they stand between trunks now.
+- Your human sidesteps out of a corner between two things rather than along
+  one into the other.
+- `tools/walk_bot.gd --route=` plays odd routes; `tools/crook_audit.gd`
+  lists narrow gaps between solids.
+
+## 2026-12-15 - CrazyGames covers clear of the portal's badges
+
+- The square cover's title moves to the top right and the portrait's comes
+  down a little, out of the top-left corner where CrazyGames lays its "New"
+  and "Hot" badges; the square's badge hid the start of PATH and LEASH.
+- `tools/make_crazygames_covers.gd` fails if a title reaches into that zone.
+
+## 2026-12-15 - Boss warnings keep the banner, and nobody stands on a boss
+
+- While a boss is up, your human's phone news ("FILMING! STOPPED", "STOPPED TO ANSWER! GO") stays in their speech bubble and no longer takes the banner from the boss's warnings. A chase home keeps it, where your human stopping is the news.
+- The banner refreshes every frame of a boss fight, so a chore line from just before he woke no longer sits over his first warnings.
+- El Drac pushes her and your human off his trunk. He used to prowl down onto the landing where your human waits and stand on them.
+- El Gat and La Lleona push her and your human out of themselves after the leash has pulled, as El Mamut now does, so a taut leash no longer drags them back inside.
+
+## 2026-12-15 - Boss fights without the glitches
+
+- El Mamut: she no longer ends up standing on his snout and tusks. His head is as solid as his body, and both push her and your human out after the leash has pulled, not before (a taut leash pulled her straight back into him). He also keeps off his own plinth while he prowls.
+- El Gat: going home to his plinth, he no longer wedges between the bollards, kiosk and hydrant round it for minutes. A stalled retreat backs out and walks up the clear lane.
+- Els Lleons: a pincer at a spot a lion cannot reach ends after 2.4 seconds instead of holding the fight still.
+- No chores during a boss fight: the nature-calls, bursting and thirsty banners keep quiet while a boss is up, and the urge waits for the fight to end.
+- El Mamut's and El Drac's wobbles say "GOT HIM! STAND BACK" instead of the line about your human not passing.
+- `tools/boss_bot.gd` fights every boss with real input and reports her or your human inside him, him inside a solid or off screen, stalls and stray banners.
+
+## 2026-12-14 - One visit off the leash, and a cooler head on the bench
+
+- Your human's temper cools on the bench in the off-leash space: it froze
+  there before, so a red ring brought in stayed red the whole visit.
+- One visit a walk: once she and your human are through the gate on the way
+  home, it swings shut behind them (the iron leaves meet in the middle; a
+  rope or chain goes across the posts of the others), and your human says
+  "Home's this way." if she noses at it. She used to walk back in on the
+  leash to an emptied park.
+- The First Walk's "Off the leash." card goes when she leaves the dog park,
+  rather than riding along the whole way home.
+
+## 2026-12-14 - Walk pages in Catalan and Spanish
+
+- Website: every walk has its page in Catalan and Spanish too, and the
+  Catalan and Spanish landing pages open them: the place, the captions, the
+  goals as the game words them, the lessons, the turnaround warning and the
+  facts, with the place names in Catalan as ever.
+- Every walk page has the EN, CA and ES switch the landing pages have, to the
+  same walk in the other language.
+- The walk pages' data refreshed from the game: 1.84's new First Walk lessons
+  and the goals changed since show on the site.
+
+## 2026-12-14 - Walk pages fit a thumb
+
+- Website: on a phone the walk pages' breadcrumb, previous and next links and
+  every page's footer links are 44 px tall, so a thumb lands on them; their
+  type is unchanged. All 56 walk pages checked at 375 px wide: no sideways
+  scroll, no broken image.
+
+## 2026-12-14 - The version only where a bug report needs it
+
+- The build's version (bottom right) shows on the menus and the pause grid
+  and no longer over the walk or its results card, the screens that get
+  shared. Every walk shot on the website said "dev".
+
+## 2026-12-14 - Terrace chairs topple
+
+- Terrace chairs are light now (`systems/chair_topple.gd`): she runs into one, your human is hauled into one, or the leash hauls on one it is bent round, and it goes over with a clatter, lies on its back, stops being solid and lets the rope go. Tables, parasols and bins stay put, and a chair somebody is sitting on (Carrer de Blai's diners, El Poble Espanyol's patrons) never goes over. What she knocks over counts as TOPPLE in the combo; your human walking into one himself does not.
+- A chair a chase threat ploughs through is drawn as a chair on its back, not a fallen lamppost.
+
+## 2026-12-14 - A stats page for how the games are doing
+
+- Tooling: `tools/stats.py` gathers each game's numbers (GitHub release
+  downloads and traffic, itch.io views, downloads and earnings, the Store's
+  rating, CrazyGames' by hand) into a history kept outside the repo and draws
+  them as one page with the week's change and a line over time
+  (`docs/stats.md`). Sequels and spinoffs are one more entry in
+  `tools/stats_games.json`.
+
+## 2026-12-14 - The website's images without "dev"
+
+- Every image on the website regenerated (`tools/site_media.sh`) now that a walk shows no version label: the walk shots no longer say "dev" in the corner.
+
+## 2026-12-14 - Press kit built around the gameplay clips
+
+- The website's press kit opens with an "At a glance" card (the Store's short description and a DOWNLOAD THE PRESS KIT button), then the three real-input gameplay clips, the Store's features as plain copyable bullets, the description, the facts, five title and chase films, fourteen screenshots and the seven dogs.
+- One zip carries every image the kit shows plus its texts in English, Catalan and Spanish (about 4.5 MB), built by the Pages deploy (`tools/site_press.py --zip`), never committed.
+- The English, Catalan and Spanish press pages are written from one template (`tools/site_press.py`), so they no longer drift: the Catalan and Spanish ones had six screenshots and stale sizes. Facts now say the game is in English, Catalan and Spanish.
+
+## 2026-12-14 - Press contact on the press kit
+
+- The press kit's Contact card gives Santtu's address (a mailto link) in English, Catalan and Spanish, in place of the placeholder, and the zip's texts end with it.
+
+## 2026-12-14 - Release notes for 1.85
+
+- The Store's What's new (English, Catalan, Spanish) and the itch notes describe 1.85; 1.84's Store text moves to Past What's new.
+
+## 2026-12-14 - Mochi barges chairs over
+
+- Mochi, the French bulldog, barges through: she bowls terrace chairs over at her plain run. Every other dog now needs a turbo run to knock one over (a plain run bumps it), and how hard she hits goes with her heft, so Tito the chihuahua does it only at full tilt. Her trait reads "Plants hard, barges through" (`Game.dog_barge_mult`, `systems/chair_topple.gd`).
+- A dog or your human put somewhere (a checkpoint, a scripted move) no longer counts as running there, which could knock a chair over from a standstill.
+
+## 2026-12-14 - A Ko-fi tip link outside the game
+
+- The website's footer on every page (the landing pages, the walk pages and
+  the press kit in English, Catalan and Spanish, and the privacy page) ends
+  with a link to leave a tip on Ko-fi.
+- The repository gets a Sponsor button (`.github/FUNDING.yml`) and README a
+  Support section. `docs/itch-page.md` says to add the link under the itch
+  page's links. Nothing in the game builds links out to it, so the Store and
+  CrazyGames reviews see no change.
+
+## 2026-12-14 - The itch page art and checklist
+
+- `tools/make_itch_art.gd` draws the itch cover (630x500) and theme header (960x320) into `build/itch-art/`; `docs/itch-page.md` has the page's field checklist, corrected controls and the short description live since 2026-12-14.
+
+## 2026-12-14 - The button to press, where it works
+
+- A key cap and a word float over what she can grab once she is close
+  enough: the other dog's rope ("F TUG"), a frisbee or ball lying in the
+  grass, a find she can carry. Dimmed as she nears it, bright in reach, one
+  at a time, and gone for the session once she has done it twice. It names
+  the button for whatever is in hand (F, LB or GRAB).
+- BUTTON PROMPTS in the settings turns them off; they are on to start.
+- `--shot-offer` photographs the other dog holding its rope out to her.
+
 ## 2026-12-14 - Release notes for 1.84
 
 - Release notes: updated Microsoft Store (`store/listing.md`, EN/CA/ES + certification notes, archived 1.83) and itch.io (`docs/itch-page.md`) release notes for v1.84.

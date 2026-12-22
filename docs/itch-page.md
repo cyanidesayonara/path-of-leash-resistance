@@ -254,6 +254,8 @@ what players saw go wrong there, the sound, and the looks.
 - So are the people in every crowd, match and tower of castellers, the cabins' passengers, and the parked cars and mopeds. The mounted police ride horses.
 - So are the people with dares, the squirrels, cats and birds, and the litter: the white cubes on the path turn out to be takeaway boxes. Every tree and street lamp is redrawn too, and none stands in the bike lane any more.
 - The stutter at the start of a walk is gone: the scenery is drawn once and kept. The leash is two to seven times quicker to work out.
+- El Port's two bronze lions can be beaten at last: their last stand could not be won before. At every statue boss your human now waits where the leash can reach.
+- Your human no longer jams for good beside a post at the edge of a walk. About 80 posts on 16 walks could do it.
 - People and dogs walk round things, not through them, and the leash catches on what you can see. El Gòtic's delivery van is solid at last, and its fountain holds the leash.
 - Her moods show as a small picture and one sign for where to go.
 - A new player's first walks bring in moods and dares one at a time, and you both stay in view at the sides of a walk.
