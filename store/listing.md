@@ -103,7 +103,7 @@ dog walking
 ```
 - Every sound effect is new. The dogs bark like dogs, each in her own voice, and the shrill bangs are gone.
 - All seven dogs, Tofu the cat and everybody out on the walks are redrawn, and each dog has her own coat.
-- So are the people with dares, the small animals, the litter, and every tree and lamp, which now stand out of the way.
+- So are the people with dares, everything that chases you home, the small animals, the litter, and every tree and lamp, which now stand out of the way.
 - Smoother walks: the stutter at the start is gone, and the busiest walks run much lighter.
 - People and dogs walk round things instead of through them, and the leash catches on what you see, El Gòtic's fountain included.
 - Losing a walk plays a short film: the phone flying, a manhole, the sea wall or the chase catching up.
@@ -214,7 +214,7 @@ passejar gossos
 ```
 - Tots els sons són nous. Els gossos borden com gossos, cadascun amb la seva veu, i s'han acabat els cops estridents.
 - Els set gossos, el gat Tofu i tothom que passeja estan redibuixats, i cada gos té el seu pelatge.
-- També la gent dels reptes, els animalons, les deixalles i tots els arbres i fanals, que ara ja no fan nosa.
+- També la gent dels reptes, les persecucions, els animalons, les deixalles i tots els arbres i fanals, que ara ja no fan nosa.
 - Passejos més fluids: ja no hi ha estrebades en començar, i els més plens van molt més lleugers.
 - La gent i els gossos esquiven les coses en lloc de travessar-les, i la corretja s'enganxa al que veus, també a la font d'El Gòtic.
 - Perdre un passeig té la seva pel·lícula: el mòbil volant, una claveguera, el mur del mar o la persecució que t'atrapa.
@@ -309,7 +309,7 @@ pasear perros
 ```
 - Todos los sonidos son nuevos. Los perros ladran como perros, cada uno con su voz, y se acabaron los golpes estridentes.
 - Los siete perros, el gato Tofu y toda la gente de los paseos están redibujados, y cada perro tiene su pelaje.
-- También la gente de los retos, los animalitos, la basura y todos los árboles y farolas, que ya no estorban.
+- También la gente de los retos, las persecuciones, los animalitos, la basura y todos los árboles y farolas, que ya no estorban.
 - Paseos más fluidos: ya no hay tirones al empezar, y los más llenos van mucho más ligeros.
 - La gente y los perros esquivan las cosas en vez de atravesarlas, y la correa se engancha en lo que ves, también en la fuente de El Gòtic.
 - Perder un paseo tiene su película: el móvil volando, una alcantarilla, el muro del mar o la persecución que te alcanza.

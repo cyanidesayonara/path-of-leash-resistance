@@ -236,8 +236,12 @@ explain every changed snapshot line; this does not relax the refactor rule.
   the roofs), a lamp `world/lamp_art.gd`, litter and food
   `entities/junk_art.gd` and `things.gd`, a small animal
   `entities/critter_art.gd`, a dare-giver `entities/challenger_cast.gd` over
-  `figure.gd`. Never a flat disc in their place. Sheets to judge them on:
-  `tools/tree_sheet.gd`, `junk_sheet.gd`, `cast_sheet.gd`. Where trees, lamps
+  `figure.gd`, a person who chases her home `entities/chase_look.gd` over the
+  same figure. A chaser's moving part that has a few poses is drawn once a
+  pose (`rigid`, the pose in its key); keep it so, or a chase costs five
+  times as much. Never a flat disc in their place. Sheets to judge them on:
+  `tools/tree_sheet.gd`, `junk_sheet.gd`, `cast_sheet.gd` (its
+  `chasers` mode for the chases). Where trees, lamps
   and posts stand is held by `tests/test_post_places.gd` (`tools/post_audit.gd`:
   not in a road, a bike lane, water, a doorway or each other), and
   `tools/post_sheet.gd` photographs every one on a walk.

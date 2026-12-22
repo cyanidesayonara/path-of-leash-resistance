@@ -25,7 +25,6 @@ const DRAGON_EYE := Color(0.95, 0.25, 0.15)
 const SPARK_YELLOW := Color(0.98, 0.94, 0.40)
 const SPARK_ORANGE := Color(0.96, 0.52, 0.12)
 const DRUM_WOOD := Color(0.55, 0.38, 0.22)
-const DRUM_HEAD := Color(0.92, 0.90, 0.85)
 const SMOKE := Color(0.62, 0.60, 0.62, 0.30)
 const SHADOW := Color(0.04, 0.05, 0.08, 0.22)
 # across the street, the middle ones left out for the dragon

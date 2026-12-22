@@ -25,13 +25,11 @@ const HAIR_BROWN := Color(0.35, 0.22, 0.15)
 const HAIR_BLONDE := Color(0.85, 0.72, 0.35)
 const SKIN_TONE := Color(0.92, 0.76, 0.65)
 
-const CONE_PLASTIC := Color(0.80, 0.90, 0.97, 0.85)
 const CONE_INSIDE := Color(0.40, 0.55, 0.72, 0.9)
 const CONE_RIM := Color(0.25, 0.45, 0.75)
 const NET_MESH := Color(0.80, 0.82, 0.85, 0.55)
 const POLE_ALUMINUM := Color(0.70, 0.72, 0.75)
 const STETH_GREY := Color(0.2, 0.22, 0.25)
-const ELL_N := 16
 const SYRINGE_DOSE := Color(0.45, 0.85, 0.40)
 const CLIPPER_GRIP := Color(0.85, 0.20, 0.22)
 const STAFF_BACK := 70.0         # the line, a stride behind the catch line

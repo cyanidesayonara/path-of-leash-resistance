@@ -35,7 +35,6 @@ const ChaseVehicleScript := preload("res://systems/chase_vehicle.gd")
 # the machine: a red cab, rubber tracks, a steel blade
 const CAB := Color(0.84, 0.16, 0.14)
 const CAB_DARK := Color(0.54, 0.08, 0.08)
-const CAB_LIT := Color(0.96, 0.38, 0.30)
 const ROOF := Color(0.94, 0.93, 0.90)
 const GLASS := Color(0.16, 0.20, 0.28)
 const GLASS_LIT := Color(0.52, 0.68, 0.82)
