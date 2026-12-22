@@ -9,5 +9,7 @@
 - La Lleona is one worn block of stone with real shoulders and haunches, a ruff
   of carved curls, square jowls and nine centuries of lichen.
 - El Gat is inked round the outside like everybody else on the walk.
+- The opening picture shows the Millie of the icon: grizzled face, red collar,
+  yellow tag. It still had the old one in a pink collar.
 - `tools/boss_sheet.gd` draws all five up close in four poses, with what each
   costs to draw.
