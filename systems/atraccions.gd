@@ -1,5 +1,6 @@
 class_name Atraccions
 extends RefCounted
+const Things := preload("res://entities/things.gd")
 
 # WALK: LES ATRACCIONS (an original theme park on the Costa Daurada)
 # Bright day. Through the gates, past invented lands, off-leash on the picnic
@@ -717,39 +718,28 @@ static func _person(b: ShapeBatch, p: Vector2, k: float, s := 1.0, face := Vecto
 	var shirt: Color = _pick(SHIRTS, k, 1.0)
 	var skin: Color = _pick(SKINS, k, 2.0)
 	var hair: Color = _pick(HAIRS, k, 3.0)
-	var side := face.orthogonal()
-	b.circle(p + Shade.light * 5.0 * s, 7.0 * s, Color(SHADOW, 0.26))
-	if hat == "poncho":
-		b.circle(p, 9.0 * s, Color(PONCHO if _hk(k, 4.0) < 0.5 else Color(0.20, 0.56, 0.82), 0.92))
-		b.circle(p - Vector2(1.5, 1.5) * s, 6.0 * s, Color(1.0, 1.0, 1.0, 0.18))
-		b.circle(p + face * 1.0 * s, 4.2 * s, skin)
-		b.circle(p - face * 0.6 * s, 4.4 * s, Color(PONCHO.darkened(0.1) if _hk(k, 4.0) < 0.5 else Color(0.16, 0.46, 0.72)))
-		return
-	b.capsule(p - side * 5.5 * s, p + side * 5.5 * s, 4.0 * s, shirt.darkened(0.18))
-	b.capsule(p - side * 5.0 * s - face * 0.6 * s, p + side * 5.0 * s - face * 0.6 * s, 3.2 * s, shirt)
-	b.circle(p - side * 9.0 * s + face * 2.5 * s, 1.9 * s, skin)
-	b.circle(p + side * 9.0 * s + face * 2.5 * s, 1.9 * s, skin)
-	var head := p + face * 0.8 * s
-	b.circle(head, 4.2 * s, skin)
+	var trim: Color = _pick([MAGENTA, TURQ, SAFFRON, Color(0.22, 0.34, 0.62)], k, 5.0)
+	var o := {"top": shirt, "skin": skin, "hair": hair, "size": s * 0.9}
 	match hat:
+		"poncho":
+			o["top"] = PONCHO if _hk(k, 4.0) < 0.5 else Color(0.20, 0.56, 0.82)
+			o["coat"] = true
+			o["headwear"] = "hood"
+			o["headwear_col"] = o["top"]
 		"cowboy":
-			b.circle(head, 7.0 * s, Color(0.56, 0.38, 0.20))
-			b.circle(head - Vector2(0.8, 0.8) * s, 4.0 * s, Color(0.66, 0.46, 0.26))
-			b.line(head - side * 3.5 * s, head + side * 3.5 * s, Color(0.36, 0.22, 0.12), 1.4 * s)
-		"ears":
-			b.circle(head - face * 1.0 * s, 4.1 * s, hair)
-			b.circle(head - side * 4.5 * s, 2.6 * s, INK)
-			b.circle(head + side * 4.5 * s, 2.6 * s, INK)
-		"cap":
-			b.circle(head - face * 0.6 * s, 4.3 * s, _pick([MAGENTA, TURQ, SAFFRON, Color(0.22, 0.34, 0.62)], k, 5.0))
-			b.capsule(head + face * 2.5 * s - side * 2.0 * s, head + face * 2.5 * s + side * 2.0 * s, 1.8 * s, _pick([MAGENTA, TURQ, SAFFRON, Color(0.22, 0.34, 0.62)], k, 5.0))
+			o["headwear"] = "sunhat"
+			o["headwear_col"] = Color(0.56, 0.38, 0.20)
 		"sunhat":
-			b.circle(head, 6.6 * s, Color(0.94, 0.86, 0.64))
-			b.circle(head, 3.8 * s, Color(0.88, 0.78, 0.54))
-			b.line(head - side * 3.6 * s, head + side * 3.6 * s, MAGENTA, 1.2 * s)
-		_:
-			b.circle(head - face * 1.2 * s, 3.9 * s, hair)
-			b.circle(head - face * 1.4 * s - Vector2(0.8, 0.8) * s, 2.2 * s, hair.lightened(0.15))
+			o["headwear"] = "sunhat"
+			o["headwear_col"] = Color(0.94, 0.86, 0.64)
+		"cap":
+			o["headwear"] = "cap"
+			o["headwear_col"] = trim
+	NpcFigure.person(b, p, face, int(k), -1.0, o)
+	if hat == "ears":
+		# the park's ears on a band
+		for e: float in [-1.0, 1.0]:
+			Things.ball(b, p - face * 1.0 * s + face.orthogonal() * e * 6.6 * s, 3.4 * s, Color(0.16, 0.14, 0.17), 0.3)
 
 
 # A row of plots along one side of the path between y_hi (nearer the start)

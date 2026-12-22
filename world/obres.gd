@@ -1,5 +1,6 @@
 class_name Obres
 extends RefCounted
+const Things := preload("res://entities/things.gd")
 
 # Les Obres' dressing (#156): the works compound either side of the footway
 # behind a run of Heras panels on their concrete feet, what is stacked in the
@@ -686,11 +687,14 @@ static func draw_van(m: Node2D, _wc: Object, v: Vector2) -> void:
 # a worker in hi-vis and a hard hat, leaning on a shovel
 static func draw_performer(m: Node2D, wc: Object, pf: Vector2, _idx: int) -> void:
 	m.contact_shadow(wc, pf, 12.0, 5.0, 0.2)
-	wc.draw_circle(pf, 12.0, Color(0.96, 0.62, 0.12))
-	wc.draw_line(pf + Vector2(-10, -2), pf + Vector2(10, -2), Color(0.85, 0.88, 0.80), 3.0)
-	wc.draw_circle(pf + Vector2(0, -4), 7.5, Color(0.98, 0.86, 0.20))
-	wc.draw_line(pf + Vector2(10, 2), pf + Vector2(22, 20), Color(0.40, 0.30, 0.20), 2.5)
-	wc.draw_rect(Rect2(pf.x + 19.0, pf.y + 18.0, 8.0, 8.0), Color(0.45, 0.46, 0.48))
+	var b: ShapeBatch = wc if wc is ShapeBatch else ShapeBatch.new(wc)
+	# leaning on a shovel, as is traditional
+	Things.rod(b, pf + Vector2(9.0, 2.0), pf + Vector2(22.0, 23.0), 2.6, Color(0.52, 0.38, 0.24))
+	Things.box(b, pf + Vector2(24.0, 26.0), Vector2(0.52, 0.85), 11.0, 9.0, Color(0.52, 0.54, 0.57), 1.2, 0.0)
+	NpcFigure.person(b, pf, Vector2.DOWN, 23, -1.0, {"top": Color(0.96, 0.52, 0.12), "tape": Color(0.90, 0.93, 0.86), "legs": Color(0.24, 0.27, 0.36),
+		"headwear": "helmet", "headwear_col": Color(0.98, 0.84, 0.20), "hands": [pf + Vector2(11.0, 6.0), pf + Vector2(15.0, 12.0)]})
+	if b != wc:
+		b.flush()
 
 
 # a strapped bundle of orange utility conduits and timber trench shoring

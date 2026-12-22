@@ -1,6 +1,8 @@
 class_name KiteFlyer
 extends RefCounted
 
+const Things := preload("res://entities/things.gd")
+
 # PASSEIG MARÍTIM (level id "beach") - THE KITE OVER THE BOARDWALK
 # A live event for Badalona's seafront, the second there beside the volleyball
 # game (systems/volleyball.gd), and a conditional one:
@@ -236,34 +238,20 @@ func draw(m: Node2D, wc: ShapeBatch, vt: float, vb: float, windy := false) -> vo
 
 
 func _draw_flyer(wc: ShapeBatch, kp: Vector2) -> void:
-	var s := FLYER_SCALE
 	var p := FLYER_POS
 	var to_kite := (kp - p).normalized()
-	var side := Vector2(-to_kite.y, to_kite.x)
+	var side := to_kite.orthogonal()
 	if state == State.TELEGRAPH or state == State.LOW:
 		p -= to_kite * 2.0
-	var skin := Color(0.84, 0.66, 0.50)
-	var green := Color(0.10, 0.46, 0.30)
-	var black := Color(0.10, 0.10, 0.11)
-	wc.capsule(p + Vector2(-7.0, 7.0) * s, p + Vector2(7.0, 7.0) * s, 3.5 * s, Color(0.0, 0.0, 0.0, 0.2))
-	# legs, then the shirt: green with two black bands
-	wc.circle(p + Vector2(-3.0, 6.0) * s, 2.6 * s, Color(0.20, 0.24, 0.34))
-	wc.circle(p + Vector2(3.0, 6.0) * s, 2.6 * s, Color(0.20, 0.24, 0.34))
-	wc.circle(p, 7.5 * s, green)
-	wc.line(p + Vector2(-2.5, -5.0) * s, p + Vector2(-2.5, 5.0) * s, black, 2.2 * s)
-	wc.line(p + Vector2(2.5, -5.0) * s, p + Vector2(2.5, 5.0) * s, black, 2.2 * s)
-	# both hands out on the control bar, toward the kite
-	var hand_l := p + to_kite * 9.0 * s + side * 4.0 * s
-	var hand_r := p + to_kite * 9.0 * s - side * 4.0 * s
-	wc.line(p + side * 5.0 * s, hand_l, skin, 2.2 * s)
-	wc.line(p - side * 5.0 * s, hand_r, skin, 2.2 * s)
-	wc.line(hand_l, hand_r, Color(0.80, 0.18, 0.16), 1.8 * s)
-	# head, cap and its green brim toward the kite
-	wc.circle(p + Vector2(0.0, -8.5) * s + to_kite * 1.5 * s, 4.2 * s, skin)
-	wc.circle(p + Vector2(0.0, -9.2) * s + to_kite * 1.5 * s, 4.0 * s, black)
-	wc.line(p + Vector2(0.0, -9.2) * s + to_kite * 3.0 * s, p + Vector2(0.0, -9.2) * s + to_kite * 6.5 * s, green, 2.4 * s)
+	# both hands out on the control bar, leaning back against the pull
+	var hand_l := p + to_kite * 17.0 + side * 6.0
+	var hand_r := p + to_kite * 17.0 - side * 6.0
+	NpcFigure.person(wc, p, to_kite, 8, -1.0, {"top": Color(0.10, 0.50, 0.33), "stripes": Color(0.10, 0.10, 0.11), "legs": Color(0.24, 0.29, 0.40),
+		"skin": Color(0.84, 0.66, 0.50), "headwear": "cap", "headwear_col": Color(0.10, 0.46, 0.30), "size": FLYER_SCALE * 0.9, "hands": [hand_l, hand_r]})
+	Things.rod(wc, hand_l + side * 4.0, hand_r - side * 4.0, 2.6, Color(0.80, 0.18, 0.16))
 	# the line, bar to kite
 	wc.line((hand_l + hand_r) * 0.5, kp + Vector2(0.0, 2.0), Color(0.96, 0.95, 0.90, 0.55), 0.9)
+
 
 func _draw_kite(wc: ShapeBatch, kp: Vector2, tilt: float, t: float) -> void:
 	var lift := clampf(z / HOME_Z, 0.0, 1.0)

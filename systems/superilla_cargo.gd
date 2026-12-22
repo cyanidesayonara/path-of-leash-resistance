@@ -1,6 +1,9 @@
 class_name SuperillaCargo
 extends RefCounted
 
+const Form := preload("res://entities/form.gd")
+const Things := preload("res://entities/things.gd")
+
 const NearMiss := preload("res://systems/near_miss.gd")
 const EventFeed := preload("res://hud/event_feed.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -215,35 +218,34 @@ func draw(b: ShapeBatch, vt: float, vb: float) -> void:
 	# Dropped baguette on the street
 	if baguette_dropped and not baguette_snatched:
 		b.rect(Rect2(baguette_pos.x - 7.0, baguette_pos.y + 2.0, 14.0, 4.0), SHADOW)
-		b.line(baguette_pos + Vector2(-6.0, 0.0), baguette_pos + Vector2(6.0, 0.0), BAGUETTE_CRUST, 4.0)
-		b.circle(baguette_pos + Vector2(-6.0, 0.0), 2.0, BAGUETTE_CRUST)
-		b.circle(baguette_pos + Vector2(6.0, 0.0), 2.0, BAGUETTE_CRUST)
-		b.line(baguette_pos + Vector2(-3.0, -1.0), baguette_pos + Vector2(-1.0, 1.0), BAGUETTE_SCORE, 1.2)
-		b.line(baguette_pos + Vector2(1.0, -1.0), baguette_pos + Vector2(3.0, 1.0), BAGUETTE_SCORE, 1.2)
+		_baguette(b, baguette_pos, Vector2(0.98, -0.2))
 
 	if state == State.IDLE:
 		return
 
-	# Trike shadow
-	b.rect(Rect2(pos.x - 22.0, pos.y + 6.0, 44.0, 12.0), SHADOW)
+	b.polygon(Things.oval(pos + Vector2(2.0, 0.0) + Shade.light * 6.0, Vector2(27.0, 13.0), Vector2.RIGHT), SHADOW)
 
-	# Front cargo box (wooden container)
-	var box_r := Rect2(pos.x - 20.0, pos.y - 10.0, 24.0, 18.0)
-	b.rect(box_r, BOX_WOOD)
-	b.rect(Rect2(box_r.position.x + 2.0, box_r.position.y + 2.0, box_r.size.x - 4.0, box_r.size.y - 4.0), BOX_WOOD.darkened(0.15))
+	# the trike, riding left: two wheels either side of the box, one behind
+	for s: float in [-1.0, 1.0]:
+		Things.rod(b, pos + Vector2(-17.0, s * 12.5), pos + Vector2(-5.0, s * 12.5), 3.6, WHEEL_RUBBER)
+	Things.rod(b, pos + Vector2(17.0, 0.0), pos + Vector2(31.0, 0.0), 4.0, WHEEL_RUBBER)
+	Things.rod(b, pos + Vector2(-2.0, 0.0), pos + Vector2(22.0, 0.0), 3.2, FRAME_SAGE)
+	Things.box(b, pos + Vector2(-13.0, 0.0), Vector2.RIGHT, 27.0, 21.0, BOX_WOOD)
+	b.rect(Rect2(pos.x - 24.0, pos.y - 8.0, 22.0, 16.0), BOX_WOOD.darkened(0.5))
+	# the day's bread, on end and lying across
+	for k in range(4):
+		_baguette(b, pos + Vector2(-20.5 + float(k) * 5.0, 0.6 * float(k % 2)), Vector2(0.12 - 0.08 * float(k), 1.0).normalized())
+	Things.rod(b, pos + Vector2(2.0, -9.0), pos + Vector2(2.0, 9.0), 2.0, WHEEL_SPOKE.darkened(0.2))
+	# the baker, hands on the bar, pedalling
+	var turn := sin(anim_time * 9.0) * 3.5
+	for s: float in [-1.0, 1.0]:
+		Things.rod(b, pos + Vector2(16.0, s * 4.0), pos + Vector2(8.0 + turn * s, s * 6.0), 5.0, Color(0.30, 0.32, 0.38))
+		Things.ball(b, pos + Vector2(5.0 + turn * s, s * 6.0), 2.8, WHEEL_RUBBER, 0.2, 0.6)
+	NpcFigure.person(b, pos + Vector2(15.0, 0.0), Vector2.LEFT, 13, -1.0, {"top": RIDER_SHIRT, "apron": Color(0.93, 0.91, 0.86), "skin": RIDER_SKIN,
+		"legs": Color(0.30, 0.32, 0.38), "step": 0.0, "headwear": "cap", "headwear_col": RIDER_CAP, "hands": [pos + Vector2(3.0, -9.0), pos + Vector2(3.0, 9.0)]})
 
-	# Front wheels (left and right of box)
-	b.circle(pos + Vector2(-12.0, -10.0), 5.0, WHEEL_RUBBER)
-	b.circle(pos + Vector2(-12.0, 8.0), 5.0, WHEEL_RUBBER)
 
-	# Frame & rear wheel
-	b.line(pos + Vector2(4.0, -1.0), pos + Vector2(18.0, -1.0), FRAME_SAGE, 3.0)
-	b.circle(pos + Vector2(18.0, -1.0), 6.0, WHEEL_RUBBER)
-
-	# Rider (top-down head & cap)
-	var rider_p := pos + Vector2(10.0, -1.0)
-	b.circle(rider_p, 8.0, RIDER_SHIRT)
-	b.circle(rider_p + Vector2(-2.0, 0.0), 6.0, RIDER_SKIN)
-	b.circle(rider_p + Vector2(-3.0, 0.0), 5.0, RIDER_CAP)
-	# Cap visor facing left
-	b.line(rider_p + Vector2(-6.0, -3.0), rider_p + Vector2(-6.0, 3.0), RIDER_CAP.darkened(0.2), 2.0)
+static func _baguette(b: ShapeBatch, at: Vector2, ax: Vector2) -> void:
+	Things.turned(b, at, ax, [[-6.5, 1.6], [0.0, 2.4], [6.5, 1.6]], BAGUETTE_CRUST, 0.22, 0.7)
+	for x: float in [-3.6, 0.0, 3.6]:
+		b.line(at + ax * (x - 0.8) - ax.orthogonal() * 1.1, at + ax * (x + 0.8) + ax.orthogonal() * 1.1, BAGUETTE_SCORE, 0.9)

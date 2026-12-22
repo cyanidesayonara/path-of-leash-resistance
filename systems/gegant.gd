@@ -1,6 +1,10 @@
 class_name Gegant
 extends RefCounted
 
+const Form := preload("res://entities/form.gd")
+const HumanLook := preload("res://entities/human_appearance.gd")
+const Things := preload("res://entities/things.gd")
+
 # WALK 26: FESTA DE GRÀCIA - GEGANT REHEARSAL TWIRL
 # Signature live event for Festa de Gràcia (decorated narrow street):
 # A towering papier-mâché festival giant (el Gegant de Gràcia) carried by a bearer
@@ -194,66 +198,51 @@ func draw(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 
 	# Draw dropped ribbon rosette
 	if rosette_dropped and not rosette_snatched:
-		b.circle(rosette_pos + Vector2(1, 2), 6.5, sh)
+		b.circle(rosette_pos + Shade.light * 2.0, 7.0, sh)
 		for k in range(5):
-			var a := float(k) * (TAU / 5.0) + anim_time * 2.0
-			var loop_p := rosette_pos + Vector2(cos(a) * 4.5, sin(a) * 4.5)
-			b.circle(loop_p, 3.5, FLAGS[k % FLAGS.size()])
-		b.circle(rosette_pos, 3.5, GOLD_TRIM)
-		b.circle(rosette_pos, 1.8, SENYERA_RED)
+			var d := Vector2.from_angle(float(k) * (TAU / 5.0) + anim_time * 2.0)
+			Things.ball(b, rosette_pos + d * 4.6, 3.4, FLAGS[k % FLAGS.size()], 0.2, 0.7)
+		Things.ball(b, rosette_pos, 3.4, GOLD_TRIM, 0.3, 0.7)
+		b.circle(rosette_pos, 1.5, SENYERA_RED)
 
-	# 1. Shadow under giant and bearer
-	b.circle(pos + Vector2(2, 6), 26.0, sh)
+	b.polygon(Things.oval(pos + Shade.light * 12.0, Vector2(27.0, 25.0), Vector2.RIGHT, 20), sh)
 
-	# 2. Bearer's feet below the hem taking quick twirling steps
+	# the bearer's feet, quick little steps under the hem
 	var foot_phase := anim_time * 12.0
-	var f1 := pos + Vector2(sin(foot_phase) * 6.0 - 4.0, 12.0 + cos(foot_phase) * 2.0)
-	var f2 := pos + Vector2(-sin(foot_phase) * 6.0 + 4.0, 12.0 - cos(foot_phase) * 2.0)
-	b.circle(f1, 3.5, SHOE_LEATHER)
-	b.circle(f2, 3.5, SHOE_LEATHER)
+	for s: float in [-1.0, 1.0]:
+		Things.ball(b, pos + Vector2(sin(foot_phase) * 6.0 * s - 4.0 * s, 22.0 + cos(foot_phase) * 2.0 * s), 3.6, SHOE_LEATHER.lightened(0.1), 0.2)
 
-	# 3. Giant's billowing velvet skirt with rotating pleats
-	b.circle(pos, 24.0, VELVET_DARK)
-	b.circle(pos, 22.5, GOLD_TRIM)
-	b.circle(pos, 21.0, VELVET_BLUE)
+	# the skirt: a bell of velvet with a gold hem, its pleats swinging round
+	b.circle(pos, 25.0, Form.INK)
+	Form.lump(b, pos, Vector2(24.0, 24.0), Vector2.UP, VELVET_BLUE, VELVET_DARK, 0.18, 0.44)
+	b.arc(pos, 22.4, 0.0, TAU, 32, GOLD_TRIM, 2.0)
+	for k in range(12):
+		var d := Vector2.from_angle(TAU * float(k) / 12.0 + spin_angle)
+		b.line(pos + d * 10.0, pos + d * 21.0, VELVET_DARK if k % 2 == 0 else VELVET_BLUE.lightened(0.2), 1.8)
+		if k % 2 == 0:
+			b.circle(pos + d * 18.0, 1.4, GOLD_TRIM)
 
-	# Rotating pleats along the skirt
+	# the figure on top, half as big again as anyone in the street
+	var fwd := Vector2.from_angle(spin_angle + PI * 0.5)
+	var side := fwd.orthogonal()
+	for s: float in [-1.0, 1.0]:
+		HumanLook._draw_arm(b, pos + side * s * 13.0, pos + side * s * 19.0 + fwd * 3.0, pos + side * s * 23.0 + fwd * 9.0, 6.4, VELVET_BLUE.lightened(0.08), SKIN_TONE, 0.45)
+	HumanLook.draw_torso(b, pos, fwd, Vector2(10.0, 16.5), VELVET_BLUE)
+	b.line(pos - side * 11.0 - fwd * 6.0, pos + side * 9.0 + fwd * 7.0, GOLD_TRIM, 5.0)
+	b.line(pos - side * 11.0 - fwd * 6.0, pos + side * 9.0 + fwd * 7.0, SENYERA_RED, 3.0)
+	# a white ruff, then the great papier-mache head, rosy cheeks and all
+	b.circle(pos + fwd * 1.5, 11.6, Form.INK)
+	Form.lump(b, pos + fwd * 1.5, Vector2(10.8, 10.8), fwd, SHIRT_WHITE, SHIRT_WHITE.darkened(0.1), 0.1, 0.3)
+	HumanLook.draw_head(b, pos + fwd * 3.0, fwd, 10.6, SKIN_TONE, HAIR_DARK, "long")
+	for s: float in [-1.0, 1.0]:
+		b.circle(pos + fwd * 10.6 + side * s * 5.2, 1.9, Color(SENYERA_RED.lightened(0.3), 0.8))
+	# the crown: a gold ring and its points, a jewel on each
+	var cr := pos - fwd * 1.0
 	for k in range(8):
-		var a := float(k) * (TAU / 8.0) + spin_angle
-		var pleat_out := pos + Vector2(cos(a) * 21.0, sin(a) * 21.0)
-		var pleat_in := pos + Vector2(cos(a) * 9.0, sin(a) * 9.0)
-		b.line(pleat_in, pleat_out, GOLD_TRIM.lightened(0.15) if k % 2 == 0 else VELVET_DARK, 2.0)
-
-	# 4. Giant's torso / doublet and festival sash
-	b.circle(pos + Vector2(0.0, -2.0), 12.0, VELVET_DARK)
-	b.circle(pos + Vector2(0.0, -2.0), 10.5, VELVET_BLUE)
-	# Catalan festival sash across chest
-	var sash_dir := Vector2.from_angle(spin_angle + 0.8)
-	b.line(pos + Vector2(0, -2) - sash_dir * 9.0, pos + Vector2(0, -2) + sash_dir * 9.0, SENYERA_RED, 3.5)
-	b.line(pos + Vector2(0, -2) - sash_dir * 9.0, pos + Vector2(0, -2) + sash_dir * 9.0, GOLD_TRIM, 1.2)
-
-	# 5. Outstretched papier-mâché arms
-	var arm_dir := Vector2.from_angle(spin_angle)
-	var arm_l := pos + Vector2(0, -2) - arm_dir * 18.0
-	var arm_r := pos + Vector2(0, -2) + arm_dir * 18.0
-	b.circle(arm_l, 4.5, VELVET_BLUE)
-	b.circle(arm_r, 4.5, VELVET_BLUE)
-	b.circle(arm_l, 3.0, SHIRT_WHITE)
-	b.circle(arm_r, 3.0, SHIRT_WHITE)
-	b.circle(arm_l - arm_dir * 2.0, 2.5, SKIN_TONE)
-	b.circle(arm_r + arm_dir * 2.0, 2.5, SKIN_TONE)
-
-	# 6. Sculpted head and crown
-	var head_pos := pos + Vector2(0.0, -6.0)
-	b.circle(head_pos, 7.5, HAIR_DARK)
-	b.circle(head_pos, 6.0, SKIN_TONE)
-	# Rosy festival cheeks
-	var face_fwd := Vector2.from_angle(spin_angle + PI * 0.5)
-	b.circle(head_pos + face_fwd * 2.0 + Vector2(-2, 0), 1.5, SENYERA_RED.lightened(0.4))
-	b.circle(head_pos + face_fwd * 2.0 + Vector2(2, 0), 1.5, SENYERA_RED.lightened(0.4))
-	# Crown with jeweled points
-	b.circle(head_pos + Vector2(0, -3), 5.5, CROWN_GOLD)
-	for p in range(3):
-		var cp := head_pos + Vector2(float(p - 1) * 3.5, -7.5)
-		b.circle(cp, 1.8, CROWN_GOLD)
-		b.circle(cp, 1.0, SENYERA_RED)
+		var d := fwd.rotated(TAU * float(k) / 8.0)
+		Form.lock(b, cr + d * 4.6, d, 4.8, 4.6, Form.INK, 0.0)
+		Form.lock(b, cr + d * 4.6, d, 3.7, 3.3, CROWN_GOLD, 0.0)
+	b.arc(cr, 5.2, 0.0, TAU, 20, Form.INK, 3.8)
+	b.arc(cr, 5.2, 0.0, TAU, 20, CROWN_GOLD, 2.4)
+	for k in range(8):
+		b.circle(cr + fwd.rotated(TAU * float(k) / 8.0) * 5.2, 0.9, SENYERA_RED if k % 2 == 0 else Color(0.20, 0.62, 0.52))

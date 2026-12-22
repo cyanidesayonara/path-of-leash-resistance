@@ -1368,8 +1368,8 @@ static func _kiosk_bar(m: Node2D, b: ShapeBatch) -> void:
 		b.circle(tc + Vector2(-3, -2), 2.4, Color(0.62, 0.34, 0.18))
 		if i == 1:
 			b.circle(tc + Vector2(4, 3), 2.0, Color(0.96, 0.84, 0.40))
-	_person(m, b, KIOSK_TABLES[0] + Vector2(-14, 2), Color(0.40, 0.40, 0.44), Color(0.30, 0.28, 0.26))
-	_person(m, b, KIOSK_TABLES[3] + Vector2(14, -2), Color(0.70, 0.56, 0.32), Color(0.84, 0.84, 0.86))
+	_person(m, b, KIOSK_TABLES[0] + Vector2(-24, 0), Color(0.40, 0.40, 0.44), Color(0.30, 0.28, 0.26), Vector2.RIGHT)
+	_person(m, b, KIOSK_TABLES[3] + Vector2(24, 0), Color(0.70, 0.56, 0.32), Color(0.84, 0.84, 0.86), Vector2.LEFT)
 
 
 # The pergola on the west lawn: timber posts and beams under a bougainvillea,
@@ -1526,13 +1526,9 @@ static func _bag_post(m: Node2D, b: ShapeBatch, p: Vector2) -> void:
 
 
 # a neighbour seen from above, sitting or standing: shoulders, head, hair
-static func _person(m: Node2D, b: ShapeBatch, p: Vector2, body: Color, hair: Color) -> void:
-	b.circle(p + Shade.light * 3.0, 10.0, _shadow(m))
-	b.circle(p, 9.5, body)
-	b.circle(p + Vector2(0, 2), 7.0, body.darkened(0.12))
-	b.circle(p + Vector2(0, -3), 5.2, Color(0.84, 0.68, 0.56))
-	b.circle(p + Vector2(0, -4), 5.0, hair)
-	b.circle(p + Vector2(-1.5, -5.5), 1.6, hair.lightened(0.2))
+static func _person(m: Node2D, b: ShapeBatch, p: Vector2, body: Color, hair: Color, face := Vector2.DOWN, sat := false) -> void:
+	NpcFigure.person(b, p, face, int(p.y), -1.0, {"top": body, "hair": hair, "size": 0.92, "sit": sat,
+		"hair_style": ["short", "curly", "bun", "bald_spot"][absi(int(p.y * 0.37)) % 4]})
 
 
 # the paved paths across the lawn from each gate in the railing to the gravel

@@ -1,5 +1,6 @@
 class_name PobleBalcony
 extends RefCounted
+const Things := preload("res://entities/things.gd")
 
 # El Poble Espanyol's live event: in the whitewashed Andalusian quarter a
 # neighbor steps out onto a wrought-iron balcony with a watering can to water
@@ -337,15 +338,14 @@ func draw(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 		if is_active:
 			var lean: float = -s_side * (6.0 if state == State.POURING else 3.0)
 			var np: Vector2 = bp + Vector2(lean, 0.0)
-			# Neighbor's straw hat / head and linen shirt
-			b.circle(np, 9.5, Color(0.32, 0.54, 0.78))
-			b.circle(np, 6.5, Color(0.88, 0.70, 0.56))
-			b.circle(np + Vector2(0.0, -1.0), 5.0, Color(0.24, 0.18, 0.14))
-			# Copper-green metal watering can held out over the railing
-			var can_pos: Vector2 = np + Vector2(-s_side * 15.0, 2.0)
-			b.circle(can_pos, 5.5, Color(0.22, 0.56, 0.44))
-			b.line(can_pos, can_pos + Vector2(-s_side * 9.0, 2.0), Color(0.22, 0.56, 0.44), 3.0)
-			b.circle(can_pos + Vector2(-s_side * 10.0, 2.5), 3.0, Color(0.76, 0.62, 0.34))
+			var can_pos: Vector2 = np + Vector2(-s_side * 20.0, 2.0)
+			NpcFigure.person(b, np, Vector2(-s_side, 0.0), 61 + i, -1.0, {"top": Color(0.32, 0.54, 0.78), "apron": Color(0.93, 0.90, 0.84), "skin": Color(0.88, 0.70, 0.56),
+				"hair": Color(0.24, 0.18, 0.14), "hair_style": "bun", "hands": [can_pos + Vector2(s_side * 5.0, -2.0), np + Vector2(-s_side * 10.0, 9.0)]})
+			# a copper-green watering can held out over the railing
+			var spout := can_pos + Vector2(-s_side * 13.0, 2.0)
+			Things.rod(b, can_pos, spout, 2.4, Color(0.22, 0.56, 0.44))
+			Things.tub(b, can_pos, 6.0, Color(0.22, 0.56, 0.44), Color(0.16, 0.34, 0.42), 1.6)
+			Things.ball(b, spout, 2.8, Color(0.76, 0.62, 0.34), 0.26, 0.7)
 
 		# 0.8 s telegraph dark wet target patch & warning ring on the stepped lane
 		if i == station_idx and state == State.WARN:

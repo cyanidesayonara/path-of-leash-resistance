@@ -1,6 +1,9 @@
 class_name Forklift
 extends RefCounted
 
+const Form := preload("res://entities/form.gd")
+const Things := preload("res://entities/things.gd")
+
 # WALK 13: LA FERRALLA - SCRAPYARD FORKLIFT ("EL TORITO") LIVE EVENT
 # Signature telegraphed live event for La Ferralla (the scrapyard):
 # A yellow industrial forklift ("el torito" / carretó elevador) driven by an
@@ -205,77 +208,57 @@ func draw(_m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 	if wobble_t > 0.0:
 		draw_pos.y += sin(wobble_t * 32.0) * 3.5
 
-	# 1. Ground shadow
-	b.circle(draw_pos + Vector2(2.0, 14.0), 32.0, SHADOW)
-	b.rect(Rect2(draw_pos.x - 24.0, draw_pos.y - 12.0, 52.0, 26.0), SHADOW)
+	Things.card(b, Things.bar(draw_pos + Vector2(4.0, 0.0) + Shade.light * 9.0, Vector2.RIGHT, 58.0, 30.0), SHADOW, 0.0)
 
 	# 2. Dropped Hubcap (if fallen and not yet snatched)
 	if hubcap_dropped and not hubcap_snatched:
 		b.circle(hubcap_pos + Vector2(1.0, 2.0), 8.0, SHADOW)
-		b.circle(hubcap_pos, 7.5, CHROME_BASE)
-		b.circle(hubcap_pos, 6.0, CHROME_SHINE)
-		b.circle(hubcap_pos, 3.0, CHROME_CORE)
-		b.circle(hubcap_pos, 1.2, Color(1.0, 1.0, 1.0))
+		Things.plate(b, hubcap_pos, 7.5, CHROME_BASE, CHROME_SHINE, 1.6)
+		for k in range(5):
+			b.circle(hubcap_pos + Vector2.from_angle(TAU * float(k) / 5.0) * 3.6, 0.9, CHROME_CORE.darkened(0.3))
+		b.circle(hubcap_pos, 1.6, CHROME_CORE)
 
-	# 3. Solid rubber tyres (4 wheels)
-	# Front drive wheels (+X)
-	b.rect(Rect2(draw_pos.x + 8.0, draw_pos.y - 17.0, 12.0, 6.0), TYRE_BLACK)
-	b.rect(Rect2(draw_pos.x + 10.0, draw_pos.y - 16.0, 8.0, 4.0), TYRE_RIM)
-	b.rect(Rect2(draw_pos.x + 8.0, draw_pos.y + 11.0, 12.0, 6.0), TYRE_BLACK)
-	b.rect(Rect2(draw_pos.x + 10.0, draw_pos.y + 12.0, 8.0, 4.0), TYRE_RIM)
-	# Rear steer wheels (-X)
-	b.rect(Rect2(draw_pos.x - 20.0, draw_pos.y - 15.0, 10.0, 5.0), TYRE_BLACK)
-	b.rect(Rect2(draw_pos.x - 18.0, draw_pos.y - 14.0, 6.0, 3.0), TYRE_RIM)
-	b.rect(Rect2(draw_pos.x - 20.0, draw_pos.y + 10.0, 10.0, 5.0), TYRE_BLACK)
-	b.rect(Rect2(draw_pos.x - 18.0, draw_pos.y + 11.0, 6.0, 3.0), TYRE_RIM)
+	# four solid tyres, the yellow body, the counterweight behind
+	for w: Vector3 in [Vector3(14.0, 14.0, 7.0), Vector3(-15.0, 13.0, 5.0)]:
+		for s: float in [-1.0, 1.0]:
+			Things.rod(b, draw_pos + Vector2(w.x - w.z, w.y * s), draw_pos + Vector2(w.x + w.z, w.y * s), 6.4, TYRE_BLACK.lightened(0.06), 0.8)
+	Things.turned(b, draw_pos + Vector2(-18.0, 0.0), Vector2.DOWN, [[-9.0, 7.0], [0.0, 8.0], [9.0, 7.0]], FORKLIFT_YELLOW, 0.2)
+	Things.box(b, draw_pos + Vector2(-1.0, 0.0), Vector2.RIGHT, 38.0, 29.0, FORKLIFT_YELLOW, 1.4, 0.0)
+	Things.box(b, draw_pos + Vector2(1.0, 0.0), Vector2.RIGHT, 21.0, 16.0, FORKLIFT_DARK.darkened(0.35), 1.0, 0.0)
+	for k in range(4):
+		var q := draw_pos + Vector2(-23.0, -9.0 + float(k) * 5.6)
+		b.line(q, q + Vector2(3.0, 3.0), TYRE_BLACK, 1.6)
 
-	# 4. Yellow industrial chassis & counterweight
-	# Rear counterweight
-	b.circle(draw_pos + Vector2(-16.0, 0.0), 13.0, CHASSIS_GREY)
-	b.rect(Rect2(draw_pos.x - 22.0, draw_pos.y - 13.0, 38.0, 26.0), FORKLIFT_YELLOW)
-	b.rect(Rect2(draw_pos.x - 20.0, draw_pos.y - 11.0, 34.0, 22.0), FORKLIFT_DARK)
-	b.rect(Rect2(draw_pos.x - 16.0, draw_pos.y - 9.0, 26.0, 18.0), FORKLIFT_YELLOW)
+	# the wheel, and the driver in overalls and a hard hat
+	b.arc(draw_pos + Vector2(10.0, 0.0), 4.4, 0.0, TAU, 16, Form.INK, 2.6)
+	b.arc(draw_pos + Vector2(10.0, 0.0), 4.4, 0.0, TAU, 16, STEEL_LIGHT, 1.2)
+	NpcFigure.person(b, draw_pos + Vector2(-3.0, 0.0), Vector2.RIGHT, 15, -1.0, {"top": OVERALLS_BLUE, "legs": OVERALLS_BLUE.darkened(0.2), "skin": SKIN_TONE, "step": 0.0,
+		"headwear": "helmet", "headwear_col": HELMET_ORANGE, "size": 0.9, "hands": [draw_pos + Vector2(10.0, -4.4), draw_pos + Vector2(10.0, 4.4)]})
 
-	# 5. Driver in blue overalls & orange helmet
-	b.circle(draw_pos + Vector2(-2.0, 0.0), 8.0, OVERALLS_BLUE)
-	b.circle(draw_pos + Vector2(-1.0, 0.0), 5.5, HELMET_ORANGE)
-	b.rect(Rect2(draw_pos.x + 1.0, draw_pos.y - 4.0, 3.0, 8.0), HELMET_ORANGE) # helmet visor
-	b.circle(draw_pos + Vector2(4.0, -3.0), 2.5, SKIN_TONE) # hand
-	b.circle(draw_pos + Vector2(4.0, 3.0), 2.5, SKIN_TONE) # hand
-	b.circle(draw_pos + Vector2(6.0, 0.0), 3.0, STEEL_DARK) # steering wheel
-
-	# 6. Overhead roll cage / protective roof canopy
-	b.line(draw_pos + Vector2(-12.0, -10.0), draw_pos + Vector2(8.0, -10.0), STEEL_DARK, 2.0)
-	b.line(draw_pos + Vector2(-12.0, 10.0), draw_pos + Vector2(8.0, 10.0), STEEL_DARK, 2.0)
-	b.line(draw_pos + Vector2(-12.0, -10.0), draw_pos + Vector2(-12.0, 10.0), STEEL_DARK, 2.0)
-	b.line(draw_pos + Vector2(8.0, -10.0), draw_pos + Vector2(8.0, 10.0), STEEL_DARK, 2.0)
-	# Roof overhead slat guard
-	b.line(draw_pos + Vector2(-6.0, -10.0), draw_pos + Vector2(-6.0, 10.0), STEEL_DARK, 1.5)
-	b.line(draw_pos + Vector2(0.0, -10.0), draw_pos + Vector2(0.0, 10.0), STEEL_DARK, 1.5)
+	# the overhead guard: four posts and its bars, the driver seen between
+	for y: float in [-9.5, 9.5]:
+		Things.rod(b, draw_pos + Vector2(-13.0, y), draw_pos + Vector2(12.0, y), 2.2, STEEL_DARK)
+	for x: float in [-13.0, 12.0]:
+		Things.rod(b, draw_pos + Vector2(x, -9.5), draw_pos + Vector2(x, 9.5), 2.2, STEEL_DARK)
 
 	# 7. Flashing amber beacon on roof
-	var beacon_pos := draw_pos + Vector2(-8.0, 0.0)
+	var beacon_pos := draw_pos + Vector2(-13.0, 0.0)
 	var _ml := Engine.get_main_loop()
 	var _gm: Node = _ml.root.get_node_or_null("Game") if _ml != null and _ml is SceneTree else null
 	var flashes_on := true if _gm == null else bool(_gm.flashes)
 	var flash := 0.85 if not flashes_on else 0.7 + 0.3 * sin(float(AnimClock.msec()) * 0.015)
+	b.circle(beacon_pos, 5.3, Form.INK)
 	b.circle(beacon_pos, 4.5, BEACON_AMBER * flash)
 	b.circle(beacon_pos, 2.0, Color(1.0, 0.95, 0.6))
 
-	# 8. Vertical mast and forward lifting forks
-	# Mast uprights
-	b.rect(Rect2(draw_pos.x + 14.0, draw_pos.y - 12.0, 4.0, 24.0), STEEL_DARK)
-	b.line(draw_pos + Vector2(16.0, -10.0), draw_pos + Vector2(16.0, 10.0), STEEL_LIGHT, 2.0)
-	# Steel forks (tines) extending forward in +X
-	b.line(draw_pos + Vector2(18.0, -6.0), draw_pos + Vector2(38.0, -6.0), STEEL_LIGHT, 2.5)
-	b.line(draw_pos + Vector2(18.0, 6.0), draw_pos + Vector2(38.0, 6.0), STEEL_LIGHT, 2.5)
-	b.line(draw_pos + Vector2(37.0, -7.0), draw_pos + Vector2(39.0, -5.0), STEEL_LIGHT, 2.0)
-	b.line(draw_pos + Vector2(37.0, 5.0), draw_pos + Vector2(39.0, 7.0), STEEL_LIGHT, 2.0)
-
-	# 9. Scrap metal load on forks
-	b.line(draw_pos + Vector2(20.0, -8.0), draw_pos + Vector2(32.0, -8.0), RUST_BROWN, 4.0)
-	b.line(draw_pos + Vector2(19.0, 0.0), draw_pos + Vector2(34.0, 0.0), RUST_DARK, 5.0)
-	b.line(draw_pos + Vector2(21.0, 8.0), draw_pos + Vector2(31.0, 8.0), RUST_BROWN, 4.0)
-	b.circle(draw_pos + Vector2(25.0, -1.0), 4.0, STEEL_DARK) # old engine piece
+	# the mast, the two forks, and the scrap riding on them
+	for s: float in [-1.0, 1.0]:
+		Things.rod(b, draw_pos + Vector2(19.0, 6.5 * s), draw_pos + Vector2(40.0, 6.5 * s), 3.0, STEEL_LIGHT)
+	Things.box(b, draw_pos + Vector2(18.0, 0.0), Vector2.DOWN, 27.0, 5.0, STEEL_DARK, 1.2, 0.0)
+	Things.rod(b, draw_pos + Vector2(22.0, -9.0), draw_pos + Vector2(36.0, -6.0), 4.2, RUST_BROWN)
+	Things.rod(b, draw_pos + Vector2(22.0, 9.0), draw_pos + Vector2(34.0, 5.0), 3.6, RUST_BROWN.lightened(0.1))
+	Things.box(b, draw_pos + Vector2(28.0, 0.0), Vector2(0.96, 0.28), 13.0, 11.0, RUST_DARK, 1.2)
+	for k in range(3):
+		Things.tub(b, draw_pos + Vector2(24.5 + float(k) * 3.6, -1.0 + float(k)), 1.9, STEEL_LIGHT, STEEL_DARK, 0.6)
 
 	b.flush(wc)

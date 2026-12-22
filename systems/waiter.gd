@@ -1,6 +1,8 @@
 class_name Waiter
 extends RefCounted
 
+const Things := preload("res://entities/things.gd")
+
 # WALK 19: PLAÇA REIAL - BUSTLING BISTRO WAITER & TAPAS TRAY
 # Signature live event for Plaça Reial: a dapper Catalan bistro waiter
 # (el cambrer amb safata de tapes) emerges from the portico arcade terrace
@@ -179,89 +181,37 @@ func draw(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 	var wp := pos
 	var wobble := sin(timer * 22.0) * 1.5 if state == State.WALKING else 0.0
 
-	# 1. Ground shadows
-	b.circle(wp + Shade.light * 4.0, 9.0, SHADOW)
-	b.circle(wp + Vector2(10.0, -12.0) + Shade.light * 3.0, 8.0, SHADOW) # tray shadow
-
-	# 2. Waiter body & legs
-	# Dark trousers & shoes
-	var leg_stride := sin(timer * 14.0) * 4.0 if state == State.WALKING else 0.0
-	b.circle(wp + Vector2(-3.0 + leg_stride, -4.0), 2.2, SHOE_BLACK)
-	b.circle(wp + Vector2(-3.0 - leg_stride, 4.0), 2.2, SHOE_BLACK)
-	b.rect(Rect2(wp.x - 4.0, wp.y - 6.0, 8.0, 12.0), PANTS_DARK)
-
-	# White bistro apron wrapped round waist
-	b.rect(Rect2(wp.x - 3.0, wp.y - 6.5, 7.0, 13.0), APRON_WHITE)
-	b.line(Vector2(wp.x - 3.0, wp.y), Vector2(wp.x + 4.0, wp.y), Color(0.85, 0.85, 0.85), 1.0)
-
-	# Torso: White shirt under tailored black vest
-	b.rect(Rect2(wp.x - 5.0, wp.y - 7.0, 10.0, 14.0), SHIRT_WHITE)
-	b.rect(Rect2(wp.x - 5.0, wp.y - 7.0, 8.0, 14.0), VEST_BLACK)
-	b.rect(Rect2(wp.x - 1.0, wp.y - 7.0, 2.0, 14.0), SHIRT_WHITE) # visible shirt front
-	b.circle(wp + Vector2(0.0, -4.5), 1.4, BOWTIE_BLACK) # bowtie
-
-	# Head & dark hair
-	b.circle(wp, 7.5, HAIR_DARK)
-	b.circle(wp + Vector2(2.5, 0.0), 5.5, SKIN_TONE)
-
-	# 3. Arms & balancing pose
-	var tray_center := wp + Vector2(10.0 + wobble, -12.0)
-	match state:
-		State.TELEGRAPH:
-			# Upraised arm steadying the tray
-			b.line(wp + Vector2(2.0, -5.0), tray_center + Vector2(-2.0, 3.0), SHIRT_WHITE, 2.8)
-			b.line(wp + Vector2(2.0, -5.0), tray_center + Vector2(-2.0, 3.0), VEST_BLACK, 1.8)
-			b.circle(tray_center + Vector2(-2.0, 3.0), 2.5, SKIN_TONE)
-			# Left hand tucked behind back (classic bistro pose)
-			b.line(wp + Vector2(-3.0, 4.0), wp + Vector2(-6.0, 1.0), SHIRT_WHITE, 2.4)
-			b.circle(wp + Vector2(-6.0, 1.0), 2.2, SKIN_TONE)
-
-		State.WALKING:
-			# Right arm raised holding the tray
-			b.line(wp + Vector2(3.0, -5.0), tray_center, SHIRT_WHITE, 2.8)
-			b.circle(tray_center, 2.5, SKIN_TONE)
-			# Left arm swinging for balance
-			var balance_arm := wp + Vector2(-4.0, 6.0 + sin(timer * 14.0) * 3.0)
-			b.line(wp + Vector2(0.0, 5.0), balance_arm, SHIRT_WHITE, 2.4)
-			b.circle(balance_arm, 2.2, SKIN_TONE)
-
-		State.SETTLED:
-			# Arms lowered resting by side
-			b.line(wp + Vector2(2.0, -5.0), wp + Vector2(6.0, -3.0), SHIRT_WHITE, 2.5)
-			b.line(wp + Vector2(2.0, 5.0), wp + Vector2(6.0, 3.0), SHIRT_WHITE, 2.5)
-			b.circle(wp + Vector2(7.0, -3.0), 2.2, SKIN_TONE)
-			b.circle(wp + Vector2(7.0, 3.0), 2.2, SKIN_TONE)
-
-		State.IDLE:
-			b.line(wp + Vector2(2.0, -5.0), tray_center, SHIRT_WHITE, 2.5)
-			b.circle(tray_center, 2.5, SKIN_TONE)
-
-	# 4. Loaded Silver Tray & Tapas (drawn only while carried or placed)
+	# the waiter, in a vest and a long apron, the tray up on one hand
+	var tray_center := wp + Vector2(12.0 + wobble, -14.0)
+	var walking := state == State.WALKING
+	var free := Vector2.INF
+	if state == State.TELEGRAPH or state == State.IDLE:
+		free = wp + Vector2(-6.0, 5.0)          # tucked behind the back
+	b.circle(tray_center + Shade.light * 8.0, 11.0, SHADOW)
+	var o := {"top": SHIRT_WHITE, "vest": VEST_BLACK, "apron": APRON_WHITE, "legs": PANTS_DARK,
+		"skin": SKIN_TONE, "hair": HAIR_DARK, "hair_style": "short"}
 	if state != State.SETTLED:
-		# Silver platter
-		b.circle(tray_center, 12.0, TRAY_SILVER)
-		b.circle(tray_center, 11.0, TRAY_HIGHLIGHT)
-		b.circle(tray_center, 10.0, TRAY_SILVER)
+		o["hands"] = [tray_center - Vector2(3.0, 0.0), free]
+	NpcFigure.person(b, wp, Vector2.RIGHT, 11, fposmod(timer * 14.0, TAU) if walking else -1.0, o)
 
-		# Tall glass of beer (caña)
-		var beer_pos := tray_center + Vector2(-4.0, -3.0)
-		b.circle(beer_pos, 3.2, BEER_AMBER)
-		b.circle(beer_pos + Vector2(0.0, -1.0), 2.0, BEER_FOAM)
-
-		# Glass of sparkling water
-		var water_pos := tray_center + Vector2(4.0, -4.0)
-		b.circle(water_pos, 2.8, WATER_CYAN)
-
-		# Small plate of hot tapas
-		var plate_pos := tray_center + Vector2(0.0, 4.0)
-		b.circle(plate_pos, 4.5, PLATE_WHITE)
+	# the tray and what is on it
+	if state != State.SETTLED:
+		Things.plate(b, tray_center, 12.0, TRAY_SILVER, TRAY_HIGHLIGHT, 1.6)
+		var beer_pos := tray_center + Vector2(-4.5, -3.0)
+		Things.tub(b, beer_pos, 3.4, BEER_AMBER.lightened(0.25), BEER_FOAM, 1.0)
+		var water_pos := tray_center + Vector2(4.0, -4.5)
+		Things.tub(b, water_pos, 3.0, Color(0.88, 0.94, 0.96), WATER_CYAN, 0.9)
+		var plate_pos := tray_center + Vector2(0.5, 4.5)
+		Things.plate(b, plate_pos, 4.6, PLATE_WHITE, PLATE_WHITE, 1.0)
 		if not croqueta_dropped:
-			b.circle(plate_pos, 2.6, CROQUETA_GOLD)
-			b.circle(plate_pos + Vector2(0.8, -0.6), 1.0, PAPRIKA_RED)
+			_croqueta(b, plate_pos)
 
 	# 5. Dropped tapas croqueta on the plaza flagstones
 	if croqueta_dropped and not croqueta_snatched:
-		b.circle(croqueta_pos + Shade.light * 2.0, 3.0, SHADOW)
-		b.circle(croqueta_pos, 3.0, CROQUETA_GOLD)
-		b.circle(croqueta_pos + Vector2(0.8, -0.6), 1.2, PAPRIKA_RED)
-		b.circle(croqueta_pos + Vector2(-0.8, 0.6), 1.0, CROQUETA_GOLD.lightened(0.25))
+		b.circle(croqueta_pos + Shade.light * 2.0, 3.6, SHADOW)
+		_croqueta(b, croqueta_pos)
+
+
+static func _croqueta(b: ShapeBatch, at: Vector2) -> void:
+	Things.turned(b, at, Vector2(0.88, 0.47), [[-2.6, 1.8], [0.0, 2.4], [2.6, 1.8]], CROQUETA_GOLD, 0.24, 0.7)
+	b.circle(at + Vector2(0.4, 0.6), 0.7, PAPRIKA_RED)

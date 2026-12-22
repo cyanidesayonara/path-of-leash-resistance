@@ -1,6 +1,9 @@
 class_name TrailRunner
 extends RefCounted
 
+const Form := preload("res://entities/form.gd")
+const Things := preload("res://entities/things.gd")
+
 # WALK 22: LA CARRETERA DE LES AIGÜES - COLLSEROLA TRAIL RUNNER
 # Signature live event for La Carretera de les Aigües (the hillside track):
 # An enthusiastic Collserola mountain trail runner (el corredor de muntanya)
@@ -196,53 +199,24 @@ func draw(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 	if gel_dropped and not gel_snatched:
 		b.circle(gel_pos + Shade.light * 2.0, 3.5, SHADOW)
 		# Shiny foil packet with tear tab
-		b.rect(Rect2(gel_pos.x - 4.0, gel_pos.y - 2.5, 8.0, 5.0), GEL_SILVER)
-		b.rect(Rect2(gel_pos.x - 2.0, gel_pos.y - 2.0, 4.0, 4.0), GEL_BLUE)
-		b.circle(gel_pos + Vector2(3.5, 0.0), 1.2, GEL_ORANGE)
+		Things.box(b, gel_pos, Vector2.RIGHT, 11.0, 6.5, GEL_SILVER, 1.0, 0.4)
+		b.rect(Rect2(gel_pos.x - 3.5, gel_pos.y - 2.0, 5.0, 4.0), GEL_BLUE)
+		b.circle(gel_pos + Vector2(3.6, 0.0), 1.3, GEL_ORANGE)
 
 	# 2. Trail Runner
 	if state == State.RUNNING or state == State.SETTLED or state == State.TELEGRAPH:
 		var rp := pos
-		var stride: float = sin(anim_time * 24.0) if state == State.RUNNING else 0.0
-		var pole_stride: float = cos(anim_time * 24.0) if state == State.RUNNING else 0.0
-
-		# Shadow on trail grit
-		b.circle(rp + Shade.light * 4.0, 11.0, SHADOW)
-
-		# Pumping legs in running shorts
-		var leg_l := rp + Vector2(-stride * 5.0, -5.0)
-		var leg_r := rp + Vector2(stride * 5.0, 5.0)
-		b.circle(leg_l, 3.0, SHORTS_DARK)
-		b.circle(leg_r, 3.0, SHORTS_DARK)
-		b.circle(leg_l + Vector2(-stride * 3.0, 0.0), 2.2, SKIN_TONE)
-		b.circle(leg_r + Vector2(stride * 3.0, 0.0), 2.2, SKIN_TONE)
-
-		# Torso (neon running shirt with black hydration vest)
-		b.circle(rp, 7.5, SHIRT_NEON)
-		b.rect(Rect2(rp.x - 5.0, rp.y - 5.0, 10.0, 10.0), SHIRT_NEON)
-		# Hydration vest straps & twin flask caps on chest
-		b.rect(Rect2(rp.x - 4.0, rp.y - 4.0, 3.0, 8.0), VEST_BLACK)
-		b.rect(Rect2(rp.x + 1.0, rp.y - 4.0, 3.0, 8.0), VEST_BLACK)
-		b.circle(rp + Vector2(-2.5, -2.0), 1.2, FLASK_CAP)
-		b.circle(rp + Vector2(2.5, -2.0), 1.2, FLASK_CAP)
-
-		# Head with white running sun visor
-		var head_p := rp + Vector2(-2.0, 0.0)
-		b.circle(head_p, 5.5, SKIN_TONE)
-		b.circle(head_p + Vector2(-1.0, 0.0), 4.5, CAP_WHITE)
-		# Visor brim pointing west (-x)
-		b.line(head_p + Vector2(-4.0, -2.0), head_p + Vector2(-7.0, 0.0), CAP_WHITE, 1.8)
-
-		# Outstretched arms with trekking poles
-		var hand_l := rp + Vector2(-4.0 + pole_stride * 6.0, -8.0)
-		var hand_r := rp + Vector2(-4.0 - pole_stride * 6.0, 8.0)
-		b.circle(hand_l, 2.0, SKIN_TONE)
-		b.circle(hand_r, 2.0, SKIN_TONE)
-
-		# Trekking poles angling down to the ground
-		var pole_tip_l := hand_l + Vector2(-8.0 + pole_stride * 4.0, -4.0)
-		var pole_tip_r := hand_r + Vector2(-8.0 - pole_stride * 4.0, 4.0)
-		b.line(hand_l, pole_tip_l, POLE_CARBON, 1.8)
-		b.line(hand_r, pole_tip_r, POLE_CARBON, 1.8)
-		b.circle(pole_tip_l, 1.2, POLE_TIP)
-		b.circle(pole_tip_r, 1.2, POLE_TIP)
+		var running := state == State.RUNNING
+		var ph := fposmod(anim_time * 24.0, TAU)
+		var reach := cos(ph) * 7.0 if running else 0.0
+		var hands: Array[Vector2] = []
+		# the poles, planted by turns
+		for s: float in [-1.0, 1.0]:
+			var hand := rp + Vector2(-8.0 + reach * s, s * 13.5)
+			var tip := hand + Vector2(-13.0 + reach * s * 0.6, s * 4.0)
+			Things.rod(b, hand + Vector2(4.0, 0.0), tip, 1.6, POLE_CARBON, 0.5)
+			b.circle(tip, 1.8, Form.INK)
+			b.circle(tip, 1.2, POLE_TIP)
+			hands.append(hand)
+		NpcFigure.person(b, rp, Vector2.LEFT, 7, ph if running else -1.0, {"top": SHIRT_NEON, "vest": VEST_BLACK, "legs": SHORTS_DARK,
+			"skin": SKIN_TONE, "headwear": "cap", "headwear_col": CAP_WHITE, "step": 1.5, "hands": hands})

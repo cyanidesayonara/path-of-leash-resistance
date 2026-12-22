@@ -1192,13 +1192,8 @@ static func _draw_handcart(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> vo
 			b.circle(cp + Vector2(ox, oy), 3.0, Color(0.96, 0.56, 0.12))
 	# the porter pushing the cart
 	var pp := Vector2(cp.x - 34.0, cp.y)
-	b.circle(pp + Shade.light * 5.0, 7.5, SHADOW)
-	b.circle(pp, 7.5, Color(0.24, 0.44, 0.68))
-	b.circle(pp + Vector2(2.0, 0.0), 5.5, Color(0.85, 0.72, 0.58))
-	b.circle(pp + Vector2(2.5, -1.0), 4.5, Color(0.18, 0.26, 0.38))
-	b.line(pp + Vector2(5.0, -1.5), pp + Vector2(7.5, 0.5), Color(0.12, 0.16, 0.24), 2.0)
-	b.circle(Vector2(cp.x - 33.0, cp.y - 9.0), 2.2, Color(0.85, 0.72, 0.58))
-	b.circle(Vector2(cp.x - 33.0, cp.y + 9.0), 2.2, Color(0.85, 0.72, 0.58))
+	NpcFigure.person(b, pp + Vector2(-9.0, 0.0), Vector2.RIGHT, 44, -1.0, {"top": Color(0.24, 0.44, 0.68), "apron": Color(0.30, 0.36, 0.30), "skin": Color(0.85, 0.72, 0.58),
+		"headwear": "cap", "headwear_col": Color(0.22, 0.31, 0.46), "hands": [Vector2(cp.x - 32.0, cp.y - 9.0), Vector2(cp.x - 32.0, cp.y + 9.0)]})
 
 	# dropped orange on the floor
 	if cart.orange_dropped and not cart.orange_eaten:

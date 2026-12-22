@@ -1,6 +1,9 @@
 class_name Unicyclist
 extends RefCounted
 
+const Form := preload("res://entities/form.gd")
+const Things := preload("res://entities/things.gd")
+
 # WALK 21: EL TIBIDABO - SUMMIT FAIRGROUND JUGGLING UNICYCLIST
 # Signature live event for El Tibidabo (the mountain road & fairground summit):
 # An acrobatic fairground street performer on a tall unicycle (l'equilibrista
@@ -202,75 +205,45 @@ func draw(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 	if pin_dropped and not pin_snatched:
 		b.circle(pin_pos + Shade.light * 2.0, 3.5, SHADOW)
 		# Pin body & neck
-		b.circle(pin_pos, 3.8, PIN_CYAN)
-		b.line(pin_pos, pin_pos + Vector2(7.0, -2.0), PIN_WHITE, 2.2)
-		b.circle(pin_pos + Vector2(8.0, -2.5), 1.8, PIN_YELLOW)
+		_pin(b, pin_pos + Vector2(3.0, -1.0), Vector2(0.96, -0.28), PIN_CYAN)
 
 	# 2. Performer on Unicycle
 	if state == State.RIDING or state == State.SETTLED or state == State.TELEGRAPH:
 		var up := pos
-		var wobble: float = sin(anim_time * 18.0) * 2.5 if state == State.RIDING else 0.0
-		var pedal_angle: float = anim_time * 12.0 if state == State.RIDING else 0.0
+		var riding := state == State.RIDING
+		var wobble: float = sin(anim_time * 18.0) * 2.0 if riding else 0.0
+		var pedal: float = anim_time * 12.0 if riding else 0.6
 
-		# Wheel shadow on asphalt
-		b.circle(up + Shade.light * 4.0, 11.0, SHADOW)
+		# one wheel, edge on from up here, its cranks turning at the hub
+		b.polygon(Things.oval(up + Shade.light * 6.0, Vector2(15.0, 10.0), Vector2.RIGHT), SHADOW)
+		Things.rod(b, up + Vector2(-14.0, 0.0), up + Vector2(14.0, 0.0), 5.0, TIRE_BLACK.lightened(0.08))
+		b.line(up + Vector2(-13.0, -0.8), up + Vector2(13.0, -0.8), SPOKE_CHROME.darkened(0.3), 0.8)
+		for s: float in [-1.0, 1.0]:
+			var ped := up + Vector2(cos(pedal) * 7.0 * s, s * 7.0)
+			Things.rod(b, up + Vector2(0.0, s * 3.0), ped, 1.8, SPOKE_CHROME, 0.5)
+			Things.box(b, ped, Vector2.RIGHT, 8.0, 5.0, PEDAL_GOLD, 0.8, 0.0)
+			Things.rod(b, up + Vector2(-1.0, s * 4.0), ped, 5.0, PANTS_BLUE)
+			Things.ball(b, ped + Vector2(2.0, 0.0), 3.0, SEAT_BLACK, 0.2, 0.6)
 
-		# Chrome unicycle wheel
-		b.circle(up, 10.0, TIRE_BLACK)
-		b.circle(up, 7.5, SPOKE_CHROME)
-		b.circle(up, 3.5, TIRE_BLACK)
-		b.circle(up, 2.0, PEDAL_GOLD)
+		# the juggler, swaying on top of it, both hands going
+		var at := up + Vector2(-2.0, wobble)
+		var beat := sin(anim_time * 13.8) * 3.0 if riding else 0.0
+		var hand_l := at + Vector2(12.0 + beat, -13.0)
+		var hand_r := at + Vector2(12.0 - beat, 13.0)
+		NpcFigure.person(b, at, Vector2.RIGHT, 9, -1.0, {"top": SHIRT_RED, "stripes": SHIRT_WHITE, "legs": PANTS_BLUE, "step": 0.0,
+			"skin": SKIN_TONE, "hair": HAIR_DARK, "headwear": "beanie", "headwear_col": CAP_RED, "hands": [hand_l, hand_r]})
 
-		# Spokes
-		for s in range(4):
-			var sa := pedal_angle + float(s) * (PI * 0.5)
-			b.line(up, up + Vector2.from_angle(sa) * 7.5, SPOKE_CHROME, 1.0)
-
-		# Pedals & crank arms
-		var crank_vec := Vector2.from_angle(pedal_angle) * 7.0
-		b.line(up - crank_vec, up + crank_vec, SPOKE_CHROME, 2.0)
-		b.rect(Rect2(up + crank_vec - Vector2(3.0, 1.5), Vector2(6.0, 3.0)), PEDAL_GOLD)
-		b.rect(Rect2(up - crank_vec - Vector2(3.0, 1.5), Vector2(6.0, 3.0)), PEDAL_GOLD)
-
-		# Frame post up to seat
-		var seat_pos := up + Vector2(wobble * 0.6, -14.0)
-		b.line(up, seat_pos, SPOKE_CHROME, 2.5)
-		b.rect(Rect2(seat_pos.x - 5.0, seat_pos.y - 2.0, 10.0, 4.0), SEAT_BLACK)
-
-		# Performer lower body (trousers & legs)
-		var hip_pos := seat_pos + Vector2(0.0, -4.0)
-		b.circle(hip_pos, 5.0, PANTS_BLUE)
-
-		# Upper body (striped fairground shirt)
-		var chest_pos := hip_pos + Vector2(wobble, -12.0)
-		b.rect(Rect2(chest_pos.x - 6.0, chest_pos.y - 6.0, 12.0, 12.0), SHIRT_RED)
-		# White stripes
-		b.line(Vector2(chest_pos.x - 5.0, chest_pos.y - 2.0), Vector2(chest_pos.x + 5.0, chest_pos.y - 2.0), SHIRT_WHITE, 2.0)
-		b.line(Vector2(chest_pos.x - 5.0, chest_pos.y + 3.0), Vector2(chest_pos.x + 5.0, chest_pos.y + 3.0), SHIRT_WHITE, 2.0)
-		# Suspenders
-		b.line(Vector2(chest_pos.x - 3.5, chest_pos.y - 6.0), Vector2(chest_pos.x - 3.5, chest_pos.y + 6.0), SUSPENDERS_LEATHER, 1.5)
-		b.line(Vector2(chest_pos.x + 3.5, chest_pos.y - 6.0), Vector2(chest_pos.x + 3.5, chest_pos.y + 6.0), SUSPENDERS_LEATHER, 1.5)
-
-		# Head & Cap
-		var head_pos := chest_pos + Vector2(wobble * 0.5, -9.0)
-		b.circle(head_pos, 5.5, SKIN_TONE)
-		b.circle(head_pos + Vector2(0.0, -4.0), 5.0, CAP_RED)
-		b.circle(head_pos + Vector2(3.0, -6.0), 2.2, POMPOM_YELLOW)
-
-		# Outstretched balancing arms
-		var arm_l := chest_pos + Vector2(-12.0, -2.0 + sin(anim_time * 8.0) * 3.0)
-		var arm_r := chest_pos + Vector2(12.0, -2.0 - sin(anim_time * 8.0) * 3.0)
-		b.line(chest_pos + Vector2(-5.0, -4.0), arm_l, SKIN_TONE, 2.0)
-		b.line(chest_pos + Vector2(5.0, -4.0), arm_r, SKIN_TONE, 2.0)
-
-		# Juggling pins cycling in air above head
+		# three pins in the air between the hands, turning over
 		if state == State.RIDING or state == State.TELEGRAPH:
 			var pin_colors: Array[Color] = [PIN_CYAN, PIN_MAGENTA, PIN_YELLOW]
 			for p_idx in range(3):
-				var phase := fmod(anim_time * 2.2 + float(p_idx) * 0.333, 1.0)
-				# Parabolic juggle arc between hands
-				var arc_x := lerpf(arm_l.x, arm_r.x, phase)
-				var arc_y := head_pos.y - 12.0 - sin(phase * PI) * 16.0
-				var p_col: Color = pin_colors[p_idx]
-				b.circle(Vector2(arc_x, arc_y), 3.0, p_col)
-				b.line(Vector2(arc_x, arc_y), Vector2(arc_x - 3.0, arc_y + 4.0), PIN_WHITE, 1.5)
+				var phase := fposmod(anim_time * 2.2 + float(p_idx) * 0.333, 1.0)
+				var high := sin(phase * PI)
+				var q := hand_l.lerp(hand_r, phase) + Vector2(4.0 + high * 15.0, 0.0)
+				b.circle(q + Shade.light * (4.0 + high * 12.0), 3.0, SHADOW)
+				_pin(b, q, Vector2.from_angle(phase * TAU * 2.0 + float(p_idx)), pin_colors[p_idx])
+
+
+static func _pin(b: ShapeBatch, at: Vector2, ax: Vector2, col: Color) -> void:
+	Things.turned(b, at, ax, [[-6.0, 1.7], [-2.0, 3.1], [2.0, 1.6], [6.0, 1.5]], col, 0.28, 0.7)
+	b.line(at + ax * 1.6 - ax.orthogonal() * 1.5, at + ax * 1.6 + ax.orthogonal() * 1.5, PIN_WHITE, 1.4)

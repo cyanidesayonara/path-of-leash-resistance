@@ -291,22 +291,14 @@ static func _round(r: Rect2, rad: float) -> PackedVector2Array:
 
 # `staff` picks the scrubs, -1 is somebody's owner; `cap` is for theatre
 static func _person(b: ShapeBatch, p: Vector2, face: Vector2, k: int, staff: int, cap := false) -> void:
-	var s := face.orthogonal()
-	var shirt: Color = SCRUBS[staff % SCRUBS.size()] if staff >= 0 else [Color(0.80, 0.40, 0.34), Color(0.36, 0.50, 0.72), Color(0.90, 0.78, 0.46), Color(0.46, 0.56, 0.44)][absi(k) % 4]
-	var skin: Color = SKIN[int(_h(k + 1) * 4.0) % 4]
-	b.ellipse(p + Vector2(4, 6), 17.0, 13.0, SHADE)
-	for sd: float in [-1.0, 1.0]:
-		b.capsule(p + s * sd * 13.0, p + s * sd * 9.0 + face * 15.0, 4.2, shirt.darkened(0.12))
-		b.circle(p + s * sd * 8.0 + face * 18.0, 3.8, skin)
-	b.capsule(p - s * 10.0, p + s * 10.0, 8.5, shirt)
-	b.circle(p + face * 2.0, 9.0, skin)
+	var o := {"top": SCRUBS[staff % SCRUBS.size()] if staff >= 0 else [Color(0.80, 0.40, 0.34), Color(0.36, 0.50, 0.72), Color(0.90, 0.78, 0.46), Color(0.46, 0.56, 0.44)][absi(k) % 4],
+		"skin": SKIN[int(_h(k + 1) * 4.0) % 4], "hair": HAIR[int(_h(k + 2) * 4.0) % 4], "arms": NpcFigure.Arms.READY, "size": 1.18}
+	if staff >= 0:
+		o["legs"] = (o["top"] as Color).darkened(0.15)
 	if cap:
-		b.circle(p, 9.4, Color(0.42, 0.72, 0.74))
-		b.circle(p - Vector2(2, 2), 5.0, Color(0.56, 0.82, 0.83))
-	else:
-		var hair: Color = HAIR[int(_h(k + 2) * 4.0) % 4]
-		b.circle(p - face * 2.0, 8.8, hair)
-		b.circle(p - face * 2.0 - Vector2(2, 2.4), 4.2, hair.lightened(0.14))
+		o["headwear"] = "beret"
+		o["headwear_col"] = Color(0.42, 0.72, 0.74)
+	NpcFigure.person(b, p, face, k * 3 + 1, -1.0, o)
 
 
 static func _dog(b: ShapeBatch, p: Vector2, face: Vector2, k: int, lying: bool) -> void:

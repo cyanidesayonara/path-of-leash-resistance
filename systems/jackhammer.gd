@@ -1,6 +1,8 @@
 class_name Jackhammer
 extends RefCounted
 
+const Things := preload("res://entities/things.gd")
+
 # WALK 11: LES OBRES - PNEUMATIC JACKHAMMER CREW
 # Signature live event for Les Obres roadworks: a construction worker operating
 # a pneumatic pavement breaker / jackhammer connected to an air compressor.
@@ -211,56 +213,23 @@ func _draw_worker_and_tool(b: ShapeBatch, t: float) -> void:
 	if state == State.DRILLING:
 		tremor = sin(t * 50.0) * 1.8
 
-	# Worker contact shadow
-	b.circle(wp + Vector2(2.0, 4.0), 9.0, Color(0.04, 0.05, 0.08, 0.25))
-
-	# Worker body & hi-vis vest
-	var body_p: Vector2 = wp + Vector2(0.0, tremor * 0.5)
-	b.circle(body_p, 8.5, HIVIS_ORANGE)
-	# Reflective stripes across vest
-	b.line(body_p + Vector2(-6.0, -2.0), body_p + Vector2(6.0, -2.0), REFLECT_SILVER, 2.0)
-	b.line(body_p + Vector2(-5.0, 2.0), body_p + Vector2(5.0, 2.0), REFLECT_SILVER, 1.8)
-
-	# Arms gripping T-bar handle
-	var arm_l: Vector2 = body_p + Vector2(-7.0, -2.0)
-	var arm_r: Vector2 = body_p + Vector2(7.0, -2.0)
+	# the worker behind it, in hi-vis and a hard hat, leaning on the handles
+	var body_p: Vector2 = wp + Vector2(0.0, 8.0 + tremor * 0.5)
 	var handle_l: Vector2 = tool_pos + Vector2(-8.0, 4.0 + tremor)
 	var handle_r: Vector2 = tool_pos + Vector2(8.0, 4.0 + tremor)
-
 	if state == State.TELEGRAPH:
-		# One hand raised in warning gesture
-		b.line(arm_l, body_p + Vector2(-12.0, -10.0), HIVIS_ORANGE.darkened(0.15), 3.0)
-		b.circle(body_p + Vector2(-12.0, -10.0), 2.5, SKIN)
-		b.line(arm_r, handle_r, HIVIS_ORANGE.darkened(0.15), 3.0)
-	else:
-		# Both hands gripping handle
-		b.line(arm_l, handle_l, HIVIS_ORANGE.darkened(0.15), 3.0)
-		b.circle(handle_l, 2.2, SKIN)
-		b.line(arm_r, handle_r, HIVIS_ORANGE.darkened(0.15), 3.0)
-		b.circle(handle_r, 2.2, SKIN)
-
-	# Head, hardhat, and black ear defenders
-	var head_p: Vector2 = body_p + Vector2(0.0, -2.0)
-	b.circle(head_p, 5.0, SKIN)
-	# Hardhat
-	b.circle(head_p + Vector2(0.0, -1.5), 5.5, HARDHAT_YELLOW)
-	b.line(head_p + Vector2(-5.5, -1.0), head_p + Vector2(5.5, -1.0), HARDHAT_YELLOW.lightened(0.2), 2.0)
-	# Ear defenders
-	b.circle(head_p + Vector2(-5.0, -0.5), 2.2, EAR_DEFENDER)
-	b.circle(head_p + Vector2(5.0, -0.5), 2.2, EAR_DEFENDER)
-	b.line(head_p + Vector2(-4.5, -4.5), head_p + Vector2(4.5, -4.5), EAR_DEFENDER, 1.5)
-
-	# The Jackhammer tool: T-bar handle, cylinder body, and steel chisel bit
+		handle_l = body_p + Vector2(-19.0, -10.0)          # a hand up: stand back
+	# the breaker: its T handle, the body, the collar and the chisel
 	var tp: Vector2 = tool_pos + Vector2(0.0, tremor)
-	# T-handle
-	b.line(tp + Vector2(-9.0, 4.0), tp + Vector2(9.0, 4.0), RUBBER_BLACK, 3.0)
-	# Tool cylinder body
-	b.rect(Rect2(tp.x - 3.5, tp.y - 4.0, 7.0, 10.0), STEEL_DRILL.darkened(0.15))
-	b.rect(Rect2(tp.x - 2.5, tp.y - 3.0, 5.0, 8.0), STEEL_DRILL)
-	# Hex collar
-	b.rect(Rect2(tp.x - 3.0, tp.y - 7.0, 6.0, 3.5), RUBBER_BLACK)
-	# Chisel pointed into asphalt
-	b.line(tp + Vector2(0.0, -6.0), tp + Vector2(0.0, -12.0), STEEL_DRILL.lightened(0.2), 2.5)
+	Things.rod(b, tp + Vector2(0.0, -6.0), tp + Vector2(0.0, -13.0), 2.6, STEEL_DRILL.lightened(0.2))
+	Things.turned(b, tp, Vector2.UP, [[-5.0, 3.6], [2.0, 4.2], [6.0, 3.0]], STEEL_DRILL, 0.28)
+	Things.rod(b, tp + Vector2(-3.0, -5.5), tp + Vector2(3.0, -5.5), 2.6, RUBBER_BLACK)
+	Things.rod(b, tp + Vector2(-10.0, 4.0), tp + Vector2(10.0, 4.0), 3.2, RUBBER_BLACK)
+	NpcFigure.person(b, body_p, Vector2.UP, 17, -1.0, {"top": HIVIS_ORANGE, "tape": REFLECT_SILVER, "legs": Color(0.26, 0.29, 0.38), "skin": SKIN,
+		"headwear": "helmet", "headwear_col": HARDHAT_YELLOW, "hands": [handle_l, handle_r]})
+	for s: float in [-1.0, 1.0]:
+		Things.ball(b, body_p + Vector2(8.0 * s, -1.6), 3.0, EAR_DEFENDER, 0.2, 0.6)
+	b.line(body_p + Vector2(-7.6, -3.0), body_p + Vector2(7.6, -3.0), EAR_DEFENDER, 1.6)
 
 
 func _draw_drilling_effects(b: ShapeBatch, t: float) -> void:
@@ -268,7 +237,7 @@ func _draw_drilling_effects(b: ShapeBatch, t: float) -> void:
 	var v_phase: float = fmod(t * 4.0, 1.0)
 	var v_radius: float = 12.0 + v_phase * (RATTLE_RADIUS - 12.0)
 	var v_alpha: float = (1.0 - v_phase) * 0.35
-	b.circle(PIT_POS, v_radius, Color(0.90, 0.88, 0.82, v_alpha))
+	b.arc(PIT_POS, v_radius, 0.0, TAU, 28, Color(0.90, 0.88, 0.82, v_alpha * 1.6), 2.5)
 
 	# 2. Billowing dust clouds at chisel point
 	for di in range(4):

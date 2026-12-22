@@ -139,65 +139,23 @@ func _someone(b: ShapeBatch, at: Vector2, face: Vector2, who: int, i: int, strid
 
 
 func _build(b: ShapeBatch, f: Vector2, who: int, look: int, step: int, cheer: bool) -> void:
-	var sd := f.orthogonal()
-	var skin := _skin[look % _skin.size()]
-	var hair := _hair[(look * 2 + look / 3) % _hair.size()]
-	var top: Color = [_blue, _orange, Color(0.62, 0.56, 0.44), COATS[look % COATS.size()]][who]
-	var legs := LEGS[look % LEGS.size()]
-	var sw := sin(TAU * (float(step) + 0.5) / float(STEPS)) if step >= 0 else 0.0
-	b.polygon(Things.oval(Shade.light * 6.0, Vector2(8.0, 12.5), f, 10), Color(0.04, 0.05, 0.07, 0.24))
-	for s: float in [-1.0, 1.0]:
-		# a leg and its shoe, and the arm that swings against it
-		var hip := sd * s * 4.4
-		var foot := hip + f * (sw * s * 7.0 + 1.0)
-		b.polygon(Things.oval(foot + f * 3.4, Vector2(5.0, 3.4), f, 8), Form.INK)
-		b.line(hip, foot + f * 2.0, legs, 5.2)
-		var shoulder := sd * s * 9.4
-		var hand := shoulder + f * (-sw * s * 7.0) + sd * s * 1.2
-		if cheer:
-			hand = f * 7.0 + sd * s * 14.5
-		elif who == VENDOR or who == SHOPPER:
-			hand = f * 10.0 + sd * s * 6.0
-		b.line(shoulder, hand, Form.INK, 7.0)
-		b.polygon(Things.oval(hand, Vector2(3.5, 3.5), f, 8), Form.INK)
-		b.line(shoulder, hand, top.darkened(0.12), 5.0)
-		b.polygon(Things.oval(hand, Vector2(2.6, 2.6), f, 8), skin)
+	var o := {"skin": _skin[look % _skin.size()], "hair": _hair[(look * 2 + look / 3) % _hair.size()], "legs": LEGS[look % LEGS.size()],
+		"top": [_blue, _orange, Color(0.62, 0.56, 0.44), COATS[look % COATS.size()]][who],
+		"arms": NpcFigure.Arms.UP if cheer else (NpcFigure.Arms.READY if who >= VENDOR else NpcFigure.Arms.SIDE)}
+	if who == HOME:
+		o["stripes"] = _claret
+	if who == AWAY or (who == HOME and look % 3 != 1):
+		o["scarf"] = _slate if who == AWAY else (_claret.lightened(0.16) if look % 2 == 0 else Color(0.86, 0.72, 0.30))
+	if who == VENDOR:
+		o["cap"] = Color(0.30, 0.32, 0.40)
+	NpcFigure.build_extra(b, f, TAU * (float(step) + 0.5) / float(STEPS) if step >= 0 else -1.0, o)
 	if who == VENDOR:
 		# the tray of cans slung from the neck
+		var sd := f.orthogonal()
 		b.polygon(Things.bar(f * 13.0, sd, 23.0, 12.0), Form.INK)
 		b.polygon(Things.bar(f * 13.0, sd, 21.0, 10.0), Color(0.46, 0.33, 0.20))
 		for k in range(4):
 			b.polygon(Things.oval(f * 13.0 + sd * (float(k) * 4.6 - 6.9), Vector2(1.9, 1.9), f, 6), Color(0.80, 0.20, 0.18) if k % 2 == 0 else Color(0.90, 0.88, 0.84))
-	_round(b, Vector2.ZERO, Vector2(7.2, 11.6), f, top, 14)
-	if who == HOME:
-		for y: float in [-0.74, -0.25, 0.25, 0.74]:
-			var deep := 7.0 * sqrt(1.0 - y * y)
-			b.line(sd * 11.6 * y - f * deep, sd * 11.6 * y + f * deep, _claret, 2.8)
-	if who == AWAY or (who == HOME and look % 3 != 1):
-		# a scarf round the neck, its end over one shoulder
-		var knit := _slate if who == AWAY else (_claret.lightened(0.16) if look % 2 == 0 else Color(0.86, 0.72, 0.30))
-		b.line(f * 1.0 + sd * 5.0, -f * 7.6 + sd * 7.4, Form.INK, 4.8)
-		b.line(f * 1.0 + sd * 5.0, -f * 7.0 + sd * 7.2, knit, 3.4)
-		_round(b, f * 1.4, Vector2(5.8, 7.6), f, knit, 10)
-	_round(b, f * 1.6, Vector2(6.0, 5.8), f, skin, 12)
-	# the hair, or a cap with its peak
-	if who == VENDOR:
-		b.polygon(Things.oval(f * 6.0, Vector2(4.6, 5.2), f, 8), Form.INK)
-		_round(b, f * 0.8, Vector2(5.8, 5.9), f, Color(0.30, 0.32, 0.40), 12)
-	else:
-		_round(b, f * 0.2, Vector2(5.4, 5.7), f, hair, 12, 0.0)
-
-
-# an oval with ink round it, paler toward the light and darker away from it
-static func _round(b: ShapeBatch, at: Vector2, half: Vector2, f: Vector2, col: Color, n: int, ink := 0.9) -> void:
-	if ink > 0.0:
-		b.polygon(Things.oval(at, half + Vector2(ink, ink), f, n), Form.INK)
-	var pts := Things.oval(at, half, f, n)
-	var cols := PackedColorArray()
-	for q: Vector2 in pts:
-		var lit := (q - at).normalized().dot(Form.LIGHT)
-		cols.append(col.lightened(0.20 * lit) if lit > 0.0 else col.darkened(-0.34 * lit))
-	b.shaded(pts, cols)
 
 
 func _canopy(b: ShapeBatch, i: int) -> void:

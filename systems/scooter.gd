@@ -1,6 +1,9 @@
 class_name Scooter
 extends RefCounted
 
+const Parked := preload("res://entities/parked.gd")
+const Things := preload("res://entities/things.gd")
+
 # WALK 7: EL GÒTIC - VINTAGE VESPA COURIER LIVE EVENT
 # Signature telegraphed live event for El Gòtic (the medieval Gothic Quarter):
 # A classic seafoam-turquoise delivery scooter ("la Vespa del Gòtic") driven by a
@@ -206,57 +209,25 @@ func draw(_m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 	if wobble_t > 0.0:
 		draw_pos.y += sin(wobble_t * 32.0) * 3.0
 
-	# 1. Ground shadow
-	b.circle(draw_pos + Vector2(1.0, 10.0), 22.0, SHADOW)
-	b.rect(Rect2(draw_pos.x - 18.0, draw_pos.y - 7.0, 38.0, 15.0), SHADOW)
-
 	# 2. Dropped airmail letter (if dropped and not yet snatched)
 	if letter_dropped and not letter_snatched:
 		b.rect(Rect2(letter_pos.x - 6.0 + 1.0, letter_pos.y - 4.0 + 1.0, 12.0, 8.0), SHADOW)
-		b.rect(Rect2(letter_pos.x - 6.0, letter_pos.y - 4.0, 12.0, 8.0), LETTER_CREAM)
-		b.rect(Rect2(letter_pos.x + 2.0, letter_pos.y - 3.5, 3.0, 3.0), STAMP_RED)
-		b.line(letter_pos + Vector2(-5.0, 2.0), letter_pos + Vector2(3.0, 2.0), STAMP_BLUE, 1.0)
+		Things.box(b, letter_pos, Vector2.RIGHT, 13.0, 9.0, LETTER_CREAM, 0.6, 0.0)
+		b.rect(Rect2(letter_pos.x + 2.0, letter_pos.y - 3.0, 3.0, 3.0), STAMP_RED)
+		b.line(letter_pos + Vector2(-5.0, 1.8), letter_pos + Vector2(2.0, 1.8), STAMP_BLUE, 1.0)
 
-	# 3. Scooter wheels (front +X, rear -X)
-	b.rect(Rect2(draw_pos.x + 12.0, draw_pos.y - 3.5, 9.0, 7.0), TYRE_BLACK)
-	b.rect(Rect2(draw_pos.x + 14.0, draw_pos.y - 2.0, 5.0, 4.0), CHROME)
-	b.rect(Rect2(draw_pos.x - 18.0, draw_pos.y - 3.5, 9.0, 7.0), TYRE_BLACK)
-	b.rect(Rect2(draw_pos.x - 16.0, draw_pos.y - 2.0, 5.0, 4.0), CHROME)
-
-	# 4. Classic curved Vespa body & side cowls
-	# Rear curved body & teardrop cowls
-	b.circle(draw_pos + Vector2(-10.0, 0.0), 10.0, VESPA_DARK)
-	b.circle(draw_pos + Vector2(-9.0, 0.0), 9.0, VESPA_TURQUOISE)
-	b.rect(Rect2(draw_pos.x - 12.0, draw_pos.y - 5.0, 18.0, 10.0), VESPA_TURQUOISE)
-	# Floorboard
-	b.rect(Rect2(draw_pos.x - 4.0, draw_pos.y - 4.0, 10.0, 8.0), VESPA_DARK)
-	# Curved front legshield
-	b.rect(Rect2(draw_pos.x + 6.0, draw_pos.y - 7.0, 4.0, 14.0), VESPA_TURQUOISE)
-	b.line(draw_pos + Vector2(6.0, -7.0), draw_pos + Vector2(6.0, 7.0), CHROME, 1.5)
-
-	# 5. Contoured leather seat
-	b.rect(Rect2(draw_pos.x - 10.0, draw_pos.y - 4.0, 12.0, 8.0), SEAT_BLACK)
-
-	# 6. Rear luggage rack & leather mail courier satchel
-	b.line(draw_pos + Vector2(-14.0, -5.0), draw_pos + Vector2(-14.0, 5.0), CHROME, 1.5)
-	b.rect(Rect2(draw_pos.x - 19.0, draw_pos.y - 5.0, 6.0, 10.0), SATCHEL_BROWN)
-	b.rect(Rect2(draw_pos.x - 18.0, draw_pos.y - 4.0, 4.0, 8.0), SATCHEL_DARK)
-
-	# 7. Courier rider
-	# Torso in beige jacket
-	b.circle(draw_pos + Vector2(-3.0, 0.0), 7.0, JACKET_BEIGE)
-	# Head with vintage white helmet
-	b.circle(draw_pos + Vector2(-1.0, 0.0), 5.5, HELMET_WHITE)
-	b.line(draw_pos + Vector2(-4.0, 0.0), draw_pos + Vector2(2.0, 0.0), VESPA_TURQUOISE, 1.5) # helmet racing stripe
-	b.rect(Rect2(draw_pos.x + 1.0, draw_pos.y - 3.5, 2.5, 7.0), GOGGLES_DARK) # goggles
-	# Hands on handlebars
-	b.circle(draw_pos + Vector2(6.0, -5.0), 2.2, SKIN_TONE)
-	b.circle(draw_pos + Vector2(6.0, 5.0), 2.2, SKIN_TONE)
-
-	# 8. Front chrome handlebars & headlight
-	b.line(draw_pos + Vector2(6.0, -6.0), draw_pos + Vector2(6.0, 6.0), CHROME, 2.0)
-	# Round headlight
-	b.circle(draw_pos + Vector2(10.0, 0.0), 3.5, CHROME)
-	b.circle(draw_pos + Vector2(10.0, 0.0), 2.5, HEADLIGHT_GLOW)
+	# the scooter, the mail satchel strapped on behind, the courier riding
+	Parked.moped(b, draw_pos, Vector2.RIGHT, VESPA_TURQUOISE, 0)
+	Things.box(b, draw_pos + Vector2(-16.5, 0.0), Vector2.DOWN, 17.0, 10.0, SATCHEL_BROWN)
+	b.line(draw_pos + Vector2(-16.5, -7.0), draw_pos + Vector2(-16.5, 7.0), SATCHEL_DARK, 1.4)
+	var at := draw_pos + Vector2(-5.0, 0.0)
+	for s: float in [-1.0, 1.0]:
+		Things.rod(b, at + Vector2(1.0, s * 4.0), at + Vector2(10.0, s * 5.0), 5.0, Color(0.27, 0.29, 0.36))
+		Things.ball(b, at + Vector2(12.0, s * 5.0), 2.8, SEAT_BLACK, 0.2, 0.6)
+	NpcFigure.person(b, at, Vector2.RIGHT, 14, -1.0, {"top": JACKET_BEIGE, "coat": true, "skin": SKIN_TONE, "legs": Color(0.27, 0.29, 0.36), "step": 0.0,
+		"headwear": "helmet", "headwear_col": HELMET_WHITE, "size": 0.95, "hands": [draw_pos + Vector2(8.0, -9.0), draw_pos + Vector2(8.0, 9.0)]})
+	# goggles, and the lamp ahead
+	b.line(at + Vector2(6.6, -3.6), at + Vector2(6.6, 3.6), GOGGLES_DARK, 2.6)
+	b.glow(draw_pos + Vector2(24.0, 0.0), 14.0, Color(HEADLIGHT_GLOW, 0.22))
 
 	b.flush(wc)

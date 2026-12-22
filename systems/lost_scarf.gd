@@ -1,6 +1,8 @@
 class_name LostScarf
 extends RefCounted
 
+const Things := preload("res://entities/things.gd")
+
 # A kid on her dad's shoulders loses her scarf before kick-off. Wind takes
 # it in a gust; a calm day it slips off. Either way it fetches up at the
 # edge of the river, and the two of them wait by a lamppost.
@@ -86,15 +88,35 @@ func draw(wc: ShapeBatch, vt: float, vb: float) -> void:
 		return
 	if at.y < vt - 80.0 or at.y > vb + 120.0:
 		return
-	var bob := sin(AnimClock.msec() / 320.0) * 1.2
-	var dad := at + Vector2(0.0, bob)
-	wc.rect(Rect2(dad.x - 7.0, dad.y - 4.0, 14.0, 18.0), Color(0.20, 0.32, 0.58))
-	wc.circle(dad + Vector2(0.0, -12.0), 5.0, Color(0.84, 0.68, 0.52))
-	var kid := dad + Vector2(0.0, -20.0)
-	wc.rect(Rect2(kid.x - 5.0, kid.y - 2.0, 10.0, 10.0), Color(0.55, 0.14, 0.26))
-	wc.circle(kid + Vector2(0.0, -7.0), 3.6, Color(0.90, 0.74, 0.58))
+	# the kid up on dad's shoulders, his hands round her shins
+	var bob := sin(AnimClock.msec() / 320.0) * 0.6
+	var dad := at + Vector2(0.0, 2.0)
+	var kid := dad + Vector2(0.0, -5.0 + bob)
+	var knit := Color(0.20, 0.36, 0.70)
+	var shins: Array[Vector2] = [dad + Vector2(-5.6, 10.0), dad + Vector2(5.6, 10.0)]
+	NpcFigure.person(wc, dad, Vector2.DOWN, 3, -1.0, {"top": Color(0.20, 0.32, 0.58), "skin": Color(0.84, 0.68, 0.52), "size": 1.1, "hands": shins})
+	for p: Vector2 in shins:
+		Things.rod(wc, Vector2(p.x, kid.y + 2.0), p + Vector2(0.0, 1.0), 4.0, Color(0.26, 0.30, 0.44))
+		Things.ball(wc, p + Vector2(0.0, 3.4), 2.6, Color(0.92, 0.90, 0.86), 0.2, 0.6)
+	var o := {"top": Color(0.60, 0.16, 0.28), "skin": Color(0.90, 0.74, 0.58), "hair": Color(0.42, 0.27, 0.16), "hair_style": "bun", "size": 0.72, "step": 0.0,
+		"hands": [kid + Vector2(-9.0, 5.0), kid + Vector2(9.0, 5.0)]}
 	if state == St.WORN:
-		wc.rect(Rect2(kid.x - 6.0, kid.y - 1.0, 12.0, 3.0), Color(0.16, 0.30, 0.62))
-	else:
-		wc.rect(Rect2(scarf.x - 7.0, scarf.y - 2.0, 14.0, 4.0), Color(0.16, 0.30, 0.62))
-		wc.rect(Rect2(scarf.x - 7.0, scarf.y + 1.2, 14.0, 2.2), Color(0.55, 0.14, 0.26))
+		o["scarf"] = knit
+		# its long ends down her front
+		for e: float in [-1.0, 1.0]:
+			var tail := kid + Vector2(e * 2.6, 7.0)
+			Things.rod(wc, tail, tail + Vector2(e * 2.0, 13.0), 4.2, knit if e < 0.0 else Color(0.62, 0.16, 0.28))
+	NpcFigure.person(wc, kid, Vector2.DOWN, 12, -1.0, o)
+	if state != St.WORN:
+		draw_scarf(wc, scarf, Vector2.RIGHT, knit)
+
+
+# the scarf on the ground: blue and claret bars, a fringe at both ends
+static func draw_scarf(wc: ShapeBatch, p: Vector2, ax: Vector2, knit: Color) -> void:
+	var sd := ax.orthogonal()
+	for e: float in [-1.0, 1.0]:
+		for k in range(3):
+			wc.line(p + ax * e * 12.0 + sd * (float(k) - 1.0) * 2.2, p + ax * e * 15.0 + sd * (float(k) - 1.0) * 2.6, knit.lightened(0.2), 1.0)
+	Things.rod(wc, p - ax * 10.0 + sd * 1.0, p + ax * 10.0 - sd * 1.0, 6.0, knit)
+	for x: float in [-8.0, -2.5, 3.0, 8.5]:
+		wc.line(p + ax * x - sd * (3.0 + x * 0.1), p + ax * x + sd * (3.0 - x * 0.1), Color(0.62, 0.16, 0.28), 2.4)

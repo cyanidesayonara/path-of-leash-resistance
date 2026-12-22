@@ -1,5 +1,6 @@
 class_name Poble
 extends RefCounted
+const Things := preload("res://entities/things.gd")
 
 # WALK: EL POBLE ESPANYOL ("The walled village of copied towns").
 # The 1929 Exhibition open-air architectural village on Montjuic:
@@ -1243,36 +1244,32 @@ static func draw_live(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 		var c_side: float = 1.0 if tp.x < 640.0 else -1.0
 		var seat_p: Vector2 = tp + Vector2(c_side * 22.0, -14.0 if i % 2 == 0 else 14.0)
 		var shirt_col := Color(0.24, 0.52, 0.76) if i % 3 == 0 else (Color(0.82, 0.36, 0.28) if i % 3 == 1 else Color(0.32, 0.62, 0.44))
-		b.circle(seat_p, 8.5, shirt_col)
-		b.circle(seat_p + Vector2(-c_side * 2.0, 0.0), 5.5, Color(0.88, 0.70, 0.56))
-		b.circle(seat_p + Vector2(-c_side * 2.5, -0.5), 4.2, Color(0.22, 0.16, 0.12) if i % 2 == 0 else Color(0.68, 0.48, 0.26))
+		NpcFigure.person(b, seat_p, tp - seat_p, i * 7 + 2, -1.0, {"sit": true, "top": shirt_col, "arms": NpcFigure.Arms.READY, "size": 0.88})
 
 	# 2. Tour guide with raised folded umbrella leading tourists in Plaza Mayor
 	if GUIDE_POS.y + 80.0 >= vt and GUIDE_POS.y - 80.0 <= vb:
 		var sway := sin(t * 2.4) * 2.0
 		# Guide's shoulders, head, and outstretched arm holding the raised yellow-and-red umbrella
-		b.circle(GUIDE_POS + (POBLE_SUN * Shade.throw) * 6.0, 10.0, SHADOW)
-		b.circle(GUIDE_POS, 9.5, Color(0.20, 0.42, 0.68))
-		b.circle(GUIDE_POS, 6.2, Color(0.90, 0.72, 0.58))
-		b.circle(GUIDE_POS, 4.6, Color(0.26, 0.18, 0.14))
-		var umb_base := GUIDE_POS + Vector2(10.0, -6.0)
-		var umb_tip := umb_base + Vector2(4.0 + sway, -22.0)
-		b.line(GUIDE_POS + Vector2(5.0, -2.0), umb_base, Color(0.90, 0.72, 0.58), 3.0)
-		b.line(umb_base, umb_tip, Color(0.98, 0.84, 0.18), 5.0)
-		b.line(umb_base.lerp(umb_tip, 0.45), umb_tip, Color(0.88, 0.20, 0.22), 4.0)
-		b.circle(umb_tip, 3.0, Color(0.98, 0.94, 0.82))
+		var umb_base := GUIDE_POS + Vector2(13.0, -10.0)
+		var umb_tip := umb_base + Vector2(4.0 + sway, -24.0)
+		Things.turned(b, umb_base, (umb_tip - umb_base).normalized(), [[-3.0, 1.0], [5.0, 3.2], [20.0, 2.4], [27.0, 0.8]], Color(0.98, 0.84, 0.18), 0.24)
+		b.line(umb_base.lerp(umb_tip, 0.3) + Vector2(1.0, 0.0), umb_base.lerp(umb_tip, 0.9), Color(0.88, 0.20, 0.22), 1.6)
+		NpcFigure.person(b, GUIDE_POS, Vector2.UP, 51, -1.0, {"top": Color(0.20, 0.42, 0.68), "scarf": Color(0.98, 0.84, 0.18), "skin": Color(0.90, 0.72, 0.58),
+			"hair": Color(0.26, 0.18, 0.14), "hair_style": "bun", "hands": [umb_base, Vector2.INF]})
 		# Small group of tourists facing the guide with cameras and paper village maps
 		for ti: int in range(TOURIST_SPOTS.size()):
 			var tsp: Vector2 = TOURIST_SPOTS[ti]
-			b.circle(tsp + (POBLE_SUN * Shade.throw) * 5.0, 9.5, SHADOW)
 			var t_col := Color(0.86, 0.62, 0.24) if ti == 0 else (Color(0.36, 0.66, 0.54) if ti == 1 else Color(0.74, 0.34, 0.52))
-			b.circle(tsp, 9.0, t_col)
-			b.circle(tsp, 6.0, Color(0.92, 0.76, 0.62))
-			# Straw sunhat or camera
-			b.circle(tsp, 4.8, Color(0.88, 0.80, 0.56) if ti != 1 else Color(0.32, 0.22, 0.16))
+			var look := (GUIDE_POS - tsp).normalized()
+			NpcFigure.person(b, tsp, look, 54 + ti * 3, -1.0, {"top": t_col, "arms": NpcFigure.Arms.READY if ti < 2 else NpcFigure.Arms.BEHIND,
+				"headwear": "sunhat" if ti != 1 else "none", "headwear_col": Color(0.90, 0.82, 0.58), "size": 0.94})
 			if ti == 0:
-				# Unfolded paper village map held in front
-				b.rect(Rect2(tsp.x + 4.0, tsp.y - 10.0, 9.0, 7.0), Color(0.96, 0.94, 0.88))
+				# the village map, unfolded
+				Things.box(b, tsp + look * 17.0, look.orthogonal(), 17.0, 11.0, Color(0.96, 0.94, 0.88), 0.7, 0.0)
+				b.line(tsp + look * 12.0, tsp + look * 22.0, Color(0.72, 0.68, 0.60), 0.9)
+			elif ti == 1:
+				Things.box(b, tsp + look * 14.0, look.orthogonal(), 8.0, 5.0, Color(0.16, 0.16, 0.19), 0.9, 0.0)
+				Things.ball(b, tsp + look * 17.0, 2.2, Color(0.30, 0.34, 0.42), 0.4, 0.7)
 
 	# 3. Artisan blown-glass porron prize on the display table near the Aragonese tower
 	var taken: bool = bool(m.prize_taken) if "prize_taken" in m else false

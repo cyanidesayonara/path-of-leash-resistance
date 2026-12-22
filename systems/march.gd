@@ -138,7 +138,7 @@ func draw(b: ShapeBatch) -> void:
 			var row := i / 3
 			var p := Vector2(foot.position.x + 42.0 + float(i % 3) * 33.0, foot.end.y - 74.0 - float(row) * 62.0 - float(i % 2) * 9.0)
 			var drums := i == 1
-			NpcFigure.person(b, p, Vector2.DOWN, 40 + i * 7, stride + float(i) * 1.9, {
+			NpcFigure.extra(b, p, Vector2.DOWN, 40 + i * 7, stride + float(i) * 1.9, {
 				"top": AWAY if i % 3 != 2 else SLATE, "scarf": SLATE if i % 3 != 2 else AWAY,
 				"arms": NpcFigure.Arms.READY if drums else (NpcFigure.Arms.UP if i % 4 == 3 else NpcFigure.Arms.SIDE)})
 			if drums:

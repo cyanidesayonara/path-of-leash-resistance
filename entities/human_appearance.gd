@@ -712,6 +712,21 @@ static func _build_head(b: ShapeBatch, facing: Vector2, r: float, skin: Color, h
 			b.polygon(_disc_points(center + facing * r * 0.56, Vector2(r * 0.52, r * 0.70), facing), headwear_col.darkened(0.42))
 			b.polygon(_disc_points(center + facing * r * 0.60, Vector2(r * 0.42, r * 0.58), facing), skin)
 			b.circle(nose - facing * r * 0.04, r * 0.18, skin.lightened(0.04))
+		"helmet":
+			# a hard hat, or a rider's: a shell with its ridge, a short peak
+			var sc := center - facing * r * 0.08
+			b.polygon(_disc_points(center + facing * r * 0.86, Vector2(r * 0.44, r * 0.80) + Vector2(ink, ink), facing), Form.INK)
+			b.polygon(_disc_points(center + facing * r * 0.86, Vector2(r * 0.44, r * 0.80), facing), headwear_col.darkened(0.2))
+			b.circle(sc, r * 1.12 + ink, Form.INK)
+			Form.lump(b, sc, Vector2(r * 1.12, r * 1.12), facing, headwear_col, headwear_col.darkened(0.1), 0.28, 0.42)
+			for x: float in [-0.34, 0.0, 0.34]:
+				b.line(sc - facing * r * 0.86 + side * r * x, sc + facing * r * 0.86 + side * r * x, headwear_col.darkened(0.18), r * (0.16 if x == 0.0 else 0.09))
+		"beret":
+			# pulled over to one side, its stalk in the middle
+			var bt := center - facing * r * 0.18 + side * r * 0.16
+			b.circle(bt, r * 1.14 + ink, Form.INK)
+			Form.lump(b, bt, Vector2(r * 1.14, r * 1.14), facing, headwear_col, headwear_col.darkened(0.14), 0.16, 0.42)
+			b.circle(bt, r * 0.14, headwear_col.darkened(0.36))
 		"sunhat":
 			# a straw sunhat: a wide brim, woven round, with the crown and its band
 			b.circle(center + Vector2(1.5, 2.0), r * 1.66, Color(0.05, 0.04, 0.06, 0.22))
