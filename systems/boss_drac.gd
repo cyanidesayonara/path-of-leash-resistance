@@ -499,15 +499,12 @@ func transition_to(s: State) -> void:
 	act_t = 0.0
 	match s:
 		State.AWAKEN:
-			if Sfx.lib.has("drac_click"):
-				Sfx.play("drac_click", 1.0, -6.0)
-			else:
-				Sfx.play("crack", 1.3, -10.0)
+			Sfx.play("drac_click", 1.0, -6.0)
 			card_t = 0.0
 			_ensure_card()
 		State.ENRAGE:
 			enraged = true
-			Sfx.play("crack", 0.7, -4.0)
+			Sfx.play("stone", 1.05, -4.0)
 			main.shake_t = maxf(float(main.shake_t), 0.7)
 		State.TAIL_WHIP:
 			state_t = TAIL_WARN
@@ -542,18 +539,18 @@ func transition_to(s: State) -> void:
 			legs_tied = 0
 			leg_touch_t = [-INF, -INF, -INF, -INF]
 			ls_jet_cd = LAST_JET_EVERY
-			Sfx.play("crack", 0.85, -3.0)
+			Sfx.play("stone", 1.15, -3.0)
 			main.shake_t = maxf(float(main.shake_t), 0.6)
 			main.feed.say(I18n.t("w_tie_up_his_legs"), EventFeed.Tone.LOUD)
 		State.WRAPPED:
 			state_t = WOBBLE_TIME
 			Sfx.play("intro_taut", 0.8, -5.0)
-			Sfx.play("groan", 0.9, -5.0)
+			Sfx.play("strain", 0.9, -5.0)
 			main.shake_t = maxf(float(main.shake_t), 0.8)
 		State.SLIDE:
 			state_t = SLIDE_TIME
 			main.drac_slid = true
-			Sfx.play("crack", 0.5, -3.0)
+			Sfx.play("stone", 0.85, -3.0)
 			Sfx.play("whoop", 1.0, -6.0)
 			main.shake_t = 1.2
 			main.feed.say(I18n.t("w_el_drac_slides"), EventFeed.Tone.LOUD)
@@ -601,7 +598,7 @@ func _tick_card(delta: float) -> void:
 func _strike_tail() -> void:
 	whip_struck = true
 	Sfx.play("fling", 0.8, -3.0)
-	Sfx.play("crack", 1.2, -8.0)
+	Sfx.play("stone", 1.3, -8.0)
 	var dog_p: Vector2 = main.dog.global_position
 	var push := whip_dir.orthogonal() * whip_side
 	if in_sector(dog_p, whip_dir, TAIL_REACH + 12.0, TAIL_HALF) and _riding_clear():
@@ -718,7 +715,7 @@ func _hit(kind: String) -> void:
 			main.drac_wound = true
 			damage(COLUMN_DAMAGE)
 			Sfx.play("intro_taut", 0.9, -4.0)
-			Sfx.play("crack", 0.7, -2.0)
+			Sfx.play("stone", 1.0, -2.0)
 			main.feed.say(I18n.t("w_wound_round_a_column"), EventFeed.Tone.LOUD)
 			main.combo.add("COLUMN", 8)
 			main.award_points(8, I18n.t("w_wound_8"))
@@ -726,7 +723,7 @@ func _hit(kind: String) -> void:
 			main.drac_tripped = true
 			damage(TRIP_DAMAGE)
 			Sfx.play("intro_taut", 0.9, -4.0)
-			Sfx.play("crack", 0.55, -1.0)
+			Sfx.play("stone", 0.9, -1.0)
 			main.feed.say(I18n.t("w_tripped"), EventFeed.Tone.LOUD)
 			main.combo.add("TRIP", 8)
 			main.award_points(8, I18n.t("w_tripped_8"))
@@ -808,7 +805,7 @@ func _tick_spouts(delta: float) -> void:
 					spout_t[k] = SPOUT_WARN
 					spout_caught[k] = false
 					Sfx.play("drac_click", 0.8, -4.0)
-					Sfx.play("squelch", 0.55, -6.0)
+					Sfx.play("squelch", 0.8, -6.0)
 			1:
 				spout_t[k] -= delta
 				if spout_t[k] <= 0.0:
@@ -845,7 +842,7 @@ func _soak(k: int) -> bool:
 			spout_hits += 1
 			damage(SPOUT_DAMAGE)
 			Sfx.play("splash", 0.8, -2.0)
-			Sfx.play("groan", 1.1, -6.0)
+			Sfx.play("strain", 1.1, -6.0)
 			main.feed.say(I18n.t("w_soaked_with_his_own_fountain"), EventFeed.Tone.LOUD)
 			main.combo.add("SOAK", SPOUT_PAY)
 			main.award_points(SPOUT_PAY, I18n.t("w_soaked") % SPOUT_PAY)
@@ -1019,7 +1016,7 @@ func _grind_stop_at_bend() -> void:
 	bench_cd = BENCH_COOLDOWN
 	flash = 0.5
 	damage(BENCH_DAMAGE)
-	Sfx.play("crack", 0.72, -1.0)
+	Sfx.play("stone", 1.05, -1.0)
 	Sfx.play("head_bump", 1.15, -3.0)
 	main.combo.add("BENCH", BENCH_PAY)
 	main.award_points(BENCH_PAY, I18n.t("w_ground_to_a_stop") % BENCH_PAY)

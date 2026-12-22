@@ -38,7 +38,7 @@ func _run() -> void:
 		for lang: String in ["en", "ca", "es"]:
 			var w: String = I18n.T.get("wmc_" + lv, {}).get(lang, "")
 			_check(w != "" and w.length() <= 30, "%s: what set it off is named, short, in %s" % [lv, lang])
-		_check(String(mo[2]) == "" or sfx.lib.has(String(mo[2])), "%s: its sound %s exists" % [lv, mo[2]])
+		_check(String(mo[2]) == "" or sfx.sound(String(mo[2])) != null, "%s: its sound %s exists" % [lv, mo[2]])
 		kinds[int(mo[1])] = int(kinds.get(int(mo[1]), 0)) + 1
 	for k: int in [Mood.M.SCARED, Mood.M.BARKY, Mood.M.ZOOMIES, Mood.M.TIRED]:
 		_check(int(kinds.get(k, 0)) >= 5, "%s comes on five walks or more (%d)" % [Mood.M.keys()[k], int(kinds.get(k, 0))])

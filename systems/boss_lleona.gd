@@ -346,7 +346,7 @@ func transition_to(s: State) -> void:
 	match s:
 		State.AWAKEN:
 			gasp = 1.0
-			Sfx.play("drum", 0.6, -4.0)
+			Sfx.play("drum", 0.90, -4.0)
 			Sfx.play("ooooh", 0.9, -10.0)
 			card_t = 0.0
 			_ensure_card()
@@ -387,13 +387,13 @@ func transition_to(s: State) -> void:
 			main.float_text(pos + Vector2(0.0, -60.0), I18n.t("w_rumble"), Color(1.0, 0.88, 0.55))
 		State.GAZE:
 			state_t = GAZE_SWEEP
-			Sfx.play("ooooh", 0.5, -4.0)
+			Sfx.play("ooooh", 0.8, -4.0)
 		State.SPENT, State.STUNNED:
 			state_t = SPENT_TIME if s == State.SPENT else STUN_TIME
 			booped_this = false
 			kissed_this = false
 			bowled_this = false
-			Sfx.play("groan", 1.1, -5.0)
+			Sfx.play("strain", 1.1, -5.0)
 		State.RETREAT:
 			_crowd_shout(CHEERS)
 		State.STAND:
@@ -413,13 +413,13 @@ func transition_to(s: State) -> void:
 		State.WRAPPED:
 			state_t = WOBBLE_TIME
 			Sfx.play("intro_taut", 0.8, -5.0)
-			Sfx.play("groan", 1.0, -5.0)
+			Sfx.play("strain", 1.0, -5.0)
 			Sfx.play("ooooh", 1.0, -8.0)
 			main.shake_t = maxf(float(main.shake_t), 0.8)
 			gasp = 1.0
 		State.SAT:
-			Sfx.play("crack", 0.5, -3.0)
-			Sfx.play("drum", 0.4, -1.0)
+			Sfx.play("stone", 0.85, -3.0)
+			Sfx.play("drum", 0.80, -1.0)
 			Sfx.play("whoop", 1.0, -6.0)
 			main.lleona_sat = true
 			main.shake_t = 1.4
@@ -519,7 +519,7 @@ func _tick_gaze() -> void:
 		if cov < 0:
 			gaze_caught = true
 			main.dog.petrify(STONE_TIME)
-			Sfx.play("crack", 0.7, -3.0)
+			Sfx.play("stone", 1.15, -3.0)
 			main.float_text(dog_p, I18n.t("w_stone_dog"), Color(0.86, 0.84, 0.78))
 			_burst(dog_p, 12, STONE, 60.0, 180.0, 3.0, 0.6, false, 160.0)
 		else:
@@ -534,7 +534,7 @@ func _tick_gaze() -> void:
 func _end_gaze() -> void:
 	if gaze_planter >= 0 and planters_up[gaze_planter]:
 		planters_up[gaze_planter] = false
-		Sfx.play("crack", 0.8, -3.0)
+		Sfx.play("stone", 1.25, -3.0)
 		_burst(PLANTERS[gaze_planter].get_center(), 18, STONE_DARK, 80.0, 220.0, 4.0, 0.8, false, 240.0)
 		main.feed.say(I18n.t("w_the_planter_is_stone_dust"), EventFeed.Tone.PLAIN)
 	if gaze_caught:
@@ -569,7 +569,7 @@ func in_sector(p: Vector2, dir: Vector2, reach: float, half: float) -> bool:
 func _strike_rake(reach: float) -> void:
 	rake_struck = true
 	Sfx.play("fling", 1.0, -3.0)
-	Sfx.play("crack", 1.2, -8.0)
+	Sfx.play("stone", 1.3, -8.0)
 	var dog_p: Vector2 = main.dog.global_position
 	var push := rake_dir.orthogonal() * rake_side
 	if in_sector(dog_p, rake_dir, reach + 10.0, RAKE_HALF):
@@ -593,7 +593,7 @@ func _tick_ripple(delta: float) -> void:
 	var was := maxf(0.0, -(state_t + delta)) * RIPPLE_SPEED
 	var now := minf(ripple_at(), RIPPLE_LEN)
 	if was <= 0.0:
-		Sfx.play("drum", 0.5, -2.0)
+		Sfx.play("drum", 0.85, -2.0)
 		main.shake_t = maxf(float(main.shake_t), 0.5)
 	var head := ripple_from + ripple_dir * now
 	if fmod(act_t, 0.05) < delta:
@@ -646,7 +646,7 @@ func check_bowled() -> bool:
 func _bowl() -> void:
 	main.lleona_bowled = true
 	damage(BOWL_DAMAGE)
-	Sfx.play("drum", 0.5, -2.0)
+	Sfx.play("drum", 0.85, -2.0)
 	main.shake_t = 1.2
 	main.human.bumped((main.human.global_position - pos).normalized())
 	main.feed.say(I18n.t("w_human_bowling"), EventFeed.Tone.LOUD)
@@ -663,7 +663,7 @@ func _hit(kind: String) -> void:
 			main.lleona_tripped = true
 			damage(TRIP_DAMAGE)
 			Sfx.play("intro_taut", 0.9, -4.0)
-			Sfx.play("drum", 0.45, -1.0)
+			Sfx.play("drum", 0.82, -1.0)
 			main.feed.say(I18n.t("w_tripped"), EventFeed.Tone.LOUD)
 			main.combo.add("TRIP", 8)
 			main.float_text(pos, I18n.t("w_tripped_8"), Color(1.0, 0.85, 0.2))
@@ -698,7 +698,7 @@ func _tick_spout(delta: float) -> bool:
 			spout_pouring = true
 			spout_hit = false
 			spout_t = SPOUT_POUR
-			Sfx.play("splash", 0.7, -5.0)
+			Sfx.play("splash", 0.85, -5.0)
 		return false
 	if not spout_hit and pos.distance_to(SPOUT_AT) < SPOUT_R + 18.0 \
 			and state in [State.STALK, State.RAKE, State.RIPPLE, State.BOUND]:
@@ -784,7 +784,7 @@ func tick_state(delta: float) -> void:
 		State.AWAKEN:
 			var was := act_t - delta
 			if was < AWAKEN_EYES and act_t >= AWAKEN_EYES:
-				Sfx.play("crack", 1.3, -8.0)
+				Sfx.play("stone", 1.35, -9.0)
 			if was < AWAKEN_ROAR and act_t >= AWAKEN_ROAR:
 				Sfx.play("lion_roar", 1.0, 0.0)
 				main.shake_t = maxf(float(main.shake_t), 0.9)
@@ -797,7 +797,7 @@ func tick_state(delta: float) -> void:
 				pos = COLUMN.lerp(LANDING, k)
 				hop_z = sin(k * PI) * 34.0
 				if k >= 1.0 and was < AWAKEN_TIME - 0.2:
-					Sfx.play("drum", 0.45, -1.0)
+					Sfx.play("drum", 0.82, -1.0)
 					main.shake_t = maxf(float(main.shake_t), 0.7)
 					rings.append({"pos": pos, "r": 110.0, "life": 0.6, "max": 0.6})
 					_burst(pos, 14, DUST, 60.0, 180.0, 4.0, 0.6, false, 120.0)

@@ -361,7 +361,7 @@ static func _tick_domino(m: Node2D, delta: float, dp: Vector2, hp: Vector2) -> v
 				var tgt: Vector2 = st["target"]
 				st["state"] = "slam"
 				st["t"] = DOMINO_LIFE
-				Sfx.play("crack", 0.9)
+				Sfx.play("stone", 1.1)
 				var hit_dog := dp.distance_to(tgt) < DOMINO_R
 				var hit_human := hp.distance_to(tgt) < DOMINO_R * 0.9
 				if hit_dog or hit_human:

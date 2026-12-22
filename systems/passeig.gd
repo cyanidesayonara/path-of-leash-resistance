@@ -1186,7 +1186,7 @@ static func tick(m: Node2D, delta: float) -> void:
 	if bool(r["pounce"]):
 		m.combo.add("POUNCE", 2)
 		m.award_points(2, I18n.t("w_kite_pounce_2"))
-		Sfx.play("crack", 2.2, -4.0)
+		Sfx.play("boop", 1.0, -5.0)
 		m.float_text(k.pos + Vector2(0.0, -34.0), I18n.t("w_you_caught_it_thanks"), Color(0.96, 0.94, 0.88), m.POP_SAY)
 	if bool(r["dodge"]):
 		m.saves_done += 1

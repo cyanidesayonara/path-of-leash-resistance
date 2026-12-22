@@ -146,7 +146,7 @@ static func start(m: Node2D) -> void:
 	if bool(plan.get("too_tall", false)) and travel < length * 0.6:
 		Sfx.play("bump", 1.35, -14.0)
 	else:
-		Sfx.play("whoop", 1.5, -12.0)
+		Sfx.play("fling", 1.35, -12.0)
 
 
 # How much of a hop's length a taut leash leaves her: a hop away from your

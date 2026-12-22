@@ -1,0 +1,3 @@
+# The sound effects: every one played exists, and none is harsh or clicks
+# (audio/foley.gd, autoload/sfx.gd)
+--headless --path . --script res://tests/test_foley.gd

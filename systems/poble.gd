@@ -318,7 +318,7 @@ static func tick(m: Node2D, dt: float) -> void:
 				m.combo.add("CRAFT SNIFF", 2)
 			var sfx = m.get_node_or_null("/root/Sfx")
 			if sfx != null:
-				sfx.play("sniff", 1.15, -4.0)
+				sfx.play("snort", 1.15, -4.0)
 				sfx.play("star", 1.12, -5.0)
 
 	# 3. Tick the Andalusian balcony watering-can live event

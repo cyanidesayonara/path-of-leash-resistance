@@ -442,7 +442,7 @@ static func _tick_spout(m: Node2D, delta: float, dp: Vector2, hp: Vector2) -> vo
 				st["warned"] = true
 				m.float_text(hp + Vector2(0.0, -34.0), I18n.t("w_watch_the_steps"), Color(0.92, 0.96, 1.0), m.POP_SAY)
 				m.feed.say(I18n.t("w_rain_cascade_on_the_steps"), EventFeed.Tone.LOUD)
-				_sfx(m, "hiss", 0.72)
+				_sfx(m, "splash", 0.85)
 		"warn":
 			t -= delta
 			if hp.y <= STEPS_Y0 + 60.0 and hp.y >= STEPS_Y1 - 60.0:

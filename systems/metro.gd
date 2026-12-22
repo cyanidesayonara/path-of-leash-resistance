@@ -770,7 +770,7 @@ static func _tick_train(m: Node2D, st: State, delta: float) -> void:
 			if tr.t >= RIDE_T:
 				tr.state = Train.St.BRAKE
 				tr.t = 0.0
-				Sfx.play("groan", 0.7, -10.0)
+				Sfx.play("train_rumble", 1.0, -10.0)
 		Train.St.BRAKE:
 			_keep_aboard(m)
 			tr.speed = TUNNEL_SPEED * (1.0 - clampf(tr.t / BRAKE_T, 0.0, 1.0))
@@ -809,7 +809,7 @@ static func _catch(m: Node2D, tr: Train, end: int, g: float) -> void:
 	m.metro_door_catches += 1
 	_pinch(m, tr, end)
 	var door := Vector2(CX, CAR_S if end > 0 else CAR_N)
-	Sfx.play("crack", 0.7, -6.0)
+	Sfx.play("bump", 0.9, -4.0)
 	m.feed.say(I18n.t("w_the_doors_caught_the_leash"), EventFeed.Tone.LOUD)
 	m.float_text(door, I18n.t("w_thunk"), Color(1.0, 0.85, 0.6))
 	var to_door: Vector2 = door - m.dog.global_position

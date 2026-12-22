@@ -85,11 +85,11 @@ func _run() -> void:
 		_check(cam[1] is float and cam[1] > 0.5 and cam[1] < 2.0, "camera zoom in bounds at t=%.1f" % t)
 
 	# Sound cues validity
-	var lib: Dictionary = root.get_node("Sfx").lib
+	var sfx: Node = root.get_node("Sfx")
 	for cue: Array in film.CUES:
 		var ctime: float = float(cue[0])
 		var cname: String = String(cue[1])
-		_check(lib.has(cname), "cue %s exists in Sfx" % cname)
+		_check(sfx.sound(cname) != null, "cue %s exists in Sfx" % cname)
 		_check(ctime >= 0.0 and ctime < float(film.LENGTH), "cue %s plays within film bounds" % cname)
 
 	# Test integration with boss_mamut State.CONTENT

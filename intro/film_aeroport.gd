@@ -69,16 +69,16 @@ const Threat := preload("res://entities/aeroport_threat.gd")
 # the sound cues: [time, sound, pitch, volume dB]
 const CUES := [
 	[1.25, "chime", 1.0, -4.0],
-	[OUT_AT, "crack", 1.3, -6.0],
-	[OUT_AT + 0.1, "whoop", 1.4, -6.0],
+	[OUT_AT, "crash", 1.0, -6.0],
+	[OUT_AT + 0.1, "fling", 0.95, -6.0],
 	[2.55, "whistle", 1.5, -6.0],
-	[CASE_AT, "crack", 1.0, -8.0],
-	[3.3, "whoop", 1.6, -6.0],
+	[CASE_AT, "thud", 1.0, -8.0],
+	[3.3, "fling", 1.1, -6.0],
 	[3.55, "whistle", 1.7, -6.0],
-	[4.40, "crack", 1.4, -10.0],
+	[4.40, "clatter", 0.9, -10.0],
 	[BOLT_AT, "bark", 1.0, -3.0],
 	[BOLT_AT + 0.08, "intro_taut", 1.0, -8.0],
-	[TITLE_AT, "crack", 0.6, -3.0],
+	[TITLE_AT, "crash", 0.85, -3.0],
 ]
 
 

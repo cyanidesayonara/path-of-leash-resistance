@@ -366,7 +366,7 @@ static func _tick_tray(m: Node2D, delta: float, dp: Vector2, hp: Vector2) -> voi
 						st["said"] = true
 						m.float_text(wp + Vector2(0.0, -34.0), I18n.t("w_watch_out_horchata"), Color(1.0, 0.94, 0.80), m.POP_SAY)
 						m.feed.say(I18n.t("w_horchata_tray_tipping"), EventFeed.Tone.LOUD)
-						Sfx.play("hiss", 0.78)
+						Sfx.play("clink", 1.0)
 						break
 		"warn":
 			t -= delta

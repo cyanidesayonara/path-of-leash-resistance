@@ -4144,7 +4144,7 @@ const PP_WHY := {"bump": "BOWLED OVER!", "tangle": "TANGLED!", "owner": "HUMAN B
 
 
 func on_pickpocket_stopped(at: Vector2, why: String, lost: bool, mark: Node2D, from_owner: bool) -> void:
-	Sfx.play("crack", 0.8, -6.0)
+	Sfx.play("thud", 1.1, -6.0)
 	float_text(at + Vector2(0, -28), String(PP_WHY.get(why, I18n.t("w_got_him"))), Color(1, 0.9, 0.5))
 	if lost:
 		# stopped, but the wallet went down the hole: a stop that earns nothing
@@ -5778,7 +5778,7 @@ func _tick_signs(delta: float) -> void:
 	for sg: Dictionary in signs:
 		toppled += WorldSign.tick(sg, bodies, rope, delta, elapsed)
 	if toppled > 0:
-		Sfx.play("tangle", 1.7, -16.0)
+		Sfx.play("clatter", 1.0, -14.0)
 
 
 # Whether a sign is drawn with the world drawn for the band vt..vb.
@@ -6447,11 +6447,11 @@ func _push_bosc_current(delta: float) -> void:
 func on_junk_kicked(pos: Vector2, kind: String) -> void:
 	# a light, kind-appropriate clatter; heavier things thud
 	match kind:
-		"can": Sfx.play("tangle", 1.9, -13.0)
-		"bottle": Sfx.play("tangle", 1.6, -13.0)
-		"ball": Sfx.play("snack", 0.7, -14.0)
-		"sack", "crate": Sfx.play("crack", 0.6, -15.0)
-		_: Sfx.play("tangle", 1.3, -14.0)
+		"can": Sfx.play("clatter", 1.25, -12.0)
+		"bottle": Sfx.play("clink", 1.0, -12.0)
+		"ball": Sfx.play("slap", 1.2, -14.0)
+		"sack", "crate": Sfx.play("thud", 1.25, -12.0)
+		_: Sfx.play("clatter", 1.0, -13.0)
 
 
 func _build_hud() -> void:
@@ -7579,7 +7579,7 @@ func _tick_mercat_cart(delta: float) -> void:
 		bones += 2
 		kebabs_eaten += 1
 		combo.add("SNACK", 2)
-		Sfx.play("kebab", 1.2, -4.0)
+		Sfx.play("snack", 1.0, -4.0)
 		float_text(mercat_cart.orange_pos + Vector2(0.0, -18.0), I18n.t("w_orange_2"), Color(1.0, 0.78, 0.32))
 		_update_hud()
 	if bool(mc["bump"]):
@@ -7599,7 +7599,7 @@ func _tick_volleyball(delta: float) -> void:
 		float_text(Volleyball.SPIKER_POS + Vector2(0.0, -32.0), I18n.t("w_ball_coming_in_hot"), Color(0.96, 0.94, 0.88), POP_SAY)
 		Sfx.play("intro_tap", 1.8, -4.0)
 	if bool(vc["spike"]):
-		Sfx.play("crack", 1.5, -4.0)
+		Sfx.play("slap", 1.0, -4.0)
 	if bool(vc["bounce"]):
 		Sfx.play("grit", 1.2, -6.0)
 	if bool(vc["boop"]):
@@ -7664,7 +7664,7 @@ func _tick_jackhammer(delta: float) -> void:
 		float_text(Jackhammer.WORKER_POS + Vector2(0.0, -32.0), I18n.t("w_jackhammer_starting"), Color(0.96, 0.94, 0.88), POP_SAY)
 		Sfx.play("intro_tap", 1.8, -4.0)
 	if bool(jc["drill"]):
-		Sfx.play("crack", 1.8, -4.0)
+		Sfx.play("drill", 1.0, -6.0)
 		Sfx.play("grit", 1.4, -6.0)
 	if bool(jc["rattle"]):
 		human.patience = maxf(0.0, human.patience - LIVE_EVENT_BUMP_PATIENCE)
@@ -7727,9 +7727,9 @@ func _tick_luggage_trolley(delta: float) -> void:
 		float_text(luggage_trolley.chaser_pos + Vector2(0.0, -32.0), I18n.t("w_luggage_cart_coming_through"), Color(0.96, 0.94, 0.88), POP_SAY)
 		Sfx.play("intro_tap", 1.8, -4.0)
 	if bool(tc["roll"]):
-		Sfx.play("crack", 1.4, -4.0)
+		Sfx.play("clatter", 0.8, -5.0)
 	if bool(tc["clatter"]):
-		Sfx.play("crack", 2.0, -8.0)
+		Sfx.play("clatter", 1.1, -8.0)
 	if bool(tc["bump"]):
 		human.patience = maxf(0.0, human.patience - LIVE_EVENT_BUMP_PATIENCE)
 		Sfx.play("bump", 1.1, -3.0)
@@ -7737,7 +7737,7 @@ func _tick_luggage_trolley(delta: float) -> void:
 	if bool(tc["boop"]):
 		bones += 2
 		combo.add("BOOP", 2)
-		Sfx.play("crack", 2.2, -4.0)
+		Sfx.play("boop", 1.0, -5.0)
 		Sfx.play("star", 1.1, -6.0)
 		float_text(dog.global_position + Vector2(0.0, -20.0), I18n.t("w_trolley_boop_2"), Color(1.0, 0.92, 0.45))
 		float_text(luggage_trolley.chaser_pos + Vector2(0.0, -32.0), I18n.t("w_hey_careful"), Color(0.96, 0.94, 0.88), POP_SAY)
@@ -7774,7 +7774,7 @@ func _tick_surfer(delta: float) -> void:
 	if bool(sf["snatch"]):
 		bones += 2
 		combo.add("SNATCH", 2)
-		Sfx.play("crack", 2.2, -4.0)
+		Sfx.play("boop", 1.0, -5.0)
 		Sfx.play("star", 1.1, -6.0)
 		float_text(dog.global_position + Vector2(0.0, -20.0), I18n.t("w_polo_snatch_2"), Color(1.0, 0.78, 0.32))
 		float_text(surfer.pos + Vector2(0.0, -32.0), I18n.t("w_hey_my_polo"), Color(0.96, 0.94, 0.88), POP_SAY)
@@ -7811,7 +7811,7 @@ func _tick_gegant(delta: float) -> void:
 	if bool(gc["snatch"]):
 		bones += 2
 		combo.add("SNATCH", 2)
-		Sfx.play("crack", 2.2, -4.0)
+		Sfx.play("boop", 1.0, -5.0)
 		Sfx.play("star", 1.1, -6.0)
 		float_text(dog.global_position + Vector2(0.0, -20.0), I18n.t("w_rosette_snatch_2"), Color(1.0, 0.78, 0.32))
 		float_text(gegant.pos + Vector2(0.0, -32.0), I18n.t("w_thanks_pup"), Color(0.96, 0.94, 0.88), POP_SAY)
@@ -7849,7 +7849,7 @@ func _tick_castanyera(delta: float) -> void:
 	if bool(cc["snatch"]):
 		bones += 2
 		combo.add("SNATCH", 2)
-		Sfx.play("crack", 2.2, -4.0)
+		Sfx.play("boop", 1.0, -5.0)
 		Sfx.play("star", 1.1, -6.0)
 		float_text(dog.global_position + Vector2(0.0, -20.0), I18n.t("w_chestnut_snatch_2"), Color(1.0, 0.78, 0.32))
 		float_text(castanyera.pos + Vector2(0.0, -32.0), I18n.t("w_careful_they_re_hot"), Color(0.96, 0.94, 0.88), POP_SAY)
@@ -7887,7 +7887,7 @@ func _tick_gardener(delta: float) -> void:
 	if bool(gc["snatch"]):
 		bones += 2
 		combo.add("SNATCH", 2)
-		Sfx.play("crack", 2.2, -4.0)
+		Sfx.play("boop", 1.0, -5.0)
 		Sfx.play("star", 1.1, -6.0)
 		float_text(dog.global_position + Vector2(0.0, -20.0), I18n.t("w_geranium_snatch_2"), Color(1.0, 0.78, 0.32))
 		float_text(gardener.pos + Vector2(0.0, -32.0), I18n.t("w_hey_my_flowers"), Color(0.96, 0.94, 0.88), POP_SAY)
@@ -7925,7 +7925,7 @@ func _tick_forklift(delta: float) -> void:
 	if bool(fc["snatch"]):
 		bones += 2
 		combo.add("SNATCH", 2)
-		Sfx.play("crack", 2.0, -4.0)
+		Sfx.play("boop", 1.0, -5.0)
 		Sfx.play("star", 1.1, -6.0)
 		float_text(dog.global_position + Vector2(0.0, -20.0), I18n.t("w_hubcap_snatch_2"), Color(1.0, 0.82, 0.35))
 		float_text(forklift.pos + Vector2(0.0, -32.0), I18n.t("w_hey_that_s_my_scrap"), Color(0.96, 0.94, 0.88), POP_SAY)
@@ -8228,7 +8228,7 @@ func _tick_wild_boar(delta: float) -> void:
 	if bool(bc["snatch"]):
 		bones += 2
 		combo.add("SNATCH", 2)
-		Sfx.play("crack", 2.2, -4.0)
+		Sfx.play("boop", 1.0, -5.0)
 		Sfx.play("star", 1.1, -6.0)
 		float_text(dog.global_position + Vector2(0.0, -20.0), I18n.t("w_truffle_snatch_2"), Color(1.0, 0.78, 0.32))
 		float_text(wild_boar.pos + Vector2(0.0, -32.0), I18n.t("w_snort"), Color(0.96, 0.94, 0.88), POP_SAY)
@@ -8265,7 +8265,7 @@ func _tick_lost_tourist(delta: float) -> void:
 	if bool(lt["snatch"]):
 		bones += 2
 		combo.add("SNATCH", 2)
-		Sfx.play("crack", 2.2, -4.0)
+		Sfx.play("boop", 1.0, -5.0)
 		Sfx.play("star", 1.1, -6.0)
 		float_text(dog.global_position + Vector2(0.0, -20.0), I18n.t("w_cookie_snatch_2"), Color(1.0, 0.78, 0.32))
 		float_text(lost_tourist.pos + Vector2(0.0, -32.0), I18n.t("w_my_cookie"), Color(0.96, 0.94, 0.88), POP_SAY)
@@ -8289,7 +8289,7 @@ func _tick_trail_runner(delta: float) -> void:
 		float_text(trail_runner.pos + Vector2(0.0, -32.0), I18n.t("w_runner_coming_through"), Color(0.96, 0.94, 0.88), POP_SAY)
 		Sfx.play("intro_tap", 1.8, -4.0)
 	if bool(tc["clack"]):
-		Sfx.play("crack", 2.2, -6.0)
+		Sfx.play("clack", 1.1, -6.0)
 	if bool(tc["bump"]):
 		human.patience = maxf(0.0, human.patience - LIVE_EVENT_BUMP_PATIENCE)
 		Sfx.play("bump", 1.1, -3.0)
@@ -8304,7 +8304,7 @@ func _tick_trail_runner(delta: float) -> void:
 	if bool(tc["snatch"]):
 		bones += 2
 		combo.add("SNATCH", 2)
-		Sfx.play("crack", 2.2, -4.0)
+		Sfx.play("boop", 1.0, -5.0)
 		Sfx.play("star", 1.1, -6.0)
 		float_text(dog.global_position + Vector2(0.0, -20.0), I18n.t("w_gel_snatch_2"), Color(1.0, 0.78, 0.32))
 		float_text(trail_runner.pos + Vector2(0.0, -32.0), I18n.t("w_hey_my_energy_gel"), Color(0.96, 0.94, 0.88), POP_SAY)
@@ -8328,7 +8328,7 @@ func _tick_unicyclist(delta: float) -> void:
 		float_text(unicyclist.pos + Vector2(0.0, -32.0), I18n.t("w_unicycle_coming_through"), Color(0.96, 0.94, 0.88), POP_SAY)
 		Sfx.play("intro_tap", 1.8, -4.0)
 	if bool(uc["wobble"]):
-		Sfx.play("crack", 2.0, -6.0)
+		Sfx.play("creak", 1.2, -6.0)
 	if bool(uc["bump"]):
 		human.patience = maxf(0.0, human.patience - LIVE_EVENT_BUMP_PATIENCE)
 		Sfx.play("bump", 1.1, -3.0)
@@ -8343,7 +8343,7 @@ func _tick_unicyclist(delta: float) -> void:
 	if bool(uc["snatch"]):
 		bones += 2
 		combo.add("SNATCH", 2)
-		Sfx.play("crack", 2.2, -4.0)
+		Sfx.play("boop", 1.0, -5.0)
 		Sfx.play("star", 1.1, -6.0)
 		float_text(dog.global_position + Vector2(0.0, -20.0), I18n.t("w_pin_snatch_2"), Color(1.0, 0.78, 0.32))
 		float_text(unicyclist.pos + Vector2(0.0, -32.0), I18n.t("w_well_spotted"), Color(0.96, 0.94, 0.88), POP_SAY)
@@ -8367,7 +8367,7 @@ func _tick_cone_dog(delta: float) -> void:
 		float_text(cone_dog.pos + Vector2(0.0, -32.0), I18n.t("w_cone_dog_on_the_loose"), Color(0.96, 0.94, 0.88), POP_SAY)
 		Sfx.play("intro_tap", 1.8, -4.0)
 	if bool(cc["scuffle"]):
-		Sfx.play("crack", 2.0, -6.0)
+		Sfx.play("clatter", 0.8, -6.0)
 	if bool(cc["bump"]):
 		human.patience = maxf(0.0, human.patience - LIVE_EVENT_BUMP_PATIENCE)
 		Sfx.play("bump", 1.1, -3.0)
@@ -8382,7 +8382,7 @@ func _tick_cone_dog(delta: float) -> void:
 	if bool(cc["snatch"]):
 		bones += 2
 		combo.add("SNATCH", 2)
-		Sfx.play("crack", 2.2, -4.0)
+		Sfx.play("boop", 1.0, -5.0)
 		Sfx.play("star", 1.1, -6.0)
 		float_text(dog.global_position + Vector2(0.0, -20.0), I18n.t("w_treat_snatch_2"), Color(1.0, 0.78, 0.32))
 		float_text(ConeDog.DOOR + Vector2(0.0, -32.0), I18n.t("w_good_dog"), Color(0.96, 0.94, 0.88), POP_SAY)
@@ -8406,7 +8406,7 @@ func _tick_waiter(delta: float) -> void:
 		float_text(waiter.pos + Vector2(0.0, -32.0), I18n.t("w_mind_the_tray"), Color(0.96, 0.94, 0.88), POP_SAY)
 		Sfx.play("intro_tap", 1.8, -4.0)
 	if bool(wc["clink"]):
-		Sfx.play("crack", 2.2, -6.0)
+		Sfx.play("clink", 1.0, -6.0)
 	if bool(wc["bump"]):
 		human.patience = maxf(0.0, human.patience - LIVE_EVENT_BUMP_PATIENCE)
 		Sfx.play("bump", 1.1, -3.0)
@@ -8414,7 +8414,7 @@ func _tick_waiter(delta: float) -> void:
 	if bool(wc["snatch"]):
 		bones += 2
 		combo.add("SNATCH", 2)
-		Sfx.play("crack", 2.2, -4.0)
+		Sfx.play("boop", 1.0, -5.0)
 		Sfx.play("star", 1.1, -6.0)
 		float_text(dog.global_position + Vector2(0.0, -20.0), I18n.t("w_croqueta_snatch_2"), Color(1.0, 0.78, 0.32))
 		float_text(waiter.pos + Vector2(0.0, -32.0), I18n.t("w_hey_my_croquette"), Color(0.96, 0.94, 0.88), POP_SAY)
@@ -8437,10 +8437,10 @@ func _tick_petanca(delta: float) -> void:
 	if bool(pc["warn"]):
 		float_text(Petanca.THROWER + Vector2(0.0, -28.0), I18n.t("w_watch_the_boule"), Color(0.96, 0.94, 0.88), POP_SAY)
 	if bool(pc["clink"]):
-		Sfx.play("crack", 1.8, -6.0)
+		Sfx.play("clack", 1.0, -6.0)
 	if bool(pc["boop"]):
 		bones += 2
-		Sfx.play("crack", 2.2, -4.0)
+		Sfx.play("boop", 1.0, -5.0)
 		Sfx.play("star", 1.1, -8.0)
 		combo.add("BOOP", 2)
 		float_text(petanca.pos + Vector2(0.0, -20.0), I18n.t("w_boop_2"), Color(1.0, 0.92, 0.45))
@@ -8591,7 +8591,7 @@ func _tick_match_day(delta: float) -> void:
 			_final_gap = 0.5
 	if match_day.phase == MatchDay.Ph.FULLTIME and not _out_noise and match_day.phase_t >= 1.5:
 		_out_noise = true
-		Sfx.play("roar", 0.55, -16.0)
+		Sfx.play("roar", 0.85, -16.0)
 	_match_flash = maxf(0.0, _match_flash - delta)
 	terrace_kick = maxf(0.0, terrace_kick - delta)
 	if _flare_t > 0.0:
@@ -8623,13 +8623,13 @@ func _tick_match_day(delta: float) -> void:
 					_out_arrived = true
 					Sfx.play("roar", 0.8, -8.0)
 					if match_day.result == "draw":
-						Sfx.play("groan", 0.6, -10.0)
+						Sfx.play("groan", 0.88, -10.0)
 					_release_fan_dogs()
 				if match_day.result == "home":
 					_chant_in -= delta
 					if _chant_in <= 0.0:
 						_chant_in = 1.4
-						Sfx.play("drum", 0.45, -12.0)
+						Sfx.play("drum", 0.9, -12.0)
 			else:
 				match_crowd.flow_mode = CrowdRiver.MODE_LATE
 		_:
@@ -9377,7 +9377,7 @@ var pair_barks := 0
 
 
 func on_pair_bark(pair: Node2D) -> void:
-	Sfx.play("bark", 0.72, -9.0)
+	Sfx.play("bark_bruna", 1.05, -9.0)
 	pair_barks += 1
 	if pair_barks % 2 == 1:
 		float_text(pair.npc_dog.position + Vector2(0, -20), I18n.t("w_woof"), Color(1.0, 0.86, 0.72))
@@ -10946,7 +10946,7 @@ func on_rival_snatch(at: Vector2, what: String) -> void:
 	# he has your things. This is a provocation, not a punishment: the combo
 	# survives, and you can have it straight back if you go and get it.
 	shake_t = maxf(shake_t, 0.3)
-	Sfx.play("bark", 0.7, -5.0)
+	Sfx.play("bark_bruna", 1.0, -5.0)
 	var label := I18n.t("w_my_ball") if what == "ball" else I18n.t("w_my_bone")
 	float_text(at + Vector2(0, -30), label + " " + I18n.t("w_bark_at_him"), Color(1, 0.7, 0.6))
 	_update_hud()
@@ -11045,7 +11045,7 @@ func _tick_grind(delta: float) -> void:
 		if res == "bailed":
 			grind_cd = 0.9
 			combo.bail()
-			Sfx.play("crack", 1.2, -10.0)
+			Sfx.play("bump", 1.1, -10.0)
 			feed.say(I18n.t("w_fell_off"), EventFeed.Tone.BAD)
 			_end_grind(dir, at_end)
 			dog.stumble()
@@ -11479,7 +11479,7 @@ func _pickups(delta: float) -> void:
 			candy_eaten += 1
 			bones = maxi(0, bones - 3)
 			shake_t = maxf(shake_t, 0.4)
-			Sfx.play("tangle", 0.7)
+			Sfx.play("squelch", 0.9)
 			float_text(c.pos, I18n.t("w_bleh_not_for_dogs_3"), Color(1, 0.5, 0.45))
 			_update_hud()
 
@@ -12137,7 +12137,7 @@ func on_guard_woken(pos: Vector2) -> void:
 	mood.bump(Mood.M.SCARED, 0.60)
 	bones = maxi(0, bones - 2)
 	shake_t = maxf(shake_t, 0.5)
-	Sfx.play("bark", 0.6, -3.0)  # a deeper, angrier dog than Millie
+	Sfx.play("bark_bruna", 0.88, -3.0)  # a deeper, angrier dog than Millie
 	human.halt(1.0)
 	float_text(pos + Vector2(0, -26), I18n.t("w_woof_woof_woof_2"), Color(1, 0.5, 0.4))
 	_update_hud()
@@ -12173,7 +12173,7 @@ func _caught(what: String) -> void:
 	times_spotted += 1
 	bones = maxi(0, bones - 2)
 	shake_t = maxf(shake_t, 0.4)
-	Sfx.play("crack", 1.4)
+	Sfx.play("bump", 0.95)
 	# `what` already names it ("the laser"), so no second THE
 	feed.say(I18n.t("w_saw_you_2") % what.to_upper(), EventFeed.Tone.BAD)
 	# the racket wakes anyone dozing nearby
@@ -12727,7 +12727,7 @@ func on_correction(pos: Vector2) -> void:
 
 # ...but she was dug in for it, and it is him that lurches
 func on_correction_braced(pos: Vector2) -> void:
-	Sfx.play("crack", 0.9, -8.0)
+	Sfx.play("bump", 0.9, -8.0)
 	bones += 3
 	combo.add("BRACED", 4)
 	float_text(pos + Vector2(0, -30), I18n.t("w_held_firm_3"), Color(0.7, 1.0, 0.75))

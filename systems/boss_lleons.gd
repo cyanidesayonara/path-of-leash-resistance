@@ -739,7 +739,7 @@ func update_leg_tangle() -> void:
 func _tick_wrapped(_delta: float) -> void:
 	_hold_human()
 	if act_t >= 0.8:
-		_sfx("drum", 0.4, 0.0)
+		_sfx("drum", 0.8, 0.0)
 		main.shake_t = maxf(float(main.shake_t), 0.5)
 		main.feed.say(I18n.t("w_they_sat_boop_their_noses"), EventFeed.Tone.LOUD)
 		main.lleons_tied = true
@@ -856,7 +856,7 @@ func _tick_tether(delta: float) -> void:
 			if tether_held[k] >= TETHER_MAX:
 				tether_t[k] = 0.0
 				tether_rest[k] = TETHER_REST
-				_sfx("crack", 1.3, -6.0)
+				_sfx("intro_taut", 1.2, -5.0)
 				main.float_text((_lion(k).pos as Vector2) + Vector2(0.0, -50.0), I18n.t("w_yank"), Color(0.95, 0.88, 0.70))
 		else:
 			tether_held[k] = 0.0
@@ -916,8 +916,8 @@ func _tick_horn(delta: float) -> void:
 
 func _blast_horn() -> void:
 	horn_blast_t = 0.0
-	_sfx("van_horn", 0.55, 0.0)
-	_sfx("van_horn", 0.42, -4.0)
+	_sfx("van_horn", 0.7, 0.0)
+	_sfx("van_horn", 0.56, -4.0)
 	main.float_text(HORN_SPOT + Vector2(60.0, -80.0), I18n.t("w_paaarp"), Color(0.95, 0.88, 0.70))
 	if not net_live():
 		return
@@ -975,7 +975,7 @@ func _tick_net(delta: float) -> void:
 				if net_pull_t >= NET_PULL_HOLD:
 					_net_to(Net.WARN)
 					_sfx("intro_taut", 0.7, -3.0)
-					_sfx("groan", 1.7, -6.0)
+					_sfx("strain", 1.3, -6.0)
 					main.float_text(NET_C + Vector2(0.0, -70.0), I18n.t("w_creeeak"), Color(0.95, 0.88, 0.70))
 					main.feed.say(I18n.t("w_the_net_get_a_lion_under_it"), EventFeed.Tone.PLAIN)
 			else:
@@ -1003,8 +1003,8 @@ func _net_to(n: Net) -> void:
 
 func _drop_net() -> void:
 	_net_to(Net.DOWN)
-	_sfx("drum", 0.4, 0.0)
-	_sfx("crack", 0.7, -4.0)
+	_sfx("drum", 0.8, 0.0)
+	_sfx("stone", 0.95, -4.0)
 	main.shake_t = maxf(float(main.shake_t), 0.5)
 	main.float_text(NET_C + Vector2(0.0, -40.0), I18n.t("w_thwump"), Color(0.95, 0.88, 0.70))
 	var pinned: Array[Dictionary] = []

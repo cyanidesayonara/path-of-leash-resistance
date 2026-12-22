@@ -231,7 +231,7 @@ static func _tick_agility(m: Node2D, delta: float) -> void:
 			"jump":
 				m.hop_t = HOP_S
 				m.dog.hop_puff_t = 0.22
-				Sfx.play("whoop", 1.5, -12.0)
+				Sfx.play("fling", 1.35, -12.0)
 				m.float_text(b, I18n.t("w_hup_2"), Color(1, 1, 1))
 			"pole":
 				if ev[1]:
@@ -247,7 +247,7 @@ static func _tick_agility(m: Node2D, delta: float) -> void:
 			"tunnel_out":
 				if ev[1]:
 					m.dog.hop_puff_t = 0.22
-					Sfx.play("whoop", 1.25, -8.0)
+					Sfx.play("fling", 1.2, -8.0)
 					m.float_text(b, I18n.t("w_whoosh"), Color(0.8, 0.9, 1.0))
 			"finish":
 				_agility_finish(m, float(ev[1]), int(ev[2]), String(ev[3]))

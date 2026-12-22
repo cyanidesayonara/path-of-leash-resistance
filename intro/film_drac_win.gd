@@ -44,7 +44,7 @@ const CUES := [
 	[LICK_AT, "squelch", 1.4, -6.0],
 	[CLIMB_AT, "drac_click", 1.2, -6.0],
 	[CLIMB_AT + 0.2, "drac_click", 1.4, -8.0],
-	[ON_PLINTH_AT, "drum", 0.5, -3.0],
+	[ON_PLINTH_AT, "drum", 0.85, -3.0],
 	[FLOW_AT, "splash", 1.3, -9.0],
 	[ARC_AT, "drac_jet", 1.1, -2.0],
 	[ARC_AT + 0.15, "splash", 0.9, -6.0],

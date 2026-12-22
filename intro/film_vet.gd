@@ -70,11 +70,11 @@ const CUES := [
 	[1.30, "bell", 1.0, -6.0],
 	[OUT_AT, "intro_door", 1.0, -4.0],
 	[2.60, "hiss", 1.3, -10.0],
-	[3.40, "crack", 2.2, -12.0],
+	[3.40, "clink", 1.1, -12.0],
 	[4.55, "whistle", 1.3, -10.0],
 	[BOLT_AT, "bark", 1.0, -3.0],
 	[BOLT_AT + 0.08, "intro_taut", 1.0, -8.0],
-	[TITLE_AT, "crack", 0.6, -4.0],
+	[TITLE_AT, "intro_door", 0.85, -4.0],
 ]
 
 

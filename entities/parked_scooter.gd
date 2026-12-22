@@ -44,5 +44,5 @@ func _topple(dir: Vector2) -> void:
 		side = Vector2.RIGHT
 	main.scooter_falls[global_position] = side
 	main.float_text(global_position, I18n.t("w_clatter"), Color(0.9, 0.9, 0.9))
-	Sfx.play("tangle", 1.1, -10.0)
+	Sfx.play("crash", 1.15, -10.0)
 	set_physics_process(false)

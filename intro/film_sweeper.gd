@@ -28,13 +28,13 @@ const BRISTLE := Color(0.80, 0.72, 0.34)
 const INK := IntroKit.INK
 # the sound cues: [time, sound, pitch, volume dB]
 const CUES := [
-	[1.30, "groan", 0.45, -8.0],
-	[2.30, "roar", 0.55, -10.0],
+	[1.30, "rumble", 1.0, -6.0],
+	[2.30, "rumble", 1.2, -5.0],
 	[3.40, "grit", 0.8, -8.0],
 	[4.55, "whistle", 1.3, -10.0],
 	[BOLT_AT, "bark", 1.0, -3.0],
 	[BOLT_AT + 0.08, "intro_taut", 1.0, -8.0],
-	[TITLE_AT, "crack", 0.6, -4.0],
+	[TITLE_AT, "crash", 0.85, -4.0],
 ]
 
 

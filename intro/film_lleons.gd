@@ -61,13 +61,13 @@ const LAMPS: Array[float] = [-1010.0, 520.0, 1330.0]
 # the sound cues: [time, sound, pitch, volume dB]
 const CUES := [
 	[1.30, "gat_clang", 0.55, -9.0],
-	[YAWN_AT, "lion_roar", 0.65, -9.0],
+	[YAWN_AT, "lion_roar", 0.75, -9.0],
 	[BLINK_AT, "chime", 1.3, -10.0],
 	[EACH_AT, "gat_clang", 0.9, -9.0],
-	[HER_AT, "crack", 1.1, -8.0],
+	[HER_AT, "stone", 1.25, -8.0],
 	[STEP_AT, "grunt", 0.7, -6.0],
-	[DROP_AT, "drum", 0.35, 0.0],
-	[DROP_AT + 0.08, "drum", 0.45, -2.0],
+	[DROP_AT, "drum", 0.77, 0.0],
+	[DROP_AT + 0.08, "drum", 0.82, -2.0],
 	[DROP_AT + 0.05, "ooooh", 0.9, -9.0],
 	[BOLT_AT, "bark", 1.0, -3.0],
 	[BOLT_AT + 0.4, "bark", 1.1, -4.0],

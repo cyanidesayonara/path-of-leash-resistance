@@ -22,14 +22,14 @@ const MOMENTS := {
 	"street": [0.40, Mood.M.SCARED, "cracker"],      # a living statue moves
 	"park": [0.50, Mood.M.ZOOMIES, "fetch"],       # a ball bounces past
 	"beach": [0.40, Mood.M.BARKY, "squawk"],      # the gulls
-	"rain": [0.35, Mood.M.SCARED, "roar"],          # thunder
+	"rain": [0.35, Mood.M.SCARED, "rumble"],          # thunder
 	"market": [0.45, Mood.M.BARKY, "hiss"],         # the market cat
 	"oldtown": [0.50, Mood.M.SCARED, "bell"],       # the cathedral bell
 	"trail": [0.45, Mood.M.BARKY, "rustle"],      # a squirrel
-	"station": [0.45, Mood.M.SCARED, "roar"],       # a train's horn
-	"site": [0.40, Mood.M.SCARED, "groan"],      # a jackhammer
+	"station": [0.45, Mood.M.SCARED, "train_rumble"],       # a train goes under
+	"site": [0.40, Mood.M.SCARED, "drill"],      # a jackhammer
 	"spook": [0.55, Mood.M.SCARED, "cracker"],       # a costume jumps out
-	"scrap": [0.45, Mood.M.SCARED, "groan"],      # the crusher
+	"scrap": [0.45, Mood.M.SCARED, "crash"],      # the crusher
 	"montjuic": [0.65, Mood.M.TIRED, ""],           # the climb to the castle
 	"partit": [0.50, Mood.M.SCARED, "roar"],         # the stadium roars
 	"reial": [0.45, Mood.M.BARKY, "squawk"],         # pigeons in the arcades
@@ -43,19 +43,19 @@ const MOMENTS := {
 	"forum": [0.40, Mood.M.ZOOMIES, "whistle"],    # the open esplanade
 	"espanya": [0.55, Mood.M.SCARED, "splash"],   # the fountain bursts up
 	"eixample": [0.45, Mood.M.BARKY, "bark"],       # a dog on a balcony
-	"angels": [0.45, Mood.M.SCARED, "cracker"],    # a skateboard slams
+	"angels": [0.45, Mood.M.SCARED, "clatter"],    # a skateboard slams
 	"poble": [0.50, Mood.M.BARKY, "hiss"],          # a village cat
-	"diagonal": [0.45, Mood.M.SCARED, "roar"],      # a bus's horn
+	"diagonal": [0.45, Mood.M.SCARED, "van_horn"],      # a bus's horn
 	"blai": [0.40, Mood.M.BARKY, "squawk"],          # pigeons after the crumbs
 	"santpau": [0.45, Mood.M.ZOOMIES, "whistle"],  # the hospital lawns
 	"sitges": [0.45, Mood.M.BARKY, "squawk"],     # gulls on the seafront
 	"ronda": [0.55, Mood.M.TIRED, ""],              # the cliff path's steps
-	"encants": [0.45, Mood.M.SCARED, "cracker"],   # a crate of plates goes down
+	"encants": [0.45, Mood.M.SCARED, "crash"],   # a crate of plates goes down
 	"tarragona": [0.50, Mood.M.TIRED, ""],          # up the Roman walls
 	"vic": [0.45, Mood.M.BARKY, "bark"],            # a farm dog behind a gate
 	"poblenou": [0.45, Mood.M.ZOOMIES, "whistle"], # the long rambla
-	"xemeneies": [0.40, Mood.M.SCARED, "cracker"], # a skater lands hard
-	"llucia": [0.50, Mood.M.SCARED, "cracker"],   # the Caga Tió gets beaten
+	"xemeneies": [0.40, Mood.M.SCARED, "clatter"], # a skater lands hard
+	"llucia": [0.50, Mood.M.SCARED, "clack"],   # the Caga Tió gets beaten
 	"santacoloma": [0.55, Mood.M.TIRED, ""],        # the steep market street
 }
 # a moment never comes before this far into a walk, nor while a mood is on

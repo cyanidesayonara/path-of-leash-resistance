@@ -671,7 +671,7 @@ func transition_to(new_state: State) -> void:
 	match new_state:
 		State.AWAKEN:
 			gasp = 1.0
-			Sfx.play("drum", 0.7, -4.0)
+			Sfx.play("drum", 0.95, -4.0)
 			Sfx.play("ooooh", 0.9, -10.0)
 			card_t = 0.0
 			_ensure_card()
@@ -703,7 +703,7 @@ func transition_to(new_state: State) -> void:
 			state_t = POUNCE_TIME
 			ghost_t = 0.0
 			Sfx.play("gat_roar", 1.2, -4.0)
-			Sfx.play("fling", 0.7, -4.0)
+			Sfx.play("fling", 0.85, -4.0)
 		State.BOUNCE:
 			state_t = BOUNCE_TIME
 			ghost_t = 0.0
@@ -720,7 +720,7 @@ func transition_to(new_state: State) -> void:
 			stun_booped = false
 			stun_pummeled = false
 			spin_t = 0.5
-			Sfx.play("groan", 1.0, -5.0)
+			Sfx.play("strain", 1.0, -5.0)
 			main.shake_t = maxf(float(main.shake_t), 0.6)
 			_burst(pos + face_dir * 40.0, 14, Color(1.0, 0.9, 0.45), 180.0, 380.0, 2.5, 0.35, true)
 		State.RETREAT:
@@ -749,13 +749,13 @@ func transition_to(new_state: State) -> void:
 			state_t = WOBBLE_TIME
 			ls_swat_t = 0.0
 			Sfx.play("intro_taut", 0.9, -5.0)
-			Sfx.play("groan", 1.1, -5.0)
+			Sfx.play("strain", 1.1, -5.0)
 			Sfx.play("ooooh", 1.0, -8.0)
 			main.shake_t = maxf(float(main.shake_t), 0.8)
 			gasp = 1.0
 		State.TOPPLED:
 			snout_pos = pos + Vector2(-54.0, -18.0)
-			Sfx.play("crack", 0.6, -3.0)
+			Sfx.play("stone", 0.9, -3.0)
 			Sfx.play("gat_clang", 0.8, -2.0)
 			Sfx.play("whoop", 1.0, -6.0)
 			main.gat_toppled = true
@@ -799,7 +799,7 @@ func transition_to(new_state: State) -> void:
 
 
 func execute_swat() -> void:
-	Sfx.play("crack", 0.8, -6.0)
+	Sfx.play("stone", 1.1, -5.0)
 	main.shake_t = maxf(float(main.shake_t), 0.4)
 	var dog_p: Vector2 = main.dog.global_position
 	var d_dist: float = dog_p.distance_to(swat_pos)
@@ -1065,7 +1065,7 @@ func check_human_pummel() -> bool:
 func _pummel() -> void:
 	main.gat_human_pummeled = true
 	damage_boss(PUMMEL_DAMAGE)
-	Sfx.play("crack", 0.7, -4.0)
+	Sfx.play("thud", 1.0, -3.0)
 	Sfx.play("gat_clang", 1.2, -5.0)
 	main.shake_t = 1.2
 	main.human.bumped((main.human.global_position - pos).normalized())
@@ -1153,7 +1153,7 @@ func tick_state(delta: float) -> void:
 			var was := act_t - delta
 			if was < AWAKEN_CRACK and act_t >= AWAKEN_CRACK:
 				plinth_cracked = true
-				Sfx.play("crack", 0.7, -3.0)
+				Sfx.play("stone", 1.2, -3.0)
 				main.shake_t = maxf(float(main.shake_t), 0.5)
 				_burst(START_PLINTH, 18, STONE_DARK, 90.0, 260.0, 4.0, 0.7, false, 280.0)
 			if was < AWAKEN_ROAR and act_t >= AWAKEN_ROAR:
@@ -1572,7 +1572,7 @@ func _land() -> void:
 	if check_obstacle_collision():
 		main.gat_tree_smashed = true
 		damage_boss(SMASH_DAMAGE)
-		Sfx.play("crack", 0.6, -3.0)
+		Sfx.play("stone", 0.9, -3.0)
 		Sfx.play("gat_clang", 0.95, -3.0)
 		main.shake_t = 1.2
 		main.feed.say(I18n.t("w_crash_right_onto_it"), EventFeed.Tone.LOUD)
@@ -1615,7 +1615,7 @@ func _finish_awning_bounce() -> void:
 	damage_boss(AWNING_DAMAGE)
 	Sfx.play("head_bump", 0.9, -2.0)
 	Sfx.play("gat_clang", 0.85, -3.0)
-	Sfx.play("crack", 0.75, -4.0)
+	Sfx.play("thud", 0.9, -4.0)
 	main.shake_t = 1.0
 	main.combo.add("AWNING", AWNING_PAY)
 	main.float_text(pos, I18n.t("w_off_balance") % AWNING_PAY, Color(1.0, 0.85, 0.25))

@@ -52,15 +52,15 @@ const CUES := [
 	[RIPPLE_AT, "drac_click", 1.0, -7.0],
 	[RIPPLE_AT + 0.12, "drac_click", 0.85, -8.0],
 	[TONGUE_AT, "hiss", 1.4, -9.0],
-	[HOP_AT, "drum", 0.6, -6.0],
-	[DROP_AT, "drum", 0.45, -2.0],
+	[HOP_AT, "drum", 0.90, -6.0],
+	[DROP_AT, "drum", 0.82, -2.0],
 	[DROP_AT + 0.05, "splash", 0.8, -6.0],
 	[DROP_AT + 0.1, "ooooh", 0.9, -10.0],
 	[BOLT_AT, "bark", 1.0, -3.0],
 	[BOLT_AT + 0.4, "bark", 1.1, -4.0],
 	[BOLT_AT + 0.75, "bark", 1.0, -4.0],
 	[TITLE_AT, "drac_jet", 0.85, -2.0],
-	[TITLE_AT + 0.05, "crack", 0.8, -2.0],
+	[TITLE_AT + 0.05, "stone", 0.9, -2.0],
 ]
 
 

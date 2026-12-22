@@ -26,13 +26,19 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 
+# how loud a sound is: its loudest 50 ms, as a short sound with a long tail is
+# as loud as one without
 func _rms(s: AudioStreamWAV) -> float:
 	var n := s.data.size() / 2
+	var win := int(s.mix_rate * 0.05)
 	var sum := 0.0
+	var most := 0.0
 	for i in range(n):
-		var v := float(s.data.decode_s16(i * 2)) / 32767.0
-		sum += v * v
-	return sqrt(sum / maxf(1.0, float(n)))
+		sum += pow(float(s.data.decode_s16(i * 2)) / 32767.0, 2.0)
+		if i >= win:
+			sum -= pow(float(s.data.decode_s16((i - win) * 2)) / 32767.0, 2.0)
+		most = maxf(most, sum)
+	return sqrt(most / float(win))
 
 
 func _load(game: Node, lv: String) -> Node2D:
@@ -96,7 +102,7 @@ func _run() -> void:
 	# her own quirk and bark, each dog
 	var quirks := {}
 	var barks := {}
-	var ref := _rms(sfx.lib["bark"])
+	var ref := _rms(sfx.sound("bark"))
 	for k: String in game.DOG_KEYS:
 		var q: String = game.dog_quirk(k)
 		var b: String = game.dog_bark(k)
@@ -104,9 +110,9 @@ func _run() -> void:
 		_check(b != "" and not barks.has(b), "%s has a bark of her own (%s)" % [k, b])
 		quirks[q] = k
 		barks[b] = k
-		_check(sfx.lib.has(b), "%s's bark %s is in the sound library" % [k, b])
-		if sfx.lib.has(b):
-			var db := linear_to_db(_rms(sfx.lib[b]) / ref)
+		_check(sfx.sound(b) != null, "%s's bark %s is in the sound library" % [k, b])
+		if sfx.sound(b) != null:
+			var db := linear_to_db(_rms(sfx.sound(b)) / ref)
 			_check(absf(db) < 1.0, "%s barks as loud as Millie (%.2f dB)" % [k, db])
 	_check(game.dog_bark("millie") == "bark", "Millie keeps the bark she had")
 	for q: String in ["sniff", "stretch", "sit", "lie", "tremble"]:
