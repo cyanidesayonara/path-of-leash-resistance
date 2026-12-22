@@ -88,8 +88,9 @@ A pair, so the fight is about where both of them are.
 - **Roar:** a cone of wind that pushes her back, toward the other lion.
 - **Part two, the double rush:** both rush with crossing lanes. Stand where the
   lanes cross and step out: they collide (HEAD BUMP, both dazed).
-- **Last stand:** both back on their plinth corners. Tie the leash round a leg of
-  each and they sit. A boop on each nose.
+- **Last stand:** both back on their plinths, your human waiting between. The
+  leash never reaches round both, so loop one plinth and then, within 10
+  seconds, the other. They sit. A boop on each nose.
 - **Film:** the harbour at dusk under the column. One lion yawns, the other blinks,
   and they look at each other, then at her.
 

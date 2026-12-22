@@ -3,6 +3,7 @@ extends Node2D
 const Fig := preload("res://entities/figure.gd")
 const Things := preload("res://entities/things.gd")
 const Form := preload("res://entities/form.gd")
+const Solids := preload("res://systems/solids.gd")
 # the dare-givers' figure, as big as the marks he works
 const SIZE := 1.2
 const HOODIE := Color(0.27, 0.27, 0.33)
@@ -42,6 +43,9 @@ const BUMP_SPEED := 200.0       # she has to be going properly to bowl him
 const ROPE_R := 9.0             # the leash this close to his legs trips him
 const MANHOLE_R := 44.0
 const BARK_R := 170.0
+const BODY_R := 12.0            # what he keeps between himself and a bench
+const GIVE_UP_T := 9.0          # a run boxed in this long counts as away
+const FADE_T := 0.6             # slipping into a doorway
 
 var main: Node2D
 var state := S.LURK
@@ -57,6 +61,7 @@ var wallet_pos := Vector2.ZERO     # the wallet in flight after he goes down
 var wallet_t := -1.0
 var wallet_lost := false
 var weave_seed := 0.0
+var fade_t := -1.0
 
 
 func setup(m: Node2D, at: Vector2, target: Node2D, is_owner: bool, seed_f: float) -> void:
@@ -94,7 +99,27 @@ func _behind(target: Node2D) -> Vector2:
 		d = -1.0 if main.human.homeward else 1.0
 	elif "dir" in target:
 		d = -float(target.dir)
-	return target.global_position + Vector2(8.0, 24.0 * d)
+	return Solids.push_out(main, target.global_position + Vector2(8.0, 24.0 * d), BODY_R)
+
+
+# Where he heads now: up or down the pavement to his side street, then out
+# along it. Straight for the end of it cut the corner through the houses.
+func _way() -> Vector2:
+	var e: Vector2 = main.walk_edges(global_position.y)
+	if absf(run_to.y - global_position.y) > 24.0 and run_to.x != clampf(run_to.x, e.x, e.y):
+		return Vector2(clampf(global_position.x, e.x + 40.0, e.y - 40.0), run_to.y)
+	return run_to
+
+
+# One step at `speed` toward `to`, round what stands on the pavement. Off the
+# side of the walk he is in the side street, past the wall that keeps her in.
+func _step_out(to: Vector2, speed: float, delta: float) -> void:
+	var e: Vector2 = main.walk_edges(global_position.y)
+	var there := is_equal_approx(to.y, run_to.y) and absf(to.y - global_position.y) <= 24.0
+	if there and (global_position.x < e.x + 40.0 or global_position.x > e.y - 40.0):
+		global_position += (to - global_position).limit_length(speed * delta)
+	else:
+		global_position = Solids.step_to(main, global_position, to, speed * delta, BODY_R)
 
 
 func _physics_process(delta: float) -> void:
@@ -108,7 +133,7 @@ func _physics_process(delta: float) -> void:
 				return
 			var to := _behind(mark) - global_position
 			var sp: float = STALK_SPEED
-			global_position += to.limit_length(sp * delta)
+			global_position = Solids.step_to(main, global_position, global_position + to, sp * delta, BODY_R)
 			stalked += delta
 			# charged before the lift: he thinks better of it
 			if main.dog.global_position.distance_to(global_position) < BUMP_R and main.dog.velocity.length() > BUMP_SPEED:
@@ -133,13 +158,16 @@ func _physics_process(delta: float) -> void:
 				state = S.RUN
 				state_t = 0.0
 		S.RUN:
+			var way := _way()
+			var weave := Vector2(sin(main.elapsed * 5.0 + weave_seed) * 34.0, 0.0)
+			run_dir = (way - global_position).normalized()
+			if absf(run_dir.y) > 0.7 and global_position.distance_to(way) > 90.0:
+				way += weave
+			_step_out(way, RUN_SPEED, delta)
 			var to := run_to - global_position
-			var weave := Vector2(sin(main.elapsed * 5.0 + weave_seed) * 60.0, 0.0)
-			global_position += (to.normalized() * RUN_SPEED + weave) * delta
-			run_dir = to.normalized()
 			if _stopped_by():
 				return
-			if to.length() < 20.0 or absf(global_position.x - 640.0) > 700.0:
+			if to.length() < 20.0 or absf(global_position.x - 640.0) > 700.0 or state_t > GIVE_UP_T:
 				main.on_pickpocket_escaped(mark_is_owner)
 				state = S.GONE
 				queue_free()
@@ -149,9 +177,19 @@ func _physics_process(delta: float) -> void:
 			if state_t >= DOWN_T:
 				_start_slink()
 		S.SLINK:
-			global_position.x += slink_dir * SLINK_SPEED * delta
-			if absf(global_position.x - 640.0) > 700.0 or state_t > 12.0:
-				queue_free()
+			# to the side of the walk, and into a doorway there
+			var e: Vector2 = main.walk_edges(global_position.y)
+			var door := Vector2(e.x + 14.0 if slink_dir < 0.0 else e.y - 14.0, global_position.y)
+			var was := global_position
+			if fade_t < 0.0:
+				global_position = Solids.step_to(main, was, door, SLINK_SPEED * delta, BODY_R)
+				if absf(global_position.x - door.x) < 6.0 or global_position.is_equal_approx(was) or state_t > 12.0:
+					fade_t = 0.0
+			else:
+				fade_t += delta
+				modulate.a = clampf(1.0 - fade_t / FADE_T, 0.0, 1.0)
+				if fade_t >= FADE_T:
+					queue_free()
 
 
 func _pick_exit() -> void:

@@ -8948,8 +8948,9 @@ func _vlane(delta: float) -> void:
 			kid = randf() < 0.75
 			speed = randf_range(60.0, 105.0) if kid else randf_range(200.0, 300.0)
 			var east := randf() < 0.5
-			band_lo = 770.0 if east else 370.0
-			band_hi = 910.0 if east else 510.0
+			# clear of the walls either side of the terrace door (x 400 and 880)
+			band_lo = 768.0 if east else 418.0
+			band_hi = 862.0 if east else 512.0
 			x = randf_range(band_lo, band_hi)
 		_:
 			var rl: Dictionary = walk_mod.rider_lane(self, up)

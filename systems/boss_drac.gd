@@ -578,6 +578,9 @@ func _hold_human() -> void:
 		and not h.homeward and h.global_position.y < HOLD_Y + 300.0
 	if want:
 		h.tut_hold_y = HOLD_Y
+		# in the last stand they wait on his line: off to one side they would
+		# hold the leash short of going round him
+		h.tut_hold_x = PLINTH.x if state in [State.RETREAT, State.STAND, State.WRAPPED] else INF
 		if main.leash_target < main.LEASH_LENGTH:
 			main.set_leash_target(main.LEASH_LENGTH)
 		if not hold_noticed and h.global_position.y < HOLD_Y + 20.0:
@@ -585,6 +588,7 @@ func _hold_human() -> void:
 			h.notice(I18n.t("w_not_past_that_dragon"), 1.8)
 	elif h.tut_hold_y == HOLD_Y:
 		h.tut_hold_y = -INF
+		h.tut_hold_x = INF
 
 
 func _tick_card(delta: float) -> void:

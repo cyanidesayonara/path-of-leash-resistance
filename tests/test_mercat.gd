@@ -108,6 +108,22 @@ func _run() -> void:
 	_check(melt >= 4, "meltwater and scales in front of the fish counters (%d)" % melt)
 	var over: Array = m.get_children().filter(func(c: Node) -> bool: return c.get_script() == load("res://world/overheadlayer.gd"))
 	_check(over.size() == 1 and (over[0] as Node2D).z_index > m.dog.z_index, "the arches are drawn over everyone")
+	# a rider held up at the terrace door squeezes past inside the walls
+	var rider := Node2D.new()
+	rider.set_script(load("res://entities/bike.gd"))
+	rider.position = Vector2(860.0, -4900.0)
+	rider.setup(m, m.dog, m.human, Vector2(0.0, -240.0), "bike")
+	_check(rider.configure_route(860.0, 768.0, 862.0, m.route_blockers()), "a rider has a line in the east aisle")
+	rider.position.y = -4900.0
+	m.add_child(rider)
+	rider.set_physics_process(false)
+	rider.stall_t = 5.0
+	var held: Array[float] = [840.0]
+	rider._plan_dodge(held)
+	var wall: Vector2 = m.walk_edges(-4900.0)
+	_check(float(rider.route.get("max_x")) <= wall.y - 10.0 and (is_nan(rider.dodge_x) or rider.dodge_x <= wall.y - 10.0),
+		"and stays out of the wall doing it (lane to %.0f, wall at %.0f)" % [float(rider.route.get("max_x")), wall.y])
+	rider.free()
 	# a stall block is solid
 	var dog: CharacterBody2D = m.dog
 	dog.collision_mask = 1

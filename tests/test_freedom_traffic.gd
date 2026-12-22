@@ -10,6 +10,9 @@ class FakeMain:
 	var elapsed := 0.0
 
 	# mirrors main.gd's shared light: the entities call this while drawing
+	func walk_edges(_y: float) -> Vector2:
+		return Vector2(-2000.0, 2000.0)
+
 	func contact_shadow(_c: Object, _at: Vector2, _r: float, _h: float, _a := 0.24) -> void:
 		pass
 

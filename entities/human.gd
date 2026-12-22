@@ -1152,7 +1152,9 @@ func _events(delta: float) -> void:
 			# out in the woods there are no bars, ever
 			pending_event = HState.SIGNAL
 			_show_bubble(I18n.t("w_no_bars_out_here"))
-		elif not call_used and roll < 0.08:
+		# the one long call never comes with a boss up: they would stand off to
+		# the side of the fight for the length of it
+		elif not call_used and roll < 0.08 and not (main.has_method("boss_up") and main.boss_up()):
 			pending_event = HState.CALL
 			_show_bubble(I18n.t("w_ring_ring_2"))
 		elif roll < 0.18:

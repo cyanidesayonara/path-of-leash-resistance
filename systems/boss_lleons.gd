@@ -98,10 +98,16 @@ const RUSH_CLEAR := 70.0
 const ARENA_X := Vector2(440.0, 840.0)
 const ARENA_Y := Vector2(-4520.0, -4280.0)
 const RUSH_COOLDOWN := 4.2
+const RUSH_MAX := 2.5          # s, longer than any clear rush
 const BUMP_STUN := 3.2
 const BOOP_REACH := 65.0
-const LEG_MEMORY := 2.0
 const LEGS_TO_TIE := 2        # 1 leg on each lion
+# Back on their plinths, the leash against a plinth ties its lion, and he stays
+# tied this long: the leash reaches round one plinth from where your human is
+# held and never both, and their legs are inside stone it cannot enter. Asked for
+# both at once, the last stand could not be won.
+const STAND_MEMORY := 10.0
+const STAND_REACH := 14.0
 
 # --- The arena: the harbor crane's cargo net (docs/BOSSES.md, the arenas) ----
 # A portal crane on the coping swings its jib out over the boardwalk, a cargo
@@ -115,6 +121,7 @@ const CRANE_BASE := Vector2(900.0, -4300.0)
 const CRANE_HALF := 24.0
 const NET_C := Vector2(664.0, -4300.0)        # under the hook, where it lands
 const NET_R := 66.0                           # the ground it covers
+const CLEAT_OFF := Vector2(-99999.0, -99999.0)
 const NET_POST := Vector2(536.0, -4210.0)     # the cleat its trip rope is made fast to
 const NET_PULL_TAUT := 0.6                    # leash taut amount that hauls it
 const NET_PULL_HOLD := 0.2                    # held that long: the trip lets go
@@ -236,6 +243,7 @@ var pincer_dodged := false
 var pincer_hit := false
 var roar_paid := false
 var rush_hit := false
+var cleat_i := -1               # its place in main.poles while it is off
 var rush_speeds: Array[float] = [RUSH_SPEED, RUSH_SPEED]
 var film_shown := false
 var win_film_shown := false
@@ -662,6 +670,9 @@ func _tick_rush_charge(delta: float) -> void:
 
 	if (held(0) or lion_a.pos.distance_to(rush_ends[0]) < 10.0) and (held(1) or lion_b.pos.distance_to(rush_ends[1]) < 10.0):
 		transition_to(State.PROWL)
+	elif act_t > RUSH_MAX:
+		# one of them came up against a bollard or the crane short of his end
+		transition_to(State.PROWL)
 
 
 func _trigger_head_bump() -> void:
@@ -729,12 +740,18 @@ func update_leg_tangle() -> void:
 	var now: float = main.elapsed
 	legs_tied = 0
 	for k in range(leg_poles.size()):
-		if main.leash != null and main.leash.touches(leg_poles[k]):
+		if main.leash != null and (main.leash.touches(leg_poles[k])
+				or main.leash.touches_in(plinth_rect(k).grow(STAND_REACH))):
 			leg_touch_t[k] = now
-		if now - leg_touch_t[k] <= LEG_MEMORY:
+		if now - leg_touch_t[k] <= STAND_MEMORY:
 			legs_tied += 1
 	if legs_tied >= LEGS_TO_TIE:
 		transition_to(State.WRAPPED)
+
+
+static func plinth_rect(k: int) -> Rect2:
+	var c: Vector2 = PLINTH_L if k == 0 else PLINTH_R
+	return Rect2(c - PLINTH_HALF, PLINTH_HALF * 2.0)
 
 
 func _tick_wrapped(_delta: float) -> void:
@@ -1076,19 +1093,55 @@ func _take_damage(dmg: float) -> void:
 		transition_to(State.RETREAT)
 
 
+# The net's cleat holds the leash only while there is a net to drop: in the
+# last stand the leash slides over it, or your human wound round it kept her
+# from both plinths. It holds again once the lions are content.
+func _hold_cleat(on: bool) -> void:
+	if main == null:
+		return
+	if on and cleat_i >= 0:
+		main.poles[cleat_i] = NET_POST
+		cleat_i = -1
+	elif not on and cleat_i < 0:
+		cleat_i = main.poles.find(NET_POST)
+		if cleat_i >= 0:
+			main.poles[cleat_i] = CLEAT_OFF
+
+
 func transition_to(new_state: State) -> void:
 	state = new_state
+	if new_state == State.RETREAT or new_state == State.STAND:
+		_hold_cleat(false)
+	elif new_state == State.CONTENT:
+		_hold_cleat(true)
 	state_t = 0.0
 	act_t = 0.0
+	if new_state == State.CONTENT and main != null and main.human != null and main.human.tut_hold_y == HOLD_Y:
+		_let_human_go()
 	if new_state == State.CONTENT and main != null:
 		main.lleons_settled = true
 		Ach.on_boss_settled(main, "boss_lleons")
+
+
+func _let_human_go() -> void:
+	main.human.tut_hold_y = -INF
+	main.human.tut_hold_x = INF
 
 
 func _hold_human() -> void:
 	# the autowalk bot cannot fight, so it passes, as it passes the other bosses
 	if main.human == null or main.auto_walk:
 		return
+	# in the last stand, until both noses are booped, your human waits midway between the plinths, the whole
+	# leash out: reeled in, or wandered off to one side, it does not reach
+	# round the far one
+	if state in [State.RETREAT, State.STAND, State.WRAPPED, State.SAT]:
+		main.human.tut_hold_y = HOLD_Y
+		main.human.tut_hold_x = (PLINTH_L.x + PLINTH_R.x) * 0.5
+		if main.leash_target < main.LEASH_LENGTH:
+			main.set_leash_target(main.LEASH_LENGTH)
+	elif main.human.tut_hold_y == HOLD_Y:
+		_let_human_go()
 	if main.human.global_position.y < HOLD_Y:
 		main.human.global_position.y = HOLD_Y
 		main.human.velocity.y = maxf(main.human.velocity.y, 0.0)
@@ -1843,7 +1896,7 @@ func _draw_marks(b: ShapeBatch, t: float) -> void:
 					_ring(b, bp, 18.0, col, 3.0)
 	if state == State.STAND or state == State.WRAPPED:
 		for k in range(leg_poles.size()):
-			var held: bool = state == State.WRAPPED or (main != null and main.elapsed - leg_touch_t[k] <= LEG_MEMORY)
+			var held: bool = state == State.WRAPPED or (main != null and main.elapsed - leg_touch_t[k] <= STAND_MEMORY)
 			var col := Color(1.0, 0.90, 0.20, 0.9) if held else Color(0.98, 0.85, 0.30, 0.35 + 0.25 * pulse)
 			_ring(b, leg_poles[k], LEG_RADIUS + 8.0 + (0.0 if held else pulse * 3.0), col, 3.0)
 	if state == State.STUNNED or state == State.SAT:

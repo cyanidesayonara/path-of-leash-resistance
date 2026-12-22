@@ -152,6 +152,8 @@ static func rope_from_solids(m: Node2D) -> void:
 			var e: Vector2 = m.walk_edges(r.get_center().y)
 			if r.get_center().x < e.x or r.get_center().x > e.y:
 				continue
+			if _by_a_boss(m, r):
+				continue
 			if _rope_knows(m, r):
 				# a long block known by its corners alone let the strap lie
 				# across its middle
@@ -162,6 +164,52 @@ static func rope_from_solids(m: Node2D) -> void:
 				add_rope_rect(m, r)
 			else:
 				add_rope_point(m, r.get_center(), r.size.x * 0.5 + 2.0)
+
+
+# A post 40 px in from the side of a walk leaves a gap exactly as wide as your
+# human, and pulled into it they jammed there like a cork, their sidestep with
+# no side to go. A round post that leaves such a gap gives up the couple of
+# pixels it takes to walk through; it is drawn as it was.
+const CORK_FROM := 29.0         # narrower than this they never get in
+const CORK_CLEAR := 32.0        # their 30 and a pixel each side
+
+static func ease_corks(m: Node2D) -> void:
+	for b: Node in m.get_children():
+		if not (b is StaticBody2D) or (b as StaticBody2D).collision_layer & 1 == 0:
+			continue
+		for cs: Node in b.get_children():
+			if not (cs is CollisionShape2D) or cs.disabled or not (cs.shape is CircleShape2D):
+				continue
+			var at: Vector2 = (b as Node2D).transform * (cs as Node2D).position
+			var rad: float = cs.shape.radius
+			var gap := cork_gap(m, at, rad)
+			if gap < CORK_CLEAR:
+				var slim := CircleShape2D.new()
+				slim.radius = rad - (CORK_CLEAR - gap)
+				cs.shape = slim
+
+
+# the gap beside a round post if your human jams in it, INF if they do not
+static func cork_gap(m: Node2D, at: Vector2, rad: float) -> float:
+	var e: Vector2 = m.walk_edges(at.y)
+	for gap: float in [at.x - rad - e.x, e.y - at.x - rad]:
+		if gap > CORK_FROM and gap < CORK_CLEAR - 0.01:
+			return gap
+	return INF
+
+
+# Round a statue boss's stand the rope meets his legs and nothing new: the
+# last stand is won by winding them. With the plinth he stands on or the
+# planters beside him solid to the rope it never reached a leg, and no boss
+# could be beaten (tests/test_last_stands.gd).
+const BOSS_ROPE_ROOM := 200.0
+
+static func _by_a_boss(m: Node2D, r: Rect2) -> bool:
+	for i: int in m.rope_roaming:
+		var leg: Vector2 = m.poles[i]
+		if leg.distance_to(leg.clamp(r.position, r.end)) < BOSS_ROPE_ROOM:
+			return true
+	return false
 
 
 # true when the rope already has an obstacle in this solid
@@ -5087,6 +5135,7 @@ static func build_entities(m: Node2D) -> void:
 	m.human.setup(m)
 
 	rope_from_solids(m)
+	ease_corks(m)
 	m.leash.setup(m.dog, m.human, m.poles, m.LEASH_LENGTH)
 	m.leash.pole_radii = m.rope_radii
 	m.leash.roaming = m.rope_roaming
