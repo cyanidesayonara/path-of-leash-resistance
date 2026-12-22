@@ -6,7 +6,8 @@
   round the other. This was in 1.86 too.
 - In that last stand your human waits midway between the plinths with the whole
   leash out, as they do on La Lleona's line. Off to one side, or with the leash
-  reeled in, she could not get round the far plinth.
+  reeled in, she could not get round the far plinth. The crane net's cleat lets
+  the leash slide over it by then, so nobody is wound to it.
 - Since the leash learned what is solid (not released), it was kept off El
   Mamut's and El Drac's plinths and caught on the planters beside La Lleona, so
   it never reached their legs. Nothing new catches it within reach of a boss.

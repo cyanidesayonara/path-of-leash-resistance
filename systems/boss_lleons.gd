@@ -121,6 +121,7 @@ const CRANE_BASE := Vector2(900.0, -4300.0)
 const CRANE_HALF := 24.0
 const NET_C := Vector2(664.0, -4300.0)        # under the hook, where it lands
 const NET_R := 66.0                           # the ground it covers
+const CLEAT_OFF := Vector2(-99999.0, -99999.0)
 const NET_POST := Vector2(536.0, -4210.0)     # the cleat its trip rope is made fast to
 const NET_PULL_TAUT := 0.6                    # leash taut amount that hauls it
 const NET_PULL_HOLD := 0.2                    # held that long: the trip lets go
@@ -242,6 +243,7 @@ var pincer_dodged := false
 var pincer_hit := false
 var roar_paid := false
 var rush_hit := false
+var cleat_i := -1               # its place in main.poles while it is off
 var rush_speeds: Array[float] = [RUSH_SPEED, RUSH_SPEED]
 var film_shown := false
 var win_film_shown := false
@@ -1091,8 +1093,27 @@ func _take_damage(dmg: float) -> void:
 		transition_to(State.RETREAT)
 
 
+# The net's cleat holds the leash only while there is a net to drop: in the
+# last stand the leash slides over it, or your human wound round it kept her
+# from both plinths. It holds again once the lions are content.
+func _hold_cleat(on: bool) -> void:
+	if main == null:
+		return
+	if on and cleat_i >= 0:
+		main.poles[cleat_i] = NET_POST
+		cleat_i = -1
+	elif not on and cleat_i < 0:
+		cleat_i = main.poles.find(NET_POST)
+		if cleat_i >= 0:
+			main.poles[cleat_i] = CLEAT_OFF
+
+
 func transition_to(new_state: State) -> void:
 	state = new_state
+	if new_state == State.RETREAT or new_state == State.STAND:
+		_hold_cleat(false)
+	elif new_state == State.CONTENT:
+		_hold_cleat(true)
 	state_t = 0.0
 	act_t = 0.0
 	if new_state == State.CONTENT and main != null and main.human != null and main.human.tut_hold_y == HOLD_Y:

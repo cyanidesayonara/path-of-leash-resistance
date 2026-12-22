@@ -1,0 +1,2 @@
+# cost 15
+--headless --path . --script res://tests/test_corks.gd

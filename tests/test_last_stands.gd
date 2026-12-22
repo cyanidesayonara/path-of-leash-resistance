@@ -90,6 +90,7 @@ func _stand(game: Node, st: Array, sense: float) -> void:
 	m.leash.resnap()
 	b.hp = 0.0
 	b.transition_to(names[st[3]])
+	_no_call(m, st[1])
 	# a cross human has just reeled her in: the stand gives the leash back
 	m.set_leash_target(180.0, true)
 	m.leash_len = 180.0
@@ -112,8 +113,30 @@ func _stand(game: Node, st: Array, sense: float) -> void:
 	if st[1] == "lleons":
 		b.transition_to(names.SAT)
 		b.tick_state(1.0 / 60.0)
+		_check(not m.poles.has(b.NET_POST), "the net's cleat lets the leash slide in the last stand")
+		b.transition_to(names.CONTENT)
+		_check(m.poles.has(b.NET_POST), "and holds it again after")
 		_check(m.human.tut_hold_y == -INF and m.human.tut_hold_x == INF, "once they sit, your human is let go")
 	print("%s %+.0f: %s in %.1f s" % [st[1], sense, names.keys()[b.state], t])
 	m.queue_free()
 	await process_frame
 	await process_frame
+
+
+# the long phone call does not come while a boss is up
+func _no_call(m: Node2D, who: String) -> void:
+	var h = m.human
+	var at: Vector2 = h.global_position
+	h.global_position.y += 60.0
+	var rings := 0
+	var calls := 0
+	for i in range(300):
+		h.event_timer = 0.0
+		h.telegraph_t = 0.0
+		h._events(0.001)
+		rings += 1 if h.telegraph_t > 0.0 else 0
+		calls += 1 if h.telegraph_t > 0.0 and h.pending_event == h.HState.CALL else 0
+	_check(m.boss_up() and rings > 100 and calls == 0, "%s: no long call in the fight (%d of %d)" % [who, calls, rings])
+	h.telegraph_t = 0.0
+	h.bubble.visible = false
+	h.global_position = at
