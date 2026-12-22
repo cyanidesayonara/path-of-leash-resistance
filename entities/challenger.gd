@@ -384,10 +384,8 @@ func _physics_process(delta: float) -> void:
 	if main.phase != "out":
 		return
 	# the First Walk's kid waits for the dare lesson
-	if bool(main.tutorial_mode) and not main.tut_dares_open():
-		return
-	# and a new player's first walks have none (Game.OPENS_AFTER)
-	if not main.tutorial_mode and not Game.has_opened("dares"):
+	# and a new player's first walks have none
+	if not main.dares_open():
 		return
 	var d: float = my_dog.global_position.distance_to(global_position)
 	# walked off without barking: the offer lapses, and is made again when
