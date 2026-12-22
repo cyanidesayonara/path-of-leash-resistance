@@ -223,7 +223,7 @@ func draw(_m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 	b.line(broom_p + Vector2(-2.0, -5.0), broom_p + Vector2(-2.0, 5.0), BROOM_BRISTLE, 3.5)
 
 	NpcFigure.person(b, draw_p, Vector2.LEFT, 411, anim_time * 8.0 if walking else -1.0, {
-		"size": 1.25, "top": HIVIS_YELLOW, "legs": OVERALLS_NAVY,
+		"size": 1.0, "top": HIVIS_YELLOW, "legs": OVERALLS_NAVY,
 		"skin": SKIN_TONE, "hair": HAIR_DARK, "headwear": "cap",
 		"headwear_col": CAP_ORANGE, "arms": NpcFigure.Arms.READY,
 	})

@@ -219,7 +219,7 @@ func draw(wc: ShapeBatch) -> void:
 	wc.capsule(case_p + Vector2(-12.0, 0.0), case_p + Vector2(12.0, 0.0), 6.0, CASE_LEATHER)
 
 	NpcFigure.person(wc, p, Vector2.LEFT, 413, anim_time * 10.0 if walking else -1.0, {
-		"size": 1.2, "top": SHIRT_CREAM, "legs": TROUSERS_BROWN,
+		"size": 1.0, "top": SHIRT_CREAM, "legs": TROUSERS_BROWN,
 		"skin": Color(0.88, 0.72, 0.58), "arms": NpcFigure.Arms.READY,
 	})
 

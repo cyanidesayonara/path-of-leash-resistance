@@ -162,7 +162,7 @@ func draw(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 	var t: float = AnimClock.msec() / 1000.0
 	var walking := state == State.RUNNING
 	NpcFigure.person(wc, pos, Vector2.LEFT, 418, t * 12.0 if walking else -1.0, {
-		"size": 1.1, "top": Color(0.85, 0.68, 0.52), "legs": Color(0.20, 0.65, 0.70),
+		"size": 1.0, "top": Color(0.85, 0.68, 0.52), "legs": Color(0.20, 0.65, 0.70),
 		"skin": Color(0.85, 0.68, 0.52), "hair": Color(0.88, 0.76, 0.48),
 		"hair_style": "curly", "arms": NpcFigure.Arms.UP if bark_reacted else NpcFigure.Arms.READY,
 	})

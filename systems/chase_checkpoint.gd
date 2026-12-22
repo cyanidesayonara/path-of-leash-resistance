@@ -249,7 +249,7 @@ static func _settle(m: Node2D) -> void:
 	if m.chase_sweeper != null:
 		if m.chase_sweeper.has_method("cancel_branch_warning"):
 			m.chase_sweeper.cancel_branch_warning()
-		m.chase_sweeper.z_index = 0
+		m.chase_sweeper.z_index = m.HomeChase.THREAT_Z
 		m.chase_sweeper.jammed_now = false
 		m.chase_sweeper.freed_now = false
 		m.chase_sweeper.global_position = Vector2(m.walk_cx, m.chase_sweeper.front_y)

@@ -461,7 +461,7 @@ func _test_midpoint_and_exact_restore() -> void:
 				print("  not restored: %s.%s is %s, was %s" % [section, key, var_to_str(obj.get(key)), var_to_str(secs[section][key])])
 			exact = exact and ok
 	_check(exact, "every captured value is restored exactly")
-	_check(m.chase_sweeper == sw and sw.z_index == 0, "the same machine is back behind the pair")
+	_check(m.chase_sweeper == sw and sw.z_index == HomeChase.THREAT_Z, "the same machine is back behind the pair")
 	_check(m.chase_catch_t <= 0.0 and String(m.chase_catch_msg) == "", "the catch is cleared")
 	_check(String(m.chase_catch_first) == ""
 		and m.dog.presentation_offset == Vector2.ZERO

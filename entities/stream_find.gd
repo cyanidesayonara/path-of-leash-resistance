@@ -1,5 +1,7 @@
 extends Node2D
 
+const Finds := preload("res://entities/grab_find.gd")
+
 const CurrentFlow := preload("res://systems/current_flow.gd")
 
 enum State { LOOSE, CARRIED, RETURNED, MISSED }
@@ -94,17 +96,12 @@ func _draw() -> void:
 	if state == State.RETURNED or state == State.MISSED or state == State.CARRIED:
 		return
 	var b := ShapeBatch.new(self)
-	for y: float in [-5.0, 5.0]:
-		b.line(Vector2(-22.0, y), Vector2(-9.0, y * 0.55), Color(0.84, 0.92, 0.92, 0.55), 1.5)
-	if kind == "ball":
-		b.circle(Vector2.ZERO, 8.0, Color(0.90, 0.76, 0.24))
-		for i in range(3):
-			var a := spin + TAU * float(i) / 3.0
-			b.line(Vector2.ZERO, Vector2.from_angle(a) * 7.0, Color(0.95, 0.94, 0.86), 1.5)
-	else:
-		var along := Vector2.RIGHT.rotated(spin) * 12.0
-		var side := along.orthogonal().normalized() * 3.0
-		b.polygon(PackedVector2Array([-along - side, along - side, along + side, -along + side]),
-			Color(0.40, 0.27, 0.15))
-		b.line(-along * 0.25, -along * 0.25 + side * 2.2, Color(0.30, 0.20, 0.12), 2.0)
+	# the wake it leaves, and the water lapping round it
+	for y: float in [-1.0, 1.0]:
+		b.line(Vector2(-24.0, y * 8.0), Vector2(-7.0, y * 3.4), Color(0.90, 0.96, 0.96, 0.60), 1.4)
+		b.line(Vector2(-18.0, y * 3.6), Vector2(-9.0, y * 1.4), Color(0.90, 0.96, 0.96, 0.40), 1.0)
+	b.arc(Vector2.ZERO, 11.0 if kind == "ball" else 15.0, -1.1, 1.1, 10, Color(0.90, 0.96, 0.96, 0.55), 1.2)
+	var from := b.size()
+	Finds.draw_find(b, Vector2.ZERO, spin, "ball" if kind == "ball" else "stick")
+	b.grow(from, Vector2.ZERO, 1.3 if kind == "ball" else 1.0)
 	b.flush()

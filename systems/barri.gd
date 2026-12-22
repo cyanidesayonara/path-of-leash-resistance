@@ -437,7 +437,7 @@ static func draw_performer(m: Node2D, wc: ShapeBatch, pf: Vector2, idx: int) -> 
 		face = m.petanca.pos - pf
 	var throwing: bool = idx == 0 and m.petanca != null and m.petanca.state == Petanca.St.WARN
 	var key := 71 + idx * 13
-	NpcFigure.person(wc, pf, face, key, -1.0, {"size": 1.1,
+	NpcFigure.person(wc, pf, face, key, -1.0, {"size": 1.0,
 		"top": [Color(0.42, 0.40, 0.36), Color(0.30, 0.34, 0.42), Color(0.50, 0.44, 0.34)][idx % 3],
 		"hair": Color(0.82, 0.82, 0.80), "hair_style": "bald_spot", "headwear": "cap",
 		"headwear_col": [Color(0.30, 0.28, 0.26), Color(0.22, 0.24, 0.30), Color(0.40, 0.34, 0.26)][idx % 3],

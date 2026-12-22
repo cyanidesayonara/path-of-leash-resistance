@@ -33,6 +33,7 @@ func _run() -> void:
 	var critters: bool = args.size() > 1 and args[1] == "critters"
 	var chasers: bool = args.size() > 1 and args[1] == "chasers"
 	var riders: bool = args.size() > 1 and args[1] == "riders"
+	var sundry: bool = args.size() > 1 and args[1] == "sundry"
 	var game: Node = root.get_node("Game")
 	game.persist = false
 	game.level_id = "barri"
@@ -52,6 +53,9 @@ func _run() -> void:
 		cols = 2
 	if riders:
 		cell = Vector2(92.0, 74.0)
+		cols = 6
+	if sundry:
+		cell = Vector2(110.0, 96.0)
 		cols = 6
 	var bd := Backdrop.new()
 	bd.z_index = -40
@@ -84,6 +88,45 @@ func _run() -> void:
 				bk.crank = 0.6 + float(i) * 0.9
 				bk.lean = 0.0 if k == 0 else 0.4
 				i += 1
+	elif sundry:
+		for st in range(5):
+			var pp: Node2D = put.call("res://entities/pickpocket.gd", "pickpocket " + ["stalking", "lifting", "running", "down", "slinking"][st], i)
+			pp.setup(m, at.call(i), m.human, false, 0.4)
+			pp.state = st + 1
+			pp.run_dir = Vector2(0.8, -0.6)
+			i += 1
+		for kind: String in ["stick", "driftwood", "cone", "ball", "sock", "newspaper"]:
+			var gf: Node2D = put.call("res://entities/grab_find.gd", kind, i)
+			gf.setup(m, m.dog, kind, at.call(i), -0.5)
+			i += 1
+		for kind: String in ["ball", "stick"]:
+			var sf: Node2D = put.call("res://entities/stream_find.gd", "stream " + kind, i)
+			sf.kind = kind
+			i += 1
+		for tip: float in [0.0, 1.0]:
+			var sb: Node2D = put.call("res://entities/astand.gd", "sign", i)
+			sb.setup(m, m.dog, m.human)
+			sb.tip = tip
+			i += 1
+		var fr: Node2D = put.call("res://entities/frisbee.gd", "frisbee", i)
+		fr.main = m
+		i += 2
+		for angry: bool in [false, true]:
+			var bo: Node2D = put.call("res://entities/boar.gd", "boar", i)
+			bo.setup(m, m.dog, m.human, 0.0, 0.0, 400.0)
+			bo.position = at.call(i)
+			bo.family_x = bo.global_position.x + 10.0
+			bo.line_y = bo.global_position.y
+			if angry:
+				bo.state = 1
+				bo.charge_dir = Vector2.RIGHT
+			i += 3
+		i += 1
+		for going: float in [1.0, -1.0]:
+			var tr: Node2D = put.call("res://entities/road_train.gd", "trenet", i)
+			tr.main = m
+			tr.dir = going
+			i += 1 if going > 0.0 else 3
 	elif critters:
 		for state in range(3):
 			for kind: String in ["squirrel", "rat", "cat"]:

@@ -207,7 +207,7 @@ func draw(_m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 	var wobble := sin(anim_time * 16.0) * 4.0 if wobble_t > 0.0 else 0.0
 	var walking := state == State.WALKING
 	var draw_p := pos
-	NpcFigure.person(b, draw_p, Vector2.RIGHT, 404, anim_time * 9.0 if walking else -1.0, {"size": 1.25,
+	NpcFigure.person(b, draw_p, Vector2.RIGHT, 404, anim_time * 9.0 if walking else -1.0, {"size": 1.0,
 		"top": DRESS_CREAM, "legs": DRESS_CREAM.darkened(0.15), "skin": SKIN_TONE, "hair": HAIR_BROWN,
 		"hair_style": "bun", "arms": NpcFigure.Arms.READY})
 	# the apron's bib over her front and its ties round her back

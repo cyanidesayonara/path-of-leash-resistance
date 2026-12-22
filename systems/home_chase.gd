@@ -86,6 +86,9 @@ const BAND_JAM_REACH := 100.0
 const SWEEPER_SCRIPT := "res://entities/sweeper.gd"
 # the story film each chase walk plays as the threat strikes (intro/film_player.gd)
 const SWEEPER_FILM := "res://intro/film_sweeper.gd"
+# over the verge layer (z 1) or the riverbank's reeds stand up
+# through the flood; under everybody and the leash
+const THREAT_Z := 2
 const FLOOD_FILM := "res://intro/film_flood.gd"
 const VET_FILM := "res://intro/film_vet.gd"
 const BOARS_FILM := "res://intro/film_boars.gd"
@@ -467,6 +470,7 @@ static func begin(m: Node2D, profile: Dictionary = {}) -> void:
 	sweeper.set_script(threat_script)
 	sweeper.kind = m.chase_kind
 	m.chase_sweeper = sweeper
+	sweeper.z_index = THREAT_Z
 	m.add_child(sweeper)
 	# Behind the living: the brushes reach a little past the kill line, and a
 	# machine drawn over the human or the leash (#20) read as a bug, not a
@@ -869,7 +873,7 @@ static func clear_catch_pose(m: Node2D) -> void:
 		m.leash.presentation_human_offset = Vector2.ZERO
 		m.leash.queue_redraw()
 	if m.chase_sweeper != null:
-		m.chase_sweeper.z_index = 0
+		m.chase_sweeper.z_index = THREAT_Z
 
 
 static func _apply_catch_pose(m: Node2D, amount: float) -> void:

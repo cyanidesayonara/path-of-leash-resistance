@@ -1,6 +1,15 @@
 extends Node2D
 
-const NpcFigure := preload("res://entities/npc_figure.gd")
+const Fig := preload("res://entities/figure.gd")
+const Things := preload("res://entities/things.gd")
+const Form := preload("res://entities/form.gd")
+# the dare-givers' figure, as big as the marks he works
+const SIZE := 1.2
+const HOODIE := Color(0.27, 0.27, 0.33)
+const TROUSERS := Color(0.19, 0.19, 0.23)
+const SKIN := Color(0.80, 0.62, 0.48)
+const SNEAKER := Color(0.88, 0.86, 0.82)
+const LEATHER := Color(0.52, 0.32, 0.18)
 
 # A pickpocket working La Rambla's crowd (docs/LEVEL_DESIGN.md, Pickpockets).
 #
@@ -225,45 +234,92 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	var t := AnimClock.msec() / 1000.0
 	var b := ShapeBatch.new(self)
-	var down := state == S.DOWN
-	var body := Color(0.22, 0.22, 0.26)
-	if down:
-		# flat on his back, legs in the air
-		b.circle(Vector2(3, 4), 11.0, Color(0, 0, 0, 0.2))
-		b.circle(Vector2(0, 0), 11.0, body)
-		b.line(Vector2(-4, 8), Vector2(-10, 18), body.darkened(0.2), 4.0)
-		b.line(Vector2(4, 8), Vector2(12, 16), body.darkened(0.2), 4.0)
-		b.circle(Vector2(0, -8), 6.5, Color(0.80, 0.64, 0.50))
-		# stars going round his head
-		for k in range(3):
-			var a := t * 4.0 + TAU * float(k) / 3.0
-			b.circle(Vector2(0, -10) + Vector2(cos(a) * 12.0, sin(a) * 5.0), 2.2, Color(1, 0.9, 0.4))
+	b.lod = true
+	b.glow(Form.LIGHT * -5.0, 17.0, Color(0.04, 0.05, 0.07, 0.34), 0.45)
+	if state == S.DOWN:
+		_draw_down(b, t)
 	else:
-		# a dark hoodie, hood up, the face in its shadow; the head turns side
-		# to side while he sizes someone up
-		var glance := sin(t * 3.0 + weave_seed) * 0.5 if state == S.STALK else 0.0
-		var fd := (run_dir if state == S.RUN else Vector2.UP).rotated(glance)
-		var stride := t * 11.0 if state == S.RUN else (t * 6.0 if state == S.STALK or state == S.SLINK else -1.0)
-		NpcFigure.person(b, Vector2.ZERO, fd, 419, stride, {
-			"size": 1.35, "top": body, "legs": body.darkened(0.2),
-			"skin": Color(0.66, 0.52, 0.42), "hair": Color(0.12, 0.10, 0.10),
-			"hair_style": "short", "headwear": "hood", "headwear_col": Color(0.16, 0.16, 0.19),
-			"arms": NpcFigure.Arms.READY if state == S.LIFT else NpcFigure.Arms.SIDE,
-		})
-		# hands in the hoodie's front pocket
-		b.rect(Rect2(-4.0, 2.0, 8.0, 4.0), body.darkened(0.3))
-		if state == S.LIFT:
-			# the hand going in
-			var hand := Vector2(-2, -18)
-			b.line(Vector2(4, -4), hand, body.lightened(0.1), 3.0)
-		if state == S.RUN:
-			# the wallet, held up where the player can follow it
-			b.rect(Rect2(8.0, -10.0, 9.0, 7.0), Color(0.45, 0.28, 0.16))
-	b.flush(self)
-	if state == S.STALK and stalked > 0.4 and fmod(t, 0.8) < 0.5:
-		draw_string(ThemeDB.fallback_font, Vector2(-8, -20), "...", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.85, 0.5))
+		_draw_up(b, t)
+	b.grow(0, Vector2.ZERO, SIZE)
 	if wallet_t >= 0.0 and wallet_t < 0.6 and not wallet_lost:
 		# the wallet arcing out of his hand
 		var f := wallet_t / 0.6
-		var wp: Vector2 = (wallet_pos - global_position) * f + Vector2(0, -40.0 * sin(f * PI))
-		draw_rect(Rect2(wp.x - 5.0, wp.y - 4.0, 10.0, 8.0), Color(0.45, 0.28, 0.16))
+		_wallet(b, (wallet_pos - global_position) * f + Vector2(0, -40.0 * sin(f * PI)), Vector2.RIGHT.rotated(f * 9.0))
+	b.flush(self)
+	if state == S.STALK and stalked > 0.4 and fmod(t, 0.8) < 0.5:
+		draw_string(ThemeDB.fallback_font, Vector2(-8, -20), "...", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.85, 0.5))
+
+
+# a dark hoodie, hood up; the head turns side to side while he sizes someone up
+func _draw_up(b: ShapeBatch, t: float) -> void:
+	var glance := sin(t * 3.0 + weave_seed) * 0.55 if state == S.STALK else 0.0
+	var fd := run_dir.normalized() if state == S.RUN and run_dir.length() > 0.01 else Vector2.UP
+	var f := Fig.new(b, null, Vector2.ZERO, fd, HOODIE, SKIN, Color(0.12, 0.10, 0.10), "short")
+	f.headwear = "hood"
+	f.headwear_col = HOODIE.darkened(0.16)
+	f.cuff = Fig.COAT_CUFF
+	# on his toes when he sidles, flat out when he runs
+	var sw := sin(t * (13.0 if state == S.RUN else 6.0))
+	var reach := 12.0 if state == S.RUN else 6.0
+	for s: float in [-1.0, 1.0]:
+		f.leg(f.p(-1.0, s * 5.0), f.p(2.0 + sw * s * reach, s * 5.6), TROUSERS, SNEAKER)
+	f.body()
+	match state:
+		S.LIFT:
+			# one hand going in, the other tucked away
+			f.arm(-1.0, f.p(6.0, -4.0))
+			f.arm(1.0, f.p(21.0 + sin(t * 9.0) * 1.5, 4.0), 1.5)
+		S.RUN:
+			# the wallet, held out where the player can follow it
+			f.arm(-1.0, f.p(5.0 + sw * 7.0, -12.0), 4.0)
+			f.arm(1.0, f.p(13.0, 15.0), 3.0)
+			_wallet(b, f.p(16.5, 17.0), fd.rotated(0.5))
+		_:
+			# both hands in the front pocket
+			for s: float in [-1.0, 1.0]:
+				f.arm(s, f.p(8.0, s * 3.4), 4.5)
+			Things.card(b, Things.bar(f.p(8.4), f.side, 12.0, 6.0), HOODIE.darkened(0.12))
+	f.head(glance)
+
+
+# flat on his back, arms and legs anyhow, seeing stars
+func _draw_down(b: ShapeBatch, t: float) -> void:
+	var f := Fig.new(b, null, Vector2.ZERO, Vector2.UP, HOODIE, SKIN, Color(0.12, 0.10, 0.10), "short")
+	f.cuff = Fig.COAT_CUFF
+	f.leg(f.p(-6.0, -4.5), f.p(-23.0, -11.0), TROUSERS, SNEAKER)
+	f.leg(f.p(-6.0, 4.5), f.p(-22.0, 12.0 + sin(t * 7.0) * 1.5), TROUSERS, SNEAKER)
+	f.arm(-1.0, f.p(12.0, -21.0))
+	f.arm(1.0, f.p(-3.0, 22.0))
+	Form.outline(b, [[f.p(-9.0), 8.0], [f.p(-2.0), 9.4], [f.p(6.0), 11.0]], 0.9)
+	Form.tube(b, Form.smooth([[f.p(-9.0), 8.0, HOODIE, HOODIE], [f.p(-2.0), 9.4, HOODIE, HOODIE], [f.p(6.0), 11.0, HOODIE, HOODIE]], 3), 0.16, 0.4)
+	Things.card(b, Things.bar(f.p(-5.0), f.side, 10.0, 5.0), HOODIE.darkened(0.14))
+	# the hood fallen open round his face
+	var hc := f.p(13.0)
+	Things.ball(b, hc, 9.6, HOODIE.darkened(0.18))
+	Things.ball(b, hc - f.fd * 0.8, 7.0, SKIN, 0.16, 0.6)
+	b.arc(hc + f.fd * 3.4, 4.8, PI + 0.35, TAU - 0.35, 9, Color(0.12, 0.10, 0.10), 3.0)
+	for s: float in [-1.0, 1.0]:
+		var e := hc + Vector2(s * 2.7, -0.2)
+		b.line(e + Vector2(-1.3, -1.3), e + Vector2(1.3, 1.3), Form.INK, 0.9)
+		b.line(e + Vector2(-1.3, 1.3), e + Vector2(1.3, -1.3), Form.INK, 0.9)
+	b.ellipse(hc + Vector2(0.0, 4.0), 1.7, 1.3, Color(0.42, 0.14, 0.14))
+	for k in range(3):
+		var a := t * 4.0 + TAU * float(k) / 3.0
+		_star(b, hc + Vector2(cos(a) * 15.0, sin(a) * 8.0 - 2.0), 4.0, a)
+
+
+static func _star(b: ShapeBatch, at: Vector2, r: float, turn: float) -> void:
+	for grown: float in [1.1, 0.0]:
+		var pts := PackedVector2Array()
+		for i in range(10):
+			pts.append(at + Vector2.from_angle(turn + TAU * float(i) / 10.0) * ((r if i % 2 == 0 else r * 0.46) + grown))
+		b.polygon(pts, Form.INK if grown > 0.0 else Color(1.0, 0.86, 0.36))
+
+
+# a folded leather wallet, a note sticking out of it
+static func _wallet(b: ShapeBatch, at: Vector2, ax: Vector2) -> void:
+	var sd := ax.orthogonal()
+	Things.card(b, Things.bar(at + sd * 2.6, ax, 7.0, 4.0), Color(0.62, 0.78, 0.56), 0.7)
+	Things.box(b, at, ax, 10.0, 7.0, LEATHER, 1.0, 0.8)
+	b.line(at - ax * 3.4, at + ax * 3.4, LEATHER.darkened(0.3), 0.7)
+	b.circle(at + ax * 3.2 + sd * 1.6, 0.9, Color(0.92, 0.80, 0.46))

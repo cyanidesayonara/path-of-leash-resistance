@@ -209,7 +209,7 @@ func draw(_m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 	var draw_p := pos
 
 	NpcFigure.person(b, draw_p, Vector2.LEFT, 412, anim_time * 9.0 if walking else -1.0, {
-		"size": 1.25, "top": HOME_BLUE, "legs": HOME_BLUE.darkened(0.25),
+		"size": 1.0, "top": HOME_BLUE, "legs": HOME_BLUE.darkened(0.25),
 		"skin": SKIN_TONE, "hair": HAIR_DARK, "arms": NpcFigure.Arms.UP,
 	})
 

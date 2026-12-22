@@ -1,5 +1,7 @@
 extends Node2D
 
+const Things := preload("res://entities/things.gd")
+
 # A sandwich board. Light, proud, and doomed: bodies knock it over and a
 # taut leash sweeps it flat. Nobody ever stands it back up.
 
@@ -63,30 +65,32 @@ const CHALK := Color(0.94, 0.93, 0.88, 0.85)
 # with the day's menu. One ShapeBatch, so one draw call.
 func _draw() -> void:
 	var w := 22.0
-	var h := lerpf(28.0, 40.0, tip)
+	var h := lerpf(28.0, 40.0, tip) * (1.0 - tip * 0.3)
 	var b := ShapeBatch.new(self)
-	if tip > 0.0:
-		b.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 1.0 - tip * 0.3))
-	var lift := 1.0 - tip
-	b.rect(Rect2(-w / 2.0 + 1.0 + 4.0 * lift, -h / 2.0 + 2.0 + 6.0 * lift, w, h), Color(0.05, 0.05, 0.08, 0.18))
-	b.rect(Rect2(-w / 2.0, -h / 2.0, w, h), WOOD.darkened(0.30))
-	b.rect(Rect2(-w / 2.0, -h / 2.0, w - 1.5, h - 1.5), WOOD)
+	b.polygon(Things.bar(Vector2(4.0, 6.0).lerp(Vector2(1.4, 2.0), tip), Vector2.RIGHT, w + 1.6, h + 1.6), Things.SHADE)
 	if tip < 0.5:
-		# the north board catches the light, the south one leans away from it
-		b.rect(Rect2(-w / 2.0 + 2.5, -h / 2.0 + 2.5, w - 5.0, h / 2.0 - 4.0), SLATE.lightened(0.10))
-		b.rect(Rect2(-w / 2.0 + 2.5, 1.5, w - 5.0, h / 2.0 - 4.0), SLATE.darkened(0.25))
-		b.line(Vector2(-w / 2.0, 0), Vector2(w / 2.0, 0), WOOD.lightened(0.15), 2.0)
-		b.circle(Vector2(-w / 2.0 + 2.0, 0), 1.3, Color(0.30, 0.30, 0.32))
-		b.circle(Vector2(w / 2.0 - 2.0, 0), 1.3, Color(0.30, 0.30, 0.32))
-		b.line(Vector2(-6, -9), Vector2(5, -9), CHALK, 1.6)
-		b.line(Vector2(-6, -5), Vector2(2, -5), Color(0.96, 0.70, 0.40, 0.85), 1.6)
-		b.line(Vector2(-6, 6), Vector2(4, 6), Color(CHALK.r, CHALK.g, CHALK.b, 0.45), 1.4)
+		# the south board leans away from the light, the north one into it
+		for s: float in [1.0, -1.0]:
+			var mid := Vector2(0.0, s * h * 0.25)
+			Things.box(b, mid, Vector2.RIGHT, w, h * 0.5, WOOD if s < 0.0 else WOOD.darkened(0.16), 1.6, 0.0)
+			Things.card(b, Things.bar(mid, Vector2.RIGHT, w - 5.0, h * 0.5 - 5.0), SLATE.lightened(0.10) if s < 0.0 else SLATE.darkened(0.18), 0.0)
+			_chalk(b, mid, h * 0.5 - 5.0, 1.0 if s < 0.0 else 0.5, 2)
+		# the ridge where they meet, and its two hinges
+		Things.rod(b, Vector2(-w * 0.5, 0.0), Vector2(w * 0.5, 0.0), 2.4, WOOD.lightened(0.08), 0.6)
+		for s: float in [-1.0, 1.0]:
+			Things.box(b, Vector2(s * (w * 0.5 - 4.0), 0.0), Vector2.RIGHT, 3.0, 3.8, Color(0.62, 0.62, 0.66), 0.5, 0.0)
 	else:
-		b.rect(Rect2(-w / 2.0 + 2.5, -h / 2.0 + 2.5, w - 5.0, h - 5.0), SLATE)
-		b.line(Vector2(-6, -11), Vector2(6, -11), CHALK, 1.8)
-		b.line(Vector2(-6, -5), Vector2(4, -5), CHALK, 1.6)
-		b.line(Vector2(-6, 1), Vector2(6, 1), CHALK, 1.6)
-		b.line(Vector2(-6, 8), Vector2(2, 8), Color(0.96, 0.70, 0.40, 0.85), 1.8)
+		Things.box(b, Vector2.ZERO, Vector2.RIGHT, w, h, WOOD, 1.8, 0.0)
+		Things.card(b, Things.bar(Vector2.ZERO, Vector2.RIGHT, w - 5.0, h - 5.0), SLATE, 0.0)
+		_chalk(b, Vector2.ZERO, h - 5.0, 1.0, 4)
 	b.flush()
-	if tip > 0.0:
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+# the day's menu: a heading, a cup of something, and lines with their prices
+func _chalk(b: ShapeBatch, mid: Vector2, deep: float, a: float, lines: int) -> void:
+	var top := mid.y - deep * 0.5
+	b.line(Vector2(-5.0, top + 2.0), Vector2(5.0, top + 2.0), Color(0.98, 0.76, 0.42, a), 1.6)
+	for i in range(lines - 1):
+		var y := top + 2.0 + deep * 0.8 * float(i + 1) / float(lines)
+		b.line(Vector2(-6.0, y), Vector2(1.0 + float(i % 2) * 1.5, y), Color(CHALK, a), 1.1)
+		b.line(Vector2(4.6, y), Vector2(6.4, y), Color(CHALK, a), 1.1)
