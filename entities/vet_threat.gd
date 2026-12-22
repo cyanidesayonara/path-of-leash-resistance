@@ -14,6 +14,9 @@ extends Node2D
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Squad := preload("res://systems/chase_squad.gd")
+const Look := preload("res://entities/chase_look.gd")
+const Form := preload("res://entities/form.gd")
+const Things := preload("res://entities/things.gd")
 
 const SCRUBS_TEAL := Color(0.20, 0.65, 0.60)
 const GLOVES_BLUE := Color(0.30, 0.55, 0.90)
@@ -42,6 +45,9 @@ const STAFF := [
 	["syringe", HAIR_BLONDE, SCRUBS_TEAL],
 	["net", Color(0.16, 0.24, 0.42), SCRUBS_TEAL],
 ]
+
+# who wears a theater cap: the rest have their hair out
+const CAPPED := [1, 4]
 
 # the shadow thrown ahead of each, and the glare over the masks
 const SHADOW_REACH := 120.0
@@ -173,29 +179,32 @@ func _draw() -> void:
 			Color(LONG_SHADOW, 0.0)]))
 		var st: Array = STAFF[i]
 		_draw_item(b, at + Vector2(0.0, 20.0), String(st[0]), float(i))
-		_draw_staff(b, at, st[1], st[2])
+		_draw_staff(b, at, st[1], st[2], i in CAPPED)
 	b.flush()
 
 
-# one of the staff from above: shoulders in scrubs with their darker V at
-# the neck, both
-# arms out ahead holding the thing, the head with its cap or hair and the
-# mask on the face's front (south, toward you)
-func _draw_staff(b: ShapeBatch, pos: Vector2, cap: Color, coat: Color) -> void:
-	_ellipse(b, pos, Vector2(24.0, 15.0), coat)
-	_ellipse(b, pos + Vector2(0.0, 3.0), Vector2(12.0, 9.0), SCRUBS_TEAL.darkened(0.22))
-	for s in [-1.0, 1.0]:
-		b.line(pos + Vector2(s * 16.0, 2.0), pos + Vector2(s * 7.0, 20.0), coat, 8.0)
-		b.circle(pos + Vector2(s * 7.0, 21.0), 5.0, GLOVES_BLUE)
-	b.circle(pos + Vector2(0.0, -2.0), 12.0, SKIN_TONE)
-	b.circle(pos + Vector2(0.0, -7.0), 10.0, cap)
-	# eyes over the mask, narrowed under brows drawn down: fixed on you
-	for s in [-1.0, 1.0]:
-		b.ellipse(pos + Vector2(s * 4.5, 2.4), 3.0, 2.0, EYE_WHITE)
-		b.circle(pos + Vector2(s * 4.2, 3.0), 1.4, EYE_INK)
-		b.line(pos + Vector2(s * 8.0, -0.6), pos + Vector2(s * 1.6, 1.4), EYE_INK, 1.6)
-	b.rect(Rect2(pos.x - 8.0, pos.y + 5.0, 16.0, 6.0), MASK_CYAN)
-	b.line(pos + Vector2(-11.0, 5.0), pos + Vector2(11.0, 5.0), Color(0.95, 0.97, 0.98), 1.5)
+# one of the staff from above: scrubs with the darker V at the neck, gloved
+# hands out ahead on the thing, the head with its cap or hair, and the eyes
+# over the mask, fixed on you
+func _draw_staff(b: ShapeBatch, pos: Vector2, cap: Color, coat: Color, capped: bool) -> void:
+	Look.person(b, pos, coat, SKIN_TONE, GLOVES_BLUE, cap, "short", [Vector2(-8.0, 22.0), Vector2(8.0, 22.0)],
+		"baker" if capped else "", cap, Color.WHITE, _scrubs.bind(coat))
+	var face := pos + Vector2(0.0, 18.5)
+	Look.glare(b, face + Vector2(0.0, -4.5), 10.0, 3.1, EYE_WHITE, EYE_INK)
+	# the mask, pleated, its loops back to the ears
+	for s: float in [-1.0, 1.0]:
+		b.line(face + Vector2(s * 7.5, -0.5), face + Vector2(s * 12.5, -7.0), Color(0.95, 0.97, 0.98), 1.2)
+	b.polygon(Things.oval(face + Vector2(0.0, 2.6), Vector2(5.4, 9.6), Vector2.DOWN), Form.INK)
+	Form.lump(b, face + Vector2(0.0, 2.6), Vector2(4.5, 8.7), Vector2.DOWN, MASK_CYAN, MASK_CYAN.darkened(0.06), 0.16, 0.30)
+	for k: float in [0.6, 3.2]:
+		b.line(face + Vector2(-6.6, k), face + Vector2(6.6, k), MASK_CYAN.darkened(0.22), 0.8)
+
+
+static func _scrubs(f: Object, coat: Color) -> void:
+	var b: ShapeBatch = f.b
+	b.polygon(PackedVector2Array([f.p(8.0, -5.0), f.p(8.0, 5.0), f.p(-9.0, 0.0)]), coat.darkened(0.34))
+	for e: float in [-1.0, 1.0]:
+		b.line(f.p(8.0, e * 5.4), f.p(-9.4, 0.0), coat.lightened(0.26), 1.0)
 
 
 # what one of them holds out ahead, from `at` (their hands) toward you
@@ -204,59 +213,63 @@ func _draw_item(b: ShapeBatch, at: Vector2, item: String, seed: float) -> void:
 		"cone":
 			# the mouth breathes wider and back, as if about to drop over you
 			var gape := 32.0 + sin(rumble * 4.0 + seed) * 3.0
-			b.polygon(PackedVector2Array([at + Vector2(-9, 0), at + Vector2(9, 0), at + Vector2(gape, 34), at + Vector2(-gape, 34)]),
-				CONE_PLASTIC)
-			b.line(at + Vector2(-9, 0), at + Vector2(-gape, 34), CONE_RIM, 2.5)
-			b.line(at + Vector2(9, 0), at + Vector2(gape, 34), CONE_RIM, 2.5)
-			_ellipse(b, at + Vector2(0, 34), Vector2(gape, 9), CONE_INSIDE)
-			_ring(b, at + Vector2(0, 34), Vector2(gape, 9), CONE_RIM, 4.0)
+			var m := at + Vector2(0.0, 36.0)
+			b.quad(at + Vector2(-11.0, -2.0), at + Vector2(11.0, -2.0), m + Vector2(gape + 1.6, 0.0), m + Vector2(-gape - 1.6, 0.0), Form.INK)
+			# clear plastic: bright down the near side, a shine along it
+			b.shaded(PackedVector2Array([at + Vector2(-9.5, 0.0), at + Vector2(9.5, 0.0), m + Vector2(gape, 0.0), m + Vector2(-gape, 0.0)]),
+				PackedColorArray([Color(0.86, 0.94, 1.0), Color(0.58, 0.72, 0.86), Color(0.50, 0.66, 0.82), Color(0.80, 0.91, 0.99)]))
+			for k: float in [-0.62, 0.55]:
+				b.line(at + Vector2(9.0 * k, 1.0), m + Vector2(gape * k, -6.0), Color(1, 1, 1, 0.75 if k < 0.0 else 0.35), 3.0 if k < 0.0 else 1.4)
+			# the tabs and the seam it is done up with
+			for k in range(3):
+				b.circle(at.lerp(m, 0.24 + 0.24 * float(k)) + Vector2(5.0 + 4.0 * float(k), 0.0), 1.5, CONE_RIM.darkened(0.2))
+			b.polygon(Things.oval(m, Vector2(10.4, gape), Vector2.DOWN, 24), CONE_INSIDE.darkened(0.35))
+			b.polygon(Things.oval(m + Vector2(0.0, 2.0), Vector2(7.6, gape - 4.0), Vector2.DOWN, 24), CONE_INSIDE)
+			Look.hoop(b, m, Vector2(gape, 10.4), 3.4, CONE_RIM)
 		"syringe":
-			b.rect(Rect2(at.x - 3.0, at.y - 12.0, 6.0, 12.0), Color(0.85, 0.87, 0.90))
-			b.rect(Rect2(at.x - 10.0, at.y - 3.0, 20.0, 4.0), Color(0.85, 0.87, 0.90))
-			b.rect(Rect2(at.x - 10.0, at.y, 20.0, 40.0), Color(0.92, 0.96, 1.0, 0.85))
-			b.rect(Rect2(at.x - 8.0, at.y + 16.0, 16.0, 22.0), SYRINGE_DOSE)
-			for k in range(4):
-				b.line(Vector2(at.x - 8.0, at.y + 8.0 + float(k) * 8.0), Vector2(at.x - 2.0, at.y + 8.0 + float(k) * 8.0),
-					STETH_GREY, 1.2)
-			b.line(at + Vector2(0, 40), at + Vector2(0, 62), Color(0.75, 0.78, 0.82), 2.0)
+			var steel := Color(0.82, 0.85, 0.89)
+			Things.rod(b, at + Vector2(0.0, -12.0), at + Vector2(0.0, 6.0), 5.0, steel)
+			Things.box(b, at + Vector2(0.0, -1.0), Vector2.RIGHT, 24.0, 4.0, steel, 0.8, 0.6)
+			# the barrel, the dose showing green through it
+			var barrel := Rect2(at.x - 9.5, at.y + 1.0, 19.0, 40.0)
+			b.rect(barrel.grow(1.2), Form.INK)
+			b.shaded(PackedVector2Array([barrel.position, Vector2(barrel.end.x, barrel.position.y), barrel.end, Vector2(barrel.position.x, barrel.end.y)]),
+				PackedColorArray([Color(0.98, 1.0, 1.0), Color(0.74, 0.82, 0.89), Color(0.70, 0.79, 0.87), Color(0.94, 0.98, 1.0)]))
+			b.shaded(PackedVector2Array([at + Vector2(-7.8, 17.0), at + Vector2(7.8, 17.0), at + Vector2(7.8, 39.4), at + Vector2(-7.8, 39.4)]),
+				PackedColorArray([SYRINGE_DOSE.lightened(0.3), SYRINGE_DOSE.darkened(0.12), SYRINGE_DOSE.darkened(0.24), SYRINGE_DOSE.lightened(0.12)]))
+			b.rect(Rect2(at.x - 7.8, at.y + 14.0, 15.6, 3.4), Color(0.16, 0.17, 0.20))
+			b.line(at + Vector2(-5.4, 4.0), at + Vector2(-5.4, 37.0), Color(1, 1, 1, 0.75), 2.0)
+			for k in range(5):
+				b.line(at + Vector2(3.0 if k % 2 == 0 else 5.0, 8.0 + float(k) * 7.0), at + Vector2(8.6, 8.0 + float(k) * 7.0), STETH_GREY, 1.1)
+			Things.rod(b, at + Vector2(0.0, 42.0), at + Vector2(0.0, 46.0), 6.0, Color(0.36, 0.60, 0.86))
+			b.line(at + Vector2(0.0, 47.0), at + Vector2(0.0, 65.0), Form.INK, 3.0)
+			b.line(at + Vector2(0.0, 47.0), at + Vector2(0.0, 64.0), steel.lightened(0.2), 1.5)
 			# a glint running down the needle to its point
 			var glint := fposmod(rumble * 1.4 + seed * 0.5, 1.0)
-			b.circle(at + Vector2(0, 42.0 + glint * 20.0), 2.2, Color(1, 1, 1, 0.9 * (1.0 - glint * 0.5)))
+			b.glow(at + Vector2(0.0, 47.0 + glint * 17.0), 5.0, Color(1, 1, 1, 0.9 * (1.0 - glint * 0.5)), 0.3)
 			var drip := fposmod(rumble * 0.8 + seed * 0.3, 1.0)
-			b.circle(at + Vector2(0, 64.0 + drip * 8.0), 2.5, Color(SYRINGE_DOSE, 1.0 - drip))
+			b.circle(at + Vector2(0.0, 67.0 + drip * 8.0), 2.4, Color(SYRINGE_DOSE, 1.0 - drip))
 		"clippers":
-			var snip := absf(sin(rumble * 9.0 + seed)) * 0.5
-			for s in [-1.0, 1.0]:
-				b.line(at + Vector2(s * 6.0, -4.0), at + Vector2(0, 14), CLIPPER_GRIP, 6.0)
-				b.line(at + Vector2(0, 14), at + Vector2(0, 14) + Vector2.from_angle(PI * 0.5 + s * snip) * 26.0,
-					Color(0.80, 0.82, 0.86), 4.0)
-			b.circle(at + Vector2(0, 14), 3.5, STETH_GREY)
+			# pliers for claws: red grips, steel jaws, snipping
+			var snip := 0.10 + absf(sin(rumble * 9.0 + seed)) * 0.42
+			var pin := at + Vector2(0.0, 16.0)
+			for s: float in [-1.0, 1.0]:
+				var grip := Form.smooth([[at + Vector2(s * 9.0, -7.0), 3.2, CLIPPER_GRIP, CLIPPER_GRIP.darkened(0.1)],
+					[at + Vector2(s * (7.0 + snip * 6.0), 4.0), 3.4, CLIPPER_GRIP, CLIPPER_GRIP.darkened(0.1)], [pin, 2.4, CLIPPER_GRIP, CLIPPER_GRIP.darkened(0.1)]], 3)
+				Form.outline(b, grip, 1.0)
+				Form.tube(b, grip, 0.24, 0.4)
+			for s: float in [-1.0, 1.0]:
+				var ax := Vector2.DOWN.rotated(-s * snip)
+				var sd := ax.orthogonal() * -s
+				Things.card(b, PackedVector2Array([pin - sd * 2.0, pin + sd * 4.5, pin + ax * 16.0 + sd * 6.0, pin + ax * 29.0 + sd * 1.0, pin + ax * 18.0 - sd * 0.5]),
+					Color(0.80, 0.83, 0.88), 1.1)
+			Things.ball(b, pin, 3.6, STETH_GREY.lightened(0.25), 0.4, 1.0)
 		"net":
 			# swung side to side, sweeping for her
-			var hoop := at + Vector2(sin(rumble * 4.5 + seed) * 22.0, 46.0)
-			b.line(at, hoop, POLE_ALUMINUM, 4.0)
-			_ellipse(b, hoop + Vector2(0, 4), Vector2(20, 14), NET_MESH)
-			for k in range(3):
-				var f := (float(k) + 0.5) / 3.0
-				b.line(hoop + Vector2(lerpf(-18.0, 18.0, f), -8.0), hoop + Vector2(lerpf(-10.0, 10.0, f), 16.0),
-					Color(0.55, 0.58, 0.62), 1.2)
-			_ring(b, hoop, Vector2(20, 10), Color(0.30, 0.35, 0.40), 3.0)
-
-
-# a filled ellipse, as one polygon
-func _ellipse(b: ShapeBatch, at: Vector2, r: Vector2, col: Color) -> void:
-	b.polygon(_ell_pts(at, r), col)
-
-
-# an ellipse's outline, as a run of lines
-func _ring(b: ShapeBatch, at: Vector2, r: Vector2, col: Color, w: float) -> void:
-	var p := _ell_pts(at, r)
-	for i in range(p.size()):
-		b.line(p[i], p[(i + 1) % p.size()], col, w)
-
-
-func _ell_pts(at: Vector2, r: Vector2) -> PackedVector2Array:
-	var p := PackedVector2Array()
-	for i in range(ELL_N):
-		p.append(at + Vector2.from_angle(TAU * float(i) / ELL_N) * r)
-	return p
+			var hoop := at + Vector2(sin(rumble * 4.5 + seed) * 22.0, 48.0)
+			var rim := hoop + (at - hoop).normalized() * 12.0
+			Things.rod(b, at, rim, 4.2, POLE_ALUMINUM, 1.0)
+			Things.rod(b, at, at.lerp(rim, 0.3), 6.0, Color(0.20, 0.22, 0.27), 1.0)
+			b.polygon(Things.oval(hoop + Vector2(0.0, 5.0), Vector2(17.0, 21.0), Vector2.DOWN, 20), Color(NET_MESH, 0.28))
+			Look.mesh(b, hoop, Vector2(21.0, 13.0), 9.0, Color(0.95, 0.96, 0.98, 0.85))
+			Look.hoop(b, hoop, Vector2(22.0, 14.0), 3.2, POLE_ALUMINUM)

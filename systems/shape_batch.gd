@@ -447,6 +447,20 @@ func glow(pos: Vector2, radius: float, color: Color, core := 0.0) -> void:
 	_colors.append_array(cols)
 
 
+# Scales what was queued since `from` (a size() taken earlier) about `at`: a
+# drawing made at one size, used at another.
+func grow(from: int, at: Vector2, k: float) -> void:
+	for i in range(from, _points.size()):
+		_points[i] = at + (_points[i] - at) * k
+
+
+# Turns what was queued since `from` by `angle` about the origin.
+func turn(from: int, angle: float) -> void:
+	if absf(angle) > 0.0001:
+		for i in range(from, _points.size()):
+			_points[i] = _points[i].rotated(angle)
+
+
 # how many vertices are waiting to be drawn
 func size() -> int:
 	return _points.size()

@@ -20,6 +20,9 @@ extends Node2D
 # gap_to, threat_boundary, sweep_junk) so systems/home_chase drives it.
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
+const Look := preload("res://entities/chase_look.gd")
+const Form := preload("res://entities/form.gd")
+const Things := preload("res://entities/things.gd")
 const Squad := preload("res://systems/chase_squad.gd")
 
 # the line, west to east; the film draws the same five (intro/film_mascots.gd)
@@ -397,8 +400,9 @@ static func paint_line(b: ShapeBatch, spots: Array[Vector2], moods: Array[float]
 		if links[i] and snag == 0:
 			var l := at_[i] + Vector2(20.0, 14.0)
 			var r := at_[i + 1] + Vector2(-20.0, 14.0)
-			b.line(l, r, INK, 12.0)
-			b.line(l, r, GLOVE, 8.0)
+			var held := [[l, 4.2, GLOVE, GLOVE.darkened(0.08)], [r, 4.2, GLOVE, GLOVE.darkened(0.08)]]
+			Form.outline(b, held, 2.0, INK)
+			Form.tube(b, held, 0.1, 0.36)
 	for i in range(at_.size()):
 		var who := String(CAST[i % CAST.size()])
 		if moods[i] >= 2.0:
@@ -431,25 +435,58 @@ static func paint_line(b: ShapeBatch, spots: Array[Vector2], moods: Array[float]
 static func paint_mascot(b: ShapeBatch, p: Vector2, who: String, t: float, arms: float, k := 1.0) -> void:
 	var body: Color = BODY[who]
 	var cos_: Color = COSTUME[who]
-	b.circle(p + Vector2(6.0, 10.0) * k, 28.0 * k, Color(0.04, 0.05, 0.10, 0.26))
+	var from := b.size()
+	b.glow(p + Vector2(7.0, 11.0), 42.0, Color(0.04, 0.05, 0.10, 0.38), 0.45)
 	# big shoes slapping along
 	for s: float in [-1.0, 1.0]:
-		var step := sin(t * 13.0 + s * PI * 0.5) * 9.0
-		_ell(b, p + Vector2(s * 10.0, 18.0 + step) * k, Vector2(8.0, 12.0) * k, INK)
-		_ell(b, p + Vector2(s * 10.0, 18.0 + step) * k, Vector2(6.0, 10.0) * k, Color(0.86, 0.20, 0.24))
-	_ell(b, p + Vector2(0.0, -2.0) * k, Vector2(28.0, 18.0) * k, INK)
-	_ell(b, p + Vector2(0.0, -2.0) * k, Vector2(25.5, 15.5) * k, cos_)
+		_shoe(b, p + Vector2(s * 10.0, 18.0 + sin(t * 13.0 + s * PI * 0.5) * 9.0), Vector2.DOWN)
+	b.rigid(hash(["mascot suit", who]), p + Vector2(0.0, -2.0), Vector2.DOWN, _build_suit.bind(cos_))
 	for s: float in [-1.0, 1.0]:
 		var wave := sin(t * 9.0 + s) * 3.0
-		var hand := p + Vector2(s * lerpf(22.0, 46.0, arms), lerpf(16.0, 12.0, arms) + wave) * k
-		b.line(p + Vector2(s * 18.0, 0.0) * k, hand, INK, 13.0 * k)
-		b.line(p + Vector2(s * 18.0, 0.0) * k, hand, cos_, 9.5 * k)
-		b.circle(hand, 9.5 * k, INK)
-		b.circle(hand, 7.5 * k, GLOVE)
-		for f in range(3):
-			var d := Vector2.from_angle(PI * 0.5 + (float(f) - 1.0) * 0.6)
-			b.circle(hand + d * 8.0 * k, 3.6 * k, GLOVE)
+		var hand := p + Vector2(s * lerpf(22.0, 46.0, arms), lerpf(16.0, 12.0, arms) + wave)
+		_arm(b, p + Vector2(s * 18.0, 0.0), hand, cos_, Vector2(s * 0.5 * arms, 1.0).normalized())
+	b.grow(from, p, k)
 	_head(b, p + Vector2(0.0, 2.0) * k, who, body, t, k * (1.0 + 0.08 * arms))
+
+
+# the plush body: shoulders, a fold down the back and two buttons
+static func _build_suit(b: ShapeBatch, _fwd: Vector2, col: Color) -> void:
+	var rows: Array = []
+	for i in range(13):
+		var a := PI * (float(i) / 12.0 - 0.5)
+		rows.append([Vector2(sin(a) * 25.5, 0.0), pow(maxf(cos(a), 0.0), 0.7) * 15.5, col, col.darkened(0.10)])
+	Form.outline(b, rows, 2.4, INK)
+	Form.tube(b, rows, 0.20, 0.46)
+	b.line(Vector2(0.0, -14.0), Vector2(0.0, 0.0), col.darkened(0.30), 1.4)
+	for s: float in [-1.0, 1.0]:
+		b.line(Vector2(s * 15.0, -10.0), Vector2(s * 12.0, 2.0), col.darkened(0.24), 1.2)
+
+
+static func _shoe(b: ShapeBatch, at: Vector2, fwd: Vector2) -> void:
+	var red := Color(0.86, 0.20, 0.24)
+	b.polygon(Things.oval(at, Vector2(12.2, 8.4), fwd), INK)
+	Form.lump(b, at, Vector2(10.0, 6.4), fwd, red, red.darkened(0.12), 0.32, 0.44)
+	Form.lump(b, at + fwd * 6.2, Vector2(3.6, 5.0), fwd, Color(0.98, 0.94, 0.88), Color(0.90, 0.84, 0.78), 0.1, 0.3)
+
+
+# a stuffed sleeve and the glove at its end, three fat fingers and a thumb
+static func _arm(b: ShapeBatch, shoulder: Vector2, hand: Vector2, col: Color, point: Vector2) -> void:
+	var rows := [[shoulder, 6.4, col, col.darkened(0.10)], [shoulder.lerp(hand, 0.6), 5.4, col, col.darkened(0.10)], [hand, 5.0, col, col.darkened(0.10)]]
+	Form.outline(b, rows, 1.9, INK)
+	Form.tube(b, rows, 0.20, 0.44)
+	var sd := point.orthogonal()
+	var tips: Array[Vector2] = []
+	for f in range(3):
+		tips.append(hand + point.rotated((float(f) - 1.0) * 0.62) * 8.8)
+	tips.append(hand + sd * signf(sd.dot(shoulder - hand)) * 6.6)
+	for q: Vector2 in tips:
+		b.circle(q, 5.4, INK)
+	b.circle(hand, 9.2, INK)
+	for q: Vector2 in tips:
+		Form.lump(b, q, Vector2(3.6, 3.6), point, GLOVE, GLOVE.darkened(0.06), 0.05, 0.32)
+	Form.lump(b, hand, Vector2(7.2, 7.2), point, GLOVE, GLOVE.darkened(0.06), 0.05, 0.30)
+	for f: float in [-1.0, 0.0, 1.0]:
+		b.line(hand + sd * f * 2.8 - point * 3.0, hand + sd * f * 2.8 + point * 1.0, Color(INK, 0.55), 1.0)
 
 
 # flat on its belly, sliding or lying there, arms out ahead, feet kicking
@@ -457,101 +494,139 @@ static func paint_flat(b: ShapeBatch, p: Vector2, who: String, dir: Vector2, t: 
 	var f := dir
 	var s := f.orthogonal()
 	var cos_: Color = COSTUME[who]
-	b.circle(p + Vector2(3.0, 5.0), 30.0, Color(0.04, 0.05, 0.10, 0.26))
+	b.glow(p + Vector2(4.0, 7.0), 46.0, Color(0.04, 0.05, 0.10, 0.36), 0.5)
 	for sd: float in [-1.0, 1.0]:
 		var kick := sin(t * 16.0 + sd) * 6.0
-		b.capsule(p - f * 22.0 + s * sd * 9.0, p - f * (42.0 + kick) + s * sd * 12.0, 7.0, INK)
-		b.capsule(p - f * 22.0 + s * sd * 9.0, p - f * (41.0 + kick) + s * sd * 12.0, 5.0, cos_)
-		b.circle(p - f * (46.0 + kick) + s * sd * 12.0, 8.0, Color(0.86, 0.20, 0.24))
-		var hand := p + f * 34.0 + s * sd * (24.0 + sin(t * 12.0 + sd) * 4.0)
-		b.line(p + f * 6.0 + s * sd * 16.0, hand, INK, 12.0)
-		b.line(p + f * 6.0 + s * sd * 16.0, hand, cos_, 8.5)
-		b.circle(hand, 9.0, INK)
-		b.circle(hand, 7.0, GLOVE)
-	b.capsule(p - f * 20.0, p + f * 4.0, 21.0, INK)
-	b.capsule(p - f * 20.0, p + f * 4.0, 18.5, cos_)
+		var leg := [[p - f * 18.0 + s * sd * 9.0, 6.0, cos_, cos_.darkened(0.1)], [p - f * (40.0 + kick) + s * sd * 12.0, 5.0, cos_, cos_.darkened(0.1)]]
+		Form.outline(b, leg, 1.9, INK)
+		Form.tube(b, leg, 0.2, 0.44)
+		_shoe(b, p - f * (46.0 + kick) + s * sd * 12.0, -f)
+		_arm(b, p + f * 6.0 + s * sd * 16.0, p + f * 34.0 + s * sd * (24.0 + sin(t * 12.0 + sd) * 4.0), cos_, f)
+	var torso := Form.smooth([[p - f * 40.0, 7.0, cos_, cos_.darkened(0.1)], [p - f * 32.0, 16.0, cos_, cos_.darkened(0.1)], [p - f * 14.0, 19.0, cos_, cos_.darkened(0.1)],
+		[p + f * 8.0, 17.0, cos_, cos_.darkened(0.1)]], 3)
+	Form.outline(b, torso, 2.4, INK)
+	Form.tube(b, torso, 0.2, 0.46)
 	_head(b, p + f * 24.0, who, BODY[who], t, 1.0)
 
 
-# the foam head: too big, too round, the grin stitched on, the eyes wide
+# the foam head: too big, too round, the grin stitched on, the eyes wide.
+# What flaps and sways is drawn each frame; the rest is one rigid piece.
 static func _head(b: ShapeBatch, p: Vector2, who: String, body: Color, t: float, k: float) -> void:
-	var r := 25.0 * k
+	var from := b.size()
 	match who:
-		"sun":
-			for i in range(12):
-				var d := Vector2.from_angle(float(i) * TAU / 12.0 + sin(t * 2.0) * 0.06)
-				var n := d.orthogonal()
-				b.polygon(PackedVector2Array([p + d * r * 0.9 + n * 7.0 * k, p + d * (r + 13.0 * k), p + d * r * 0.9 - n * 7.0 * k]), INK)
-				b.polygon(PackedVector2Array([p + d * r * 0.9 + n * 5.0 * k, p + d * (r + 9.5 * k), p + d * r * 0.9 - n * 5.0 * k]), Color(0.98, 0.56, 0.14))
 		"dog":
 			for s: float in [-1.0, 1.0]:
 				var flap := sin(t * 11.0 + s) * 4.0
-				b.capsule(p + Vector2(s * 20.0, -12.0) * k, p + Vector2(s * (33.0 + flap), 10.0) * k, 12.0 * k, INK)
-				b.capsule(p + Vector2(s * 20.0, -12.0) * k, p + Vector2(s * (33.0 + flap), 10.0) * k, 9.5 * k, Color(0.40, 0.24, 0.15))
+				var brown := Color(0.42, 0.25, 0.15)
+				var ear := Form.smooth([[p + Vector2(s * 16.0, -15.0), 6.0, brown, brown.darkened(0.12)], [p + Vector2(s * (29.0 + flap * 0.5), -6.0), 9.5, brown, brown.darkened(0.12)],
+					[p + Vector2(s * (34.0 + flap), 12.0), 9.0, brown, brown.darkened(0.12)], [p + Vector2(s * (33.0 + flap), 21.0), 3.0, brown, brown.darkened(0.12)]], 3)
+				Form.outline(b, ear, 2.4, INK)
+				Form.tube(b, ear, 0.2, 0.46)
 		"prawn":
 			for s: float in [-1.0, 1.0]:
 				var sway := sin(t * 5.0 + s) * 8.0
-				b.line(p + Vector2(s * 8.0, -16.0) * k, p + Vector2(s * 24.0 + sway, -44.0) * k, INK, 5.0 * k)
-				b.line(p + Vector2(s * 24.0 + sway, -44.0) * k, p + Vector2(s * 40.0 + sway, -50.0) * k, INK, 4.0 * k)
-				b.line(p + Vector2(s * 8.0, -16.0) * k, p + Vector2(s * 24.0 + sway, -44.0) * k, body, 2.6 * k)
-				b.line(p + Vector2(s * 24.0 + sway, -44.0) * k, p + Vector2(s * 40.0 + sway, -50.0) * k, body, 2.0 * k)
+				var feeler := Form.smooth([[p + Vector2(s * 8.0, -16.0), 3.0, body, body.darkened(0.12)], [p + Vector2(s * 21.0 + sway * 0.7, -40.0), 2.2, body, body.darkened(0.12)],
+					[p + Vector2(s * 42.0 + sway, -52.0), 0.6, body, body.darkened(0.12)]], 4)
+				Form.outline(b, feeler, 1.6, INK)
+				Form.tube(b, feeler, 0.24, 0.4)
+	b.rigid(hash(["mascot head", who]), p, Vector2.DOWN.rotated(sin(t * 2.0) * 0.05), _build_foam.bind(who, body))
+	b.grow(from, p, k)
+
+
+# a point of `who`'s crown, from the head's middle along `d`
+static func _spike(b: ShapeBatch, d: Vector2, w: float, l: float, col: Color) -> void:
+	var rows := [[d * 19.0, w, col, col.darkened(0.12)], [d * (24.0 + l * 0.4), w * 0.62, col, col.darkened(0.12)], [d * (24.0 + l), 0.4, col, col.darkened(0.12)]]
+	Form.outline(b, rows, 2.0, INK)
+	Form.tube(b, rows, 0.24, 0.42)
+
+
+static func _build_foam(b: ShapeBatch, fwd: Vector2, who: String, body: Color) -> void:
+	# built facing down, then turned the little it nods
+	var from := b.size()
+	match who:
+		"sun":
+			for i in range(12):
+				_spike(b, Vector2.from_angle(float(i) * TAU / 12.0), 6.4 if i % 2 == 0 else 5.0, 13.0 if i % 2 == 0 else 8.0, Color(0.98, 0.58, 0.14))
 		"lizard":
 			for i in range(5):
-				var a := -PI * 0.5 + (float(i) - 2.0) * 0.42
-				var d := Vector2.from_angle(a)
-				var n := d.orthogonal()
-				b.polygon(PackedVector2Array([p + d * r * 0.8 + n * 8.0 * k, p + d * (r + 17.0 * k), p + d * r * 0.8 - n * 8.0 * k]), INK)
-				b.polygon(PackedVector2Array([p + d * r * 0.8 + n * 6.0 * k, p + d * (r + 13.0 * k), p + d * r * 0.8 - n * 6.0 * k]), Color(0.90, 0.30, 0.46))
-	b.circle(p, r + 2.5, INK)
-	b.circle(p, r, body)
-	b.circle(p - Vector2(6.0, 8.0) * k, r * 0.55, body.lightened(0.18))
+				_spike(b, Vector2.from_angle(-PI * 0.5 + (float(i) - 2.0) * 0.44), 7.0, 17.0 - absf(float(i) - 2.0) * 3.0, Color(0.92, 0.32, 0.48))
+	b.circle(Vector2.ZERO, 27.6, INK)
+	Form.lump(b, Vector2.ZERO, Vector2(25.0, 25.0), Vector2.DOWN, body, body.darkened(0.10), 0.22, 0.48)
+	b.glow(Form.LIGHT * 13.0, 11.0, Color(1, 1, 1, 0.34), 0.1)
 	# what each wears on it
 	match who:
 		"gull":
-			b.polygon(PackedVector2Array([p + Vector2(-31.0, -4.0) * k, p + Vector2(0.0, -34.0) * k, p + Vector2(31.0, -4.0) * k, p + Vector2(0.0, -12.0) * k]), INK)
-			b.polygon(PackedVector2Array([p + Vector2(-27.0, -6.0) * k, p + Vector2(0.0, -30.0) * k, p + Vector2(27.0, -6.0) * k, p + Vector2(0.0, -14.0) * k]), Color(0.14, 0.20, 0.40))
-			b.line(p + Vector2(-24.0, -7.0) * k, p + Vector2(0.0, -15.0) * k, Color(0.96, 0.78, 0.24), 2.0 * k)
-			b.line(p + Vector2(0.0, -15.0) * k, p + Vector2(24.0, -7.0) * k, Color(0.96, 0.78, 0.24), 2.0 * k)
+			var navy := Color(0.15, 0.22, 0.44)
+			var gold := Color(0.96, 0.78, 0.24)
+			for k in range(3):
+				Form.lock(b, Vector2(-5.0 + float(k) * 5.0, -14.0), Vector2(-0.4 + float(k) * 0.4, 1.0).normalized(), 9.0, 4.0, body.darkened(0.10))
+			Things.card(b, PackedVector2Array([Vector2(-31.0, -4.0), Vector2(-18.0, -22.0), Vector2(0.0, -34.0), Vector2(18.0, -22.0), Vector2(31.0, -4.0), Vector2(0.0, -14.0)]), navy, 2.2)
+			b.shaded(PackedVector2Array([Vector2(-31.0, -4.0), Vector2(-18.0, -22.0), Vector2(0.0, -34.0), Vector2(0.0, -14.0)]),
+				PackedColorArray([navy.lightened(0.10), navy.lightened(0.24), navy.lightened(0.20), navy.lightened(0.05)]))
+			for s: float in [-1.0, 1.0]:
+				b.line(Vector2(s * 28.0, -6.6), Vector2(0.0, -17.0), gold, 2.2)
+			Things.ball(b, Vector2(0.0, -21.5), 3.2, gold, 0.34, 1.2)
 		"sun":
-			_ell(b, p + Vector2(0.0, -12.0) * k, Vector2(30.0, 13.0) * k, INK)
-			_ell(b, p + Vector2(0.0, -12.0) * k, Vector2(27.0, 10.5) * k, Color(0.50, 0.30, 0.16))
-			_ell(b, p + Vector2(0.0, -15.0) * k, Vector2(14.0, 10.0) * k, Color(0.62, 0.38, 0.20))
+			# a flat cap, well down
+			var tweed := Color(0.52, 0.31, 0.17)
+			b.polygon(Things.oval(Vector2(0.0, -7.0), Vector2(9.4, 25.0), Vector2.DOWN, 20), INK)
+			Form.lump(b, Vector2(0.0, -7.0), Vector2(7.4, 23.0), Vector2.DOWN, tweed.darkened(0.2), tweed.darkened(0.3), 0.14, 0.4)
+			b.polygon(Things.oval(Vector2(0.0, -15.0), Vector2(14.4, 26.4), Vector2.DOWN, 20), INK)
+			Form.lump(b, Vector2(0.0, -15.0), Vector2(12.2, 24.2), Vector2.DOWN, tweed.lightened(0.06), tweed, 0.2, 0.44)
+			for k: float in [-0.6, -0.2, 0.2, 0.6]:
+				b.line(Vector2(k * 14.0, -25.0), Vector2(k * 32.0, -8.0), tweed.darkened(0.26), 1.0)
+			Things.ball(b, Vector2(0.0, -18.0), 2.6, tweed, 0.24, 0.8)
 		"dog":
-			_ell(b, p + Vector2(0.0, 10.0) * k, Vector2(16.0, 12.0) * k, Color(0.88, 0.72, 0.52))
-			_ell(b, p + Vector2(0.0, 5.0) * k, Vector2(7.0, 5.0) * k, INK)
+			Form.lump(b, Vector2(0.0, -14.0), Vector2(9.0, 6.0), Vector2.DOWN, body.lightened(0.16), body.lightened(0.04), 0.1, 0.2)
+			for s: float in [-1.0, 1.0]:
+				Form.lump(b, Vector2(s * 7.4, 11.0), Vector2(10.4, 10.0), Vector2.DOWN, Color(0.90, 0.75, 0.55), Color(0.82, 0.64, 0.44), 0.12, 0.3)
 		"prawn":
-			for i in range(3):
-				b.line(p + Vector2(-14.0 + float(i) * 2.0, -8.0 - float(i) * 5.0) * k, p + Vector2(14.0 - float(i) * 2.0, -8.0 - float(i) * 5.0) * k, body.darkened(0.22), 2.4 * k)
-		"lizard":
 			for i in range(4):
-				b.circle(p + Vector2(-12.0 + float(i) * 8.0, -12.0 + float(i % 2) * 5.0) * k, 3.0 * k, body.darkened(0.25))
+				var w := 17.0 - float(i) * 2.0
+				var y := -7.0 - float(i) * 4.6
+				b.arc(Vector2(0.0, y - 12.0), w, PI * 0.5 - 0.95, PI * 0.5 + 0.95, 9, body.darkened(0.30), 2.0)
+				b.arc(Vector2(0.0, y - 10.4), w, PI * 0.5 - 0.85, PI * 0.5 + 0.85, 9, body.lightened(0.24), 1.0)
+		"lizard":
+			for q: Vector3 in [Vector3(-13, -11, 3.4), Vector3(-5, -16, 4.0), Vector3(5, -12, 2.8), Vector3(13, -13, 3.6), Vector3(-18, 3, 2.4), Vector3(19, 2, 2.8), Vector3(0, -21, 2.6)]:
+				Form.lump(b, Vector2(q.x, q.y), Vector2(q.z, q.z * 1.15), Vector2.DOWN, body.darkened(0.28), body.darkened(0.34), 0.1, 0.3)
 	# the eyes: white saucers, the pupils tiny and fixed on you
-	var up := 0.0 if who == "dog" else 2.0
+	var up := 0.0 if who == "dog" else 1.0
 	for s: float in [-1.0, 1.0]:
-		var e := p + Vector2(s * 9.5, -1.0 + up * 0.5) * k
-		b.circle(e, 8.6 * k, INK)
-		b.circle(e, 7.0 * k, Color.WHITE)
-		b.circle(e + Vector2(-s * 1.2, 2.0) * k, 2.4 * k, INK)
+		var e := Vector2(s * 9.5, -1.0 + up)
+		b.circle(e, 8.9, INK)
+		Form.lump(b, e, Vector2(7.2, 7.2), Vector2.DOWN, Color.WHITE, Color(0.93, 0.93, 0.97), 0.0, 0.26)
+		b.circle(e + Vector2(-s * 1.2, 2.0), 2.7, INK)
+		b.circle(e + Vector2(-s * 1.2 - 0.9, 1.1), 0.9, Color.WHITE)
 	if who == "gull":
-		b.polygon(PackedVector2Array([p + Vector2(-9.0, 7.0) * k, p + Vector2(9.0, 7.0) * k, p + Vector2(0.0, 29.0) * k]), INK)
-		b.polygon(PackedVector2Array([p + Vector2(-6.5, 8.5) * k, p + Vector2(6.5, 8.5) * k, p + Vector2(0.0, 25.0) * k]), Color(0.98, 0.66, 0.16))
-		b.line(p + Vector2(-13.0, 12.0) * k, p + Vector2(13.0, 12.0) * k, INK, 2.4 * k)
-		return
-	# the grin, ear to ear, every tooth showing
-	var y := 13.0 if who == "dog" else 11.0
-	var grin := PackedVector2Array()
-	for i in range(9):
-		var u := float(i) / 8.0 * 2.0 - 1.0
-		grin.append(p + Vector2(u * 16.0, y + 5.0 - u * u * 6.0) * k)
-	for i in range(8, -1, -1):
-		var u := float(i) / 8.0 * 2.0 - 1.0
-		grin.append(p + Vector2(u * 15.0, y + 12.0 - u * u * 11.0) * k)
-	b.polygon(grin, INK)
-	for i in range(6):
-		var u := (float(i) + 0.5) / 6.0 * 2.0 - 1.0
-		var q := p + Vector2(u * 12.5, y + 8.0 - u * u * 8.0) * k
-		b.rect(Rect2(q - Vector2(1.9, 2.4) * k, Vector2(3.8, 4.8) * k), TEETH)
-
-
-static func _ell(b: ShapeBatch, at: Vector2, r: Vector2, col: Color) -> void:
-	b.ellipse(at, r.x, r.y, col)
+		var beak := Color(0.98, 0.68, 0.18)
+		b.line(Vector2(-13.0, 13.0), Vector2(13.0, 13.0), INK, 2.4)
+		var rows := Form.smooth([[Vector2(0.0, 6.0), 5.0, beak, beak.darkened(0.12)], [Vector2(0.0, 12.0), 7.0, beak, beak.darkened(0.12)], [Vector2(0.0, 22.0), 4.0, beak, beak.darkened(0.12)],
+			[Vector2(0.0, 28.0), 1.0, beak, beak.darkened(0.12)]], 3)
+		Form.outline(b, rows, 2.0, INK)
+		Form.tube(b, rows, 0.26, 0.44)
+		b.circle(Vector2(0.0, 22.0), 2.0, Color(0.88, 0.24, 0.16))
+		for s: float in [-1.0, 1.0]:
+			b.line(Vector2(s * 2.0, 10.0), Vector2(s * 2.0, 12.6), INK, 1.2)
+	else:
+		if who == "dog":
+			b.polygon(Things.oval(Vector2(0.0, 6.0), Vector2(5.4, 7.4), Vector2.DOWN), INK)
+			b.ellipse(Vector2(-2.2, 4.0), 2.2, 1.2, Color(1, 1, 1, 0.6))
+		# the grin, ear to ear, every tooth showing
+		var y := 13.0 if who == "dog" else 11.0
+		var grin := PackedVector2Array()
+		for i in range(9):
+			var u := float(i) / 8.0 * 2.0 - 1.0
+			grin.append(Vector2(u * 17.0, y + 4.0 - u * u * 6.0))
+		for i in range(8, -1, -1):
+			var u := float(i) / 8.0 * 2.0 - 1.0
+			grin.append(Vector2(u * 16.0, y + 13.0 - u * u * 12.0))
+		b.polygon(grin, INK)
+		for i in range(7):
+			var u := (float(i) + 0.5) / 7.0 * 2.0 - 1.0
+			var q := Vector2(u * 12.8, y + 8.0 - u * u * 8.6)
+			var h := 3.0 - 1.1 * u * u
+			Things.card(b, PackedVector2Array([q + Vector2(-1.65, -h), q + Vector2(1.65, -h), q + Vector2(1.5, h), q + Vector2(-1.5, h)]), TEETH, 0.0)
+		for s: float in [-1.0, 1.0]:
+			b.glow(Vector2(s * 17.0, y - 1.0), 6.0, Color(0.96, 0.30, 0.36, 0.40), 0.1)
+	# built facing down: turn it to the way it was asked for
+	b.turn(from, fwd.angle() - PI * 0.5)

@@ -15,6 +15,8 @@ extends Node2D
 # gap_to, threat_boundary, sweep_junk) so systems/home_chase drives it.
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
+const Look := preload("res://entities/chase_look.gd")
+const Form := preload("res://entities/form.gd")
 const EventFeed := preload("res://hud/event_feed.gd")
 const ChaseSquadScript := preload("res://systems/chase_squad.gd")
 
@@ -313,7 +315,7 @@ func _draw() -> void:
 	for i in range(14):
 		var f := fposmod(rumble * 1.7 + float(i) * 0.31, 1.0)
 		var dx := lerpf(-mw, mw, float(i) / 13.0) + sin(float(i) * 2.7) * 16.0
-		b.circle(Vector2(dx, -104.0 - f * 74.0), 13.0 + f * 22.0, Color(DUST_COL, 0.42 * (1.0 - f)))
+		Look.puff(b, Vector2(dx, -104.0 - f * 74.0), 14.0 + f * 24.0, Color(DUST_COL, 0.46 * (1.0 - f)))
 		if i % 3 == 0:
 			b.coarse(Vector2(dx + 9.0, -96.0 - f * 120.0), 3.0 * (1.0 - f) + 1.0, Color(Montserrat.PEBBLES[i % 5], 1.0 - f))
 	var stuck := jam_t > 0.0
@@ -350,17 +352,14 @@ func _draw_boulders(b: ShapeBatch) -> void:
 		for d in range(5):
 			var df := f - float(d + 1) * 0.07
 			if df > 0.0:
-				b.circle(from_p.lerp(target_p, df) + Vector2(0.0, -4.0), 9.0 + float(d) * 3.0, Color(DUST_COL, 0.34 - float(d) * 0.06))
+				Look.puff(b, from_p.lerp(target_p, df) + Vector2(0.0, -4.0), 9.0 + float(d) * 3.0, Color(DUST_COL, 0.34 - float(d) * 0.06))
 		# the stone: two bounces on the way, turning as it comes
 		var hop := absf(sin(f * PI * 2.0)) * (1.0 - f * 0.4)
 		var r := BOULDER_R * 0.56 * (1.0 + 0.22 * hop)
 		b.circle(at_p + Vector2(5.0, 6.0) * (1.0 + hop * 2.2), r * (1.0 - 0.2 * hop), Color(0.06, 0.05, 0.08, 0.34))
 		var c := at_p + Vector2(0.0, -hop * 16.0)
 		b.circle(c, r + 2.5, INK)
-		b.circle(c, r, BOULDER)
-		b.circle(c + Vector2(0.18, 0.20) * r, r * 0.80, BOULDER_DEEP)
-		b.circle(c + Vector2(-0.16, -0.20) * r, r * 0.68, BOULDER)
-		b.circle(c + Vector2(-0.32, -0.38) * r, r * 0.30, BOULDER_LIT)
+		Form.lump(b, c, Vector2(r, r), Vector2.UP, BOULDER.lerp(BOULDER_LIT, 0.35), BOULDER_DEEP.lerp(BOULDER, 0.4), 0.26, 0.5)
 		var spin := float(bl.get("t", 0.0)) * 7.0
 		for d in range(6):
 			var pa := spin + float(d) * 1.05
@@ -371,9 +370,9 @@ func _draw_boulders(b: ShapeBatch) -> void:
 		var progress: float = float(d.get("t", 0.0)) / IMPACT_TIME
 		for k in range(6):
 			var dir := Vector2.from_angle(TAU * float(k) / 6.0 + 0.4)
-			b.circle(p + dir * (10.0 + progress * 30.0), 12.0 + progress * 10.0, Color(DUST_COL, 0.5 * (1.0 - progress)))
+			Look.puff(b, p + dir * (10.0 + progress * 30.0), 12.0 + progress * 10.0, Color(DUST_COL, 0.5 * (1.0 - progress)))
 			b.coarse(p + dir * (16.0 + progress * 54.0), 3.0, Color(Montserrat.PEBBLES[k % 5], 1.0 - progress))
-		b.circle(p, 14.0 + progress * 16.0, Color(DUST_COL, 0.4 * (1.0 - progress)))
+		Look.puff(b, p, 14.0 + progress * 16.0, Color(DUST_COL, 0.4 * (1.0 - progress)))
 
 
 # a wild goat from above, its nose at `nose`, coming south: the shaggy body
@@ -382,98 +381,105 @@ func _draw_boulders(b: ShapeBatch) -> void:
 # under a scowl, and the horns: ridged, swept out and curled back round
 func _goat(b: ShapeBatch, nose: Vector2, k: float, phase: float, lead: bool, tone: float) -> void:
 	var fur := GOAT_FUR.lerp(GOAT_DARK, tone)
-	var c := nose + Vector2(0.0, -50.0 * k)
-	b.circle(c + Vector2(6.0, 8.0) * k, 30.0 * k, Color(0.05, 0.05, 0.08, 0.26))
+	# drawn at one size about the nose, then grown to his
+	var from := b.size()
+	var c := nose + Vector2(0.0, -50.0)
+	b.glow(c + Vector2(7.0, 9.0), 42.0, Color(0.05, 0.05, 0.08, 0.36), 0.45)
 	# hooves, two pairs, galloping
-	var g := sin(phase) * 7.0 * k
+	var g := sin(phase) * 7.0
 	for s: float in [-1.0, 1.0]:
-		b.circle(c + Vector2(s * 16.0 * k, 16.0 * k + g * s), 5.4 * k, INK)
-		b.circle(c + Vector2(s * 15.0 * k, -28.0 * k - g * s), 5.4 * k, INK)
+		for pair: Array in [[Vector2(s * 13.0, 12.0), Vector2(s * 17.0, 19.0 + g * s)], [Vector2(s * 11.0, -28.0), Vector2(s * 16.0, -28.0 - g * s)]]:
+			b.capsule(c + pair[0], c + pair[1], 4.8, INK)
+			b.capsule(c + pair[0], (c + pair[0] as Vector2).lerp(c + pair[1], 0.7), 3.2, fur.darkened(0.3))
 	# the scut, up
-	b.line(c + Vector2(0, -38) * k, c + Vector2(sin(phase * 0.6) * 3.0, -47.0) * k, INK, 6.0 * k)
-	b.line(c + Vector2(0, -38) * k, c + Vector2(sin(phase * 0.6) * 3.0, -46.0) * k, GOAT_BELLY, 3.0 * k)
-	# the body: rump, barrel and the heavier shoulders, outlined
-	_oval(b, c + Vector2(0, -8) * k, Vector2(21, 34) * k, INK)
-	_oval(b, c + Vector2(0, -8) * k, Vector2(18.5, 31.5) * k, fur)
-	_oval(b, c + Vector2(0, 8) * k, Vector2(23, 17) * k, INK)
-	_oval(b, c + Vector2(0, 8) * k, Vector2(20.5, 14.5) * k, fur)
-	# the coat: a dark stripe down the spine, shag along the flanks
-	b.line(c + Vector2(0, -36) * k, c + Vector2(0, 14) * k, GOAT_DARK.darkened(0.35), 5.0 * k)
-	for m in range(5):
-		for s: float in [-1.0, 1.0]:
-			var fp := c + Vector2(s * 15.0, -30.0 + float(m) * 10.0) * k
-			b.line(fp, fp + Vector2(s * 6.0, -5.0) * k, fur.lightened(0.16), 2.4 * k)
-	# ears out to the sides
-	for s: float in [-1.0, 1.0]:
-		b.polygon(PackedVector2Array([c + Vector2(s * 9, 20) * k, c + Vector2(s * 25, 15) * k,
-			c + Vector2(s * 12, 27) * k]), INK)
-		b.polygon(PackedVector2Array([c + Vector2(s * 11, 21) * k, c + Vector2(s * 22, 17) * k,
-			c + Vector2(s * 13, 25) * k]), fur.lightened(0.12))
-	# the long face, narrowing to the muzzle
-	b.polygon(PackedVector2Array([c + Vector2(-14, 18) * k, c + Vector2(14, 18) * k, c + Vector2(9, 48) * k,
-		c + Vector2(0, 53) * k, c + Vector2(-9, 48) * k]), INK)
-	b.polygon(PackedVector2Array([c + Vector2(-11.5, 20) * k, c + Vector2(11.5, 20) * k, c + Vector2(7, 46.5) * k,
-		c + Vector2(0, 50.5) * k, c + Vector2(-7, 46.5) * k]), fur)
-	b.line(c + Vector2(0, 22) * k, c + Vector2(0, 40) * k, GOAT_DARK.darkened(0.35), 5.0 * k)
-	b.circle(nose + Vector2(0, -5) * k, 6.6 * k, GOAT_BELLY)
-	b.circle(nose + Vector2(-2.6, -3.0) * k, 1.5 * k, INK)
-	b.circle(nose + Vector2(2.6, -3.0) * k, 1.5 * k, INK)
+	var scut := [[c + Vector2(0, -38), 3.6, GOAT_BELLY, GOAT_BELLY], [c + Vector2(sin(phase * 0.6) * 3.0, -49.0), 1.4, GOAT_BELLY, GOAT_BELLY]]
+	Form.outline(b, scut, 1.6, INK)
+	Form.tube(b, scut)
 	# the beard, blown about under the chin
-	var bw := sin(phase * 0.5) * 2.0 * k
-	b.polygon(PackedVector2Array([nose + Vector2(-4, 0) * k, nose + Vector2(4, 0) * k,
-		nose + Vector2(bw, 13.0 * k)]), GOAT_DARK.darkened(0.3) if lead else GOAT_BELLY.darkened(0.12))
-	# the horns, over everything: every outline first, then the horn
-	var hk := k * (1.25 if lead else 1.0)
-	for s: float in [-1.0, 1.0]:
-		_horn(b, c + Vector2(s * 6.0, 20.0) * k, s, hk, true)
-	for s: float in [-1.0, 1.0]:
-		_horn(b, c + Vector2(s * 6.0, 20.0) * k, s, hk, false)
-	# the eyes: yellow, a black slot across each, the brows down toward the nose
-	for s: float in [-1.0, 1.0]:
-		var e := c + Vector2(s * 8.5, 33.0) * k
-		b.circle(e, 5.4 * k, INK)
-		b.circle(e, 4.4 * k, GOAT_GLARE)
-		b.circle(e, 3.4 * k, GOAT_EYE)
-		b.line(e + Vector2(-2.8, 0) * k, e + Vector2(2.8, 0) * k, INK, 2.0 * k)
-		b.circle(e + Vector2(-1.2, -1.2) * k, 0.9 * k, Color(1, 1, 1))
-		b.polygon(PackedVector2Array([c + Vector2(s * 15.5, 26.0) * k, c + Vector2(s * 3.0, 31.0) * k,
-			c + Vector2(s * 4.0, 33.5) * k, c + Vector2(s * 15.0, 29.0) * k]), INK)
+	var bw := sin(phase * 0.5) * 2.0
+	var beard := GOAT_DARK.darkened(0.3) if lead else GOAT_BELLY.darkened(0.12)
+	Form.lock(b, nose + Vector2(0.0, -4.0), Vector2.DOWN, 20.0, 13.0, INK, bw)
+	for s: float in [-1.0, 0.0, 1.0]:
+		Form.lock(b, nose + Vector2(s * 2.4, -3.0), Vector2(s * 0.12, 1.0).normalized(), 17.0 - absf(s) * 5.0, 5.6, beard.lightened(0.10 if s < 0.0 else 0.0), bw)
+	b.rigid(hash(["goat", lead, fur]), c, Vector2.DOWN, _build_goat.bind(lead, fur))
 	# a snort off the nose now and then
 	var sn := fposmod(phase * 0.09 + tone, 1.0)
 	if sn < 0.55:
 		for s: float in [-1.0, 1.0]:
-			b.circle(nose + Vector2(s * (4.0 + sn * 18.0), 6.0 + sn * 30.0) * k, (3.5 + sn * 13.0) * k,
-				Color(0.96, 0.96, 0.96, 0.62 * (1.0 - sn / 0.55)))
+			Look.puff(b, nose + Vector2(s * (4.0 + sn * 18.0), 6.0 + sn * 30.0), 3.5 + sn * 13.0, Color(0.96, 0.96, 0.96, 0.62 * (1.0 - sn / 0.55)))
+	b.grow(from, nose, k)
+
+
+static func _build_goat(b: ShapeBatch, _fwd: Vector2, lead: bool, fur: Color) -> void:
+	var edge := fur.darkened(0.16)
+	var dark := GOAT_DARK.darkened(0.35)
+	# the body: rump, barrel and the heavier shoulders
+	var body := Form.smooth([[Vector2(0, -44), 3.0, fur, edge], [Vector2(0, -42), 8.0, fur, edge], [Vector2(0, -36), 14.0, fur, edge], [Vector2(0, -20), 18.5, fur, edge],
+		[Vector2(0, -4), 18.0, fur, edge], [Vector2(0, 9), 20.5, fur, edge], [Vector2(0, 21), 13.0, fur, edge]], 3)
+	Form.outline(b, body, 2.4, INK)
+	Form.tube(b, body, 0.18, 0.48)
+	# the coat: shag along the flanks, and a dark stripe down the spine
+	for i in range(30):
+		var y := 14.0 - float(i % 15) * 3.9
+		for s: float in [-1.0, 1.0]:
+			var x := (8.5 + 6.5 * float(i / 15)) * clampf((y + 62.0) / 44.0, 0.2, 1.0) + sin(float(i) * 1.9)
+			Form.lock(b, Vector2(s * x, y), Vector2(s * (0.5 if y > -26.0 else 0.0), -1.0).normalized(), 7.0 + float(i % 3), 2.4,
+				fur.lightened(0.16) if i % 2 == 0 else fur.darkened(0.20), s * 1.4)
+	Form.tube(b, Form.smooth([[Vector2(0, -42), 1.0, dark, dark], [Vector2(0, -24), 3.0, dark, dark], [Vector2(0, 14), 3.8, dark, dark]], 2), 0.1, 0.3)
+	for i in range(9):
+		for s: float in [-1.0, 1.0]:
+			Form.lock(b, Vector2(s * 1.0, 13.0 - float(i) * 6.0), Vector2(s * 0.7, -1.0).normalized(), 8.0, 3.0, dark)
+	# ears out to the sides
+	for s: float in [-1.0, 1.0]:
+		var ear := Form.smooth([[Vector2(s * 9, 23), 3.0, fur, edge], [Vector2(s * 17, 20), 4.0, fur, edge], [Vector2(s * 26, 15), 0.5, fur, edge]], 3)
+		Form.outline(b, ear, 1.7, INK)
+		Form.tube(b, ear, 0.24, 0.36)
+		Form.lock(b, Vector2(s * 12, 22.4), Vector2(s * 0.9, -0.42).normalized(), 11.0, 3.0, Color(0.72, 0.48, 0.44))
+	# the long face, narrowing to the pale muzzle
+	var face := Form.smooth([[Vector2(0, 14), 9.0, fur, edge], [Vector2(0, 21), 12.4, fur, edge], [Vector2(0, 32), 11.0, fur, edge], [Vector2(0, 41), 7.6, fur, edge],
+		[Vector2(0, 46), 6.8, GOAT_BELLY, GOAT_BELLY.darkened(0.1)], [Vector2(0, 50), 4.6, GOAT_BELLY, GOAT_BELLY.darkened(0.1)]], 3)
+	Form.outline(b, face, 2.1, INK)
+	Form.tube(b, face, 0.20, 0.42)
+	Form.tube(b, [[Vector2(0, 20), 4.0, dark, dark], [Vector2(0, 32), 3.0, dark, dark], [Vector2(0, 41), 0.8, dark, dark]], 0.12, 0.3)
+	for s: float in [-1.0, 1.0]:
+		b.ellipse(Vector2(s * 2.7, 47.4), 1.2, 1.7, INK)
+		# a pale line from the eye to the muzzle, as they have
+		Form.lock(b, Vector2(s * 6.6, 35.0), Vector2(-s * 0.16, 1.0).normalized(), 9.0, 2.4, GOAT_BELLY.lerp(fur, 0.25))
+	b.line(Vector2(0, 49.0), Vector2(0, 52.0), INK, 1.0)
+	# the eyes: yellow, a black slot across each, the brows down to the nose
+	for s: float in [-1.0, 1.0]:
+		var e := Vector2(s * 9.0, 33.0)
+		b.circle(e, 5.6, INK)
+		b.circle(e, 4.5, GOAT_GLARE)
+		b.circle(e, 3.6, GOAT_EYE)
+		b.circle(e + Vector2(-0.7, -0.8), 2.2, GOAT_EYE.lightened(0.35))
+		b.capsule(e + Vector2(-1.8, 0.3), e + Vector2(1.8, 0.3), 1.0, INK)
+		b.circle(e + Vector2(-1.4, -1.4), 0.9, Color(1, 1, 1))
+		b.polygon(PackedVector2Array([Vector2(s * 16.5, 25.4), Vector2(s * 3.0, 31.0), Vector2(s * 4.0, 33.6), Vector2(s * 15.4, 29.6)]), INK)
+	# the horns, over everything
+	var hk := 1.25 if lead else 1.0
+	for s: float in [-1.0, 1.0]:
+		_horn(b, Vector2(s * 6.0, 20.0), s, hk)
 
 
 # one horn from its root on the brow: out to the side, back along the neck
 # and curled round on itself, thick and ridged at the root, down to a point
-func _horn(b: ShapeBatch, root: Vector2, s: float, k: float, outline: bool) -> void:
+static func _horn(b: ShapeBatch, root: Vector2, s: float, k: float) -> void:
 	var centre := root + Vector2(s * 15.0, -9.0) * k
-	var prev := root
-	var n := 11
+	var rows: Array = [[root, 4.8 * k, GOAT_HORN, GOAT_HORN]]
+	var n := 22
 	for i in range(1, n + 1):
 		var f := float(i) / float(n)
 		# from the root round the outside and back in: most of a turn
 		var a := 0.54 - f * PI * 1.55
 		var r := (17.5 - f * 9.5) * k
-		var p := centre + Vector2(-s * cos(a), sin(a)) * r
-		var w := (9.0 - f * 6.5) * k
-		if outline:
-			b.line(prev, p, INK, w + 3.4 * k)
-			b.circle(p, (w + 3.4 * k) * 0.5, INK)
-		else:
-			var col := GOAT_HORN.lerp(GOAT_HORN_TIP, f)
-			b.line(prev, p, col, w)
-			b.circle(p, w * 0.5, col)
-			if i % 2 == 1 and i < n - 1:
-				var dir := (p - prev).normalized().orthogonal()
-				b.line(p - dir * w * 0.5, p + dir * w * 0.5, GOAT_HORN_RIDGE, 1.5 * k)
-		prev = p
-
-
-func _oval(b: ShapeBatch, at: Vector2, r: Vector2, col: Color) -> void:
-	var p := PackedVector2Array()
-	for i in range(14):
-		p.append(at + Vector2.from_angle(TAU * float(i) / 14.0) * r)
-	b.polygon(p, col)
+		var col := GOAT_HORN.lerp(GOAT_HORN_TIP, f)
+		rows.append([centre + Vector2(-s * cos(a), sin(a)) * r, (4.9 - f * 4.4) * k, col, col.darkened(0.2)])
+	Form.outline(b, rows, 1.7 * k, INK)
+	Form.tube(b, rows, 0.34, 0.46)
+	for i in range(2, n - 3, 2):
+		var p: Vector2 = rows[i][0]
+		var dir := ((rows[i + 1][0] as Vector2) - p).normalized().orthogonal() * float(rows[i][1])
+		b.line(p - dir * 0.94, p + dir * 0.94, GOAT_HORN_RIDGE, 1.3 * k)
+		var on := ((rows[i + 1][0] as Vector2) - p).normalized() * 1.2 * k
+		b.line(p - dir * 0.8 + on, p + dir * 0.8 + on, Color(GOAT_HORN.lightened(0.4), 0.45), 0.9 * k)
