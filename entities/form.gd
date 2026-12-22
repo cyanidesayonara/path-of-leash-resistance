@@ -105,8 +105,11 @@ static func outline(b: ShapeBatch, rows: Array, grow := 0.9, col := INK) -> void
 # a round lump under the same light
 static func lump(b: ShapeBatch, at: Vector2, half: Vector2, fwd: Vector2, col: Color, edge: Color, gloss := 0.16, deep := 0.42) -> void:
 	var rows: Array = []
-	for i in range(9):
-		var a := PI * (float(i) / 8.0 - 0.5)
+	# a bead a few pixels across needs no more slices than its size shows
+	var big := maxf(half.x, half.y)
+	var n := 4 if big < 2.2 else (6 if big < 4.5 else 8)
+	for i in range(n + 1):
+		var a := PI * (float(i) / float(n) - 0.5)
 		rows.append([at + fwd * (sin(a) * half.x), cos(a) * half.y, col.lerp(edge, pow(sin(a), 4.0)), edge])
 	tube(b, rows, gloss, deep)
 

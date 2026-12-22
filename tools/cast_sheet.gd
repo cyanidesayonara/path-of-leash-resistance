@@ -1,8 +1,8 @@
 extends SceneTree
 
-# Every dare-giver, every small animal or every chase's threat on one sheet, large, to judge a
-# change to how they are drawn side by side:
-#   godot --rendering-method gl_compatibility --path . --script res://tools/cast_sheet.gd -- OUT.png [givers|critters|chasers] [ZOOM]
+# Every dare-giver, every small animal, every chase's threat or every rider on
+# one sheet, large, to judge a change to how they are drawn side by side:
+#   godot --rendering-method gl_compatibility --path . --script res://tools/cast_sheet.gd -- OUT.png [givers|critters|chasers|riders] [ZOOM]
 # Each is the real one, set up as a walk would and frozen.
 
 const ORIGIN := Vector2(-3200.0, -4000.0)   # off the walk: nothing else draws here
@@ -32,6 +32,7 @@ func _run() -> void:
 	var out: String = args[0] if args.size() > 0 else "user://cast.png"
 	var critters: bool = args.size() > 1 and args[1] == "critters"
 	var chasers: bool = args.size() > 1 and args[1] == "chasers"
+	var riders: bool = args.size() > 1 and args[1] == "riders"
 	var game: Node = root.get_node("Game")
 	game.persist = false
 	game.level_id = "barri"
@@ -49,6 +50,9 @@ func _run() -> void:
 	if chasers:
 		cell = Vector2(660.0, 330.0)
 		cols = 2
+	if riders:
+		cell = Vector2(92.0, 74.0)
+		cols = 6
 	var bd := Backdrop.new()
 	bd.z_index = -40
 	var i := 0
@@ -69,6 +73,17 @@ func _run() -> void:
 			th.setup(m, at.call(i).y, at.call(i).x, 280.0, 138.0)
 			th.position = at.call(i)
 			i += 1
+	elif riders:
+		for style: String in ["city", "bicing", "road", "mtb", "courier", "escooter", "kick", "kidbike", "roller", "skate", "pram"]:
+			for k in range(2):
+				var bk: Node2D = put.call("res://entities/bike.gd", style, i)
+				var kind: String = {"kick": "kid", "kidbike": "kid", "pram": "kid", "roller": "roller", "skate": "roller"}.get(style, "bike")
+				bk.setup(m, m.dog, m.human, Vector2.RIGHT.rotated([0.0, -1.3][k]) * 200.0, kind)
+				bk.style = style
+				bk.look = 1337 + i * 7919
+				bk.crank = 0.6 + float(i) * 0.9
+				bk.lean = 0.0 if k == 0 else 0.4
+				i += 1
 	elif critters:
 		for state in range(3):
 			for kind: String in ["squirrel", "rat", "cat"]:
@@ -122,7 +137,7 @@ func _run() -> void:
 	for c in m.get_children():
 		if c is CanvasLayer:
 			c.visible = false
-	var zoom := float(args[2]) if args.size() > 2 else (5.0 if critters else (1.5 if chasers else 1.6))
+	var zoom := float(args[2]) if args.size() > 2 else (5.0 if critters else (1.5 if chasers else (3.4 if riders else 1.6)))
 	var px := Vector2i(bd.rect.size * zoom)
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	root.size = px
