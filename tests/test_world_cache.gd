@@ -5,10 +5,10 @@ extends SceneTree
 # a batch with no canvas records its shapes and, in their place, the calls
 # only a canvas can make, and a replay makes them again in order; the
 # animation clock counts its reads; a cached section replays exactly what a
-# live draw of the same band makes, and is recorded again once the camera
-# has travelled SECTION_BAND or the weather or its own key changes; the
-# ground canvas holds the cross-section of its band, redrawn past
-# SECTION_BAND; a walk whose cross-section reads the clock draws it in the
+# live draw of the whole walk makes, and is recorded again only when the
+# weather or its own key changes (or, too big to keep whole, once the camera
+# has travelled SECTION_BAND); the ground canvas's pages cover the walk and
+# are drawn once; a walk whose cross-section reads the clock draws it in the
 # world pass.
 
 var checks := 0
@@ -100,16 +100,20 @@ func _run() -> void:
 	var live := ShapeBatch.new()
 	m._wc = live
 	var y: float = sc.cam
-	m._draw_furniture(y - 440.0 - m.SECTION_BAND, y + 440.0 + m.SECTION_BAND)
+	m._draw_furniture(m.freedom_lo - 900.0, m.START_Y + 900.0)
 	_check(first._points == live._points and first._colors == live._colors and first._ops.size() == live._ops.size(),
-		"the replay is exactly a live draw of the recorded band")
+		"the replay is exactly a live draw of the whole walk")
 	var kept: ShapeBatch = sc.rec
 	m.cam.position.y -= m.SECTION_BAND * 0.5
 	_furniture(m, 0.0)
 	_check(sc.rec == kept, "a short scroll replays the recording")
 	m.cam.position.y -= m.SECTION_BAND
 	_furniture(m, 0.0)
-	_check(sc.rec != kept, "past SECTION_BAND it records again")
+	_check(sc.whole and sc.rec == kept, "and so does a long one: the whole walk is recorded")
+	sc.whole = false
+	m.cam.position.y -= m.SECTION_BAND + 1.0
+	_furniture(m, 0.0)
+	_check(sc.rec != kept, "a section kept by the band records again past SECTION_BAND")
 	kept = sc.rec
 	var w: String = game.weather
 	game.weather = "snow" if w != "snow" else "clear"
@@ -130,9 +134,9 @@ func _run() -> void:
 		"ground_detail is cached with no batch-breaking ops")
 	var gd_live := ShapeBatch.new()
 	m._wc = gd_live
-	m._draw_ground_detail(gdy - 440.0 - m.SECTION_BAND, gdy + 440.0 + m.SECTION_BAND)
+	m._draw_ground_detail(m.freedom_lo - 900.0, m.START_Y + 900.0)
 	_check(gd_out._points == gd_live._points and gd_out._colors == gd_live._colors,
-		"ground_detail replay matches a live draw of the recorded band")
+		"ground_detail replay matches a live draw of the whole walk")
 
 	# the ground canvas
 	var gl: Node2D = m.ground_layer
@@ -141,18 +145,26 @@ func _run() -> void:
 	_check(drawn._points.is_empty() and drawn._ops.is_empty(), "and the world pass draws nothing for it")
 	_check(gl.show_behind_parent and gl.z_index == 0, "the ground canvas sits behind main's, at main's z")
 	var pic := ShapeBatch.new()
-	m.draw_ground_onto(pic, gl.vt, gl.vb)
+	m.draw_ground_onto(pic, -3000.0, -1800.0)
 	var direct := ShapeBatch.new()
 	m._wc = direct
-	m._draw_cross_section(m.GATE_Y - 800.0, m.START_Y + 560.0, m.GATE_Y - 40.0, gl.vt, gl.vb)
+	m._draw_cross_section(m.GATE_Y - 800.0, m.START_Y + 560.0, m.GATE_Y - 40.0, -3000.0, -1800.0)
 	_check(pic._points == direct._points and pic._colors == direct._colors, "its picture is the cross-section of its band")
-	var band: float = gl.vt
-	m.cam.position.y -= m.SECTION_BAND * 0.5
+	gl.finish()
+	var pages: Array = gl._pages.duplicate()
+	var covered := true
+	for yy in range(int(m.freedom_lo), int(m.START_Y), 100):
+		covered = covered and pages.any(func(p: Node2D) -> bool: return p.top <= float(yy) and p.bot > float(yy))
+	_check(covered, "its pages cover the walk from the start to the far fence")
+	m.cam.position.y -= m.SECTION_BAND * 3.0
 	_ground(m)
-	_check(gl.vt == band, "a short scroll keeps the picture")
-	m.cam.position.y -= m.SECTION_BAND
-	_ground(m)
-	_check(gl.vt != band, "past SECTION_BAND the canvas is redrawn for the new band")
+	gl.tick()
+	_check(gl._pages == pages, "scrolling draws nothing again")
+	w = game.weather
+	game.weather = "snow" if w != "snow" else "clear"
+	gl.tick()
+	_check(not gl._pages.is_empty() and gl._pages != pages, "a change of weather does")
+	game.weather = w
 	m.queue_free()
 	await process_frame
 

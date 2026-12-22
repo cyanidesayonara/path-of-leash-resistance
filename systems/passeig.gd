@@ -1483,6 +1483,18 @@ static func draw_cross_section(m: Node2D, wc: ShapeBatch, top: float, bottom: fl
 	# under the dog beach's (ctop) so no gap shows, and without them the sea's
 	# straight top edge cut across the breakwater
 	m._draw_espigo(wc)
+	# the land beside it never moves: recorded, with what does move between
+	m._draw_section("promenade", [], vt, vb, func(lo: float, hi: float) -> void: _promenade(m, bottom, ctop, lo, hi))
+	_works(m, vt, vb)
+	m._draw_section("promenade sand", [], vt, vb, func(lo: float, hi: float) -> void: _promenade_sand(m, lo, hi))
+	_landmarks(m, vt, vb)
+	_station_south_edge(m, wc, vt, vb)
+
+
+# the deck, the bike path, the pavement, the cafe strip and the blocks' roofs
+static func _promenade(m: Node2D, bottom: float, ctop: float, vt: float, vb: float) -> void:
+	var wc: ShapeBatch = m._wc
+	var ftop: float = m.GATE_Y - 30.0
 	# THE TIMBER DECK, nearest the sand. Planks laid across the walk with
 	# alternating tones, fastener bolt pairs, and access ramps out to the sand.
 	# It stops where the dog beach's sand starts, on an end board, rather than
@@ -1537,7 +1549,11 @@ static func draw_cross_section(m: Node2D, wc: ShapeBatch, top: float, bottom: fl
 	_promenade_kerbs(m, bkerb, ftop, bottom, vt, vb)
 	bkerb.flush(wc)
 	_roofs(m, vt, vb)
-	_works(m, vt, vb)
+
+
+# what lies on it: the palms' pits, the blown sand and the towels
+static func _promenade_sand(m: Node2D, vt: float, vb: float) -> void:
+	var wc: ShapeBatch = m._wc
 	# SQUARE CUT-OUTS in the paving, one under each palm. The promenade's
 	# trees are not planted in a verge, they are set into the concrete in
 	# orderly openings with a kerb round them, and that grid of squares
@@ -1557,8 +1573,6 @@ static func draw_cross_section(m: Node2D, wc: ShapeBatch, top: float, bottom: fl
 	for ti in range(m.towels.size()):
 		if (m.towels[ti].rect as Rect2).end.y > vt - 40.0 and (m.towels[ti].rect as Rect2).position.y < vb + 40.0:
 			_towel(m, m.towels[ti], ti)
-	_landmarks(m, vt, vb)
-	_station_south_edge(m, wc, vt, vb)
 
 
 # The sand's parasols. Furled (dawn, the walk's own sky, and night) each is a

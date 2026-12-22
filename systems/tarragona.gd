@@ -696,7 +696,7 @@ static func _path_poly(lo: float, hi: float, clip_r := INF) -> PackedVector2Arra
 		right.append(Vector2(minf(e.y, clip_r), y))
 		if y <= lo:
 			break
-		y = maxf(lo, y - 40.0)
+		y = maxf(lo, (ceilf(y / 40.0) - 1.0) * 40.0)
 	right.reverse()
 	left.append_array(right)
 	return left
@@ -875,7 +875,7 @@ static func _house_shade(wc: ShapeBatch, lo: float, hi: float) -> void:
 		ra.append(a)
 		if y >= hi:
 			break
-		y = minf(hi, y + 60.0)
+		y = minf(hi, (floorf(y / 60.0) + 1.0) * 60.0)
 	wc.band(pts, 3, Color(0.05, 0.04, 0.10, 0.30), ra, PackedFloat32Array([1.0, 0.5, 0.0]))
 
 
@@ -1243,7 +1243,7 @@ static func _coast(b: ShapeBatch, lo: float, hi: float) -> void:
 		rows += 1
 		if yy >= hi:
 			break
-		yy = minf(hi, yy + 40.0)
+		yy = minf(hi, (floorf(yy / 40.0) + 1.0) * 40.0)
 	var ra := PackedFloat32Array()
 	ra.resize(rows)
 	ra.fill(1.0)

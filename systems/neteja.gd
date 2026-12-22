@@ -242,9 +242,6 @@ static func _draw_street(m: Node2D, vt: float, vb: float) -> void:
 					b.circle(bp, brad, Color(0.95, 0.98, 1.0, 0.85))
 					b.circle(bp + Vector2(-0.4, -0.4), brad * 0.4, Color(1.0, 1.0, 1.0, 0.95))
 
-	m._draw_scooters(b, vt, vb)
-	if m.escombriaire != null:
-		m.escombriaire.draw(m, b, vt, vb)
 	b.flush(m._wc)
 
 
@@ -372,7 +369,13 @@ static func draw_module(m: Node2D, c: Object, r: Rect2, side: float, k: int, inn
 
 # the street, up to the gate
 static func draw_live(m: Node2D, _wc: ShapeBatch, vt: float, vb: float) -> void:
-	_draw_street(m, maxf(vt, m.GATE_Y - 30.0), vb)
+	m._draw_section("street", [], vt, vb, func(lo: float, hi: float) -> void:
+		_draw_street(m, maxf(lo, m.GATE_Y - 30.0), hi))
+	var b := ShapeBatch.new()
+	m._draw_scooters(b, maxf(vt, m.GATE_Y - 30.0), vb)
+	if m.escombriaire != null:
+		m.escombriaire.draw(m, b, maxf(vt, m.GATE_Y - 30.0), vb)
+	b.flush(m._wc)
 
 
 # dressed stone soldier course bridging Plaça dels Gossos' flags cleanly to the

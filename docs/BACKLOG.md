@@ -10,7 +10,7 @@ awaits acceptance.
 Each item says what done looks like. "Checks" are machine checks that must
 pass; "Feel" is what Santtu plays to accept it.
 
-Last updated 2026-12-21.
+Last updated 2026-12-22.
 
 ## Now: the look, to the next level (while CrazyGames reviews)
 
@@ -22,6 +22,11 @@ they go, and new films where the game cuts without one. One change per pull
 request, each with renders or a strip as its before and after, under the WIP
 limit like every player-facing change.
 
+0. **Glitches found without playtesting:** Done (22 December 2026): the bot
+   plays all 55 walks with a watcher (`tools/walk_bot.gd --clip`) and nobody
+   is left inside anything solid; the leash's and the walkers' obstacles come
+   from the solid bodies (`systems/solids.gd`). Run it again after any change
+   to a walk's solids. Next: the same for the leash caught on nothing drawn.
 1. **A film when a walk is lost:** Done (PR for 2026-12-20,
    `intro/film_loss.gd`, `test_loss_film.gd`). Every loss cause plays a
    3.9 s side-on sting telling its card's joke before the card, an iris

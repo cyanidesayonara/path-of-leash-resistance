@@ -44,7 +44,7 @@ const DEPARTURES := [["10:42", "VALLCLARA", "4"], ["10:47", "PORT VELL NORD", "C
 # L'ESTACIO: the concourse floor's big tiles, the departures board, the
 # barrier cabinets, the platform edges and the train standing between them.
 static func _draw_concourse(m: Node2D, vt: float, vb: float) -> void:
-	var b := ShapeBatch.new(m._wc.canvas)
+	var b := ShapeBatch.new()
 	# polished terrazzo in big square panels: brass divider strips between
 	# them, the marble chips set in each, and the roof lights' reflections
 	# lying across the polish
@@ -441,7 +441,8 @@ static func _pillar(m: Node2D, p: Vector2) -> void:
 
 # the concourse, up to the gate
 static func draw_live(m: Node2D, _wc: ShapeBatch, vt: float, vb: float) -> void:
-	_draw_concourse(m, maxf(vt, m.GATE_Y - 30.0), vb)
+	m._draw_section("concourse", [], vt, vb, func(lo: float, hi: float) -> void:
+		_draw_concourse(m, maxf(lo, m.GATE_Y - 30.0), hi))
 
 
 # past the goods yard's wall: the running lines and the sheds

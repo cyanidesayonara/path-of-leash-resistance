@@ -576,7 +576,8 @@ static func _promenade_poly(lo: float, hi: float) -> PackedVector2Array:
 		right.append(Vector2(e.y, y))
 		if y <= lo:
 			break
-		y = maxf(lo, y - 80.0)
+		# corners on a grid of the walk's own, or they moved with the view
+		y = maxf(lo, (ceilf(y / 80.0) - 1.0) * 80.0)
 	right.reverse()
 	left.append_array(right)
 	return left
@@ -745,11 +746,12 @@ static func draw_edge_layer(_m: Node2D, b: ShapeBatch, vt: float, vb: float) -> 
 		if lo < -3900.0 and hi > -4650.0:
 			_cloister(b)
 		var plot_y := floorf(maxf(lo, -4950.0) / 150.0) * 150.0
-		var idx := int(absf(plot_y) / 150.0)
 		var town_hi := minf(hi, START + 560.0)
 		while plot_y < town_hi:
 			var y0 := plot_y
 			var y1 := plot_y + 150.0
+			# which house, by where it stands: the same whatever stretch is asked for
+			var idx := posmod(int(plot_y / 150.0), 64)
 			if y0 >= -4950.0 and not (y1 > -4650.0 and y0 < -3900.0):
 				CityRoofs.kept_module(b, EAST_WALL + 6.0, 1.0, 460.0, y0, y1, 1500 + idx, "white")
 				# Whitewash terrace parapets + chimney pot
@@ -772,7 +774,6 @@ static func draw_edge_layer(_m: Node2D, b: ShapeBatch, vt: float, vb: float) -> 
 					b.circle(Vector2(EAST_WALL - 15.0, by - 13.0), 6.5, BOUGAINVILLEA)
 					b.circle(Vector2(EAST_WALL - 12.0, by + 2.0), 7.5, BOUGAINVILLEA_LT)
 					b.circle(Vector2(EAST_WALL - 20.0, by + 9.0), 5.5, BOUGAINVILLEA)
-			idx += 1
 			plot_y += 150.0
 	b.lod = keep_lod
 

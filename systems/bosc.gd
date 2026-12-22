@@ -45,8 +45,10 @@ static func draw_wood_layer(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> v
 	var floor_c: Color = (Woods.LOOKS[Woods.look(String(m.lvl))] as Dictionary).floor
 	var step := 56.0
 	# stops at the gate: the clearing beyond has its own ring of trees
-	var sy := maxf(floorf((vt - 80.0) / step) * step, m.GATE_Y + 100.0)
+	# rows counted from the gate, so they fall in the same place whatever
+	# stretch is asked for
 	var first: float = m.GATE_Y + 100.0
+	var sy := first + maxf(floorf((vt - 80.0 - first) / step), 0.0) * step
 	while sy < vb + 80.0:
 		var e: Vector2 = m.walk_edges(sy + step * 0.5)
 		var row := int(absf(sy) / step)
@@ -66,7 +68,7 @@ static func draw_wood_layer(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> v
 				b.rect(deep, floor_c)
 		sy += step
 	# the trees over all of that floor, or each row's would be cut off by the next
-	sy = maxf(floorf((vt - 120.0) / step) * step, first)
+	sy = first + maxf(floorf((vt - 120.0 - first) / step), 0.0) * step
 	while sy < vb + 80.0:
 		var e: Vector2 = m.walk_edges(sy + step * 0.5)
 		var row := int(absf(sy) / step)

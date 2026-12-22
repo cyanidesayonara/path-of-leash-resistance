@@ -63,6 +63,16 @@ static func draw_cross_section(m: Node2D, wc: ShapeBatch, top: float, bottom: fl
 		if gy0 > vt - 80.0 and gy0 < vb + 80.0:
 			_rock_run(bg, Vector2(-130.0, gy0), Vector2(270.0, gy0), 11.0, sh, int(gy0))
 	bg.flush(wc)
+	# the land beside it never moves: recorded, with what does move between
+	m._draw_section("promenade", [], vt, vb, func(lo: float, hi: float) -> void: _promenade(m, bottom, ctop, lo, hi))
+	_landmarks(m, vt, vb)
+	m._draw_section("promenade sand", [], vt, vb, func(lo: float, hi: float) -> void: _promenade_sand(m, bottom, lo, hi))
+
+
+# the deck, the skate lane, the esplanade and the blocks' roofs
+static func _promenade(m: Node2D, bottom: float, ctop: float, vt: float, vb: float) -> void:
+	var wc: ShapeBatch = m._wc
+	var ftop: float = m.GATE_Y - 30.0
 	# Seaward timber boardwalk (380..490), skate/bike lane (490..570), esplanade (570..980)
 	wc.draw_rect(Rect2(380.0, ftop, 110.0, bottom - ftop), Color(0.48, 0.30, 0.23))
 	var bdeck := ShapeBatch.new()
@@ -90,7 +100,12 @@ static func draw_cross_section(m: Node2D, wc: ShapeBatch, top: float, bottom: fl
 	bdeck.flush(wc)
 	wc.draw_rect(Rect2(1190.0, ctop, 510.0, bottom - ctop), Color(0.36, 0.35, 0.33))
 	Passeig._roofs(m, vt, vb)
-	_landmarks(m, vt, vb)
+
+
+# what lies on it: the palms' pits, the blown sand and the towels
+static func _promenade_sand(m: Node2D, bottom: float, vt: float, vb: float) -> void:
+	var wc: ShapeBatch = m._wc
+	var ftop: float = m.GATE_Y - 30.0
 	for ps: Vector2 in m.palm_spots:
 		if ps.y < vt - 60.0 or ps.y > vb + 60.0:
 			continue

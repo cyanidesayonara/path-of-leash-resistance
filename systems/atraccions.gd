@@ -766,6 +766,14 @@ static func _plots(y_lo: float, y_hi: float, salt: float, short: float, long: fl
 	return out
 
 
+# the plots of the run y_hi..y_lo that show in the span s. The run is always
+# laid out from its own end: laid out from the edge of the view, the shops
+# changed places as she walked.
+static func _plots_in(s: Vector2, y_lo: float, y_hi: float, salt: float, short: float, long: float, gap: float) -> Array:
+	return _plots(y_lo, y_hi, salt, short, long, gap).filter(func(pl: Array) -> bool:
+		return float(pl[1]) > s.x and float(pl[0]) < s.y)
+
+
 # the strip a plot stands on, out from the path on its side
 static func _plot_rect(side: float, y0: float, y1: float, inset: float, depth: float) -> Rect2:
 	if side < 0.0:
@@ -877,9 +885,9 @@ static func _edge_gates(b: ShapeBatch, top: float, bot: float) -> void:
 			_gate_tower(b, _tower_rect(side), side)
 	# plots: the forecourt outside, the plaza inside
 	for side: float in [-1.0, 1.0]:
-		for pl: Array in _plots(maxf(s.x, CORSARI_Y0), minf(GATE_IN - 10.0, s.y), 11.0 + side, 110.0, 150.0, 16.0):
+		for pl: Array in _plots_in(s, CORSARI_Y0, GATE_IN - 10.0, 11.0 + side, 110.0, 150.0, 16.0):
 			_gift_shop(b, side, pl[0], pl[1], pl[2])
-		for pl: Array in _plots(maxf(s.x, GATE_OUT + 30.0), s.y, 13.0 + side, 120.0, 170.0, 40.0):
+		for pl: Array in _plots_in(s, GATE_OUT + 30.0, 820.0, 13.0 + side, 120.0, 170.0, 40.0):
 			_ticket_hall(b, side, pl[0], pl[1], pl[2])
 
 
@@ -997,14 +1005,14 @@ static func _edge_corsari(b: ShapeBatch, top: float, bot: float) -> void:
 		_harbour(b)
 	for side: float in [-1.0, 1.0]:
 		# the back row first, so the front row's shadows fall over it
-		for pl: Array in _plots(s.x, s.y, 21.0 + side, 70.0, 130.0, 4.0):
+		for pl: Array in _plots_in(s, CORSARI_Y1, CORSARI_Y0, 21.0 + side, 70.0, 130.0, 4.0):
 			if side < 0.0 and pl[1] > q.position.y - 10.0 and pl[0] < q.end.y + 10.0:
 				continue
 			var depth := 120.0 + _hk(pl[2], 9.0) * 60.0
 			var br := _plot_rect(side, pl[0], pl[1], 30.0 + 150.0, depth)
 			_cast(b, br, 18.0)
 			_roof(b, br, (_pick(TILES, pl[2], 3.0) as Color).darkened(0.06), _hk(pl[2], 4.0) < 0.5)
-		for pl: Array in _plots(s.x, s.y, 23.0 + side, 76.0, 128.0, 10.0):
+		for pl: Array in _plots_in(s, CORSARI_Y1, CORSARI_Y0, 23.0 + side, 76.0, 128.0, 10.0):
 			if side < 0.0 and pl[1] > q.position.y - 30.0 and pl[0] < q.end.y + 30.0:
 				continue
 			_village_house(b, side, pl[0], pl[1], pl[2])
@@ -1254,7 +1262,7 @@ static func _edge_canyon(b: ShapeBatch, top: float, bot: float) -> void:
 		_mine_station(b)
 	for side: float in [-1.0, 1.0]:
 		var prev := INF
-		for pl: Array in _plots(s.x, s.y, 31.0 + side, 84.0, 130.0, 60.0):
+		for pl: Array in _plots_in(s, CANYON_Y1, CANYON_Y0, 31.0 + side, 84.0, 130.0, 60.0):
 			# a cactus or a cart wheel and barrels in the gap below this plot
 			if prev - pl[1] > 34.0 and prev < INF:
 				var gc := Vector2(PATH_L - 70.0 if side < 0.0 else PATH_R + 70.0, (prev + pl[1]) * 0.5)
@@ -1541,7 +1549,7 @@ static func _edge_selva(b: ShapeBatch, top: float, bot: float) -> void:
 	b.rect(Rect2(PATH_R, s.x, 1740.0 - PATH_R, s.y - s.x), EARTH)
 	var huts: Array = []
 	for side: float in [-1.0, 1.0]:
-		for pl: Array in _plots(s.x, s.y, 41.0 + side, 120.0, 170.0, 140.0):
+		for pl: Array in _plots_in(s, SELVA_Y1, SELVA_Y0, 41.0 + side, 120.0, 170.0, 140.0):
 			var c := Vector2(PATH_L - 110.0 if side < 0.0 else PATH_R + 110.0, (pl[0] + pl[1]) * 0.5)
 			if side > 0.0 and c.y > FLUME_TOP.y - 100.0 and c.y < FLUME_POOL.end.y + 90.0:
 				continue
@@ -1730,7 +1738,7 @@ static func _edge_loop(b: ShapeBatch, top: float, bot: float) -> void:
 	if STATION.end.y > s.x - 60.0 and STATION.position.y < s.y + 60.0:
 		_station(b)
 	for side: float in [-1.0, 1.0]:
-		for pl: Array in _plots(s.x, s.y, 51.0 + side, 96.0, 140.0, 40.0):
+		for pl: Array in _plots_in(s, LOOP_Y1, LOOP_Y0, 51.0 + side, 96.0, 140.0, 40.0):
 			if side > 0.0 and pl[1] > STATION.position.y - 340.0 and pl[0] < STATION.end.y + 30.0:
 				continue
 			if _hk(pl[2], 1.0) < 0.38:

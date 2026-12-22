@@ -21,6 +21,44 @@ const Surfaces := preload("res://world/surfaces.gd")
 # flowerbeds (their edging is a grind rail), the bandstand, the bronze dog on
 # his plinth, and the playground.
 static func _draw_lawns(m: Node2D, vt: float, vb: float) -> void:
+	# what never moves is recorded (main._draw_section), in its place among
+	# what does
+	var top: float = m.GATE_Y - 30.0
+	m._draw_section("beds", [], vt, vb, func(lo: float, hi: float) -> void: _draw_beds(m, maxf(lo, top), hi))
+	var b := ShapeBatch.new()
+	# the playground: a soft red surface, a slide, a pair of swings
+	var pg: Rect2 = LevelBuild.PARK_PLAYGROUND
+	if pg.end.y > vt - 40.0 and pg.position.y < vb + 40.0:
+		playground(m, b, pg)
+	var lk: Rect2 = LevelBuild.PARK_LAKE
+	if lk.end.y > vt - 80.0 and lk.position.y < vb + 80.0:
+		_lake_shore(m, b, lk)
+	if LevelBuild.PARK_SLACK_A.y > vt - 80.0 and LevelBuild.PARK_SLACK_B.y < vb + 80.0:
+		_slackline(m, b)
+	if m.sprinkler != null and Sprinkler.HEAD_POS.y > vt - 180.0 and Sprinkler.HEAD_POS.y < vb + 180.0:
+		_draw_sprinkler(m, b)
+	b.flush(m._wc)
+	m._draw_section("borders", [], vt, vb, func(lo: float, hi: float) -> void: _draw_borders(m, maxf(lo, top), hi))
+	_lawn_people(m, b, vt, vb)
+	if LevelBuild.PARK_KIOSK.y > vt - 120.0 and LevelBuild.PARK_KIOSK.y < vb + 120.0:
+		_kiosk(m, b)
+	var pc: Rect2 = LevelBuild.PARK_PICNIC
+	var fair := LevelBuild.park_lawn_out()
+	if fair and pc.end.y > vt - 40.0 and pc.position.y < vb + 40.0:
+		_picnic(m, b)
+	if fair and LevelBuild.PARK_FRISBEE_B.y < vb + 60.0 and LevelBuild.PARK_FRISBEE_A.y > vt - 60.0:
+		_frisbee(m, b)
+	if LevelBuild.PARK_READER_TREE.y > vt - 120.0 and LevelBuild.PARK_READER_TREE.y < vb + 120.0:
+		_reader(m, b)
+	b.flush(m._wc)
+	m._draw_section("lawn trees", [], vt, vb, func(lo: float, hi: float) -> void:
+		var tb := ShapeBatch.new()
+		_lamps(m, tb, maxf(lo, top), hi)
+		_trees(m, tb, maxf(lo, top), hi)
+		tb.flush(m._wc))
+
+
+static func _draw_beds(m: Node2D, vt: float, vb: float) -> void:
 	var b := ShapeBatch.new()
 	var flower_cols := [Color(0.86, 0.30, 0.34), Color(0.95, 0.78, 0.30), Color(0.62, 0.42, 0.78), Color(0.96, 0.95, 0.92)]
 	for bed: Rect2 in LevelBuild.PARK_BEDS:
@@ -98,36 +136,17 @@ static func _draw_lawns(m: Node2D, vt: float, vb: float) -> void:
 		for bp: Vector2 in m.park_posts:
 			b.circle(bp, 6.0, Color(0.16, 0.17, 0.19))
 			b.circle(bp + Vector2(-1.0, -1.0), 2.2, Color(0.44, 0.46, 0.50))
-	# the playground: a soft red surface, a slide, a pair of swings
-	var pg: Rect2 = LevelBuild.PARK_PLAYGROUND
-	if pg.end.y > vt - 40.0 and pg.position.y < vb + 40.0:
-		playground(m, b, pg)
-	var lk: Rect2 = LevelBuild.PARK_LAKE
-	if lk.end.y > vt - 80.0 and lk.position.y < vb + 80.0:
-		_lake_shore(m, b, lk)
-	if LevelBuild.PARK_SLACK_A.y > vt - 80.0 and LevelBuild.PARK_SLACK_B.y < vb + 80.0:
-		_slackline(m, b)
-	if m.sprinkler != null and Sprinkler.HEAD_POS.y > vt - 180.0 and Sprinkler.HEAD_POS.y < vb + 180.0:
-		_draw_sprinkler(m, b)
+	b.flush(m._wc)
+
+
+static func _draw_borders(m: Node2D, vt: float, vb: float) -> void:
+	var b := ShapeBatch.new()
 	_bike_lane(m, b, vt, vb)
 	_borders(m, b, vt, vb)
 	_shrubs(m, b, vt, vb)
 	_edge_benches(m, b, vt, vb)
 	if LevelBuild.PARK_BOAT_HUT.y > vt - 120.0 and LevelBuild.PARK_BOAT_HUT.y < vb + 120.0:
 		_boat_hut(m, b)
-	_lawn_people(m, b, vt, vb)
-	if LevelBuild.PARK_KIOSK.y > vt - 120.0 and LevelBuild.PARK_KIOSK.y < vb + 120.0:
-		_kiosk(m, b)
-	var pc: Rect2 = LevelBuild.PARK_PICNIC
-	var fair := LevelBuild.park_lawn_out()
-	if fair and pc.end.y > vt - 40.0 and pc.position.y < vb + 40.0:
-		_picnic(m, b)
-	if fair and LevelBuild.PARK_FRISBEE_B.y < vb + 60.0 and LevelBuild.PARK_FRISBEE_A.y > vt - 60.0:
-		_frisbee(m, b)
-	if LevelBuild.PARK_READER_TREE.y > vt - 120.0 and LevelBuild.PARK_READER_TREE.y < vb + 120.0:
-		_reader(m, b)
-	_lamps(m, b, vt, vb)
-	_trees(m, b, vt, vb)
 	b.flush(m._wc)
 
 
@@ -515,7 +534,9 @@ static func draw_wood_layer(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> v
 				b.glow(p, 70.0 + 60.0 * Woods._h(k + i), Color(0.36, 0.48, 0.24, 0.32) if i % 2 == 0 else Color(0.18, 0.32, 0.16, 0.3))
 		ty += tile
 	var step := 56.0
-	var y := maxf(floorf(top / step) * step, float(m.GATE_Y) + 120.0)
+	# rows counted from the gate, the same whatever stretch is asked for
+	var first := float(m.GATE_Y) + 120.0
+	var y := first + maxf(floorf((top - first) / step), 0.0) * step
 	while y < bot - step:
 		var row := int(absf(y) / step)
 		Woods.kept_row(b, "garden", WOOD_W - 10.0 * Woods._h(row * 3), -1.0, y, step, 470.0, row * 2)

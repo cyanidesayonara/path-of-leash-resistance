@@ -21,8 +21,16 @@ extends Node2D
 # and all through the off-leash space. (A water bowl's ripple, read from the
 # clock, now holds still between redraws; it only ever moved on those.)
 
+#
+# Two pictures, one over the other. The space itself is recorded once and kept
+# on the GPU; its furniture (main._draw_park_props) is what a redraw is for.
+# Digging a hole marks the layer dirty every frame, and redrawing the whole
+# space for it cost the browser 20-50 ms of each.
+
 var main: Node2D
 var dirty := true
+var _still: ShapeBatch
+var _still_key := []
 
 
 func setup(m: Node2D) -> void:
@@ -44,6 +52,17 @@ func _draw() -> void:
 		return
 	# through a ShapeBatch: the same pixels in a fraction of the draw calls
 	# (systems/shape_batch.gd)
+	var key := [Game.weather, Game.hour, main.lvl]
+	if _still == null or key != _still_key:
+		_still_key = key
+		_still = ShapeBatch.new()
+		_still.lod = true
+		ShapeBatch.world_lod = true
+		main.draw_freedom_onto(_still)
+		ShapeBatch.world_lod = false
+		_still.freeze()
 	var b := ShapeBatch.new(self)
-	main.draw_freedom_onto(b)
+	b.lod = true
+	_still.append_to(b)
+	main.draw_freedom_props_onto(b)
 	b.flush()

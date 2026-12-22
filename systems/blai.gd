@@ -823,7 +823,8 @@ static func _street_poly(lo: float, hi: float) -> PackedVector2Array:
 		right.append(Vector2(e.y, y))
 		if y <= lo:
 			break
-		y = maxf(lo, y - 30.0 if (y < PL_Y0 + PL_RAMP + 30.0 and y > PL_Y1 - PL_RAMP - 30.0) else y - 400.0)
+		# corners on a grid of the walk's own, or they moved with the view
+		y = maxf(lo, (ceilf(y / 30.0) - 1.0) * 30.0)
 	right.reverse()
 	left.append_array(right)
 	return left
@@ -872,7 +873,7 @@ static func _ground(m: Node2D, wc: ShapeBatch, lo: float, hi: float) -> void:
 	wc.rect(Rect2(gr - 2.0, lo, 4.0, hi - lo), SLAB_JOINT)
 	wc.rect(Rect2(CX - 9.0, lo, 18.0, hi - lo), RIGOLA)
 	var ry := floorf(lo / 12.0) * 12.0
-	var ri := 0
+	var ri := posmod(int(ry / 12.0), 2)
 	while ry < hi:
 		wc.rect(Rect2(CX - 8.0 + (0.0 if ri % 2 == 0 else 4.5), ry + 1.0, 7.0, 10.0), RIGOLA_SETT)
 		wc.rect(Rect2(CX + 1.0 + (0.0 if ri % 2 == 0 else -4.5), ry + 1.0, 7.0, 10.0), RIGOLA_SETT)
