@@ -399,6 +399,9 @@ func _run() -> void:
 	var ce: Vector2 = m.walk_edges(dp.y)
 	m.dog.global_position = dp + Vector2(30.0 if dp.x < (ce.x + ce.y) * 0.5 else -30.0, 0.0)
 	m.dog.velocity = Vector2.ZERO
+	# she sits by herself: the pair were put far apart above, with no frame run
+	# since to say the leash is not hauling her
+	m.dog.dragged = false
 	m.human.patience = 0.8
 	var eaten0: int = m.kebabs_eaten
 	for i in range(int((B.BEG_T + 0.2) / DT)):
