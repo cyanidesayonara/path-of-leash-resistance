@@ -472,18 +472,22 @@ static func _belt(b: ShapeBatch, a: Vector2, c: Vector2) -> void:
 static func _officer(b: ShapeBatch, pos: Vector2, skin: Color, vest: bool, whistling: bool, t: float) -> void:
 	Look.person(b, pos, HIVIS_YELLOW if vest else UNIFORM_NAVY, skin, skin, Color(0.16, 0.12, 0.10), "short",
 		[Vector2(-8.0, 22.0), Vector2(8.0, 22.0)], "pilot", UNIFORM_NAVY.lightened(0.06), Color(0.96, 0.82, 0.30), _uniform.bind(vest), UNIFORM_NAVY)
-	# the mirrored glasses catching the light, out from under the peak
-	for s: float in [-1.0, 1.0]:
-		var g := pos + Vector2(s * 4.8, 25.2)
-		b.ellipse(g, 4.6, 2.9, Form.INK)
-		b.ellipse(g, 3.6, 2.0, Color(0.46, 0.72, 0.90))
-		b.line(g + Vector2(-2.2, 0.4), g + Vector2(0.6, -1.0), Color(1, 1, 1, 0.9), 1.1)
+	b.rigid(hash("mirrored glasses"), pos + Vector2(0.0, 25.2), Vector2.DOWN, _build_glasses, true)
 	if whistling:
 		var puff := fposmod(t * 3.0, 1.0)
 		Things.ball(b, pos + Vector2(0.0, 30.0), 3.2, Color(0.86, 0.88, 0.92), 0.4, 1.0)
 		for i in range(3):
 			var d := Vector2.from_angle(PI * 0.5 + (float(i) - 1.0) * 0.55)
 			b.line(pos + Vector2(0.0, 30.0) + d * (7.0 + puff * 8.0), pos + Vector2(0.0, 30.0) + d * (14.0 + puff * 14.0), Color(1.0, 1.0, 1.0, 1.0 - puff), 2.2)
+
+
+static func _build_glasses(b: ShapeBatch, _fwd: Vector2) -> void:
+	# the mirrored glasses catching the light, out from under the peak
+	for s: float in [-1.0, 1.0]:
+		var g := Vector2(s * 4.8, 0.0)
+		b.ellipse(g, 4.6, 2.9, Form.INK)
+		b.ellipse(g, 3.6, 2.0, Color(0.46, 0.72, 0.90))
+		b.line(g + Vector2(-2.2, 0.4), g + Vector2(0.6, -1.0), Color(1, 1, 1, 0.9), 1.1)
 
 
 static func _uniform(f: Object, vest: bool) -> void:
@@ -511,25 +515,8 @@ static func _item(b: ShapeBatch, at: Vector2, item: String, seed: float, t: floa
 			# the airline crate, its open front toward you: the cobalt tray's
 			# rim round the off-white shell, vent holes, the dark inside, and
 			# the wire door flapping open off its hinge like a jaw
-			var r := Rect2(at.x - 28.0, at.y - 4.0, 56.0, 46.0)
-			b.rect(Rect2(r.position + Vector2(4.0, 6.0), r.size), Color(0.04, 0.05, 0.08, 0.24))
-			b.rect(r.grow(1.5), Color(0.08, 0.08, 0.10))
-			b.rect(r, CRATE_TRAY)
-			b.rect(r.grow(-4.0), CRATE_TOP)
-			b.rect(Rect2(r.position.x + 4.0, r.position.y + 4.0, r.size.x - 8.0, 3.0), Color(1.0, 1.0, 1.0, 0.5))
-			b.rect(Rect2(r.position.x + 4.0, r.end.y - 22.0, r.size.x - 8.0, 2.0), CRATE_TOP_SHADE)
-			# the wing nuts round the seam
-			for k in range(4):
-				var wn := Vector2(r.position.x + 6.0 + float(k) * 14.6, r.position.y + 2.0)
-				b.circle(wn, 2.2, CRATE_WIRE)
-			# vent holes in two rows
-			for row in range(2):
-				for k in range(5):
-					b.rect(Rect2(r.position.x + 9.0 + float(k) * 8.4, r.position.y + 9.0 + float(row) * 5.0, 5.0, 2.4), CRATE_TRAY_DK)
-			# the open front, dark inside
-			var mouth := Rect2(r.position.x + 6.0, r.end.y - 19.0, r.size.x - 12.0, 17.0)
-			b.rect(mouth.grow(1.5), CRATE_TRAY_DK)
-			b.rect(mouth, CRATE_THROAT)
+			b.rigid(hash("the crate"), at, Vector2.DOWN, _build_crate, true)
+			var mouth := Rect2(at.x - 22.0, at.y + 23.0, 44.0, 17.0)
 			# the wire door off its bottom hinge, flapping: a frame and bars
 			var sw := 0.55 + 0.45 * absf(sin(t * 5.0 + seed))
 			var drop := 6.0 + 22.0 * sw
@@ -545,47 +532,31 @@ static func _item(b: ShapeBatch, at: Vector2, item: String, seed: float, t: floa
 			for k in range(1, 7):
 				var f := float(k) / 7.0
 				b.line(d0.lerp(d1, f), e0.lerp(e1, f), Color(CRATE_WIRE, 0.85), 1.4)
-			# the LIVE ANIMAL sticker
-			b.rect(Rect2(r.position.x + 18.0, r.position.y + 20.0, 20.0, 8.0), BEACON_AMBER)
-			b.rect(Rect2(r.position.x + 22.0, r.position.y + 23.0, 12.0, 2.0), Color(0.10, 0.10, 0.12))
 		"wand":
 			# the detector wand, sweeping, bleeping red
 			var ax := Vector2.from_angle(PI * 0.5 + sin(t * 6.0 + seed) * 0.6)
 			var tip := at + ax * 44.0
-			Things.rod(b, at - ax * 4.0, at + ax * 16.0, 6.5, Color(0.17, 0.17, 0.20), 1.0)
-			Things.turned(b, at + ax * 29.0, ax, [[-14.0, 4.0], [-9.0, 5.6], [10.0, 5.6], [14.0, 4.6]], Color(0.20, 0.20, 0.24), 0.26, 1.1)
-			Things.turned(b, at + ax * 28.0, ax, [[-10.0, 2.4], [9.0, 2.4]], BEACON_AMBER, 0.3, 0.0)
+			b.rigid(hash("the wand"), at, ax, _build_wand, true)
 			var bl := fposmod(t * 2.5 + seed * 0.3, 1.0)
 			b.glow(tip, 14.0 + bl * 12.0, Color(0.98, 0.20, 0.16, 0.60 * (1.0 - bl)), 0.2)
-			Things.ball(b, tip, 4.6, Color(0.98, 0.24, 0.18), 0.4, 1.0)
+			b.circle(tip, 5.6, Form.INK)
+			b.circle(tip, 4.6, Color(0.92, 0.16, 0.13))
+			b.circle(tip + Vector2(-1.0, -1.2), 2.2, Color(1.0, 0.55, 0.45))
 		"megaphone":
 			# a loudhailer, and what it is saying
-			Things.box(b, at + Vector2(0.0, -4.0), Vector2.RIGHT, 12.0, 9.0, Color(0.24, 0.25, 0.30))
-			Things.turned(b, at, Vector2.DOWN, [[0.0, 6.0], [8.0, 8.0], [20.0, 13.0], [30.0, 19.0]], Color(0.94, 0.95, 0.97), 0.2, 1.1)
-			b.polygon(Things.oval(at + Vector2(0.0, 33.0), Vector2(6.6, 21.6), Vector2.DOWN, 22), Form.INK)
-			Form.lump(b, at + Vector2(0.0, 33.0), Vector2(5.6, 20.6), Vector2.DOWN, Color(0.88, 0.22, 0.19), Color(0.80, 0.16, 0.15), 0.2, 0.3)
-			b.polygon(Things.oval(at + Vector2(0.0, 34.2), Vector2(3.0, 15.0), Vector2.DOWN, 18), Color(0.20, 0.07, 0.08))
+			b.rigid(hash("the megaphone"), at, Vector2.DOWN, _build_megaphone, true)
 			var ph := fposmod(t * 2.2 + seed * 0.4, 1.0)
 			for k in range(3):
 				var f := fposmod(ph + float(k) / 3.0, 1.0)
 				b.arc(at + Vector2(0.0, 14.0), 34.0 + f * 40.0, PI * 0.5 - 0.42, PI * 0.5 + 0.42, 10, Color(1.0, 1.0, 1.0, 0.85 * (1.0 - f)), 2.6)
 		"whistle":
 			# one hand up flat: STOP. The other points at you.
-			var glove := Color(0.96, 0.96, 0.94)
-			for k in range(4):
-				var fx := at + Vector2(-15.4 + float(k) * 4.4, 13.0)
-				Things.rod(b, fx, fx + Vector2(float(k) - 1.5, 13.0 - absf(float(k) - 1.6) * 1.8), 4.0, glove, 1.0)
-			Things.rod(b, at + Vector2(-3.0, 11.0), at + Vector2(3.0, 16.0), 4.0, glove, 1.0)
-			Form.lump(b, at + Vector2(-9.0, 10.0), Vector2(8.4, 8.6), Vector2.DOWN, glove, glove.darkened(0.08), 0.1, 0.3)
-			Things.rod(b, at + Vector2(10.0, 8.0), at + Vector2(12.0, 28.0), 4.2, glove, 1.0)
-			Things.ball(b, at + Vector2(9.0, 5.0), 6.6, glove, 0.1, 1.0)
+			b.rigid(hash("the stop hand"), at, Vector2.DOWN, _build_stop, true)
 		"net":
 			var hoop := at + Vector2(sin(t * 6.0 + seed) * 12.0, 54.0)
 			b.circle(hoop + Vector2(4.0, 6.0), 26.0, Color(0.04, 0.05, 0.08, 0.18))
 			Things.rod(b, at - (hoop - at).normalized() * 6.0, hoop + (at - hoop).normalized() * 24.0, 5.0, Color(0.58, 0.41, 0.25), 1.0)
-			b.circle(hoop, 23.0, Color(0.92, 0.94, 0.90, 0.24))
-			Look.mesh(b, hoop, Vector2(23.0, 23.0), 0.0, Color(1.0, 1.0, 1.0, 0.85))
-			Look.hoop(b, hoop, Vector2(24.0, 24.0), 4.0, Color(0.58, 0.41, 0.25))
+			b.rigid(hash("the officers' net"), hoop, Vector2.DOWN, _build_net, true)
 
 
 static func _ell(b: ShapeBatch, at: Vector2, r: Vector2, col: Color) -> void:
@@ -637,3 +608,64 @@ static func _snag_perfume(b: ShapeBatch, o: Vector2, w: float, t: float, k: floa
 	for i in range(5):
 		var d := Vector2.from_angle(PI * 0.5 + (float(i) - 2.0) * 0.3)
 		b.line(who + d * (20.0 + sn * 16.0), who + d * (30.0 + sn * 34.0), Color(1.0, 1.0, 1.0, 0.9 * (1.0 - sn)), 2.4)
+
+
+static func _build_crate(b: ShapeBatch, _fwd: Vector2) -> void:
+	var at := Vector2.ZERO
+	var r := Rect2(at.x - 28.0, at.y - 4.0, 56.0, 46.0)
+	b.rect(Rect2(r.position + Vector2(4.0, 6.0), r.size), Color(0.04, 0.05, 0.08, 0.24))
+	b.rect(r.grow(1.5), Color(0.08, 0.08, 0.10))
+	b.rect(r, CRATE_TRAY)
+	b.rect(r.grow(-4.0), CRATE_TOP)
+	b.rect(Rect2(r.position.x + 4.0, r.position.y + 4.0, r.size.x - 8.0, 3.0), Color(1.0, 1.0, 1.0, 0.5))
+	b.rect(Rect2(r.position.x + 4.0, r.end.y - 22.0, r.size.x - 8.0, 2.0), CRATE_TOP_SHADE)
+	# the wing nuts round the seam
+	for k in range(4):
+		var wn := Vector2(r.position.x + 6.0 + float(k) * 14.6, r.position.y + 2.0)
+		b.circle(wn, 2.2, CRATE_WIRE)
+	# vent holes in two rows
+	for row in range(2):
+		for k in range(5):
+			b.rect(Rect2(r.position.x + 9.0 + float(k) * 8.4, r.position.y + 9.0 + float(row) * 5.0, 5.0, 2.4), CRATE_TRAY_DK)
+	# the open front, dark inside
+	var mouth := Rect2(r.position.x + 6.0, r.end.y - 19.0, r.size.x - 12.0, 17.0)
+	b.rect(mouth.grow(1.5), CRATE_TRAY_DK)
+	b.rect(mouth, CRATE_THROAT)
+	# the LIVE ANIMAL sticker
+	b.rect(Rect2(r.position.x + 18.0, r.position.y + 20.0, 20.0, 8.0), BEACON_AMBER)
+	b.rect(Rect2(r.position.x + 22.0, r.position.y + 23.0, 12.0, 2.0), Color(0.10, 0.10, 0.12))
+
+
+static func _build_wand(b: ShapeBatch, ax: Vector2) -> void:
+	var at := Vector2.ZERO
+	Things.rod(b, at - ax * 4.0, at + ax * 16.0, 6.5, Color(0.17, 0.17, 0.20), 1.0)
+	Things.turned(b, at + ax * 29.0, ax, [[-14.0, 4.0], [-9.0, 5.6], [10.0, 5.6], [14.0, 4.6]], Color(0.20, 0.20, 0.24), 0.26, 1.1)
+	Things.turned(b, at + ax * 28.0, ax, [[-10.0, 2.4], [9.0, 2.4]], BEACON_AMBER, 0.3, 0.0)
+
+
+static func _build_megaphone(b: ShapeBatch, _fwd: Vector2) -> void:
+	var at := Vector2.ZERO
+	Things.box(b, at + Vector2(0.0, -4.0), Vector2.RIGHT, 12.0, 9.0, Color(0.24, 0.25, 0.30))
+	Things.turned(b, at, Vector2.DOWN, [[0.0, 6.0], [8.0, 8.0], [20.0, 13.0], [30.0, 19.0]], Color(0.94, 0.95, 0.97), 0.2, 1.1)
+	b.polygon(Things.oval(at + Vector2(0.0, 33.0), Vector2(6.6, 21.6), Vector2.DOWN, 22), Form.INK)
+	Form.lump(b, at + Vector2(0.0, 33.0), Vector2(5.6, 20.6), Vector2.DOWN, Color(0.88, 0.22, 0.19), Color(0.80, 0.16, 0.15), 0.2, 0.3)
+	b.polygon(Things.oval(at + Vector2(0.0, 34.2), Vector2(3.0, 15.0), Vector2.DOWN, 18), Color(0.20, 0.07, 0.08))
+
+
+static func _build_stop(b: ShapeBatch, _fwd: Vector2) -> void:
+	var at := Vector2.ZERO
+	var glove := Color(0.96, 0.96, 0.94)
+	for k in range(4):
+		var fx := at + Vector2(-15.4 + float(k) * 4.4, 13.0)
+		Things.rod(b, fx, fx + Vector2(float(k) - 1.5, 13.0 - absf(float(k) - 1.6) * 1.8), 4.0, glove, 1.0)
+	Things.rod(b, at + Vector2(-3.0, 11.0), at + Vector2(3.0, 16.0), 4.0, glove, 1.0)
+	Form.lump(b, at + Vector2(-9.0, 10.0), Vector2(8.4, 8.6), Vector2.DOWN, glove, glove.darkened(0.08), 0.1, 0.3)
+	Things.rod(b, at + Vector2(10.0, 8.0), at + Vector2(12.0, 28.0), 4.2, glove, 1.0)
+	Things.ball(b, at + Vector2(9.0, 5.0), 6.6, glove, 0.1, 1.0)
+
+
+static func _build_net(b: ShapeBatch, _fwd: Vector2) -> void:
+	var hoop := Vector2.ZERO
+	b.circle(hoop, 23.0, Color(0.92, 0.94, 0.90, 0.24))
+	Look.mesh(b, hoop, Vector2(23.0, 23.0), 0.0, Color(1.0, 1.0, 1.0, 0.85))
+	Look.hoop(b, hoop, Vector2(24.0, 24.0), 4.0, Color(0.58, 0.41, 0.25))

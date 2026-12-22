@@ -37,6 +37,7 @@ const DEVIL_REACH := 36.0
 const FIRELIGHT := Color(1.0, 0.56, 0.18)
 const FIRE_POOL := 90.0         # the fork and its fountain, ahead of the body
 const DEVIL_BACK := 62.0
+const DRAC_POSES := 48             # how finely his sway is cut: each is drawn once
 const DRAGON := 3                 # the middle of the line
 const HELD_LINES := ["Make way!", "Mind the sparks!", "Coming through!", "Out of the road!"]
 const Squad := preload("res://systems/chase_squad.gd")
@@ -207,66 +208,13 @@ func _draw() -> void:
 	# skirt, the scaled body with its ridge, wings out and beating, the horned
 	# head low with a red eye under a scowl and its jaws spraying sparks
 	var ink := Form.INK
-	var scale := DRAGON_GREEN.lightened(0.04)
-	var deep := DRAGON_GREEN.darkened(0.42)
-	var flap := sin(t * 5.0) * 0.3
-	for s: float in [-1.0, 1.0]:
-		var root := c + Vector2(s * 16.0, -92.0)
-		var tips: Array[Vector2] = []
-		for k in range(4):
-			var a := (PI if s < 0.0 else 0.0) + s * (-1.0 + float(k) * 0.46 + flap)
-			tips.append(root + Vector2.from_angle(a) * (70.0 - float(k) * 7.0))
-		# the skin, hung in scallops between the fingers
-		var wing := PackedVector2Array([root])
-		var tone := PackedColorArray([deep])
-		for k in range(4):
-			wing.append(tips[k])
-			tone.append(scale.lightened(0.10) if s < 0.0 else scale.darkened(0.12))
-			if k < 3:
-				wing.append(tips[k].lerp(tips[k + 1], 0.5).lerp(root, 0.26))
-				tone.append(deep.lightened(0.10))
-		for grown: PackedVector2Array in Geometry2D.offset_polygon(wing, 2.2):
-			b.polygon(grown, ink)
-		b.shaded(wing, tone)
-		for k in range(4):
-			var bone := [[root, 3.4, DRAGON_BELLY, DRAGON_BELLY], [tips[k], 0.8, DRAGON_BELLY, DRAGON_BELLY]]
-			Form.outline(b, bone, 1.0)
-			Form.tube(b, bone, 0.2, 0.4)
-	# the body of him: one long scaled tube on hoops, swaying as they run, the
-	# bearers' feet out from under the skirt
-	var spine: Array = []
-	for k in range(7):
-		var sy := -166.0 + float(k) * 22.0
-		var at := c + Vector2(sin(t * 3.0 - float(k) * 0.8) * 7.0, sy)
-		spine.append([at, [1.5, 10.0, 17.0, 22.0, 25.0, 25.0, 18.0][k], scale, deep])
-		if k > 0:
-			b.glow(at + Vector2(7.0, 9.0), 40.0, Color(SHADOW, 0.26), 0.4)
-	for k in range(1, 6):
-		var row: Array = spine[k]
-		for s: float in [-1.0, 1.0]:
-			var step := sin(t * 11.0 + float(k) * 1.9 + s * PI * 0.5) * 5.0
-			b.capsule((row[0] as Vector2) + Vector2(s * (float(row[1]) - 1.0), step - 4.0), (row[0] as Vector2) + Vector2(s * (float(row[1]) + 1.5), step + 4.0), 4.2, ink)
-	var body := Form.smooth(spine, 4)
-	Form.outline(b, body, 2.4)
-	Form.tube(b, body, 0.20, 0.5)
-	# its scales, a row to every hoop, and the ridge down the back
-	for i in range(3, body.size() - 5, 2):
-		var row: Array = body[i]
-		var r: float = row[1]
-		for q in range(5):
-			var u := (float(q) - 2.0 + (0.5 if i % 4 == 1 else 0.0)) / 3.1
-			b.arc((row[0] as Vector2) + Vector2(u * r, -3.0), r * 0.20, 0.35, PI - 0.35, 5, Color(deep, 0.75), 1.4)
-	for i in range(2, body.size() - 4, 3):
-		var at: Vector2 = body[i][0]
-		var h := 6.0 + float(body[i][1]) * 0.36
-		Things.card(b, PackedVector2Array([at + Vector2(-5.0, h * 0.4), at + Vector2(0.0, -h * 0.8), at + Vector2(5.0, h * 0.4)]), DRAGON_BELLY, 1.4)
+	var pose := posmod(roundi(t * 3.0 / TAU * float(DRAC_POSES)), DRAC_POSES)
+	b.rigid(hash(["the drac", pose]), c, Vector2.DOWN, _build_drac.bind(TAU * float(pose) / float(DRAC_POSES)), true)
 	var head := c + Vector2(sin(t * 3.0 + 0.8) * 5.0, -34.0)
 	b.glow(head + Vector2(6.0, 9.0), 46.0, Color(SHADOW, 0.34), 0.45)
 	var gape := 0.5 + 0.5 * sin(t * 6.0)
 	# the lower jaw and the dark of the mouth, a tongue in it
-	b.polygon(Things.oval(head + Vector2(0.0, 26.0 + gape * 3.0), Vector2(12.0, 14.5), Vector2.DOWN, 16), ink)
-	Form.lump(b, head + Vector2(0.0, 26.0 + gape * 3.0), Vector2(10.4, 12.8), Vector2.DOWN, Color(0.58, 0.10, 0.10), Color(0.34, 0.04, 0.06), 0.1, 0.4)
-	Form.lump(b, head + Vector2(0.0, 29.0 + gape * 4.0), Vector2(6.0, 5.0), Vector2.DOWN, Color(0.90, 0.36, 0.34), Color(0.80, 0.24, 0.26), 0.2, 0.3)
+	b.rigid(hash("drac's jaw"), head + Vector2(0.0, 26.0 + gape * 3.0), Vector2.DOWN, _build_jaw, true)
 	b.rigid(hash("drac's head"), head, Vector2.DOWN, _build_head)
 	# the sparks out of the jaws, sprayed down the street ahead
 	b.glow(head + Vector2(0.0, 36.0), 30.0, _lit(Color(1.0, 0.70, 0.25, 0.6)), 0.3)
@@ -292,10 +240,7 @@ func _draw() -> void:
 		b.glow(dp + Vector2(6.0, 8.0), 32.0, Color(SHADOW, 0.34), 0.4)
 		# the fork, out ahead, and its fountain
 		var mace := dp + Vector2(-signf(u) * 7.0, 42.0)
-		var side := (mace - dp).normalized().orthogonal()
-		Things.rod(b, dp + Vector2(0.0, -4.0), mace, 3.4, DRUM_WOOD, 1.0)
-		for e: float in [-1.0, 1.0]:
-			Things.rod(b, mace, mace + side * e * 7.0 + (mace - dp).normalized() * 8.0, 2.4, Color(0.40, 0.38, 0.40), 1.0)
+		b.rigid(hash("a devil's fork"), mace, (mace - dp).normalized(), _build_fork, true)
 		for e: float in [-1.0, 1.0]:
 			var foot := sin(t * 12.0 + float(i) * 1.3 + e * PI * 0.5) * 6.0
 			b.capsule(dp + Vector2(e * 8.0, 8.0), dp + Vector2(e * 8.5, 13.0 + foot), 5.0, ink)
@@ -382,3 +327,74 @@ static func _build_horns(b: ShapeBatch, _fwd: Vector2) -> void:
 		Form.tube(b, horn, 0.28, 0.42)
 	b.polygon(Things.oval(Vector2(0.0, 8.6), Vector2(4.6, 9.0), Vector2.DOWN), Form.INK)
 	Look.glare(b, Vector2(0.0, 8.4), 9.6, 2.7, SPARK_YELLOW)
+
+
+# his wings and the length of him, `sway_t` through one sway (0 to TAU)
+static func _build_drac(b: ShapeBatch, _fwd: Vector2, sway_t: float) -> void:
+	var c := Vector2.ZERO
+	var ink := Form.INK
+	var scale := DRAGON_GREEN.lightened(0.04)
+	var deep := DRAGON_GREEN.darkened(0.42)
+	var flap := sin(sway_t * 2.0) * 0.3
+	for s: float in [-1.0, 1.0]:
+		var root := c + Vector2(s * 16.0, -92.0)
+		var tips: Array[Vector2] = []
+		for k in range(4):
+			var a := (PI if s < 0.0 else 0.0) + s * (-1.0 + float(k) * 0.46 + flap)
+			tips.append(root + Vector2.from_angle(a) * (70.0 - float(k) * 7.0))
+		# the skin, hung in scallops between the fingers
+		var wing := PackedVector2Array([root])
+		var tone := PackedColorArray([deep])
+		for k in range(4):
+			wing.append(tips[k])
+			tone.append(scale.lightened(0.10) if s < 0.0 else scale.darkened(0.12))
+			if k < 3:
+				wing.append(tips[k].lerp(tips[k + 1], 0.5).lerp(root, 0.26))
+				tone.append(deep.lightened(0.10))
+		for grown: PackedVector2Array in Geometry2D.offset_polygon(wing, 2.2):
+			b.polygon(grown, ink)
+		b.shaded(wing, tone)
+		for k in range(4):
+			var bone := [[root, 3.4, DRAGON_BELLY, DRAGON_BELLY], [tips[k], 0.8, DRAGON_BELLY, DRAGON_BELLY]]
+			Form.outline(b, bone, 1.0)
+			Form.tube(b, bone, 0.2, 0.4)
+	# the body of him: one long scaled tube on hoops, swaying as they run, the
+	# bearers' feet out from under the skirt
+	var spine: Array = []
+	for k in range(7):
+		var sy := -166.0 + float(k) * 22.0
+		var at := c + Vector2(sin(sway_t - float(k) * 0.8) * 7.0, sy)
+		spine.append([at, [1.5, 10.0, 17.0, 22.0, 25.0, 25.0, 18.0][k], scale, deep])
+		if k > 0:
+			b.glow(at + Vector2(7.0, 9.0), 40.0, Color(SHADOW, 0.26), 0.4)
+	for k in range(1, 6):
+		var row: Array = spine[k]
+		for s: float in [-1.0, 1.0]:
+			var step := sin(sway_t * 4.0 + float(k) * 1.9 + s * PI * 0.5) * 5.0
+			b.capsule((row[0] as Vector2) + Vector2(s * (float(row[1]) - 1.0), step - 4.0), (row[0] as Vector2) + Vector2(s * (float(row[1]) + 1.5), step + 4.0), 4.2, ink)
+	var body := Form.smooth(spine, 4)
+	Form.outline(b, body, 2.4)
+	Form.tube(b, body, 0.20, 0.5)
+	# its scales, a row to every hoop, and the ridge down the back
+	for i in range(3, body.size() - 5, 2):
+		var row: Array = body[i]
+		var r: float = row[1]
+		for q in range(5):
+			var u := (float(q) - 2.0 + (0.5 if i % 4 == 1 else 0.0)) / 3.1
+			b.arc((row[0] as Vector2) + Vector2(u * r, -3.0), r * 0.20, 0.35, PI - 0.35, 5, Color(deep, 0.75), 1.4)
+	for i in range(2, body.size() - 4, 3):
+		var at: Vector2 = body[i][0]
+		var h := 6.0 + float(body[i][1]) * 0.36
+		Things.card(b, PackedVector2Array([at + Vector2(-5.0, h * 0.4), at + Vector2(0.0, -h * 0.8), at + Vector2(5.0, h * 0.4)]), DRAGON_BELLY, 1.4)
+
+
+static func _build_jaw(b: ShapeBatch, _fwd: Vector2) -> void:
+	b.polygon(Things.oval(Vector2.ZERO, Vector2(12.0, 14.5), Vector2.DOWN, 16), Form.INK)
+	Form.lump(b, Vector2.ZERO, Vector2(10.4, 12.8), Vector2.DOWN, Color(0.58, 0.10, 0.10), Color(0.34, 0.04, 0.06), 0.1, 0.4)
+	Form.lump(b, Vector2(0.0, 3.4), Vector2(6.0, 5.0), Vector2.DOWN, Color(0.90, 0.36, 0.34), Color(0.80, 0.24, 0.26), 0.2, 0.3)
+
+
+static func _build_fork(b: ShapeBatch, fwd: Vector2) -> void:
+	Things.rod(b, -fwd * 46.0, Vector2.ZERO, 3.4, DRUM_WOOD, 1.0)
+	for e: float in [-1.0, 1.0]:
+		Things.rod(b, Vector2.ZERO, Vector2.ZERO + fwd.orthogonal() * e * 7.0 + fwd * 8.0, 2.4, Color(0.40, 0.38, 0.40), 1.0)

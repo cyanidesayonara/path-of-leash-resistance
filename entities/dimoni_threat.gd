@@ -377,43 +377,14 @@ static func paint_float(b: ShapeBatch, c: Vector2, w: float, t: float, burning: 
 	for sx: float in [-1.0, 1.0]:
 		for wy: float in [-FLOAT_DEPTH + 40.0, -36.0]:
 			var wc := c + Vector2(sx * (w + 2.0), wy)
-			var rim := WHEEL.lightened(0.10)
-			Things.turned(b, wc, Vector2.DOWN, [[-22.0, 10.0], [-16.0, 11.5], [16.0, 11.5], [22.0, 10.0]], rim, 0.24, 2.0)
+			b.rigid(hash("float wheel"), wc, Vector2.DOWN, _build_wheel, true)
 			var spin := fposmod(t * 3.2, 1.0)
 			for q in range(3):
 				var y := -20.0 + fposmod(spin + float(q) / 3.0, 1.0) * 40.0
 				b.line(wc + Vector2(-9.0, y), wc + Vector2(9.0, y), Color(0.44, 0.42, 0.40), 2.6)
 	# the deck: planks with their grain, on a dark frame, and a painted skirt
 	# with a gold fringe
-	var deck := Rect2(c.x - w, c.y - FLOAT_DEPTH, w * 2.0, FLOAT_DEPTH - 8.0)
-	b.rect(deck.grow(2.4), Form.INK)
-	Things.box(b, deck.get_center(), Vector2.RIGHT, deck.size.x, deck.size.y, DECK_DARK.lightened(0.08), 5.0, 0.0)
-	var n := int(w * 2.0 / 18.0)
-	for i in range(n):
-		var px := c.x - w + 9.0 + (float(i) + 0.5) * (w * 2.0 - 18.0) / float(n)
-		var h := fposmod(sin(float(i) * 5.7) * 91.7, 1.0)
-		var tone := DECK.darkened(0.16 * h) if i % 2 == 0 else DECK.lightened(0.07 * h)
-		var y0 := c.y - FLOAT_DEPTH + 8.0
-		var y1 := c.y - 16.0
-		b.rect(Rect2(px - 7.6, y0, 15.2, y1 - y0), tone)
-		b.line(Vector2(px - 7.0, y0), Vector2(px - 7.0, y1), tone.lightened(0.14), 1.0)
-		b.line(Vector2(px + 2.0 - h * 5.0, lerpf(y0, y1, h * 0.4)), Vector2(px + 2.0 - h * 5.0, lerpf(y0, y1, 0.5 + h * 0.4)), tone.darkened(0.22), 1.0)
-		for y: float in [y0 + 6.0, y1 - 8.0]:
-			b.circle(Vector2(px, y), 1.4, DECK_DARK.darkened(0.3))
-	b.rect(Rect2(c.x - w - 2.0, c.y - 20.0, w * 2.0 + 4.0, 18.0), Form.INK)
-	var folds := int(w / 14.0)
-	for i in range(folds):
-		# the cloth hangs in swags, each lit on the side toward the light
-		var x0 := c.x - w + float(i) * w * 2.0 / float(folds)
-		var x1 := x0 + w * 2.0 / float(folds)
-		b.shaded(PackedVector2Array([Vector2(x0, c.y - 18.0), Vector2(x1, c.y - 18.0), Vector2(x1, c.y - 5.0), Vector2(x0, c.y - 5.0)]),
-			PackedColorArray([SKIRT.lightened(0.14), SKIRT.darkened(0.34), SKIRT.darkened(0.24), SKIRT.lightened(0.22)]))
-	for i in range(int(w * 2.0 / 14.0)):
-		var at := Vector2(c.x - w + 7.0 + float(i) * 14.0, c.y - 2.0)
-		b.circle(at, 5.0, Form.INK)
-		b.circle(at, 3.8, SKIRT_GOLD.darkened(0.16))
-		b.circle(at + Vector2(-0.8, -1.0), 2.2, SKIRT_GOLD.lightened(0.24))
-	b.line(Vector2(c.x - w, c.y - 8.0), Vector2(c.x + w, c.y - 8.0), SKIRT_GOLD, 1.8)
+	b.rigid(hash(["float deck", w]), c, Vector2.DOWN, _build_deck.bind(w))
 	# flames licking up all round the deck's edge: each a tongue in layers,
 	# deep orange out to a white-hot core, flickering, and embers rising off
 	# them into the night
@@ -462,20 +433,12 @@ func _ring(b: ShapeBatch, at: Vector2, k: float) -> void:
 static func _dimoni(b: ShapeBatch, at: Vector2, t: float) -> void:
 	var bob := sin(t * 2.0) * 2.0
 	b.rigid(hash("the dimoni's seat"), at, Vector2.DOWN, _build_seat)
-	var up := Vector2(0.0, bob)
-	# the left arm on the throne, claws over its end; the right one up with
-	# the fork
-	_limb(b, [[at + Vector2(-44.0, -20.0) + up, 17.0], [at + Vector2(-60.0, 2.0), 12.5], [at + Vector2(-57.0, 24.0), 9.0]])
-	for k in range(4):
-		var root := at + Vector2(-65.0 + float(k) * 5.2, 27.0)
-		_limb(b, [[root, 3.4], [root + Vector2(0.0, 9.0), 2.8]])
-		Form.lock(b, root + Vector2(0.0, 9.0), Vector2.DOWN, 7.0, 4.0, DEVIL_BLACK)
+	var nod := roundi(bob * 2.0)
+	b.rigid(hash(["dimoni left arm", nod]), at, Vector2.DOWN, _build_left_arm.bind(float(nod) * 0.5), true)
 	var hand := at + Vector2(54.0, -46.0 + bob)
 	var tip := hand + Vector2(0.0, -46.0)
-	Things.rod(b, hand + Vector2(0.0, 40.0), tip, 5.4, FORK.lightened(0.12), 1.4)
-	Things.rod(b, tip + Vector2(-13.0, 0.0), tip + Vector2(13.0, 0.0), 4.6, FORK.lightened(0.12), 1.4)
+	b.rigid(hash("dimoni fork"), tip, Vector2.DOWN, _build_fork, true)
 	for px: float in [-12.0, 0.0, 12.0]:
-		Things.rod(b, tip + Vector2(px, 0.0), tip + Vector2(px, -18.0), 4.0, FORK.lightened(0.2), 1.4)
 		# a firework on each prong, fizzing
 		var spray := fposmod(t * 3.0 + px * 0.05, 1.0)
 		b.glow(tip + Vector2(px, -20.0), 26.0, Color(FLAME, 0.55 * (1.0 - spray * 0.6)), 0.2)
@@ -484,9 +447,7 @@ static func _dimoni(b: ShapeBatch, at: Vector2, t: float) -> void:
 			var d := Vector2.from_angle(a)
 			var q := tip + Vector2(px, -18.0) + d * (10.0 + spray * 34.0 + float(s % 2) * 8.0)
 			b.line(q - d * (9.0 * (1.0 - spray) + 2.0), q, Color(SPARK, 1.0 - spray * 0.5), 2.6 * (1.0 - spray) + 0.8)
-	_limb(b, [[at + Vector2(46.0, -18.0) + up, 17.0], [at + Vector2(64.0, -28.0) + up, 12.5], [hand + Vector2(4.0, 2.0), 10.0]])
-	for k in range(4):
-		_limb(b, [[hand + Vector2(7.0, -6.0 + float(k) * 5.0), 3.2], [hand + Vector2(-5.0, -5.0 + float(k) * 5.0), 2.8]])
+	b.rigid(hash("dimoni right arm"), hand, Vector2.DOWN, _build_right_arm, true)
 	# the head, horns and face, toward the street
 	var head := at + Vector2(0.0, 30.0 + bob)
 	b.glow(head + Vector2(5.0, 8.0), 62.0, Color(0.05, 0.02, 0.03, 0.42), 0.6)
@@ -607,3 +568,69 @@ static func _build_face(b: ShapeBatch, _fwd: Vector2) -> void:
 		var fang := i == 1 or i == 6
 		Things.card(b, PackedVector2Array([q + Vector2(-2.6, 0.0), q + Vector2(2.6, 0.0), q + Vector2(0.4 if fang else 2.2, 10.0 if fang else 5.6),
 			q + Vector2(-0.4 if fang else -2.2, 10.0 if fang else 5.6)]), TEETH, 0.0)
+
+
+static func _build_wheel(b: ShapeBatch, _fwd: Vector2) -> void:
+	Things.turned(b, Vector2.ZERO, Vector2.DOWN, [[-22.0, 10.0], [-16.0, 11.5], [16.0, 11.5], [22.0, 10.0]], WHEEL.lightened(0.10), 0.24, 2.0)
+
+
+static func _build_deck(b: ShapeBatch, _fwd: Vector2, w: float) -> void:
+	var c := Vector2.ZERO
+	var deck := Rect2(c.x - w, c.y - FLOAT_DEPTH, w * 2.0, FLOAT_DEPTH - 8.0)
+	b.rect(deck.grow(2.4), Form.INK)
+	Things.box(b, deck.get_center(), Vector2.RIGHT, deck.size.x, deck.size.y, DECK_DARK.lightened(0.08), 5.0, 0.0)
+	var n := int(w * 2.0 / 18.0)
+	for i in range(n):
+		var px := c.x - w + 9.0 + (float(i) + 0.5) * (w * 2.0 - 18.0) / float(n)
+		var h := fposmod(sin(float(i) * 5.7) * 91.7, 1.0)
+		var tone := DECK.darkened(0.16 * h) if i % 2 == 0 else DECK.lightened(0.07 * h)
+		var y0 := c.y - FLOAT_DEPTH + 8.0
+		var y1 := c.y - 16.0
+		b.rect(Rect2(px - 7.6, y0, 15.2, y1 - y0), tone)
+		b.line(Vector2(px - 7.0, y0), Vector2(px - 7.0, y1), tone.lightened(0.14), 1.0)
+		b.line(Vector2(px + 2.0 - h * 5.0, lerpf(y0, y1, h * 0.4)), Vector2(px + 2.0 - h * 5.0, lerpf(y0, y1, 0.5 + h * 0.4)), tone.darkened(0.22), 1.0)
+		for y: float in [y0 + 6.0, y1 - 8.0]:
+			b.circle(Vector2(px, y), 1.4, DECK_DARK.darkened(0.3))
+	b.rect(Rect2(c.x - w - 2.0, c.y - 20.0, w * 2.0 + 4.0, 18.0), Form.INK)
+	var folds := int(w / 14.0)
+	for i in range(folds):
+		# the cloth hangs in swags, each lit on the side toward the light
+		var x0 := c.x - w + float(i) * w * 2.0 / float(folds)
+		var x1 := x0 + w * 2.0 / float(folds)
+		b.shaded(PackedVector2Array([Vector2(x0, c.y - 18.0), Vector2(x1, c.y - 18.0), Vector2(x1, c.y - 5.0), Vector2(x0, c.y - 5.0)]),
+			PackedColorArray([SKIRT.lightened(0.14), SKIRT.darkened(0.34), SKIRT.darkened(0.24), SKIRT.lightened(0.22)]))
+	for i in range(int(w * 2.0 / 14.0)):
+		var at := Vector2(c.x - w + 7.0 + float(i) * 14.0, c.y - 2.0)
+		b.circle(at, 5.0, Form.INK)
+		b.circle(at, 3.8, SKIRT_GOLD.darkened(0.16))
+		b.circle(at + Vector2(-0.8, -1.0), 2.2, SKIRT_GOLD.lightened(0.24))
+	b.line(Vector2(c.x - w, c.y - 8.0), Vector2(c.x + w, c.y - 8.0), SKIRT_GOLD, 1.8)
+
+
+static func _build_left_arm(b: ShapeBatch, _fwd: Vector2, bob: float) -> void:
+	var at := Vector2.ZERO
+	var up := Vector2(0.0, bob)
+	# the left arm on the throne, claws over its end; the right one up with
+	# the fork
+	_limb(b, [[at + Vector2(-44.0, -20.0) + up, 17.0], [at + Vector2(-60.0, 2.0), 12.5], [at + Vector2(-57.0, 24.0), 9.0]])
+	for k in range(4):
+		var root := at + Vector2(-65.0 + float(k) * 5.2, 27.0)
+		_limb(b, [[root, 3.4], [root + Vector2(0.0, 9.0), 2.8]])
+		Form.lock(b, root + Vector2(0.0, 9.0), Vector2.DOWN, 7.0, 4.0, DEVIL_BLACK)
+
+
+static func _build_right_arm(b: ShapeBatch, _fwd: Vector2) -> void:
+	var hand := Vector2.ZERO
+	var at := Vector2(-54.0, 46.0)
+	_limb(b, [[at + Vector2(46.0, -18.0), 17.0], [at + Vector2(64.0, -28.0), 12.5], [hand + Vector2(4.0, 2.0), 10.0]])
+	for k in range(4):
+		_limb(b, [[hand + Vector2(7.0, -6.0 + float(k) * 5.0), 3.2], [hand + Vector2(-5.0, -5.0 + float(k) * 5.0), 2.8]])
+
+
+static func _build_fork(b: ShapeBatch, _fwd: Vector2) -> void:
+	var tip := Vector2.ZERO
+	var hand := Vector2(0.0, 46.0)
+	Things.rod(b, hand + Vector2(0.0, 40.0), tip, 5.4, FORK.lightened(0.12), 1.4)
+	Things.rod(b, tip + Vector2(-13.0, 0.0), tip + Vector2(13.0, 0.0), 4.6, FORK.lightened(0.12), 1.4)
+	for px: float in [-12.0, 0.0, 12.0]:
+		Things.rod(b, tip + Vector2(px, 0.0), tip + Vector2(px, -18.0), 4.0, FORK.lightened(0.2), 1.4)

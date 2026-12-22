@@ -463,6 +463,11 @@ static func _build_suit(b: ShapeBatch, _fwd: Vector2, col: Color) -> void:
 
 
 static func _shoe(b: ShapeBatch, at: Vector2, fwd: Vector2) -> void:
+	b.rigid(hash("mascot shoe"), at, fwd, _build_shoe, true)
+
+
+static func _build_shoe(b: ShapeBatch, fwd: Vector2) -> void:
+	var at := Vector2.ZERO
 	var red := Color(0.86, 0.20, 0.24)
 	b.polygon(Things.oval(at, Vector2(12.2, 8.4), fwd), INK)
 	Form.lump(b, at, Vector2(10.0, 6.4), fwd, red, red.darkened(0.12), 0.32, 0.44)
@@ -471,6 +476,16 @@ static func _shoe(b: ShapeBatch, at: Vector2, fwd: Vector2) -> void:
 
 # a stuffed sleeve and the glove at its end, three fat fingers and a thumb
 static func _arm(b: ShapeBatch, shoulder: Vector2, hand: Vector2, col: Color, point: Vector2) -> void:
+	# the pose to the pixel, so a wave is a handful of drawings
+	var to := hand - shoulder
+	var x := roundf(to.dot(point))
+	var y := roundf(to.dot(point.orthogonal()))
+	b.rigid(hash(["mascot arm", x, y, col]), hand, point, _build_arm.bind(Vector2(x, y), col), true)
+
+
+static func _build_arm(b: ShapeBatch, point: Vector2, to: Vector2, col: Color) -> void:
+	var hand := Vector2.ZERO
+	var shoulder := -(point * to.x + point.orthogonal() * to.y)
 	var rows := [[shoulder, 6.4, col, col.darkened(0.10)], [shoulder.lerp(hand, 0.6), 5.4, col, col.darkened(0.10)], [hand, 5.0, col, col.darkened(0.10)]]
 	Form.outline(b, rows, 1.9, INK)
 	Form.tube(b, rows, 0.20, 0.44)
@@ -517,18 +532,13 @@ static func _head(b: ShapeBatch, p: Vector2, who: String, body: Color, t: float,
 		"dog":
 			for s: float in [-1.0, 1.0]:
 				var flap := sin(t * 11.0 + s) * 4.0
-				var brown := Color(0.42, 0.25, 0.15)
-				var ear := Form.smooth([[p + Vector2(s * 16.0, -15.0), 6.0, brown, brown.darkened(0.12)], [p + Vector2(s * (29.0 + flap * 0.5), -6.0), 9.5, brown, brown.darkened(0.12)],
-					[p + Vector2(s * (34.0 + flap), 12.0), 9.0, brown, brown.darkened(0.12)], [p + Vector2(s * (33.0 + flap), 21.0), 3.0, brown, brown.darkened(0.12)]], 3)
-				Form.outline(b, ear, 2.4, INK)
-				Form.tube(b, ear, 0.2, 0.46)
+				flap = roundf(flap)
+				b.rigid(hash(["mascot ear", s, flap]), p, Vector2.DOWN, _build_ear.bind(s, flap), true)
 		"prawn":
 			for s: float in [-1.0, 1.0]:
 				var sway := sin(t * 5.0 + s) * 8.0
-				var feeler := Form.smooth([[p + Vector2(s * 8.0, -16.0), 3.0, body, body.darkened(0.12)], [p + Vector2(s * 21.0 + sway * 0.7, -40.0), 2.2, body, body.darkened(0.12)],
-					[p + Vector2(s * 42.0 + sway, -52.0), 0.6, body, body.darkened(0.12)]], 4)
-				Form.outline(b, feeler, 1.6, INK)
-				Form.tube(b, feeler, 0.24, 0.4)
+				sway = roundf(sway)
+				b.rigid(hash(["mascot feeler", s, sway]), p, Vector2.DOWN, _build_feeler.bind(s, sway, body), true)
 	b.rigid(hash(["mascot head", who]), p, Vector2.DOWN.rotated(sin(t * 2.0) * 0.05), _build_foam.bind(who, body))
 	b.grow(from, p, k)
 
@@ -630,3 +640,18 @@ static func _build_foam(b: ShapeBatch, fwd: Vector2, who: String, body: Color) -
 			b.glow(Vector2(s * 17.0, y - 1.0), 6.0, Color(0.96, 0.30, 0.36, 0.40), 0.1)
 	# built facing down: turn it to the way it was asked for
 	b.turn(from, fwd.angle() - PI * 0.5)
+
+
+static func _build_ear(b: ShapeBatch, _fwd: Vector2, s: float, flap: float) -> void:
+	var brown := Color(0.42, 0.25, 0.15)
+	var ear := Form.smooth([[Vector2(s * 16.0, -15.0), 6.0, brown, brown.darkened(0.12)], [Vector2(s * (29.0 + flap * 0.5), -6.0), 9.5, brown, brown.darkened(0.12)],
+		[Vector2(s * (34.0 + flap), 12.0), 9.0, brown, brown.darkened(0.12)], [Vector2(s * (33.0 + flap), 21.0), 3.0, brown, brown.darkened(0.12)]], 3)
+	Form.outline(b, ear, 2.4, INK)
+	Form.tube(b, ear, 0.2, 0.46)
+
+
+static func _build_feeler(b: ShapeBatch, _fwd: Vector2, s: float, sway: float, body: Color) -> void:
+	var feeler := Form.smooth([[Vector2(s * 8.0, -16.0), 3.0, body, body.darkened(0.12)], [Vector2(s * 21.0 + sway * 0.7, -40.0), 2.2, body, body.darkened(0.12)],
+		[Vector2(s * 42.0 + sway, -52.0), 0.6, body, body.darkened(0.12)]], 4)
+	Form.outline(b, feeler, 1.6, INK)
+	Form.tube(b, feeler, 0.24, 0.4)

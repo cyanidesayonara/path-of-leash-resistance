@@ -25,8 +25,14 @@ static func puff(b: ShapeBatch, at: Vector2, r: float, col: Color) -> void:
 # the head, for what goes on over the top (a vest, a cape)
 static func person(b: ShapeBatch, at: Vector2, top: Color, skin: Color, glove: Color, hair: Color, style: String,
 		hands: Array, hat := "", hat_col := Color.BLACK, trim := Color.WHITE, dress := Callable(), sleeve := Color(0, 0, 0, 0)) -> void:
-	var from := b.size()
-	var f := Fig.new(b, null, at, Vector2.DOWN, top, skin, hair, style)
+	# they hold one pose, so each of them is drawn once and kept
+	b.rigid(hash(["chaser", top, skin, glove, hair, style, hands, hat, hat_col, trim, dress.get_method(), dress.get_bound_arguments(), sleeve]),
+		at, Vector2.DOWN, _build_person.bind(top, skin, glove, hair, style, hands, hat, hat_col, trim, dress, sleeve))
+
+
+static func _build_person(b: ShapeBatch, _fwd: Vector2, top: Color, skin: Color, glove: Color, hair: Color, style: String,
+		hands: Array, hat: String, hat_col: Color, trim: Color, dress: Callable, sleeve: Color) -> void:
+	var f := Fig.new(b, null, Vector2.ZERO, Vector2.DOWN, top, skin, hair, style)
 	f.body()
 	if sleeve.a > 0.0:
 		f.shirt = sleeve
@@ -36,10 +42,10 @@ static func person(b: ShapeBatch, at: Vector2, top: Color, skin: Color, glove: C
 	f.cuff = Fig.COAT_CUFF
 	for i in range(hands.size()):
 		# hands[0] is the west one: side runs east when they face south
-		f.arm(-1.0 if ((hands[i] as Vector2).x < 0.0) == (f.side.x > 0.0) else 1.0, at + (hands[i] as Vector2) / BIG)
+		f.arm(-1.0 if ((hands[i] as Vector2).x < 0.0) == (f.side.x > 0.0) else 1.0, (hands[i] as Vector2) / BIG)
 	f.skin = skin
 	f.head(0.0, hat, hat_col, trim)
-	b.grow(from, at, BIG)
+	b.grow(0, Vector2.ZERO, BIG)
 
 
 # eyes fixed on her under brows drawn down, `apart` between them
@@ -78,11 +84,16 @@ static func mesh(b: ShapeBatch, at: Vector2, half: Vector2, sag: float, col: Col
 # a tongue of fire from `base`, `h` high and leaning by `lean`: curved, each
 # layer paler. `cols` run from the outside in.
 static func flame(b: ShapeBatch, base: Vector2, w: float, h: float, lean: float, cols: Array) -> void:
+	if _tongue.is_empty():
+		var pts := PackedVector2Array([Vector2(0.0, -1.0)])
+		for u: Vector2 in [Vector2(0.34, -0.62), Vector2(0.86, -0.34), Vector2(0.98, -0.06), Vector2(0.62, 0.20), Vector2(0.0, 0.32),
+				Vector2(-0.62, 0.20), Vector2(-0.98, -0.06), Vector2(-0.80, -0.32), Vector2(-0.22, -0.52)]:
+			pts.append(u)
+		for i: int in Geometry2D.triangulate_polygon(pts):
+			_tongue.append(pts[i])
 	for i in range(cols.size()):
 		var sc := 1.0 - float(i) / float(cols.size()) * 0.78
-		var tip := base + Vector2(lean * sc, -h * sc)
-		var pts := PackedVector2Array([tip])
-		for u: Vector2 in [Vector2(0.34, -0.62), Vector2(0.86, -0.34), Vector2(0.98, -0.06), Vector2(0.62, 0.16), Vector2(0.0, 0.24),
-				Vector2(-0.62, 0.16), Vector2(-0.98, -0.06), Vector2(-0.80, -0.32), Vector2(-0.22, -0.52)]:
-			pts.append(base + Vector2(u.x * w * sc - lean * u.y * sc, u.y * h * sc + (h * 0.16 * sc if u.y > 0.0 else 0.0)))
-		b.polygon(pts, cols[i])
+		b.stamp(_tongue, Transform2D(Vector2(w * sc, 0.0), Vector2(-lean * sc, h * sc), base), cols[i])
+
+
+static var _tongue := PackedVector2Array()

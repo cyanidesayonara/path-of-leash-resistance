@@ -467,28 +467,7 @@ static func paint_groomer(b: ShapeBatch, c: Vector2, w: float, t: float, heading
 			y += lug
 	# the cab: a red body with a white roof, the windscreen to the front
 	var cab_w := body_w - 6.0
-	_slab(b, rot, Vector2(-cab_w, -DEPTH + 26.0), Vector2(cab_w, -46.0), CAB, 5.0)
-	# the engine deck's louvers behind the cab, a stripe down either side
-	for i in range(3):
-		var y := -DEPTH + 32.0 + float(i) * 3.4
-		b.line(rot * Vector2(-cab_w * 0.5, y), rot * Vector2(cab_w * 0.5, y), CAB_DARK, 1.6)
-	for sd: float in [-1.0, 1.0]:
-		_quad(b, rot, Vector2(sd * cab_w * 0.86 - 2.0, -DEPTH + 32.0), Vector2(sd * cab_w * 0.86 + 2.0, -52.0), ROOF)
-	_slab(b, rot, Vector2(-cab_w * 0.70, -DEPTH + 42.0), Vector2(cab_w * 0.70, -96.0), ROOF, 5.0)
-	_quad(b, rot, Vector2(-cab_w * 0.34, -DEPTH + 58.0), Vector2(cab_w * 0.34, -108.0), ROOF.darkened(0.07))
-	# the snowcat's ears on the roof's front corners, pink inside, laid back
-	for sd: float in [-1.0, 1.0]:
-		var ear := Form.smooth([[rot * Vector2(sd * cab_w * 0.58, -98.0), cab_w * 0.17, CAB, CAB_DARK], [rot * Vector2(sd * cab_w * 0.66, -116.0), cab_w * 0.14, CAB, CAB_DARK],
-			[rot * Vector2(sd * (cab_w * 0.74 + 10.0), -148.0), 0.6, CAB, CAB_DARK]], 4)
-		Form.outline(b, ear, 2.6)
-		Form.tube(b, ear, 0.26, 0.46)
-		Form.lock(b, rot * Vector2(sd * cab_w * 0.60, -101.0), rot.basis_xform(Vector2(sd * 0.34, -1.0)).normalized(), 34.0, cab_w * 0.17, EAR_PINK)
-	# the windscreen: dark glass, nobody at the wheel, the sky in it
-	_quad(b, rot, Vector2(-cab_w * 0.68, -94.0), Vector2(cab_w * 0.68, -60.0), Form.INK)
-	b.shaded(PackedVector2Array([rot * Vector2(-cab_w * 0.66, -92.0), rot * Vector2(cab_w * 0.66, -92.0), rot * Vector2(cab_w * 0.66, -62.0), rot * Vector2(-cab_w * 0.66, -62.0)]),
-		PackedColorArray([GLASS.lerp(GLASS_LIT, 0.55), GLASS.lerp(GLASS_LIT, 0.20), GLASS, GLASS.lerp(GLASS_LIT, 0.15)]))
-	for q: Vector2 in [Vector2(-0.46, 8.0), Vector2(-0.30, 3.0)]:
-		b.line(rot * Vector2(cab_w * (q.x + 0.16), -90.0), rot * Vector2(cab_w * q.x, -64.0), Color(GLASS_LIT.lightened(0.4), 0.55), q.y)
+	b.rigid(hash(["snowcat cab", w]), c, Vector2.RIGHT.rotated(heading), _build_cab.bind(cab_w))
 	for sd: float in [-1.0, 1.0]:
 		b.line(rot * Vector2(sd * cab_w * 0.06, -62.0), rot * Vector2(sd * cab_w * 0.42, -78.0 + sin(t * 3.0) * 6.0), Form.INK, 2.4)
 	# the visor over the lamps, a scowl: lower in the middle
@@ -589,3 +568,30 @@ static func _drum(b: ShapeBatch, xf: Transform2D, a: Vector2, z: Vector2, col: C
 		var y1 := lerpf(a.y, z.y, float(k + 1) / steps)
 		b.shaded(PackedVector2Array([xf * Vector2(a.x, y0), xf * Vector2(z.x, y0), xf * Vector2(z.x, y1), xf * Vector2(a.x, y1)]),
 			PackedColorArray([c[0], c[0], c[1], c[1]]))
+
+
+# the cab from above, facing down-screen when `ax` points right
+static func _build_cab(b: ShapeBatch, ax: Vector2, cab_w: float) -> void:
+	var rot := Transform2D(ax.angle(), Vector2.ZERO)
+	_slab(b, rot, Vector2(-cab_w, -DEPTH + 26.0), Vector2(cab_w, -46.0), CAB, 5.0)
+	# the engine deck's louvers behind the cab, a stripe down either side
+	for i in range(3):
+		var y := -DEPTH + 32.0 + float(i) * 3.4
+		b.line(rot * Vector2(-cab_w * 0.5, y), rot * Vector2(cab_w * 0.5, y), CAB_DARK, 1.6)
+	for sd: float in [-1.0, 1.0]:
+		_quad(b, rot, Vector2(sd * cab_w * 0.86 - 2.0, -DEPTH + 32.0), Vector2(sd * cab_w * 0.86 + 2.0, -52.0), ROOF)
+	_slab(b, rot, Vector2(-cab_w * 0.70, -DEPTH + 42.0), Vector2(cab_w * 0.70, -96.0), ROOF, 5.0)
+	_quad(b, rot, Vector2(-cab_w * 0.34, -DEPTH + 58.0), Vector2(cab_w * 0.34, -108.0), ROOF.darkened(0.07))
+	# the snowcat's ears on the roof's front corners, pink inside, laid back
+	for sd: float in [-1.0, 1.0]:
+		var ear := Form.smooth([[rot * Vector2(sd * cab_w * 0.58, -98.0), cab_w * 0.17, CAB, CAB_DARK], [rot * Vector2(sd * cab_w * 0.66, -116.0), cab_w * 0.14, CAB, CAB_DARK],
+			[rot * Vector2(sd * (cab_w * 0.74 + 10.0), -148.0), 0.6, CAB, CAB_DARK]], 4)
+		Form.outline(b, ear, 2.6)
+		Form.tube(b, ear, 0.26, 0.46)
+		Form.lock(b, rot * Vector2(sd * cab_w * 0.60, -101.0), rot.basis_xform(Vector2(sd * 0.34, -1.0)).normalized(), 34.0, cab_w * 0.17, EAR_PINK)
+	# the windscreen: dark glass, nobody at the wheel, the sky in it
+	_quad(b, rot, Vector2(-cab_w * 0.68, -94.0), Vector2(cab_w * 0.68, -60.0), Form.INK)
+	b.shaded(PackedVector2Array([rot * Vector2(-cab_w * 0.66, -92.0), rot * Vector2(cab_w * 0.66, -92.0), rot * Vector2(cab_w * 0.66, -62.0), rot * Vector2(-cab_w * 0.66, -62.0)]),
+		PackedColorArray([GLASS.lerp(GLASS_LIT, 0.55), GLASS.lerp(GLASS_LIT, 0.20), GLASS, GLASS.lerp(GLASS_LIT, 0.15)]))
+	for q: Vector2 in [Vector2(-0.46, 8.0), Vector2(-0.30, 3.0)]:
+		b.line(rot * Vector2(cab_w * (q.x + 0.16), -90.0), rot * Vector2(cab_w * q.x, -64.0), Color(GLASS_LIT.lightened(0.4), 0.55), q.y)

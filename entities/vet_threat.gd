@@ -189,7 +189,11 @@ func _draw() -> void:
 func _draw_staff(b: ShapeBatch, pos: Vector2, cap: Color, coat: Color, capped: bool) -> void:
 	Look.person(b, pos, coat, SKIN_TONE, GLOVES_BLUE, cap, "short", [Vector2(-8.0, 22.0), Vector2(8.0, 22.0)],
 		"baker" if capped else "", cap, Color.WHITE, _scrubs.bind(coat))
-	var face := pos + Vector2(0.0, 18.5)
+	b.rigid(hash("vet's mask"), pos + Vector2(0.0, 18.5), Vector2.DOWN, _build_mask, true)
+
+
+static func _build_mask(b: ShapeBatch, _fwd: Vector2) -> void:
+	var face := Vector2.ZERO
 	Look.glare(b, face + Vector2(0.0, -4.5), 10.0, 3.1, EYE_WHITE, EYE_INK)
 	# the mask, pleated, its loops back to the ears
 	for s: float in [-1.0, 1.0]:
@@ -212,38 +216,10 @@ func _draw_item(b: ShapeBatch, at: Vector2, item: String, seed: float) -> void:
 	match item:
 		"cone":
 			# the mouth breathes wider and back, as if about to drop over you
-			var gape := 32.0 + sin(rumble * 4.0 + seed) * 3.0
-			var m := at + Vector2(0.0, 36.0)
-			b.quad(at + Vector2(-11.0, -2.0), at + Vector2(11.0, -2.0), m + Vector2(gape + 1.6, 0.0), m + Vector2(-gape - 1.6, 0.0), Form.INK)
-			# clear plastic: bright down the near side, a shine along it
-			b.shaded(PackedVector2Array([at + Vector2(-9.5, 0.0), at + Vector2(9.5, 0.0), m + Vector2(gape, 0.0), m + Vector2(-gape, 0.0)]),
-				PackedColorArray([Color(0.86, 0.94, 1.0), Color(0.58, 0.72, 0.86), Color(0.50, 0.66, 0.82), Color(0.80, 0.91, 0.99)]))
-			for k: float in [-0.62, 0.55]:
-				b.line(at + Vector2(9.0 * k, 1.0), m + Vector2(gape * k, -6.0), Color(1, 1, 1, 0.75 if k < 0.0 else 0.35), 3.0 if k < 0.0 else 1.4)
-			# the tabs and the seam it is done up with
-			for k in range(3):
-				b.circle(at.lerp(m, 0.24 + 0.24 * float(k)) + Vector2(5.0 + 4.0 * float(k), 0.0), 1.5, CONE_RIM.darkened(0.2))
-			b.polygon(Things.oval(m, Vector2(10.4, gape), Vector2.DOWN, 24), CONE_INSIDE.darkened(0.35))
-			b.polygon(Things.oval(m + Vector2(0.0, 2.0), Vector2(7.6, gape - 4.0), Vector2.DOWN, 24), CONE_INSIDE)
-			Look.hoop(b, m, Vector2(gape, 10.4), 3.4, CONE_RIM)
+			var pose := roundi(sin(rumble * 4.0 + seed) * 6.0)
+			b.rigid(hash(["cone", pose]), at, Vector2.DOWN, _build_cone.bind(32.0 + float(pose) * 0.5), true)
 		"syringe":
-			var steel := Color(0.82, 0.85, 0.89)
-			Things.rod(b, at + Vector2(0.0, -12.0), at + Vector2(0.0, 6.0), 5.0, steel)
-			Things.box(b, at + Vector2(0.0, -1.0), Vector2.RIGHT, 24.0, 4.0, steel, 0.8, 0.6)
-			# the barrel, the dose showing green through it
-			var barrel := Rect2(at.x - 9.5, at.y + 1.0, 19.0, 40.0)
-			b.rect(barrel.grow(1.2), Form.INK)
-			b.shaded(PackedVector2Array([barrel.position, Vector2(barrel.end.x, barrel.position.y), barrel.end, Vector2(barrel.position.x, barrel.end.y)]),
-				PackedColorArray([Color(0.98, 1.0, 1.0), Color(0.74, 0.82, 0.89), Color(0.70, 0.79, 0.87), Color(0.94, 0.98, 1.0)]))
-			b.shaded(PackedVector2Array([at + Vector2(-7.8, 17.0), at + Vector2(7.8, 17.0), at + Vector2(7.8, 39.4), at + Vector2(-7.8, 39.4)]),
-				PackedColorArray([SYRINGE_DOSE.lightened(0.3), SYRINGE_DOSE.darkened(0.12), SYRINGE_DOSE.darkened(0.24), SYRINGE_DOSE.lightened(0.12)]))
-			b.rect(Rect2(at.x - 7.8, at.y + 14.0, 15.6, 3.4), Color(0.16, 0.17, 0.20))
-			b.line(at + Vector2(-5.4, 4.0), at + Vector2(-5.4, 37.0), Color(1, 1, 1, 0.75), 2.0)
-			for k in range(5):
-				b.line(at + Vector2(3.0 if k % 2 == 0 else 5.0, 8.0 + float(k) * 7.0), at + Vector2(8.6, 8.0 + float(k) * 7.0), STETH_GREY, 1.1)
-			Things.rod(b, at + Vector2(0.0, 42.0), at + Vector2(0.0, 46.0), 6.0, Color(0.36, 0.60, 0.86))
-			b.line(at + Vector2(0.0, 47.0), at + Vector2(0.0, 65.0), Form.INK, 3.0)
-			b.line(at + Vector2(0.0, 47.0), at + Vector2(0.0, 64.0), steel.lightened(0.2), 1.5)
+			b.rigid(hash("syringe"), at, Vector2.DOWN, _build_syringe, true)
 			# a glint running down the needle to its point
 			var glint := fposmod(rumble * 1.4 + seed * 0.5, 1.0)
 			b.glow(at + Vector2(0.0, 47.0 + glint * 17.0), 5.0, Color(1, 1, 1, 0.9 * (1.0 - glint * 0.5)), 0.3)
@@ -251,25 +227,73 @@ func _draw_item(b: ShapeBatch, at: Vector2, item: String, seed: float) -> void:
 			b.circle(at + Vector2(0.0, 67.0 + drip * 8.0), 2.4, Color(SYRINGE_DOSE, 1.0 - drip))
 		"clippers":
 			# pliers for claws: red grips, steel jaws, snipping
-			var snip := 0.10 + absf(sin(rumble * 9.0 + seed)) * 0.42
-			var pin := at + Vector2(0.0, 16.0)
-			for s: float in [-1.0, 1.0]:
-				var grip := Form.smooth([[at + Vector2(s * 9.0, -7.0), 3.2, CLIPPER_GRIP, CLIPPER_GRIP.darkened(0.1)],
-					[at + Vector2(s * (7.0 + snip * 6.0), 4.0), 3.4, CLIPPER_GRIP, CLIPPER_GRIP.darkened(0.1)], [pin, 2.4, CLIPPER_GRIP, CLIPPER_GRIP.darkened(0.1)]], 3)
-				Form.outline(b, grip, 1.0)
-				Form.tube(b, grip, 0.24, 0.4)
-			for s: float in [-1.0, 1.0]:
-				var ax := Vector2.DOWN.rotated(-s * snip)
-				var sd := ax.orthogonal() * -s
-				Things.card(b, PackedVector2Array([pin - sd * 2.0, pin + sd * 4.5, pin + ax * 16.0 + sd * 6.0, pin + ax * 29.0 + sd * 1.0, pin + ax * 18.0 - sd * 0.5]),
-					Color(0.80, 0.83, 0.88), 1.1)
-			Things.ball(b, pin, 3.6, STETH_GREY.lightened(0.25), 0.4, 1.0)
+			var pose := roundi(absf(sin(rumble * 9.0 + seed)) * 6.0)
+			b.rigid(hash(["clippers", pose]), at, Vector2.DOWN, _build_clippers.bind(0.10 + float(pose) * 0.07), true)
 		"net":
 			# swung side to side, sweeping for her
 			var hoop := at + Vector2(sin(rumble * 4.5 + seed) * 22.0, 48.0)
 			var rim := hoop + (at - hoop).normalized() * 12.0
 			Things.rod(b, at, rim, 4.2, POLE_ALUMINUM, 1.0)
 			Things.rod(b, at, at.lerp(rim, 0.3), 6.0, Color(0.20, 0.22, 0.27), 1.0)
-			b.polygon(Things.oval(hoop + Vector2(0.0, 5.0), Vector2(17.0, 21.0), Vector2.DOWN, 20), Color(NET_MESH, 0.28))
-			Look.mesh(b, hoop, Vector2(21.0, 13.0), 9.0, Color(0.95, 0.96, 0.98, 0.85))
-			Look.hoop(b, hoop, Vector2(22.0, 14.0), 3.2, POLE_ALUMINUM)
+			b.rigid(hash("the vets' net"), hoop, Vector2.DOWN, _build_net, true)
+
+
+static func _build_cone(b: ShapeBatch, _fwd: Vector2, gape: float) -> void:
+	var at := Vector2.ZERO
+	var m := at + Vector2(0.0, 36.0)
+	b.quad(at + Vector2(-11.0, -2.0), at + Vector2(11.0, -2.0), m + Vector2(gape + 1.6, 0.0), m + Vector2(-gape - 1.6, 0.0), Form.INK)
+	# clear plastic: bright down the near side, a shine along it
+	b.shaded(PackedVector2Array([at + Vector2(-9.5, 0.0), at + Vector2(9.5, 0.0), m + Vector2(gape, 0.0), m + Vector2(-gape, 0.0)]),
+		PackedColorArray([Color(0.86, 0.94, 1.0), Color(0.58, 0.72, 0.86), Color(0.50, 0.66, 0.82), Color(0.80, 0.91, 0.99)]))
+	for k: float in [-0.62, 0.55]:
+		b.line(at + Vector2(9.0 * k, 1.0), m + Vector2(gape * k, -6.0), Color(1, 1, 1, 0.75 if k < 0.0 else 0.35), 3.0 if k < 0.0 else 1.4)
+	# the tabs and the seam it is done up with
+	for k in range(3):
+		b.circle(at.lerp(m, 0.24 + 0.24 * float(k)) + Vector2(5.0 + 4.0 * float(k), 0.0), 1.5, CONE_RIM.darkened(0.2))
+	b.polygon(Things.oval(m, Vector2(10.4, gape), Vector2.DOWN, 24), CONE_INSIDE.darkened(0.35))
+	b.polygon(Things.oval(m + Vector2(0.0, 2.0), Vector2(7.6, gape - 4.0), Vector2.DOWN, 24), CONE_INSIDE)
+	Look.hoop(b, m, Vector2(gape, 10.4), 3.4, CONE_RIM)
+
+
+static func _build_syringe(b: ShapeBatch, _fwd: Vector2) -> void:
+	var at := Vector2.ZERO
+	var steel := Color(0.82, 0.85, 0.89)
+	Things.rod(b, at + Vector2(0.0, -12.0), at + Vector2(0.0, 6.0), 5.0, steel)
+	Things.box(b, at + Vector2(0.0, -1.0), Vector2.RIGHT, 24.0, 4.0, steel, 0.8, 0.6)
+	# the barrel, the dose showing green through it
+	var barrel := Rect2(at.x - 9.5, at.y + 1.0, 19.0, 40.0)
+	b.rect(barrel.grow(1.2), Form.INK)
+	b.shaded(PackedVector2Array([barrel.position, Vector2(barrel.end.x, barrel.position.y), barrel.end, Vector2(barrel.position.x, barrel.end.y)]),
+		PackedColorArray([Color(0.98, 1.0, 1.0), Color(0.74, 0.82, 0.89), Color(0.70, 0.79, 0.87), Color(0.94, 0.98, 1.0)]))
+	b.shaded(PackedVector2Array([at + Vector2(-7.8, 17.0), at + Vector2(7.8, 17.0), at + Vector2(7.8, 39.4), at + Vector2(-7.8, 39.4)]),
+		PackedColorArray([SYRINGE_DOSE.lightened(0.3), SYRINGE_DOSE.darkened(0.12), SYRINGE_DOSE.darkened(0.24), SYRINGE_DOSE.lightened(0.12)]))
+	b.rect(Rect2(at.x - 7.8, at.y + 14.0, 15.6, 3.4), Color(0.16, 0.17, 0.20))
+	b.line(at + Vector2(-5.4, 4.0), at + Vector2(-5.4, 37.0), Color(1, 1, 1, 0.75), 2.0)
+	for k in range(5):
+		b.line(at + Vector2(3.0 if k % 2 == 0 else 5.0, 8.0 + float(k) * 7.0), at + Vector2(8.6, 8.0 + float(k) * 7.0), STETH_GREY, 1.1)
+	Things.rod(b, at + Vector2(0.0, 42.0), at + Vector2(0.0, 46.0), 6.0, Color(0.36, 0.60, 0.86))
+	b.line(at + Vector2(0.0, 47.0), at + Vector2(0.0, 65.0), Form.INK, 3.0)
+	b.line(at + Vector2(0.0, 47.0), at + Vector2(0.0, 64.0), steel.lightened(0.2), 1.5)
+
+
+static func _build_clippers(b: ShapeBatch, _fwd: Vector2, snip: float) -> void:
+	var at := Vector2.ZERO
+	var pin := at + Vector2(0.0, 16.0)
+	for s: float in [-1.0, 1.0]:
+		var grip := Form.smooth([[at + Vector2(s * 9.0, -7.0), 3.2, CLIPPER_GRIP, CLIPPER_GRIP.darkened(0.1)],
+			[at + Vector2(s * (7.0 + snip * 6.0), 4.0), 3.4, CLIPPER_GRIP, CLIPPER_GRIP.darkened(0.1)], [pin, 2.4, CLIPPER_GRIP, CLIPPER_GRIP.darkened(0.1)]], 3)
+		Form.outline(b, grip, 1.0)
+		Form.tube(b, grip, 0.24, 0.4)
+	for s: float in [-1.0, 1.0]:
+		var ax := Vector2.DOWN.rotated(-s * snip)
+		var sd := ax.orthogonal() * -s
+		Things.card(b, PackedVector2Array([pin - sd * 2.0, pin + sd * 4.5, pin + ax * 16.0 + sd * 6.0, pin + ax * 29.0 + sd * 1.0, pin + ax * 18.0 - sd * 0.5]),
+			Color(0.80, 0.83, 0.88), 1.1)
+	Things.ball(b, pin, 3.6, STETH_GREY.lightened(0.25), 0.4, 1.0)
+
+
+static func _build_net(b: ShapeBatch, _fwd: Vector2) -> void:
+	var hoop := Vector2.ZERO
+	b.polygon(Things.oval(hoop + Vector2(0.0, 5.0), Vector2(17.0, 21.0), Vector2.DOWN, 20), Color(NET_MESH, 0.28))
+	Look.mesh(b, hoop, Vector2(21.0, 13.0), 9.0, Color(0.95, 0.96, 0.98, 0.85))
+	Look.hoop(b, hoop, Vector2(22.0, 14.0), 3.2, POLE_ALUMINUM)

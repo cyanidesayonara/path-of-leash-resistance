@@ -392,9 +392,9 @@ func _goat(b: ShapeBatch, nose: Vector2, k: float, phase: float, lead: bool, ton
 			b.capsule(c + pair[0], c + pair[1], 4.8, INK)
 			b.capsule(c + pair[0], (c + pair[0] as Vector2).lerp(c + pair[1], 0.7), 3.2, fur.darkened(0.3))
 	# the scut, up
-	var scut := [[c + Vector2(0, -38), 3.6, GOAT_BELLY, GOAT_BELLY], [c + Vector2(sin(phase * 0.6) * 3.0, -49.0), 1.4, GOAT_BELLY, GOAT_BELLY]]
-	Form.outline(b, scut, 1.6, INK)
-	Form.tube(b, scut)
+	var tail := c + Vector2(sin(phase * 0.6) * 3.0, -48.0)
+	b.capsule(c + Vector2(0, -38), tail, 4.0, INK)
+	b.capsule(c + Vector2(0, -38), tail, 2.4, GOAT_BELLY)
 	# the beard, blown about under the chin
 	var bw := sin(phase * 0.5) * 2.0
 	var beard := GOAT_DARK.darkened(0.3) if lead else GOAT_BELLY.darkened(0.12)
