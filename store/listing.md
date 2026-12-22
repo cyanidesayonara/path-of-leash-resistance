@@ -108,8 +108,9 @@ dog walking
 - People and dogs walk round things instead of through them, and the leash catches on what you see, El Gòtic's fountain included.
 - Losing a walk plays a short film: the phone flying, a manhole, the sea wall or the chase catching up.
 - The films have streets with depth and light, she squares up to every statue, and the Raval finale crowns her LA REINA!
-- Your human strides, stumbles and falls flat, then grabs the phone and gets up.
+- Your human strides, stumbles and falls flat, then gets up.
 - Her moods show as a small picture and one sign for where to go.
+- El Port's two lions can be beaten, and your human no longer jams beside posts at a walk's edge.
 - A new player's first walks bring in moods and dares one at a time.
 - You both stay in view at the sides of a walk, and slack in the leash lies in round loops.
 ```
@@ -117,7 +118,7 @@ dog walking
 ### Notes for certification
 
 ```
-Update 1.87: polish only: all sound effects are new, the dogs and people are redrawn, walks run smoother, people no longer walk through solid things, a short film plays when a walk is lost, and a new player's first walks introduce moods and dares one at a time; no new walks (55 total). Update 1.86: polish only: the player can no longer run off the sides of the screen, spots where your human got stuck are fixed, and the five boss fights no longer let the dog or the human stand inside a boss or leave a boss stuck; no new walks (55 total). Update 1.85: cafe chairs that topple when the leash catches them, one off-leash visit per walk, and button prompts over what the dog can grab (can be turned off in the options); no new walks (55 total). Update 1.84: solid grindable ledges, a hop input buffer, a First Walk hop lesson and faster recovery of the human's patience; no new walks (55 total). No change to capabilities, network use or data handling since 1.55.
+Update 1.87: polish only: all sound effects are new, the dogs and people are redrawn, walks run smoother, people no longer walk through solid things, a short film plays when a walk is lost, a new player's first walks introduce moods and dares one at a time, the El Port boss fight can be won, and your human no longer gets stuck beside posts; no new walks (55 total). Update 1.86: polish only: the player can no longer run off the sides of the screen, spots where your human got stuck are fixed, and the five boss fights no longer let the dog or the human stand inside a boss or leave a boss stuck; no new walks (55 total). Update 1.85: cafe chairs that topple when the leash catches them, one off-leash visit per walk, and button prompts over what the dog can grab (can be turned off in the options); no new walks (55 total). Update 1.84: solid grindable ledges, a hop input buffer, a First Walk hop lesson and faster recovery of the human's patience; no new walks (55 total). No change to capabilities, network use or data handling since 1.55.
 
 Path of Leash Resistance is a single-player Win32 desktop game built with the Godot engine (4.7), packaged as MSIX.
 
@@ -221,6 +222,7 @@ passejar gossos
 - Les pel·lícules tenen carrers amb fondària i llum, ella planta cara a cada estàtua i el final del Raval la corona LA REINA!
 - El teu humà camina, ensopega i cau ben pla, i després agafa el mòbil i s'aixeca.
 - Els humors es veuen amb un dibuix i un sol senyal que diu on anar.
+- Els dos lleons d'El Port ja es poden vèncer, i el teu humà ja no s'encalla als pals de les vores.
 - Els primers passejos d'un jugador nou porten els humors i els reptes d'un en un.
 - Tots dos us veieu sempre a les vores del passeig, i la corretja fluixa fa corbes rodones.
 ```
@@ -316,6 +318,7 @@ pasear perros
 - Las películas tienen calles con profundidad y luz, ella planta cara a cada estatua y el final del Raval la corona LA REINA!
 - Tu humano camina, tropieza y cae de plano, y luego agarra el móvil y se levanta.
 - Los humores se ven con un dibujo y una sola señal que dice adónde ir.
+- Ya se puede vencer a los dos leones de El Port, y tu humano ya no se atasca en los postes de los bordes.
 - Los primeros paseos de un jugador nuevo traen los humores y los retos de uno en uno.
 - Los dos os veis siempre en los bordes del paseo, y la correa floja hace curvas redondas.
 ```

@@ -1,7 +1,0 @@
-## 2026-12-20 - The films' streets get depth and light
-
-- The films set on a street share one street front side on (`intro/film_street.gd`): buildings of three bays in slightly different stone split by pilasters, parapets with a chimney or a water tank against the sky, balconies throwing their shadows down the wall, flowerpots, washing that stirs, shops and doors, the street's shade gathering at the pavement, lit from the upper left.
-- Its three times of day: day (the lost walk's films), dawn with every shop shutter down, a window lit early, the lamps still burning and a haze of low sun (La Neteja's sweeper film), and night with most windows lit warm and spilling light down the wall (El Gat's chase film and its victory film, La Reina, which now match: the paving and the plinth sit in the night too).
-- The lost walk's films get a kerb with joints, a shaded gutter and a worn lane line.
-- El Besòs' flood film gets depth: storm cloud rolling over the far shore, the three chimneys banded at their tops, rain haze, a nearer row of flats with lit windows over the wall, the embankment streaked by rain with a faded tag or two and a drain, and puddles filling on the path.
-- Both of El Mamut's films share one deeper Ciutadella: far trees soft in the haze with the brick Castell dels Tres Dragons standing in a gap of the nearer, shaded tree line, the trees reflected along the lake's far side, clouds, and a lawn with benches, lamps and edging stones.
