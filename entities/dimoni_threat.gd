@@ -25,6 +25,9 @@ extends Node2D
 # so nothing fires during the warning, the head start or a hold.
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
+const Look := preload("res://entities/chase_look.gd")
+const Form := preload("res://entities/form.gd")
+const Things := preload("res://entities/things.gd")
 const ChaseVehicleScript := preload("res://systems/chase_vehicle.gd")
 
 # the float: timber deck, painted skirt, iron-shod wheels
@@ -354,7 +357,7 @@ func _draw() -> void:
 		for j in range(4):
 			var kk := maxf(0.0, k - float(j + 1) * 0.04)
 			var gp := from.lerp(to, kk) + Vector2(0.0, -sin(kk * PI) * ROCKET_ARC)
-			b.circle(gp, 6.0 - float(j), Color(SMOKE, 0.5 - float(j) * 0.1))
+			Look.puff(b, gp, 7.0 + float(j), Color(SMOKE, 0.5 - float(j) * 0.1))
 		b.circle(head, 6.0, FLAME)
 		b.circle(head, 3.5, SPARK)
 	b.flush()
@@ -374,19 +377,14 @@ static func paint_float(b: ShapeBatch, c: Vector2, w: float, t: float, burning: 
 	for sx: float in [-1.0, 1.0]:
 		for wy: float in [-FLOAT_DEPTH + 40.0, -36.0]:
 			var wc := c + Vector2(sx * (w + 2.0), wy)
-			b.capsule(wc + Vector2(0.0, -20.0), wc + Vector2(0.0, 20.0), 11.0, WHEEL)
+			b.rigid(hash("float wheel"), wc, Vector2.DOWN, _build_wheel, true)
 			var spin := fposmod(t * 3.2, 1.0)
-			b.line(wc + Vector2(-8.0, -20.0 + spin * 40.0), wc + Vector2(8.0, -20.0 + spin * 40.0), Color(0.36, 0.34, 0.32), 3.0)
-	# the deck and its painted skirt with a gold fringe
-	b.rect(Rect2(c.x - w, c.y - FLOAT_DEPTH, w * 2.0, FLOAT_DEPTH - 8.0), DECK_DARK)
-	b.rect(Rect2(c.x - w + 8.0, c.y - FLOAT_DEPTH + 8.0, w * 2.0 - 16.0, FLOAT_DEPTH - 24.0), DECK)
-	for i in range(int(w * 2.0 / 18.0)):
-		var px := c.x - w + 9.0 + float(i) * 18.0
-		b.line(Vector2(px, c.y - FLOAT_DEPTH + 8.0), Vector2(px, c.y - 16.0), DECK_DARK, 1.5)
-	b.rect(Rect2(c.x - w, c.y - 18.0, w * 2.0, 14.0), SKIRT)
-	for i in range(int(w * 2.0 / 14.0)):
-		var fx := c.x - w + 7.0 + float(i) * 14.0
-		b.circle(Vector2(fx, c.y - 3.0), 4.0, SKIRT_GOLD)
+			for q in range(3):
+				var y := -20.0 + fposmod(spin + float(q) / 3.0, 1.0) * 40.0
+				b.line(wc + Vector2(-9.0, y), wc + Vector2(9.0, y), Color(0.44, 0.42, 0.40), 2.6)
+	# the deck: planks with their grain, on a dark frame, and a painted skirt
+	# with a gold fringe
+	b.rigid(hash(["float deck", w]), c, Vector2.DOWN, _build_deck.bind(w))
 	# flames licking up all round the deck's edge: each a tongue in layers,
 	# deep orange out to a white-hot core, flickering, and embers rising off
 	# them into the night
@@ -401,13 +399,8 @@ static func paint_float(b: ShapeBatch, c: Vector2, w: float, t: float, burning: 
 			var lean := sin(t * 5.0 + float(i) * 1.3) * 5.0
 			var base := Vector2(fx, fy)
 			b.glow(base, 34.0, SkyLook.light(Color(FLAME, 0.5), tint), 0.3)
-			for layer in range(3):
-				var sc := 1.0 - float(layer) * 0.3
-				var col: Color = [FLAME_DEEP, FLAME, FLAME_CORE][layer]
-				b.polygon(PackedVector2Array([base + Vector2(-11.0 * sc, 0.0), base + Vector2(-8.0 * sc, -hgt * 0.45 * sc),
-					base + Vector2(lean, -hgt * sc), base + Vector2(8.0 * sc, -hgt * 0.45 * sc), base + Vector2(11.0 * sc, 0.0),
-					base + Vector2(0.0, 6.0 * sc)]), SkyLook.light(col, tint))
-			b.circle(base + Vector2(lean * 0.2, -3.0), 3.0, SkyLook.light(Color(1.0, 0.98, 0.88), tint))
+			Look.flame(b, base, 12.0, hgt, lean, [SkyLook.light(FLAME_DEEP, tint), SkyLook.light(FLAME, tint), SkyLook.light(FLAME_CORE, tint),
+				SkyLook.light(Color(1.0, 0.98, 0.88), tint)])
 		for e in range(EMBERS):
 			var h := fposmod(sin(float(e) * 12.9898) * 43758.5453, 1.0)
 			var f := fposmod(t * 0.6 + h, 1.0)
@@ -439,52 +432,205 @@ func _ring(b: ShapeBatch, at: Vector2, k: float) -> void:
 # them, one arm up with the fork of fireworks spraying sparks.
 static func _dimoni(b: ShapeBatch, at: Vector2, t: float) -> void:
 	var bob := sin(t * 2.0) * 2.0
-	# the throne's back
-	b.rect(Rect2(at.x - 58.0, at.y - 72.0, 116.0, 40.0), DECK_DARK)
-	# body and shoulders, the cape behind
-	b.circle(at + Vector2(0.0, -34.0), 60.0, DEVIL_BLACK)
-	b.circle(at + Vector2(0.0, -12.0 + bob), 50.0, DEVIL)
-	b.circle(at + Vector2(-46.0, -18.0 + bob), 20.0, DEVIL_DARK)
-	b.circle(at + Vector2(46.0, -18.0 + bob), 20.0, DEVIL_DARK)
-	# the left arm on the throne, the right one up with the fork
-	b.capsule(at + Vector2(-46.0, -14.0 + bob), at + Vector2(-58.0, 26.0), 12.0, DEVIL)
-	var hand := at + Vector2(52.0, -46.0 + bob)
-	b.capsule(at + Vector2(46.0, -16.0 + bob), hand, 12.0, DEVIL)
+	b.rigid(hash("the dimoni's seat"), at, Vector2.DOWN, _build_seat)
+	var nod := roundi(bob * 2.0)
+	b.rigid(hash(["dimoni left arm", nod]), at, Vector2.DOWN, _build_left_arm.bind(float(nod) * 0.5), true)
+	var hand := at + Vector2(54.0, -46.0 + bob)
 	var tip := hand + Vector2(0.0, -46.0)
-	b.line(hand + Vector2(0.0, 36.0), tip, FORK, 5.0)
+	b.rigid(hash("dimoni fork"), tip, Vector2.DOWN, _build_fork, true)
 	for px: float in [-12.0, 0.0, 12.0]:
-		b.line(tip + Vector2(px, 0.0), tip + Vector2(px, -18.0), FORK, 4.0)
 		# a firework on each prong, fizzing
 		var spray := fposmod(t * 3.0 + px * 0.05, 1.0)
-		for s in range(5):
-			var a := -PI * 0.5 + (float(s) - 2.0) * 0.45 + sin(t * 7.0 + float(s)) * 0.2
-			var d := 10.0 + spray * 34.0 + float(s % 2) * 8.0
-			b.circle(tip + Vector2(px, -18.0) + Vector2.from_angle(a) * d, 2.6 * (1.0 - spray) + 1.0, SPARK)
-	b.circle(hand, 12.0, DEVIL_DARK)
+		b.glow(tip + Vector2(px, -20.0), 26.0, Color(FLAME, 0.55 * (1.0 - spray * 0.6)), 0.2)
+		for s in range(6):
+			var a := -PI * 0.5 + (float(s) - 2.5) * 0.40 + sin(t * 7.0 + float(s)) * 0.2
+			var d := Vector2.from_angle(a)
+			var q := tip + Vector2(px, -18.0) + d * (10.0 + spray * 34.0 + float(s % 2) * 8.0)
+			b.line(q - d * (9.0 * (1.0 - spray) + 2.0), q, Color(SPARK, 1.0 - spray * 0.5), 2.6 * (1.0 - spray) + 0.8)
+	b.rigid(hash("dimoni right arm"), hand, Vector2.DOWN, _build_right_arm, true)
 	# the head, horns and face, toward the street
 	var head := at + Vector2(0.0, 30.0 + bob)
+	b.glow(head + Vector2(5.0, 8.0), 62.0, Color(0.05, 0.02, 0.03, 0.42), 0.6)
+	b.rigid(hash("the dimoni's head"), head, Vector2.DOWN, _build_face)
+	# the eyes burn
 	for sx: float in [-1.0, 1.0]:
-		b.quad(head + Vector2(sx * 22.0, -26.0), head + Vector2(sx * 40.0, -34.0),
-			head + Vector2(sx * 54.0, -70.0), head + Vector2(sx * 30.0, -38.0), HORN)
-	b.circle(head, 42.0, DEVIL)
-	b.circle(head + Vector2(0.0, 14.0), 30.0, DEVIL_DARK)
-	# black brows slanted down, yellow eyes
-	for sx: float in [-1.0, 1.0]:
-		b.quad(head + Vector2(sx * 6.0, -6.0), head + Vector2(sx * 32.0, -22.0),
-			head + Vector2(sx * 34.0, -14.0), head + Vector2(sx * 8.0, 0.0), DEVIL_BLACK)
-		b.circle(head + Vector2(sx * 17.0, 2.0), 7.0, EYE)
-		b.circle(head + Vector2(sx * 17.0, 3.0), 3.0, DEVIL_BLACK)
-	# the grin, teeth and all, and a pointed beard
-	b.quad(head + Vector2(-24.0, 16.0), head + Vector2(24.0, 16.0),
-		head + Vector2(16.0, 30.0), head + Vector2(-16.0, 30.0), DEVIL_BLACK)
-	for i in range(6):
-		var tx := -18.0 + float(i) * 7.2
-		b.rect(Rect2(head.x + tx, head.y + 17.0, 5.0, 6.0), TEETH)
-	b.quad(head + Vector2(-10.0, 32.0), head + Vector2(10.0, 32.0),
-		head + Vector2(2.0, 54.0), head + Vector2(-2.0, 54.0), DEVIL_BLACK)
+		b.glow(head + Vector2(sx * 17.0, 2.0), 17.0 + 2.0 * sin(t * 8.0 + sx), Color(1.0, 0.80, 0.20, 0.38), 0.25)
 	# sparks off the horns: the fuse is in his crown
-	for i in range(6):
+	for i in range(8):
 		var f := fposmod(t * 2.4 + float(i) * 0.37, 1.0)
 		var sx := -1.0 if i % 2 == 0 else 1.0
-		var base := head + Vector2(sx * 54.0, -70.0)
-		b.circle(base + Vector2(sx * f * 22.0, -f * 30.0 + f * f * 26.0), 2.4 * (1.0 - f) + 0.8, SPARK)
+		var base := head + Vector2(sx * 52.0, -70.0)
+		var q := base + Vector2(sx * f * 22.0, -f * 30.0 + f * f * 26.0)
+		b.glow(q, 6.0 * (1.0 - f) + 1.5, SPARK, 0.35)
+
+
+# a length of him: `keys` are [where, radius], shaded and inked
+static func _limb(b: ShapeBatch, keys: Array) -> void:
+	var rows: Array = []
+	for q: Array in keys:
+		rows.append([q[0], q[1], DEVIL, DEVIL_DARK])
+	rows = Form.smooth(rows, 3)
+	Form.outline(b, rows, 2.0)
+	b.circle(rows[-1][0], float(rows[-1][1]) + 2.0, Form.INK)
+	Form.tube(b, rows, 0.24, 0.5)
+	Form.lump(b, rows[-1][0], Vector2.ONE * float(rows[-1][1]), Vector2.DOWN, DEVIL, DEVIL_DARK, 0.24, 0.5)
+
+
+# the throne, the black cape spread over it, and the red chest and shoulders
+static func _build_seat(b: ShapeBatch, _fwd: Vector2) -> void:
+	Things.box(b, Vector2(0.0, -56.0), Vector2.RIGHT, 124.0, 40.0, DECK_DARK.lightened(0.12), 5.0)
+	for sx: float in [-1.0, 1.0]:
+		Things.box(b, Vector2(sx * 58.0, -14.0), Vector2.DOWN, 88.0, 20.0, DECK_DARK.lightened(0.16), 3.6)
+		Things.ball(b, Vector2(sx * 58.0, -74.0), 8.0, SKIRT_GOLD, 0.34, 1.8)
+	var cape := PackedVector2Array()
+	var tone := PackedColorArray()
+	for k in range(17):
+		var a := PI + PI * float(k) / 16.0
+		cape.append(Vector2(cos(a) * 66.0, -20.0 + sin(a) * (62.0 if k % 2 == 0 else 56.0)))
+		tone.append(DEVIL_BLACK.lightened(0.16 if k % 2 == 0 else 0.02))
+	cape.append(Vector2(56.0, 10.0))
+	cape.append(Vector2(-56.0, 10.0))
+	tone.append(DEVIL_BLACK)
+	tone.append(DEVIL_BLACK.lightened(0.10))
+	for grown: PackedVector2Array in Geometry2D.offset_polygon(cape, 2.4):
+		b.polygon(grown, Form.INK)
+	b.shaded(cape, tone)
+	var rows: Array = []
+	for i in range(13):
+		var a := PI * (float(i) / 12.0 - 0.5)
+		rows.append([Vector2(sin(a) * 58.0, -16.0), pow(maxf(cos(a), 0.0), 0.7) * 34.0, DEVIL, DEVIL_DARK])
+	Form.outline(b, rows, 2.4)
+	Form.tube(b, rows, 0.24, 0.52)
+	# hair down the back of him
+	for k in range(9):
+		for s: float in [-1.0, 1.0]:
+			Form.lock(b, Vector2(s * float(k % 3) * 4.0, -8.0 - float(k) * 4.4), Vector2(s * 0.5, -1.0).normalized(), 12.0, 4.4, DEVIL_BLACK)
+
+
+static func _build_face(b: ShapeBatch, _fwd: Vector2) -> void:
+	for sx: float in [-1.0, 1.0]:
+		var horn := Form.smooth([[Vector2(sx * 24.0, -24.0), 12.0, HORN.darkened(0.16), HORN.darkened(0.4)], [Vector2(sx * 42.0, -38.0), 9.0, HORN, HORN.darkened(0.3)],
+			[Vector2(sx * 54.0, -56.0), 5.6, HORN, HORN.darkened(0.3)], [Vector2(sx * 52.0, -74.0), 0.6, HORN.lightened(0.3), HORN.lightened(0.1)]], 4)
+		Form.outline(b, horn, 2.4)
+		Form.tube(b, horn, 0.30, 0.5)
+		for i in range(1, 9, 2):
+			var q: Vector2 = horn[i][0]
+			var side := ((horn[i + 1][0] as Vector2) - q).normalized().orthogonal() * float(horn[i][1]) * 0.9
+			b.line(q - side, q + side, Color(HORN.darkened(0.55), 0.7), 1.6)
+		var ear := Form.smooth([[Vector2(sx * 36.0, 0.0), 8.0, DEVIL, DEVIL_DARK], [Vector2(sx * 50.0, -6.0), 7.0, DEVIL, DEVIL_DARK], [Vector2(sx * 66.0, -16.0), 0.6, DEVIL, DEVIL_DARK]], 4)
+		Form.outline(b, ear, 2.2)
+		Form.tube(b, ear, 0.24, 0.5)
+		Form.lock(b, Vector2(sx * 40.0, -1.6), Vector2(sx * 0.93, -0.36).normalized(), 20.0, 7.0, DEVIL_DARK)
+	# the beard under the chin, then the skull over it
+	for k in range(5):
+		var u := (float(k) - 2.0) / 2.0
+		Form.lock(b, Vector2(u * 12.0, 32.0), Vector2(-u * 0.24, 1.0).normalized(), 28.0 - absf(u) * 12.0, 12.0, Form.INK)
+	var skull := Form.smooth([[Vector2(0, -42), 14.0, DEVIL, DEVIL_DARK], [Vector2(0, -30), 33.0, DEVIL, DEVIL_DARK], [Vector2(0, -10), 42.0, DEVIL, DEVIL_DARK],
+		[Vector2(0, 10), 38.0, DEVIL, DEVIL_DARK], [Vector2(0, 28), 25.0, DEVIL, DEVIL_DARK], [Vector2(0, 40), 9.0, DEVIL, DEVIL_DARK]], 4)
+	Form.outline(b, skull, 2.8)
+	Form.tube(b, skull, 0.26, 0.5)
+	# black hair swept back between the horns
+	for k in range(9):
+		var u := (float(k) - 4.0) / 4.0
+		Form.lock(b, Vector2(u * 17.0, -22.0 + absf(u) * 2.0), Vector2(u * 0.7, -1.0).normalized(), 27.0 - absf(u) * 7.0, 9.0, DEVIL_BLACK.lightened(0.10 if k % 2 == 0 else 0.0), u * 3.0)
+	# cheekbones
+	for sx: float in [-1.0, 1.0]:
+		Form.lump(b, Vector2(sx * 23.0, 14.0), Vector2(6.0, 10.0), Vector2(sx * 0.3, 1.0).normalized(), DEVIL.lightened(0.10), DEVIL, 0.24, 0.3)
+	# the eyes, and black brows slanted down over them
+	for sx: float in [-1.0, 1.0]:
+		var e := Vector2(sx * 17.0, 2.0)
+		b.polygon(Things.oval(e, Vector2(8.6, 10.4), Vector2(sx * 0.3, 1.0).normalized(), 16), Form.INK)
+		Form.lump(b, e, Vector2(6.8, 8.6), Vector2(sx * 0.3, 1.0).normalized(), EYE, Color(1.0, 0.66, 0.12), 0.3, 0.2)
+		b.ellipse(e + Vector2(-sx * 1.4, 1.6), 1.9, 4.6, Form.INK)
+		b.circle(e + Vector2(-2.6, -2.2), 1.6, Color.WHITE)
+		var brow := Form.smooth([[Vector2(sx * 36.0, -20.0), 1.2, DEVIL_BLACK, DEVIL_BLACK], [Vector2(sx * 22.0, -13.0), 5.4, DEVIL_BLACK, DEVIL_BLACK],
+			[Vector2(sx * 5.0, -2.0), 3.0, DEVIL_BLACK, DEVIL_BLACK]], 3)
+		Form.outline(b, brow, 1.4)
+		Form.tube(b, brow, 0.18, 0.2)
+	# the nose, hooked
+	var nose := Form.smooth([[Vector2(0, -2), 3.6, DEVIL, DEVIL_DARK], [Vector2(0, 8), 5.0, DEVIL.lightened(0.06), DEVIL_DARK], [Vector2(0, 15), 3.4, DEVIL.lightened(0.06), DEVIL_DARK]], 3)
+	Form.outline(b, nose, 1.0, DEVIL_DARK.darkened(0.4))
+	Form.tube(b, nose, 0.3, 0.44)
+	# the grin, ear to ear, teeth and fangs
+	var grin := PackedVector2Array()
+	for i in range(11):
+		var u := float(i) / 10.0 * 2.0 - 1.0
+		grin.append(Vector2(u * 27.0, 19.0 - u * u * 6.0))
+	for i in range(10, -1, -1):
+		var u := float(i) / 10.0 * 2.0 - 1.0
+		grin.append(Vector2(u * 26.0, 33.0 - u * u * 18.0))
+	for grown: PackedVector2Array in Geometry2D.offset_polygon(grin, 1.8):
+		b.polygon(grown, Form.INK)
+	b.polygon(grin, Color(0.24, 0.02, 0.04))
+	for i in range(8):
+		var u := (float(i) + 0.5) / 8.0 * 2.0 - 1.0
+		var q := Vector2(u * 23.0, 19.6 - u * u * 6.0)
+		var fang := i == 1 or i == 6
+		Things.card(b, PackedVector2Array([q + Vector2(-2.6, 0.0), q + Vector2(2.6, 0.0), q + Vector2(0.4 if fang else 2.2, 10.0 if fang else 5.6),
+			q + Vector2(-0.4 if fang else -2.2, 10.0 if fang else 5.6)]), TEETH, 0.0)
+
+
+static func _build_wheel(b: ShapeBatch, _fwd: Vector2) -> void:
+	Things.turned(b, Vector2.ZERO, Vector2.DOWN, [[-22.0, 10.0], [-16.0, 11.5], [16.0, 11.5], [22.0, 10.0]], WHEEL.lightened(0.10), 0.24, 2.0)
+
+
+static func _build_deck(b: ShapeBatch, _fwd: Vector2, w: float) -> void:
+	var c := Vector2.ZERO
+	var deck := Rect2(c.x - w, c.y - FLOAT_DEPTH, w * 2.0, FLOAT_DEPTH - 8.0)
+	b.rect(deck.grow(2.4), Form.INK)
+	Things.box(b, deck.get_center(), Vector2.RIGHT, deck.size.x, deck.size.y, DECK_DARK.lightened(0.08), 5.0, 0.0)
+	var n := int(w * 2.0 / 18.0)
+	for i in range(n):
+		var px := c.x - w + 9.0 + (float(i) + 0.5) * (w * 2.0 - 18.0) / float(n)
+		var h := fposmod(sin(float(i) * 5.7) * 91.7, 1.0)
+		var tone := DECK.darkened(0.16 * h) if i % 2 == 0 else DECK.lightened(0.07 * h)
+		var y0 := c.y - FLOAT_DEPTH + 8.0
+		var y1 := c.y - 16.0
+		b.rect(Rect2(px - 7.6, y0, 15.2, y1 - y0), tone)
+		b.line(Vector2(px - 7.0, y0), Vector2(px - 7.0, y1), tone.lightened(0.14), 1.0)
+		b.line(Vector2(px + 2.0 - h * 5.0, lerpf(y0, y1, h * 0.4)), Vector2(px + 2.0 - h * 5.0, lerpf(y0, y1, 0.5 + h * 0.4)), tone.darkened(0.22), 1.0)
+		for y: float in [y0 + 6.0, y1 - 8.0]:
+			b.circle(Vector2(px, y), 1.4, DECK_DARK.darkened(0.3))
+	b.rect(Rect2(c.x - w - 2.0, c.y - 20.0, w * 2.0 + 4.0, 18.0), Form.INK)
+	var folds := int(w / 14.0)
+	for i in range(folds):
+		# the cloth hangs in swags, each lit on the side toward the light
+		var x0 := c.x - w + float(i) * w * 2.0 / float(folds)
+		var x1 := x0 + w * 2.0 / float(folds)
+		b.shaded(PackedVector2Array([Vector2(x0, c.y - 18.0), Vector2(x1, c.y - 18.0), Vector2(x1, c.y - 5.0), Vector2(x0, c.y - 5.0)]),
+			PackedColorArray([SKIRT.lightened(0.14), SKIRT.darkened(0.34), SKIRT.darkened(0.24), SKIRT.lightened(0.22)]))
+	for i in range(int(w * 2.0 / 14.0)):
+		var at := Vector2(c.x - w + 7.0 + float(i) * 14.0, c.y - 2.0)
+		b.circle(at, 5.0, Form.INK)
+		b.circle(at, 3.8, SKIRT_GOLD.darkened(0.16))
+		b.circle(at + Vector2(-0.8, -1.0), 2.2, SKIRT_GOLD.lightened(0.24))
+	b.line(Vector2(c.x - w, c.y - 8.0), Vector2(c.x + w, c.y - 8.0), SKIRT_GOLD, 1.8)
+
+
+static func _build_left_arm(b: ShapeBatch, _fwd: Vector2, bob: float) -> void:
+	var at := Vector2.ZERO
+	var up := Vector2(0.0, bob)
+	# the left arm on the throne, claws over its end; the right one up with
+	# the fork
+	_limb(b, [[at + Vector2(-44.0, -20.0) + up, 17.0], [at + Vector2(-60.0, 2.0), 12.5], [at + Vector2(-57.0, 24.0), 9.0]])
+	for k in range(4):
+		var root := at + Vector2(-65.0 + float(k) * 5.2, 27.0)
+		_limb(b, [[root, 3.4], [root + Vector2(0.0, 9.0), 2.8]])
+		Form.lock(b, root + Vector2(0.0, 9.0), Vector2.DOWN, 7.0, 4.0, DEVIL_BLACK)
+
+
+static func _build_right_arm(b: ShapeBatch, _fwd: Vector2) -> void:
+	var hand := Vector2.ZERO
+	var at := Vector2(-54.0, 46.0)
+	_limb(b, [[at + Vector2(46.0, -18.0), 17.0], [at + Vector2(64.0, -28.0), 12.5], [hand + Vector2(4.0, 2.0), 10.0]])
+	for k in range(4):
+		_limb(b, [[hand + Vector2(7.0, -6.0 + float(k) * 5.0), 3.2], [hand + Vector2(-5.0, -5.0 + float(k) * 5.0), 2.8]])
+
+
+static func _build_fork(b: ShapeBatch, _fwd: Vector2) -> void:
+	var tip := Vector2.ZERO
+	var hand := Vector2(0.0, 46.0)
+	Things.rod(b, hand + Vector2(0.0, 40.0), tip, 5.4, FORK.lightened(0.12), 1.4)
+	Things.rod(b, tip + Vector2(-13.0, 0.0), tip + Vector2(13.0, 0.0), 4.6, FORK.lightened(0.12), 1.4)
+	for px: float in [-12.0, 0.0, 12.0]:
+		Things.rod(b, tip + Vector2(px, 0.0), tip + Vector2(px, -18.0), 4.0, FORK.lightened(0.2), 1.4)

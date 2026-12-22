@@ -27,12 +27,14 @@ extends Node2D
 # so no snowball rolls during the warning, the head start or a hold.
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
+const Look := preload("res://entities/chase_look.gd")
+const Form := preload("res://entities/form.gd")
+const Things := preload("res://entities/things.gd")
 const ChaseVehicleScript := preload("res://systems/chase_vehicle.gd")
 
 # the machine: a red cab, rubber tracks, a steel blade
 const CAB := Color(0.84, 0.16, 0.14)
 const CAB_DARK := Color(0.54, 0.08, 0.08)
-const CAB_LIT := Color(0.96, 0.38, 0.30)
 const ROOF := Color(0.94, 0.93, 0.90)
 const GLASS := Color(0.16, 0.20, 0.28)
 const GLASS_LIT := Color(0.52, 0.68, 0.82)
@@ -405,17 +407,15 @@ func _draw() -> void:
 # side down to the right and the lit top, a fir twig and grit rolled into it,
 # and the ice catching the light
 static func _ball(b: ShapeBatch, at: Vector2, r: float, spin: float) -> void:
-	b.circle(at + Vector2(r * 0.25, r * 0.35), r * 1.06, SHADOW)
+	b.glow(at + Vector2(r * 0.3, r * 0.42), r * 1.45, Color(SHADOW, 0.42), 0.55)
 	for j in range(6):
 		var a := spin * 0.6 + float(j) * TAU / 6.0
 		b.circle(at + Vector2.from_angle(a) * r * 0.86, r * 0.30 + 2.0, SNOWBALL_RIM)
 	b.circle(at, r + 2.0, SNOWBALL_RIM)
-	b.circle(at, r, SNOW_DEEP)
 	for j in range(6):
 		var a := spin * 0.6 + float(j) * TAU / 6.0
-		b.circle(at + Vector2.from_angle(a) * r * 0.86, r * 0.30, SNOW_DEEP if cos(a - 0.9) > 0.0 else SNOW_SHADE)
-	b.circle(at - Vector2(r * 0.12, r * 0.14), r * 0.84, SNOW_SHADE)
-	b.circle(at - Vector2(r * 0.24, r * 0.28), r * 0.60, SNOW)
+		Form.lump(b, at + Vector2.from_angle(a) * r * 0.86, Vector2.ONE * r * 0.30, Vector2.UP, SNOW_SHADE, SNOW_DEEP, 0.2, 0.2)
+	Form.lump(b, at, Vector2(r, r), Vector2.UP, SNOW, SNOW_DEEP, 0.1, 0.26)
 	var tw := Vector2.from_angle(spin)
 	b.line(at + tw * r * 0.1, at + tw * r * 0.7, SNOWBALL_TWIG, maxf(r * 0.10, 1.5))
 	b.line(at + tw * r * 0.4, at + tw.rotated(0.6) * r * 0.65, SNOWBALL_TWIG, maxf(r * 0.07, 1.2))
@@ -434,42 +434,41 @@ static func paint_groomer(b: ShapeBatch, c: Vector2, w: float, t: float, heading
 	var body_w := w * 0.62          # the cab's half-width plus the tracks' inner edge
 	var rock := sin(t * 30.0) * 2.0 if jammed else 0.0
 	# its shadow, cast down-right like everything's
-	_quad(b, rot, Vector2(-w * 0.86 + 8.0, -DEPTH + 10.0), Vector2(w * 0.86 + 8.0, 12.0), SHADOW)
+	_quad(b, rot, Vector2(-w * 0.86 + 10.0, -DEPTH + 12.0), Vector2(w * 0.86 + 10.0, 12.0), SHADOW)
 	# the corduroy it leaves behind it: fine ridges back up the piste
 	for i in range(14):
 		var x := -w * 0.84 + float(i) * (w * 1.68 / 13.0)
 		b.line(rot * Vector2(x, -DEPTH - 4.0), rot * Vector2(x, -DEPTH - 120.0), Color(SNOW_SHADE, 0.55 * (1.0 - float(i % 2) * 0.4)), 3.0)
 	# the tiller: a drum across the back, spinning snow off it
-	_quad(b, rot, Vector2(-w * 0.86, -DEPTH - 6.0), Vector2(w * 0.86, -DEPTH + 18.0), TILLER)
+	_drum(b, rot, Vector2(-w * 0.86, -DEPTH - 6.0), Vector2(w * 0.86, -DEPTH + 18.0), TILLER)
+	for i in range(22):
+		var x := lerpf(-w * 0.82, w * 0.82, float(i) / 21.0)
+		var y := -DEPTH + 6.0 + sin(t * 24.0 + float(i) * 1.1) * 8.0
+		b.line(rot * Vector2(x, y - 3.0), rot * Vector2(x, y + 3.0), TILLER.lightened(0.34), 3.0)
 	for i in range(9):
 		var x := -w * 0.80 + float(i) * (w * 1.60 / 8.0)
 		var f := fposmod(t * 3.0 + float(i) * 0.37, 1.0)
-		b.circle(rot * Vector2(x, -DEPTH - 8.0 - f * 30.0), 5.0 * (1.0 - f) + 2.0, Color(SNOW, 0.8 * (1.0 - f)))
+		Look.puff(b, rot * Vector2(x, -DEPTH - 8.0 - f * 34.0), 7.0 + f * 12.0, Color(SNOW, 0.85 * (1.0 - f)))
 	# the tracks: rubber belts with their lugs running round
 	for sd: float in [-1.0, 1.0]:
 		var x0 := sd * body_w - (tw if sd < 0.0 else 0.0)
-		_quad(b, rot, Vector2(x0, -DEPTH + 14.0 + rock), Vector2(x0 + tw, -34.0 + rock), TRACK)
+		_drum(b, rot, Vector2(x0, -DEPTH + 14.0 + rock), Vector2(x0 + tw, -34.0 + rock), TRACK.lightened(0.05))
 		var lug := 18.0
 		var off := fposmod(t * (0.0 if jammed else 160.0), lug)
 		var y := -DEPTH + 18.0 + off
 		while y < -38.0:
-			_quad(b, rot, Vector2(x0 + 3.0, y + rock), Vector2(x0 + tw - 3.0, y + 6.0 + rock), TRACK_LUG)
+			# each lug darker toward the ends of the belt, where it goes under
+			var u := absf((y + (DEPTH + 34.0) * 0.5) / ((DEPTH - 34.0) * 0.5))
+			var lit := TRACK_LUG.lerp(TRACK, clampf(u * u * 0.8, 0.0, 1.0))
+			_quad(b, rot, Vector2(x0 + 4.0, y + 1.6 + rock), Vector2(x0 + tw - 4.0, y + 7.6 + rock), TRACK.darkened(0.45))
+			_quad(b, rot, Vector2(x0 + 4.0, y + rock), Vector2(x0 + tw - 4.0, y + 5.6 + rock), lit)
+			_quad(b, rot, Vector2(x0 + 4.0, y + rock), Vector2(x0 + tw - 4.0, y + 1.6 + rock), lit.lightened(0.24))
 			y += lug
 	# the cab: a red body with a white roof, the windscreen to the front
 	var cab_w := body_w - 6.0
-	_quad(b, rot, Vector2(-cab_w, -DEPTH + 26.0), Vector2(cab_w, -44.0), CAB_DARK)
-	_quad(b, rot, Vector2(-cab_w + 3.0, -DEPTH + 28.0), Vector2(cab_w - 3.0, -48.0), CAB)
-	_quad(b, rot, Vector2(-cab_w * 0.70, -DEPTH + 40.0), Vector2(cab_w * 0.70, -96.0), ROOF)
-	_quad(b, rot, Vector2(-cab_w * 0.70, -DEPTH + 40.0), Vector2(-cab_w * 0.55, -96.0), ROOF.darkened(0.12))
-	# the snowcat's ears on the roof's front corners, pink inside, laid back
+	b.rigid(hash(["snowcat cab", w]), c, Vector2.RIGHT.rotated(heading), _build_cab.bind(cab_w))
 	for sd: float in [-1.0, 1.0]:
-		b.polygon(PackedVector2Array([rot * Vector2(sd * cab_w * 0.40, -100.0), rot * Vector2(sd * cab_w * 0.78, -102.0),
-			rot * Vector2(sd * (cab_w * 0.74 + 10.0), -146.0)]), CAB_DARK)
-		b.polygon(PackedVector2Array([rot * Vector2(sd * cab_w * 0.48, -104.0), rot * Vector2(sd * cab_w * 0.72, -105.0),
-			rot * Vector2(sd * (cab_w * 0.70 + 6.0), -136.0)]), EAR_PINK)
-	# the windscreen: dark glass, nobody at the wheel, a glint
-	_quad(b, rot, Vector2(-cab_w * 0.66, -92.0), Vector2(cab_w * 0.66, -62.0), GLASS)
-	b.line(rot * Vector2(-cab_w * 0.4, -88.0), rot * Vector2(-cab_w * 0.1, -66.0), Color(GLASS_LIT, 0.6), 3.0)
+		b.line(rot * Vector2(sd * cab_w * 0.06, -62.0), rot * Vector2(sd * cab_w * 0.42, -78.0 + sin(t * 3.0) * 6.0), Form.INK, 2.4)
 	# the visor over the lamps, a scowl: lower in the middle
 	b.quad(rot * Vector2(-cab_w, -60.0), rot * Vector2(0.0, -50.0), rot * Vector2(0.0, -44.0), rot * Vector2(-cab_w, -52.0), CAB_DARK.darkened(0.3))
 	b.quad(rot * Vector2(cab_w, -60.0), rot * Vector2(0.0, -50.0), rot * Vector2(0.0, -44.0), rot * Vector2(cab_w, -52.0), CAB_DARK.darkened(0.3))
@@ -485,8 +484,10 @@ static func paint_groomer(b: ShapeBatch, c: Vector2, w: float, t: float, heading
 			b.shaded(PackedVector2Array([lp, tip + spread, tip - spread]),
 				PackedColorArray([BEAM_WARM, Color(BEAM_WARM, 0.0), Color(BEAM_WARM, 0.0)]))
 			b.glow(lp + (rot.basis_xform(Vector2(0.0, 70.0))), 64.0, LAMP_GLOW, 0.2)
-		b.circle(lp, 10.0, CAB_DARK.darkened(0.4))
-		b.circle(lp, 8.0, LAMP if on else LAMP.darkened(0.5))
+		b.circle(lp, 13.0, Form.INK)
+		b.circle(lp, 11.4, Color(0.62, 0.64, 0.70))
+		b.circle(lp, 9.8, CAB_DARK.darkened(0.4))
+		Form.lump(b, lp, Vector2(9.0, 9.0), Vector2.UP, LAMP if on else LAMP.darkened(0.5), Color(1.0, 0.84, 0.40) if on else LAMP.darkened(0.6), 0.1, 0.2)
 		# a cat's slit pupil
 		b.polygon(PackedVector2Array([lp + rot.basis_xform(Vector2(-sd * 1.0, -6.0)), lp + rot.basis_xform(Vector2(-sd * 1.0 + 1.6, 0.0)),
 			lp + rot.basis_xform(Vector2(-sd * 1.0, 6.0)), lp + rot.basis_xform(Vector2(-sd * 1.0 - 1.6, 0.0))]), Color(0.2, 0.18, 0.12))
@@ -499,24 +500,30 @@ static func paint_groomer(b: ShapeBatch, c: Vector2, w: float, t: float, heading
 	var bp := rot * Vector2(0.0, -DEPTH + 70.0)
 	var ba := t * 9.0
 	b.glow(bp + Vector2.from_angle(ba) * 26.0, 34.0, Color(BEACON, 0.34), 0.2)
-	b.circle(bp, 7.0, BEACON.darkened(0.3))
+	Things.ball(b, bp, 7.4, BEACON.darkened(0.2), 0.3, 1.8)
 	b.circle(bp + Vector2.from_angle(ba) * 2.5, 4.5, BEACON.lightened(0.3))
 	# its exhaust, puffing
 	for j in range(3):
 		var f := fposmod(t * 1.6 + float(j) * 0.33, 1.0)
-		b.circle(rot * Vector2(cab_w * 0.6, -DEPTH + 40.0 - f * 50.0), 5.0 + f * 12.0, Color(EXHAUST, EXHAUST.a * (1.0 - f)))
+		Look.puff(b, rot * Vector2(cab_w * 0.6, -DEPTH + 40.0 - f * 50.0), 7.0 + f * 16.0, Color(EXHAUST, EXHAUST.a * (1.0 - f)))
 	# the arms to the blade
 	for sd: float in [-1.0, 1.0]:
-		b.line(rot * Vector2(sd * cab_w * 0.8, -40.0), rot * Vector2(sd * w * 0.7, -6.0), BLADE_DARK, 7.0)
+		Things.rod(b, rot * Vector2(sd * cab_w * 0.8, -40.0), rot * Vector2(sd * w * 0.7, -6.0), 7.0, BLADE_DARK.lightened(0.12), 1.8)
 	# the berm of snow it pushes, heaped in front of the blade and spilling
-	for i in range(11):
-		var x := -w + float(i) * (w * 2.0 / 10.0)
-		var hump := 14.0 + 7.0 * sin(t * 4.0 + float(i) * 1.3)
-		b.circle(rot * Vector2(x, 6.0 + hump * 0.5), hump, SNOW_SHADE)
-		b.circle(rot * Vector2(x - 3.0, 3.0 + hump * 0.4), hump * 0.8, SNOW)
+	var berm: Array = []
+	for i in range(19):
+		var x := -w + float(i) * (w * 2.0 / 18.0)
+		var hump := 15.0 + 6.0 * sin(t * 4.0 + float(i) * 1.3) * sin(float(i) * 2.1)
+		b.circle(rot * Vector2(x, 6.0 + hump * 0.5), hump + 1.8, SNOWBALL_RIM)
+		berm.append([rot * Vector2(x, 6.0 + hump * 0.5), hump])
+	for q: Array in berm:
+		Form.lump(b, q[0], Vector2.ONE * float(q[1]), Vector2.UP, SNOW, SNOW_SHADE, 0.1, 0.24)
 	# the blade: a curved steel plate across the front, lit along its top,
 	# its scraper's teeth along the bottom edge
+	b.quad(rot * Vector2(-w - 2.0, -16.4), rot * Vector2(w + 2.0, -16.4), rot * Vector2(w * 0.94 + 2.0, 4.4), rot * Vector2(-w * 0.94 - 2.0, 4.4), Form.INK)
 	b.quad(rot * Vector2(-w, -14.0), rot * Vector2(w, -14.0), rot * Vector2(w * 0.94, 2.0), rot * Vector2(-w * 0.94, 2.0), BLADE)
+	b.shaded(PackedVector2Array([rot * Vector2(-w, -12.0), rot * Vector2(w, -12.0), rot * Vector2(w * 0.97, -4.0), rot * Vector2(-w * 0.97, -4.0)]),
+		PackedColorArray([BLADE_LIT, BLADE_LIT.lerp(BLADE, 0.6), Color(BLADE, 0.0), Color(BLADE, 0.0)]))
 	b.line(rot * Vector2(-w, -13.0), rot * Vector2(w, -13.0), BLADE_LIT, 3.0)
 	b.line(rot * Vector2(-w * 0.94, 2.0), rot * Vector2(w * 0.94, 2.0), BLADE_DARK, 3.0)
 	var nt := 12
@@ -525,8 +532,65 @@ static func paint_groomer(b: ShapeBatch, c: Vector2, w: float, t: float, heading
 		b.polygon(PackedVector2Array([rot * Vector2(x - 6.0, 2.0), rot * Vector2(x + 6.0, 2.0), rot * Vector2(x, 11.0)]), TOOTH)
 	# the blade's wings, angled forward at each end
 	for sd: float in [-1.0, 1.0]:
-		b.quad(rot * Vector2(sd * w, -14.0), rot * Vector2(sd * (w + 16.0), -2.0), rot * Vector2(sd * (w + 14.0), 10.0), rot * Vector2(sd * w * 0.94, 2.0), BLADE_DARK)
+		Things.card(b, PackedVector2Array([rot * Vector2(sd * w, -14.0), rot * Vector2(sd * (w + 16.0), -2.0), rot * Vector2(sd * (w + 14.0), 10.0), rot * Vector2(sd * w * 0.94, 2.0)]), BLADE_DARK.lightened(0.14), 2.0)
 
 
 static func _quad(b: ShapeBatch, xf: Transform2D, a: Vector2, z: Vector2, col: Color) -> void:
 	b.quad(xf * a, xf * Vector2(z.x, a.y), xf * z, xf * Vector2(a.x, z.y), col)
+
+
+# a box from above: inked, its edges `e` wide lit or in shade, the top shaded
+# from the light's corner to the far one
+static func _slab(b: ShapeBatch, xf: Transform2D, a: Vector2, z: Vector2, col: Color, e: float) -> void:
+	_quad(b, xf, a - Vector2(2.4, 2.4), z + Vector2(2.4, 2.4), Form.INK)
+	var o := [a, Vector2(z.x, a.y), z, Vector2(a.x, z.y)]
+	var i := [a + Vector2(e, e), Vector2(z.x - e, a.y + e), z - Vector2(e, e), Vector2(a.x + e, z.y - e)]
+	var tone := [col.lightened(0.26), col.darkened(0.20), col.darkened(0.36), col.lightened(0.14)]
+	for k in range(4):
+		var n := (k + 1) % 4
+		b.quad(xf * (o[k] as Vector2), xf * (o[n] as Vector2), xf * (i[n] as Vector2), xf * (i[k] as Vector2), tone[k])
+	b.shaded(PackedVector2Array([xf * (i[0] as Vector2), xf * (i[1] as Vector2), xf * (i[2] as Vector2), xf * (i[3] as Vector2)]),
+		PackedColorArray([col.lightened(0.10), col, col.darkened(0.12), col]))
+
+
+# a roller, or a belt round its wheels: shaded over from its back to its front
+static func _drum(b: ShapeBatch, xf: Transform2D, a: Vector2, z: Vector2, col: Color) -> void:
+	_quad(b, xf, a - Vector2(2.4, 2.4), z + Vector2(2.4, 2.4), Form.INK)
+	var steps := 8
+	for k in range(steps):
+		var c: Array[Color] = []
+		for f: float in [float(k) / steps, float(k + 1) / steps]:
+			# lit a third of the way over, falling off to both ends
+			var lit := 1.0 - pow(absf(f - 0.36) / 0.64, 2.0) * 1.3
+			c.append(col.lightened(0.20 * lit) if lit > 0.0 else col.darkened(minf(0.55, -lit * 1.5)))
+		var y0 := lerpf(a.y, z.y, float(k) / steps)
+		var y1 := lerpf(a.y, z.y, float(k + 1) / steps)
+		b.shaded(PackedVector2Array([xf * Vector2(a.x, y0), xf * Vector2(z.x, y0), xf * Vector2(z.x, y1), xf * Vector2(a.x, y1)]),
+			PackedColorArray([c[0], c[0], c[1], c[1]]))
+
+
+# the cab from above, facing down-screen when `ax` points right
+static func _build_cab(b: ShapeBatch, ax: Vector2, cab_w: float) -> void:
+	var rot := Transform2D(ax.angle(), Vector2.ZERO)
+	_slab(b, rot, Vector2(-cab_w, -DEPTH + 26.0), Vector2(cab_w, -46.0), CAB, 5.0)
+	# the engine deck's louvers behind the cab, a stripe down either side
+	for i in range(3):
+		var y := -DEPTH + 32.0 + float(i) * 3.4
+		b.line(rot * Vector2(-cab_w * 0.5, y), rot * Vector2(cab_w * 0.5, y), CAB_DARK, 1.6)
+	for sd: float in [-1.0, 1.0]:
+		_quad(b, rot, Vector2(sd * cab_w * 0.86 - 2.0, -DEPTH + 32.0), Vector2(sd * cab_w * 0.86 + 2.0, -52.0), ROOF)
+	_slab(b, rot, Vector2(-cab_w * 0.70, -DEPTH + 42.0), Vector2(cab_w * 0.70, -96.0), ROOF, 5.0)
+	_quad(b, rot, Vector2(-cab_w * 0.34, -DEPTH + 58.0), Vector2(cab_w * 0.34, -108.0), ROOF.darkened(0.07))
+	# the snowcat's ears on the roof's front corners, pink inside, laid back
+	for sd: float in [-1.0, 1.0]:
+		var ear := Form.smooth([[rot * Vector2(sd * cab_w * 0.58, -98.0), cab_w * 0.17, CAB, CAB_DARK], [rot * Vector2(sd * cab_w * 0.66, -116.0), cab_w * 0.14, CAB, CAB_DARK],
+			[rot * Vector2(sd * (cab_w * 0.74 + 10.0), -148.0), 0.6, CAB, CAB_DARK]], 4)
+		Form.outline(b, ear, 2.6)
+		Form.tube(b, ear, 0.26, 0.46)
+		Form.lock(b, rot * Vector2(sd * cab_w * 0.60, -101.0), rot.basis_xform(Vector2(sd * 0.34, -1.0)).normalized(), 34.0, cab_w * 0.17, EAR_PINK)
+	# the windscreen: dark glass, nobody at the wheel, the sky in it
+	_quad(b, rot, Vector2(-cab_w * 0.68, -94.0), Vector2(cab_w * 0.68, -60.0), Form.INK)
+	b.shaded(PackedVector2Array([rot * Vector2(-cab_w * 0.66, -92.0), rot * Vector2(cab_w * 0.66, -92.0), rot * Vector2(cab_w * 0.66, -62.0), rot * Vector2(-cab_w * 0.66, -62.0)]),
+		PackedColorArray([GLASS.lerp(GLASS_LIT, 0.55), GLASS.lerp(GLASS_LIT, 0.20), GLASS, GLASS.lerp(GLASS_LIT, 0.15)]))
+	for q: Vector2 in [Vector2(-0.46, 8.0), Vector2(-0.30, 3.0)]:
+		b.line(rot * Vector2(cab_w * (q.x + 0.16), -90.0), rot * Vector2(cab_w * q.x, -64.0), Color(GLASS_LIT.lightened(0.4), 0.55), q.y)

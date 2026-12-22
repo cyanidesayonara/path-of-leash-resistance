@@ -406,6 +406,11 @@ const CRATE_WIRE := Color(0.80, 0.83, 0.88)
 const CRATE_THROAT := Color(0.03, 0.03, 0.05)
 
 
+const Look := preload("res://entities/chase_look.gd")
+const Form := preload("res://entities/form.gd")
+const Things := preload("res://entities/things.gd")
+
+
 static func paint_squad(b: ShapeBatch, spots: Array[Vector2], held: Array[bool], belts: Array[bool], o: Vector2, w: float,
 		t: float, snag := 0, snag_k := 0.0) -> void:
 	var n := spots.size()
@@ -453,44 +458,54 @@ static func paint_squad(b: ShapeBatch, spots: Array[Vector2], held: Array[bool],
 
 
 static func _belt(b: ShapeBatch, a: Vector2, c: Vector2) -> void:
-	b.line(a, c, BELT_RED.darkened(0.3), 9.0)
-	b.line(a, c, BELT_RED, 6.0)
+	b.capsule(a, c, 4.6, Form.INK)
+	b.line(a, c, BELT_RED, 6.6)
+	var off := (c - a).orthogonal().normalized()
+	b.line(a + off * 1.6, c + off * 1.6, BELT_RED.lightened(0.28), 1.4)
+	b.line(a - off * 2.2, c - off * 2.2, BELT_RED.darkened(0.3), 1.6)
 	b.circle(a.lerp(c, 0.5), 1.8, Color(1.0, 1.0, 1.0, 0.9))
 
 
-# one officer from above, facing down the hall at you: navy shoulders under a
-# hi-vis vest, both arms out ahead, a peaked cap with its badge, mirrored
-# glasses under the peak, a radio clipped on one shoulder
+# one officer from above, facing down the hall at you: a navy uniform, a
+# hi-vis vest over some, both arms out ahead, a peaked cap with its badge,
+# mirrored glasses under the peak, a radio clipped on one shoulder
 static func _officer(b: ShapeBatch, pos: Vector2, skin: Color, vest: bool, whistling: bool, t: float) -> void:
-	_ell(b, pos, Vector2(25.0, 15.0), UNIFORM_NAVY)
-	if vest:
-		_ell(b, pos + Vector2(0.0, 1.0), Vector2(19.0, 12.0), HIVIS_YELLOW)
-		b.line(pos + Vector2(-17.0, 1.0), pos + Vector2(17.0, 1.0), Color(0.82, 0.86, 0.90), 3.0)
-	else:
-		# epaulettes
-		for s: float in [-1.0, 1.0]:
-			b.line(pos + Vector2(s * 12.0, -4.0), pos + Vector2(s * 21.0, -2.0), Color(0.96, 0.82, 0.30), 3.0)
-	for s: float in [-1.0, 1.0]:
-		b.line(pos + Vector2(s * 17.0, 2.0), pos + Vector2(s * 7.0, 20.0), UNIFORM_NAVY, 8.0)
-		b.circle(pos + Vector2(s * 7.0, 21.0), 5.0, skin)
-	# the radio and its curly lead
-	b.rect(Rect2(pos.x + 15.0, pos.y - 9.0, 6.0, 9.0), Color(0.10, 0.10, 0.12))
-	b.line(pos + Vector2(18.0, -9.0), pos + Vector2(20.0, -15.0), Color(0.10, 0.10, 0.12), 1.4)
-	# the head: face to the south, cap over it, the peak out front
-	b.circle(pos + Vector2(0.0, 0.0), 12.0, skin)
-	b.quad(pos + Vector2(-11.0, 4.0), pos + Vector2(11.0, 4.0), pos + Vector2(9.0, 15.0), pos + Vector2(-9.0, 15.0), Color(0.08, 0.09, 0.12))
-	b.circle(pos + Vector2(0.0, -3.0), 12.5, UNIFORM_NAVY)
-	b.line(pos + Vector2(-11.0, 3.0), pos + Vector2(11.0, 3.0), Color(0.08, 0.09, 0.12), 2.0)
-	b.circle(pos + Vector2(0.0, -2.0), 3.2, Color(0.96, 0.82, 0.30))
-	# the mirrored glasses catching the light, just under the peak
-	b.line(pos + Vector2(-7.0, 15.5), pos + Vector2(-1.5, 15.5), Color(0.60, 0.84, 0.96), 2.2)
-	b.line(pos + Vector2(1.5, 15.5), pos + Vector2(7.0, 15.5), Color(0.60, 0.84, 0.96), 2.2)
+	Look.person(b, pos, HIVIS_YELLOW if vest else UNIFORM_NAVY, skin, skin, Color(0.16, 0.12, 0.10), "short",
+		[Vector2(-8.0, 22.0), Vector2(8.0, 22.0)], "pilot", UNIFORM_NAVY.lightened(0.06), Color(0.96, 0.82, 0.30), _uniform.bind(vest), UNIFORM_NAVY)
+	b.rigid(hash("mirrored glasses"), pos + Vector2(0.0, 25.2), Vector2.DOWN, _build_glasses, true)
 	if whistling:
 		var puff := fposmod(t * 3.0, 1.0)
-		b.circle(pos + Vector2(0.0, 20.0), 3.0, Color(0.82, 0.84, 0.88))
+		Things.ball(b, pos + Vector2(0.0, 30.0), 3.2, Color(0.86, 0.88, 0.92), 0.4, 1.0)
 		for i in range(3):
 			var d := Vector2.from_angle(PI * 0.5 + (float(i) - 1.0) * 0.55)
-			b.line(pos + Vector2(0.0, 20.0) + d * (7.0 + puff * 8.0), pos + Vector2(0.0, 20.0) + d * (14.0 + puff * 14.0), Color(1.0, 1.0, 1.0, 1.0 - puff), 2.2)
+			b.line(pos + Vector2(0.0, 30.0) + d * (7.0 + puff * 8.0), pos + Vector2(0.0, 30.0) + d * (14.0 + puff * 14.0), Color(1.0, 1.0, 1.0, 1.0 - puff), 2.2)
+
+
+static func _build_glasses(b: ShapeBatch, _fwd: Vector2) -> void:
+	# the mirrored glasses catching the light, out from under the peak
+	for s: float in [-1.0, 1.0]:
+		var g := Vector2(s * 4.8, 0.0)
+		b.ellipse(g, 4.6, 2.9, Form.INK)
+		b.ellipse(g, 3.6, 2.0, Color(0.46, 0.72, 0.90))
+		b.line(g + Vector2(-2.2, 0.4), g + Vector2(0.6, -1.0), Color(1, 1, 1, 0.9), 1.1)
+
+
+static func _uniform(f: Object, vest: bool) -> void:
+	var b: ShapeBatch = f.b
+	if vest:
+		# the reflective bands over the shoulders and across the back
+		for e: float in [-1.0, 1.0]:
+			b.line(f.p(-7.4, e * 6.0), f.p(8.0, e * 6.0), Color(0.55, 0.58, 0.62), 3.0)
+			b.line(f.p(-7.4, e * 6.0), f.p(8.0, e * 6.0), Color(0.90, 0.93, 0.96), 2.0)
+		b.line(f.p(-5.0, -9.0), f.p(-5.0, 9.0), Color(0.90, 0.93, 0.96), 1.8)
+	else:
+		for e: float in [-1.0, 1.0]:
+			Things.card(b, Things.bar(f.p(0.0, e * 10.2), f.fd, 7.0, 3.0), Color(0.96, 0.82, 0.30), 0.5)
+	# the radio and its aerial
+	var r: Vector2 = f.p(-2.0, f.side.x * 11.0)
+	Things.rod(b, r + Vector2(1.0, -3.0), r + Vector2(2.4, -9.0), 1.0, Color(0.14, 0.14, 0.17), 0.5)
+	Things.box(b, r, Vector2.RIGHT, 4.0, 6.0, Color(0.20, 0.21, 0.25), 0.6, 0.5)
+	b.circle(r + Vector2(0.6, -1.4), 0.7, Color(0.98, 0.28, 0.2))
 
 
 # what one of them holds out ahead, from `at` (their hands) toward you
@@ -500,25 +515,8 @@ static func _item(b: ShapeBatch, at: Vector2, item: String, seed: float, t: floa
 			# the airline crate, its open front toward you: the cobalt tray's
 			# rim round the off-white shell, vent holes, the dark inside, and
 			# the wire door flapping open off its hinge like a jaw
-			var r := Rect2(at.x - 28.0, at.y - 4.0, 56.0, 46.0)
-			b.rect(Rect2(r.position + Vector2(4.0, 6.0), r.size), Color(0.04, 0.05, 0.08, 0.24))
-			b.rect(r.grow(1.5), Color(0.08, 0.08, 0.10))
-			b.rect(r, CRATE_TRAY)
-			b.rect(r.grow(-4.0), CRATE_TOP)
-			b.rect(Rect2(r.position.x + 4.0, r.position.y + 4.0, r.size.x - 8.0, 3.0), Color(1.0, 1.0, 1.0, 0.5))
-			b.rect(Rect2(r.position.x + 4.0, r.end.y - 22.0, r.size.x - 8.0, 2.0), CRATE_TOP_SHADE)
-			# the wing nuts round the seam
-			for k in range(4):
-				var wn := Vector2(r.position.x + 6.0 + float(k) * 14.6, r.position.y + 2.0)
-				b.circle(wn, 2.2, CRATE_WIRE)
-			# vent holes in two rows
-			for row in range(2):
-				for k in range(5):
-					b.rect(Rect2(r.position.x + 9.0 + float(k) * 8.4, r.position.y + 9.0 + float(row) * 5.0, 5.0, 2.4), CRATE_TRAY_DK)
-			# the open front, dark inside
-			var mouth := Rect2(r.position.x + 6.0, r.end.y - 19.0, r.size.x - 12.0, 17.0)
-			b.rect(mouth.grow(1.5), CRATE_TRAY_DK)
-			b.rect(mouth, CRATE_THROAT)
+			b.rigid(hash("the crate"), at, Vector2.DOWN, _build_crate, true)
+			var mouth := Rect2(at.x - 22.0, at.y + 23.0, 44.0, 17.0)
 			# the wire door off its bottom hinge, flapping: a frame and bars
 			var sw := 0.55 + 0.45 * absf(sin(t * 5.0 + seed))
 			var drop := 6.0 + 22.0 * sw
@@ -534,48 +532,31 @@ static func _item(b: ShapeBatch, at: Vector2, item: String, seed: float, t: floa
 			for k in range(1, 7):
 				var f := float(k) / 7.0
 				b.line(d0.lerp(d1, f), e0.lerp(e1, f), Color(CRATE_WIRE, 0.85), 1.4)
-			# the LIVE ANIMAL sticker
-			b.rect(Rect2(r.position.x + 18.0, r.position.y + 20.0, 20.0, 8.0), BEACON_AMBER)
-			b.rect(Rect2(r.position.x + 22.0, r.position.y + 23.0, 12.0, 2.0), Color(0.10, 0.10, 0.12))
 		"wand":
 			# the detector wand, sweeping, bleeping red
-			var a := PI * 0.5 + sin(t * 6.0 + seed) * 0.6
-			var tip := at + Vector2.from_angle(a) * 44.0
-			b.line(at, at + Vector2.from_angle(a) * 14.0, Color(0.10, 0.10, 0.12), 7.0)
-			b.line(at + Vector2.from_angle(a) * 12.0, tip, Color(0.10, 0.10, 0.12), 11.0)
-			b.line(at + Vector2.from_angle(a) * 16.0, tip - Vector2.from_angle(a) * 3.0, BEACON_AMBER, 5.0)
+			var ax := Vector2.from_angle(PI * 0.5 + sin(t * 6.0 + seed) * 0.6)
+			var tip := at + ax * 44.0
+			b.rigid(hash("the wand"), at, ax, _build_wand, true)
 			var bl := fposmod(t * 2.5 + seed * 0.3, 1.0)
-			b.circle(tip, 5.0, Color(0.98, 0.20, 0.16))
-			b.circle(tip, 8.0 + bl * 16.0, Color(0.98, 0.20, 0.16, 0.30 * (1.0 - bl)))
+			b.glow(tip, 14.0 + bl * 12.0, Color(0.98, 0.20, 0.16, 0.60 * (1.0 - bl)), 0.2)
+			b.circle(tip, 5.6, Form.INK)
+			b.circle(tip, 4.6, Color(0.92, 0.16, 0.13))
+			b.circle(tip + Vector2(-1.0, -1.2), 2.2, Color(1.0, 0.55, 0.45))
 		"megaphone":
 			# a loudhailer, and what it is saying
-			b.quad(at + Vector2(-7.0, 0.0), at + Vector2(7.0, 0.0), at + Vector2(19.0, 30.0), at + Vector2(-19.0, 30.0), Color(0.92, 0.93, 0.95))
-			b.quad(at + Vector2(-19.0, 30.0), at + Vector2(19.0, 30.0), at + Vector2(21.0, 36.0), at + Vector2(-21.0, 36.0), Color(0.86, 0.20, 0.18))
-			b.rect(Rect2(at.x - 6.0, at.y - 8.0, 12.0, 9.0), Color(0.16, 0.17, 0.20))
+			b.rigid(hash("the megaphone"), at, Vector2.DOWN, _build_megaphone, true)
 			var ph := fposmod(t * 2.2 + seed * 0.4, 1.0)
 			for k in range(3):
 				var f := fposmod(ph + float(k) / 3.0, 1.0)
-				var y := at.y + 42.0 + f * 34.0
-				var hw := 16.0 + f * 22.0
-				b.line(Vector2(at.x - hw, y - 4.0), Vector2(at.x, y), Color(1.0, 1.0, 1.0, 0.85 * (1.0 - f)), 2.6)
-				b.line(Vector2(at.x, y), Vector2(at.x + hw, y - 4.0), Color(1.0, 1.0, 1.0, 0.85 * (1.0 - f)), 2.6)
+				b.arc(at + Vector2(0.0, 14.0), 34.0 + f * 40.0, PI * 0.5 - 0.42, PI * 0.5 + 0.42, 10, Color(1.0, 1.0, 1.0, 0.85 * (1.0 - f)), 2.6)
 		"whistle":
 			# one hand up flat: STOP. The other points at you.
-			b.circle(at + Vector2(-9.0, 12.0), 9.0, Color(0.96, 0.96, 0.94))
-			for k in range(4):
-				b.line(at + Vector2(-15.0 + float(k) * 4.0, 12.0), at + Vector2(-15.0 + float(k) * 4.0, 24.0), Color(0.96, 0.96, 0.94), 3.4)
-			b.line(at + Vector2(9.0, 4.0), at + Vector2(12.0, 30.0), Color(0.96, 0.96, 0.94), 4.0)
+			b.rigid(hash("the stop hand"), at, Vector2.DOWN, _build_stop, true)
 		"net":
 			var hoop := at + Vector2(sin(t * 6.0 + seed) * 12.0, 54.0)
-			b.line(at, hoop, Color(0.50, 0.36, 0.22), 5.0)
 			b.circle(hoop + Vector2(4.0, 6.0), 26.0, Color(0.04, 0.05, 0.08, 0.18))
-			b.circle(hoop, 26.0, Color(0.50, 0.36, 0.22))
-			b.circle(hoop, 22.0, Color(0.92, 0.94, 0.90, 0.40))
-			for k in range(-2, 3):
-				var off := float(k) * 9.0
-				var hl := sqrt(maxf(0.0, 22.0 * 22.0 - off * off))
-				b.line(hoop + Vector2(off, -hl), hoop + Vector2(off, hl), Color(1.0, 1.0, 1.0, 0.75), 1.3)
-				b.line(hoop + Vector2(-hl, off), hoop + Vector2(hl, off), Color(1.0, 1.0, 1.0, 0.75), 1.3)
+			Things.rod(b, at - (hoop - at).normalized() * 6.0, hoop + (at - hoop).normalized() * 24.0, 5.0, Color(0.58, 0.41, 0.25), 1.0)
+			b.rigid(hash("the officers' net"), hoop, Vector2.DOWN, _build_net, true)
 
 
 static func _ell(b: ShapeBatch, at: Vector2, r: Vector2, col: Color) -> void:
@@ -627,3 +608,64 @@ static func _snag_perfume(b: ShapeBatch, o: Vector2, w: float, t: float, k: floa
 	for i in range(5):
 		var d := Vector2.from_angle(PI * 0.5 + (float(i) - 2.0) * 0.3)
 		b.line(who + d * (20.0 + sn * 16.0), who + d * (30.0 + sn * 34.0), Color(1.0, 1.0, 1.0, 0.9 * (1.0 - sn)), 2.4)
+
+
+static func _build_crate(b: ShapeBatch, _fwd: Vector2) -> void:
+	var at := Vector2.ZERO
+	var r := Rect2(at.x - 28.0, at.y - 4.0, 56.0, 46.0)
+	b.rect(Rect2(r.position + Vector2(4.0, 6.0), r.size), Color(0.04, 0.05, 0.08, 0.24))
+	b.rect(r.grow(1.5), Color(0.08, 0.08, 0.10))
+	b.rect(r, CRATE_TRAY)
+	b.rect(r.grow(-4.0), CRATE_TOP)
+	b.rect(Rect2(r.position.x + 4.0, r.position.y + 4.0, r.size.x - 8.0, 3.0), Color(1.0, 1.0, 1.0, 0.5))
+	b.rect(Rect2(r.position.x + 4.0, r.end.y - 22.0, r.size.x - 8.0, 2.0), CRATE_TOP_SHADE)
+	# the wing nuts round the seam
+	for k in range(4):
+		var wn := Vector2(r.position.x + 6.0 + float(k) * 14.6, r.position.y + 2.0)
+		b.circle(wn, 2.2, CRATE_WIRE)
+	# vent holes in two rows
+	for row in range(2):
+		for k in range(5):
+			b.rect(Rect2(r.position.x + 9.0 + float(k) * 8.4, r.position.y + 9.0 + float(row) * 5.0, 5.0, 2.4), CRATE_TRAY_DK)
+	# the open front, dark inside
+	var mouth := Rect2(r.position.x + 6.0, r.end.y - 19.0, r.size.x - 12.0, 17.0)
+	b.rect(mouth.grow(1.5), CRATE_TRAY_DK)
+	b.rect(mouth, CRATE_THROAT)
+	# the LIVE ANIMAL sticker
+	b.rect(Rect2(r.position.x + 18.0, r.position.y + 20.0, 20.0, 8.0), BEACON_AMBER)
+	b.rect(Rect2(r.position.x + 22.0, r.position.y + 23.0, 12.0, 2.0), Color(0.10, 0.10, 0.12))
+
+
+static func _build_wand(b: ShapeBatch, ax: Vector2) -> void:
+	var at := Vector2.ZERO
+	Things.rod(b, at - ax * 4.0, at + ax * 16.0, 6.5, Color(0.17, 0.17, 0.20), 1.0)
+	Things.turned(b, at + ax * 29.0, ax, [[-14.0, 4.0], [-9.0, 5.6], [10.0, 5.6], [14.0, 4.6]], Color(0.20, 0.20, 0.24), 0.26, 1.1)
+	Things.turned(b, at + ax * 28.0, ax, [[-10.0, 2.4], [9.0, 2.4]], BEACON_AMBER, 0.3, 0.0)
+
+
+static func _build_megaphone(b: ShapeBatch, _fwd: Vector2) -> void:
+	var at := Vector2.ZERO
+	Things.box(b, at + Vector2(0.0, -4.0), Vector2.RIGHT, 12.0, 9.0, Color(0.24, 0.25, 0.30))
+	Things.turned(b, at, Vector2.DOWN, [[0.0, 6.0], [8.0, 8.0], [20.0, 13.0], [30.0, 19.0]], Color(0.94, 0.95, 0.97), 0.2, 1.1)
+	b.polygon(Things.oval(at + Vector2(0.0, 33.0), Vector2(6.6, 21.6), Vector2.DOWN, 22), Form.INK)
+	Form.lump(b, at + Vector2(0.0, 33.0), Vector2(5.6, 20.6), Vector2.DOWN, Color(0.88, 0.22, 0.19), Color(0.80, 0.16, 0.15), 0.2, 0.3)
+	b.polygon(Things.oval(at + Vector2(0.0, 34.2), Vector2(3.0, 15.0), Vector2.DOWN, 18), Color(0.20, 0.07, 0.08))
+
+
+static func _build_stop(b: ShapeBatch, _fwd: Vector2) -> void:
+	var at := Vector2.ZERO
+	var glove := Color(0.96, 0.96, 0.94)
+	for k in range(4):
+		var fx := at + Vector2(-15.4 + float(k) * 4.4, 13.0)
+		Things.rod(b, fx, fx + Vector2(float(k) - 1.5, 13.0 - absf(float(k) - 1.6) * 1.8), 4.0, glove, 1.0)
+	Things.rod(b, at + Vector2(-3.0, 11.0), at + Vector2(3.0, 16.0), 4.0, glove, 1.0)
+	Form.lump(b, at + Vector2(-9.0, 10.0), Vector2(8.4, 8.6), Vector2.DOWN, glove, glove.darkened(0.08), 0.1, 0.3)
+	Things.rod(b, at + Vector2(10.0, 8.0), at + Vector2(12.0, 28.0), 4.2, glove, 1.0)
+	Things.ball(b, at + Vector2(9.0, 5.0), 6.6, glove, 0.1, 1.0)
+
+
+static func _build_net(b: ShapeBatch, _fwd: Vector2) -> void:
+	var hoop := Vector2.ZERO
+	b.circle(hoop, 23.0, Color(0.92, 0.94, 0.90, 0.24))
+	Look.mesh(b, hoop, Vector2(23.0, 23.0), 0.0, Color(1.0, 1.0, 1.0, 0.85))
+	Look.hoop(b, hoop, Vector2(24.0, 24.0), 4.0, Color(0.58, 0.41, 0.25))

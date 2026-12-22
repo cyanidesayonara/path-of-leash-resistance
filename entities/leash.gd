@@ -37,9 +37,14 @@ const TAUT_DAMP := 0.1
 # at most about 2 acos(BEND_MIN / 2) per joint), corrected at BEND_K. A coil
 # round a pole is a tight bend by design, and the wrap, the whirl's winding
 # measures and its unwinding all read the shape a rope takes as it comes round
-# a pole, so no joint within BEND_NEAR of an obstacle is bent: there the solver
-# is exactly what it was without bending. A rope with nothing within
-# BEND_BERTH of its box bends everywhere without checking.
+# a pole, so while the rope is on a real pole, or an end stands within
+# BEND_NEAR of one, no joint within BEND_NEAR of it is bent: there the solver is
+# exactly what it was without bending. Nothing winds round a pole the rope only
+# lies near, round furniture or round another leash, so by those only the joints
+# lying against them (BEND_TOUCH past their radius) are left alone: at BEND_NEAR
+# a busy street had no room left for a round loop, and slack stood in sharp
+# corners a quarter of the time. A rope with nothing within BEND_BERTH of its
+# box bends everywhere without checking.
 # 1.9 (about 36 degrees a joint): at 1.55 slack she doubled back over
 # crumpled into square kinks; at 1.9 it lies in round loops.
 const BEND_MIN := 1.9
@@ -49,6 +54,7 @@ const RECT_CLEAR := 3.0
 const BEND_K := 0.6
 const BEND_BERTH := 120.0
 const BEND_NEAR := 70.0
+const BEND_TOUCH := 8.0
 # The pull tangent is the chord over this many segments, so one displaced
 # point next to the end cannot steer it; a contact within them falls back to
 # the first segment alone.
@@ -131,9 +137,10 @@ var _obs_kind := PackedInt32Array()
 var _obs_rad := PackedFloat32Array()
 var _obs_reach := PackedFloat32Array()    # its radius and a pixel, for the quick test
 var _obs_custom_radius := false
-# obstacles within BEND_BERTH of the rope's box, which no bent joint may be
-# within BEND_NEAR of
+# obstacles within BEND_BERTH of the rope's box, and how near each a joint may
+# be and still be bent (squared)
 var _bend_obs := PackedVector2Array()
+var _bend_near := PackedFloat32Array()
 var _touch := PackedInt32Array()
 var _start: Array[Vector2] = []
 # points contributed by ANOTHER leash this frame: the rope drapes over
@@ -508,7 +515,10 @@ func tick(delta: float) -> void:
 	_obs_rad.clear()
 	_obs_custom_radius = false
 	_ensure_pole_kinds()
+	# last step's: the counts are taken again after the solve
+	var on_pole := pole_contacts > 0
 	_bend_obs.clear()
+	_bend_near.clear()
 	for pi in _poles_between(rt - BEND_BERTH, rb + BEND_BERTH):
 		if lifted and pole_kinds[pi] == K_FURNITURE:
 			continue
@@ -516,6 +526,10 @@ func tick(delta: float) -> void:
 		var nrad := pole_radii[pi] if pole_radii.size() == poles.size() else POLE_PAD
 		if npl.x > rl - BEND_BERTH and npl.x < rr + BEND_BERTH and npl.y > rt - BEND_BERTH and npl.y < rb + BEND_BERTH:
 			_bend_obs.append(npl)
+			var keep := nrad + BEND_TOUCH
+			if pole_kinds[pi] == K_POLE and (on_pole or minf(npl.distance_squared_to(pts[0]), npl.distance_squared_to(pts[N - 1])) < BEND_NEAR * BEND_NEAR):
+				keep = BEND_NEAR
+			_bend_near.append(keep * keep)
 			var berth := nrad + 27.0
 			if npl.x > rl - berth and npl.x < rr + berth and npl.y > rt - berth and npl.y < rb + berth:
 				near_poles.append(npl)
@@ -526,6 +540,7 @@ func tick(delta: float) -> void:
 	for dob in dynamic_obstacles:
 		if dob.x > rl - BEND_BERTH and dob.x < rr + BEND_BERTH and dob.y > rt - BEND_BERTH and dob.y < rb + BEND_BERTH:
 			_bend_obs.append(dob)
+			_bend_near.append((POLE_PAD + BEND_TOUCH) * (POLE_PAD + BEND_TOUCH))
 			if dob.x > rl - 40.0 and dob.x < rr + 40.0 and dob.y > rt - 40.0 and dob.y < rb + 40.0:
 				near_poles.append(dob)
 				_obs_pos.append(dob)
@@ -560,7 +575,7 @@ func tick(delta: float) -> void:
 		pts[N - 1] = hand_end
 		# bending first, so the length passes below take back any stretch it
 		# adds: a bend that lengthened the rope would read as tension
-		if _iter == 0:
+		if _iter % 4 == 0:
 			_bend(seg)
 		# a carries pts[i] from the previous step, so each point is read once
 		var a: Vector2 = pts[0]
@@ -664,7 +679,6 @@ func tick(delta: float) -> void:
 func _bend(seg: float) -> void:
 	var bend_min := seg * BEND_MIN
 	var bend_min_sq := bend_min * bend_min
-	var near_sq := BEND_NEAR * BEND_NEAR
 	var nob := _bend_obs.size()
 	for i in range(N - 2):
 		var a: Vector2 = pts[i]
@@ -680,6 +694,7 @@ func _bend(seg: float) -> void:
 		var close := false
 		for k in range(nob):
 			var ob: Vector2 = _bend_obs[k]
+			var near_sq := _bend_near[k]
 			if mid.distance_squared_to(ob) < near_sq or a.distance_squared_to(ob) < near_sq \
 					or c.distance_squared_to(ob) < near_sq:
 				close = true

@@ -236,8 +236,12 @@ explain every changed snapshot line; this does not relax the refactor rule.
   the roofs), a lamp `world/lamp_art.gd`, litter and food
   `entities/junk_art.gd` and `things.gd`, a small animal
   `entities/critter_art.gd`, a dare-giver `entities/challenger_cast.gd` over
-  `figure.gd`. Never a flat disc in their place. Sheets to judge them on:
-  `tools/tree_sheet.gd`, `junk_sheet.gd`, `cast_sheet.gd`. Where trees, lamps
+  `figure.gd`, a person who chases her home `entities/chase_look.gd` over the
+  same figure. A chaser's moving part that has a few poses is drawn once a
+  pose (`rigid`, the pose in its key); keep it so, or a chase costs five
+  times as much. Never a flat disc in their place. Sheets to judge them on:
+  `tools/tree_sheet.gd`, `junk_sheet.gd`, `cast_sheet.gd` (its
+  `chasers` mode for the chases). Where trees, lamps
   and posts stand is held by `tests/test_post_places.gd` (`tools/post_audit.gd`:
   not in a road, a bike lane, water, a doorway or each other), and
   `tools/post_sheet.gd` photographs every one on a walk.
@@ -271,6 +275,14 @@ explain every changed snapshot line; this does not relax the refactor rule.
   the nearest shade, `MoodWiring.shade_spots`). Signs lie at `GroundSigns.Z`,
   under the leash. A new telegraph uses these, not a new shape or colour.
   Test: `tests/test_ground_signs.gd`.
+- **Riders** (`entities/rider_art.gd`): every style on wheels in two kept
+  drawings, `UNDER` (the machine and the legs, one per stroke) and `OVER` (the
+  rest of them), so a rider costs two look-ups a frame. See them all with
+  `tools/cast_sheet.gd`'s `riders` mode.
+- **A passing line follows its speaker** (`main._speaker_at`,
+  `PopsLayer.follow`): `float_text(..., POP_SAY)` put straight above somebody
+  (the same x) goes with them. A new kind of mover with a `pos` is a name in
+  `SPEAKERS_WITH_POS`. Test: `tests/test_bubble_follows.gd`.
 - **Human events** are telegraphed with a speech bubble 0.8s before firing.
   Never add an untelegraphed hazard to the human - predictable-but-dumb is
   the design contract (see PROJECT.md pillars).

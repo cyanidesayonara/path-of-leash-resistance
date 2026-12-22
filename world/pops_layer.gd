@@ -135,6 +135,17 @@ func add(pos: Vector2, text: String, col: Color, kind := -1) -> Dictionary:
 	return p
 
 
+# A line goes with whoever said it. `by` is a Node2D, or a thing with a `pos`;
+# `at` is where the line's tail points now, in the world.
+func follow(p: Dictionary, by: Object, at: Vector2) -> void:
+	p["by"] = by
+	p["off"] = at - _place(by)
+
+
+static func _place(by: Object) -> Vector2:
+	return (by as Node2D).global_position if by is Node2D else by.get("pos")
+
+
 # A young score chip near this one takes it: the newest word, the amounts
 # added ("good sniff +2" then "marked! +3" reads "marked! +5").
 func _merge_score(p: Dictionary) -> Dictionary:
@@ -201,6 +212,14 @@ func _process(delta: float) -> void:
 	while i >= 0:
 		var p: Dictionary = pops[i]
 		p.t = float(p.t) + delta
+		if p.has("by"):
+			# whoever said it has gone, and the line with them
+			if not is_instance_valid(p.by):
+				p.t = LIFE[int(p.kind)]
+			else:
+				var now := to_local(_place(p.by) + (p.off as Vector2))
+				dirty = dirty or not now.is_equal_approx(p.pos)
+				p.pos = now
 		if float(p.t) >= float(LIFE[int(p.kind)]):
 			pops.remove_at(i)
 			dirty = true
@@ -252,11 +271,13 @@ func _draw_speech() -> Array[Rect2]:
 		if int(p.kind) != Kind.SAY:
 			continue
 		var life: float = LIFE[Kind.SAY]
-		items.append({"tip": p.pos, "text": String(p.text), "split": "", "paper": Bubble.PAPER,
+		items.append({"tip": p.pos, "text": String(p.text), "split": "", "paper": Bubble.PAPER, "by": p.has("by"),
 			"t": float(p.t), "a": clampf((life - float(p.t)) / (life * 0.35), 0.0, 1.0)})
 	if items.is_empty():
 		return placed
 	var vis := get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()
+	# a line whose speaker has left the screen goes with them, not to its edge
+	items = items.filter(func(it: Dictionary) -> bool: return not it.get("by", false) or vis.has_point(it.tip))
 	var cards := _hud_cards()
 	var banner := _banner_rect()
 	for it: Dictionary in items:

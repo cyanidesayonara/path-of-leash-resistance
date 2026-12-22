@@ -88,7 +88,8 @@ limit like every player-facing change.
    start, every sound effect (`audio/foley.gd`), the dogs, Tofu and people
    redrawn, mood signs (`systems/ground_signs.gd`), the first walks one thing
    at a time (`Game.OPENS_AFTER`), and every dare-giver, small animal, piece
-   of litter, tree and lamp redrawn and stood where it belongs. Next, in this
+   of litter, tree and lamp redrawn and stood where it belongs, and the eight
+   chasers. Next, in this
    order:
    - **Measure on real devices:** frame times of the web build on a mid-range
      phone and a cheap laptop. Everything so far is measured without a GPU.
