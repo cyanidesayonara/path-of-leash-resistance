@@ -17,4 +17,4 @@
 07-reial.png: --level=reial --shot-y=-2500 --shot-at=260
 08-gracia-chase.png: --level=gracia --shot-y=-3200 --shot-home --shot-sweeper --shot-at=200
 09-montserrat.png: --level=montserrat --shot-y=-2600 --shot-at=260
-10-raval.png: --level=raval --shot-y=-600 --shot-at=260
+10-raval.png: --level=raval --shot-y=-450 --shot-at=120 --hour=dusk
