@@ -1,0 +1,2 @@
+# A new player's first walks bring moods and dares in one at a time (Game.OPENS_AFTER)
+--headless --path . --script res://tests/test_first_walks.gd

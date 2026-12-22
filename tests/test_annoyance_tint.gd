@@ -28,7 +28,7 @@ func _initialize() -> void:
 	_check(Human.annoyance_tint(Human.ANNOY_SHOW + 0.01, 0.0, 0.0).a == 0.0, "above the threshold shows nothing")
 	var mild: Color = Human.annoyance_tint(0.6, 0.0, 0.0)
 	_check(mild.a > 0.2, "a patience of 0.6 shows")
-	_check(mild.g > 0.5, "a mild temper is yellow, not red (g %.2f)" % mild.g)
+	_check(mild.g < 0.3, "a mild temper is already red: one colour, one meaning (g %.2f)" % mild.g)
 	var hot: Color = Human.annoyance_tint(0.1, 0.0, 0.0)
 	_check(hot.a > 0.9, "near empty it is at full strength")
 	_check(hot.g < 0.3, "near empty it is red (g %.2f)" % hot.g)

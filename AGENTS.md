@@ -219,6 +219,16 @@ explain every changed snapshot line; this does not relax the refactor rule.
   in a live layer. Letters are warmed as the walk comes up
   (`hud/glyph_warm.gd`): a new text style that appears mid-walk is a line in
   its `styles()`. Test: `tests/test_world_cache.gd`.
+- **How people and animals are drawn** (`entities/form.gd`): a body, a limb, a
+  tail or a head is a spine with a radius and a colour at each point, shaded
+  round by one light and inked round the outline. Everybody uses it, so a new
+  person or animal does too (`HumanAppearance.draw_torso`, `draw_head`,
+  `DogAppearance.draw_dog`). A part that keeps its shape goes through
+  `ShapeBatch.rigid`, which draws it once for each way it faces: `key` must
+  hold everything its look depends on. Hands and a phone are drawn before the
+  head: they are at the chest, and the brim goes over them. `Game.OWN_COATS`
+  gives each dog the coat she walks in. Judge a change on
+  `tools/model_sheet.gd`'s sheet, then at the size it is played.
 - **The leash conversation** (`entities/human.gd`, `_converse`): your human
   answers the leash like a person. `_leash_tug` hands them the frame's pull
   (`feel_pull`: toward the dog along the rope, times tension); a steady,
@@ -236,19 +246,19 @@ explain every changed snapshot line; this does not relax the refactor rule.
   (`REEL_SHORT_AT`, `REEL_LONG_AT`): a cross human reels her in, a pleased one
   lets some out, never mid-swing, so walking nicely earns slack. Test:
   `tests/test_leash_conversation.gd`.
-- **Ground signs** (`systems/ground_signs.gd`): what is about to happen to
-  the dog or your human, on the ground round their feet in one grammar: a
-  ring that fills is something building (your human's temper, her mood
-  brewing; a mood that is on empties as it wears off), a ring that closes is
-  something about to land (the "Hey!", a phone event), chevrons where a dash
-  goes, a wide dashed circle the reel's next length. Her mood also shows what
-  answers or feeds it (`MoodWiring.draw_wants`): barky rings every critter
-  worth chasing (a chase scores double), scared rings your human's feet
-  (hiding there calms her), tired outlines the nearest shade and points
-  chevrons to it (every tree drawn on a walk throws shade,
-  `MoodWiring.shade_spots`). The colour says what
-  kind; each lies at `GroundSigns.Z`, under the leash. A new telegraph uses
-  these, not a new shape. Test: `tests/test_ground_signs.gd`.
+- **Ground signs** (`systems/ground_signs.gd`): four shapes, one meaning each.
+  A red ring filling round your human is their patience running out (it closes
+  with the "Hey!"); a white ring closing is something they are about to do,
+  with chevrons where a dash goes; four saffron arrows pointing in
+  (`GroundSigns.here`) mean go here; a thin dashed circle is the leash's next
+  length. Red is trouble, white is news, saffron is somewhere to go, and
+  nothing else gets a colour: Santtu forgot what the purple ring meant. Her
+  mood is a picture of what she wants in a bubble over her head and in the
+  vitals (`hud/mood_sign.gd`: a squirrel, your human, a tree, a bolt), and
+  `MoodWiring.draw_wants` puts the arrows on it (a critter, your human's feet,
+  the nearest shade, `MoodWiring.shade_spots`). Signs lie at `GroundSigns.Z`,
+  under the leash. A new telegraph uses these, not a new shape or colour.
+  Test: `tests/test_ground_signs.gd`.
 - **Human events** are telegraphed with a speech bubble 0.8s before firing.
   Never add an untelegraphed hazard to the human - predictable-but-dumb is
   the design contract (see PROJECT.md pillars).
@@ -292,6 +302,11 @@ explain every changed snapshot line; this does not relax the refactor rule.
   thinned against each walk's own campaign sky). A new kind of person or prop
   says which skies it is out in there. Spawners keep their RNG draws and
   filter afterwards, so seeded walks replay. Test: `tests/test_outdoors.gd`.
+- **The first walks** (`Game.OPENS_AFTER`): a new player meets things one at a
+  time. Moods start on the second walk and dares on the third; ask
+  `Game.has_opened()` before adding anything else that talks over the walk.
+  Everything is on for tests, tools and any run with arguments, unless
+  `--first-walk=N` says otherwise. Test: `tests/test_first_walks.gd`.
 - **Dog skills** (`systems/dog_skills.gd`): each dog's signature skill opens
   one skill goal on every walk, for her only, drawn under the walk's goals and
   never counted toward its goals or stars. Met for the first time on a walk it
@@ -400,6 +415,11 @@ Regenerate the icon (after changing `tools/make_icon.gd`):
 ```
 godot\Godot_v4.7-stable_win64_console.exe --rendering-method gl_compatibility --path . --script res://tools/make_icon.gd
 python tools/make_ico.py
+```
+
+Draw every dog, Tofu and (with `--people`) the passers-by on one sheet:
+```
+godot\Godot_v4.7-stable_win64_console.exe --rendering-method gl_compatibility --path . --script res://tools/model_sheet.gd -- OUT.png millie --people
 ```
 
 Regenerate the opening picture (after changing `tools/make_splash.gd`):

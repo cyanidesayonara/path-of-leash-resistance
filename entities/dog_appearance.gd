@@ -2,6 +2,7 @@ class_name DogAppearance
 extends RefCounted
 
 const Clay := preload("res://entities/clay.gd")
+const Form := preload("res://entities/form.gd")
 
 const MAX_LOCAL_RADIUS := 40.0
 const MAX_BOB := 1.5
@@ -471,7 +472,7 @@ static func collar_reach(profile: Dictionary) -> float:
 
 
 static func draw_dog(
-	canvas: Object,
+	onto: Object,
 	profile: Dictionary,
 	origin: Vector2,
 	forward: Vector2,
@@ -486,6 +487,8 @@ static func draw_dog(
 		or not is_finite(wag_phase)
 	):
 		return
+	# the rounded forms need a batch: a plain canvas gets one of its own
+	var canvas: ShapeBatch = onto if onto is ShapeBatch else ShapeBatch.new(onto)
 	var p := profile
 	if not validation_errors(p).is_empty():
 		p = get_profile(String(PROFILE_IDS[0]))
@@ -531,7 +534,8 @@ static func draw_dog(
 		var sd := 1.0 if k % 2 == 0 else -1.0
 		var sw := swing * sd * (1.0 if front else -1.0)
 		var lp := Vector2((reach if front else -reach) + sw, spread * sd)
-		canvas.draw_circle(_pt(o, fwd, side, lp), pr, paw_col)
+		Form.leg(canvas, _pt(o, fwd, side, Vector2((bs.x * 0.5 if front else -bs.x * 0.55), bs.y * 0.5 * sd)), _pt(o, fwd, side, lp),
+			pr * (1.0 if front else 1.25), pr * 0.72, base.darkened(0.12), paw_col, pr * 0.86, fwd)
 
 	# the tail, which lies on the ground behind (a curl sits on the back)
 	var style: String = p["tail_style"]
@@ -540,20 +544,15 @@ static func draw_dog(
 	var tdir := Vector2(-cos(a), sin(a))
 	var tperp := Vector2(-tdir.y, tdir.x)
 	match style:
-		"straight":
-			var tip := tail_base + tdir * tl
-			var pts := PackedVector2Array([_pt(o, fwd, side, tail_base), _pt(o, fwd, side, tail_base.lerp(tip, 0.55)), _pt(o, fwd, side, tip)])
-			Clay.stroke(canvas, pts, tw * 1.25, tw * 0.70, Clay.rim_of(tail_col))
-			Clay.stroke(canvas, pts, tw * 0.85, tw * 0.40, tail_col)
-			canvas.draw_circle(pts[2], tw * 0.35, Clay.rim_of(tail_col))
-		"whip":
-			var pts := PackedVector2Array()
+		"straight", "whip":
+			var keys: Array = []
 			for i in range(5):
 				var f := float(i) / 4.0
-				var bend := sin(wag_phase - f * 2.4) * f * tl * 0.22
-				pts.append(_pt(o, fwd, side, tail_base + tdir * (tl * f) + tperp * bend))
-			Clay.stroke(canvas, pts, tw * 1.3, tw * 0.6, Clay.rim_of(tail_col))
-			Clay.stroke(canvas, pts, tw * 0.9, tw * 0.3, tail_col)
+				var bend := sin(wag_phase - f * 2.4) * f * tl * (0.22 if style == "whip" else 0.06)
+				keys.append([_pt(o, fwd, side, tail_base + tdir * (tl * f) + tperp * bend), tw * lerpf(0.60, 0.22, f), tail_col, tail_col.darkened(0.12)])
+			var rows := Form.smooth(keys, 2)
+			Form.outline(canvas, rows, 0.6)
+			Form.tube(canvas, rows, 0.14, 0.4)
 		"plume":
 			# a poodle's pompom on a slim stalk
 			var tip := tail_base + tdir * tl
@@ -561,42 +560,8 @@ static func draw_dog(
 			Clay.stroke(canvas, pts, tw, tw * 0.8, tail_col.darkened(0.1))
 			_curly_ball(canvas, _pt(o, fwd, side, tip), tw * 2.3, base)
 
-	# the body, and the coat's texture around it
-	var body_at := _pt(o, fwd, side, Vector2.ZERO)
-	if coat == "fluffy" or coat == "wire":
-		var n := 12 if coat == "fluffy" else 8
-		var fr := bs.y * (0.34 if coat == "fluffy" else 0.24)
-		for i in range(n):
-			var ang := TAU * (float(i) + 0.5) / float(n)
-			var lp := Vector2(cos(ang) * bs.x * 0.92, sin(ang) * bs.y * 0.92)
-			var wp := _pt(o, fwd, side, lp)
-			var lit := (wp - body_at).normalized().dot(Clay.LIGHT)
-			canvas.draw_circle(wp, fr, Clay.rim_of(base) if lit > -0.2 else base)
-	Clay.blob(canvas, body_at, bs, fwd, base)
-	if coat == "curly":
-		for cp: Vector2 in [Vector2(0.5, -0.4), Vector2(0.5, 0.4), Vector2(0.0, 0.0), Vector2(-0.5, -0.4), Vector2(-0.5, 0.4)]:
-			_curly_ball(canvas, _pt(o, fwd, side, Vector2(cp.x * bs.x, cp.y * bs.y)), bs.y * 0.52, base)
-
-	# markings on the coat
-	match String(p["marking_style"]):
-		"patch":
-			var mo: Vector2 = p["marking_offset"] * s
-			var ms: Vector2 = p["marking_scale"] * s
-			Clay.patch(canvas, _pt(o, fwd, side, mo), ms, fwd, mark)
-			Clay.patch(canvas, _pt(o, fwd, side, mo) - Clay.LIGHT * ms.y * 0.3, ms * 0.5, fwd, Clay.lit_of(mark))
-		"brindle":
-			var stripe := Color(mark, 0.70)
-			for i in range(7):
-				var f := -0.78 + float(i) * 0.26
-				var hy := bs.y * 0.82 * sqrt(maxf(0.0, 1.0 - f * f))
-				var a0 := _pt(o, fwd, side, Vector2(bs.x * f - 0.8 * s, -hy))
-				var a1 := _pt(o, fwd, side, Vector2(bs.x * f + 0.8 * s, hy))
-				canvas.draw_line(a0, a1, stripe, maxf(1.0, 1.1 * s))
-	if look.get("spots", false):
-		for i in range(SPOTS.size()):
-			var sp: Vector2 = SPOTS[i]
-			canvas.draw_circle(_pt(o, fwd, side, Vector2(sp.x * bs.x, sp.y * bs.y)),
-				(0.9 + 0.35 * float(i % 3)) * s, sec)
+	var look_key := hash(p)
+	canvas.rigid(hash([5, look_key]), o, fwd, _build_body.bind(p, look))
 
 	# a curled tail rides on the rump
 	if style == "curl":
@@ -611,6 +576,114 @@ static func draw_dog(
 			Clay.ball(canvas, cc, cr, tail_col)
 			canvas.draw_circle(cc + Clay.LIGHT * cr * 0.1, cr * 0.38, Clay.rim_of(tail_col))
 
+	# the ears bounce a little with the stride, in three steps
+	var bounce := roundf(ph)
+	if mouth > 0.0 or held.is_valid():
+		var free := ShapeBatch.new()
+		_build_head(free, fwd, p, look, bounce, mouth, held, o)
+		free.flush(canvas)
+	else:
+		canvas.rigid(hash([6, look_key, bounce]), o, fwd, _build_head.bind(p, look, bounce, 0.0, Callable(), Vector2.ZERO))
+	if canvas != onto:
+		canvas.flush()
+
+
+static func _build_body(canvas: ShapeBatch, fwd: Vector2, p: Dictionary, look: Dictionary) -> void:
+	var s: float = p["size_scale"]
+	var bs: Vector2 = p["body_size"] * s
+	var hr: float = p["head_radius"] * s
+	var mz: Vector2 = p["muzzle_size"] * s
+	var ear: Vector2 = p["ear_size"] * s
+	var ear_off: Vector2 = p["ear_offset"] * s
+	var base: Color = p["base_color"]
+	var sec: Color = p["secondary_color"]
+	var mark: Color = p["marking_color"]
+	var head_col: Color = look.get("head", base)
+	var muzzle_col: Color = look.get("muzzle", base.darkened(0.06))
+	var coat: String = look.get("coat", "smooth")
+	var dark := Color(0.08, 0.07, 0.06)
+	var head_c := Vector2(bs.x * 0.80 + hr * 0.45, 0.0)
+	var o := Vector2.ZERO
+	var side := fwd.orthogonal()
+	# the body, and the coat's texture around it
+	var body_at := _pt(o, fwd, side, Vector2.ZERO)
+	if coat == "fluffy" or coat == "wire":
+		for i in range(16):
+			var ang := TAU * (float(i) + 0.5) / 16.0
+			canvas.circle(_pt(o, fwd, side, Vector2(cos(ang) * bs.x * 0.92, sin(ang) * bs.y * 0.92)), bs.y * (0.34 if coat == "fluffy" else 0.24) + 0.7, Form.INK)
+		var n := 12 if coat == "fluffy" else 8
+		var fr := bs.y * (0.34 if coat == "fluffy" else 0.24)
+		for i in range(n):
+			var ang := TAU * (float(i) + 0.5) / float(n)
+			var lp := Vector2(cos(ang) * bs.x * 0.92, sin(ang) * bs.y * 0.92)
+			var wp := _pt(o, fwd, side, lp)
+			var lit := (wp - body_at).normalized().dot(Clay.LIGHT)
+			canvas.draw_circle(wp, fr, Clay.rim_of(base) if lit > -0.2 else base)
+	# a deep chest, a waist and haunches, as each breed has them
+	var waist: float = look.get("waist", 0.86)
+	var under := base.darkened(0.08)
+	var trunk := Form.smooth([
+		[_pt(o, fwd, side, Vector2(bs.x * 1.0, 0.0)), bs.y * 0.42, base, under],
+		[_pt(o, fwd, side, Vector2(bs.x * 0.72, 0.0)), bs.y * 0.84, base, under],
+		[_pt(o, fwd, side, Vector2(bs.x * 0.36, 0.0)), bs.y, base, under],
+		[_pt(o, fwd, side, Vector2(-bs.x * 0.20, 0.0)), bs.y * waist, base, under],
+		[_pt(o, fwd, side, Vector2(-bs.x * 0.64, 0.0)), bs.y * 0.95, base, under],
+		[_pt(o, fwd, side, Vector2(-bs.x * 0.90, 0.0)), bs.y * 0.58, base, under],
+		[_pt(o, fwd, side, Vector2(-bs.x, 0.0)), 0.3, base, under]])
+	if coat != "fluffy" and coat != "wire":
+		Form.outline(canvas, trunk, 0.8)
+	Form.tube(canvas, trunk, 0.12, 0.40)
+	if coat == "fluffy" or coat == "wire":
+		# locks lying back over her
+		for r in range(3):
+			for k in range(4):
+				var x := (float(k) - 1.5 + 0.5 * float(r % 2)) / 2.0
+				Form.lock(canvas, _pt(o, fwd, side, Vector2(bs.x * (0.55 - 0.5 * float(r)), bs.y * x * 0.8)), (-fwd + side * x * 0.5).normalized(),
+					bs.x * 0.42, 1.9 * s, base.darkened(0.10) if (r + k) % 2 == 0 else base.lightened(0.10), x * 1.2)
+	if coat == "curly":
+		for cp: Vector2 in [Vector2(0.5, -0.4), Vector2(0.5, 0.4), Vector2(0.0, 0.0), Vector2(-0.5, -0.4), Vector2(-0.5, 0.4)]:
+			_curly_ball(canvas, _pt(o, fwd, side, Vector2(cp.x * bs.x, cp.y * bs.y)), bs.y * 0.52, base)
+
+	# markings on the coat
+	match String(p["marking_style"]):
+		"patch":
+			var mo: Vector2 = p["marking_offset"] * s
+			var ms: Vector2 = p["marking_scale"] * s
+			Clay.patch(canvas, _pt(o, fwd, side, mo), ms, fwd, mark)
+		"brindle":
+			var stripe := Color(mark, 0.70)
+			for i in range(7):
+				var f := -0.78 + float(i) * 0.26
+				var hy := bs.y * 0.82 * sqrt(maxf(0.0, 1.0 - f * f))
+				var a0 := _pt(o, fwd, side, Vector2(bs.x * f - 0.8 * s, -hy))
+				var a1 := _pt(o, fwd, side, Vector2(bs.x * f + 0.8 * s, hy))
+				canvas.draw_line(a0, a1, stripe, maxf(1.0, 1.1 * s))
+	if look.get("spots", false):
+		for i in range(SPOTS.size()):
+			var sp: Vector2 = SPOTS[i]
+			canvas.draw_circle(_pt(o, fwd, side, Vector2(sp.x * bs.x, sp.y * bs.y)),
+				(0.9 + 0.35 * float(i % 3)) * s, sec)
+
+
+# `at` is where the dog stands on the canvas: `held` draws in its place there
+static func _build_head(canvas: ShapeBatch, fwd: Vector2, p: Dictionary, look: Dictionary, ph: float, mouth: float,
+		held: Callable, at: Vector2) -> void:
+	var s: float = p["size_scale"]
+	var bs: Vector2 = p["body_size"] * s
+	var hr: float = p["head_radius"] * s
+	var mz: Vector2 = p["muzzle_size"] * s
+	var ear: Vector2 = p["ear_size"] * s
+	var ear_off: Vector2 = p["ear_offset"] * s
+	var base: Color = p["base_color"]
+	var sec: Color = p["secondary_color"]
+	var mark: Color = p["marking_color"]
+	var head_col: Color = look.get("head", base)
+	var muzzle_col: Color = look.get("muzzle", base.darkened(0.06))
+	var coat: String = look.get("coat", "smooth")
+	var dark := Color(0.08, 0.07, 0.06)
+	var head_c := Vector2(bs.x * 0.80 + hr * 0.45, 0.0)
+	var o := at
+	var side := fwd.orthogonal()
 	# the collar, where the neck meets the head
 	var collar_col: Color = look.get("collar", Color(0.80, 0.25, 0.22))
 	var cx := head_c.x - hr * 0.80
@@ -624,7 +697,8 @@ static func draw_dog(
 
 	# the head
 	var hc := _pt(o, fwd, side, head_c)
-	Clay.ball(canvas, hc, hr, head_col)
+	canvas.circle(hc, hr + 0.7, Form.INK)
+	Form.lump(canvas, hc, Vector2(hr, hr), fwd, head_col, head_col.darkened(0.08), 0.13, 0.40)
 	var face: String = look.get("face", "")
 	if face == "white":
 		# a husky's white face, with the dark cap running down between the eyes
@@ -657,7 +731,7 @@ static func draw_dog(
 					_pt(o, fwd, side, eb + Vector2(-ear.x * 0.65, -ear.x * 0.25 * sd)),
 					_pt(o, fwd, side, eb + Vector2(-ear.y * 0.30, ear.y * 0.80 * sd)),
 				])
-				canvas.draw_colored_polygon(tri, sec)
+				_inked(canvas, tri, sec)
 				var inner := PackedVector2Array([
 					tri[0].lerp(tri[2], 0.18).lerp(tri[1], 0.25),
 					tri[1].lerp(tri[2], 0.18).lerp(tri[0], 0.25),
@@ -666,6 +740,7 @@ static func draw_dog(
 				canvas.draw_colored_polygon(inner, Color(0.86, 0.62, 0.58))
 			"drop":
 				var flap := eb + Vector2(-ear.x * 0.25, ear.y * 0.30 * sd + ph * 0.5 * sd)
+				canvas.draw_colored_polygon(Clay.ellipse_pts(_pt(o, fwd, side, flap), Vector2(ear.x * 0.62, ear.y * 0.48) + Vector2(0.6, 0.6), fwd, 14), Form.INK)
 				Clay.blob(canvas, _pt(o, fwd, side, flap), Vector2(ear.x * 0.62, ear.y * 0.48), fwd, sec)
 			"rose":
 				var fl := eb + Vector2(-ear.x * 0.55, ear.y * 0.22 * sd)
@@ -678,7 +753,7 @@ static func draw_dog(
 					_pt(o, fwd, side, eb + Vector2(ear.x * 0.55, -ear.y * 0.10 * sd)),
 					_pt(o, fwd, side, eb + Vector2(ear.x * 0.35, ear.y * 0.80 * sd)),
 				])
-				canvas.draw_colored_polygon(tri, sec)
+				_inked(canvas, tri, sec)
 				canvas.draw_line(tri[0], tri[1], Clay.lit_of(sec), maxf(0.8, 0.5 * s))
 
 	# the face: muzzle, mask, eyes, nose
@@ -692,7 +767,13 @@ static func draw_dog(
 	# held(canvas, bite, fwd, side, jaw half width)
 	if held.is_valid():
 		held.call(canvas, _pt(o, fwd, side, mc), fwd, side, mz.y)
-	Clay.blob(canvas, _pt(o, fwd, side, mc), Vector2(mz.x * 0.60, mz.y), fwd, muzzle_col)
+	var snout := Form.smooth([
+		[_pt(o, fwd, side, head_c + Vector2(hr * 0.30, 0.0)), minf(hr * 0.72, mz.y * 1.5), head_col.lerp(muzzle_col, 0.3), head_col.lerp(muzzle_col, 0.3)],
+		[_pt(o, fwd, side, mc - Vector2(mz.x * 0.25, 0.0)), mz.y * 1.05, muzzle_col, muzzle_col.darkened(0.06)],
+		[_pt(o, fwd, side, mc + Vector2(mz.x * 0.30, 0.0)), mz.y * 0.86, muzzle_col, muzzle_col.darkened(0.06)],
+		[_pt(o, fwd, side, mc + Vector2(mz.x * 0.62, 0.0)), mz.y * 0.30, muzzle_col, muzzle_col.darkened(0.06)]])
+	Form.outline(canvas, snout.slice(3), 0.7)
+	Form.tube(canvas, snout, 0.10, 0.36)
 	var eye_r := maxf(0.75, 0.85 * s)
 	var mask_col: Variant = look.get("mask", null)
 	if mask_col != null:
@@ -700,17 +781,28 @@ static func draw_dog(
 			_pt(o, fwd, side, head_c + Vector2(hr * 0.32, hr * 0.95)), mask_col, hr * 0.55)
 	for sd: float in [-1.0, 1.0]:
 		var ep := _pt(o, fwd, side, head_c + Vector2(hr * 0.34, hr * 0.44 * sd))
-		if mask_col != null:
-			canvas.draw_circle(ep, eye_r * 1.25, Color(0.96, 0.94, 0.88))
-			canvas.draw_circle(ep + fwd * eye_r * 0.35, eye_r * 0.7, dark)
-		elif look.has("eyes"):
-			canvas.draw_circle(ep, eye_r * 1.1, look["eyes"])
-			canvas.draw_circle(ep + fwd * eye_r * 0.2, eye_r * 0.55, dark)
-		else:
-			canvas.draw_circle(ep, eye_r, dark)
+		# the family's eyes (docs/SERIES.md): round, bright, a catchlight
+		var iris: Color = look.get("eyes", Color(0.42, 0.25, 0.12))
+		canvas.circle(ep, eye_r * 1.75, Form.INK)
+		canvas.circle(ep, eye_r * 1.35, Color(0.97, 0.95, 0.90))
+		canvas.circle(ep + fwd * eye_r * 0.3, eye_r * 0.98, iris)
+		canvas.circle(ep + fwd * eye_r * 0.35, eye_r * 0.68, dark)
+		canvas.circle(ep + Form.LIGHT * eye_r * 0.45, eye_r * 0.32, Color.WHITE)
 	var nose := _pt(o, fwd, side, mc + Vector2(mz.x * 0.55, 0.0))
 	canvas.draw_circle(nose, maxf(1.0, minf(mz.y * 0.5, 1.6 * s)), dark)
 	canvas.draw_circle(nose - Clay.LIGHT * 0.5, maxf(0.4, 0.4 * s), Color(0.45, 0.42, 0.40))
+
+
+# a small flat shape with its ink line round it
+static func _inked(b: ShapeBatch, pts: PackedVector2Array, col: Color) -> void:
+	var c := Vector2.ZERO
+	for q: Vector2 in pts:
+		c += q / float(pts.size())
+	var out := PackedVector2Array()
+	for q: Vector2 in pts:
+		out.append(q + (q - c).normalized() * 1.3)
+	b.polygon(out, Form.INK)
+	b.polygon(pts, col)
 
 
 # where the middle of the jaws is, from the dog's origin, facing `forward`

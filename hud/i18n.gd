@@ -343,7 +343,7 @@ const T := {
 	"bandana_sunny": {"en": "Sunny bandana", "ca": "Mocador groc sol", "es": "Bandana amarillo sol"},
 	"bandana_crimson": {"en": "Crimson bandana", "ca": "Mocador carmí", "es": "Bandana carmesí"},
 	"bandana_plum": {"en": "Plum bandana", "ca": "Mocador pruna", "es": "Bandana ciruela"},
-	"coat_millie": {"en": "Millie (black)", "ca": "Millie (negre)", "es": "Millie (negro)"},
+	"coat_millie": {"en": "Own coat", "ca": "Pelatge propi", "es": "Pelaje propio"},
 	"coat_choc": {"en": "Chocolate", "ca": "Xocolata", "es": "Chocolate"},
 	"coat_gold": {"en": "Golden", "ca": "Daurat", "es": "Dorado"},
 	"coat_grey": {"en": "Gray (Weimaraner)", "ca": "Gris (Weimaraner)", "es": "Gris (Weimaraner)"},

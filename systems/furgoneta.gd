@@ -71,7 +71,7 @@ static func tick(m: Node2D, delta: float) -> void:
 			m.wet_paws = 0.0
 
 	# Style dare offer (not during autowalk bot or active challenge)
-	if m.get("auto_walk") == true:
+	if m.get("auto_walk") == true or not Game.has_opened("dares"):
 		return
 	if not m.furgoneta_dare_offered and not m.furgoneta_dare_won:
 		if m.dog != null and m.challenge != null and not m.challenge.showing() and not m.challenge_offered:

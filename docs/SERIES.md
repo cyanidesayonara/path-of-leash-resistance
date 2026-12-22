@@ -54,21 +54,56 @@ colours, same markings, new material.
 The real Millie, Santtu's dog. Anyone who played one game must know her in
 the others at a glance, from above and from behind.
 
-- A black mutt, medium-small, long-legged. Fur near black `#242124`, a
-  darker underside.
-- Ears set high and folded over, the pointed tips falling forward.
-- A longer head with a soft wiry beard and brows; silver grizzle on the
-  crown; a grey-brown face and a light grey muzzle `#9e9994`, freckled.
-- A white blaze on the chest; dark feet with white toes.
+- A black mutt, medium-small, long-legged, deep in the chest and thin in the
+  waist. Fur near black `#242124`, a darker underside `#141417`; silver hairs
+  where the light catches her thighs and shoulders.
+- **Her head is clearly paler than her body**: grizzled grey-brown, an old
+  face on a young dog. Crown and cheeks near `#6b6764`, muzzle `#9e9994`, and
+  a wiry tan beard `#997a5e` along the jaw.
+- The crown never lies flat: a tuft of pale wisps going their own way. The
+  outline of her head is scruffy; the outline of her body is smooth.
+- Ears black, set high, **never doing the same thing**: one flies out
+  sideways, the other folds over with its tip forward.
+- A white blaze on the chest; dark feet with white toes. A long black tail
+  that feathers out toward the end and is carried in a curve.
+- Over the collar, on a walk, a red and black harness with a grey reflective
+  stripe and a steel ring.
 - **Her red collar `#b82924` with a yellow tag.** The collar is her
   signature in every game, art and logo. (PoLR 1's icon, box art and poster
   still give her a pink collar; they are redrawn red when next touched.)
-- Big round, expressive eyes with catchlights; in cartoon moments (films,
+- Big round eyes, a white, an amber-brown iris `#6b3d1a`, a large pupil and a
+  catchlight, in a dark surround under pale wiry brows; in cartoon moments (films,
   key art) the big googly eyes of PoLR 1's films.
 - Scrappy, curious, a bit of a menace with a good heart. She never talks.
 - In the spinoff she is built from parts with no commissioned art, but she
   is still Millie: black body, the folded high ears, the grey muzzle and
   grizzle, the white blaze and toes, the red collar and its yellow tag.
+
+## Tofu, the cat of the house
+
+The real Tofu, Santtu's cat. In the games she gets out, sits where the dog
+can see her, and is home first.
+
+- A small dilute calico, **mostly white**: face, chest, legs and belly
+  `#f2ede6`. Never a brown tabby.
+- Ginger over her back `#cc8f5c`, with smoky grey patches `#6e6969` along the
+  spine, no two the same shape.
+- A smoky grey cap split up the middle by a peach blaze `#e6b88c`, ginger
+  creeping in on her left; a white muzzle, a pink nose, long white whiskers.
+  Ears lined with pink, one grey and one ginger.
+- Yellow-green eyes `#bdd157`, a slit pupil that goes wide when she is off.
+- A thick ginger tail ringed in grey, paler at the tip.
+- Outdoors, a **hot pink harness `#ed3385`** bound in black: pink is Tofu's
+  colour as red is Millie's.
+- Unbothered. She watches; she never hurries unless it is funnier.
+
+## How people and animals are drawn from above
+
+One light, from the upper left; a thin ink line round the outline; the form
+shaded round, never in flat bands; legs and paws that show; the same bright
+eyes on everybody (`entities/form.gd` in PoLR 1, `tools/model_sheet.gd` for a
+sheet of all of them). A 3D game keeps the proportions, colours and markings
+above and lets its own light do the rest.
 
 The other dogs (PoLR 1's Pipa the galgo, Mochi the French bulldog, Bruna
 the gos d'atura, Tito the chihuahua, Perla the ratonero and Duna the

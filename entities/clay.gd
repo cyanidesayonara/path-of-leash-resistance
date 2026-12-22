@@ -7,6 +7,8 @@ extends RefCounted
 # Drawing only: nothing here reads or changes game state, and nothing here
 # touches the global RNG.
 
+const Form := preload("res://entities/form.gd")
+
 # the direction shadows fall; mirrors main.gd's LIGHT
 const LIGHT := Vector2(0.5, 0.866)
 const SHADOW := Color(0.05, 0.05, 0.08)
@@ -67,17 +69,24 @@ static func lit_of(col: Color, amount := 0.16) -> Color:
 	return Color(col.lightened(amount), col.a)
 
 
-# a round lump: rim, body, highlight; the silhouette stays radius r
+# a round lump, its silhouette radius r: a dark rim, then the form shaded round
+# (entities/form.gd) when it goes into a batch
 static func ball(c: Object, at: Vector2, r: float, col: Color) -> void:
+	if c is ShapeBatch:
+		blob(c, at, Vector2(r, r), Vector2.RIGHT, col)
+		return
 	c.draw_circle(at, r, rim_of(col))
 	c.draw_circle(at - LIGHT * (r * 0.10), r * 0.86, col)
 	c.draw_circle(at - LIGHT * (r * 0.36), r * 0.40, lit_of(col))
 
 
-# an oval lump along fwd: rim, body, highlight
+# an oval lump along fwd: the same
 static func blob(c: Object, at: Vector2, half: Vector2, fwd: Vector2, col: Color) -> void:
 	var m := minf(half.x, half.y)
 	c.draw_colored_polygon(ellipse_pts(at, half, fwd), rim_of(col))
+	if c is ShapeBatch:
+		Form.lump(c, at, half - Vector2(m, m) * 0.10, fwd, col, col.darkened(0.06), 0.13, 0.40)
+		return
 	c.draw_colored_polygon(ellipse_pts(at - LIGHT * (m * 0.12), half - Vector2(m, m) * 0.14, fwd), col)
 	c.draw_colored_polygon(ellipse_pts(at - LIGHT * (m * 0.48), half * 0.40, fwd, 12), lit_of(col, 0.13))
 

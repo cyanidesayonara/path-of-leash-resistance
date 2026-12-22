@@ -1,0 +1,2 @@
+# The view leans to keep the pair whole at the side of a walk (main.walk_cam_x)
+--headless --path . --script res://tests/test_cam_sides.gd

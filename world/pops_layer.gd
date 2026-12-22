@@ -220,8 +220,10 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	_draw_speech()
+	var said := _draw_speech()
 	for p: Dictionary in pops:
+		if int(p.kind) != Kind.SAY:
+			_clear_of_speech(p, said)
 		var life: float = LIFE[int(p.kind)]
 		var t: float = p.t
 		var fade: float = clampf((life - t) / (life * 0.35), 0.0, 1.0)
@@ -239,7 +241,8 @@ func _draw() -> void:
 # (they were there first), then passing lines oldest first. Each sits over
 # its speaker, inside the screen's sides; one that would cover a bubble
 # already placed moves up above it.
-func _draw_speech() -> void:
+func _draw_speech() -> Array[Rect2]:
+	var placed: Array[Rect2] = []
 	var items: Array[Dictionary] = []
 	for h: Dictionary in _held.values():
 		var d: Dictionary = h.d
@@ -252,9 +255,8 @@ func _draw_speech() -> void:
 		items.append({"tip": p.pos, "text": String(p.text), "split": "", "paper": Bubble.PAPER,
 			"t": float(p.t), "a": clampf((life - float(p.t)) / (life * 0.35), 0.0, 1.0)})
 	if items.is_empty():
-		return
+		return placed
 	var vis := get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()
-	var placed: Array[Rect2] = []
 	var cards := _hud_cards()
 	var banner := _banner_rect()
 	for it: Dictionary in items:
@@ -294,6 +296,35 @@ func _draw_speech() -> void:
 	for i in range(items.size() - 1, -1, -1):
 		var it: Dictionary = items[i]
 		Bubble.draw(self, it.box, it.tip, it.ls, float(it.t), float(it.a), it.paper)
+	return placed
+
+
+# A chip or a sound that would print over a bubble goes up above it, and stays
+# there (its place moves, so it does not fall back as the bubble goes).
+static func _clear_of_speech(p: Dictionary, said: Array[Rect2]) -> void:
+	for _pass in range(4):
+		var r := _rect_of(p)
+		var moved := false
+		for q: Rect2 in said:
+			if q.intersects(r):
+				p.pos = Vector2(p.pos.x, p.pos.y - (r.end.y - q.position.y) - 4.0)
+				moved = true
+				break
+		if not moved:
+			return
+
+
+# where a chip or a sound is drawn now
+static func _rect_of(p: Dictionary) -> Rect2:
+	var k := int(p.kind)
+	var at: Vector2 = (p.pos as Vector2) - Vector2(0.0, float(RISE[k]) * float(p.t) / float(LIFE[k]))
+	if k == Kind.SFX:
+		var w := Kit.text_w(Kit.display(), String(p.text), SFX_PX)
+		return Rect2(at.x - w * 0.5, at.y - SFX_PX, w, SFX_PX + 6.0)
+	var word := String(p.word)
+	var total := Kit.text_w(Kit.display(), String(p.amount), SCORE_PX) + 30.0 \
+		+ (Kit.text_w(Kit.body(), word, SCORE_PX) + 6.0 if word != "" else 0.0)
+	return Rect2(at.x - total * 0.5, at.y - 16.0, total, 22.0)
 
 
 # The vitals card and the goal list, where they are on screen, in this

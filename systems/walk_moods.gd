@@ -76,7 +76,7 @@ static func at_y(m: Node2D) -> float:
 
 
 static func tick(m: Node2D) -> void:
-	if bool(m.walk_mood_done) or m.tutorial_mode or not m.started or m.frozen or m.auto_walk:
+	if bool(m.walk_mood_done) or m.tutorial_mode or not m.started or m.frozen or m.auto_walk or m.mood.asleep:
 		return
 	if String(m.phase) != "out" or m.under_pressure() or float(m.elapsed) < EARLIEST_S:
 		return

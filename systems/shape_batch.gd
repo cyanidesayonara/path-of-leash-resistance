@@ -284,6 +284,72 @@ func shaded(points: PackedVector2Array, colors: PackedColorArray) -> void:
 		_colors.append(colors[i])
 
 
+# Rows of points, `n` to a row, with a colour at each: the sheet between them,
+# blended by the GPU. A rounded form (entities/form.gd) is one.
+func grid(pts: PackedVector2Array, n: int, cols: PackedColorArray) -> void:
+	var order := _grid_order(pts.size() / n, n)
+	var at := _points.size()
+	_points.resize(at + order.size())
+	_colors.resize(at + order.size())
+	for v: int in order:
+		_points[at] = pts[v]
+		_colors[at] = cols[v]
+		at += 1
+
+
+# which points make a grid's triangles, worked out once for each size
+static var _grids := {}
+
+
+static func _grid_order(rows: int, n: int) -> PackedInt32Array:
+	var k := rows * 256 + n
+	if _grids.has(k):
+		return _grids[k]
+	var out := PackedInt32Array()
+	for r in range(rows - 1):
+		for i in range(n - 1):
+			var a := r * n + i
+			out.append_array(PackedInt32Array([a, a + 1, a + n + 1, a, a + n + 1, a + n]))
+	_grids[k] = out
+	return out
+
+
+# A rigid part of a figure (a head and its hat, a body in its shirt), drawn
+# once for each way it may face and put down after that with one native
+# multiply: a walk has twenty people on screen and most of each is the same
+# from frame to frame. `key` says everything it looks like but where it is and
+# which way it faces; `build(batch, facing)` draws it round the origin. It is
+# turned the last few degrees from the nearest of TURNS drawings, so it moves
+# smoothly while the light stays put. The oldest goes when RIGID_MAX are kept.
+const TURNS := 32
+const RIGID_MAX := 400
+static var _rigid := {}
+# legs and other small parts, which come in many poses, kept apart so they do
+# not push the heads out
+static var _rigid_small := {}
+
+
+func rigid(key: int, at: Vector2, facing: Vector2, build: Callable, small := false) -> void:
+	var angle := facing.angle()
+	var turn := posmod(roundi(angle / TAU * TURNS), TURNS)
+	var near := TAU * float(turn) / float(TURNS)
+	var k := key * TURNS + turn
+	var pool := _rigid_small if small else _rigid
+	var kept: Variant = pool.get(k)
+	if kept == null:
+		var b := ShapeBatch.new()
+		b.lod = true
+		build.call(b, Vector2.from_angle(near))
+		if pool.size() >= (RIGID_MAX * 3 if small else RIGID_MAX):
+			for oldest: int in pool:
+				pool.erase(oldest)
+				break
+		kept = [b._points, b._colors]
+		pool[k] = kept
+	_points.append_array(Transform2D(angle - near, at) * (kept[0] as PackedVector2Array))
+	_colors.append_array(kept[1])
+
+
 # A shape built once as a triangle list round the origin, put down by `xf`:
 # one native multiply per copy, for a figure repeated by the hundred (a paving
 # tile's relief) that polygon() would triangulate again every time.

@@ -1,6 +1,8 @@
 class_name HumanAppearance
 extends RefCounted
 
+const Form := preload("res://entities/form.gd")
+
 const MAX_LOCAL_RADIUS := 48.0
 const MAX_SWAY := 1.5
 const PHONE_HELD_FORWARD := 24.0
@@ -496,94 +498,259 @@ static func outfit(weather: String, level: String, night: bool, key: int, shirt:
 	return o
 
 
+# The rounded forms need a batch. A canvas item gets one of its own for the
+# length of one drawing; a batch is used as it is.
+static func _batch(canvas: Object) -> ShapeBatch:
+	if canvas is ShapeBatch:
+		return canvas
+	return ShapeBatch.new(canvas) if canvas is CanvasItem else null
+
+
 # long hair falling down the back, over the shoulders: drawn before the body
 static func draw_hair_fall(canvas: Object, center: Vector2, facing: Vector2, r: float, hair: Color) -> void:
-	canvas.draw_colored_polygon(_disc_points(center - facing * r * 1.05, Vector2(r * 1.15, r * 1.05), facing), hair.darkened(0.12))
+	var b := _batch(canvas)
+	if b == null:
+		canvas.draw_colored_polygon(_disc_points(center - facing * r * 1.05, Vector2(r * 1.15, r * 1.05), facing), hair.darkened(0.12))
+		return
+	b.rigid(hash([1, r, hair]), center, facing, _build_hair_fall.bind(r, hair))
+	if b != canvas:
+		b.flush()
 
 
-# shoulders: wider than deep, a lit upper-left and a darker rim
+static func _build_hair_fall(b: ShapeBatch, facing: Vector2, r: float, hair: Color) -> void:
+	var center := Vector2.ZERO
+	var side := facing.orthogonal()
+	var dark := hair.darkened(0.14)
+	var rows := Form.smooth([
+		[center, r * 0.95, hair, dark], [center - facing * r * 1.0, r * 1.04, hair, dark],
+		[center - facing * r * 1.7, r * 0.86, hair, dark], [center - facing * r * 2.15, r * 0.42, hair, dark]])
+	Form.outline(b, rows, 0.8)
+	Form.tube(b, rows, 0.12, 0.4)
+	for k in range(5):
+		var x := (float(k) - 2.0) * 0.38
+		Form.lock(b, center - facing * r * 0.7 + side * r * x, -facing, r * 1.35, r * 0.16,
+			hair.lightened(0.12) if k % 2 == 0 else dark, -x * r * 0.3)
+
+
+# An arm: a sleeve from the shoulder to `cuff`, the bare forearm after it and
+# the hand, one shaded form with its ink line.
+static func _draw_arm(b: ShapeBatch, shoulder: Vector2, elbow: Vector2, hand: Vector2, w: float, sleeve: Color, skin: Color) -> void:
+	var cuff := elbow.lerp(hand, 0.12)
+	var upper := Form.smooth([[shoulder, w * 0.62, sleeve, sleeve.darkened(0.08)], [elbow, w * 0.55, sleeve, sleeve.darkened(0.08)],
+		[cuff, w * 0.52, sleeve, sleeve.darkened(0.08)]], 2)
+	var lower := [[elbow, w * 0.40, skin, skin.darkened(0.08)], [elbow.lerp(hand, 0.6), w * 0.36, skin, skin.darkened(0.08)],
+		[hand, w * 0.30, skin, skin.darkened(0.08)]]
+	Form.outline(b, lower, 0.7)
+	b.circle(hand, w * 0.52 + 0.7, Form.INK)
+	Form.outline(b, upper, 0.7)
+	Form.tube(b, lower, 0.12, 0.36)
+	Form.tube(b, upper, 0.12, 0.40)
+	var fwd := (hand - elbow).normalized()
+	Form.lump(b, hand, Vector2(w * 0.56, w * 0.50), fwd if fwd != Vector2.ZERO else Vector2.RIGHT, skin, skin.darkened(0.06), 0.12, 0.34)
+
+
+static func _build_held_arms(b: ShapeBatch, facing: Vector2, from: Vector2, to: Vector2, out: float, w: float, sleeve: Color, skin: Color) -> void:
+	var side := facing.orthogonal()
+	for sg: float in [-1.0, 1.0]:
+		var elbow := from.lerp(to, 0.45) + Vector2(0.0, out)
+		_draw_arm(b, facing * from.x + side * from.y * sg, facing * elbow.x + side * elbow.y * sg, facing * to.x + side * to.y * sg, w, sleeve, skin)
+
+
+# A shoe seen from above: the toe rounder than the heel, a pale sole showing
+static func _draw_shoe(b: ShapeBatch, at: Vector2, facing: Vector2, length: float, w: float, col: Color) -> void:
+	b.rigid(hash([2, length, w, col]), at, facing, _build_shoe.bind(length, w, col))
+
+
+static func _build_shoe(b: ShapeBatch, facing: Vector2, length: float, w: float, col: Color) -> void:
+	var at := Vector2.ZERO
+	var rows := Form.smooth([[at - facing * length * 0.95, w * 0.35, col, col], [at - facing * length * 0.55, w * 0.78, col, col],
+		[at + facing * length * 0.30, w, col, col], [at + facing * length * 0.80, w * 0.72, col, col], [at + facing * length, w * 0.25, col, col]], 2)
+	Form.outline(b, rows, 1.3)
+	Form.outline(b, rows, 0.55, Color(0.90, 0.88, 0.83))
+	Form.tube(b, rows, 0.16, 0.36)
+	for k in range(2):
+		var c := at + facing * length * (0.12 - 0.34 * float(k))
+		b.line(c - facing.orthogonal() * w * 0.4, c + facing.orthogonal() * w * 0.4, Color(0.92, 0.90, 0.86), 0.7)
+
+
+# shoulders: wider than deep, rounded over, lit from the upper left
 static func draw_torso(canvas: Object, center: Vector2, facing: Vector2, half: Vector2, col: Color,
 		coat := false, scarf := Color(0, 0, 0, 0)) -> void:
 	var h := half * (1.08 if coat else 1.0)
-	canvas.draw_colored_polygon(_disc_points(center + Vector2(1.2, 1.6), h, facing), col.darkened(0.28))
-	canvas.draw_colored_polygon(_disc_points(center, h, facing), col)
-	canvas.draw_colored_polygon(_disc_points(center + LIGHT_DIR * h.y * 0.32, h * 0.55, facing), col.lightened(0.12))
+	var b := _batch(canvas)
+	if b == null:
+		canvas.draw_colored_polygon(_disc_points(center, h, facing), col)
+		return
+	b.rigid(hash([3, h, col, coat, scarf]), center, facing, _build_torso.bind(h, col, coat, scarf))
+	if b != canvas:
+		b.flush()
+
+
+static func _build_torso(b: ShapeBatch, facing: Vector2, h: Vector2, col: Color, coat: bool, scarf: Color) -> void:
+	var center := Vector2.ZERO
 	var side := facing.orthogonal()
+	var dark := col.darkened(0.10)
+	# from one shoulder to the other: the round of each arm, the back between
+	var rows: Array = []
+	for i in range(15):
+		var a := PI * (float(i) / 14.0 - 0.5)
+		rows.append([center + side * h.y * sin(a), h.x * pow(maxf(cos(a), 0.0), 0.72), col, dark])
+	Form.outline(b, rows, 0.9)
+	Form.tube(b, rows, 0.14, 0.42)
+	# where the sleeves are sewn on, and a crease or two down the back
+	var seam := col.darkened(0.24)
+	for sg: float in [-1.0, 1.0]:
+		var q := center + side * h.y * 0.66 * sg
+		b.line(q - facing * h.x * 0.62, q - side * h.y * 0.06 * sg, seam, 0.7)
+		b.line(q - side * h.y * 0.06 * sg, q + facing * h.x * 0.62, seam, 0.7)
+		b.line(center - facing * h.x * 0.86 + side * h.y * 0.16 * sg, center - facing * h.x * 0.50 + side * h.y * 0.24 * sg, seam, 0.6)
 	if coat:
 		# the coat's collar standing up round the neck, and its front seam
-		canvas.draw_colored_polygon(_disc_points(center + facing * h.x * 0.25, Vector2(h.x * 0.42, h.y * 0.62), facing),
-			col.darkened(0.16))
-		canvas.draw_line(center + facing * h.x * 0.45, center + facing * h.x * 0.98, col.darkened(0.3), 1.2)
+		b.polygon(_disc_points(center + facing * h.x * 0.25, Vector2(h.x * 0.42, h.y * 0.62) + Vector2(0.8, 0.8), facing), Form.INK)
+		Form.lump(b, center + facing * h.x * 0.25, Vector2(h.x * 0.42, h.y * 0.62), facing, col.darkened(0.10), col.darkened(0.2), 0.12, 0.3)
+		b.line(center + facing * h.x * 0.45, center + facing * h.x * 0.98, col.darkened(0.4), 1.2)
+	else:
+		b.polygon(_disc_points(center + facing * h.x * 0.20, Vector2(h.x * 0.46, h.y * 0.44), facing), col.darkened(0.26))
 	if scarf.a > 0.0:
 		# wrapped round the neck, one end hanging down the front
-		canvas.draw_colored_polygon(_disc_points(center + facing * h.x * 0.32, Vector2(h.x * 0.34, h.y * 0.56), facing), scarf)
-		canvas.draw_line(center + facing * h.x * 0.5 + side * h.y * 0.3, center + facing * h.x * 1.05 + side * h.y * 0.42,
-			scarf.darkened(0.12), h.y * 0.22)
+		var tail := [[center + facing * h.x * 0.5 + side * h.y * 0.3, h.y * 0.12, scarf, scarf.darkened(0.1)],
+			[center + facing * h.x * 1.12 + side * h.y * 0.42, h.y * 0.12, scarf, scarf.darkened(0.1)]]
+		Form.outline(b, tail, 0.7)
+		b.polygon(_disc_points(center + facing * h.x * 0.32, Vector2(h.x * 0.34, h.y * 0.56) + Vector2(0.8, 0.8), facing), Form.INK)
+		Form.tube(b, tail, 0.12, 0.4)
+		Form.lump(b, center + facing * h.x * 0.32, Vector2(h.x * 0.34, h.y * 0.56), facing, scarf, scarf.darkened(0.12), 0.14, 0.4)
 
 
 static func draw_head(canvas: Object, center: Vector2, facing: Vector2, r: float, skin: Color, hair: Color,
 		hair_style: String, headwear := "none", headwear_col := Color.BLACK) -> void:
+	var b := _batch(canvas)
+	if b == null:
+		canvas.draw_circle(center, r, skin)
+		return
+	b.rigid(hash([4, r, skin, hair, hair_style, headwear, headwear_col]), center, facing,
+		_build_head.bind(r, skin, hair, hair_style, headwear, headwear_col))
+	if b != canvas:
+		b.flush()
+
+
+static func _build_head(b: ShapeBatch, facing: Vector2, r: float, skin: Color, hair: Color, hair_style: String,
+		headwear: String, headwear_col: Color) -> void:
+	var center := Vector2.ZERO
 	var side := facing.orthogonal()
+	var ink := clampf(r * 0.09, 0.5, 0.9)
+	var skin_dark := skin.darkened(0.08)
 	for s2: float in [-1.0, 1.0]:
-		canvas.draw_circle(center + side * r * 0.95 + facing * r * 0.12, r * 0.27, skin.darkened(0.10))
-	canvas.draw_circle(center + Vector2(0.8, 1.0), r, skin.darkened(0.30))
-	canvas.draw_circle(center, r, skin)
-	canvas.draw_circle(center + facing * r * 0.55, r * 0.42, skin.lightened(0.08))
-	var crown := center - facing * r * 0.36
+		var ear := center + side * s2 * r * 0.95 + facing * r * 0.10
+		b.circle(ear, r * 0.27 + ink, Form.INK)
+		b.circle(ear, r * 0.27, skin.darkened(0.08))
+		b.circle(ear + facing * r * 0.04, r * 0.13, skin.darkened(0.24))
+	# the nose, poking out ahead of the brow: which way they face, at a glance
+	var nose := center + facing * r * 1.02
+	b.circle(nose, r * 0.20 + ink, Form.INK)
+	b.circle(center, r + ink, Form.INK)
+	Form.lump(b, center, Vector2(r, r), facing, skin, skin_dark, 0.12, 0.36)
+	b.circle(nose - facing * r * 0.04, r * 0.20, skin.lightened(0.04))
+	var crown := center - facing * r * 0.30
+	var hair_dark := hair.darkened(0.12)
+	var lit := hair.lightened(0.16)
 	match hair_style:
 		"bald":
-			pass
+			b.circle(crown + LIGHT_DIR * r * 0.30, r * 0.16, skin.lightened(0.3))
 		"bald_spot":
 			# the hair a ring round a shiny crown: the joke is meant to show
-			canvas.draw_circle(crown, r * 0.98, hair)
-			canvas.draw_circle(crown - facing * r * 0.08, r * 0.52, skin)
-			canvas.draw_circle(crown - facing * r * 0.08 + LIGHT_DIR * r * 0.18, r * 0.18, skin.lightened(0.3))
+			_draw_hair_cap(b, crown, facing, r * 0.98, hair, hair_dark, lit, ink, 0)
+			var spot := crown - facing * r * 0.06
+			Form.lump(b, spot, Vector2(r * 0.54, r * 0.52), facing, skin, skin_dark, 0.14, 0.3)
+			b.circle(spot + LIGHT_DIR * r * 0.20, r * 0.14, skin.lightened(0.4))
 		"curly":
-			canvas.draw_circle(crown, r * 0.86, hair)
-			for k in range(8):
-				var a := PI * 0.5 + PI * float(k) / 7.0
-				var dir := facing * cos(a) + side * sin(a)
-				canvas.draw_circle(crown + dir * r * 0.72, r * 0.36, hair)
+			var curls: Array[Vector2] = []
+			for k in range(9):
+				var a := PI * 0.42 + PI * 1.16 * float(k) / 8.0
+				curls.append(crown + (facing * cos(a) + side * sin(a)) * r * 0.74)
+			for q: Vector2 in curls:
+				b.circle(q, r * 0.36 + ink, Form.INK)
+			for q: Vector2 in curls:
+				Form.lump(b, q, Vector2(r * 0.36, r * 0.36), facing, hair, hair_dark, 0.16, 0.36)
+			Form.lump(b, crown, Vector2(r * 0.80, r * 0.80), facing, hair, hair, 0.14, 0.2)
+			for k in range(6):
+				var a := TAU * float(k) / 6.0 + 0.4
+				var q := crown + Vector2.from_angle(a) * r * 0.42
+				b.arc(q, r * 0.17, a, a + 4.0, 6, lit if k % 2 == 0 else hair_dark, r * 0.07)
 		_:
-			canvas.draw_circle(crown, r * (1.02 if hair_style == "long" else 0.97), hair)
-			# a fringe across the forehead, so the front edge is hair, not a cut line
-			for k in range(3):
-				canvas.draw_circle(crown + facing * r * 0.62 + side * r * (float(k) - 1.0) * 0.42, r * 0.3, hair)
-			# the sheen
-			canvas.draw_colored_polygon(_disc_points(crown + LIGHT_DIR * r * 0.32, Vector2(r * 0.34, r * 0.22), facing),
-				hair.lightened(0.22))
 			if hair_style == "bun":
-				canvas.draw_circle(center - facing * r * 1.08, r * 0.48, hair)
-				canvas.draw_circle(center - facing * r * 1.08 + LIGHT_DIR * r * 0.15, r * 0.2, hair.lightened(0.2))
+				b.circle(center - facing * r * 1.12, r * 0.50 + ink, Form.INK)
+			_draw_hair_cap(b, crown, facing, r * (1.04 if hair_style == "long" else 0.98), hair, hair_dark, lit, ink, 1)
+			if hair_style == "bun":
+				var bun := center - facing * r * 1.12
+				Form.lump(b, bun, Vector2(r * 0.50, r * 0.50), facing, hair, hair_dark, 0.16, 0.4)
+				b.arc(bun, r * 0.28, 0.4, 4.6, 8, hair_dark, r * 0.08)
 	match headwear:
 		"cap":
-			# a cap from above: the crown dome, a button on top, the peak out front
-			canvas.draw_colored_polygon(_disc_points(center + facing * r * 1.0, Vector2(r * 0.62, r * 0.82), facing),
-				headwear_col.darkened(0.18))
-			canvas.draw_circle(center - facing * r * 0.12, r * 1.0, headwear_col)
-			canvas.draw_colored_polygon(_disc_points(center - facing * r * 0.12 + LIGHT_DIR * r * 0.3,
-				Vector2(r * 0.42, r * 0.3), facing), headwear_col.lightened(0.18))
-			canvas.draw_circle(center - facing * r * 0.12, r * 0.16, headwear_col.darkened(0.25))
+			# a cap from above: the crown dome, its seams and button, the peak
+			var dome := center - facing * r * 0.12
+			b.polygon(_disc_points(center + facing * r * 1.0, Vector2(r * 0.62, r * 0.82) + Vector2(ink, ink), facing), Form.INK)
+			Form.lump(b, center + facing * r * 1.0, Vector2(r * 0.62, r * 0.82), facing, headwear_col.darkened(0.14), headwear_col.darkened(0.2), 0.12, 0.3)
+			b.circle(dome, r * 1.02 + ink, Form.INK)
+			Form.lump(b, dome, Vector2(r * 1.02, r * 1.02), facing, headwear_col, headwear_col.darkened(0.1), 0.16, 0.42)
+			for k in range(3):
+				var d := facing.rotated(PI * float(k) / 3.0) * r * 0.92
+				b.line(dome - d, dome + d, headwear_col.darkened(0.22), 0.6)
+			b.circle(dome, r * 0.15, headwear_col.darkened(0.32))
 		"hood":
 			# a raincoat's hood up: it covers the hair, the face peers out the front
-			canvas.draw_circle(center - facing * r * 0.18, r * 1.16, headwear_col.darkened(0.08))
-			canvas.draw_colored_polygon(_disc_points(center - facing * r * 0.3 + LIGHT_DIR * r * 0.3,
-				Vector2(r * 0.5, r * 0.36), facing), headwear_col.lightened(0.14))
-			canvas.draw_colored_polygon(_disc_points(center + facing * r * 0.56, Vector2(r * 0.42, r * 0.6), facing), skin)
-			canvas.draw_arc(center - facing * r * 0.18, r * 1.0, facing.angle() - 0.9, facing.angle() + 0.9, 8,
-				headwear_col.darkened(0.3), r * 0.18)
+			var hc := center - facing * r * 0.18
+			b.circle(hc, r * 1.16 + ink, Form.INK)
+			Form.lump(b, hc, Vector2(r * 1.16, r * 1.16), facing, headwear_col, headwear_col.darkened(0.12), 0.16, 0.42)
+			b.line(hc - facing * r * 1.05, hc + facing * r * 0.3, headwear_col.darkened(0.2), 0.7)
+			b.polygon(_disc_points(center + facing * r * 0.56, Vector2(r * 0.52, r * 0.70), facing), headwear_col.darkened(0.42))
+			b.polygon(_disc_points(center + facing * r * 0.60, Vector2(r * 0.42, r * 0.58), facing), skin)
+			b.circle(nose - facing * r * 0.04, r * 0.18, skin.lightened(0.04))
 		"sunhat":
-			# a straw sunhat: a wide brim with the crown and its band
-			canvas.draw_circle(center + Vector2(1.5, 2.0), r * 1.62, Color(0.05, 0.04, 0.06, 0.18))
-			canvas.draw_circle(center, r * 1.6, headwear_col)
-			canvas.draw_circle(center, r * 0.92, headwear_col.darkened(0.08))
-			canvas.draw_arc(center, r * 0.92, 0.0, TAU, 18, Color(0.70, 0.30, 0.24), r * 0.2)
-			canvas.draw_circle(center + LIGHT_DIR * r * 0.3, r * 0.42, headwear_col.lightened(0.12))
+			# a straw sunhat: a wide brim, woven round, with the crown and its band
+			b.circle(center + Vector2(1.5, 2.0), r * 1.66, Color(0.05, 0.04, 0.06, 0.22))
+			b.circle(center, r * 1.6 + ink, Form.INK)
+			Form.lump(b, center, Vector2(r * 1.6, r * 1.6), facing, headwear_col, headwear_col.darkened(0.08), 0.10, 0.26)
+			for k in range(2):
+				b.arc(center, r * (1.22 + 0.2 * float(k)), 0.0, TAU, 24, headwear_col.darkened(0.14), 0.6)
+			b.circle(center + Vector2(0.6, 0.9), r * 1.02, headwear_col.darkened(0.35))
+			b.circle(center, r * 0.98, Color(0.70, 0.30, 0.24))
+			Form.lump(b, center, Vector2(r * 0.84, r * 0.84), facing, headwear_col, headwear_col.darkened(0.08), 0.18, 0.36)
 		"beanie":
-			canvas.draw_circle(center - facing * r * 0.2, r * 1.04, headwear_col)
-			canvas.draw_line(center + facing * r * 0.62 + side * r * 0.8, center + facing * r * 0.62 - side * r * 0.8,
-				headwear_col.lightened(0.18), r * 0.34)
-			canvas.draw_circle(center - facing * r * 0.25, r * 0.34, headwear_col.lightened(0.28))
+			var bc := center - facing * r * 0.2
+			b.circle(bc, r * 1.04 + ink, Form.INK)
+			Form.lump(b, bc, Vector2(r * 1.04, r * 1.04), facing, headwear_col, headwear_col.darkened(0.1), 0.14, 0.42)
+			for k in range(8):
+				var d := Vector2.from_angle(TAU * float(k) / 8.0 + facing.angle())
+				b.line(bc + d * r * 0.34, bc + d * r * 0.92, headwear_col.darkened(0.18), 0.6)
+			var brow := center + facing * r * 0.62
+			b.line(brow + side * r * 0.82, brow - side * r * 0.82, Form.INK, r * 0.34 + ink * 2.0)
+			b.line(brow + side * r * 0.82, brow - side * r * 0.82, headwear_col.lightened(0.18), r * 0.34)
+			b.circle(bc, r * 0.36 + ink, Form.INK)
+			Form.lump(b, bc, Vector2(r * 0.36, r * 0.36), facing, headwear_col.lightened(0.34), headwear_col.lightened(0.2), 0.12, 0.3)
+
+
+# A head of short or long hair from above: a rounded cap, a jagged fringe over
+# the brow, and strands combed out from the whorl at the back.
+static func _draw_hair_cap(b: ShapeBatch, crown: Vector2, facing: Vector2, r: float, hair: Color, dark: Color, lit: Color,
+		ink: float, fringe: int) -> void:
+	var side := facing.orthogonal()
+	b.circle(crown, r + ink, Form.INK)
+	if fringe > 0:
+		for k in range(5):
+			var x := (float(k) - 2.0) * 0.36
+			Form.lock(b, crown + facing * r * 0.62 + side * r * x, (facing + side * (x * 0.6 + 0.12)).normalized(), r * (0.52 - absf(x) * 0.34) + ink, r * 0.52,
+				Form.INK, r * 0.08)
+	Form.lump(b, crown, Vector2(r, r), facing, hair, dark, 0.18, 0.42)
+	if fringe > 0:
+		for k in range(5):
+			var x := (float(k) - 2.0) * 0.36
+			Form.lock(b, crown + facing * r * 0.58 + side * r * x, (facing + side * (x * 0.6 + 0.12)).normalized(), r * (0.50 - absf(x) * 0.34), r * 0.44,
+				hair if k % 2 == 0 else dark, r * 0.08)
+	var whorl := crown - facing * r * 0.30 + side * r * 0.10
+	for k in range(9):
+		var d := facing.rotated(TAU * float(k) / 9.0 + 0.2)
+		var reach := r * (0.95 if d.dot(facing) > 0.2 else 0.58)
+		Form.lock(b, whorl + d * r * 0.14, d, reach, r * 0.10, lit if d.dot(LIGHT_DIR) > 0.35 else dark, r * 0.16)
 
 
 static func draw_owner(
@@ -659,7 +826,6 @@ static func draw_owner(
 	var head_facing := facing
 	if _is_finite_vector(look) and not look.is_zero_approx():
 		head_facing = facing.rotated(clampf(facing.angle_to(look), -HEAD_TURN_MAX, HEAD_TURN_MAX))
-	var head_side := head_facing.orthogonal()
 	var phone_forward := (
 		PHONE_RAISED_FORWARD if resolved_phone_state == "raised" else PHONE_HELD_FORWARD
 	)
@@ -667,43 +833,41 @@ static func draw_owner(
 
 	# shoes, the toes showing in front of the body
 	var shoe := pants_color.darkened(0.35)
+	var fb: ShapeBatch = canvas if canvas is ShapeBatch else null
 	for foot: Vector2 in [left_foot, right_foot]:
+		if fb != null:
+			_draw_shoe(fb, _to_canvas(foot + Vector2(foot_radius * 0.35, 0.0), origin, facing, side), facing, foot_radius * 1.3, foot_radius * 0.86, shoe)
+			continue
 		canvas.draw_colored_polygon(_ellipse_points(foot + Vector2(foot_radius * 0.35, 0.0),
 			Vector2(foot_radius * 1.25, foot_radius * 0.85), origin, facing, side), shoe)
 	if String(active_profile["hair_style"]) == "long" and String(dress["headwear"]) != "hood":
 		draw_hair_fall(canvas, _to_canvas(head_center, origin, facing, side), facing, head_radius, hair_color)
 	draw_torso(canvas, _to_canvas(body_center, origin, facing, side), facing,
 		Vector2(body_size.x * 0.88, body_size.y * 1.12), shirt_color, bool(dress["coat"]), dress["scarf"])
-	var head_at := _to_canvas(head_center, origin, facing, side)
-	draw_head(canvas, head_at, head_facing, head_radius, skin_color,
-		hair_color, String(active_profile["hair_style"]), String(dress["headwear"]), headwear_color)
-
-	match String(dress["eyewear"]):
-		"glasses":
-			for eye_side in [-1.0, 1.0]:
-				canvas.draw_arc(
-					_to_canvas(Vector2(head_radius * 0.66, head_radius * 0.36 * eye_side), head_at, head_facing, head_side),
-					head_radius * 0.24, 0.0, TAU, 10, eyewear_color, maxf(1.0, scale), true)
-			canvas.draw_line(
-				_to_canvas(Vector2(head_radius * 0.66, -head_radius * 0.12), head_at, head_facing, head_side),
-				_to_canvas(Vector2(head_radius * 0.66, head_radius * 0.12), head_at, head_facing, head_side),
-				eyewear_color, maxf(1.0, scale), true)
-		"sunglasses":
-			for eye_side in [-1.0, 1.0]:
-				canvas.draw_circle(
-					_to_canvas(Vector2(head_radius * 0.66, head_radius * 0.36 * eye_side), head_at, head_facing, head_side),
-					head_radius * 0.26, eyewear_color)
-			canvas.draw_line(
-				_to_canvas(Vector2(head_radius * 0.66, -head_radius * 0.12), head_at, head_facing, head_side),
-				_to_canvas(Vector2(head_radius * 0.66, head_radius * 0.12), head_at, head_facing, head_side),
-				eyewear_color, maxf(1.0, scale), true)
-
+	# Hands and phone are at the chest: the head, its hair and its brim go over
+	# them. Only a call is held up beside the head.
+	var calling := resolved_phone_state == "call"
+	if calling:
+		_draw_owner_head(canvas, dress, String(active_profile["hair_style"]), head_center, origin, facing, side, head_facing,
+			head_radius, scale, skin_color, hair_color, headwear_color, eyewear_color)
 	if not two_hands:
 		_draw_busy_hands(canvas, resolved_phone_state, origin, facing, side, hand, body_center, body_size,
 			head_center, head_radius, scale, arm_width, skin_color, phone_body_color, phone_screen_color,
-			gait_phase, amount)
+			gait_phase, amount, shirt_color)
+		if not calling:
+			_draw_owner_head(canvas, dress, String(active_profile["hair_style"]), head_center, origin, facing, side, head_facing,
+				head_radius, scale, skin_color, hair_color, headwear_color, eyewear_color)
 		return
+	if fb != null:
+		# both arms out to the phone: they only ever move with the shoulders
+		var from := body_center + Vector2(body_size.x * 0.45, body_size.y * 0.72)
+		var to := phone_center + Vector2(-phone_size.y * 0.45, phone_size.x * 0.36)
+		from.y -= sway
+		fb.rigid(hash([7, from, to, arm_width, shirt_color, skin_color]), _to_canvas(Vector2(0.0, sway * 0.5), origin, facing, side), facing,
+			_build_held_arms.bind(from, to, body_size.y * 0.16, arm_width * 1.25, shirt_color, skin_color))
 	for arm_side in [-1.0, 1.0]:
+		if fb != null:
+			break
 		var arm_start := body_center + Vector2(body_size.x * 0.45, body_size.y * 0.72 * arm_side)
 		var arm_end := phone_center + Vector2(-phone_size.y * 0.45, phone_size.x * 0.36 * arm_side)
 		canvas.draw_line(
@@ -737,17 +901,6 @@ static func draw_owner(
 		_rect_points(screen_center, screen_half, origin, facing, side),
 		phone_screen_color
 	)
-	if night:
-		canvas.draw_circle(
-			_to_canvas(head_center + Vector2(head_radius * 0.48, 0.0), origin, facing, side),
-			head_radius * 0.46,
-			Color(phone_screen_color.r, phone_screen_color.g, phone_screen_color.b, 0.22 * glow)
-		)
-		canvas.draw_circle(
-			_to_canvas(screen_center, origin, facing, side),
-			phone_size.y * 0.72,
-			Color(phone_screen_color.r, phone_screen_color.g, phone_screen_color.b, 0.14 * glow)
-		)
 	if String(active_profile["phone_treatment"]) == "sticker":
 		canvas.draw_circle(
 			_to_canvas(
@@ -759,6 +912,19 @@ static func draw_owner(
 			maxf(1.0, phone_size.x * 0.12),
 			phone_accent_color
 		)
+	_draw_owner_head(canvas, dress, String(active_profile["hair_style"]), head_center, origin, facing, side, head_facing,
+		head_radius, scale, skin_color, hair_color, headwear_color, eyewear_color)
+	if night:
+		canvas.draw_circle(
+			_to_canvas(head_center + Vector2(head_radius * 0.48, 0.0), origin, facing, side),
+			head_radius * 0.46,
+			Color(phone_screen_color.r, phone_screen_color.g, phone_screen_color.b, 0.22 * glow)
+		)
+		canvas.draw_circle(
+			_to_canvas(screen_center, origin, facing, side),
+			phone_size.y * 0.72,
+			Color(phone_screen_color.r, phone_screen_color.g, phone_screen_color.b, 0.14 * glow)
+		)
 
 
 # One hand on the leash, the other on the phone at their ear, swinging free,
@@ -767,7 +933,7 @@ static func draw_owner(
 static func _draw_busy_hands(canvas: Object, habit: String, origin: Vector2, facing: Vector2, side: Vector2,
 		hand: Vector2, body_center: Vector2, body_size: Vector2, head_center: Vector2, head_radius: float,
 		scale: float, arm_width: float, skin: Color, phone_body: Color, phone_screen: Color,
-		gait_phase: float, amount: float) -> void:
+		gait_phase: float, amount: float, sleeve: Color) -> void:
 	var grip := Vector2(16.0 * scale, 7.0 * scale)
 	if _is_finite_vector(hand):
 		grip = Vector2(hand.dot(facing), hand.dot(side))
@@ -780,13 +946,18 @@ static func _draw_busy_hands(canvas: Object, habit: String, origin: Vector2, fac
 		"call":
 			other_end = head_center + Vector2(-head_radius * 0.1, -ls * head_radius * 0.95)
 		"cup":
-			other_end = Vector2(13.0 * scale, -ls * body_size.y * 0.5)
+			other_end = Vector2(head_center.x + head_radius + 5.0 * scale, -ls * body_size.y * 0.55)
 		_:
 			other_end = body_center + Vector2(2.0 * scale + sin(gait_phase) * ARM_SWING * scale * amount,
 				-ls * body_size.y * 0.92)
 	for arm in [[ls, grip], [-ls, other_end]]:
 		var start := body_center + Vector2(body_size.x * 0.45, body_size.y * 0.72 * float(arm[0]))
 		var end_at: Vector2 = arm[1]
+		if canvas is ShapeBatch:
+			var elbow := start.lerp(end_at, 0.45) + Vector2(0.0, body_size.y * 0.18 * float(arm[0]))
+			_draw_arm(canvas, _to_canvas(start, origin, facing, side), _to_canvas(elbow, origin, facing, side),
+				_to_canvas(end_at, origin, facing, side), arm_width * 1.25, sleeve, skin)
+			continue
 		canvas.draw_line(_to_canvas(start, origin, facing, side), _to_canvas(end_at, origin, facing, side),
 			skin, arm_width, true)
 		canvas.draw_circle(_to_canvas(end_at, origin, facing, side), arm_width * 0.75, skin)
@@ -804,3 +975,36 @@ static func _draw_busy_hands(canvas: Object, habit: String, origin: Vector2, fac
 			canvas.draw_circle(cup, 3.6 * scale, Color(0.72, 0.55, 0.36))
 			canvas.draw_circle(cup, 2.9 * scale, Color(0.95, 0.94, 0.9))
 			canvas.draw_circle(cup + facing * 1.4 * scale, 0.7 * scale, Color(0.3, 0.26, 0.24))
+
+
+# the head, what is on it and the glasses
+static func _draw_owner_head(canvas: Object, dress: Dictionary, hair_style: String, head_center: Vector2, origin: Vector2,
+		facing: Vector2, side: Vector2, head_facing: Vector2, head_radius: float, scale: float, skin_color: Color,
+		hair_color: Color, headwear_color: Color, eyewear_color: Color) -> void:
+	var head_side := head_facing.orthogonal()
+	var head_at := _to_canvas(head_center, origin, facing, side)
+	draw_head(canvas, head_at, head_facing, head_radius, skin_color,
+		hair_color, hair_style, String(dress["headwear"]), headwear_color)
+
+	var eyewear := String(dress["eyewear"])
+	if String(dress["headwear"]) in ["hood", "beanie"]:
+		eyewear = "none"        # pulled down over where they would sit
+	match eyewear:
+		"glasses":
+			for eye_side in [-1.0, 1.0]:
+				canvas.draw_arc(
+					_to_canvas(Vector2(head_radius * 0.66, head_radius * 0.36 * eye_side), head_at, head_facing, head_side),
+					head_radius * 0.24, 0.0, TAU, 10, eyewear_color, maxf(1.0, scale), true)
+			canvas.draw_line(
+				_to_canvas(Vector2(head_radius * 0.66, -head_radius * 0.12), head_at, head_facing, head_side),
+				_to_canvas(Vector2(head_radius * 0.66, head_radius * 0.12), head_at, head_facing, head_side),
+				eyewear_color, maxf(1.0, scale), true)
+		"sunglasses":
+			for eye_side in [-1.0, 1.0]:
+				canvas.draw_circle(
+					_to_canvas(Vector2(head_radius * 0.66, head_radius * 0.36 * eye_side), head_at, head_facing, head_side),
+					head_radius * 0.26, eyewear_color)
+			canvas.draw_line(
+				_to_canvas(Vector2(head_radius * 0.66, -head_radius * 0.12), head_at, head_facing, head_side),
+				_to_canvas(Vector2(head_radius * 0.66, head_radius * 0.12), head_at, head_facing, head_side),
+				eyewear_color, maxf(1.0, scale), true)

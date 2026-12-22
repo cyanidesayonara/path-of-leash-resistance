@@ -27,10 +27,11 @@ const IRIS_OPEN := 0.7
 # top of the sofa's back, at the characters' scale, facing the room
 const TOFU_AT := Vector2(SOFA_X - 84.0, FLOOR - 226.0)
 const TOFU_S := 1.55
-const TOFU_BASE := Color(0.95, 0.93, 0.89)
-const TOFU_PATCH := Color(0.64, 0.46, 0.28)
-const TOFU_STRIPE := Color(0.42, 0.29, 0.17)
-const TOFU_EYE := Color(0.72, 0.88, 0.30)
+# the walk's own Tofu (TOFU_COAT in entities/tofu.gd): a dilute calico
+const TOFU_BASE := Color(0.95, 0.93, 0.90)
+const TOFU_PATCH := Color(0.80, 0.56, 0.36)
+const TOFU_STRIPE := Color(0.43, 0.41, 0.41)
+const TOFU_EYE := Color(0.74, 0.82, 0.34)
 
 static var tofu := false
 
@@ -246,20 +247,23 @@ static func _tofu(c: CanvasItem, t: float, at: Vector2) -> void:
 	c.draw_colored_polygon(_oval(body_c, body_r + Vector2(2.5, 2.5), 0.0, TAU, 24), line)
 	c.draw_colored_polygon(_oval(body_c, body_r, 0.0, TAU, 24), TOFU_BASE)
 	c.draw_colored_polygon(_oval(body_c + Vector2(3.0, 0.0), body_r * Vector2(0.78, 0.92), PI * 1.08, PI * 1.92, 14), TOFU_PATCH)
-	for k in 3:
-		var sx := body_c.x - 6.0 + float(k) * 8.0
-		c.draw_line(Vector2(sx, body_c.y - body_r.y * 0.86), Vector2(sx + 2.0, body_c.y - body_r.y * 0.45), TOFU_STRIPE, 2.0)
+	# smoky patches along her back, no two alike
+	for m: Array in [[-7.0, -8.0, 4.5, 3.0], [3.0, -9.6, 5.5, 2.6], [12.0, -5.5, 3.6, 3.6]]:
+		c.draw_colored_polygon(_oval(body_c + Vector2(m[0], float(m[1]) * breathe), Vector2(m[2], m[3]), 0.0, TAU, 12), TOFU_STRIPE)
 	# the head tucked low at the front: ears first, so the skull sits over them
 	for sd: float in [-1.0, 1.0]:
 		var base_x := head_c.x + sd * 5.5
 		var tip := Vector2(base_x + sd * 2.0 - flick * (6.0 if sd > 0.0 else 0.0), head_c.y - hr - 6.0 + flick * (3.0 if sd > 0.0 else 0.0))
 		var ear := PackedVector2Array([Vector2(base_x - 4.5, head_c.y - hr + 3.0), tip, Vector2(base_x + 4.5, head_c.y - hr + 3.0)])
-		c.draw_colored_polygon(ear, TOFU_PATCH)
+		c.draw_colored_polygon(ear, TOFU_STRIPE if sd < 0.0 else TOFU_PATCH)
 		c.draw_polyline(PackedVector2Array([ear[0], ear[1], ear[2]]), line, 2.0)
 		c.draw_colored_polygon(PackedVector2Array([ear[0].lerp(ear[1], 0.25) + Vector2(1.5, 0.0), ear[1].lerp(Vector2(base_x, head_c.y - hr + 3.0), 0.25), ear[2].lerp(ear[1], 0.25) - Vector2(1.5, 0.0)]), Color(0.90, 0.62, 0.62))
 	c.draw_circle(head_c, hr + 2.5, line)
 	c.draw_circle(head_c, hr, TOFU_BASE)
-	c.draw_colored_polygon(_oval(head_c, Vector2(hr * 0.9, hr * 0.9), PI * 1.1, PI * 1.9, 10), TOFU_PATCH)
+	# the grey cap, split by her blaze, ginger creeping in on one side
+	c.draw_colored_polygon(_oval(head_c, Vector2(hr * 0.9, hr * 0.9), PI * 1.08, PI * 1.42, 8), TOFU_STRIPE)
+	c.draw_colored_polygon(_oval(head_c, Vector2(hr * 0.9, hr * 0.9), PI * 1.56, PI * 1.92, 8), TOFU_STRIPE)
+	c.draw_colored_polygon(_oval(head_c + Vector2(hr * 0.55, hr * 0.05), Vector2(hr * 0.3, hr * 0.35), 0.0, TAU, 10), TOFU_PATCH)
 	# eyes shut in two soft curves, one opening when Millie lands
 	for sd: float in [-1.0, 1.0]:
 		var ep := head_c + Vector2(sd * 4.0, 1.5)

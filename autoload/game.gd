@@ -322,8 +322,10 @@ const BANDANAS := {
 # of parameters (base fur, shaded underside, muzzle/chest markings, and how
 # much grizzle shows), so adding a breed later means adding a row here, not
 # editing the renderer. "millie" is the real dog and stays the default.
+# The first entry is every dog's own coat (OWN_COATS); its key is an old one,
+# in every save.
 const COATS := {
-	"millie": {"name": "Millie (black)", "cost": 0,
+	"millie": {"name": "Own coat", "cost": 0,
 		"fur": Color(0.14, 0.13, 0.14), "dark": Color(0.08, 0.08, 0.09),
 		"mark": Color(0.62, 0.60, 0.58), "grizzle": 1.0},
 	"choc": {"name": "Chocolate", "cost": 90,
@@ -342,6 +344,17 @@ const COATS := {
 		"fur": Color(0.40, 0.44, 0.50), "dark": Color(0.24, 0.27, 0.32),
 		"mark": Color(0.78, 0.80, 0.84), "grizzle": 1.4},
 }
+# What the other dogs were born in, the colours the films draw them in
+# (MillieSide.breed_palette). Perla's is the black of her saddle and head.
+const OWN_COATS := {
+	"pipa": {"fur": Color(0.76, 0.62, 0.44), "dark": Color(0.54, 0.42, 0.28), "mark": Color(0.90, 0.81, 0.68), "grizzle": 0.3},
+	"mochi": {"fur": Color(0.40, 0.27, 0.19), "dark": Color(0.22, 0.14, 0.09), "mark": Color(0.72, 0.58, 0.44), "grizzle": 0.3},
+	"tito": {"fur": Color(0.88, 0.76, 0.52), "dark": Color(0.68, 0.56, 0.36), "mark": Color(0.96, 0.91, 0.78), "grizzle": 0.3},
+	"bruna": {"fur": Color(0.42, 0.44, 0.48), "dark": Color(0.26, 0.28, 0.32), "mark": Color(0.72, 0.74, 0.78), "grizzle": 0.6},
+	"perla": {"fur": Color(0.15, 0.14, 0.16), "dark": Color(0.08, 0.07, 0.09), "mark": Color(0.80, 0.55, 0.32), "grizzle": 0.3},
+	"duna": {"fur": Color(0.80, 0.44, 0.24), "dark": Color(0.60, 0.30, 0.15), "mark": Color(0.96, 0.93, 0.87), "grizzle": 0.4},
+}
+
 
 # The playable dogs: each changes one trait at one cost. Unlocked by stars,
 # coats carry over. Millie is the balanced default; Pipa the Spanish galgo
@@ -837,7 +850,14 @@ func collar_color() -> Color:
 
 
 func coat_data() -> Dictionary:
-	return COATS[coat] if COATS.has(coat) else COATS["millie"]
+	return coat_look(coat)
+
+
+# a coat as `dog` wears it: her own unless it is one of the dyed ones
+func coat_look(key: String) -> Dictionary:
+	if key == DEFAULT_COAT or not COATS.has(key):
+		return OWN_COATS.get(dog, COATS[DEFAULT_COAT])
+	return COATS[key]
 
 
 func ownership_id(kind: String, key: String) -> String:
@@ -1448,6 +1468,8 @@ func _ready() -> void:
 		# --text-size=normal|large: the UI scale preset for this run, unsaved
 		if arg.begins_with("--text-size=") and arg.substr(12) in TEXT_SIZES:
 			text_size = arg.substr(12)
+		if arg.begins_with("--first-walk="):
+			first_walks = int(arg.trim_prefix("--first-walk="))
 		# --dog=NAME: walk that dog for this run, unsaved (screenshots, playtests)
 		if arg.begins_with("--dog=") and arg.substr(6) in DOG_KEYS:
 			dog = arg.substr(6)
@@ -1817,6 +1839,34 @@ func has_completed(lv: String) -> bool:
 		return false
 	var r: Dictionary = records[lv]
 	return int(r.get("bones", 0)) > 0 or float(r.get("time", 0.0)) > 0.0
+
+
+# THE FIRST WALKS bring things in one at a time: a new player met the phone,
+# the tank, the zoomies, the goals, a mood and a dare all in the first ten
+# seconds. Her moods start on the second walk and dares on the third. -1 leaves
+# everything on, as it is for tests, tools and a run with arguments;
+# --first-walk=N plays as somebody with N walks behind them.
+const OPENS_AFTER := {"moods": 1, "dares": 2}
+var first_walks := -1
+
+
+# how many walks this player has finished, as far as OPENS_AFTER asks
+func walks_finished() -> int:
+	var n := 0
+	for lv: String in LEVELS:
+		if has_completed(lv):
+			n += 1
+	return n
+
+
+# as each walk loads (main._ready): only for somebody playing
+func count_first_walks() -> void:
+	if OS.get_cmdline_user_args().is_empty() and DisplayServer.get_name() != "headless":
+		first_walks = walks_finished()
+
+
+func has_opened(what: String) -> bool:
+	return first_walks < 0 or first_walks >= int(OPENS_AFTER.get(what, 0))
 
 
 func chase_gate_needed(lv: String) -> String:
