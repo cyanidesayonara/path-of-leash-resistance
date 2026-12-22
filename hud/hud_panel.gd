@@ -7,6 +7,7 @@ extends Control
 # alone (three pips, two upright tubes, five rings), and nobody could tell
 # which was which. The world is chaotic on purpose; the overlay is not.
 
+const MoodSign := preload("res://hud/mood_sign.gd")
 const Icons := preload("res://hud/ui_icons.gd")
 const Kit := preload("res://hud/ui_kit.gd")
 
@@ -233,7 +234,7 @@ func _draw_shapes() -> void:
 				# a mood you cannot cancel has to be a mood you can see going
 				var badge: String = main.mood.badge()
 				var mi: float = clampf(main.mood.intensity, 0.0, 1.0)
-				var tint: Color = main.mood.tint()
-				_b.draw_circle(Vector2(PAD + 7.0, row + 8.0), 4.5, tint)
-				_label(badge, LABEL_X, row, Color(tint.r, tint.g, tint.b, 0.65 + 0.35 * mi))
-				_bar(row, mi, Color(tint.r, tint.g, tint.b, 0.85))
+				# the same picture as in the bubble over her head
+				MoodSign.icon(_b, int(main.mood.active), Vector2(PAD + 7.0, row + 8.0), 0.62)
+				_label(badge, LABEL_X, row, Kit.INK)
+				_bar(row, mi, Kit.INK)

@@ -1,20 +1,20 @@
 extends RefCounted
 
-# Ground signs: what is about to happen to the dog or your human, drawn on the
-# pavement round their feet in one grammar, so every signal reads the same.
+# Ground signs: what is about to happen, and where to go, drawn on the
+# pavement. Four signs, and each is one shape with one meaning, so nothing has
+# to be remembered but the shape:
 #
-#   a ring that FILLS   something is building (temper, a mood brewing); it
-#                       fills clockwise from twelve o'clock on screen, and a
-#                       mood that is on empties the same way as it wears off
-#   a ring that CLOSES  something is about to happen, landing as it closes
-#                       onto the gauge (the "Hey!", a phone event, 0.8 s)
-#   chevrons            where they are about to go (the "Ooh!" dash)
-#   a wide thin circle  the leash's next length, round your human (the reel)
-#   a ring on a place   what her mood wants, in its colour: a critter to
-#                       chase, your human's feet to hide at, shade to rest in
+#   a red ring FILLING     your human's patience running out: ease off. It
+#                          closes on them, flashing, with the "Hey!"
+#   a white ring CLOSING   your human is about to do something (a phone event,
+#                          0.8 s); white chevrons show where a dash will go
+#   arrows pointing IN     here: go to this spot (a critter to chase, your
+#                          human to hide by, shade to rest in, a good spot)
+#   a thin dashed circle   how long the leash is about to be
 #
-# The colour says what kind: temper saffron turning red, the correction red,
-# a phone event ink white, a mood its own colour (systems/mood.gd TINT). Every
+# Red is trouble, white is news, saffron is somewhere to go. Nothing else has
+# a colour of its own: her mood is a picture in a bubble (hud/mood_sign.gd).
+# Every
 # sign lies on the ground: its own node at Z, under the leash (z 5), the
 # characters (z 10) and the props, over the pavement. Quads sharing their
 # edges, so a ring has no seams; one draw call while a sign shows, none when
@@ -28,7 +28,7 @@ const W_FULL := 5.0            # px, a gauge full, and a closing ring
 const TRACK := 0.16            # alpha of the empty ring a gauge fills
 const CLOSE_FROM := 20.0       # px outside the gauge a closing ring starts
 const SEGS := 32               # quads in a full ring
-const TEMPER_YELLOW := UiKit.SAFFRON
+const HERE := UiKit.SAFFRON
 const TEMPER_RED := Color(0.94, 0.20, 0.16)
 const PHONE := UiKit.INK
 const EDGE := 0.28            # alpha of the dark edge under a sign, so it reads on pale paving
@@ -129,31 +129,22 @@ static func chevrons(gb: ShapeBatch, from: Vector2, to: Vector2, r: float, u: fl
 			gb.line(back + s * CHEVRON_W * side, tip, c, CHEVRON_LINE)
 
 
+# Go here: four arrowheads round a spot, pointing in at it and breathing, `r`
+# from its middle to their tips.
+static func here(gb: ShapeBatch, c: Vector2, r: float, t: float, a := 1.0) -> void:
+	var beat := 0.5 + 0.5 * sin(t * 5.0)
+	for k in range(4):
+		var d := Vector2.from_angle(PI * 0.25 + PI * 0.5 * float(k))
+		var s := d.orthogonal()
+		var tip := c + d * (r + 5.0 * beat)
+		for grow: float in [EDGE_W, 0.0]:
+			var g := 11.0 + grow * 1.6
+			gb.stamp(PackedVector2Array([tip - d * grow * 1.6, tip + d * g + s * (7.0 + grow), tip + d * g - s * (7.0 + grow)]),
+				Transform2D.IDENTITY, Color(0.05, 0.04, 0.08, 0.55 * a) if grow > 0.0 else Color(HERE.r, HERE.g, HERE.b, a))
+
+
 # The leash's next length round your human: a thin dashed circle.
 static func reach(gb: ShapeBatch, c: Vector2, r: float, col: Color) -> void:
 	var step := TAU / float(REEL_DASHES)
 	for k in range(REEL_DASHES):
 		stroke(gb, c, r, REEL_W, step * float(k), step * 0.55, 2, col)
-
-
-# An axis-aligned ellipse outline, with the dark edge, half-axes h.
-static func ellipse(gb: ShapeBatch, c: Vector2, h: Vector2, w: float, col: Color) -> void:
-	var e := Color(0.05, 0.04, 0.08, EDGE * col.a)
-	for pass_col: Color in [e, col]:
-		var ww := w + EDGE_W * 2.0 if pass_col == e else w
-		var prev := c + Vector2(h.x, 0.0)
-		for k in range(1, SEGS + 1):
-			var ang := TAU * float(k) / float(SEGS)
-			var p := c + Vector2(cos(ang) * h.x, sin(ang) * h.y)
-			gb.line(prev, p, pass_col, ww)
-			prev = p
-
-
-# An axis-aligned box outline, with the dark edge, half-size h.
-static func box(gb: ShapeBatch, c: Vector2, h: Vector2, w: float, col: Color) -> void:
-	var e := Color(0.05, 0.04, 0.08, EDGE * col.a)
-	var pts := [c + Vector2(-h.x, -h.y), c + Vector2(h.x, -h.y), c + Vector2(h.x, h.y), c + Vector2(-h.x, h.y)]
-	for pass_col: Color in [e, col]:
-		var ww := w + EDGE_W * 2.0 if pass_col == e else w
-		for k in range(4):
-			gb.line(pts[k], pts[(k + 1) % 4], pass_col, ww)

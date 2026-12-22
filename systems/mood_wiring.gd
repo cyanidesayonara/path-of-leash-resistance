@@ -29,9 +29,6 @@ const PARASOL_SHADE_RX2 := 900.0
 const PARASOL_SHADE_RY2 := 230.0
 # What a mood wants, on the ground (Mood.shows_wants)
 const HIDE_R := 80.0           # px round your human's feet where a scared dog hides
-const WANT_W := 3.0            # px, the stroke of a want
-const WANT_A := 0.75           # alpha of a want at full strength
-const WANT_NEAR := 1.6         # brighter by this while she is in it
 const TARGET_REACH := 520.0    # px a barky dog marks critters within
 const SHADE_REACH := 1600.0    # px a tired dog looks for shade within
 const SHADE_POINT := 150.0     # px of chevrons toward shade that is further off
@@ -189,47 +186,35 @@ static func nearest_shade(m: Node2D, p: Vector2, reach: float) -> Array:
 	return best
 
 
-# What her mood wants, on the ground, into gb in a frame centred on her and
-# not turned with her: barky, a ring on every critter worth chasing; scared,
-# a ring round your human's feet; tired, the nearest shade outlined and
-# chevrons from her toward it. Each brightens while she is in it, and fades in
-# with the mood.
+# Where what her mood wants is, on the ground, into gb in a frame centred on
+# her and not turned with her: arrows pointing in (GroundSigns.here) at every
+# critter worth chasing, at your human, or at the nearest shade, with chevrons
+# toward shade further off. They go once she is there.
 static func draw_wants(m: Node2D, gb: ShapeBatch) -> void:
 	if m.mood == null or not m.mood.shows_wants():
 		return
-	var mood: int = m.mood.active
-	var tint: Color = Mood.TINT.get(mood, Color.WHITE)
-	var a: float = WANT_A * clampf((float(m.mood.intensity) - Mood.WANT_SHOW) / 0.25, 0.0, 1.0)
+	var a := clampf((float(m.mood.intensity) - Mood.WANT_SHOW) / 0.25, 0.0, 1.0)
 	var o: Vector2 = m.dog.global_position
-	match mood:
+	var t := AnimClock.msec() / 1000.0
+	match int(m.mood.active):
 		Mood.M.BARKY:
 			for s in m.critters_cache:
 				if not is_instance_valid(s) or int(s.state) == 2:
 					continue
 				var d: float = o.distance_to(s.global_position)
-				if d > TARGET_REACH:
-					continue
-				var fall := clampf((TARGET_REACH - d) / 160.0, 0.0, 1.0)
-				var r := 19.0 if String(s.kind) == "cat" else 15.0
-				GroundSigns.stroke(gb, s.global_position - o, r, WANT_W, 0.0, TAU, 20,
-					Color(tint.r, tint.g, tint.b, a * fall))
+				if d <= TARGET_REACH:
+					GroundSigns.here(gb, s.global_position - o, 17.0 if String(s.kind) == "cat" else 13.0, t, a * clampf((TARGET_REACH - d) / 160.0, 0.0, 1.0))
 		Mood.M.SCARED:
-			var k := WANT_NEAR if hiding(m) else 1.0
-			GroundSigns.stroke(gb, m.human.global_position - o, HIDE_R, WANT_W, 0.0, TAU, 40,
-				Color(tint.r, tint.g, tint.b, minf(a * k, 1.0)))
+			if not hiding(m):
+				GroundSigns.here(gb, m.human.global_position - o, 32.0, t, a)
 		Mood.M.TIRED:
 			var sh := nearest_shade(m, o, SHADE_REACH)
-			if sh.is_empty():
+			if sh.is_empty() or in_shade(m, o):
 				return
-			var k := WANT_NEAR if in_shade(m, o) else 1.0
-			var col := Color(tint.r, tint.g, tint.b, minf(a * k, 1.0))
-			if sh[0] == "ellipse":
-				GroundSigns.ellipse(gb, sh[1] - o, sh[2], WANT_W, col)
-			else:
-				GroundSigns.box(gb, sh[1] - o, sh[2], WANT_W, col)
 			var to: Vector2 = sh[1] - o
-			if k == 1.0 and to.length() > SHADE_HERE + SHADE_POINT * 0.5:
-				GroundSigns.chevrons(gb, Vector2.ZERO, to.limit_length(SHADE_POINT), 34.0, 1.0, col)
+			GroundSigns.here(gb, to, 22.0, t, a)
+			if to.length() > SHADE_HERE + SHADE_POINT * 0.5:
+				GroundSigns.chevrons(gb, Vector2.ZERO, to.limit_length(SHADE_POINT), 34.0, 1.0, Color(GroundSigns.HERE, a))
 
 
 # Every shadow on the walk worth resting in, as [centre, squared half-axes],

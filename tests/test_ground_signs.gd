@@ -1,10 +1,11 @@
 extends SceneTree
 
 # The ground signs (systems/ground_signs.gd): one grammar for what is about to
-# happen to the dog or your human. A ring that fills is something building,
-# a ring that closes is something about to land, chevrons where your human
-# is about to bolt, a wide circle the leash's next length. Each lies on the
-# ground, under the leash, and a dash goes where its chevrons pointed.
+# happen and where to go. A ring that fills is your human's patience running
+# out, a ring that closes is something about to land, chevrons where your human
+# is about to bolt, arrows pointing in a spot to go to, a wide circle the
+# leash's next length. Each lies on the ground, under the leash, and a dash
+# goes where its chevrons pointed. Her mood is a picture (hud/mood_sign.gd).
 
 var checks := 0
 var failures: Array[String] = []
@@ -32,46 +33,18 @@ func _run() -> void:
 	_check(is_equal_approx(r1, 26.0), "and lands on it (%.1f)" % r1)
 	_check(GS.Z < 5, "signs lie under the leash (z %d)" % GS.Z)
 
-	# 2. her mood ring: nothing at rest, a brewing mood fills toward taking
-	# over, a mood that is on empties as it wears off
-	var mood: Node = Mood.new()
-	mood.reset()
-	_check(mood.sign_mood() == Mood.M.HAPPY, "no ring at rest")
-	mood.bump(Mood.M.SCARED, Mood.BREW_SHOW * 0.5)
-	mood.tick(0.0)
-	_check(mood.sign_mood() == Mood.M.HAPPY, "a flicker of a mood shows nothing")
-	mood.bump(Mood.M.SCARED, 0.15)
-	mood.tick(0.0)
-	_check(mood.sign_mood() == Mood.M.SCARED and mood.active == Mood.M.HAPPY, "a brewing mood shows before it is on")
-	var brew: float = mood.sign_fill()
-	_check(brew > 0.2 and brew < 1.0, "brewing, the ring is part filled (%.2f)" % brew)
-	mood.bump(Mood.M.SCARED, 0.6)
-	mood.tick(0.0)
-	_check(mood.active == Mood.M.SCARED, "pushed on, the mood takes over")
-	var on0: float = mood.sign_fill()
-	var last := on0
-	var emptied := true
-	for k in range(40):
-		mood.tick(0.25)
-		if mood.active != Mood.M.SCARED:
-			break
-		if mood.sign_fill() > last + 0.0001:
-			emptied = false
-		last = mood.sign_fill()
-	_check(emptied, "a mood that is on only empties as it wears off")
-	_check(last < on0, "it does empty (%.2f -> %.2f)" % [on0, last])
-	for a: int in Mood.TINT:
-		for b: int in Mood.TINT:
-			if a < b:
-				var ca: Color = Mood.TINT[a]
-				var cb: Color = Mood.TINT[b]
-				var d := Vector3(ca.r - cb.r, ca.g - cb.g, ca.b - cb.b).length()
-				_check(d > 0.25, "mood colours %s and %s are told apart (%.2f)" % [Mood.M.keys()[a], Mood.M.keys()[b], d])
-	for m2: int in Mood.TINT:
-		var c: Color = Mood.TINT[m2]
-		var o: Color = GS.TEMPER_YELLOW
-		_check(Vector3(c.r - o.r, c.g - o.g, c.b - o.b).length() > 0.3, "%s is not your human's temper colour" % Mood.M.keys()[m2])
-	mood.free()
+	# 2. three colours, three meanings, told apart
+	var cols := [GS.TEMPER_RED, GS.PHONE, GS.HERE]
+	for i in range(3):
+		for j in range(i):
+			var d3 := Vector3(cols[i].r - cols[j].r, cols[i].g - cols[j].g, cols[i].b - cols[j].b).length()
+			_check(d3 > 0.35, "sign colours %d and %d are told apart (%.2f)" % [i, j, d3])
+	# and a picture for every mood that is on, none for a dog at rest
+	var MS: GDScript = load("res://hud/mood_sign.gd")
+	for md: int in Mood.M.values():
+		var ib := ShapeBatch.new()
+		MS.icon(ib, md, Vector2.ZERO, 1.0)
+		_check((ib.size() > 0) == (md != Mood.M.HAPPY), "%s has %s" % [Mood.M.keys()[md], "no picture" if md == Mood.M.HAPPY else "its picture"])
 
 	# 3. a dash goes where its chevrons pointed
 	var game = root.get_node("Game")
@@ -111,6 +84,8 @@ func _run() -> void:
 	d._process(0.016)
 	var dg: Node2D = d.get_node_or_null("GroundSigns")
 	_check(dg != null and is_equal_approx(dg.rotation, -1.0), "her signs lie flat as she turns")
+	var th: Node2D = d.get_node_or_null("Thought")
+	_check(th != null and is_equal_approx(th.rotation, -1.0) and th.z_index > 10, "her thought is over her head, upright")
 	for pair: Array in [[Mood.M.BARKY, true], [Mood.M.SCARED, true], [Mood.M.TIRED, true], [Mood.M.ZOOMIES, false]]:
 		m.mood.reset()
 		m.mood.bump(pair[0], 1.0)

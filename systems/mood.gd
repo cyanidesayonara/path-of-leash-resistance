@@ -326,34 +326,6 @@ func tint() -> Color:
 	return TINT.get(active, Color.WHITE)
 
 
-# Her mood on the ground under her (systems/ground_signs.gd): the mood that
-# is on, else the one brewing hardest once it shows, else HAPPY (nothing).
-const BREW_SHOW := 0.08
-
-
-func sign_mood() -> int:
-	if active != M.HAPPY:
-		return active
-	var best := M.HAPPY
-	var best_v := BREW_SHOW
-	for m: int in charge:
-		if float(charge[m]) > best_v:
-			best = m
-			best_v = float(charge[m])
-	return best
-
-
-# How full her ring is: brewing, the way to the mood taking over; on, how
-# much of it is left, emptying as it wears off.
-func sign_fill() -> float:
-	var m := sign_mood()
-	if m == M.HAPPY:
-		return 0.0
-	if active != M.HAPPY:
-		return intensity
-	return clampf(float(charge[m]) / ONSET, 0.0, 1.0)
-
-
 # True once per mood arriving, so main can say the line without repeating it
 # every frame the mood is on.
 func take_onset() -> String:

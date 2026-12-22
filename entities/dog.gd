@@ -7,6 +7,7 @@ const SPEED := 330.0
 const ACCEL := 2400.0
 const Surfaces := preload("res://world/surfaces.gd")
 const GroundSigns := preload("res://systems/ground_signs.gd")
+const MoodSign := preload("res://hud/mood_sign.gd")
 const MoodWiring := preload("res://systems/mood_wiring.gd")
 
 # what she is recoloured to as stone: shadow to light, by her own colours' value
@@ -576,41 +577,40 @@ func is_tumbling() -> bool:
 func _process(_delta: float) -> void:
 	_tick_quirk()
 	queue_redraw()
-	# her mood on the ground under her: the player's dog only, its own node
-	# under the leash, drawn only while there is a ring and once to clear it
-	var ring := mood_sign_shown()
-	if ring and _ground == null:
+	# what is on her mind, over her head, and where it is, on the ground: the
+	# player's dog only, drawn only while there is something and once to clear
+	var on := mood_sign_shown()
+	if on and _ground == null:
 		_ground = GroundSigns.attach(self, _draw_ground)
-	if _ground != null and (ring or _ground_drawn):
-		# the ground does not turn with her: its signs lie on the pavement
-		_ground.rotation = -rotation
-		_ground.queue_redraw()
-	_ground_drawn = ring
+		_thought = GroundSigns.attach(self, _draw_thought)
+		_thought.name = "Thought"
+		_thought.z_index = MoodSign.Z
+	if _ground != null and (on or _ground_drawn):
+		# neither turns with her
+		for n: Node2D in [_ground, _thought]:
+			n.rotation = -rotation
+			n.queue_redraw()
+	_ground_drawn = on
 
 
-const MOOD_R := 24.0           # px, her mood ring's radius
-const MOOD_BREW_A := 0.5       # alpha of a mood brewing
-const MOOD_ON_A := 0.9         # alpha of a mood that is on
 var _ground: Node2D
+var _thought: Node2D
 var _ground_drawn := false
 
 
 func mood_sign_shown() -> bool:
 	return main != null and main.get("dog") == self and main.get("mood") != null \
-		and main.started and not main.tutorial_mode and int(main.mood.sign_mood()) != 0
+		and main.started and not main.tutorial_mode and int(main.mood.active) != 0
 
 
 func _draw_ground(gb: ShapeBatch) -> void:
-	if not mood_sign_shown():
-		return
-	var md: int = main.mood.sign_mood()
-	var on: bool = int(main.mood.active) != 0
-	var tint: Color = main.mood.TINT.get(md, Color.WHITE)
-	var col := Color(tint.r, tint.g, tint.b, MOOD_ON_A if on else MOOD_BREW_A)
-	GroundSigns.gauge(gb, Vector2.ZERO, MOOD_R, GroundSigns.top(0.0), main.mood.sign_fill(), col,
-		GroundSigns.W_FULL if on else -1.0)
-	# and what the mood wants, on the ground round her
-	MoodWiring.draw_wants(main, gb)
+	if mood_sign_shown():
+		MoodWiring.draw_wants(main, gb)
+
+
+func _draw_thought(gb: ShapeBatch) -> void:
+	if mood_sign_shown():
+		MoodSign.bubble(gb, int(main.mood.active), float(main.mood.intensity), AnimClock.msec() / 1000.0)
 
 
 # Where in its quirks a dog stood still for `still` seconds is: x the quirk's
@@ -1391,9 +1391,8 @@ func _draw_shapes() -> void:
 		var r := (0.35 - bark_anim) / 0.35
 		_b.draw_arc(head + hf * 8.0, 10.0 + r * 34.0, 0, TAU, 24, Color(1, 1, 1, 0.7 * (1.0 - r)), 2.0)
 	if poop_cue == 2:
-		# a good spot: a breathing green ring on the ground round her
-		var k := 0.5 + 0.5 * sin(t * 5.0)
-		_b.draw_arc(Vector2(0, 4), 24.0 + k * 3.0, 0, TAU, 28, Color(0.55, 0.95, 0.55, 0.35 + 0.25 * k), 2.5)
+		# a good spot: here, as everywhere (systems/ground_signs.gd)
+		GroundSigns.here(_b, Vector2(0, 4), 25.0, t)
 	if squat_ui > 0.0 or squat_t > 0.0:
 		for i in range(3):
 			_b.draw_circle(Vector2(-8 + i * 8, -26), 2.0, Color(1, 1, 1, 0.7))

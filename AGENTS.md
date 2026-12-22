@@ -246,19 +246,19 @@ explain every changed snapshot line; this does not relax the refactor rule.
   (`REEL_SHORT_AT`, `REEL_LONG_AT`): a cross human reels her in, a pleased one
   lets some out, never mid-swing, so walking nicely earns slack. Test:
   `tests/test_leash_conversation.gd`.
-- **Ground signs** (`systems/ground_signs.gd`): what is about to happen to
-  the dog or your human, on the ground round their feet in one grammar: a
-  ring that fills is something building (your human's temper, her mood
-  brewing; a mood that is on empties as it wears off), a ring that closes is
-  something about to land (the "Hey!", a phone event), chevrons where a dash
-  goes, a wide dashed circle the reel's next length. Her mood also shows what
-  answers or feeds it (`MoodWiring.draw_wants`): barky rings every critter
-  worth chasing (a chase scores double), scared rings your human's feet
-  (hiding there calms her), tired outlines the nearest shade and points
-  chevrons to it (every tree drawn on a walk throws shade,
-  `MoodWiring.shade_spots`). The colour says what
-  kind; each lies at `GroundSigns.Z`, under the leash. A new telegraph uses
-  these, not a new shape. Test: `tests/test_ground_signs.gd`.
+- **Ground signs** (`systems/ground_signs.gd`): four shapes, one meaning each.
+  A red ring filling round your human is their patience running out (it closes
+  with the "Hey!"); a white ring closing is something they are about to do,
+  with chevrons where a dash goes; four saffron arrows pointing in
+  (`GroundSigns.here`) mean go here; a thin dashed circle is the leash's next
+  length. Red is trouble, white is news, saffron is somewhere to go, and
+  nothing else gets a colour: Santtu forgot what the purple ring meant. Her
+  mood is a picture of what she wants in a bubble over her head and in the
+  vitals (`hud/mood_sign.gd`: a squirrel, your human, a tree, a bolt), and
+  `MoodWiring.draw_wants` puts the arrows on it (a critter, your human's feet,
+  the nearest shade, `MoodWiring.shade_spots`). Signs lie at `GroundSigns.Z`,
+  under the leash. A new telegraph uses these, not a new shape or colour.
+  Test: `tests/test_ground_signs.gd`.
 - **Human events** are telegraphed with a speech bubble 0.8s before firing.
   Never add an untelegraphed hazard to the human - predictable-but-dumb is
   the design contract (see PROJECT.md pillars).

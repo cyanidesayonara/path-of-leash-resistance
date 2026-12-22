@@ -678,9 +678,7 @@ static func annoyance_tint(pat: float, hey_t: float, tsec: float) -> Color:
 	var a := annoyance_of(pat)
 	if a <= 0.0:
 		return Color(hot.r, hot.g, hot.b, 0.0)
-	# yellow through the first half, red by the end
-	var c := GroundSigns.TEMPER_YELLOW.lerp(hot, smoothstep(0.45, 1.0, a))
-	return Color(c.r, c.g, c.b, 0.55 + 0.4 * a)
+	return Color(hot.r, hot.g, hot.b, 0.55 + 0.4 * a)
 
 
 # The closing red ring's radius through the "Hey!": wide as it starts, onto
