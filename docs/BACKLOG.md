@@ -102,7 +102,7 @@ limit like every player-facing change.
      (`systems/boss_gat.gd`), the hill at Montjuïc, the mascots
      (`mascot_threat.gd`) and the sign layer, by `Bench` timings.
    - **The new covers up on CrazyGames, itch and the Store:** the icon is
-     Millie as she is; `tools/make_crazygames_covers.gd` and
+     the simple Millie (Santtu's choice, 2026-12-22: no tufts, no grey head); `tools/make_crazygames_covers.gd` and
      `make_store_art.gd` write the art, and a person has to upload it.
 
 ## Now: the core mechanics to the standard of the rest (1.83, 1.84)

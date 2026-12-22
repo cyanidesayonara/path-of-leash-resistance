@@ -10,9 +10,10 @@ extends SceneTree
 # The in-game Millie renderer (dog.gd) is not reusable here: it draws from a
 # live CharacterBody2D with a gait, a coat lookup and a leash attached to it.
 # An icon wants bolder shapes than a sprite seen at 1:1 anyway, so this
-# composes the same dog (docs/SERIES.md: a black dog with a paler, scruffy
-# head, a tan beard, ears that never match, a red collar and its yellow tag,
-# a taut leash) out of the game's own palette. Drawn at 4x and downsampled, because
+# composes the same dog (docs/SERIES.md) kept simple on purpose: a smooth black
+# head, two folded ears, a grey muzzle, the red collar with its yellow tag and
+# a taut leash, out of the game's own palette. No tufts and no paler crown:
+# Santtu tried both and kept this. Drawn at 4x and downsampled, because
 # Godot's 2D polygons are not antialiased.
 #
 # What has to survive at 32px and 16px: a dark head shape with two ears on
@@ -62,13 +63,6 @@ class IconCanvas:
 	const COLLAR_DARK := Color(0.55, 0.09, 0.10)
 	const TAG := Color(0.97, 0.80, 0.18)
 	const TAG_DARK := Color(0.66, 0.47, 0.08)
-	# her head is paler than the rest of her, and her beard is tan
-	const CROWN := Color(0.40, 0.385, 0.375)
-	const CROWN_LIT := Color(0.60, 0.58, 0.56)
-	const CROWN_DARK := Color(0.27, 0.26, 0.26)
-	const BEARD := Color(0.70, 0.55, 0.40)
-	const BEARD_DARK := Color(0.50, 0.38, 0.27)
-	const BLAZE := Color(0.93, 0.91, 0.87)
 	const LEASH := Color(0.74, 0.28, 0.20)
 	const LEASH_DARK := Color(0.52, 0.17, 0.13)
 	const RING := Color(0.88, 0.88, 0.90)
@@ -132,18 +126,6 @@ class IconCanvas:
 			p.append(_h(v))
 		draw_colored_polygon(_smooth(p), col)
 
-	# a run of pointed tufts along an arc of an ellipse in head space, each
-	# leaning by `lean` and none the length of the next
-	func _scruff(c: Vector2, r: Vector2, from: float, to: float, n: int, long: float, lean: float, col: Color) -> void:
-		for i in range(n):
-			var a := lerpf(from, to, (float(i) + 0.5) / float(n))
-			var u := Vector2(cos(a), sin(a))
-			var at := c + Vector2(u.x * r.x, u.y * r.y)
-			var len_i := long * (0.72 + 0.28 * sin(float(i) * 2.4 + 0.7))
-			var tip := at + u.rotated(lean + 0.18 * sin(float(i) * 1.7)) * len_i
-			var side := Vector2(-u.y, u.x) * (absf(to - from) * (r.x + r.y) * 0.5 / float(n) * 0.85)
-			draw_colored_polygon(PackedVector2Array([_h(at - u * 6.0 - side), _h(tip), _h(at - u * 6.0 + side)]), col)
-
 	func _draw() -> void:
 		if paint_ground:
 			_draw_ground()
@@ -201,11 +183,6 @@ class IconCanvas:
 		var chest := Vector2(120.0, 262.0)
 		_ellipse((chest + Vector2(-3.0, -3.0)) * s, Vector2(98.0, 76.0) * s, FUR_LIT)
 		_ellipse(chest * s, Vector2(98.0, 74.0) * s, BODY)
-		# the white blaze down her chest, ragged at the end
-		draw_colored_polygon(PackedVector2Array([Vector2(106, 200) * s, Vector2(136, 200) * s,
-			Vector2(140, 220) * s, Vector2(134, 219) * s, Vector2(137, 238) * s, Vector2(129, 234) * s,
-			Vector2(127, 256) * s, Vector2(121, 240) * s, Vector2(114, 251) * s, Vector2(112, 233) * s,
-			Vector2(104, 238) * s, Vector2(107, 219) * s, Vector2(101, 220) * s]), BLAZE)
 		var neck := neck_at()
 		_ellipse(neck * s, Vector2(45.0, 30.0) * s, BODY)
 		# the collar wraps the front of the neck, its ends turning away round
@@ -240,28 +217,18 @@ class IconCanvas:
 		# --- the skull: a dome over cheeks, with a lit crescent on the upper
 		# left (the key light) so the dark coat has a form, and a warm rim on
 		# the right where the sky wraps round her ---
-		# her crown never lies flat: tufts first, the skull over their roots
-		_scruff(Vector2(0.0, 0.0), Vector2(60.0, 51.0), -PI * 0.80, -PI * 0.18, 11, 18.0, 0.22, CROWN)
-		_scruff(Vector2(0.0, 24.0), Vector2(56.0, 44.0), PI * 0.62, PI * 1.02, 7, 13.0, -0.35, CROWN)
-		_scruff(Vector2(0.0, 24.0), Vector2(56.0, 44.0), -PI * 0.02, PI * 0.38, 7, 13.0, 0.35, CROWN)
-		_hell(Vector2(-3.0, -3.0), Vector2(62.0, 54.0), CROWN_LIT)
+		_hell(Vector2(-3.0, -3.0), Vector2(63.0, 55.0), FUR_LIT)
+		_hell(Vector2(-3.0, 27.0), Vector2(53.0, 43.0), FUR_LIT)
 		_hell(Vector2(1.8, 0.8), Vector2(61.0, 53.5), Color(RIM, 0.7))
-		_hell(Vector2(0.0, 27.0), Vector2(56.0, 44.0), CROWN_DARK)
-		_hell(Vector2(0.0, 0.0), Vector2(60.5, 52.5), CROWN)
-		_hell(Vector2(0.0, 26.0), Vector2(54.0, 43.0), CROWN)
-		# pale wisps up the middle of the crown
-		for w: Array in [[-15.0, -44.0, -7.0, -17.0], [-7.0, -40.0, -7.0, -28.0], [1.0, -46.0, 2.0, -23.0], [8.0, -38.0, 9.0, -29.0], [14.0, -44.0, 12.0, -14.0], [-24.0, -36.0, -9.0, -10.0]]:
-			var root := Vector2(w[0], w[1])
-			var tip := root + Vector2(w[2], w[3])
-			var sd := (tip - root).normalized().orthogonal() * 2.6
-			draw_colored_polygon(PackedVector2Array([_h(root - sd), _h(tip), _h(root + sd)]), CROWN_LIT)
+		_hell(Vector2(1.8, 29.0), Vector2(51.0, 41.0), Color(RIM, 0.7))
+		_hell(Vector2(0.0, 0.0), Vector2(61.0, 53.0), FUR)
+		_hell(Vector2(0.0, 30.0), Vector2(51.0, 41.0), FUR)
+		_hell(Vector2(-14.0, -30.0), Vector2(28.0, 12.0), Color(FUR_LIT, 0.35), -0.15)
 
 		_draw_ears()
 
 		# --- the grizzled muzzle: the lightest thing on her, so her face reads
 		# as a face at 16px; a grey blaze runs up the bridge between the eyes ---
-		_scruff(Vector2(0.0, 40.0), Vector2(36.0, 22.0), PI * 0.02, PI * 0.98, 11, 21.0, 0.0, BEARD_DARK)
-		_scruff(Vector2(0.0, 38.0), Vector2(34.0, 20.0), PI * 0.06, PI * 0.94, 10, 17.0, 0.0, BEARD)
 		_hshape([Vector2(-6, -4), Vector2(6, -4), Vector2(10, 12), Vector2(34, 22),
 			Vector2(38, 46), Vector2(20, 60), Vector2(-20, 60), Vector2(-38, 46),
 			Vector2(-34, 22), Vector2(-10, 12)], GRIZZLE_DARK)
@@ -273,6 +240,8 @@ class IconCanvas:
 			for f: Vector2 in [Vector2(14, 36), Vector2(21, 33), Vector2(18, 42), Vector2(26, 40),
 					Vector2(11, 44), Vector2(28, 30)]:
 				draw_circle(_h(Vector2(f.x * sx, f.y)), 1.5 * s, Color(PEPPER, 0.75))
+		# the chin beard, under the mouth
+		_hshape([Vector2(-14, 58), Vector2(14, 58), Vector2(10, 70), Vector2(-10, 70)], GRIZZLE)
 
 		# --- nose and mouth: a dry little smirk on the side the leash is on ---
 		_hshape([Vector2(-16, 22), Vector2(16, 22), Vector2(12, 34), Vector2(0, 38),
@@ -292,20 +261,30 @@ class IconCanvas:
 		_draw_eyes()
 
 	func _draw_ears() -> void:
-		# Black, set high, and never doing the same thing: the one by the leash
-		# folds over and hangs, the other flies out sideways with its tip bent.
-		var fold := [Vector2(20, -46), Vector2(34, -62), Vector2(58, -60), Vector2(80, -38),
-			Vector2(86, -8), Vector2(76, 12), Vector2(64, 4), Vector2(56, -18), Vector2(40, -34)]
-		var fold_lit := [Vector2(20, -46), Vector2(34, -65), Vector2(60, -63), Vector2(84, -40),
-			Vector2(90, -8), Vector2(77, 15), Vector2(62, 4), Vector2(54, -18), Vector2(38, -32)]
-		_hshape(fold_lit, EAR_LIT)
-		_hshape(fold, EAR)
-		var fly := [Vector2(-22, -44), Vector2(-40, -66), Vector2(-66, -76), Vector2(-104, -66),
-			Vector2(-112, -50), Vector2(-92, -46), Vector2(-66, -30), Vector2(-46, -20)]
-		var fly_lit := [Vector2(-22, -45), Vector2(-40, -69), Vector2(-66, -80), Vector2(-107, -69),
-			Vector2(-116, -49), Vector2(-92, -43), Vector2(-66, -27), Vector2(-46, -18)]
-		_hshape(fly_lit, EAR_LIT)
-		_hshape(fly, EAR)
+		# Floppy, and set high: the root sits on top of the skull and the flap
+		# folds over the crown and hangs down beside the face. Drawn over the
+		# skull so the fold reads as a fold, in the coat's darkest value with a
+		# lit crest so it separates from the head behind it.
+		for sx: float in [-1.0, 1.0]:
+			# the flap swings out a little further on the leash side, where she
+			# is being pulled from
+			var swing := 1.0 if sx < 0.0 else 1.08
+			var ctrl := [Vector2(-14, -50), Vector2(-28, -64), Vector2(-56, -64),
+				Vector2(-74 * swing, -44), Vector2(-82 * swing, -12), Vector2(-76 * swing, 6),
+				Vector2(-62, 4), Vector2(-56, -18), Vector2(-40, -38)]
+			var crest := [Vector2(-14, -50), Vector2(-28, -66), Vector2(-56, -67),
+				Vector2(-76 * swing, -46), Vector2(-86 * swing, -12), Vector2(-79 * swing, 8),
+				Vector2(-64, 2), Vector2(-58, -20), Vector2(-40, -40)]
+			var mirror := func(arr: Array) -> Array:
+				var out := []
+				for v: Vector2 in arr:
+					out.append(Vector2(v.x * sx * -1.0, v.y))
+				return out
+			_hshape(mirror.call(crest), EAR_LIT)
+			_hshape(mirror.call(ctrl), EAR)
+			# the inside of the fold, a sliver of lighter coat at the root
+			_hshape(mirror.call([Vector2(-20, -52), Vector2(-34, -60), Vector2(-50, -58),
+				Vector2(-36, -50)]), Color(EAR_LIT, 0.7))
 
 	func _draw_eyes() -> void:
 		for sx: float in [-1.0, 1.0]:
@@ -341,9 +320,7 @@ class IconCanvas:
 		_hell(eye, Vector2(r, r + 0.5), WHITE)
 		_hell(eye + Vector2(0.0, r * 0.35), Vector2(r * 0.9, r * 0.5), Color(0.82, 0.78, 0.72, 0.5))
 		var look := Vector2(4.0, -3.5)
-		_hell(eye + look, Vector2(11.0, 11.5), IRIS)
-		_hell(eye + look + Vector2(0.0, 4.0), Vector2(8.5, 6.0), IRIS_LIT)
-		_hell(eye + look, Vector2(7.5, 8.0), PUPIL)
+		_hell(eye + look, Vector2(8.5, 9.0), PUPIL)
 		_hell(eye + look + Vector2(-2.5, -3.0), Vector2(2.8, 2.8), Color(1, 1, 1, 0.95))
 
 	func _draw_brows() -> void:

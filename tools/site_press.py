@@ -122,7 +122,7 @@ T = {
         "films": "Title and chase films", "film_fmt": "{cap} ({size} GIF)",
         "shots": "Screenshots", "shots_note": "Screenshots are 960x540 JPEG. Open one for the full size, or see every walk on <a href=\"{home}#chapters\">the main page</a>.",
         "dogs": "The dogs", "dogs_note": "Seven dogs, each with a skill of her own. Transparent PNG, 360x240.",
-        "icon": "Icon", "icon_alt": "The game icon: Millie, a scruffy black dog with a red collar, on a leash", "icon_note": "256x256 PNG.",
+        "icon": "Icon", "icon_alt": "The game icon: Millie, a black dog with a red collar, on a leash", "icon_note": "256x256 PNG.",
         "contact": "Contact", "contact_lead": "Press and other questions:",
         "privacy": "Privacy", "made_by": "Made by Santtu Nykänen", "tip": "Leave a tip on Ko-fi",
         "facts_rows": [
@@ -151,7 +151,7 @@ T = {
         "films": "Títol i pel·lícules de persecució", "film_fmt": "{cap} (GIF {size})",
         "shots": "Captures", "shots_note": "Les captures són JPEG de 960x540. Obre'n una per veure-la a mida completa, o mira tots els passejos a <a href=\"{home}#chapters\">la pàgina principal</a>.",
         "dogs": "Els gossos", "dogs_note": "Set gossos, cadascun amb una habilitat pròpia. PNG transparent, 360x240.",
-        "icon": "Icona", "icon_alt": "La icona del joc: la Millie, una gossa negra i esbullada amb collar vermell i corretja", "icon_note": "PNG de 256x256.",
+        "icon": "Icona", "icon_alt": "La icona del joc: la Millie, una gossa negra amb collar vermell i corretja", "icon_note": "PNG de 256x256.",
         "contact": "Contacte", "contact_lead": "Premsa i altres preguntes:",
         "privacy": "Privadesa", "made_by": "Fet per Santtu Nykänen", "tip": "Deixa una propina a Ko-fi",
         "facts_rows": [
@@ -180,7 +180,7 @@ T = {
         "films": "Título y películas de persecución", "film_fmt": "{cap} (GIF {size})",
         "shots": "Capturas", "shots_note": "Las capturas son JPEG de 960x540. Abre una para verla a tamaño completo, o mira todos los paseos en <a href=\"{home}#chapters\">la página principal</a>.",
         "dogs": "Los perros", "dogs_note": "Siete perros, cada uno con una habilidad propia. PNG transparente, 360x240.",
-        "icon": "Icono", "icon_alt": "El icono del juego: Millie, una perra negra y greñuda con collar rojo y correa", "icon_note": "PNG de 256x256.",
+        "icon": "Icono", "icon_alt": "El icono del juego: Millie, una perra negra con collar rojo y correa", "icon_note": "PNG de 256x256.",
         "contact": "Contacto", "contact_lead": "Prensa y otras preguntas:",
         "privacy": "Privacidad", "made_by": "Hecho por Santtu Nykänen", "tip": "Deja una propina en Ko-fi",
         "facts_rows": [
