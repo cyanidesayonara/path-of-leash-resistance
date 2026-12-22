@@ -1,5 +1,6 @@
 class_name AeroportArt
 extends RefCounted
+const NpcFigure := preload("res://entities/npc_figure.gd")
 const Things := preload("res://entities/things.gd")
 
 # L'Aeroport's picture (systems/aeroport.gd owns the walk's rules and solids).
@@ -1177,10 +1178,8 @@ static func _desk(m: Node2D, b: ShapeBatch, d: Rect2, i: int) -> void:
 	b.circle(Vector2(d.position.x + 14.0, d.get_center().y), 3.0, Color(0.20, 0.86, 0.46))
 	# the agent behind it, facing the hall
 	var agent := Vector2(d.end.x - 4.0, d.position.y + 18.0 + float(i % 2) * 24.0)
-	b.capsule(agent + Vector2(0.0, -6.0), agent + Vector2(0.0, 6.0), 5.4, SIGN_NAVY.lightened(0.12))
-	b.circle(agent, 5.4, pick(HAIR, i * 3 + 1))
-	b.circle(agent + Vector2(-2.2, 0.0), 4.0, pick(SKIN, i))
-	b.line(agent + Vector2(-4.0, 5.0), agent + Vector2(-4.0, 8.0), PAINT_RED, 2.4)      # a neckerchief
+	NpcFigure.person(b, agent, Vector2.LEFT, i * 3 + 1, -1.0, {"top": SIGN_NAVY.lightened(0.12), "scarf": PAINT_RED,
+		"hair": pick(HAIR, i * 3 + 1), "skin": pick(SKIN, i), "size": 0.8})
 
 
 static func _perfume(m: Node2D, b: ShapeBatch, r: Rect2) -> void:

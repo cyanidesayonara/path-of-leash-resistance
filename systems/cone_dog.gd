@@ -69,10 +69,6 @@ var _toss := RandomNumberGenerator.new()
 const SHADOW := Color(0.04, 0.05, 0.08, 0.20)
 
 # Dog colors
-const COAT_FAWN := Color(0.82, 0.62, 0.38)
-const COAT_DARK := Color(0.55, 0.36, 0.20)
-const BELLY_CREAM := Color(0.92, 0.85, 0.72)
-const NOSE_BLACK := Color(0.12, 0.10, 0.10)
 
 # Cone of shame
 const CONE_WHITE := Color(0.95, 0.97, 1.0, 0.85)

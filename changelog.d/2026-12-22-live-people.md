@@ -9,6 +9,9 @@
   market porter, station travellers, Tarragona's tower, the busker, the living
   statues, the cup trickster and his crowd, vets, park visitors, neighbours
   and passengers.
+- The crowds round El Gat, El Mamut and La Lleona turn to watch the statue,
+  lift their hands when it swings and cheer when she lands one. The plane's
+  passengers, the gate agents and the fairground riders are people too.
 - The lucky scarf's owner is a child on their dad's shoulders.
 - The stadium's sold-out sign runs along its board, not across the pavement.
 - Somebody standing still is drawn once and reused, and a big crowd uses a

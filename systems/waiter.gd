@@ -60,10 +60,8 @@ const SHADOW := Color(0.04, 0.05, 0.08, 0.22)
 # Waiter uniform
 const SHIRT_WHITE := Color(0.96, 0.96, 0.96)
 const VEST_BLACK := Color(0.12, 0.12, 0.14)
-const BOWTIE_BLACK := Color(0.10, 0.10, 0.12)
 const APRON_WHITE := Color(0.94, 0.94, 0.92)
 const PANTS_DARK := Color(0.16, 0.16, 0.18)
-const SHOE_BLACK := Color(0.10, 0.10, 0.12)
 const HAIR_DARK := Color(0.24, 0.18, 0.14)
 const SKIN_TONE := Color(0.85, 0.70, 0.58)
 

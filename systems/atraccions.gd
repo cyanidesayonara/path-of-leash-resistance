@@ -1,5 +1,6 @@
 class_name Atraccions
 extends RefCounted
+const NpcFigure := preload("res://entities/npc_figure.gd")
 const Things := preload("res://entities/things.gd")
 
 # WALK: LES ATRACCIONS (an original theme park on the Costa Daurada)
@@ -2447,12 +2448,7 @@ static func _pirate_ship(wc: ShapeBatch, t_ms: float) -> void:
 		for col in range(2):
 			var rp := Vector2(c.x + (-8.0 + float(col) * 16.0) * sc, ry)
 			var k := float(row * 2 + col)
-			wc.circle(rp, 5.5 * sc, _pick(SHIRTS, k, 1.0))
-			wc.circle(rp + Vector2(0.0, -1.0) * sc, 3.8 * sc, _pick(SKINS, k, 2.0))
-			wc.circle(rp + Vector2(0.0, 0.8) * sc, 3.4 * sc, _pick(HAIRS, k, 3.0))
-			if peak:
-				wc.circle(rp + Vector2(-6.0, -5.0) * sc, 1.8 * sc, _pick(SKINS, k, 2.0))
-				wc.circle(rp + Vector2(6.0, -5.0) * sc, 1.8 * sc, _pick(SKINS, k, 2.0))
+			_rider(wc, rp, Vector2.UP, k, 0.52 * sc, peak)
 	# the stern's flag: black, a white skull dot
 	var fl := c + Vector2(0.0, 58.0) * sc
 	wc.quad(fl, fl + Vector2(18.0, 4.0) * sc, fl + Vector2(18.0, 14.0) * sc, fl + Vector2(0.0, 12.0) * sc, INK)
@@ -2588,8 +2584,7 @@ static func _flume_live(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void
 	wc.capsule(boat + Vector2(0.0, -17.0) * tilt, boat + Vector2(0.0, 17.0) * tilt, 7.5, WOOD)
 	for i in range(4):
 		var rp := boat + Vector2(0.0, (-12.0 + float(i) * 8.0) * tilt)
-		wc.circle(rp, 4.5, PONCHO if i % 2 == 0 else Color(0.20, 0.56, 0.82))
-		wc.circle(rp + Vector2(0.0, -1.0), 2.8, _pick(SKINS, float(i), 2.0))
+		_rider(wc, rp, Vector2.UP, float(i), 0.46, st == "splash", PONCHO if i % 2 == 0 else Color(0.20, 0.56, 0.82))
 	if st == "climb":
 		wc.glow(boat + Vector2(0.0, -10.0), 30.0, Color(1.0, 0.85, 0.4, 0.30), 0.4)
 	if st == "splash":
@@ -3057,9 +3052,7 @@ static func _draw_mine_train(b: ShapeBatch, t_ms: float) -> void:
 			for d: float in [-1.0, 1.0]:
 				var rp := p + n * d * 4.5
 				var k := float(ci * 2) + d
-				b.circle(rp, 4.2, _pick(SHIRTS, k, 1.0))
-				b.circle(rp, 3.0, _pick(SKINS, k, 2.0))
-				b.circle(rp - dir * 0.8, 2.6, _pick(HAIRS, k, 3.0))
+				_rider(b, rp, dir, k, 0.42, false)
 
 
 static var _coaster_pv := PackedVector2Array()
@@ -3257,10 +3250,14 @@ static func _draw_coaster(b: ShapeBatch, t_ms: float) -> void:
 			for d: float in [-1.0, 1.0]:
 				var rp := p + n * d * 4.0 * sc
 				var k := float(ci * 2) + d
-				b.circle(rp, 3.4 * sc, _pick(SKINS, k, 2.0))
-				b.circle(rp - dir * 0.8 * sc, 2.8 * sc, _pick(HAIRS, k, 3.0))
-				if on_loop:
-					b.circle(rp + n * d * 5.0 * sc + dir * 3.0 * sc, 1.6 * sc, _pick(SKINS, k, 2.0))
+				_rider(b, rp, dir, k, 0.42 * sc, on_loop)
+
+
+# somebody on a ride, their hands in the air when it drops
+static func _rider(b: ShapeBatch, p: Vector2, face: Vector2, k: float, size: float, up: bool, coat := Color(0, 0, 0, 0)) -> void:
+	NpcFigure.extra(b, p, face, int(k * 2.0) + 7, -1.0, {"top": coat if coat.a > 0.0 else _pick(SHIRTS, k, 1.0),
+		"skin": _pick(SKINS, k, 2.0), "hair": _pick(HAIRS, k, 3.0), "size": snappedf(size, 0.04),
+		"arms": NpcFigure.Arms.UP if up else NpcFigure.Arms.SIDE})
 
 
 # --- night ---------------------------------------------------------------------------

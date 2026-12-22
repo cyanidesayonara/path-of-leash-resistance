@@ -24,6 +24,8 @@ extends RefCounted
 #   from it while the leash goes round three legs within LEG_MEMORY. She
 #   wobbles, slides down, and a bark on her nose settles her.
 
+const Form := preload("res://entities/form.gd")
+const NpcFigure := preload("res://entities/npc_figure.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const EventFeed := preload("res://hud/event_feed.gd")
 const Kit := preload("res://hud/ui_kit.gd")
@@ -1348,20 +1350,16 @@ func _draw_crowd(b: ShapeBatch, vt: float, vb: float, t: float) -> void:
 		var coat: Color = pp.coat
 		var jump := absf(sin(t * 9.0 + float(pp.ph))) * 7.0 * cheer
 		var at := p + Vector2(signf(p.x - pos.x) * gasp * 4.0, -jump)
-		b.circle(p + Shade.light * 3.0, 9.0, SHADOW)
-		if cheer > 0.3 or gasp > 0.5:
-			for sd: float in [-1.0, 1.0]:
-				var hand := at + Vector2(sd * 9.0, -(14.0 if cheer > 0.3 else 9.0))
-				b.line(at + Vector2(sd * 6.0, -2.0), hand, coat, 4.0)
-				b.circle(hand, 2.6, pp.skin)
-		b.circle(at, 9.0, coat.darkened(0.25))
-		b.circle(at - Shade.light * 1.2, 7.6, coat)
+		_onlooker(b, at, coat, pp.skin, float(pp.ph))
 		if raining and bool(pp.brolly) and cheer <= 0.3:
+			b.circle(at + Vector2(0.0, -3.0), 15.0, Form.INK)
 			b.circle(at + Vector2(0.0, -3.0), 14.0, coat.darkened(0.2))
 			b.circle(at + Vector2(-3.0, -6.0), 6.0, coat.lightened(0.18))
-			continue
-		b.circle(at + Vector2(0.0, -2.0), 5.4, pp.skin)
-		b.circle(at + Vector2(0.0, -3.4), 4.6, Color(0.20, 0.14, 0.10))
+
+
+func _onlooker(b: ShapeBatch, at: Vector2, coat: Color, skin: Color, ph: float) -> void:
+	NpcFigure.extra(b, at, pos - at, int(ph * 100.0), -1.0, {"top": coat, "skin": skin, "size": 0.9,
+		"arms": NpcFigure.Arms.UP if cheer > 0.3 else (NpcFigure.Arms.READY if gasp > 0.5 else NpcFigure.Arms.SIDE)})
 
 
 # The telegraphs, drawn on the ground under her: the rake's sector, the

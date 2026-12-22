@@ -10,6 +10,7 @@ extends RefCounted
 # roller cases what she sniffs and marks, a heap of blankets the shrub.
 # Static, on the cached freedom canvas; nothing here reads the clock.
 
+const NpcFigure := preload("res://entities/npc_figure.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 
 # the cabin's floor, to the walls she can reach (world/level_build.gd
@@ -426,17 +427,15 @@ static func _passenger(b: ShapeBatch, p: Vector2, seed: int) -> void:
 	var hair := AeroportArt.pick(AeroportArt.HAIR, seed * 5)
 	b.capsule(p + Vector2(-9.0, -4.0), p + Vector2(-15.0, -4.0), 3.2, shirt.darkened(0.45))
 	b.capsule(p + Vector2(-9.0, 4.0), p + Vector2(-15.0, 4.0), 3.2, shirt.darkened(0.45))
-	b.capsule(p + Vector2(0.0, -6.0), p + Vector2(0.0, 6.0), 5.6, shirt)
-	b.circle(p + Vector2(1.0, 0.0), 5.4, hair)
-	b.circle(p + Vector2(-1.4, 0.0), 4.0, skin)
-	match seed % 5:
+	var way := seed % 5
+	NpcFigure.extra(b, p, Vector2.LEFT, 7, -1.0, {"top": shirt, "skin": skin, "hair": hair, "legs": shirt.darkened(0.45), "size": 0.68,
+		"arms": NpcFigure.Arms.UP if way == 1 else (NpcFigure.Arms.READY if way == 2 else NpcFigure.Arms.SIDE)})
+	match way:
 		0:
 			# asleep through all of it, eye mask on
 			b.line(p + Vector2(-2.6, -4.0), p + Vector2(-2.6, 4.0), Color(0.14, 0.14, 0.20), 2.6)
 		1:
 			# arms up, a shriek
-			b.line(p + Vector2(0.0, -7.0), p + Vector2(-9.0, -14.0), skin, 3.2)
-			b.line(p + Vector2(0.0, 7.0), p + Vector2(-9.0, 14.0), skin, 3.2)
 			for k in range(3):
 				var d := Vector2.from_angle(PI + (float(k) - 1.0) * 0.5)
 				b.line(p + d * 13.0, p + d * 19.0, Color(1.0, 1.0, 1.0, 0.9), 2.0)

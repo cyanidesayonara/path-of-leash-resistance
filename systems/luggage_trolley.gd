@@ -61,7 +61,6 @@ const CHROME_MID := Color(0.62, 0.65, 0.70)
 const CHROME_DARK := Color(0.38, 0.40, 0.44)
 const HANDLE_RED := Color(0.84, 0.20, 0.18)
 const WHEEL_BLACK := Color(0.18, 0.18, 0.20)
-const WHEEL_HUB := Color(0.72, 0.74, 0.78)
 
 # Luggage colors
 const SUITCASE_NAVY := Color(0.18, 0.28, 0.52)
@@ -72,10 +71,8 @@ const BUCKLE_GOLD := Color(0.88, 0.74, 0.32)
 
 # Passenger colors
 const JACKET_TEAL := Color(0.20, 0.52, 0.56)
-const PANTS_DARK := Color(0.22, 0.24, 0.28)
 const SKIN_TONE := Color(0.84, 0.68, 0.56)
 const HAIR_BROWN := Color(0.32, 0.22, 0.16)
-const SHOE_BROWN := Color(0.40, 0.28, 0.20)
 
 
 func reset() -> void:

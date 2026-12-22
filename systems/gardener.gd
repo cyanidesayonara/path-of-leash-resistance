@@ -71,11 +71,8 @@ const SHADOW := Color(0.04, 0.04, 0.06, 0.22)
 
 # Attire
 const HAT_STRAW := Color(0.92, 0.84, 0.52)
-const HAT_BAND := Color(0.18, 0.36, 0.20)
 const SHIRT_BEIGE := Color(0.86, 0.82, 0.74)
 const APRON_GREEN := Color(0.22, 0.38, 0.24)
-const APRON_STRAP := Color(0.16, 0.28, 0.18)
-const TROUSERS_KHAKI := Color(0.48, 0.44, 0.36)
 const BOOTS_LEATHER := Color(0.32, 0.22, 0.14)
 const SKIN_TONE := Color(0.88, 0.72, 0.58)
 
@@ -88,7 +85,6 @@ const TERRACOTTA_RIM := Color(0.88, 0.50, 0.32)
 const SOIL_DARK := Color(0.30, 0.22, 0.16)
 const LEAF_GREEN := Color(0.24, 0.50, 0.20)
 const GERANIUM_RED := Color(0.92, 0.18, 0.22)
-const GERANIUM_CORE := Color(0.98, 0.82, 0.30)
 
 
 func _init() -> void:

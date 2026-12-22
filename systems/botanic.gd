@@ -68,11 +68,8 @@ var _toss: RandomNumberGenerator = RandomNumberGenerator.new()
 # Attire & botanical colors
 const SHADOW := Color(0.04, 0.05, 0.06, 0.22)
 const HAT_STRAW := Color(0.88, 0.80, 0.56)
-const HAT_BAND := Color(0.22, 0.44, 0.26)
 const APRON_GREEN := Color(0.20, 0.42, 0.24)
-const APRON_STRAP := Color(0.48, 0.36, 0.24)
 const SHIRT_LINEN := Color(0.92, 0.88, 0.80)
-const TROUSERS_BROWN := Color(0.42, 0.34, 0.26)
 const SKIN_TONE := Color(0.88, 0.72, 0.58)
 const HAIR_GREY := Color(0.50, 0.50, 0.52)
 const POT_CLAY := Color(0.78, 0.44, 0.28)
@@ -80,7 +77,6 @@ const POT_DARK := Color(0.60, 0.32, 0.18)
 const SOIL_DARK := Color(0.28, 0.22, 0.16)
 const SUCCULENT_GREEN := Color(0.36, 0.66, 0.40)
 const SUCCULENT_BLOSSOM := Color(0.95, 0.28, 0.28)
-const TROWEL_STEEL := Color(0.75, 0.76, 0.78)
 
 
 func _init() -> void:

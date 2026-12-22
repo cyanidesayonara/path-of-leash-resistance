@@ -73,10 +73,6 @@ const SHADOW := Color(0.04, 0.04, 0.06, 0.24)
 
 # Vintage Vespa colors
 const VESPA_TURQUOISE := Color(0.28, 0.64, 0.60)
-const VESPA_DARK := Color(0.20, 0.48, 0.45)
-const VESPA_HIGHLIGHT := Color(0.42, 0.78, 0.74)
-const TYRE_BLACK := Color(0.12, 0.12, 0.14)
-const CHROME := Color(0.85, 0.88, 0.92)
 const SEAT_BLACK := Color(0.18, 0.18, 0.20)
 const SATCHEL_BROWN := Color(0.52, 0.36, 0.22)
 const SATCHEL_DARK := Color(0.38, 0.25, 0.15)
