@@ -7,6 +7,8 @@ config/name="Path of Leash Resistance"
 config/description="You are the dog. Go touch grass."
 run/main_scene="res://main.tscn"
 config/icon="res://icon.png"
+boot_splash/bg_color=Color(0.98, 0.86, 0.58, 1)
+boot_splash/image="res://boot_splash.png"
 
 [autoload]
 
