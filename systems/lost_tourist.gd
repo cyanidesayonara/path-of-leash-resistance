@@ -165,7 +165,7 @@ func draw(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 
 	var walking := state == State.RUNNING
 	NpcFigure.person(wc, pos, Vector2.RIGHT, 417, t * 14.0 if walking else -1.0, {
-		"size": 1.15, "top": Color(0.92, 0.42, 0.35), "legs": Color(0.76, 0.70, 0.52),
+		"size": 1.0, "top": Color(0.92, 0.42, 0.35), "legs": Color(0.76, 0.70, 0.52),
 		"skin": Color(0.88, 0.74, 0.60), "arms": NpcFigure.Arms.READY,
 	})
 	# Floral speckles over shirt shoulders

@@ -705,7 +705,7 @@ static func _draw_torre(b: ShapeBatch, p: Vector2) -> void:
 static func _person(b: ShapeBatch, p: Vector2, fwd: Vector2, key: int, stride := -1.0, o := {}) -> void:
 	var opts := o.duplicate()
 	if not opts.has("size"):
-		opts["size"] = 1.62 + (_h(key * 13 + 5) - 0.5) * 0.14
+		opts["size"] = 1.01 + (_h(key * 13 + 5) - 0.5) * 0.09
 	NpcFigure.person(b, p, fwd, key, stride, opts)
 
 
@@ -1217,7 +1217,7 @@ static func _stall(b: ShapeBatch, r: Rect2, face: float, k: int, people: bool) -
 		b.rect(Rect2(chair.position + Shade.light * 3.0, chair.size), SHADOW)
 		b.rect(chair, Color(0.30, 0.42, 0.36) if k % 2 == 0 else Color(0.62, 0.30, 0.24))
 		var look := Vector2(face, 0.4 if top else -0.4)
-		var o := {"arms": NpcFigure.Arms.READY, "size": 1.54}
+		var o := {"arms": NpcFigure.Arms.READY, "size": 0.96}
 		if _h(k * 29) < 0.3:
 			o["headwear"] = "cap"
 			o["headwear_col"] = AWNINGS[(k + 4) % AWNINGS.size()]
@@ -1635,7 +1635,7 @@ static func _draw_auction(wc: ShapeBatch, lo: float, hi: float) -> void:
 	wc.rect(ro.grow(-2.0), Color(0.46, 0.30, 0.16))
 	wc.rect(Rect2(ro.position.x + 4.0, ro.end.y - 6.0, ro.size.x - 8.0, 4.0), Color(0.86, 0.72, 0.36))
 	_person(wc, Vector2(c.x, ro.position.y - 6.0), Vector2(0.0, 1.0), 8801, -1.0,
-		{"top": Color(0.20, 0.20, 0.24), "hair_style": "bald", "arms": NpcFigure.Arms.READY, "size": 1.68})
+		{"top": Color(0.20, 0.20, 0.24), "hair_style": "bald", "arms": NpcFigure.Arms.READY, "size": 1.05})
 	# the bidders on folding chairs, rows either side of the lane
 	for side: float in [-1.0, 1.0]:
 		for col in range(3):
@@ -1647,7 +1647,7 @@ static func _draw_auction(wc: ShapeBatch, lo: float, hi: float) -> void:
 				var cp := Vector2(x, y)
 				_chair(wc, cp - face * 4.0, side * PI * 0.5, k, 1.38)
 				if _h(k * 7 + 2) < 0.9:
-					var o := {"arms": NpcFigure.Arms.READY if _h(k) < 0.7 else NpcFigure.Arms.SIDE, "size": 1.54}
+					var o := {"arms": NpcFigure.Arms.READY if _h(k) < 0.7 else NpcFigure.Arms.SIDE, "size": 0.96}
 					_person(wc, cp, face, 8900 + k, -1.0, o)
 					if _h(k * 5) < 0.18:
 						# a bidder's paddle up
@@ -1681,7 +1681,7 @@ static func _draw_spill_stack_static(wc: ShapeBatch, lo: float, hi: float) -> vo
 	wc.glow(tp, 18.0, Color(1.0, 0.92, 0.60, 0.22))
 	var seller := base + Vector2(42.0, 16.0)
 	wc.rect(Rect2(seller.x - 9.0, seller.y - 6.0, 18.0, 18.0), Color(0.30, 0.42, 0.36))
-	_person(wc, seller, Vector2(-1.0, -0.3), 8711, -1.0, {"arms": NpcFigure.Arms.UP, "headwear": "cap", "headwear_col": Color(0.72, 0.18, 0.16), "size": 1.64})
+	_person(wc, seller, Vector2(-1.0, -0.3), 8711, -1.0, {"arms": NpcFigure.Arms.UP, "headwear": "cap", "headwear_col": Color(0.72, 0.18, 0.16), "size": 1.02})
 
 
 # Where the canopy ends over the open street: a darker line of drips on the
@@ -1895,7 +1895,7 @@ static func draw_live(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 		var p: Vector2 = br["pos"]
 		if p.y < vt - 40.0 or p.y > vb + 40.0:
 			continue
-		var o := {"arms": NpcFigure.Arms.READY, "size": 1.58}
+		var o := {"arms": NpcFigure.Arms.READY, "size": 0.99}
 		_person(b, p, Vector2(0.0, 1.0), int(br["key"]), -1.0, o)
 		if not _under_canopy(p.y) and _rainy():
 			_umbrella(b, p, 23.0, int(br["key"]))
@@ -1994,7 +1994,7 @@ static func _plaza_stall(b: ShapeBatch, r: Rect2, kind: int, k: int, rain: bool)
 	# a browser or stallkeeper beside the front edge
 	if Outdoors.flea_browsers(Game.weather, Game.hour) > 0.2:
 		var bp := Vector2(r.get_center().x + (_h(k * 7) - 0.5) * 28.0, r.end.y + 14.0)
-		_person(b, bp, Vector2(0.0, -1.0), 9600 + k * 5, -1.0, {"arms": NpcFigure.Arms.READY, "size": 1.56})
+		_person(b, bp, Vector2(0.0, -1.0), 9600 + k * 5, -1.0, {"arms": NpcFigure.Arms.READY, "size": 0.97})
 		if rain:
 			_umbrella(b, bp, 23.0, 9600 + k * 5)
 
@@ -2119,7 +2119,7 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	b.rect(Rect2(vr.position.x + 5.0, vr.position.y + 5.0, 18.0, 10.0), Color(0.68, 0.44, 0.22))
 	b.circle(vc + Vector2(18.0, 0.0), 3.6, Color(0.14, 0.14, 0.16))
 	_umbrella(b, vc + Vector2(-8.0, -4.0), 22.0, 31)
-	_person(b, vc + Vector2(28.0, 4.0), Vector2(-1.0, 0.0), 9680, -1.0, {"arms": NpcFigure.Arms.READY, "size": 1.56})
+	_person(b, vc + Vector2(28.0, 4.0), Vector2(-1.0, 0.0), 9680, -1.0, {"arms": NpcFigure.Arms.READY, "size": 0.97})
 	# the blocks round the square, their fronts on it
 	var y := r.position.y + 10.0
 	var k := 0

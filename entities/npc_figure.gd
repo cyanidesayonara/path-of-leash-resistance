@@ -15,6 +15,9 @@ const HumanLook := preload("res://entities/human_appearance.gd")
 const Form := preload("res://entities/form.gd")
 const GameScript := preload("res://autoload/game.gd")
 
+# An adult, `size` 1, is as big as the tourists about them (entities/tourist.gd);
+# the parts below are laid out for one this many times smaller.
+const ADULT := 1.6
 const SHOE := Color(0.18, 0.16, 0.15)
 const SHADOW := Color(0.04, 0.05, 0.07, 0.22)
 const TOPS: Array[Color] = [Color(0.30, 0.38, 0.52), Color(0.62, 0.30, 0.28), Color(0.40, 0.48, 0.36),
@@ -53,13 +56,13 @@ static func person(c: ShapeBatch, at: Vector2, facing: Vector2, key: int, stride
 	var f := facing.normalized() if facing.length() > 0.01 else Vector2.DOWN
 	var side := f.orthogonal()
 	var k := absi(key)
-	var size := float(o.get("size", 1.0))
+	var size := float(o.get("size", 1.0)) * ADULT
 	var top: Color = o.get("top", TOPS[k % TOPS.size()])
 	var legs: Color = o.get("legs", LEGS[(k / 3) % LEGS.size()])
 	var skin: Color = o.get("skin", skin_for(k))
 	var hair: Color = o.get("hair", hair_for(k))
 	var style := String(o.get("hair_style", STYLES[(k / 2) % STYLES.size()]))
-	if style == "bald" and size < 0.9 and not o.has("hair_style"):
+	if style == "bald" and size < 0.9 * ADULT and not o.has("hair_style"):
 		style = "curly"   # a child is never drawn bald
 	var arms := int(o.get("arms", Arms.SIDE))
 	var step := float(o.get("step", 1.0))

@@ -651,7 +651,7 @@ static func draw_live(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 	# the gardener, facing the hedge: hat, shoulders, the shears working
 	var g := GARDENER
 	NpcFigure.person(wc, g, Vector2.RIGHT, 421, -1.0, {
-		"size": 1.15, "top": Color(0.26, 0.38, 0.30),
+		"size": 1.0, "top": Color(0.26, 0.38, 0.30),
 		"legs": Color(0.22, 0.24, 0.22), "arms": NpcFigure.Arms.READY,
 	})
 	wc.circle(g + Vector2(1.0, 0.0), 7.8, Color(0.86, 0.80, 0.62))

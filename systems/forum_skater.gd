@@ -165,7 +165,7 @@ func draw(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 	if state == State.SETTLED:
 		# Resting pose holding deck beside him
 		NpcFigure.person(b, pos, Vector2.LEFT, 416, -1.0, {
-			"size": 1.15, "top": HOODIE_TEAL, "legs": PANTS_GREY,
+			"size": 1.0, "top": HOODIE_TEAL, "legs": PANTS_GREY,
 			"skin": Color(0.88, 0.72, 0.58), "arms": NpcFigure.Arms.SIDE,
 		})
 		b.circle(pos + Vector2(-0.8, 0.0), 5.0, CAP_BLACK)
@@ -189,7 +189,7 @@ func draw(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 	# Skater standing sideways on the rolling board with backward cap
 	var sk_pos := pos + Vector2(lean_offset, 0.0)
 	NpcFigure.person(b, sk_pos, Vector2.DOWN, 416, -1.0, {
-		"size": 1.15, "top": HOODIE_TEAL, "legs": PANTS_GREY,
+		"size": 1.0, "top": HOODIE_TEAL, "legs": PANTS_GREY,
 		"skin": Color(0.88, 0.72, 0.58), "arms": NpcFigure.Arms.UP if is_skating else NpcFigure.Arms.SIDE,
 	})
 	b.circle(sk_pos + Vector2(0.0, 0.5), 5.2, CAP_BLACK)
