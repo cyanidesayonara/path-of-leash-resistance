@@ -103,7 +103,7 @@ dog walking
 ```
 - Every sound effect is new. The dogs bark like dogs, each in her own voice, and the shrill bangs are gone.
 - All seven dogs, Tofu the cat and everybody out on the walks are redrawn, and each dog has her own coat.
-- So are the people with dares, everything that chases you home, the small animals, the litter, and every tree and lamp, which now stand out of the way.
+- So are the five statue bosses, everything that chases you home, the small animals, the litter, and every tree and lamp, which now stand out of the way.
 - Smoother walks: the stutter at the start is gone, and the busiest walks run much lighter.
 - People and dogs walk round things instead of through them, and the leash catches on what you see, El Gòtic's fountain included.
 - Losing a walk plays a short film: the phone flying, a manhole, the sea wall or the chase catching up.

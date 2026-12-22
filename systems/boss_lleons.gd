@@ -22,6 +22,7 @@ extends RefCounted
 #   - Wrapping the leash around a leg of each lion ties them together: they wobble and sit.
 #   - A friendly bark at each lion's nose (double boop) settles them into contented statues.
 
+const Form := preload("res://entities/form.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const EventFeed := preload("res://hud/event_feed.gd")
 const Prompts := preload("res://hud/prompts.gd")
@@ -1601,68 +1602,62 @@ func _draw_lion(b: ShapeBatch, lion: Dictionary, t: float) -> void:
 	var hi := -Shade.light * 2.6        # toward the light, in world space
 
 	# tail, under the body
-	for i in range(tail.size() - 1):
-		b.capsule(x * tail[i], x * tail[i + 1], 3.6 * DRAW_K, BRONZE_DEEP)
-	for i in range(tail.size() - 1):
-		b.capsule(x * tail[i] + hi * 0.3, x * tail[i + 1] + hi * 0.3, 2.2 * DRAW_K, BRONZE_DARK)
+	var rope: Array = []
+	for i in range(tail.size()):
+		rope.append([x * tail[i], (4.4 - 0.25 * float(i)) * DRAW_K, BRONZE, PATINA_DARK])
+	rope = Form.smooth(rope)
 	var tip: Vector2 = x * tail[tail.size() - 1]
 	var tip_d: Vector2 = (tip - x * tail[tail.size() - 2]).normalized()
-	b.capsule(tip, tip + tip_d * 7.0, 5.4 * DRAW_K, BRONZE_DEEP)
-	b.capsule(tip, tip + tip_d * 7.0, 3.8 * DRAW_K, PATINA_DARK)
-	b.line(tip, tip + tip_d * 8.0, PATINA, 1.4)
+	for k: float in [-0.4, 0.4, 0.0]:
+		Form.lock(b, tip - tip_d * 5.0, tip_d.rotated(k), 23.0, 13.0, Form.INK)
+	Form.outline(b, rope, 1.5)
+	Form.tube(b, rope, 0.3, 0.45)
+	for k: float in [-0.4, 0.4, 0.0]:
+		Form.tress(b, tip - tip_d * 3.0, tip_d.rotated(k), 18.0, 9.5, BRONZE, PATINA_DARK if k != 0.0 else BRONZE_LIT)
 
 	# legs and paws
 	for i in range(4):
 		var root: Vector2 = x * roots[i]
 		var paw: Vector2 = x * paws[i]
-		var lr := (6.2 if i < 2 else 5.6) * DRAW_K
-		b.capsule(root, paw, lr + 2.0, BRONZE_DEEP)
-		b.capsule(root, paw, lr, PATINA_DARK)
-		b.capsule(root + hi * 0.5, paw + hi * 0.5, lr - 1.6, BRONZE_DARK)
+		var lr := (7.4 if i < 2 else 7.0) * DRAW_K
+		var limb := [[root, lr * 1.25, BRONZE, PATINA_DARK], [root.lerp(paw, 0.55), lr, BRONZE, PATINA_DARK], [paw, lr * 0.86, BRONZE, PATINA_DARK]]
+		Form.outline(b, limb, 1.6)
+		Form.tube(b, limb, 0.25, 0.42)
+	for i in range(4):
+		b.rigid(hash(["lleo paw", i < 2]), x * paws[i], f, _build_paw.bind((8.0 if i < 2 else 6.8) * DRAW_K), true)
 	if haunch > 0.0:
 		for sd2: float in [-1.0, 1.0]:
-			var h0: Vector2 = x * Vector2(rear.x - 2.0, rear.y + sd2 * 13.0)
-			var h1: Vector2 = x * Vector2(rear.x + 12.0, rear.y + sd2 * 18.0)
-			b.capsule(h0, h1, (haunch + 2.0) * DRAW_K, BRONZE_DEEP)
-			b.capsule(h0, h1, haunch * DRAW_K, PATINA_DARK)
-			b.capsule(h0 + hi, h1 + hi, (haunch - 2.2) * DRAW_K, BRONZE_DARK)
-			b.circle(h0.lerp(h1, 0.5) + hi * 1.8, haunch * 0.5 * DRAW_K, BRONZE)
-	for i in range(4):
-		_paw(b, x * paws[i], f, 7.4 if i < 2 else 5.8)
+			var h0: Vector2 = x * Vector2(rear.x + 5.0, rear.y + sd2 * 15.0)
+			Form.dome(b, h0, Vector2(haunch + 9.0, haunch) * DRAW_K, f.rotated(sd2 * 0.35), BRONZE, PATINA_DARK, 1.7, 0.3, 0.42)
 
-	# the body: patina down the shadow side, bronze where the light and a
-	# century of hands have kept it
+	# the body: bronze where the light and a century of hands have kept it,
+	# verdigris rolling down into the hollows. Deep chest, narrow loins, round rump.
 	var p0: Vector2 = x * rear
 	var p1: Vector2 = x * chest
 	var gr := (girth + breath) * DRAW_K
-	# deep chest, narrow loins, round rump: three girths along one spine
-	var loin := gr * 0.84
-	var chest_r := gr * 1.08
-	b.capsule(p0, p1, loin + 2.4, BRONZE_DEEP)
-	b.circle(p1, chest_r + 2.4, BRONZE_DEEP)
-	b.circle(p0, gr + 2.4, BRONZE_DEEP)
-	b.capsule(p0, p1, loin, PATINA_DARK)
-	b.circle(p1, chest_r, PATINA_DARK)
-	b.circle(p0, gr, PATINA_DARK)
-	b.capsule(p0 + hi, p1 + hi, loin - 2.4, BRONZE_DARK)
-	b.circle(p1 + hi, chest_r - 2.4, BRONZE_DARK)
-	b.circle(p0 + hi, gr - 2.4, BRONZE_DARK)
-	b.circle(p0 + hi * 2.0, gr * 0.5, BRONZE)
-	b.capsule(p0.lerp(p1, 0.1) + hi * 2.2, p0.lerp(p1, 0.8) + hi * 2.2, gr * 0.52, BRONZE)
-	b.line(p0.lerp(p1, 0.05) + hi * 2.6, p0.lerp(p1, 0.7) + hi * 2.6, BRONZE_LIT, 1.8)
-	# verdigris runs down the flanks, along the ribs
+	var spine: Array = []
+	for r: Array in [[-0.98, 0.16], [-0.82, 0.62], [-0.45, 0.94], [0.0, 1.0]]:
+		spine.append([p0 + f * float(r[0]) * gr, float(r[1]) * gr, BRONZE, PATINA_DARK])
+	spine.append([p0.lerp(p1, 0.5), gr * 0.84, BRONZE, PATINA_DARK])
+	for r: Array in [[0.0, 1.06], [0.5, 0.92], [0.95, 0.4]]:
+		spine.append([p1 + f * float(r[0]) * gr, float(r[1]) * gr, BRONZE, PATINA_DARK])
+	spine = Form.smooth(spine)
+	Form.outline(b, spine, 1.9)
+	Form.tube(b, spine, 0.32, 0.46)
 	var across: Vector2 = f.orthogonal()
-	var run := Color(PATINA.r, PATINA.g, PATINA.b, 0.55)
-	for i in range(3):
-		var u := 0.2 + float(i) * 0.22
-		var rp: Vector2 = p0.lerp(p1, u)
-		b.line(rp + across * loin * 0.45 - hi * 0.6, rp + across * loin * 0.88 - hi * 0.6 - f * 3.0, run, 1.5)
-		b.line(rp - across * loin * 0.6, rp - across * loin * 0.88 - f * 3.0, Color(run.r, run.g, run.b, 0.35), 1.3)
-	if pose == Pose.WALK or pose == Pose.CROUCH:
-		# the shoulder blades, rolling as he prowls
+	if pose != Pose.SIT:
+		# the hip and the shoulder blades, rolling as he prowls
 		for sd2: float in [-1.0, 1.0]:
-			var roll := sin(ph + (0.0 if sd2 < 0.0 else PI)) * 2.5
-			b.circle(x * Vector2(chest.x - 6.0 + roll, chest.y + sd2 * 7.5) + hi * 0.6, 6.5 * DRAW_K, BRONZE)
+			var roll := sin(ph + (0.0 if sd2 < 0.0 else PI)) * 2.5 if pose == Pose.WALK or pose == Pose.CROUCH else 0.0
+			Form.dome(b, x * Vector2(rear.x - roll * 0.6, rear.y + sd2 * 8.5), Vector2(13.0, 7.6) * DRAW_K, f, BRONZE_LIT.lerp(BRONZE, 0.55), BRONZE, 0.0, 0.2, 0.25)
+			Form.dome(b, x * Vector2(chest.x - 5.0 + roll, chest.y + sd2 * 8.5), Vector2(11.0, 7.0) * DRAW_K, f, BRONZE_LIT.lerp(BRONZE, 0.55), BRONZE, 0.0, 0.2, 0.25)
+	# the polish along his back, and where rain has run down the ribs
+	b.line(p0.lerp(p1, 0.0) + hi * 1.6, p0.lerp(p1, 0.75) + hi * 1.6, Color(BRONZE_SHINE, 0.5), 2.2)
+	var run := Color(PATINA.r, PATINA.g, PATINA.b, 0.6)
+	for i in range(4):
+		var rp: Vector2 = p0.lerp(p1, 0.12 + float(i) * 0.2)
+		for sd2: float in [-1.0, 1.0]:
+			b.line(rp + across * sd2 * gr * 0.48, rp + across * sd2 * gr * (0.78 + 0.05 * float(i % 2)) - f * 3.0, run, 1.5)
 
 	if pose == Pose.CHARGE and not airborne:
 		for i in range(3):
@@ -1680,17 +1675,44 @@ func _trail(from: float, step: float, w1: float, w2: float) -> Array[Vector2]:
 		Vector2(from - step * 3.0, (w1 + w2) * 0.5), Vector2(from - step * 4.0, w2)]
 
 
-func _paw(b: ShapeBatch, at: Vector2, f: Vector2, r: float) -> void:
-	var rr := r * DRAW_K
+static func _build_paw(b: ShapeBatch, f: Vector2, r: float) -> void:
 	var s := f.orthogonal()
-	b.circle(at, rr + 1.8, BRONZE_DEEP)
-	b.circle(at, rr, BRONZE_DARK)
-	b.circle(at - Shade.light * 1.4, rr - 1.8, BRONZE)
+	b.polygon(_ellipse(Vector2.ZERO, f, r + 1.7, r * 0.96 + 1.7, 14), Form.INK)
 	# toes, rubbed bright
 	for n in range(3):
-		var toe := at + f * rr * 0.72 + s * (float(n) - 1.0) * rr * 0.62
-		b.circle(toe, rr * 0.36, BRONZE_DEEP)
-		b.circle(toe - Shade.light * 0.5, rr * 0.25, BRONZE_SHINE)
+		Form.dome(b, f * r * 0.72 + s * (float(n) - 1.0) * r * 0.6, Vector2(r * 0.44, r * 0.34), f, BRONZE_SHINE.lerp(BRONZE_LIT, 0.35), BRONZE_DARK, 1.4, 0.3)
+	Form.dome(b, Vector2.ZERO, Vector2(r * 0.86, r * 0.88), f, BRONZE_LIT.lerp(BRONZE, 0.5), BRONZE_DARK, 0.0, 0.25)
+
+
+# his mane round the origin: three rings of cast locks, the longest under, open
+# at the face, `flare` standing them on end and `sweep` blowing them back
+static func _build_mane(b: ShapeBatch, f: Vector2, r: float, flare: float, sweep: float) -> void:
+	var s := f.orthogonal()
+	var rings: Array = []
+	for ring: Array in [[17, 0.50, 1.22, 11.5], [14, 0.30, 0.94, 10.5], [10, 0.12, 0.64, 9.0]]:
+		var n: int = ring[0]
+		var locks: Array = []
+		for i in range(n):
+			var a := PI * (0.24 + 1.52 * float(i) / float(n - 1))
+			var d := f * cos(a) + s * sin(a)
+			var long := (float(ring[2]) + (0.09 if i % 2 == 0 else 0.0)) * r + flare
+			var from := d * float(ring[1]) * r
+			var to := d * long - f * sweep * float(ring[2])
+			locks.append([from, (to - from).normalized(), from.distance_to(to), float(ring[3]) * r / 24.0, 3.0 * signf(sin(a)), i % 2])
+		rings.append(locks)
+	for l: Array in rings[0]:
+		Form.lock(b, l[0], l[1], float(l[2]) + 3.4, float(l[3]) + 4.0, Form.INK, l[4])
+	b.circle(Vector2.ZERO, r * 0.98 + 1.8, Form.INK)
+	b.circle(Vector2.ZERO, r * 0.98, PATINA_DARK)
+	for k in range(3):
+		for l: Array in rings[k]:
+			var sun: float = (l[1] as Vector2).dot(Form.LIGHT)
+			var body := (BRONZE_DARK if k == 0 else BRONZE).lerp(BRONZE_LIT, 0.12 * float(k))
+			body = body.lightened(0.16 * sun) if sun > 0.0 else body.darkened(-0.25 * sun)
+			var end := (BRONZE_LIT if sun > -0.1 else PATINA) if int(l[5]) == 0 else (BRONZE_LIT.darkened(0.15) if sun > 0.3 else PATINA_DARK.lightened(0.05))
+			if k > 0:
+				Form.lock(b, l[0], l[1], float(l[2]) + 1.2, float(l[3]) + 1.8, BRONZE_DEEP, l[4])
+			Form.tress(b, l[0], l[1], l[2], l[3], body, end, l[4])
 
 
 # The mane and the head on it. `mx` is the mane's frame, `hx` the head's (x
@@ -1700,46 +1722,15 @@ func _draw_head(b: ShapeBatch, lion: Dictionary, mx: Transform2D, hx: Transform2
 		sweep: float, jaw: float, pose: Pose, t: float) -> void:
 	var hi := -Shade.light * 2.2
 	var sd: float = lion.side
-	var n := 13
-	var flare := jaw * 3.0
-	var tips := PackedVector2Array()
-	var bases := PackedVector2Array()
-	for i in range(n):
-		var a := PI * (0.30 + 1.40 * float(i) / float(n - 1))
-		var jit := sin(t * 40.0 + float(i) * 2.1) * jaw * 1.4
-		var d := Vector2.from_angle(a)
-		tips.append(mx * (d * (mane_r + 4.5 + float(i % 2) * 2.5 + flare + jit) - Vector2(sweep, 0.0)))
-		bases.append(mx * (Vector2.from_angle(a - 0.34) * (mane_r - 2.0)))
-		bases.append(mx * (Vector2.from_angle(a + 0.34) * (mane_r - 2.0)))
-	var mc: Vector2 = mx * Vector2.ZERO
-	b.circle(mc, (mane_r + 2.4) * DRAW_K, BRONZE_DEEP)
-	for i in range(n):
-		var out: Vector2 = (tips[i] - mc).normalized()
-		var wide: Vector2 = (bases[i * 2 + 1] - bases[i * 2]).normalized()
-		b.quad(bases[i * 2] - wide * 2.4, tips[i] + out * 2.8, tips[i] + out * 2.8, bases[i * 2 + 1] + wide * 2.4, BRONZE_DEEP)
-	for i in range(n):
-		b.quad(bases[i * 2], tips[i], tips[i], bases[i * 2 + 1], PATINA_DARK if i % 2 == 0 else BRONZE_DARK)
-	b.circle(mc, mane_r * DRAW_K, BRONZE_DARK)
-	b.circle(mc + hi, (mane_r - 3.5) * DRAW_K, BRONZE)
-	# the locks: cut lines between them, light on the crowns that face it,
-	# green on the ones that do not
-	for i in range(n):
-		var a := PI * (0.30 + 1.40 * float(i) / float(n - 1))
-		var d := Vector2.from_angle(a + 0.2)
-		b.line(mx * (d * mane_r * 0.50), mx * (d * (mane_r - 1.0) - Vector2(sweep * 0.6, 0.0)), BRONZE_DEEP, 1.8)
-		var d2 := Vector2.from_angle(a - 0.08)
-		if mx.basis_xform(d2).normalized().dot(-Shade.light) > 0.1:
-			b.line(mx * (d2 * mane_r * 0.58) + hi * 0.4, mx * (d2 * (mane_r - 2.5)) + hi * 0.4, BRONZE_LIT, 1.7)
-		else:
-			b.line(mx * (d2 * mane_r * 0.62), mx * (d2 * (mane_r - 2.0)), PATINA, 1.5)
-
-	# ears, set back on the skull in the mane
 	var nose_dir: Vector2 = hx.basis_xform(Vector2(1.0, 0.0)).normalized()
+	var stand := snappedf(jaw, 0.25)
+	b.rigid(hash(["lleo mane", mane_r, stand, sweep]), mx * Vector2.ZERO, mx.x.normalized(),
+		_build_mane.bind(mane_r * DRAW_K, stand * 4.0, sweep * DRAW_K), true)
+	# ears, set back on the skull in the mane
 	for s2: float in [-1.0, 1.0]:
-		var ep: Vector2 = hx * Vector2(-8.0, s2 * 9.5)
-		b.circle(ep, 4.6 * DRAW_K, BRONZE_DEEP)
-		b.circle(ep, 3.2 * DRAW_K, BRONZE)
-		b.circle(ep + nose_dir * 0.8, 1.7 * DRAW_K, BRONZE_DEEP)
+		var ep: Vector2 = hx * Vector2(-7.0, s2 * 10.0)
+		Form.dome(b, ep, Vector2(5.0, 5.0) * DRAW_K, nose_dir, BRONZE, PATINA_DARK, 1.6, 0.25)
+		b.circle(ep + nose_dir * 1.2, 2.1 * DRAW_K, BRONZE_DEEP)
 
 	# the open mouth goes under the muzzle: lower jaw, tongue, fangs
 	if jaw > 0.02:
@@ -1764,16 +1755,7 @@ func _draw_head(b: ShapeBatch, lion: Dictionary, mx: Transform2D, hx: Transform2
 
 	# skull and muzzle
 	var hc: Vector2 = hx * Vector2.ZERO
-	b.circle(hc, 12.6 * DRAW_K, BRONZE_DEEP)
-	b.circle(hc, 10.8 * DRAW_K, BRONZE_DARK)
-	b.circle(hc + hi * 0.8, 8.8 * DRAW_K, BRONZE)
-	b.circle(hx * Vector2(-3.0, 0.0) + hi, 4.6 * DRAW_K, BRONZE_LIT.lerp(BRONZE, 0.5))
-	var m0: Vector2 = hx * Vector2(6.0, 0.0)
-	var m1: Vector2 = hx * Vector2(13.5, 0.0)
-	b.capsule(m0, m1, 6.9 * DRAW_K, BRONZE_DEEP)
-	b.capsule(m0, m1, 5.5 * DRAW_K, BRONZE)
-	b.capsule(m0 + hi * 0.5, m1 + hi * 0.5, 3.8 * DRAW_K, BRONZE_LIT)
-	b.line(hx * Vector2(8.0, 0.0), hx * Vector2(15.0, 0.0), BRONZE_DARK, 1.4)
+	b.rigid(hash("lleo skull"), hc, nose_dir, _build_skull, true)
 	# the nose, bright where everyone pats it
 	var nose: Vector2 = hx * Vector2(18.5, 0.0)
 	b.quad(hx * Vector2(15.0, -3.6), nose, nose, hx * Vector2(15.0, 3.6), BRONZE_DEEP)
@@ -1817,7 +1799,7 @@ func _draw_head(b: ShapeBatch, lion: Dictionary, mx: Transform2D, hx: Transform2
 			b.capsule(ep - sl, ep + sl, 0.55 * DRAW_K, BRONZE_DEEP)
 		if not happy and pose != Pose.DAZED:
 			# the brow, drawn down toward the nose: a glower
-			b.line(hx * Vector2(-0.5, s2 * 9.6), hx * Vector2(2.6 + 1.0 * open, s2 * 3.4), BRONZE_DEEP, 2.4)
+			b.line(hx * Vector2(-0.8, s2 * 10.0), hx * Vector2(2.4 + 1.0 * open, s2 * 3.0), BRONZE_DEEP, 3.2)
 
 	if float(lion.dazed) > 0.0:
 		for k in range(3):
@@ -1826,6 +1808,18 @@ func _draw_head(b: ShapeBatch, lion: Dictionary, mx: Transform2D, hx: Transform2
 			b.circle(sp, 4.6, Color(1.0, 0.92, 0.42))
 			b.line(sp - Vector2(6.5, 0.0), sp + Vector2(6.5, 0.0), Color(1.0, 0.98, 0.80), 1.6)
 			b.line(sp - Vector2(0.0, 6.5), sp + Vector2(0.0, 6.5), Color(1.0, 0.98, 0.80), 1.6)
+
+
+static func _build_skull(b: ShapeBatch, f: Vector2) -> void:
+	var s := f.orthogonal()
+	var k := DRAW_K
+	b.polygon(_ellipse(f * 10.0 * k, f, 11.6 * k, 8.2 * k, 16), Form.INK)
+	Form.dome(b, Vector2.ZERO, Vector2(12.0, 11.6) * k, f, BRONZE, BRONZE_DARK, 1.7, 0.3)
+	Form.dome(b, -f * 3.0 * k, Vector2(6.5, 6.0) * k, f, BRONZE_LIT, BRONZE, 0.0, 0.2, 0.15)
+	# two square jowls under the bridge of the nose
+	for sd: float in [-1.0, 1.0]:
+		Form.dome(b, (f * 12.0 + s * sd * 3.4) * k, Vector2(6.4, 4.4) * k, f, BRONZE_LIT, BRONZE_DARK, 0.0, 0.2, 0.35)
+	Form.dome(b, f * 7.0 * k, Vector2(9.0, 3.4) * k, f, BRONZE_LIT.lightened(0.08), BRONZE, 0.0, 0.25, 0.2)
 
 
 # where his nose is drawn: the boop's mark

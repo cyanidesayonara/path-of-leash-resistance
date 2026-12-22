@@ -144,3 +144,30 @@ static func _build_leg(b: ShapeBatch, fwd: Vector2, to: Vector2, r0: float, r1: 
 	for s: float in [-0.36, 0.36]:
 		var at := paw + fwd * paw_r * 0.85 + sd * (paw_r * s)
 		b.line(at, at + fwd * paw_r * 0.42, foot.darkened(0.5), 0.45)
+
+
+# a big round form, inked: a statue's back, its head, its paw. `ink` 0 leaves
+# the outline off, for one volume rolling into another.
+static func dome(b: ShapeBatch, at: Vector2, half: Vector2, fwd: Vector2, col: Color, edge: Color, ink := 1.8,
+		gloss := 0.2, deep := 0.45) -> void:
+	var rows: Array = []
+	var n := clampi(int(maxf(half.x, half.y) * 0.5), 8, 18)
+	for i in range(n + 1):
+		var a := PI * (float(i) / float(n) - 0.5)
+		rows.append([at + fwd * (sin(a) * half.x), cos(a) * half.y, col.lerp(edge, pow(sin(a), 4.0)), edge])
+	if ink > 0.0:
+		outline(b, rows, ink)
+	tube(b, rows, gloss, deep)
+
+
+# a tress of carved or combed hair: a leaf that starts in the colour of what it
+# grows from and ends in its own, `side` its shaded edge
+static func tress(b: ShapeBatch, root: Vector2, dir: Vector2, length: float, w: float, from: Color, to: Color, bend := 0.0) -> void:
+	var sd := dir.orthogonal()
+	var mid := root + dir * (length * 0.55) + sd * (bend * 0.35)
+	var tip := root + dir * length + sd * bend
+	var dark := sd if sd.dot(LIGHT) < 0.0 else -sd
+	var mc := from.lerp(to, 0.5)
+	b.shaded(PackedVector2Array([root - sd * w * 0.36, mid - sd * w * 0.5, tip, mid + sd * w * 0.5, root + sd * w * 0.36]),
+		PackedColorArray([from, mc.lightened(0.07) if dark == sd else mc.darkened(0.16), to, mc.darkened(0.16) if dark == sd else mc.lightened(0.07), from]))
+	b.line(mid + dark * w * 0.46, tip, to.darkened(0.34), 1.1)

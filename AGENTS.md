@@ -460,6 +460,12 @@ Draw every dog, Tofu and (with `--people`) the passers-by on one sheet:
 godot\Godot_v4.7-stable_win64_console.exe --rendering-method gl_compatibility --path . --script res://tools/model_sheet.gd -- OUT.png millie --people
 ```
 
+Draw the five statue bosses up close, four poses each, with what each costs
+to draw (name one for a larger sheet of it):
+```
+godot\Godot_v4.7-stable_win64_console.exe --rendering-method gl_compatibility --path . --script res://tools/boss_sheet.gd -- OUT.png mamut
+```
+
 Regenerate the opening picture (after changing `tools/make_splash.gd`):
 ```
 godot\Godot_v4.7-stable_win64_console.exe --rendering-method gl_compatibility --path . --script res://tools/make_splash.gd

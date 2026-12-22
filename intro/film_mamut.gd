@@ -12,6 +12,7 @@ extends RefCounted
 # across the lawn. She does not run: she dashes back and plants herself
 # between your human and him, barking. EL MAMUT! slams in, his trunk raised.
 
+const ShapeBatch := preload("res://systems/shape_batch.gd")
 const LENGTH := FilmKit.LENGTH
 const BG := Color(0.62, 0.80, 0.94)
 const FEET := 640.0
@@ -276,12 +277,19 @@ static func mamut(c: CanvasItem, at: Vector2, k: float, t: float, awake: float, 
 			foot = foot.lerp(Vector2(hip.x + 90.0, -10.0), sit)
 		var col := MAMUT_DARK if i < 2 else MAMUT
 		c.draw_line(q.call(hip), p.call(foot), INK, 74.0 * k)
-		c.draw_line(q.call(hip), p.call(foot), col, 66.0 * k)
-		c.draw_line(q.call(hip + Vector2(-14, 0)), p.call(foot + Vector2(-14, -20)), col.lightened(0.08), 14.0 * k)
-		for r in range(3):
-			var rx := -18.0 + float(r) * 18.0
-			c.draw_line(q.call(hip + Vector2(rx, 10)), q.call(hip + Vector2(rx, 10)).lerp(p.call(foot + Vector2(rx, 0)), 0.72),
-				MAMUT_RIB, 3.0 * k)
+		var top: Vector2 = q.call(hip)
+		var low: Vector2 = p.call(foot)
+		var across := (low - top).normalized().orthogonal() * 33.0 * k
+		for h: Array in [[1.0, 0.35, col, col.lightened(0.1)], [0.35, -1.0, col.lightened(0.1), col.darkened(0.3)]]:
+			var a: Vector2 = across * float(h[0])
+			var b: Vector2 = across * float(h[1])
+			c.draw_polygon(PackedVector2Array([top + a, top + b, low + b, low + a]), PackedColorArray([h[2], h[3], h[3], h[2]]))
+		# hair down to the knee, in hanks (each bunch is one draw call)
+		var hair := ShapeBatch.new(c)
+		for r in range(4):
+			var rx := 24.0 - float(r) * 16.0
+			_hank(hair, q, hip + Vector2(rx, 6), Vector2(-0.05, 1.0), 112.0 - 14.0 * float(r % 2), 26.0, col.lightened(0.06), MAMUT_RIB if i > 1 else MAMUT_RIB.darkened(0.2), -6.0, k)
+		hair.flush()
 		c.draw_colored_polygon(MillieSide.ellipse(p.call(foot), Vector2(40, 12) * k), col.darkened(0.15))
 		for n in range(3):
 			c.draw_circle(p.call(foot + Vector2(-18.0 + float(n) * 18.0, -5.0)), 7.0 * k, MAMUT_TUSK.darkened(0.1))
@@ -300,24 +308,40 @@ static func mamut(c: CanvasItem, at: Vector2, k: float, t: float, awake: float, 
 				q.call(rim + sd * 1.4 + Vector2(0, 8))]), INK)
 			c.draw_colored_polygon(PackedVector2Array([q.call(rim - sd + Vector2(0, 8)), q.call(rim + out * ln),
 				q.call(rim + sd + Vector2(0, 8))]), MAMUT_DARK)
-	c.draw_colored_polygon(body, MAMUT)
-	# the light along the hump, the shade under the belly
-	c.draw_polyline(PackedVector2Array([q.call(Vector2(-196, -300)), q.call(Vector2(-120, -352)), q.call(Vector2(-40, -384)),
-		q.call(Vector2(40, -398)), q.call(Vector2(110, -388))]), MAMUT_LIT, 24.0 * k)
-	c.draw_polyline(PackedVector2Array([q.call(Vector2(-200, -200)), q.call(Vector2(-60, -186)), q.call(Vector2(150, -196))]),
-		MAMUT_DARK, 26.0 * k)
-	# the hair, carved: ribs running from the spine down over the flank
-	for i in range(16):
-		var sx := -196.0 + float(i) * 22.0
-		var top := _mamut_back_y(sx) + 14.0
-		var strand := PackedVector2Array()
-		for j in range(7):
-			var u := float(j) / 6.0
-			strand.append(q.call(Vector2(sx + sin(u * 4.0 + float(i) * 0.9) * 5.0 + u * 10.0, lerpf(top, -178.0, u))))
-		c.draw_polyline(strand, MAMUT_RIB, 3.5 * k)
 	var outline := body.duplicate()
 	outline.append(body[0])
-	c.draw_polyline(outline, INK, 6.0 * k)
+	c.draw_polyline(outline, INK, 13.0 * k)
+	c.draw_colored_polygon(body, MAMUT_RIB)
+	# the coat: long hanks in four tiers, the lowest hanging past the belly, each
+	# tier laid over the one below and lighter toward the hump
+	var hair := ShapeBatch.new(c)
+	for tier in range(4):
+		var hanks: Array = []
+		var n: int = [19, 18, 17, 16][tier]
+		for i in range(n):
+			var u := (float(i) + (0.5 if tier % 2 == 1 else 0.0)) / float(n)
+			var x := lerpf(-198.0, 186.0, u)
+			var back := _mamut_back_y(x)
+			var y := lerpf(back + 8.0, -196.0, [0.72, 0.46, 0.22, 0.0][tier])
+			var wild := sin(float(i) * 2.3 + float(tier) * 1.7)
+			var long: float = [104.0, 128.0, 132.0, 126.0][tier] + 20.0 * wild
+			var sway := sin(t * 5.0 + float(i) * 0.5) * 3.0 if walking else 0.0
+			hanks.append([Vector2(x, y), Vector2(-0.16 - 0.1 * (1.0 - u), 1.0).normalized(), long, 33.0 - 1.0 * float(tier), -12.0 + 9.0 * wild + sway])
+		if tier == 0:
+			for h: Array in hanks:
+				_hank(hair, q, h[0], h[1], float(h[2]) + 8.0, float(h[3]) + 12.0, INK, INK, h[4], k, false)
+		var lit := 0.26 * float(tier)
+		for i in range(hanks.size()):
+			var h: Array = hanks[i]
+			var from := MAMUT.lerp(MAMUT_LIT, lit)
+			var to := MAMUT_RIB.lerp(MAMUT, lit * 0.6) if i % 2 == 0 else MAMUT_DARK.lerp(MAMUT, lit * 0.8)
+			_hank(hair, q, h[0], h[1], h[2], h[3], from, to, h[4], k)
+	hair.flush()
+	# the light along the hump
+	var ridge := PackedVector2Array()
+	for i in range(1, MAMUT_BACK.size() - 1):
+		ridge.append(q.call(MAMUT_BACK[i] + Vector2(3, 12)))
+	c.draw_polyline(ridge, Color(MAMUT_LIT.lightened(0.12), 0.75), 9.0 * k, true)
 	# the head: a dome with a peak, ribbed with hair like the rest of him
 	var hc := Vector2(196, -380)
 	c.draw_colored_polygon(MillieSide.ellipse(hq.call(hc + Vector2(-16, -58)), Vector2(58, 46) * k), INK)
@@ -325,14 +349,22 @@ static func mamut(c: CanvasItem, at: Vector2, k: float, t: float, awake: float, 
 	c.draw_colored_polygon(MillieSide.ellipse(hq.call(hc + Vector2(-16, -58)), Vector2(52, 40) * k), MAMUT)
 	c.draw_circle(hq.call(hc), 82.0 * k, MAMUT)
 	c.draw_colored_polygon(MillieSide.ellipse(hq.call(hc + Vector2(-22, -66)), Vector2(34, 22) * k), MAMUT_LIT)
+	c.draw_polygon(MillieSide.ellipse(hq.call(hc), Vector2(82, 82) * k), _under_shade())
+	# a ruff behind the jaw, the ear, and a topknot falling off the crown
+	hair = ShapeBatch.new(c)
+	for i in range(5):
+		_hank(hair, hq, hc + Vector2(-66.0 + float(i) * 9.0, -22.0 + float(i) * 13.0), Vector2(-0.35 + 0.05 * float(i), 1.0).normalized(),
+			104.0 - 8.0 * float(i), 34.0, MAMUT, MAMUT_RIB, -8.0, k)
+	var ear_at := hc + Vector2(-34, -6)
+	var ear_way := Vector2(-0.35 - 0.3 * ear, 1.0).normalized()
+	_hank(hair, hq, ear_at, ear_way, 66.0, 60.0, INK, INK, 0.0, k, false)
+	_hank(hair, hq, ear_at + Vector2(0, 2), ear_way, 57.0, 50.0, MAMUT_LIT, MAMUT_RIB, 0.0, k)
 	for i in range(7):
-		var a := PI * (1.05 + 0.13 * float(i))
-		c.draw_line(hq.call(hc + Vector2.from_angle(a) * 76.0), hq.call(hc + Vector2.from_angle(a) * 40.0 + Vector2(6, 10)),
-			MAMUT_RIB, 3.5 * k)
-	# the hair falling over where the ear is, stirring
-	for i in range(3):
-		var ex := -46.0 + float(i) * 12.0
-		c.draw_line(hq.call(hc + Vector2(ex, -10)), hq.call(hc + Vector2(ex - 6.0 + ear * 4.0, 50)), MAMUT_RIB, 4.0 * k)
+		var a := -2.75 + 0.27 * float(i)
+		var from := hc + Vector2(-14, -66) + Vector2.from_angle(a) * Vector2(30, 22)
+		var way := Vector2(cos(a) * 1.1 + 0.15, 0.55 + 0.25 * absf(cos(a))).normalized()
+		_hank(hair, hq, from, way, 54.0 + 10.0 * float(i % 2), 27.0, MAMUT_LIT, MAMUT_DARK, 5.0 * signf(cos(a)), k)
+	hair.flush()
 	# the eye: shut, a carved lid; awake, amber under a heavy brow, narrowed
 	# to a glare when he charges
 	var eye := hc + Vector2(30, -6)
@@ -383,7 +415,36 @@ static func mamut(c: CanvasItem, at: Vector2, k: float, t: float, awake: float, 
 	return trunk_pts[11]
 
 
-# where his back is at x along him, for the hair ribs to start from
+# a hank of hair in his own space (`to_px` puts it on the screen): wide to the
+# last, coming to a blunt end, dark down its far edge
+static func _hank(b: ShapeBatch, to_px: Callable, root: Vector2, way: Vector2, long: float, w: float, from: Color,
+		to: Color, bend: float, k: float, seam := true) -> void:
+	var sd := way.orthogonal()
+	var mid := root + way * long * 0.5 + sd * bend * 0.3
+	var low := root + way * long * 0.84 + sd * bend * 0.8
+	var pts := PackedVector2Array()
+	for v: Vector2 in [root - sd * w * 0.42, mid - sd * w * 0.5, low - sd * w * 0.32, root + way * long + sd * bend,
+			low + sd * w * 0.32, mid + sd * w * 0.5, root + sd * w * 0.42]:
+		pts.append(to_px.call(v))
+	var half := from.lerp(to, 0.55)
+	b.shaded(pts, PackedColorArray([from, half.lightened(0.05), to.lightened(0.05), to, to.darkened(0.12), half.darkened(0.12), from]))
+	if seam:
+		var dark := MAMUT_DARK.darkened(0.35)
+		b.line(pts[6].lerp(pts[5], 0.4), pts[5], dark, 2.6 * k)
+		b.line(pts[5], pts[4], dark, 2.6 * k)
+		b.line(pts[4], pts[3], dark, 2.6 * k)
+		b.line(pts[1].lerp(pts[5], 0.45), pts[2].lerp(pts[4], 0.45), Color(to.darkened(0.2), 0.6), 1.8 * k)
+
+
+# shade rolling round under his skull, over the flat of it
+static func _under_shade() -> PackedColorArray:
+	var cols := PackedColorArray()
+	for q: Vector2 in MillieSide.ellipse(Vector2.ZERO, Vector2.ONE):
+		cols.append(Color(MAMUT_RIB.darkened(0.15), clampf(q.y * 0.8, 0.0, 0.8)))
+	return cols
+
+
+# where his back is at x along him, for the hair to start from
 static func _mamut_back_y(x: float) -> float:
 	var best := -300.0
 	for i in range(MAMUT_BACK.size() - 1):
