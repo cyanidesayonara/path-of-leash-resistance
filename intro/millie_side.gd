@@ -33,12 +33,17 @@ const MUZZLE := Color(0.67, 0.63, 0.59)
 const MUZZLE_SHADE := Color(0.51, 0.47, 0.45)
 const MUZZLE_RIM := Color(0.42, 0.39, 0.38)
 const GRIZZLE := Color(0.40, 0.39, 0.43)
+const FACE := Color(0.45, 0.42, 0.40)
+const FACE_SHADE := Color(0.29, 0.26, 0.27)
+const BEARD := Color(0.60, 0.48, 0.37)
+const SILVER := Color(0.40, 0.39, 0.42)
 const FRECKLE := Color(0.33, 0.32, 0.34)
 const BROW := Color(0.76, 0.73, 0.70)
 const PAW := Color(0.93, 0.90, 0.85)
 const PAW_SHADE := Color(0.72, 0.68, 0.70)
 const EYE := Color(0.98, 0.96, 0.91)
 const EYE_SHADE := Color(0.88, 0.85, 0.80)
+const IRIS := Color(0.45, 0.26, 0.11)
 const PUPIL := Color(0.05, 0.04, 0.05)
 const NOSE_SHINE := Color(0.52, 0.52, 0.56)
 const COLLAR := Color(0.85, 0.15, 0.19)
@@ -685,6 +690,12 @@ static func _torso_mesh(a: Dictionary, fi: int, lt: Vector2, bid: int = 0) -> Ar
 		for poly: PackedVector2Array in Geometry2D.intersect_polygons(flash, sh):
 			_fill(sb, poly, PAW_SHADE)
 	_gloss(sb, torso, lt, 4.5, 3.0, ellipse(body_c + Vector2(-2, -14).rotated(ql), Vector2(26, 10), ql, 16), pal.gloss)
+	if bid == 0:
+		# silver hairs over her thigh and shoulder, lying back and down
+		for g: Array in [[p["_rump"], Vector2(-6, -2)], [p["_rump"], Vector2(1, 1)], [p["_rump"], Vector2(-3, 5)], [p["_rump"], Vector2(6, 6)],
+				[p["_chest"], Vector2(-8, -2)], [p["_chest"], Vector2(-3, 3)]]:
+			var at: Vector2 = (g[0] as Vector2) + g[1]
+			sb.line(at, at + Vector2(-3.5, 4.5), SILVER, 1.3)
 	if pal.has("saddle"):
 		# the ratonero's black saddle over her back and up her neck
 		var saddle := _largest(Geometry2D.intersect_polygons(_union([
@@ -711,6 +722,23 @@ static func _torso_mesh(a: Dictionary, fi: int, lt: Vector2, bid: int = 0) -> Ar
 	return m
 
 
+# the wisps of Millie's crown and beard: [root, tip, width at the root],
+# from the middle of her head
+const _WISPS := [[Vector2(-9, -9), Vector2(-17, -19), 7.0], [Vector2(-3, -12), Vector2(-6, -23), 7.0], [Vector2(3, -12), Vector2(5, -21), 6.0],
+	[Vector2(-12, 4), Vector2(-20, 11), 7.0], [Vector2(-4, 10), Vector2(-9, 20), 7.0], [Vector2(6, 11), Vector2(3, 20), 6.0], [Vector2(15, 11), Vector2(12, 18.5), 5.0]]
+
+
+static func _wisp(head: Vector2, hrot: float, w: Array) -> PackedVector2Array:
+	var a: Vector2 = w[0]
+	var e: Vector2 = w[1]
+	var n := (e - a).normalized().orthogonal() * float(w[2]) * 0.5
+	var back := (a - e).normalized() * 3.0
+	var out := PackedVector2Array()
+	for q: Vector2 in [a + n + back, e, a - n + back]:
+		out.append(head + q.rotated(hrot))
+	return out
+
+
 static func _head_mesh(a: Dictionary, fi: int, lt: Vector2, bid: int = 0) -> Array:
 	var key := Vector4i(_q(a["_head_up"], Q_HEAD), 0, bid, fi)
 	var m := _cached(_head_cache, key)
@@ -722,7 +750,13 @@ static func _head_mesh(a: Dictionary, fi: int, lt: Vector2, bid: int = 0) -> Arr
 	var hrot: float = p["_hrot"]
 	var head: Vector2 = p["_head"]
 	var muz: Vector2 = p["_muzzle"]
-	var skull := _union([p["head"], p["muzzle"], p["beard"]])
+	var parts: Array = [p["head"], p["muzzle"], p["beard"]]
+	if bid == 0:
+		# the real Millie: a crown that never lies flat and a wiry beard, in
+		# the outline itself
+		for w: Array in _WISPS:
+			parts.append(_wisp(head, hrot, w))
+	var skull := _union(parts)
 	var sb := ShapeBatch.new()
 	_fill(sb, _grow(skull, LINE, true), INK)
 	var ink := _mesh(sb, head)
@@ -730,6 +764,16 @@ static func _head_mesh(a: Dictionary, fi: int, lt: Vector2, bid: int = 0) -> Arr
 	# black) and the muzzle's own shadow, the gloss on the crown
 	_fill(sb, skull, pal.get("head", pal.fur))
 	var hshade := _shade(sb, skull, lt, 6.0, pal.get("head_dark", pal.dark))
+	if bid == 0:
+		# her whole face is grizzled, paler than the rest of her
+		var pepper := _union([ellipse(head + Vector2(2, -6).rotated(hrot), Vector2(17, 13), hrot, 20), ellipse(head + Vector2(3, 7).rotated(hrot), Vector2(13, 9), hrot, 16)])
+		for w: Array in _WISPS:
+			pepper = _union([pepper, _wisp(head, hrot, w)])
+		for poly: PackedVector2Array in Geometry2D.intersect_polygons(pepper, skull):
+			_fill(sb, poly, FACE)
+			for sh: PackedVector2Array in hshade:
+				for q: PackedVector2Array in Geometry2D.intersect_polygons(poly, sh):
+					_fill(sb, q, FACE_SHADE)
 	# the grey face: muzzle, cheek, and a soft ring round the eye and brow
 	var grey_shape := _union([_blunt(muz + Vector2(3, 1).rotated(hrot), Vector2(18, 8), hrot + 0.06), _grow(p["beard"], 0.5),
 		ellipse(muz + Vector2(-11, 3).rotated(hrot), Vector2(8, 7), hrot),
@@ -747,6 +791,15 @@ static func _head_mesh(a: Dictionary, fi: int, lt: Vector2, bid: int = 0) -> Arr
 		var blaze := _largest(Geometry2D.intersect_polygons(_limb(muz + Vector2(6, -6).rotated(hrot),
 			head + Vector2(6, -15).rotated(hrot), 4.0, 2.4), skull))
 		_fill(sb, blaze, pal.blaze)
+	if bid == 0:
+		# the tan of her beard, along the jaw
+		var jaw := _union([_blunt(muz + Vector2(-2, 9).rotated(hrot), Vector2(15, 5), hrot + 0.06), ellipse(muz + Vector2(-13, 8).rotated(hrot), Vector2(7, 7), hrot)])
+		for poly: PackedVector2Array in Geometry2D.intersect_polygons(jaw, skull):
+			_fill(sb, poly, BEARD)
+		# hairs, combed back from the nose and up over the crown
+		for g: Array in [[Vector2(-8, -10), Vector2(-13, -14)], [Vector2(-2, -12), Vector2(-5, -17)], [Vector2(-13, -4), Vector2(-18, -5)],
+				[Vector2(-6, 4), Vector2(-12, 6)], [Vector2(-3, 9), Vector2(-9, 12)]]:
+			sb.line(head + (g[0] as Vector2).rotated(hrot), head + (g[1] as Vector2).rotated(hrot), MUZZLE, 1.2)
 	# a few grizzle dots on the grey, and silver grizzle through the black
 	# of her crown and cheek: the salt and pepper of a wiry coat
 	for f: Vector2 in [Vector2(0, 1), Vector2(5, 2.5), Vector2(-4, 3.5), Vector2(3, 5), Vector2(9, 1)]:
@@ -973,7 +1026,8 @@ static func _draw_face(b: ShapeBatch, a: Dictionary, pose: Dictionary) -> void:
 		# `look_back` (0..1) slides the pupil to the back of the eye: a glance
 		# over her shoulder without turning her whole body round
 		var pp := eye + Vector2(2.0 - 4.4 * lb, -0.4).rotated(hrot)
-		b.circle(pp, 4.2, PUPIL)
+		b.circle(pp, 5.0, IRIS)
+		b.circle(pp, 3.7, PUPIL)
 		b.circle(pp + Vector2(1.3, -1.6).rotated(hrot), 1.45, Color.WHITE)
 	# the grey brow spot over the eye: all of her acting
 	# a wiry tuft of three strokes, sweeping up and forward

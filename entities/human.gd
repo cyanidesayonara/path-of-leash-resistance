@@ -1738,7 +1738,7 @@ func _draw_shapes() -> void:
 		# shoes, toes out in front
 		var shoe: Color = look.get("shoe", pants.darkened(0.4))
 		for fp: Vector2 in [brace + fd * sa, brace2 - fd * sa]:
-			_b.draw_colored_polygon(HumanLook._disc_points(fp + fd * 1.5, Vector2(6.2, 4.4), fd), shoe)
+			HumanLook._draw_shoe(_b, fp + fd * 1.5, fd, 6.4, 4.2, shoe)
 		# body with a slight walking sway; dragged, leaning back against the pull
 		var step_sway := side * (sin(hgait * 0.5) * 1.2) if stepping else Vector2.ZERO
 		var sway := step_sway - fd * 5.0 * drag_amt
@@ -1749,50 +1749,23 @@ func _draw_shapes() -> void:
 		if drag_amt > 0.05:
 			# the leash hand, stretched out to the retractable reel
 			var sh_side := 1.0 if WHIRL_HAND.dot(side) >= 0.0 else -1.0
-			_b.draw_line(sway + side * (11.0 * sh_side), WHIRL_HAND, skin, 5.0)
-			_b.draw_circle(WHIRL_HAND, 3.4, skin)
-		# arms reaching forward to the phone, sleeves then hands
+			var from := sway + side * (11.0 * sh_side)
+			HumanLook._draw_arm(_b, from, from.lerp(WHIRL_HAND, 0.45), WHIRL_HAND, 6.2, shirt, skin)
+		# arms reaching forward to the phone, then the phone, at chest height:
+		# the head and its brim go over them
 		var sleeve := shirt.darkened(0.08)
 		var reach := fd * BRIM_REACH if String(dress["headwear"]) == "sunhat" else Vector2.ZERO
 		for sg: float in [-1.0, 1.0]:
 			var shoulder := sway + side * 10.0 * sg - fd * roll * sg
 			var elbow := side * 7.0 * sg + fd * 9.0 + (sway - fd * roll * sg) * 0.5
-			var wrist := side * 4.0 * sg + fd * 17.0 + reach
 			var hand := side * 4.0 * sg + fd * 17.5 + reach
 			if stum > 0.0:
 				# flung out wide and wheeling, each arm its own way round
 				var wheel := Vector2.from_angle(t * STUMBLE_FLAIL * sg + sg * 1.9) * 9.0
 				var flail := shoulder + side * sg * 15.0 + fd * 4.0 + wheel
 				hand = hand.lerp(flail, stum)
-				wrist = wrist.lerp(flail, stum)
 				elbow = elbow.lerp(shoulder.lerp(flail, 0.5) + side * sg * 3.0, stum)
-			_b.draw_line(shoulder, elbow, sleeve, 6.0)
-			_b.draw_line(elbow, wrist, skin, 4.6)
-			_b.draw_circle(hand, 3.0, skin)
-		# head: seen from above, a proper head of hair in their style
-		head = fd * 5.0 - fd * 6.0 * drag_amt + step_sway * HEAD_FOLLOW
-		var hood: bool = String(dress["headwear"]) == "hood"
-		if hair_style == "ponytail" and not hood:
-			_b.draw_colored_polygon(HumanLook._disc_points(head - fd * 12.0, Vector2(6.5, 3.8), fd), hair_col.darkened(0.12))
-			_b.draw_circle(head - fd * 8.0, 2.4, Color(0.86, 0.30, 0.42))
-		elif hair_style == "long" and not hood:
-			_b.draw_colored_polygon(HumanLook._disc_points(head - fd * 8.0, Vector2(8.0, 9.5), fd), hair_col.darkened(0.1))
-		var top_style: String = top_style_of(hair_style)
-		HumanLook.draw_head(_b, head, fd, 9.0, skin, hair_col, top_style, String(dress["headwear"]),
-			dress["headwear_col"])
-		if Game.night and phone_away < 0.7:
-			var face_glow := Color(0.68, 0.84, 1.0, 0.20 * (0.55 + 0.2 * sin(t * 7.3)) * (1.0 - phone_away))
-			_b.draw_circle(head + fd * 4.6, 4.2, face_glow)
-		if String(dress["eyewear"]) == "sunglasses":
-			for sg2: float in [-1.0, 1.0]:
-				_b.draw_circle(head + fd * 5.9 + side * 3.2 * sg2, 2.4, Color(0.08, 0.08, 0.10))
-			_b.draw_line(head + fd * 5.9 + side * 1.0, head + fd * 5.9 - side * 1.0, Color(0.08, 0.08, 0.10), 1.0)
-		if Game.weather == "snow":
-			var hc := fposmod(t + 0.9, 2.7)
-			if hc < 0.95:
-				var hf2 := hc / 0.95
-				var bp := head + fd * (9.0 + hf2 * 11.0) + Vector2(0.0, -hf2 * 4.5)
-				_b.draw_circle(bp, 2.6 + hf2 * 3.2, Color(0.95, 0.97, 1.0, sin(hf2 * PI) * 0.28))
+			HumanLook._draw_arm(_b, shoulder, elbow, hand, 6.4, sleeve, skin)
 		# the phone, held out front until an arrival puts it in the pocket
 		var away := clampf(phone_away, 0.0, 1.0)
 		var glow := (0.55 + 0.2 * sin(t * 7.3)) * (1.0 - away)
@@ -1804,7 +1777,9 @@ func _draw_shapes() -> void:
 			phone_at += side * sin(t * 17.0) * 5.0 * stum + fd * absf(sin(t * 11.0)) * 3.0 * stum
 			phone_rot += sin(t * 13.0) * 0.6 * stum
 		_draw_xf(phone_at, phone_rot, Vector2(phone_sc, phone_sc))
-		_b.draw_rect(Rect2(-6, -9, 12, 18), Color(0.1, 0.1, 0.12))
+		_b.draw_rect(Rect2(-6.8, -9.8, 13.6, 19.6), HumanLook.Form.INK)
+		_b.draw_rect(Rect2(-6, -9, 12, 18), Color(0.22, 0.23, 0.27))
+		_b.draw_rect(Rect2(-5.1, -8.1, 10.2, 16.2), Color(0.08, 0.08, 0.10))
 		var screen := Color(0.42, 0.74, 0.34, glow) if match_on else Color(0.7, 0.85, 1.0, glow)
 		_b.draw_rect(Rect2(-4.5, -7, 9, 14), screen)
 		if away < 0.7:
@@ -1832,6 +1807,36 @@ func _draw_shapes() -> void:
 			var flick := sin(clampf(swipe_ph / 0.14, 0.0, 1.0) * PI) * 2.2 if swipe_ph < 0.14 else 0.0
 			_b.draw_circle(Vector2(2.8, 4.5 - flick), 1.3, skin)
 		_draw_xf()
+		# head: seen from above, a proper head of hair in their style
+		head = fd * 5.0 - fd * 6.0 * drag_amt + step_sway * HEAD_FOLLOW
+		var hood: bool = String(dress["headwear"]) == "hood"
+		if hair_style == "ponytail" and not hood:
+			# swinging against the stride, tied high
+			var swing := side * roll * 1.4
+			var tail := HumanLook.Form.smooth([[head - fd * 6.0, 2.2, hair_col, hair_col.darkened(0.12)],
+				[head - fd * 11.0 + swing * 0.4, 3.9, hair_col, hair_col.darkened(0.12)],
+				[head - fd * 17.0 + swing, 2.8, hair_col, hair_col.darkened(0.12)], [head - fd * 21.0 + swing * 1.6, 0.5, hair_col, hair_col.darkened(0.12)]])
+			HumanLook.Form.outline(_b, tail, 0.8)
+			HumanLook.Form.tube(_b, tail, 0.16, 0.42)
+			_b.draw_circle(head - fd * 8.4, 2.6, Color(0.86, 0.30, 0.42))
+		elif hair_style == "long" and not hood:
+			HumanLook.draw_hair_fall(_b, head, fd, 8.6, hair_col)
+		var top_style: String = top_style_of(hair_style)
+		HumanLook.draw_head(_b, head, fd, 9.0, skin, hair_col, top_style, String(dress["headwear"]),
+			dress["headwear_col"])
+		if Game.night and phone_away < 0.7:
+			var face_glow := Color(0.68, 0.84, 1.0, 0.20 * (0.55 + 0.2 * sin(t * 7.3)) * (1.0 - phone_away))
+			_b.draw_circle(head + fd * 4.6, 4.2, face_glow)
+		if String(dress["eyewear"]) == "sunglasses":
+			for sg2: float in [-1.0, 1.0]:
+				_b.draw_circle(head + fd * 5.9 + side * 3.2 * sg2, 2.4, Color(0.08, 0.08, 0.10))
+			_b.draw_line(head + fd * 5.9 + side * 1.0, head + fd * 5.9 - side * 1.0, Color(0.08, 0.08, 0.10), 1.0)
+		if Game.weather == "snow":
+			var hc := fposmod(t + 0.9, 2.7)
+			if hc < 0.95:
+				var hf2 := hc / 0.95
+				var bp := head + fd * (9.0 + hf2 * 11.0) + Vector2(0.0, -hf2 * 4.5)
+				_b.draw_circle(bp, 2.6 + hf2 * 3.2, Color(0.95, 0.97, 1.0, sin(hf2 * PI) * 0.28))
 	if wading:
 		# waist-deep, phone held higher, ripples of shame around the middle
 		_b.draw_circle(Vector2(0, 4), 17.0, Color(0.42, 0.56, 0.66, 0.55))
@@ -1955,8 +1960,11 @@ func _draw_fallen_body(skin: Color, shirt: Color, pants: Color, hair_col: Color,
 		var foot := -fd * (24.0 + 6.0 * ease) + side * (7.0 + 5.0 * ease * (1.0 if sg > 0.0 else 0.6)) * sg
 		foot = foot.lerp(-fd * 6.0 + side * 8.0 * sg, rise)
 		hip = hip.lerp(fd * 2.0 + side * 6.0 * sg, rise)
-		_b.draw_line(hip, foot, pants, 7.0)
-		_b.draw_colored_polygon(HumanLook._disc_points(foot - fd * 2.0, Vector2(5.4, 4.0), -fd), shoe)
+		var trouser := [[hip, 4.6, pants, pants.darkened(0.1)], [hip.lerp(foot, 0.5), 4.0, pants, pants.darkened(0.1)],
+			[foot, 3.4, pants, pants.darkened(0.1)]]
+		HumanLook.Form.outline(_b, trouser, 0.8)
+		HumanLook._draw_shoe(_b, foot - fd * 2.0, -fd, 5.8, 3.8, shoe)
+		HumanLook.Form.tube(_b, trouser, 0.12, 0.4)
 	HumanLook.draw_torso(_b, -fd * 2.0 * (1.0 - rise), fd, Vector2(15.0, 12.5).lerp(Vector2(13.5, 16.0), rise),
 		shirt, bool(dress["coat"]), dress["scarf"])
 	var sleeve := shirt.darkened(0.08)
@@ -1972,9 +1980,7 @@ func _draw_fallen_body(skin: Color, shirt: Color, pants: Color, hair_col: Color,
 			hand = hand.lerp(phone_at, reach).lerp(held, clampf(rise * 2.0 - 1.0, 0.0, 1.0))
 		else:
 			hand = hand.lerp(side * -9.0 + fd * 10.0, rise)
-		_b.draw_line(sh, sh.lerp(hand, 0.5), sleeve, 6.0)
-		_b.draw_line(sh.lerp(hand, 0.5), hand, skin, 4.6)
-		_b.draw_circle(hand, 3.0, skin)
+		HumanLook._draw_arm(_b, sh, sh.lerp(hand, 0.5) + fd * 1.5, hand, 6.4, sleeve, skin)
 	var head := (fd * 17.0).lerp(fd * 5.0, rise)
 	HumanLook.draw_head(_b, head, fd, 9.0, skin, hair_col, top_style, String(dress["headwear"]), dress["headwear_col"])
 	# the phone, face up and still lit, out of reach past the hands until
@@ -2003,19 +2009,21 @@ func _draw_whirl_body(t: float, skin: Color, shirt: Color, pants: Color, hair_co
 		var kick := sin(t * 19.0 + sg * 1.7) * (2.0 + 2.5 * spin)
 		var hip := -fd * 9.0 + side * 5.0 * sg
 		var foot := -fd * reach + side * (8.0 * sg + kick)
-		_b.draw_line(hip, foot, pants, 7.0)
-		_b.draw_colored_polygon(HumanLook._disc_points(foot - fd * 2.0, Vector2(5.4, 4.0), -fd), shoe)
+		var trouser := [[hip, 4.6, pants, pants.darkened(0.1)], [hip.lerp(foot, 0.5), 4.0, pants, pants.darkened(0.1)],
+			[foot, 3.4, pants, pants.darkened(0.1)]]
+		HumanLook.Form.outline(_b, trouser, 0.8)
+		HumanLook._draw_shoe(_b, foot - fd * 2.0, -fd, 5.8, 3.8, shoe)
+		HumanLook.Form.tube(_b, trouser, 0.12, 0.4)
 	HumanLook.draw_torso(_b, -fd * 3.0, fd, Vector2(13.0, 16.0), shirt, bool(dress["coat"]), dress["scarf"])
 	# both arms up the leash to her grip
 	var sleeve := shirt.darkened(0.08)
 	for sg: float in [-1.0, 1.0]:
 		var sh := side * 10.0 * sg
 		var hand := grip + side * 2.5 * sg
-		_b.draw_line(sh, sh.lerp(hand, 0.5), sleeve, 6.0)
-		_b.draw_line(sh.lerp(hand, 0.5), hand, skin, 4.6)
-		_b.draw_circle(hand, 3.2, skin)
+		HumanLook._draw_arm(_b, sh, sh.lerp(hand, 0.5), hand, 6.4, sleeve, skin)
 	# the phone, still in her fist: she is not letting go of that
 	_draw_xf(grip - side * 7.0, fd.angle() + PI / 2.0 + 0.5, Vector2(0.7, 0.7))
+	_b.draw_rect(Rect2(-6.8, -9.8, 13.6, 19.6), HumanLook.Form.INK)
 	_b.draw_rect(Rect2(-6, -9, 12, 18), Color(0.1, 0.1, 0.12))
 	_b.draw_rect(Rect2(-4.5, -7, 9, 14), Color(0.7, 0.85, 1.0, 0.6))
 	_draw_xf()

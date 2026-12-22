@@ -219,6 +219,16 @@ explain every changed snapshot line; this does not relax the refactor rule.
   in a live layer. Letters are warmed as the walk comes up
   (`hud/glyph_warm.gd`): a new text style that appears mid-walk is a line in
   its `styles()`. Test: `tests/test_world_cache.gd`.
+- **How people and animals are drawn** (`entities/form.gd`): a body, a limb, a
+  tail or a head is a spine with a radius and a colour at each point, shaded
+  round by one light and inked round the outline. Everybody uses it, so a new
+  person or animal does too (`HumanAppearance.draw_torso`, `draw_head`,
+  `DogAppearance.draw_dog`). A part that keeps its shape goes through
+  `ShapeBatch.rigid`, which draws it once for each way it faces: `key` must
+  hold everything its look depends on. Hands and a phone are drawn before the
+  head: they are at the chest, and the brim goes over them. `Game.OWN_COATS`
+  gives each dog the coat she walks in. Judge a change on
+  `tools/model_sheet.gd`'s sheet, then at the size it is played.
 - **The leash conversation** (`entities/human.gd`, `_converse`): your human
   answers the leash like a person. `_leash_tug` hands them the frame's pull
   (`feel_pull`: toward the dog along the rope, times tension); a steady,
@@ -400,6 +410,11 @@ Regenerate the icon (after changing `tools/make_icon.gd`):
 ```
 godot\Godot_v4.7-stable_win64_console.exe --rendering-method gl_compatibility --path . --script res://tools/make_icon.gd
 python tools/make_ico.py
+```
+
+Draw every dog, Tofu and (with `--people`) the passers-by on one sheet:
+```
+godot\Godot_v4.7-stable_win64_console.exe --rendering-method gl_compatibility --path . --script res://tools/model_sheet.gd -- OUT.png millie --people
 ```
 
 Regenerate the opening picture (after changing `tools/make_splash.gd`):

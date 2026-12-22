@@ -117,16 +117,23 @@ func dart_target() -> Vector2:
 	return spots[idx]
 
 
-# Tofu's own coat: white, a brown tabby cap and saddle, a ringed brown tail
-# and the pink harness she always manages to wriggle out of the house in
+const Form := preload("res://entities/form.gd")
+
+# Tofu's own coat, the real Tofu's: a dilute calico. White underneath, face
+# and paws; ginger over her back with smoky patches along it; a grey cap split
+# by a peach blaze; a ringed ginger tail; and the hot pink harness she always
+# manages to wriggle out of the house in
 const TOFU_COAT := {
-	"base": Color(0.95, 0.93, 0.89),
-	"patch": Color(0.64, 0.46, 0.28),
-	"stripe": Color(0.42, 0.29, 0.17),
-	"tail": Color(0.64, 0.46, 0.28),
+	"base": Color(0.95, 0.93, 0.90),
+	"patch": Color(0.80, 0.56, 0.36),
+	"smoke": Color(0.43, 0.41, 0.41),
+	"blaze": Color(0.90, 0.72, 0.55),
+	"tail": Color(0.78, 0.58, 0.41),
+	"rings": Color(0.44, 0.40, 0.38),
+	"tip": Color(0.86, 0.76, 0.65),
 	"muzzle": Color(0.99, 0.98, 0.95),
-	"eyes": Color(0.72, 0.88, 0.30),
-	"harness": Color(0.93, 0.42, 0.62),
+	"eyes": Color(0.74, 0.82, 0.34),
+	"harness": Color(0.93, 0.20, 0.52),
 }
 
 
@@ -175,85 +182,144 @@ static func _heart(c: Object, at: Vector2, r: float, col: Color) -> void:
 # `arch` (0..1) bunches her up with her fur on end and her tail a
 # bottlebrush. Only filled shapes and wide lines, so a ShapeBatch keeps her
 # in one draw call.
-static func draw_cat(c: Object, at: Vector2, face: Vector2, coat: Dictionary, run: float,
+static func draw_cat(b: ShapeBatch, at: Vector2, face: Vector2, coat: Dictionary, run: float,
 		arch: float, swish: float, alert: bool, s := 1.0) -> void:
 	var fwd := face.normalized() if face.length() > 0.01 else Vector2.DOWN
 	var side := fwd.orthogonal()
 	var base: Color = coat["base"]
+	var under := base.darkened(0.10)
 	var tail_col: Color = coat.get("tail", base)
+	var tip_col: Color = coat.get("tip", tail_col)
 	var patch: Variant = coat.get("patch", null)
 	var stripe: Variant = coat.get("stripe", null)
-	var body_half := Vector2(lerpf(6.4, 8.6, run), lerpf(5.8, 4.4, run)) * s * (1.0 + arch * 0.12)
+	var smoke: Variant = coat.get("smoke", null)
+	var rings: Variant = coat.get("rings", stripe)
+	var half := Vector2(lerpf(6.4, 9.0, run), lerpf(5.7, 4.1, run)) * s * (1.0 + arch * 0.12)
 	var body_c := at - fwd * (1.0 * s)
-	var head_c := at + fwd * lerpf(5.2, 8.4, run) * s
-	var hr := 4.4 * s
+	var head_c := at + fwd * lerpf(5.6, 9.0, run) * s
+	var hr := 4.3 * s
 	# the tail: wrapped round her feet sitting, streaming out running
-	var tail := PackedVector2Array()
-	var tw := (2.2 + arch * 2.4) * s
+	var tw := (1.45 + arch * 1.2) * s
 	var wrap := 1.0 if swish >= 0.0 else -1.0
+	var keys: Array = []
 	for k in range(6):
 		var f := float(k) / 5.0
-		var sit_p := body_c + (-fwd).rotated(f * 1.5 * wrap) * (body_half.x * 0.8 + f * 6.0 * s)
-		var run_p := body_c - fwd * (body_half.x * 0.85 + f * 11.0 * s) + side * sin(swish * 3.0 + f * 2.5) * f * 3.0 * s
-		tail.append(sit_p.lerp(run_p, maxf(run, arch * 0.8)))
-	Clay.stroke(c, tail, tw * 1.25, tw * 1.05, Clay.rim_of(tail_col))
-	Clay.stroke(c, tail, tw * 0.85, tw * 0.75, tail_col)
-	if stripe != null:
-		for k in [1, 3, 5]:
-			c.draw_circle(tail[k] - Clay.LIGHT * 0.3, tw * 0.40, stripe)
-	if run > 0.3:
-		# paws reaching out front and back
-		for k in range(4):
-			var front := k < 2
-			var sd := 1.0 if k % 2 == 0 else -1.0
-			var lp := body_c + fwd * (body_half.x * (0.75 if front else -0.7)) + side * sd * body_half.y * 0.85
-			c.draw_circle(lp + fwd * sd * (1.6 if front else -1.6) * s, 1.5 * s, base.darkened(0.12))
+		var sit_p := body_c + (-fwd).rotated(f * 1.5 * wrap) * (half.x * 0.8 + f * 6.4 * s)
+		var run_p := body_c - fwd * (half.x * 0.85 + f * 12.0 * s) + side * sin(swish * 3.0 + f * 2.5) * f * 3.0 * s
+		var col := tail_col.lerp(tip_col, f * f)
+		keys.append([sit_p.lerp(run_p, maxf(run, arch * 0.8)), tw * (1.0 if k < 5 else 0.35), col, col.darkened(0.08)])
+	var tail := Form.smooth(keys)
+	if rings != null:
+		# the dark rings round it, closer together toward the end
+		for i in range(3, tail.size() - 1, 3):
+			for c in [2, 3]:
+				tail[i][c] = (rings as Color).lerp(tail_col, 0.15)
+	Form.outline(b, tail, 0.6 * s)
+	Form.tube(b, tail, 0.12, 0.36)
+	# her legs, white: tucked in sitting, only the front toes showing; reaching
+	# out front and back at a run
+	for k in range(4):
+		var front := k < 2
+		var sd := 1.0 if k % 2 == 0 else -1.0
+		var root := body_c + fwd * (half.x * (0.5 if front else -0.55)) + side * sd * half.y * 0.6
+		var reach := (4.4 + sd * swish * 6.0) * run
+		var paw := root + side * sd * (1.0 + 1.0 * run) * s + fwd * (reach if front else -reach) * s
+		if front and run < 0.3:
+			paw = head_c + fwd * 0.6 * s + side * sd * 3.0 * s
+		elif run < 0.3:
+			paw = root + side * sd * 1.9 * s + fwd * 1.0 * s
+		Form.leg(b, root, paw, 1.9 * s, 1.35 * s, base, coat.get("muzzle", base.lightened(0.12)), 1.6 * s, fwd)
 	# the body, fur on end all round when arched
 	if arch > 0.05:
-		for k in range(9):
-			var ang := TAU * float(k) / 9.0
-			var rp := at - fwd + fwd * cos(ang) * body_half.x + side * sin(ang) * body_half.y
-			c.draw_circle(rp, 2.0 * s * arch, Clay.rim_of(base))
-	Clay.blob(c, body_c, body_half, fwd, base)
-	if patch != null:
-		Clay.patch(c, body_c - fwd * body_half.x * 0.15 + side * body_half.y * 0.12, body_half * Vector2(0.55, 0.62), fwd, patch)
+		for k in range(16):
+			var out := Vector2.from_angle(TAU * float(k) / 16.0)
+			Form.lock(b, body_c + fwd * out.x * half.x * 0.85 + side * out.y * half.y * 0.85,
+				(fwd * out.x + side * out.y).normalized(), 4.2 * s * arch, 2.6 * s, base.darkened(0.25))
+	var over: Color = patch if patch != null else base
+	var rows := Form.smooth([
+		[body_c + fwd * half.x, half.y * 0.34, base, under],
+		[body_c + fwd * half.x * 0.66, half.y * 0.74, base, under],
+		[body_c + fwd * half.x * 0.18, half.y * 0.92, over, under],
+		[body_c - fwd * half.x * 0.28, half.y * (1.0 - 0.08 * run), over, under],
+		[body_c - fwd * half.x * 0.68, half.y * 0.82, over, under],
+		[body_c - fwd * half.x * 0.95, half.y * 0.36, over, under],
+		[body_c - fwd * half.x, 0.3, base, under]])
+	Form.outline(b, rows, 0.75 * s)
+	Form.tube(b, rows, 0.10, 0.34)
+	if smoke != null:
+		# smoky patches along the spine, no two alike
+		for m: Array in [[0.10, 0.30, 0.30, 0.26], [-0.30, -0.26, 0.34, 0.30], [-0.62, 0.22, 0.22, 0.24], [-0.05, -0.50, 0.18, 0.16]]:
+			_spot(b, body_c + fwd * half.x * float(m[0]) + side * half.y * float(m[1]), half.x * float(m[2]), half.y * float(m[3]) * 1.5, fwd, smoke)
 	if stripe != null:
 		for k in range(4):
-			var x := body_half.x * (0.40 - float(k) * 0.30)
-			var hy := body_half.y * 0.62 * sqrt(maxf(0.0, 1.0 - pow(x / body_half.x, 2.0)))
-			c.draw_line(body_c + fwd * x - side * hy, body_c + fwd * (x - 0.9 * s) + side * hy, stripe, 1.1 * s)
+			var x := half.x * (0.34 - float(k) * 0.30)
+			var hy := half.y * 0.60 * sqrt(maxf(0.0, 1.0 - pow(x / half.x, 2.0)))
+			for sd: float in [-1.0, 1.0]:
+				Form.lock(b, body_c + fwd * x, (side * sd - fwd * 0.25).normalized(), hy, 1.5 * s, stripe)
 	var harness: Variant = coat.get("harness", null)
 	if harness != null:
-		var sh := body_c + fwd * body_half.x * 0.45
-		c.draw_line(sh - side * body_half.y * 0.95, sh + side * body_half.y * 0.95, harness, 1.7 * s)
-		c.draw_line(sh, body_c - fwd * body_half.x * 0.25, harness, 1.5 * s)
-		c.draw_circle(body_c - fwd * body_half.x * 0.25, 1.1 * s, Color(0.85, 0.85, 0.80))
-	# the head: the ears first, so the skull sits over their bases
-	var ear_col: Color = patch if patch != null else base
-	var ear_tips: Array[Vector2] = []
+		# a little vest: pink, bound in black, its clip on her back
+		var sh := body_c + fwd * half.x * 0.42
+		var hy := half.y * 0.95
+		for pass_i in range(2):
+			var g := 0.5 * s if pass_i == 0 else 0.0
+			var c: Color = Form.INK if pass_i == 0 else harness
+			b.polygon(PackedVector2Array([sh + side * (hy + g) + fwd * (1.0 * s + g), sh + fwd * (1.7 * s + g), sh - side * (hy + g) + fwd * (1.0 * s + g),
+				sh - side * (hy + g) - fwd * (1.2 * s + g), sh - side * 1.6 * s - fwd * (3.2 * s + g), sh + side * 1.6 * s - fwd * (3.2 * s + g),
+				sh + side * (hy + g) - fwd * (1.2 * s + g)]), c)
+		b.circle(sh - fwd * 1.6 * s, 0.9 * s, Color(0.85, 0.85, 0.82))
+	# the ears first, so the skull sits over their bases: tall, a little apart
+	var cap: Variant = smoke if smoke != null else patch
+	var ear_col: Color = cap if cap != null else base
 	for sd: float in [-1.0, 1.0]:
-		var e0 := head_c + fwd * 1.6 * s + side * sd * hr * 0.40
-		var e1 := head_c - fwd * 2.2 * s + side * sd * hr * 0.70
-		var tip := head_c + side * sd * (hr + 2.8 * s) * (1.0 - arch * 0.2) - fwd * (0.4 + arch * 1.5) * s
-		ear_tips.append(tip)
-		c.draw_colored_polygon(PackedVector2Array([e0, tip, e1]), Clay.rim_of(ear_col))
-	Clay.ball(c, head_c, hr, base)
-	if patch != null:
-		# the cap over her crown
-		c.draw_colored_polygon(Clay.ellipse_pts(head_c - fwd * hr * 0.32, Vector2(hr * 0.60, hr * 0.84), fwd, 14), patch)
+		var e0 := head_c + fwd * 1.3 * s + side * sd * hr * 0.62
+		var e1 := head_c - fwd * 2.9 * s + side * sd * hr * 0.42
+		var tip := head_c + side * sd * (hr + 2.7 * s) * (1.0 - arch * 0.15) - fwd * (1.9 + arch * 1.8) * s
+		var col := ear_col
+		if smoke != null and sd > 0.0:
+			col = (patch as Color)
+		b.polygon(PackedVector2Array([e0 + fwd * 0.7 * s, tip + (tip - head_c).normalized() * 0.9 * s, e1 - fwd * 0.7 * s]), Form.INK)
+		b.polygon(PackedVector2Array([e0, tip, e1]), col)
+		b.polygon(PackedVector2Array([e0.lerp(e1, 0.22), e0.lerp(e1, 0.5).lerp(tip, 0.78), e0.lerp(e1, 0.72)]), Color(0.93, 0.66, 0.64))
+	# the skull, cheeks and a short white muzzle
+	var hrows := Form.smooth([
+		[head_c - fwd * hr, 0.4 * s, base, under],
+		[head_c - fwd * hr * 0.72, hr * 0.68, base, under],
+		[head_c - fwd * hr * 0.1, hr * 1.02, base, under],
+		[head_c + fwd * hr * 0.42, hr * 0.86, base, under],
+		[head_c + fwd * hr * 0.82, hr * 0.50, coat.get("muzzle", base), under],
+		[head_c + fwd * hr * 1.06, hr * 0.18, coat.get("muzzle", base), under]])
+	Form.outline(b, hrows, 0.75 * s)
+	Form.tube(b, hrows, 0.10, 0.30)
+	if cap != null:
+		if smoke != null:
+			# the cap: smoke one side, smoke and ginger the other, a white and
+			# peach blaze up the middle
+			_spot(b, head_c - fwd * hr * 0.32 - side * hr * 0.48, hr * 0.56, hr * 0.42, fwd, smoke)
+			_spot(b, head_c - fwd * hr * 0.38 + side * hr * 0.46, hr * 0.46, hr * 0.38, fwd, smoke)
+			_spot(b, head_c + fwd * hr * 0.02 + side * hr * 0.60, hr * 0.34, hr * 0.26, fwd, patch)
+			_spot(b, head_c - fwd * hr * 0.36, hr * 0.50, hr * 0.13, fwd, coat.get("blaze", base))
+		else:
+			_spot(b, head_c - fwd * hr * 0.34, hr * 0.56, hr * 0.80, fwd, cap)
 		if stripe != null:
-			for k in range(3):
-				var sx := head_c - fwd * hr * (0.05 + 0.25 * float(k))
-				c.draw_line(sx - side * hr * 0.22, sx + side * hr * 0.22, stripe, 0.9 * s)
-	for i in range(2):
-		var sd := -1.0 if i == 0 else 1.0
-		var inner := head_c + side * sd * hr * 0.80 - fwd * 0.3 * s
-		c.draw_colored_polygon(PackedVector2Array([
-			inner + fwd * 1.0 * s, inner.lerp(ear_tips[i], 0.75), inner - fwd * 1.2 * s]), Color(0.90, 0.62, 0.62))
-	c.draw_colored_polygon(Clay.ellipse_pts(head_c + fwd * hr * 0.55, Vector2(hr * 0.42, hr * 0.55), fwd, 12), coat.get("muzzle", base.lightened(0.12)))
-	c.draw_circle(head_c + fwd * hr * 0.88, 0.75 * s, Color(0.88, 0.50, 0.55))
-	var eye: Color = coat.get("eyes", Color(0.85, 0.85, 0.35))
+			for k in [-1.0, 0.0, 1.0]:
+				Form.lock(b, head_c + fwd * hr * 0.05 + side * k * hr * 0.26, -fwd, hr * 0.7, 0.9 * s, stripe)
 	for sd: float in [-1.0, 1.0]:
-		var ep := head_c + fwd * hr * 0.30 + side * sd * hr * 0.42
-		c.draw_circle(ep, (1.2 if alert else 1.0) * s, eye)
-		c.draw_line(ep - fwd * 0.75 * s, ep + fwd * 0.75 * s, Color(0.06, 0.05, 0.05), (0.9 if alert else 0.5) * s)
+		for w: float in [-0.3, 0.1]:
+			var wr := head_c + fwd * hr * 0.72 + side * sd * hr * 0.36
+			b.line(wr, wr + (side * sd + fwd * w).normalized() * 4.6 * s, Color(1, 1, 1, 0.55), 0.35 * s)
+	b.circle(head_c + fwd * hr * 1.02, 0.72 * s, Color(0.90, 0.52, 0.56))
+	var eye: Color = coat.get("eyes", Color(0.85, 0.85, 0.35))
+	var er := (1.35 if alert else 1.2) * s
+	for sd: float in [-1.0, 1.0]:
+		var ep := head_c + fwd * hr * 0.36 + side * sd * hr * 0.46
+		b.circle(ep, er + 0.4 * s, Form.INK)
+		b.circle(ep, er, eye)
+		b.capsule(ep - fwd * er * 0.35, ep + fwd * er * 0.35, (0.62 if alert else 0.34) * s, Color(0.05, 0.04, 0.05))
+		b.circle(ep + Form.LIGHT * er * 0.42, 0.30 * s, Color.WHITE)
+
+
+# a marking on her coat: an oval with a soft edge, under the same light
+static func _spot(b: ShapeBatch, at: Vector2, rx: float, ry: float, fwd: Vector2, col: Color) -> void:
+	b.polygon(Clay.ellipse_pts(at, Vector2(rx, ry), fwd, 12), Color(col, 0.45))
+	b.polygon(Clay.ellipse_pts(at, Vector2(rx, ry) * 0.82, fwd, 12), col)
