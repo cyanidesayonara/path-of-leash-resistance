@@ -8,7 +8,9 @@
 # Run it from the repo root with Godot in the current directory (or point
 # GODOT=/path/to/godot). On Linux CI without a display it wraps Godot in
 # xvfb-run + Mesa llvmpipe; set NO_XVFB=1 if you already have a display.
-# JOBS controls how many Godot renders run in parallel (default 4).
+# JOBS controls how many Godot renders run in parallel (default 4). One shot
+# may take SHOT_TIMEOUT seconds (default 420): without a GPU, four at once took
+# a chase shot past the two minutes it once had, and one lost shot loses them all.
 #
 # Size budget: the whole folder stays well under 15 MB. The clips are
 # palette-limited and undithered (--colors, --no-dither), and the screenshots
@@ -22,7 +24,9 @@ OUT=site/img
 JOBS="${JOBS:-4}"
 mkdir -p "${OUT}"
 TMP="$(mktemp -d)"
-STAGE="${TMP}/img"
+# STAGE=DIR keeps what is finished there, so a run that fails picks up where it
+# stopped instead of drawing everything again. Use a new one for a new build.
+STAGE="${STAGE:-${TMP}/img}"
 mkdir -p "${STAGE}"
 trap 'rm -rf "${TMP}"' EXIT
 
@@ -75,7 +79,7 @@ shot_worker() {
   mkdir -p "${app}"
   echo "shot ${name}"
   APPDATA="$(native "${app}")" XDG_DATA_HOME="$(native "${app}")" \
-    timeout 120 "${RUN[@]}" "${GODOT}" \
+    timeout "${SHOT_TIMEOUT:-420}" "${RUN[@]}" "${GODOT}" \
     --fixed-fps 60 --rendering-method gl_compatibility --resolution 1280x720 --path . \
     -- --shot --shot-quit --shot-out="$(native "${png}")" --seed=1 "$@" \
     > "${TMP}/${name}.log" 2>&1 || true
@@ -87,6 +91,7 @@ shot_worker() {
 
 shot() {
   local name="$1"
+  [ -s "${STAGE}/shot-${name}.jpg" ] && return 0
   while [ "${#PIDS[@]}" -ge "${JOBS}" ]; do
     wait_one
   done
@@ -99,6 +104,7 @@ shot() {
 clip() {
   local name="$1" scene="$2" fps="$3" width="$4"
   shift 4
+  [ -s "${STAGE}/${name}.gif" ] && return 0
   local dir="${TMP}/frames-${name}"
   local app="${TMP}/app-clip-${name}"
   mkdir -p "${app}"
@@ -118,6 +124,7 @@ clip() {
 play() {
   local name="$1" scene="$2"
   shift 2
+  [ -s "${STAGE}/${name}.webp" ] && return 0
   local dir="${TMP}/frames-${name}"
   local app="${TMP}/app-play-${name}"
   mkdir -p "${app}"
@@ -269,7 +276,7 @@ shot montserrat --level=montserrat --shot-y=-2600 --shot-at=260
 shot montserrat-2 --level=montserrat --shot-y=-2600 --shot-home --shot-sweeper --shot-at=200
 shot montserrat-3 --level=montserrat --at-freedom --shot-at=260
 shot raval --level=raval --shot-y=-2500 --shot-at=260
-shot raval-2 --level=raval --shot-y=-600 --shot-at=260
+shot raval-2 --level=raval --shot-y=-450 --shot-at=120 --hour=dusk
 shot raval-3 --level=raval --at-freedom --shot-at=260
 
 wait_all

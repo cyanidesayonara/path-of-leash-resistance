@@ -68,7 +68,7 @@ jobs:
     # publish nothing new to the site
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.event == 'push' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 100
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
@@ -96,6 +96,9 @@ jobs:
       - name: Render screenshots and clips from the released commit
         if: ${{ github.event_name == 'workflow_run' }}
         continue-on-error: true
+        # well inside the job's own limit: out of time here still deploys, with
+        # the committed images
+        timeout-minutes: 75
         run: |
           set -euo pipefail
           if [ ! -s godot.zip ]; then
