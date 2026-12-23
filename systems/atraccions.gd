@@ -182,6 +182,12 @@ const POST_R := 10.0
 # body's radius plus this, moving at least TOPPLE_SPEED px/s.
 const TOPPLE_REACH := 3.0
 const TOPPLE_SPEED := 30.0
+# A leash hauled taut on a stanchion, with neither end getting anywhere for
+# this long, pulls it over: they are light, and there are eight in a maze.
+const HAUL_S := 1.0
+const HAUL_TAUT := 0.2          # Leash.taut_amount
+const HAUL_BEND := 0.35         # radians round a stanchion, or it is only brushing
+const HAUL_HELD := 20.0         # px/s; slower than this they are held
 const DOG_BODY_R := 14.0
 const HUMAN_BODY_R := 15.0
 # where a fallen stanchion's entry in main.poles goes: out of every rope's reach
@@ -308,6 +314,7 @@ static func tick(m: Node2D, delta: float) -> void:
 		return
 	_tick_flume(m, delta)
 	_tick_queues(m)
+	_tick_haul(m, delta)
 	# a stanchion knocked over on the way out falls as a chase's wreck does
 	# (the home leg's chase ticks them itself)
 	if not m.wrecked.is_empty() and String(m.phase) != "home":
@@ -364,6 +371,44 @@ static func _tick_queues(m: Node2D) -> void:
 						continue
 					topple_queue_post(m, ka if on.distance_to(a) <= on.distance_to(z) else kz, vel, bool(body[2]))
 					return
+
+
+static func _tick_haul(m: Node2D, delta: float) -> void:
+	var lsh: Node2D = m.leash
+	var pair: Vector2 = m.human.global_position + m.dog.global_position
+	var was: Vector2 = m.queue_haul_last
+	was = pair if was.x >= INF else was.lerp(pair, minf(delta / 0.5, 1.0))
+	m.queue_haul_last = was
+	var on := -1
+	if not bool(m.dog.planted) and float(m.vault_t) <= 0.0 and m.human.state != m.human.HState.WHIRL \
+			and pair.distance_to(was) / 0.5 < HAUL_HELD \
+			and lsh.taut_amount(lsh.used_length() / maxf(float(lsh.rest_len), 1.0)) >= HAUL_TAUT:
+		on = _hauled_post(m)
+	m.queue_haul_t = maxf(0.0, float(m.queue_haul_t) + (delta if on >= 0 else -delta))
+	if on < 0 or float(m.queue_haul_t) < HAUL_S:
+		return
+	m.queue_haul_t = HAUL_S * 0.5
+	var at: Vector2 = QUEUE_POSTS[on]
+	topple_queue_post(m, on, (m.human.global_position - at).normalized() + (m.dog.global_position - at).normalized())
+
+
+# The standing stanchion the leash bears on hardest: where it bends most.
+# Not the solver's contacts, which come and go frame to frame. -1 for none.
+static func _hauled_post(m: Node2D) -> int:
+	var pts: Array[Vector2] = m.leash.pts
+	var best := -1
+	var most := HAUL_BEND
+	for k in range(QUEUE_POSTS.size()):
+		if queue_post_down(m, k):
+			continue
+		var bend := 0.0
+		for i in range(1, pts.size() - 1):
+			if pts[i].distance_to(QUEUE_POSTS[k]) < POST_R + 12.0:
+				bend += (pts[i] - pts[i - 1]).angle_to(pts[i + 1] - pts[i])
+		if absf(bend) > most:
+			most = absf(bend)
+			best = k
+	return best
 
 
 static func topple_queue_post(m: Node2D, k: int, dir: Vector2, by_human := false) -> bool:
