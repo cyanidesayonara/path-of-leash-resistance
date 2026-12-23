@@ -1,0 +1,3 @@
+# Dog walkers thread through a gap too narrow for two abreast
+# cost 12
+--headless --path . --script res://tests/test_pair_threads.gd

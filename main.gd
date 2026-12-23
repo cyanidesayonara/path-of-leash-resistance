@@ -12196,6 +12196,13 @@ func tofu_doorstep() -> Vector2:
 	return Arrival.walk_to(self) - Vector2(0.0, TOFU_STEP)
 
 
+# the building's door at the bottom of the walk, where other pairs go in
+func street_door() -> Vector2:
+	if arrival_at.x >= INF:
+		arrival_at = Arrival.fit(self)
+	return Arrival.walk_to(self)
+
+
 func freedom_games_tick(delta: float) -> void:
 	FreedomGames.tick(self, delta)
 

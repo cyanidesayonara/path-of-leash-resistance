@@ -64,6 +64,23 @@ const DOG_DETOUR_OFFSET := 12.0
 const DETOUR_LEAD := 0.7
 # how far to the side of a held-up owner the dog waits
 const DOG_WAIT_SIDE := 24.0
+# No way ahead for the two abreast (the route wants PAIR_CLEARANCE round
+# everything): after this long they stop waiting and thread through in single
+# file, round the bodies themselves, for at least THREAD_S. Waiting on, they
+# stood there for good: every pair out of Montjuïc's gate, at its escalators.
+# Down at the bottom of the walk they go in at the door, as anybody would:
+# walking on, they shuffled along the wall there for the rest of the walk.
+const DOOR_NEAR := 100.0      # this far above it they turn for it
+const DOOR_REACH := 26.0
+const DOOR_FADE := 0.45
+const BLOCKED_PATIENCE := 0.8
+const THREAD_S := 2.0
+const THREAD_PACE := 0.75
+const THREAD_LOOK := 60.0     # how far on they aim
+const THREAD_FLIP := 1.6      # no headway for this long: the other way round, twice as long each time
+const THREAD_BEHIND := 40.0   # the dog comes along behind
+const GAP_STEP := 6.0
+const THREAD_TURNS := [0.0, 0.4, 0.8, 1.2, 1.57, 1.9, 2.3, 2.7]
 const PARK_OWNER_SPEED := 82.0
 const PARK_DOG_SPEED := 110.0
 const PARK_RECALL_SPEED := 150.0
@@ -136,6 +153,7 @@ enum PairState {
 	PARKED,
 	RECALLING,
 	DEPARTING,
+	GOING_IN,
 }
 
 var main: Node2D
@@ -170,6 +188,17 @@ var mercy_hold := false
 var sampled: Array[Vector2] = []
 var route: RefCounted
 var desired_vertical_speed := 0.0
+var blocked_t := 0.0
+var thread_t := 0.0
+var thread_side := 1.0
+var _thread_best := INF       # the least way left to go so far, and since when
+var _thread_still := 0.0
+var _thread_try := THREAD_FLIP
+var door_y := INF              # from here down they make for the door
+var _door_still := 0.0        # no nearer the door for this long
+var _door_best := INF
+var _thread_round := false    # they have looked for the way through what is ahead
+var _thread_x := INF          # and it is here
 var pair_state := PairState.WALKING
 var park_gate_y := -INF
 var park_bounds := Rect2()
@@ -226,6 +255,8 @@ var life_rng := RandomNumberGenerator.new()
 func setup(m: Node2D, mine: Node2D, poles: Array[Vector2], start: Vector2, direction: Vector2) -> void:
 	add_to_group("pairs")
 	main = m
+	if main.has_method("street_door"):
+		door_y = float(main.START_Y) - DOOR_NEAR
 	my_dog = mine
 	vel = direction * randf_range(58.0, 82.0)
 	seed_o = randf() * 10.0
@@ -371,7 +402,7 @@ func get_pair_state() -> PairState:
 
 
 func is_park_lifecycle_active() -> bool:
-	return pair_state != PairState.WALKING
+	return pair_state != PairState.WALKING and pair_state != PairState.GOING_IN
 
 
 func has_park_slot() -> bool:
@@ -413,8 +444,12 @@ func _physics_process(delta: float) -> void:
 			_tick_recalling(delta)
 		PairState.DEPARTING:
 			_tick_departing(delta)
+		PairState.GOING_IN:
+			_tick_going_in(delta)
 		_:
 			_tick_walking(delta, true)
+			if desired_vertical_speed > 0.0 and npc_owner.position.y > door_y and greet_t <= 0.0:
+				pair_state = PairState.GOING_IN
 	if pair_state == PairState.WALKING:
 		if absf(npc_owner.position.y - float(main.cam.position.y)) > 1200.0:
 			queue_free()
@@ -497,6 +532,21 @@ func _tick_walking(delta: float, _allow_arrival: bool) -> void:
 				if bool(result.blocked) or bool(result.formation_transitioning)
 				else before.y + desired_vertical_speed * delta * _owner_pace()
 		)
+		# shut, or open by the plan and yet not a step taken
+		var held := absf(to.y - before.y) + absf(to.x - before.x) < 0.02 and _owner_pace() > 0.5
+		blocked_t = blocked_t + delta if bool(result.blocked) or held else 0.0
+		if blocked_t > BLOCKED_PATIENCE:
+			if thread_t <= 0.0:
+				_thread_best = INF
+				_thread_still = 0.0
+				_thread_try = THREAD_FLIP
+				thread_side = dog_side
+				_thread_round = false
+				_thread_x = INF
+			thread_t = THREAD_S
+		if thread_t > 0.0:
+			thread_t -= delta
+			to = _thread(before, delta)
 		# the route knows the big things; trees and odd furniture it was never
 		# told of (main.route_blockers) they go round as they meet them
 		npc_owner.position = to
@@ -505,7 +555,10 @@ func _tick_walking(delta: float, _allow_arrival: bool) -> void:
 				maxf(before.distance_to(to), absf(desired_vertical_speed) * delta), OWNER_R * 0.8)
 	var detour_side := int(route.get("detour_side")) if route != null else 0
 	var route_blocked := bool(route.get("blocked")) if route != null else false
-	if detour_side != 0:
+	if thread_t > 0.0:
+		var tail := npc_owner.position - Vector2(0.0, signf(desired_vertical_speed) * THREAD_BEHIND)
+		npc_dog.position = npc_dog.position.move_toward(tail, DOG_TROT * delta)
+	elif detour_side != 0:
 		var detour_target := Vector2(
 			float(route.get("detour_target_x")) + detour_side * DOG_DETOUR_OFFSET,
 			npc_owner.position.y + detour_lead
@@ -723,6 +776,27 @@ func _suspend_leash() -> void:
 	leash.visible = false
 	_cancel_tangle()
 	sampled.clear()
+
+
+func _tick_going_in(delta: float) -> void:
+	var door: Vector2 = main.street_door()
+	var before := npc_owner.position
+	if tangled_t <= 0.0:
+		npc_owner.position = Solids.step_to(main, before, door, PARK_OWNER_SPEED * delta, OWNER_R)
+	vel = (npc_owner.position - before) / delta if delta > 0.0 else Vector2.ZERO
+	npc_dog.position = npc_dog.position.move_toward(npc_owner.position + _lead_offset(door - npc_owner.position) * 0.55, DOG_SPEED * delta)
+	_cap_dog_to_owner()
+	_tick_leash(delta)
+	_sync_leash_taut()
+	_sample_rope()
+	# over the step and in; Tibidabo's funicular they board from as near as they get
+	var left := npc_owner.position.distance_to(door)
+	_door_still = _door_still + delta if tangled_t <= 0.0 and left > _door_best - 4.0 else 0.0
+	_door_best = left if _door_still == 0.0 else _door_best
+	if modulate.a < 1.0 or npc_owner.position.distance_to(door) < DOOR_REACH or _door_still > 1.0:
+		modulate.a = move_toward(modulate.a, 0.0, delta / DOOR_FADE)
+		if modulate.a <= 0.0:
+			queue_free()
 
 
 func _tick_departing(delta: float) -> void:
@@ -950,6 +1024,97 @@ func _notification(what: int) -> void:
 	):
 		_cancel_tangle()
 		_release_park_spot()
+
+
+# one step of the owner on their own through what is ahead, round the bodies
+func _thread(from: Vector2, delta: float) -> Vector2:
+	var way_y := signf(desired_vertical_speed)
+	var aim := from + Vector2(0.0, way_y * THREAD_LOOK)
+	# an escalator or a moving walkway is gone beside, never along against it
+	var run: Rect2 = main.conveyor_zone
+	var beside := run.grow_individual(OWNER_R + 6.0, 0.0, OWNER_R + 6.0, 0.0)
+	if run.has_area() and beside.intersects(Rect2(from.x - 1.0, minf(from.y, aim.y), 2.0, THREAD_LOOK)):
+		var left := beside.position.x - 4.0
+		var right := beside.end.x + 4.0
+		# only where there is a side to go down: the Metro's hug the wall
+		var room: Vector2 = main.walk_edges(run.get_center().y)
+		var left_open := left - OWNER_R >= room.x
+		var right_open := right + OWNER_R <= room.y
+		var go_left := absf(from.x - left) < absf(right - from.x)
+		if left_open != right_open:
+			go_left = left_open
+		aim.x = left if go_left else right
+		if not beside.has_point(from):
+			aim.y = from.y
+	var way := (aim - from).normalized()
+	# headway is measured down the walk; none for a while, they try the other side
+	var left_to_go := -from.y * way_y
+	if left_to_go < _thread_best - 6.0:
+		_thread_best = left_to_go
+		_thread_still = 0.0
+		_thread_try = THREAD_FLIP
+		_thread_round = false
+	else:
+		_thread_still += delta
+		if _thread_still > _thread_try:
+			_thread_still = 0.0
+			_thread_try *= 2.0
+			_thread_x = INF
+			thread_side = -thread_side
+	var dist := absf(desired_vertical_speed) * THREAD_PACE * delta
+	var probe := maxf(dist, 4.0)
+	if not _thread_round:
+		if not _thread_open(from, from + way * probe):
+			var ahead: Rect2 = route.call("body_hit", from, from + way * probe)
+			if not ahead.has_area():
+				ahead = Solids.hit(main, from + way * probe, OWNER_R * 0.8)
+			if not ahead.has_area():
+				ahead = Rect2(from + way * probe - Vector2(2.0, 2.0), Vector2(4.0, 4.0))
+			_thread_round = true
+			_thread_x = _gap_x(from.x, ahead)
+			if _thread_x < INF:
+				_thread_try = maxf(THREAD_FLIP, absf(_thread_x - from.x) / maxf(absf(desired_vertical_speed) * THREAD_PACE, 1.0) + 1.5)
+	if _thread_x < INF:
+		var across := _thread_x - from.x
+		if absf(across) < 3.0:
+			_thread_x = INF
+		else:
+			# along the front of it to the way through, leaning back off its posts
+			way = Vector2(signf(across), 0.0)
+			thread_side = -way_y * signf(across)
+	for a: float in THREAD_TURNS:
+		for s: float in ([1.0] if a == 0.0 else [thread_side, -thread_side]):
+			var d := way.rotated(a * s)
+			if _thread_open(from, from + d * probe):
+				return from + d * dist
+	return from
+
+
+# the nearest x at which a body gets past `ahead` and whatever stands beside it
+func _gap_x(from_x: float, ahead: Rect2) -> float:
+	var e: Vector2 = main.walk_edges(ahead.get_center().y)
+	for k in range(1, int((e.y - e.x) / GAP_STEP)):
+		for s: float in [thread_side, -thread_side]:
+			var x := from_x + float(k) * GAP_STEP * s
+			if x < e.x + OWNER_R * 1.5 or x > e.y - OWNER_R * 1.5:
+				continue
+			var shut := false
+			for y: float in [ahead.position.y, ahead.get_center().y, ahead.end.y]:
+				if bool(route.call("in_reach", Vector2(x, y))) or Solids.blocked(main, Vector2(x, y), OWNER_R):
+					shut = true
+					break
+			if not shut:
+				return x
+	return INF
+
+
+func _thread_open(from: Vector2, p: Vector2) -> bool:
+	var e: Vector2 = main.walk_edges(p.y)
+	if (p.x < e.x + OWNER_R and p.x < from.x) or (p.x > e.y - OWNER_R and p.x > from.x):
+		return false
+	if route != null and bool(route.call("enters_body", from, p)):
+		return false
+	return not Solids.blocked(main, p, OWNER_R * 0.8)
 
 
 func _move_dog_lateral_first(from: Vector2, target: Vector2, distance: float) -> Vector2:
