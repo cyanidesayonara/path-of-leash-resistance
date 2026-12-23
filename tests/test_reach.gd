@@ -4,7 +4,9 @@ extends SceneTree
 # ground from the start line. She must not leave the world or walk out over the
 # roofs, everything she is sent to must be somewhere she can reach (a frisbee
 # lay on a roof, finds behind the house fronts), and what a walk says stands
-# there (walk_stands) must stop her.
+# there (walk_stands) must stop her. Your human, who is wider, must have a way
+# from the start to the gate, and no gap on the path that looks like a way
+# through and is too tight for them (they jammed in the fair's turnstiles).
 #
 # Run (a share of the walks, or all of them):
 #   godot --headless --fixed-fps 60 --path . --script res://tests/test_reach.gd -- --share=1/3
@@ -12,6 +14,9 @@ extends SceneTree
 const G := 16.0
 # how far past the house fronts' line she may stand: the wall is 6 px behind it
 const PAST := 26.0
+const HUMAN_R := 15.0
+const TIGHT := 40.0      # a gap narrower than this, and they catch in it
+const SHUT := 14.0       # ...unless it is plainly no gap at all
 
 var checks := 0
 var fails := 0
@@ -63,36 +68,17 @@ func _walk(id: String, m: Node2D) -> void:
 	var bodies: Array[RID] = []
 	for b: Node in m.find_children("*", "CharacterBody2D", true, false):
 		bodies.append((b as CharacterBody2D).get_rid())
-	var sh := CircleShape2D.new()
-	sh.radius = m.dog.collision_radius()
-	var q := PhysicsShapeQueryParameters2D.new()
-	q.shape = sh
-	q.collision_mask = 1
-	q.exclude = bodies
 	var seen := {}
-	var start := Vector2i((m.dog.global_position / G).round())
-	var todo: Array[Vector2i] = [start]
-	seen[start] = true
-	var out := Vector2.INF
-	while not todo.is_empty() and out == Vector2.INF:
-		var c: Vector2i = todo.pop_back()
-		for d: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
-			var n := c + d
-			if seen.has(n):
-				continue
-			var p := Vector2(n) * G
-			if p.x < -420.0 or p.x > 1500.0 or p.y > 700.0 or p.y < -6000.0:
-				out = p
-				break
-			q.transform = Transform2D(0.0, p)
-			if not space.intersect_shape(q, 1).is_empty():
-				seen[n] = false
-				continue
-			# (nor a wall too thin for her circle to touch from either side)
-			if not space.intersect_ray(PhysicsRayQueryParameters2D.create(Vector2(c) * G, p, 1, bodies)).is_empty():
-				continue
-			seen[n] = true
-			todo.append(n)
+	var out := _flood(space, bodies, m.dog.global_position, m.dog.collision_radius(), seen)
+	var his := {}
+	_flood(space, bodies, m.human.global_position, HUMAN_R, his)
+	var north := INF
+	for n: Vector2i in his:
+		if his[n]:
+			north = minf(north, float(n.y) * G)
+	# (the metro's ticket gates open for them)
+	if id != "metro":
+		_check(north < float(m.GATE_Y), "%s: your human has a way to the gate (they get to %.0f)" % [id, north])
 	_check(out == Vector2.INF, "%s: she cannot leave the world (she did at %s)" % [id, out])
 	if m.built:
 		var worst := 0.0
@@ -130,6 +116,7 @@ func _walk(id: String, m: Node2D) -> void:
 		if id == "metro" and (t[1] as Vector2).y < -3900.0:
 			continue
 		_check(_near(seen, t[1], t[2]), "%s: she can get to %s at %s" % [id, t[0], (t[1] as Vector2).round()])
+	_gaps(id, m)
 	for st: Variant in m.walk_stands():
 		var c: Vector2 = (st as Rect2).get_center() if st is Rect2 else Vector2(st.x, st.y)
 		var pq := PhysicsPointQueryParameters2D.new()
@@ -149,3 +136,55 @@ func _near(seen: Dictionary, p: Vector2, reach: float) -> bool:
 			if seen.get(n, false) and (Vector2(n) * G).distance_to(p) <= reach + G * 0.5:
 				return true
 	return false
+
+
+
+func _gaps(id: String, m: Node2D) -> void:
+	var all: Array[Rect2] = []
+	for st: Variant in m.walk_stands():
+		var r: Rect2 = st if st is Rect2 else Rect2(st.x - st.z, st.y - st.z, st.z * 2.0, st.z * 2.0)
+		var e: Vector2 = m.walk_edges(r.get_center().y)
+		if r.get_center().y > float(m.GATE_Y) and r.get_center().x > e.x and r.get_center().x < e.y:
+			all.append(r)
+	for i in range(all.size()):
+		for j in range(i + 1, all.size()):
+			if minf(all[i].end.y, all[j].end.y) <= maxf(all[i].position.y, all[j].position.y):
+				continue
+			var gap := maxf(all[i].position.x, all[j].position.x) - minf(all[i].end.x, all[j].end.x)
+			_check(gap < SHUT or gap >= TIGHT, "%s: your human fits between what stands at %s and %s (%.0f px)" % [
+				id, all[i].get_center().round(), all[j].get_center().round(), gap])
+
+
+# every step of a grid a circle can stand on and get to; where it left the
+# world, or INF
+func _flood(space: PhysicsDirectSpaceState2D, bodies: Array[RID], from: Vector2, radius: float, seen: Dictionary) -> Vector2:
+	var sh := CircleShape2D.new()
+	sh.radius = radius
+	var q := PhysicsShapeQueryParameters2D.new()
+	q.shape = sh
+	q.collision_mask = 1
+	q.exclude = bodies
+	var start := Vector2i((from / G).round())
+	var todo: Array[Vector2i] = [start]
+	seen[start] = true
+	var out := Vector2.INF
+	while not todo.is_empty() and out == Vector2.INF:
+		var c: Vector2i = todo.pop_back()
+		for d: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+			var n := c + d
+			if seen.has(n):
+				continue
+			var p := Vector2(n) * G
+			if p.x < -420.0 or p.x > 1500.0 or p.y > 700.0 or p.y < -6000.0:
+				out = p
+				break
+			q.transform = Transform2D(0.0, p)
+			if not space.intersect_shape(q, 1).is_empty():
+				seen[n] = false
+				continue
+			# (nor a wall too thin for her circle to touch from either side)
+			if not space.intersect_ray(PhysicsRayQueryParameters2D.create(Vector2(c) * G, p, 1, bodies)).is_empty():
+				continue
+			seen[n] = true
+			todo.append(n)
+	return out
