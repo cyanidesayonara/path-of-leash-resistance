@@ -7,3 +7,6 @@
 
 # Terrace chairs topple when run into, hauled into or hauled on by the leash
 --headless --path . --script res://tests/test_chair_topple.gd
+
+# A walk with its own layout has its posts where it draws them
+--headless --path . --script res://tests/test_props_where_drawn.gd

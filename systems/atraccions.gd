@@ -199,9 +199,9 @@ const PARK_LAMPS: Array[Vector2] = [
 	Vector2(470.0, -320.0), Vector2(810.0, -520.0),
 	Vector2(480.0, -1100.0), Vector2(800.0, -1500.0),
 	Vector2(470.0, -1900.0), Vector2(810.0, -2300.0),
-	Vector2(480.0, -2900.0), Vector2(800.0, -3300.0),
-	Vector2(470.0, -3700.0), Vector2(810.0, -4100.0),
-	Vector2(520.0, -4550.0), Vector2(760.0, -4550.0),
+	Vector2(480.0, -2900.0), Vector2(810.0, -3400.0),
+	Vector2(470.0, -3700.0), Vector2(810.0, -4200.0),
+	Vector2(520.0, -4550.0), Vector2(736.0, -4550.0),
 ]
 const JUNGLE_TREES: Array[Vector2] = [
 	Vector2(460.0, -2500.0), Vector2(830.0, -2650.0),
