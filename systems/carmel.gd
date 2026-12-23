@@ -127,10 +127,10 @@ const FENCE_IN := 6.0
 
 # Aleppo pines along the mountain edges
 const PINES: Array[Vector2] = [
-	Vector2(410.0, -620.0), Vector2(870.0, -1180.0),
-	Vector2(400.0, -1640.0), Vector2(880.0, -2150.0),
-	Vector2(410.0, -2650.0), Vector2(880.0, -3050.0),
-	Vector2(880.0, -4200.0),
+	Vector2(424.0, -620.0), Vector2(850.0, -1180.0),
+	Vector2(426.0, -1640.0), Vector2(862.0, -2150.0),
+	Vector2(424.0, -2650.0), Vector2(880.0, -3050.0),
+	Vector2(854.0, -4200.0),
 ]
 
 # Distant skyline landmarks visible in the west Eixample grid (x, y, kind: 0 = temple spires, 1 = tower)

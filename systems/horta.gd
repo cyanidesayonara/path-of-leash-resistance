@@ -173,9 +173,9 @@ static func islands() -> Array[Dictionary]:
 static func garden_trees(m: Node2D) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	for y: float in [-120.0, -460.0]:
-		out.append(_west(m, y, 24.0))
+		out.append(_west(m, y, 32.0))
 	for y: float in [-780.0, -1300.0]:
-		out.append(_east(m, y, 26.0))
+		out.append(_east(m, y, 30.0))
 	# one out on the gravel where the path swings round it
 	out.append(Vector2(560.0, -1060.0))
 	for y: float in [-4240.0, -4560.0]:

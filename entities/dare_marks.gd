@@ -10,6 +10,8 @@ extends Node2D
 # included (a ring under a crown is a ring nobody sees), in two calls (a soft
 # wide pass and a bright thin one).
 
+const Solids := preload("res://systems/solids.gd")
+
 const REACH := 420.0
 const MOST_POLES := 8
 const RING_R := 22.0
@@ -85,6 +87,8 @@ func _poles(at: Vector2, done: Vector2, t: float) -> void:
 		var d := p.distance_squared_to(at)
 		if d > reach_sq:
 			continue
+		if not swingable(main, p):
+			continue
 		if done.x < INF and p.distance_squared_to(done) < 576.0:
 			continue
 		# keep the MOST_POLES nearest, by insertion
@@ -113,6 +117,15 @@ func _poles(at: Vector2, done: Vector2, t: float) -> void:
 			var a1 := spin + TAU * float(s + 1) / RING_SEGS
 			_segs.append(c + Vector2.from_angle(a0) * r)
 			_segs.append(c + Vector2.from_angle(a1) * r)
+
+
+# whether there is room to run round this one: El Mercat's columns are set into
+# the corners of the stalls, and lit up all the same. Asked once a pole a walk.
+static func swingable(m: Node2D, p: Vector2) -> bool:
+	var known: Dictionary = m.swing_room
+	if not known.has(p):
+		known[p] = Solids.can_circle(m, p)
+	return known[p]
 
 
 func _is_tree(i: int, c: Vector2) -> bool:

@@ -5,6 +5,7 @@ extends Node2D
 # since the cable runs over them. Redrawn only while any of it is in view.
 
 const CableCar := preload("res://systems/cable_car.gd")
+const GroundSigns := preload("res://systems/ground_signs.gd")
 
 const CABLE := Color(0.18, 0.18, 0.20, 0.85)
 const PYLON := Color(0.52, 0.54, 0.56)
@@ -78,6 +79,10 @@ func _draw() -> void:
 		b.rect(Rect2(s + Vector2(-34, -20), Vector2(72, 46)), SHADOW)
 		b.rect(Rect2(s + Vector2(-36, -24), Vector2(72, 46)), STATION)
 		b.rect(Rect2(s + Vector2(-40, -28), Vector2(80, 14)), ROOF)
+	# go here: her ticket is good for this one
+	var go := CableCar.open_station(main)
+	if go.x < INF:
+		GroundSigns.here(b, go + Vector2(0, 2), 58.0, AnimClock.msec() / 1000.0)
 	# the two cables, up and down, side by side, on two pylons
 	var off := (hi - lo).normalized().orthogonal() * 8.0
 	for side: float in [-1.0, 1.0]:

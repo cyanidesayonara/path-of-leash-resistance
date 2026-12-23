@@ -975,6 +975,7 @@ const T := {
 	"dare_hint_grind": {"en": "Hold {turbo} and run along the marked ledge to grind it.", "ca": "Mantén {turbo} i corre per la vora marcada per lliscar-hi.", "es": "Mantén {turbo} y corre por el bordillo marcado para deslizarte."},
 	"dare_hint_pole": {"en": "Hold {turbo} and run around a ringed pole or tree.", "ca": "Mantén {turbo} i corre al voltant d'un pal o un arbre amb anella.", "es": "Mantén {turbo} y corre alrededor de un poste o un árbol con aro."},
 	"dare_hint_find": {"en": "Hold {turbo} and find a pole to run round.", "ca": "Mantén {turbo} i busca un pal per voltar-hi.", "es": "Mantén {turbo} y busca un poste para rodearlo."},
+	"dare_hint_any": {"en": "Barks, boops and snatched snacks all count.", "ca": "Els lladrucs, els tocs de nas i els mossos robats també compten.", "es": "Los ladridos, los toques de hocico y los bocados robados también cuentan."},
 
 	# --- the walks: main.gd ---------------------------------------------------------------
 	"w_splash": {"en": "SPLASH!", "ca": "XOF!", "es": "¡CHOF!"},
@@ -2021,7 +2022,10 @@ const T := {
 	"w_visca": {"en": "Visca!", "ca": "Visca!", "es": "¡Viva!"},
 	# --- the walks: systems/cable_car.gd --------------------------------------------------
 	"w_a_teleferic_ticket": {"en": "A TELEFÈRIC TICKET!", "ca": "UN BITLLET DEL TELEFÈRIC!", "es": "¡UN BILLETE DEL TELEFÈRIC!"},
-	"w_the_cable_car_is_up_the_path": {"en": "The cable car is up the path.", "ca": "El telefèric és camí amunt.", "es": "El teleférico está camino arriba."},
+	"w_the_cable_car_is_up_the_path": {"en": "The hut is up ahead, on the left.", "ca": "La caseta és més amunt, a l'esquerra.", "es": "La caseta está más arriba, a la izquierda."},
+	"cable_go_up": {"en": "YOU HAVE A TICKET! GO TO THE TELEFÈRIC HUT", "ca": "TENS UN BITLLET! VES A LA CASETA DEL TELEFÈRIC", "es": "¡TIENES UN BILLETE! VE A LA CASETA DEL TELEFÈRIC"},
+	"cable_go_down": {"en": "THE TICKET IS A RETURN! GO TO THE TELEFÈRIC HUT", "ca": "EL BITLLET ÉS D'ANADA I TORNADA! VES A LA CASETA", "es": "¡EL BILLETE ES DE IDA Y VUELTA! VE A LA CASETA"},
+	"cable_no_ticket": {"en": "No ticket, no ride.", "ca": "Sense bitllet no s'hi puja.", "es": "Sin billete no se sube."},
 	"w_all_aboard": {"en": "ALL ABOARD!", "ca": "TOTHOM A BORD!", "es": "¡TODOS A BORDO!"},
 	"w_what_a_view_5": {"en": "what a view! +5", "ca": "quina vista! +5", "es": "¡qué vistas! +5"},
 	# --- the walks: systems/carmel.gd -----------------------------------------------------

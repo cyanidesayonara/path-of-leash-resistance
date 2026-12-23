@@ -304,6 +304,9 @@ static func street_terraces() -> Array:
 
 # --- build -------------------------------------------------------------------------
 
+const LAMP_OUT := 38.0        # off the wall, with room behind to run round
+
+
 static func build(m: Node2D) -> Array:
 	m.gate_text = "PLAÇA DEL SORTIDOR"
 	m.gate_l = CX - 190.0
@@ -341,7 +344,7 @@ static func build(m: Node2D) -> Array:
 	var side := -1.0
 	var y := 60.0
 	while y > GATE + 220.0:
-		var spot := Vector2(wall_x(y, side) - side * 24.0, y)
+		var spot := Vector2(wall_x(y, side) - side * LAMP_OUT, y)
 		if _clear_of_bars(spot, 120.0) and not in_xing(y, 60.0) and not in_placeta(spot):
 			m.poles.append(spot)
 		side = -side

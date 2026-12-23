@@ -2,7 +2,7 @@ class_name Montjuic
 extends RefCounted
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["build_layer", "draw_bollard", "draw_conveyor", "draw_edge_layer", "draw_freedom", "draw_ground", "draw_live", "draw_threshold", "grass_blocked", "is_lamp", "surface", "tick", "tree_kind"]
+const HOOKS := ["build_layer", "draw_bollard", "draw_conveyor", "draw_edge_layer", "draw_freedom", "draw_ground", "draw_live", "draw_threshold", "grass_blocked", "idle_status", "is_lamp", "surface", "tick", "tree_kind"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -1243,6 +1243,10 @@ static func surface(m: Node2D, p: Vector2) -> int:
 	if absf(p.y - TRAIN_Y) < 26.0:
 		return Surfaces.S.PAVEMENT
 	return Surfaces.paved_past_gate(m, p, m.trees, ESPLANADE_EARTH_R)
+
+
+static func idle_status(m: Node2D) -> String:
+	return CableCar.status(m)
 
 
 # no grass on the cactus bed (or its path entry), round the fountain, on the

@@ -379,6 +379,8 @@ func tick(delta: float) -> void:
 	var answering_nature := Input.is_action_pressed("pee") and not auto
 	# turbo: burn the zoomies for a burst of speed while energy lasts
 	turbo_active = energy > 0.0 and input_active and (auto or Input.is_action_pressed("turbo"))
+	if main != null and main.get("tug") != null:
+		turbo_active = false     # nothing to run at: she is backing up on a rope
 	if turbo_active and not free_turbo:
 		energy = maxf(0.0, energy - 0.28 * delta)
 	var b_spd := base_speed()
