@@ -558,10 +558,6 @@ static func _draw_platforms(m: Node2D, b: ShapeBatch, tr: Rect2, vt: float, vb: 
 		var label := str(idx + 1)
 		_coach_badge(m, b, tr.position.x - 42.0, cy, label)
 		_coach_badge(m, b, tr.end.x + 28.0, cy, label)
-	# platform shelter benches tucked near the outer walls (clear of the owner's walk line)
-	for bp: Vector2 in PLAT_BENCH_POS:
-		if bp.y > vt - 50.0 and bp.y < vb + 50.0:
-			draw_bench(m, b, bp)
 	# a few calm waiting passengers on Platform 1 and 2
 	for wp: Array in WAIT_PASSENGERS:
 		var p: Vector2 = wp[0]

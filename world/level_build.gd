@@ -119,7 +119,29 @@ static func add_rope_rect(m: Node2D, r: Rect2, soft := true) -> void:
 # How far a walk's fountains reach, as drawn: what bodies, the leash and
 # walkers all go round, and how near she has to stand to drink.
 static func fountain_radius(m: Node2D) -> float:
-	return GOTIC_BASIN_R if m.lvl == "oldtown" else m.FOUNTAIN_RADIUS
+	match String(m.lvl):
+		"oldtown":
+			return GOTIC_BASIN_R
+		"atraccions":
+			return Atraccions.FOUNTAIN_R
+	return m.FOUNTAIN_RADIUS
+
+
+# El Bosc's fountain is only where she drinks, on the bank of its stream:
+# nothing is drawn there, so nothing stands there.
+static func stands_a_fountain(m: Node2D) -> bool:
+	return m.lvl != "trail"
+
+
+# A marking spot that is the corner of something already solid (a medicine
+# cabinet, a terrace, El Mamut's plinth) has no bollard drawn, so no body.
+static func mark_on_solid(m: Node2D, hp: Vector2, solid: Array) -> bool:
+	if not m.lvl in ["vet", "reial", "ciutadella"]:
+		return false
+	for s: Array in solid:
+		if (s[1] as Rect2).grow(m.HYDRANT_RADIUS + 1.0).has_point(hp):
+			return true
+	return false
 
 
 # The leash goes round what is solid. The rope keeps its own list of obstacles
@@ -978,6 +1000,8 @@ static func estacio(m: Node2D) -> void:
 	m.conveyor_zone = ESTACIO_WALKWAY
 	m.conveyor_dir = Vector2(0, -1)
 	m.benches = Array([Vector2(336, -1700), Vector2(944, -1700), Vector2(336, -2400), Vector2(944, -2400)], TYPE_VECTOR2, &"", null)
+	# and the platforms' own, tucked near the outer walls
+	m.benches.append_array(Estacio.PLAT_BENCH_POS)
 	m.bins = Array([Vector2(m.sw_l + 30, -800), Vector2(m.sw_r - 30, -1910), Vector2(m.sw_l + 30, -4000)], TYPE_VECTOR2, &"", null)
 	# rows of nested trolleys, where a street has parked vans
 	m.vans = Array([Vector2(360, -1320), Vector2(920, -2750)], TYPE_VECTOR2, &"", null)
@@ -2775,8 +2799,9 @@ static func build_level_data(m: Node2D) -> void:
 		add_rope_rect(m, Rect2(bn - m.BENCH_BODY_SIZE * 0.5, m.BENCH_BODY_SIZE))
 	for tb: Rect2 in tutorial_benches(m):
 		add_rope_rect(m, tb)
-	for f: Vector2 in m.fountains:
-		add_rope_point(m, f, fountain_radius(m) + 2.0)
+	if stands_a_fountain(m):
+		for f: Vector2 in m.fountains:
+			add_rope_point(m, f, fountain_radius(m) + 2.0)
 	if m.lvl == "carmel":
 		# El Carmel's cannon parapets, at their own radius, and furniture to the
 		# rope: wider than a whirl's reach, so a wrap on one must be able to let
@@ -4250,7 +4275,7 @@ static func build_bypasser_blockers(m: Node2D) -> void:
 			"center": m.hydrants[i].pos,
 			"radius": m.HYDRANT_RADIUS,
 		})
-	for i in range(m.fountains.size()):
+	for i in range(m.fountains.size() if stands_a_fountain(m) else 0):
 		m.bypasser_blockers.append({
 			"id": "fountain_%d" % i,
 			"center": m.fountains[i],
@@ -4651,9 +4676,12 @@ static func build_walls(m: Node2D) -> void:
 	# (`const FLAT_HYDRANTS := true`): Els Àngels' are skateboards on the stone.
 	var consts: Dictionary = m.walk_mod.get_script_constant_map() if m.walk_mod != null else {}
 	var flat_spots := bool(consts.get("FLAT_HYDRANTS", false))
+	var solid := level_solid_rects(m)
 	for hi in range(m.hydrants.size()):
 		if flat_spots:
 			break
+		if mark_on_solid(m, m.hydrants[hi].pos, solid):
+			continue
 		var hb := StaticBody2D.new()
 		hb.collision_layer = 1
 		hb.position = m.hydrants[hi].pos
@@ -4827,8 +4855,9 @@ static func build_walls(m: Node2D) -> void:
 	# top-down seat used by drawing, routing and rope geometry.
 	for bn: Vector2 in m.benches:
 		add_rect_body(m, bn, m.BENCH_BODY_SIZE)
-	for f: Vector2 in m.fountains:
-		add_circle_body(m, f, fountain_radius(m))
+	if stands_a_fountain(m):
+		for f: Vector2 in m.fountains:
+			add_circle_body(m, f, fountain_radius(m))
 	# vans and stalls are solid rectangles: no walking over the van roof
 	for v in m.vans:
 		add_rect_body(m, v, m.VAN_BODY_SIZE)

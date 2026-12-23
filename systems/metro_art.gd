@@ -193,6 +193,7 @@ static func _ground(m: Node2D, wc: ShapeBatch, lo: float, hi: float) -> void:
 				_platform(wc, x0, x1, c.x, c.y, PARAIGUES)
 			"plat_b":
 				_platform(wc, x0, x1, c.x, c.y, SANT_GOS)
+				_vending(wc, c.x, c.y)
 			"car":
 				_car_inside(wc, c.x, c.y)
 		# the strip lamps along the walls wash the floor beside them
@@ -511,6 +512,28 @@ static func _platform(wc: ShapeBatch, x0: float, x1: float, lo: float, hi: float
 		dy += 8.0
 	wc.rect(Rect2(x1 - 16.0, lo, 16.0, hi - lo), COPING)
 	wc.rect(Rect2(x1 - 3.0, lo, 3.0, hi - lo), Color(0.56, 0.55, 0.52))
+
+
+# the snack machine by the far platform's wall: its lit glass front onto the
+# platform, the rows of crisps and cans behind it, the slot to pay at
+static func _vending(wc: ShapeBatch, lo: float, hi: float) -> void:
+	var r := M.VENDING
+	if r.end.y < lo or r.position.y > hi:
+		return
+	wc.rect(Rect2(r.position + Shade.light * 8.0, r.size), SHADOW)
+	wc.rect(r, Color(0.42, 0.10, 0.14))
+	wc.rect(r.grow(-2.0), Color(0.74, 0.18, 0.22))
+	wc.rect(Rect2(r.position.x + 2.0, r.position.y + 2.0, r.size.x - 4.0, 3.0), Color(0.90, 0.40, 0.40))
+	var glass := Rect2(r.end.x - 24.0, r.position.y + 7.0, 20.0, 34.0)
+	wc.rect(glass, Color(0.10, 0.14, 0.18))
+	wc.rect(glass.grow(-1.5), Color(0.80, 0.90, 0.94))
+	var goods := [Color(0.96, 0.76, 0.20), Color(0.20, 0.56, 0.42), Color(0.86, 0.26, 0.24), Color(0.24, 0.42, 0.74)]
+	for i in range(4):
+		for j in range(3):
+			wc.rect(Rect2(glass.position.x + 3.0 + float(j) * 5.0, glass.position.y + 3.5 + float(i) * 7.6, 3.6, 5.0), goods[(i * 2 + j) % 4])
+	wc.rect(Rect2(r.end.x - 22.0, r.end.y - 14.0, 16.0, 6.0), Color(0.10, 0.10, 0.11))
+	wc.rect(Rect2(r.position.x + 6.0, r.position.y + 12.0, 7.0, 10.0), Color(0.14, 0.15, 0.17))
+	wc.rect(Rect2(r.position.x + 7.5, r.position.y + 13.5, 4.0, 3.0), Color(0.50, 0.90, 0.60))
 
 
 static func _car_inside(wc: ShapeBatch, lo: float, hi: float) -> void:

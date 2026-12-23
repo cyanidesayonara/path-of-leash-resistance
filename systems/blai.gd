@@ -1410,7 +1410,8 @@ static func draw_table(m: Node2D, wc: ShapeBatch, tb: Vector2) -> void:
 static func draw_performer(m: Node2D, wc: ShapeBatch, pf: Vector2, idx: int) -> void:
 	if idx >= m.blai_standers.size():
 		return
-	if pf.y < m.view_lo(60.0) or pf.y > m.view_hi(60.0):
+	# the margin is from the middle of the screen: half its height and more
+	if pf.y < m.view_lo(500.0) or pf.y > m.view_hi(500.0):
 		return
 	var s: Dictionary = m.blai_standers[idx]
 	var f: Vector2 = s.face
