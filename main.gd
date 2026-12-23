@@ -4269,10 +4269,10 @@ func _draw_rambla(vt: float, vb: float) -> void:
 			if not busted:
 				# the man with the cups, a hand on the nearest two, and his shills
 				var slide := sin(tt2 * 6.0) * 6.0
-				NpcFigure.person(b, sg + Vector2(0, -30), Vector2.DOWN, 6, -1.0, {"top": Color(0.34, 0.29, 0.25), "skin": Color(0.72, 0.56, 0.42),
+				NpcFigure.person(b, sg + SHELL_MAN, Vector2.DOWN, 6, -1.0, {"top": Color(0.34, 0.29, 0.25), "skin": Color(0.72, 0.56, 0.42),
 					"headwear": "cap", "headwear_col": Color(0.24, 0.25, 0.28), "hands": [sg + Vector2(-13.0 + slide, -7.0), sg + Vector2(13.0 - slide, -7.0)]})
 				for k in range(4):
-					var on := sg + Vector2.from_angle(PI * 0.12 + float(k) * PI * 0.253) * 38.0
+					var on := shill_at(sg, k)
 					NpcFigure.person(b, on, sg - on, 30 + k * 7, -1.0, {"arms": NpcFigure.Arms.BEHIND if k % 2 == 0 else NpcFigure.Arms.READY, "size": 0.94,
 						"top": [Color(0.55, 0.40, 0.60), Color(0.35, 0.55, 0.45), Color(0.70, 0.50, 0.30), Color(0.40, 0.45, 0.60)][k]})
 	# the human statues: a box, and a figure painted all one metal colour
@@ -7431,12 +7431,25 @@ func _part_bodies() -> void:
 
 
 # The people of a walk's live events move, so they are no bodies in the ground;
-# she ran straight through them all the same. The same soft push, hers alone:
-# your human walking into them is the event. Well inside a boop's reach.
+# she ran straight through them all the same. The same soft push: hers alone
+# for an event's people, because your human walking into them is the event. Well inside a boop's reach.
 const PERSON_REACH := 20.0
 
 func _part_from_people() -> void:
-	if dog.planted or detour_active:
+	if detour_active:
+		return
+	# and your human eases past whoever simply stands about on the walk
+	if walk_mod != null and walk_mod.has_method("people_about") and not human.is_whirling():
+		for p: Vector2 in walk_mod.people_about(self):
+			var gap: Vector2 = human.global_position - p
+			var dist := gap.length()
+			if dist < PERSON_REACH and dist > 0.01:
+				var n := gap / dist
+				var side := n.orthogonal()
+				if side.dot(human.walk_intent) < 0.0:
+					side = -side
+				_nudge(human, (n + side) * (PERSON_REACH - dist) * BODY_PART_RATE)
+	if dog.planted:
 		return
 	var at: Vector2 = dog.global_position
 	for p: Vector2 in event_people():
@@ -7466,7 +7479,26 @@ func event_people() -> Array[Vector2]:
 		out.append(lost_scarf.at)
 	for w: Variant in blai_waiters:
 		out.append(w.pos)
+	if churro_cart != null and churro_cart.sky_ok:
+		out.append(ChurroCart.VENDOR_POS)
+	# La Rambla: the sellers beside their blankets, and the shell game's crew
+	for bl: Dictionary in blankets:
+		out.append(seller_at(bl))
+	if not shell_game.is_empty() and not bool(shell_game["done"]):
+		var sg: Vector2 = shell_game["pos"]
+		out.append(sg + SHELL_MAN)
+		for k in range(4):
+			out.append(shill_at(sg, k))
+	if walk_mod != null and walk_mod.has_method("people_about"):
+		out.append_array(walk_mod.people_about(self))
 	return out
+
+
+# the shell game's crew round its box: the man with the cups, and his shills
+const SHELL_MAN := Vector2(0.0, -30.0)
+
+func shill_at(sg: Vector2, k: int) -> Vector2:
+	return sg + Vector2.from_angle(PI * 0.12 + float(k) * PI * 0.253) * 38.0
 
 
 # moves a body by `by`, sliding once along whatever it meets; returns how much

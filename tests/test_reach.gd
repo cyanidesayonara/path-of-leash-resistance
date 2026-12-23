@@ -18,6 +18,7 @@ const HUMAN_R := 15.0
 const TIGHT := 40.0      # a gap narrower than this, and they catch in it
 const SHUT := 14.0       # ...unless it is plainly no gap at all
 
+var _seed := 0
 var checks := 0
 var fails := 0
 
@@ -41,6 +42,8 @@ func _run() -> void:
 			share = [int(a.substr(8).get_slice("/", 0)), int(a.substr(8).get_slice("/", 1))]
 		elif a.begins_with("--walk="):
 			only = a.substr(7)
+		elif a.begins_with("--seed="):
+			_seed = int(a.substr(7))
 	var game: Node = root.get_node("Game")
 	game.persist = false
 	root.get_node("Sfx").muted = true
@@ -49,6 +52,8 @@ func _run() -> void:
 		i += 1
 		if id == "tutorial" or (only != "" and id != only) or i % int(share[1]) != int(share[0]) % int(share[1]):
 			continue
+		# the same walk every run; --seed=N looks at another
+		seed(hash(id) + _seed)
 		game.level_id = id
 		var m: Node2D = load("res://main.tscn").instantiate()
 		root.add_child(m)

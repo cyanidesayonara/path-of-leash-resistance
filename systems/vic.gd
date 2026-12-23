@@ -24,7 +24,7 @@ extends RefCounted
 # No chase, no boss.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "night_fronts", "night_lights", "on_bark", "surface", "tick", "tree_kind", "stands"]
+const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "night_fronts", "night_lights", "on_bark", "surface", "tick", "tree_kind", "stands", "people_about"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -2600,18 +2600,36 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 		m._freedom_sign(c, r, I18n.t("w_the_riverside_meadow_off_leash"))
 
 
-# the people who stand still: the customers at the stalls while the market is
-# open, and the neighbours of _draw_people
-static func stands(_m: Node2D) -> Array:
-	var at: Array = []
+# the customers at the stalls while the market is open. No bodies: standing
+# just off the stalls all down the aisle they were a maze, and the leash
+# caught on every one
+static func people_about(_m: Node2D) -> Array[Vector2]:
+	var out: Array[Vector2] = []
 	if Outdoors.shops_open(Game.weather, Game.hour):
 		for i in range(STALLS.size()):
 			var c := _customer(i)
-			at.append(c)
+			out.append(c)
 			if i % 3 != 2:
-				at.append(c + Vector2(3.0 if STALLS[i].x < CX else -3.0, 26.0))
+				out.append(c + Vector2(3.0 if STALLS[i].x < CX else -3.0, 26.0))
+	return out
+
+
+# the neighbours of _draw_people who stand still, and the cafés' tables
+static func stands(_m: Node2D) -> Array:
+	var at: Array = []
+	var out: Array = []
 	if Game.hour != "night":
 		at.append(Vector2(_edge_x(-180.0, 1.0) - 14.0, -180.0))
 		at.append(Vector2(_edge_x(-2460.0, -1.0) + 22.0, -2460.0))
 		at.append(Vector2(CX + BRIDGE_HALF - 12.0, -3830.0))
-	return NpcFigure.bodies(at)
+	out.append_array(NpcFigure.bodies(at))
+	# the cafés' tables under the porticoes, each with its two chairs
+	var ty := -990.0
+	while ty > MARKET_END:
+		for side: float in SIDES:
+			if _hi(int(absf(ty)) + (0 if side < 0.0 else 7)) % 3 != 0:
+				var tx := _edge_x(ty, side) - side * 25.0
+				for dy: float in [-34.0, 34.0]:
+					out.append(Rect2(tx - 8.0, ty + dy - 17.0, 16.0, 34.0))
+		ty -= 180.0
+	return out

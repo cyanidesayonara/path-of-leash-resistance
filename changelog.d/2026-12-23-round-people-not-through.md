@@ -2,11 +2,13 @@
 
 - She walked straight through people on about half the walks: the queues,
   families and picnics at Les Atraccions, the bidders and browsers at Els
-  Encants, the customers on Vic's market, the skaters sitting at the MACBA,
+  Encants, the skaters sitting at the MACBA,
   the waiters on the Rambla del Poblenou and more. Whoever stands in one
   place is solid now, and your human and the passers-by go round them.
 - Live event people (the florist, the bird watcher, the waiter and the rest)
-  push her aside gently instead of letting her through. A boop still reaches.
+  push her aside gently instead of letting her through, as do the customers in
+  Vic's market, La Rambla's sellers and the metro's passengers. A boop still
+  reaches.
 - Strollers who walked through her and your human step aside for them, and go
   round kiosks, columns and people instead of through (eight walks).
 - The dare-giver was missing from the list of solid things every passer-by

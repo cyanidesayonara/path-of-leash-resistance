@@ -23,7 +23,7 @@ extends RefCounted
 const OVERHEAD_FOLLOWS_CAMERA := true
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["cam_lean", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "hush_banner", "idle_status", "is_lamp", "keep_out", "night_fronts", "night_lights", "on_bark", "surface", "tick", "tree_kind", "urgent_status", "stands"]
+const HOOKS := ["cam_lean", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "hush_banner", "idle_status", "is_lamp", "keep_out", "night_fronts", "night_lights", "on_bark", "surface", "tick", "tree_kind", "urgent_status", "stands", "people_about"]
 
 const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -996,3 +996,11 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 # does not stay for the fight
 static func stands(_m: Node2D) -> Array:
 	return NpcFigure.bodies([FOLK[0][0], FOLK[1][0], FOLK[2][0]])
+
+
+# the tourist at the kissing steps, until the fight
+static func people_about(m: Node2D) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if m.lleona == null or not m.lleona.in_fight():
+		out.append(FOLK[3][0])
+	return out

@@ -35,6 +35,7 @@ const Things := preload("res://entities/things.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 
 const CART_POS := Vector2(735.0, -4180.0)
+const VENDOR_POS := CART_POS + Vector2(-2.0, -28.0)
 const CART_SIZE := Vector2(48.0, 32.0)
 const TRIGGER_Y := -3960.0
 const CHURRO_DROP_POS := Vector2(695.0, -4168.0)
@@ -160,7 +161,7 @@ func draw(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 	wc.rect(Rect2(r.position + Shade.light * 8.0, r.size), sh)
 
 	# the churrero behind the cart, working the oil with a pair of tongs
-	var vp := Vector2(cp.x - 2.0, cp.y - 28.0)
+	var vp := VENDOR_POS
 	var stir := sin(t * 4.0) * 3.0 if state == State.ACTIVE else 0.0
 	NpcFigure.person(wc, vp, Vector2.DOWN, 16, -1.0, {"top": Color(0.90, 0.88, 0.84), "apron": VENDOR_APRON, "skin": VENDOR_SKIN,
 		"headwear": "beret", "headwear_col": VENDOR_CAP, "hands": [vp + Vector2(-9.0 + stir, 13.0), vp + Vector2(9.0, 11.0)]})

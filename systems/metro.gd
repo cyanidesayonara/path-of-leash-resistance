@@ -29,7 +29,7 @@ extends RefCounted
 # the wet footprints tracked into the hall.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bench", "draw_bin", "draw_bollard", "draw_column", "draw_conveyor", "draw_cross_section", "draw_edge_layer", "draw_live", "draw_overhead", "idle_status", "is_lamp", "night_fronts", "on_bark", "surface", "tick", "tree_kind"]
+const HOOKS := ["draw_bench", "draw_bin", "draw_bollard", "draw_column", "draw_conveyor", "draw_cross_section", "draw_edge_layer", "draw_live", "draw_overhead", "idle_status", "is_lamp", "night_fronts", "on_bark", "surface", "tick", "tree_kind", "people_about"]
 
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -119,6 +119,8 @@ const BAL_B := Rect2(574.0, -4690.0, 16.0, 230.0)
 const ESC_B := Rect2(440.0, -4686.0, 134.0, 222.0)
 
 # --- the busker, the platforms ------------------------------------------------
+# out of the rain by the stairs, shaking out their umbrellas
+const SHAKER_AT: Array[Vector2] = [Vector2(430.0, -860.0), Vector2(852.0, -872.0)]
 const BUSKER := Vector2(836.0, -2320.0)
 const BUSKER_R := Rect2(822.0, -2334.0, 28.0, 28.0)
 const BUSKER_BARK_R := 130.0
@@ -1138,3 +1140,15 @@ static func draw_bin(m: Node2D, wc: ShapeBatch, p: Vector2) -> void:
 
 static func draw_bollard(m: Node2D, wc: ShapeBatch, h) -> void:
 	_art().draw_bollard(m, wc, h)
+
+
+# the passengers, and the two shaking out their umbrellas by the stairs
+static func people_about(m: Node2D) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var st: State = m.metro
+	if st != null:
+		for p: Dictionary in st.people:
+			out.append(p.p)
+	if Outdoors.umbrella_shakers(Game.weather, Game.hour):
+		out.append_array(SHAKER_AT)
+	return out
