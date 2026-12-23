@@ -190,9 +190,9 @@
         "plant": 1.9,
         "speed": 0.84
       },
-      "trait": "Plants hard, slow",
-      "trait_ca": "Es planta fort, lent",
-      "trait_es": "Se planta fuerte, lento"
+      "trait": "Plants hard, barges through",
+      "trait_ca": "Es planta fort, ho tomba tot",
+      "trait_es": "Se planta fuerte, lo tumba todo"
     },
     {
       "accel_mult": 1.05,
@@ -1091,7 +1091,7 @@
       "clock_target": 165,
       "clock_text": "2:45",
       "freedom_kind": "clearing",
-      "gate_text": "EL PRAT",
+      "gate_text": "PARC FLUVIAL",
       "gloss": "The river park that floods",
       "gloss_ca": "El parc fluvial que s'inunda",
       "gloss_es": "El parque fluvial que se inunda",
@@ -7261,9 +7261,9 @@
         "fur": "#242124",
         "id": "millie",
         "mark": "#9e9994",
-        "name": "Millie (black)",
-        "name_ca": "Millie (negre)",
-        "name_es": "Millie (negro)"
+        "name": "Own coat",
+        "name_ca": "Pelatge propi",
+        "name_es": "Pelaje propio"
       },
       {
         "cost": 90,

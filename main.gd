@@ -2808,6 +2808,9 @@ func _plane_trunk(b: Object, p: Vector2) -> void:
 	b.circle(p + Vector2(0.8, 2.4), 1.6, PLANE_BARK[0])
 
 
+const ROOT_STEPS := 5
+
+
 # El Bosc's ground: packed dark earth on the trail, leaf litter either side
 const TRAIL_DIRT := Color(0.50, 0.41, 0.29)
 const TRAIL_FLOOR := Color(0.25, 0.31, 0.19)
@@ -2816,22 +2819,44 @@ const TRAIL_LITTER: Array = [
 ]
 
 
+# one root: thick at the trunk, bending as it goes and tapering into the earth
+func _tree_root(b: ShapeBatch, p: Vector2, dir: Vector2, length: float, bend: float) -> void:
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	var spine := PackedVector2Array()
+	for k in range(ROOT_STEPS + 1):
+		var f := float(k) / float(ROOT_STEPS)
+		var d := dir.rotated(bend * f)
+		var at := p + d * length * f
+		var half := lerpf(4.2, 0.5, f)
+		left.append(at + d.orthogonal() * half)
+		right.append(at - d.orthogonal() * half)
+		spine.append(at + Vector2(-0.8, -0.8))
+	right.reverse()
+	left.append_array(right)
+	b.polygon(left, Color(0.33, 0.25, 0.16))
+	for k in range(ROOT_STEPS - 1):
+		b.line(spine[k], spine[k + 1], Color(0.44, 0.35, 0.23, 1.0 - 0.7 * float(k) / float(ROOT_STEPS)), 1.4)
+
+
 # what of a forest tree lies on the ground: roots out across the trail from a
 # trunk at its edge, and the crown's shadow
 func _forest_ground(c: Object, p: Vector2, i: int) -> void:
+	# only along the trail: past the gate there is no trail edge to run out over,
+	# and on open grass they were sticks poking out from under the crown
 	var e := walk_edges(p.y)
 	var edge_side := 0.0
-	if p.x < e.x + 50.0:
+	if p.y > GATE_Y and p.x < e.x + 50.0:
 		edge_side = 1.0
-	elif p.x > e.y - 50.0:
+	elif p.y > GATE_Y and p.x > e.y - 50.0:
 		edge_side = -1.0
 	if edge_side != 0.0:
+		var b := ShapeBatch.new()
 		for ri in range(3):
 			var a := (float(ri) - 1.0) * 0.55 + (0.2 if i % 2 == 0 else -0.2)
-			var d := Vector2(edge_side, 0.0).rotated(a)
-			var tip := p + d * (34.0 + float((i + ri) % 3) * 12.0)
-			c.draw_line(p, tip, Color(0.33, 0.25, 0.16), 4.0 - float(ri % 2))
-			c.draw_line(p + Vector2(0, -1), tip + Vector2(0, -1), Color(0.44, 0.35, 0.23), 1.2)
+			var bend := 0.5 if (i + ri) % 2 == 0 else -0.5
+			_tree_root(b, p, Vector2(edge_side, 0.0).rotated(a), 38.0 + float((i + ri) % 3) * 12.0, bend)
+		b.flush(c)
 	if i % 3 == 1:
 		_broadleaf_ground(c, p, 0.85)   # holm oak
 		return

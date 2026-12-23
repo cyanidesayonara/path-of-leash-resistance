@@ -556,7 +556,8 @@ const BESOS_LAMP_OUT := 44.0
 static func besos(m: Node2D, hyd_list: Array, keb_list: Array) -> void:
 	# A paved path against the flood wall, grass toward the river, lamps
 	# where a street would have hydrants. No traffic: the lane is for people.
-	m.gate_text = "EL PRAT"
+	# not "El Prat", the meadow: that is a town by the city's other river
+	m.gate_text = "PARC FLUVIAL"
 	if not m.tutorial_mode:
 		m.ornitoleg = Ornitoleg.new()
 	m.lane_ys = Array([], TYPE_FLOAT, &"", null)

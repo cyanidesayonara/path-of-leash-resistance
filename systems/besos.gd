@@ -743,7 +743,7 @@ static func draw_clearing(m: Node2D, c: Object, r: Rect2) -> void:
 	b.flush(c)
 	m._worn_patch(c, r.get_center(), 170.0, Color(0.40, 0.36, 0.26, 0.55))
 	m._draw_freedom_benches(c, r, Color(0.42, 0.33, 0.22))
-	m._freedom_sign(c, r, m.gate_text, I18n.t("w_the_clearing_off_leash"))
+	m._freedom_sign(c, r, m.gate_text, I18n.t("w_the_river_park_off_leash"))
 
 
 # Threshold where the concrete river path wears into the meadow clearing

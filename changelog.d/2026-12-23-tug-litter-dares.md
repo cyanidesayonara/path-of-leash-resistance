@@ -21,3 +21,8 @@
   of Aigües, Horta and El Carmel stand far enough off the wall to swing round.
 - The far fence of every off-leash space stops her where it is drawn, 30 px
   sooner, and the name board hangs clear of her nose.
+- El Besòs's off-leash space is the Parc Fluvial, which is what the park there
+  is called. El Prat is a town on the city's other river.
+- Forest trees no longer have straight brown sticks poking out from under them
+  on open grass. They were roots, which now grow only along a trail's edge,
+  bent and tapering.
