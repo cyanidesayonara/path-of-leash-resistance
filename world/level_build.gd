@@ -13,8 +13,6 @@ extends RefCounted
 # field would reject it.
 
 
-
-
 # Per walk: [left strip, width, right strip, width]. Walks not listed (the
 # park, the trail, the seafront) have no building line. See main.frontage.
 const Surfaces := preload("res://world/surfaces.gd")
@@ -1840,6 +1838,9 @@ static func thin_grove(m: Node2D) -> void:
 	var stood: Array[Rect2] = []
 	for st: Variant in m.walk_stands():
 		stood.append((st as Rect2 if st is Rect2 else Rect2(st.x - st.z, st.y - st.z, st.z * 2.0, st.z * 2.0)).grow(28.0))
+	# and what is laid in the yard's floor and is not to have a tree on it
+	for r: Rect2 in m.laid_in_yard():
+		stood.append(r.grow(24.0))
 	for t: Vector2 in m.trees:
 		var ok: bool = int(m.surface_at(t)) != Surfaces.S.WATER
 		for r: Rect2 in stood:
@@ -3507,8 +3508,8 @@ const FREEDOM_PROPS := {
 	"rain": [
 		[Vector2(242.0, -530.0), "dig"], [Vector2(648.0, -280.0), "dig"], [Vector2(1044.0, -302.0), "dig"],
 		[Vector2(318.0, -526.0), "planter"], [Vector2(920.0, -246.0), "planter"], [Vector2(1082.0, -455.0), "planter"],
-		[Vector2(160.0, -430.0), "post"], [Vector2(178.0, -268.0), "shrub"], [Vector2(292.0, -318.0), "rock"],
-		[Vector2(525.0, -534.0), "shrub"], [Vector2(810.0, -528.0), "post"], [Vector2(832.0, -310.0), "shrub"],
+		[Vector2(212.0, -400.0), "post"], [Vector2(178.0, -268.0), "shrub"], [Vector2(292.0, -318.0), "rock"],
+		[Vector2(560.0, -498.0), "shrub"], [Vector2(810.0, -528.0), "post"], [Vector2(832.0, -310.0), "shrub"],
 	],
 	"market": [
 		[Vector2(265.0, -465.0), "dig"], [Vector2(635.0, -430.0), "dig"], [Vector2(905.0, -218.0), "dig"],
@@ -3574,15 +3575,15 @@ const FREEDOM_PROPS := {
 		[Vector2(1060.0, -360.0), "post"], [Vector2(240.0, -220.0), "shrub"], [Vector2(1080.0, -230.0), "shrub"],
 	],
 	"santpau": [
-		[Vector2(280.0, -460.0), "dig"], [Vector2(1000.0, -300.0), "dig"], [Vector2(640.0, -295.0), "dig"],
-		[Vector2(370.0, -470.0), "planter"], [Vector2(1030.0, -490.0), "planter"],
+		[Vector2(280.0, -460.0), "dig"], [Vector2(1000.0, -300.0), "dig"], [Vector2(640.0, -270.0), "dig"],
+		[Vector2(320.0, -440.0), "planter"], [Vector2(980.0, -455.0), "planter"],
 		[Vector2(220.0, -340.0), "post"], [Vector2(520.0, -455.0), "post"], [Vector2(760.0, -455.0), "post"],
-		[Vector2(1060.0, -360.0), "post"], [Vector2(240.0, -215.0), "shrub"], [Vector2(1080.0, -225.0), "shrub"],
+		[Vector2(1060.0, -360.0), "post"], [Vector2(320.0, -190.0), "shrub"], [Vector2(980.0, -190.0), "shrub"],
 	],
 	"tarragona": [
 		[Vector2(280.0, -460.0), "dig"], [Vector2(980.0, -310.0), "dig"], [Vector2(640.0, -300.0), "dig"],
 		[Vector2(370.0, -470.0), "planter"], [Vector2(1010.0, -480.0), "planter"],
-		[Vector2(230.0, -340.0), "post"], [Vector2(520.0, -455.0), "post"], [Vector2(760.0, -455.0), "post"],
+		[Vector2(270.0, -310.0), "post"], [Vector2(520.0, -455.0), "post"], [Vector2(760.0, -455.0), "post"],
 		[Vector2(1050.0, -360.0), "post"], [Vector2(250.0, -220.0), "shrub"], [Vector2(1070.0, -230.0), "shrub"],
 	],
 	"ronda": [
@@ -3595,14 +3596,14 @@ const FREEDOM_PROPS := {
 	"encants": [
 		[Vector2(292.0, -458.0), "dig"], [Vector2(968.0, -312.0), "dig"], [Vector2(658.0, -278.0), "dig"],
 		[Vector2(388.0, -482.0), "planter"], [Vector2(992.0, -498.0), "planter"],
-		[Vector2(548.0, -492.0), "tyre"],
+		[Vector2(600.0, -480.0), "tyre"],
 		[Vector2(238.0, -338.0), "post"], [Vector2(538.0, -468.0), "post"], [Vector2(778.0, -452.0), "post"],
 		[Vector2(1028.0, -358.0), "post"], [Vector2(258.0, -228.0), "shrub"], [Vector2(998.0, -218.0), "shrub"],
 	],
 	"vic": [
 		[Vector2(280.0, -460.0), "dig"], [Vector2(640.0, -290.0), "dig"], [Vector2(980.0, -310.0), "dig"],
 		[Vector2(380.0, -470.0), "planter"], [Vector2(900.0, -470.0), "planter"],
-		[Vector2(230.0, -340.0), "post"], [Vector2(520.0, -455.0), "post"], [Vector2(760.0, -455.0), "post"],
+		[Vector2(230.0, -340.0), "post"], [Vector2(520.0, -385.0), "post"], [Vector2(760.0, -385.0), "post"],
 		[Vector2(1020.0, -360.0), "post"], [Vector2(250.0, -220.0), "shrub"], [Vector2(1000.0, -230.0), "shrub"],
 		# clear of the gate bench (y offset -200 sat inside the 110 px bench radius)
 		[Vector2(820.0, -340.0), "log"],
@@ -3660,11 +3661,11 @@ const FREEDOM_PROPS := {
 		[Vector2(314.0, -448.0), "dig"], [Vector2(660.0, -318.0), "dig"], [Vector2(886.0, -236.0), "dig"],
 		[Vector2(392.0, -468.0), "planter"], [Vector2(1042.0, -246.0), "planter"],
 		[Vector2(276.0, -352.0), "post"], [Vector2(538.0, -450.0), "post"], [Vector2(768.0, -436.0), "post"],
-		[Vector2(1034.0, -462.0), "post"], [Vector2(326.0, -246.0), "shrub"], [Vector2(554.0, -242.0), "post"],
+		[Vector2(1034.0, -462.0), "post"], [Vector2(288.0, -222.0), "shrub"], [Vector2(554.0, -242.0), "post"],
 		[Vector2(770.0, -218.0), "shrub"],
 	],
 	"poble": [
-		[Vector2(240.0, -460.0), "dig"], [Vector2(260.0, -250.0), "dig"], [Vector2(1010.0, -340.0), "dig"],
+		[Vector2(240.0, -460.0), "dig"], [Vector2(260.0, -250.0), "dig"], [Vector2(968.0, -300.0), "dig"],
 		[Vector2(375.0, -470.0), "planter"], [Vector2(905.0, -470.0), "planter"],
 		[Vector2(495.0, -460.0), "post"], [Vector2(785.0, -460.0), "post"], [Vector2(330.0, -170.0), "post"],
 		[Vector2(905.0, -225.0), "post"], [Vector2(175.0, -345.0), "shrub"], [Vector2(1085.0, -235.0), "shrub"],
@@ -3734,13 +3735,13 @@ const FREEDOM_PROPS := {
 	],
 	"station": [
 		[Vector2(256.0, -532.0), "dig"], [Vector2(662.0, -276.0), "dig"], [Vector2(1034.0, -314.0), "dig"],
-		[Vector2(164.0, -440.0), "log"], [Vector2(385.0, -526.0), "log"], [Vector2(905.0, -242.0), "log"],
-		[Vector2(1084.0, -465.0), "planter"], [Vector2(176.0, -262.0), "post"], [Vector2(304.0, -312.0), "shrub"],
+		[Vector2(164.0, -440.0), "log"], [Vector2(385.0, -526.0), "log"], [Vector2(905.0, -180.0), "log"],
+		[Vector2(1084.0, -465.0), "planter"], [Vector2(176.0, -330.0), "post"], [Vector2(304.0, -312.0), "shrub"],
 		[Vector2(562.0, -530.0), "post"], [Vector2(818.0, -532.0), "post"], [Vector2(828.0, -304.0), "shrub"],
 	],
 	"besos": [
 		[Vector2(238.0, -524.0), "dig"], [Vector2(630.0, -282.0), "dig"], [Vector2(1048.0, -294.0), "dig"],
-		[Vector2(158.0, -420.0), "driftwood"], [Vector2(348.0, -530.0), "driftwood"], [Vector2(912.0, -252.0), "driftwood"],
+		[Vector2(158.0, -420.0), "driftwood"], [Vector2(420.0, -500.0), "driftwood"], [Vector2(912.0, -252.0), "driftwood"],
 		[Vector2(172.0, -258.0), "rock"], [Vector2(294.0, -316.0), "shrub"], [Vector2(518.0, -528.0), "rock"],
 		[Vector2(792.0, -532.0), "shrub"], [Vector2(842.0, -318.0), "post"], [Vector2(1092.0, -438.0), "rock"],
 	],
@@ -3765,7 +3766,7 @@ const FREEDOM_PROPS := {
 	],
 	"guell": [
 		[Vector2(234.0, -528.0), "dig"], [Vector2(652.0, -276.0), "dig"], [Vector2(1050.0, -310.0), "dig"],
-		[Vector2(158.0, -448.0), "log"], [Vector2(356.0, -532.0), "rock"], [Vector2(896.0, -528.0), "log"],
+		[Vector2(158.0, -448.0), "log"], [Vector2(420.0, -500.0), "rock"], [Vector2(896.0, -528.0), "log"],
 		[Vector2(174.0, -278.0), "post"], [Vector2(306.0, -322.0), "shrub"], [Vector2(532.0, -530.0), "post"],
 		[Vector2(782.0, -526.0), "shrub"], [Vector2(838.0, -306.0), "rock"], [Vector2(936.0, -248.0), "post"],
 		[Vector2(1086.0, -432.0), "shrub"],
@@ -3828,7 +3829,7 @@ const FREEDOM_PROPS := {
 	],
 	"montserrat": [
 		[Vector2(244.0, -526.0), "dig"], [Vector2(638.0, -270.0), "dig"], [Vector2(1038.0, -312.0), "dig"],
-		[Vector2(352.0, -534.0), "log"], [Vector2(892.0, -524.0), "log"],
+		[Vector2(420.0, -500.0), "log"], [Vector2(892.0, -524.0), "log"],
 		[Vector2(166.0, -432.0), "rock"], [Vector2(182.0, -274.0), "shrub"], [Vector2(314.0, -326.0), "rock"],
 		[Vector2(538.0, -536.0), "shrub"], [Vector2(792.0, -522.0), "rock"], [Vector2(842.0, -308.0), "shrub"],
 		[Vector2(942.0, -240.0), "post"], [Vector2(1082.0, -442.0), "rock"],
@@ -3849,6 +3850,45 @@ const FREEDOM_PROPS := {
 		[Vector2(1080.0, -440.0), "rock"], [Vector2(940.0, -240.0), "post"],
 	],
 }
+
+
+# The three benches in the off-leash area, each moved in toward the middle
+# until it is on dry ground and clear of what else stands there (one stood in
+# the sea at the Camí de Ronda's cove, others in hedges and dune grass).
+static func yard_benches(m: Node2D) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if m.lvl in ["aeroport", "beach"]:
+		return out   # these lay out their own
+	var r: Rect2 = m._freedom_rect()
+	var x0 := maxf(r.position.x, m._dry_x0())
+	# (a dog beach's east side is dune grass)
+	var east: float = 130.0 if m.freedom_kind == "beach" else 70.0
+	for at: Vector2 in [Vector2(x0 + 70.0, r.position.y + 60.0),
+			Vector2(r.end.x - east, r.position.y + 120.0), Vector2(x0 + 90.0, r.end.y - 80.0)]:
+		var in_x := signf(r.get_center().x - at.x)
+		for i in range(16):
+			var p := at + Vector2(in_x * 20.0 * float(i), 0.0)
+			if _bench_fits(m, p):
+				out.append(p)
+				break
+	return out
+
+
+static func _bench_fits(m: Node2D, p: Vector2) -> bool:
+	var seat := Rect2(p - Vector2(22.0, 5.0), Vector2(44.0, 12.0))
+	for q: Vector2 in [seat.position, seat.end, Vector2(seat.position.x, seat.end.y), Vector2(seat.end.x, seat.position.y)]:
+		if int(m.surface_at(q)) == Surfaces.S.WATER:
+			return false
+	for pp: Dictionary in m.park_props:
+		if seat.grow(28.0).has_point(pp.pos):
+			return false
+	for t: Vector2 in m.trees:
+		if seat.grow(26.0).has_point(t):
+			return false
+	for st: Variant in m.walk_stands():
+		if seat.grow(12.0).intersects(st as Rect2 if st is Rect2 else Rect2(st.x - st.z, st.y - st.z, st.z * 2.0, st.z * 2.0)):
+			return false
+	return true
 
 
 static func build_park_props(m: Node2D) -> void:
@@ -4956,6 +4996,11 @@ static func build_walls(m: Node2D) -> void:
 	# top-down seat used by drawing, routing and rope geometry.
 	for bn: Vector2 in m.benches:
 		add_rect_body(m, bn, m.BENCH_BODY_SIZE)
+	# the benches past the gate, and the one your human throws from: she hops
+	# up on them, and other people and dogs go round
+	for yb: Vector2 in yard_benches(m):
+		add_seat_body(m, yb - Vector2(15.0, 0.0), yb + Vector2(15.0, 0.0), 7.0)
+	add_seat_body(m, m.gate_bench - Vector2(11.0, 0.0), m.gate_bench + Vector2(11.0, 0.0), 7.0)
 	if stands_a_fountain(m):
 		for f: Vector2 in m.fountains:
 			add_circle_body(m, f, fountain_radius(m))

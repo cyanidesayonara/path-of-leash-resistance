@@ -520,7 +520,7 @@ static func draw_esplanade(m: Node2D, c: Object) -> void:
 	b.rect(Rect2(fr.position, Vector2(fr.size.x, 8.0)), Color(0.20, 0.36, 0.44))
 	b.flush(c)
 	m._draw_freedom_benches(c, r, Color(0.36, 0.30, 0.24))
-	m._freedom_sign(c, r, "L'ESPLANADA", I18n.t("w_the_castle_esplanade_off_leash"))
+	m._freedom_sign(c, r, I18n.t("w_the_castle_esplanade_off_leash"))
 
 
 # Kites over the esplanade, riding the wind: each on its string down to its

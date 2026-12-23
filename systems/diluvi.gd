@@ -375,7 +375,7 @@ static func _draw_porxo(m: Node2D, c: Object) -> void:
 	if b != c:
 		b.flush()
 	m._draw_freedom_benches(c, r, Color(0.46, 0.34, 0.24))
-	m._freedom_sign(c, r, m.gate_text, I18n.t("w_the_covered_yard_off_leash"))
+	m._freedom_sign(c, r, I18n.t("w_the_covered_yard_off_leash"))
 
 
 static func _porxo_kerbs(b: ShapeBatch, ix0: float, ix1: float, iy0: float, y_bot: float) -> void:

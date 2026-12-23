@@ -122,7 +122,7 @@ const WINDSOCK_POSTS: Array[Vector2] = [
 
 
 static func build(m: Node2D) -> Array:
-	m.gate_text = "ESPLANADA DEL FÒRUM"
+	m.gate_text = "BANYS DEL FÒRUM"
 	m.walk_cx = 640.0
 	m.walk_half = HALF
 	m.sw_l = WALL_L
@@ -671,7 +671,7 @@ static func draw_freedom(m: Node2D, ci: Object) -> void:
 
 	# Standard benches and authentic entrance title sign
 	m._draw_freedom_benches(ci, r, Color(0.35, 0.38, 0.42))
-	m._freedom_sign(ci, r, "BANYS DEL FÒRUM", I18n.t("w_the_seaside_bathing_park_off_leash"))
+	m._freedom_sign(ci, r, I18n.t("w_the_seaside_bathing_park_off_leash"))
 
 
 # the esplanade's posts are windsock masts: nothing here grows

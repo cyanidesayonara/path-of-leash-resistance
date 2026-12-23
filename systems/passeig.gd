@@ -2066,7 +2066,7 @@ static func draw_freedom(m: Node2D, ci: Object) -> void:
 		ci.draw_line(Vector2(bx.x + 20, bx.y - 5), Vector2(bx.x + 20, bx.y + 8), bcol.darkened(0.2), 2.0)
 	m.contact_shadow(ci, m.gate_bench, 20.0, 8.0, 0.20)
 	ci.draw_rect(Rect2(m.gate_bench.x - 18, m.gate_bench.y - 6, 36, 11), Color(0.54, 0.4, 0.27))
-	m._freedom_sign(ci, r, m.gate_text, I18n.t("w_the_hotel_square_by_the_sea"))
+	m._freedom_sign(ci, r, I18n.t("w_the_hotel_square_by_the_sea"))
 
 
 # THE SEAFRONT HAS NO GRASS. Its cross-section is sea, sand, boardwalk,

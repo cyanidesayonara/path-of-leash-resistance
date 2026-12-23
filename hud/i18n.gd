@@ -2679,7 +2679,7 @@ const T := {
 	"w_tio_dodged_clean": {"en": "Torró drop dodged!", "ca": "Pluja de torró esquivada!", "es": "¡Lluvia de turrón esquivada!"},
 	"w_torro_snatch_2": {"en": "torró! +2", "ca": "torró! +2", "es": "¡turrón! +2"},
 	"w_sweet_torro": {"en": "almond torró!", "ca": "torró d'ametlla!", "es": "¡turrón de almendra!"},
-	"w_llucia_freedom": {"en": "Plaça de la Catedral, off leash", "ca": "Plaça de la Catedral, sense corretja", "es": "Plaça de la Catedral, sin correa"},
+	"w_llucia_freedom": {"en": "The cathedral square, off leash", "ca": "La plaça de la catedral, sense corretja", "es": "La plaza de la catedral, sin correa"},
 	# --- the walks: systems/santacoloma.gd ------------------------------------------------
 	"w_fondo_spice_1": {"en": "spice stall! +1", "ca": "parada d'espècies! +1", "es": "¡puesto de especias! +1"},
 	"w_capicua": {"en": "Capicua!", "ca": "Capicua!", "es": "¡Capicúa!"},

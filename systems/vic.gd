@@ -24,7 +24,7 @@ extends RefCounted
 # No chase, no boss.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "night_fronts", "night_lights", "on_bark", "surface", "tick", "tree_kind"]
+const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "night_fronts", "night_lights", "on_bark", "surface", "tick", "tree_kind", "stands"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -2315,7 +2315,7 @@ static func _draw_glints(wc: ShapeBatch, vt: float, vb: float) -> void:
 # coffee under the porticoes, a neighbour on her doorstep down the old
 # street, and someone crossing the bridge with the dog's own interest in
 # the river. Wrapped up for the cold.
-static func _draw_people(_m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
+static func _draw_people(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 	var open := Outdoors.shops_open(Game.weather, Game.hour)
 	var t := float(AnimClock.msec()) * 0.001
 	if open and vt < STREET_END + 60.0 and vb > MARKET_END - 60.0:
@@ -2334,7 +2334,7 @@ static func _draw_people(_m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> vo
 			var y := (STREET_END - 60.0 - off) if dir < 0.0 else (MARKET_END + 60.0 + off)
 			if y < vt - 30.0 or y > vb + 30.0:
 				continue
-			var p := Vector2(lane_x + sin(t * 0.6 + float(k)) * 6.0, y)
+			var p := NpcFigure.give_way(m, Vector2(lane_x + sin(t * 0.6 + float(k)) * 6.0, y), 5300 + k)
 			_folk(wc, p, Vector2(0.0, dir), 5300 + k, t * 6.0 + float(k), {})
 			_basket(wc, p + Vector2(7.0, 0.0))
 		# coffee under the porticoes
@@ -2378,11 +2378,16 @@ static func _draw_people(_m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> vo
 
 
 # a stall's stallholder behind the counter and its customers, one or two
+static func _customer(i: int) -> Vector2:
+	var s: Vector2 = STALLS[i]
+	return s + Vector2((1.0 if s.x < CX else -1.0) * 52.0, -12.0 + float(i % 2) * 8.0)
+
+
 static func _stall_folk(wc: ShapeBatch, i: int) -> void:
 	var s: Vector2 = STALLS[i]
 	var face := 1.0 if s.x < CX else -1.0
 	_folk(wc, s + Vector2(-face * 14.0, -6.0 + float(i % 3) * 6.0), Vector2(face, 0.0), 5100 + i, -1.0, {"arms": NpcFigure.Arms.READY})
-	var c1 := s + Vector2(face * 52.0, -12.0 + float(i % 2) * 8.0)
+	var c1 := _customer(i)
 	_folk(wc, c1, Vector2(-face, 0.1), 5200 + i * 3, -1.0, {"arms": NpcFigure.Arms.READY})
 	_basket(wc, c1 + Vector2(face * 3.0, 9.0))
 	if i % 3 != 2:
@@ -2471,14 +2476,15 @@ static func _draw_fog_veil(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> v
 	# veil starts beyond ~280 px (past bark / plant telegraph)
 	var ahead := cam_y - 320.0
 	if ahead < vb + 40.0 and ahead > vt - 100.0:
-		var a := fog * 0.38
-		var y0 := ahead - 90.0
-		var y1 := ahead + 40.0
+		var a := fog * 0.32
+		var far := minf(vt - 60.0, ahead - 260.0)
+		# clear at the near side and thickening into the distance, past the top
+		# and both sides of the view: a strip of it had edges
 		wc.band(PackedVector2Array([
-			Vector2(180.0, y0), Vector2(1100.0, y0),
-			Vector2(180.0, y1), Vector2(1100.0, y1),
-		]), 2, Color(FOG_VEIL.r, FOG_VEIL.g, FOG_VEIL.b, a),
-			PackedFloat32Array([0.0, 1.0]), PackedFloat32Array([1.0, 1.0]))
+			Vector2(-600.0, ahead + 40.0), Vector2(1900.0, ahead + 40.0),
+			Vector2(-600.0, ahead - 220.0), Vector2(1900.0, ahead - 220.0),
+			Vector2(-600.0, far), Vector2(1900.0, far),
+		]), 2, Color(FOG_VEIL.r, FOG_VEIL.g, FOG_VEIL.b, a), PackedFloat32Array([0.0, 1.0, 1.0]))
 	# tower top only, and only when she is still far from it
 	if fog > 0.4 and TOWER_BASE.y < vb + 40.0 and TOWER_BASE.y > vt - 80.0:
 		var near := absf(cam_y - TOWER_BASE.y)
@@ -2591,4 +2597,21 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	if m.has_method("_draw_freedom_benches"):
 		m._draw_freedom_benches(c, r, WOOD)
 	if m.has_method("_freedom_sign"):
-		m._freedom_sign(c, r, m.gate_text, I18n.t("w_the_riverside_meadow_off_leash"))
+		m._freedom_sign(c, r, I18n.t("w_the_riverside_meadow_off_leash"))
+
+
+# the people who stand still: the customers at the stalls while the market is
+# open, and the neighbours of _draw_people
+static func stands(_m: Node2D) -> Array:
+	var at: Array = []
+	if Outdoors.shops_open(Game.weather, Game.hour):
+		for i in range(STALLS.size()):
+			var c := _customer(i)
+			at.append(c)
+			if i % 3 != 2:
+				at.append(c + Vector2(3.0 if STALLS[i].x < CX else -3.0, 26.0))
+	if Game.hour != "night":
+		at.append(Vector2(_edge_x(-180.0, 1.0) - 14.0, -180.0))
+		at.append(Vector2(_edge_x(-2460.0, -1.0) + 22.0, -2460.0))
+		at.append(Vector2(CX + BRIDGE_HALF - 12.0, -3830.0))
+	return NpcFigure.bodies(at)

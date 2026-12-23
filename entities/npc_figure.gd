@@ -15,6 +15,7 @@ const HumanLook := preload("res://entities/human_appearance.gd")
 const Things := preload("res://entities/things.gd")
 const Form := preload("res://entities/form.gd")
 const GameScript := preload("res://autoload/game.gd")
+const AnimClock := preload("res://systems/anim_clock.gd")
 
 # An adult, `size` 1, is as big as the tourists about them (entities/tourist.gd);
 # the parts below are laid out for one this many times smaller.
@@ -238,3 +239,56 @@ static func _round(b: ShapeBatch, at: Vector2, half: Vector2, f: Vector2, col: C
 		var lit := (q - at).normalized().dot(Form.LIGHT)
 		cols.append(col.lightened(0.20 * lit) if lit > 0.0 else col.darkened(-0.34 * lit))
 	b.shaded(pts, cols)
+
+
+# Somebody who only ever stands in one place, as a walk's `stands` hook wants
+# them: she goes round people, never through them.
+const BODY_R := 9.0
+
+static func bodies(at: Array) -> Array:
+	var out: Array = []
+	for p: Vector2 in at:
+		out.append(Vector3(p.x, p.y, BODY_R))
+	return out
+
+
+# People standing together: one block, so nobody is squeezed in among them.
+static func group(at: Array) -> Rect2:
+	var r := Rect2(at[0], Vector2.ZERO)
+	for p: Vector2 in at:
+		r = r.expand(p)
+	return r.grow(BODY_R)
+
+
+# Somebody strolling a line of their own that nothing else knows of: they step
+# aside for the dog and your human, and back once past. `key` is theirs alone.
+const GIVE_R := 30.0
+const GIVE_PACE := 150.0
+static var _gave := {}
+
+static func give_way(m: Node2D, p: Vector2, key: int) -> Vector2:
+	var now := float(AnimClock.msec()) * 0.001
+	var g: Array = _gave.get(key, [0.0, 0.0, now])   # how far aside, which side, when
+	var want := 0.0
+	for who: Variant in [m.dog, m.human]:
+		if not is_instance_valid(who):
+			continue
+		var d: Vector2 = p - (who as Node2D).global_position
+		# seen coming: they begin to move over before she is on them
+		var near := absf(d.y) / 2.2
+		if near >= GIVE_R:
+			continue
+		var clear := sqrt(GIVE_R * GIVE_R - near * near)
+		if absf(d.x) >= clear and absf(d.x + float(g[0])) >= clear:
+			continue
+		if float(g[1]) == 0.0:
+			g[1] = 1.0 if d.x >= 0.0 else -1.0
+		var by: float = clear * float(g[1]) - d.x
+		if absf(by) > absf(want):
+			want = by
+	if want == 0.0 and absf(float(g[0])) < 1.0:
+		g[1] = 0.0
+	g[0] = move_toward(float(g[0]), want, clampf(now - float(g[2]), 0.0, 0.1) * GIVE_PACE)
+	g[2] = now
+	_gave[key] = g
+	return p + Vector2(float(g[0]), 0.0)

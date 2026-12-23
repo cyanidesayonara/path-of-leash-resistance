@@ -34,10 +34,8 @@ const HOOKS := [
 	"on_bark",
 	"surface",
 	"tick",
-	"tree_kind",
-]
+	"tree_kind", "stands"]
 
-const SOFT_WEAR := true
 
 const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -670,7 +668,7 @@ static func draw_live(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 		if sy < vt - 30.0 or sy > vb + 30.0:
 			continue
 		var sx := CX + (-52.0 if k % 2 == 0 else 52.0)
-		NpcFigure.person(wc, Vector2(sx, sy), Vector2(0.0, dir), 9200 + k, t * 5.6 + float(k), {})
+		NpcFigure.person(wc, NpcFigure.give_way(m, Vector2(sx, sy), 9200 + k), Vector2(0.0, dir), 9200 + k, t * 5.6 + float(k), {})
 	wc.lod = keep_lod
 
 
@@ -718,3 +716,8 @@ static func night_lights(m: Node2D) -> Array[Vector3]:
 
 static func night_fronts(m: Node2D) -> Array[Dictionary]:
 	return NightFronts.along_edges(m, START, GATE, 220.0, 0.0, 9100)
+
+
+# the domino players and their callers
+static func stands(_m: Node2D) -> Array:
+	return NpcFigure.bodies(DOMINO_SPOTS)

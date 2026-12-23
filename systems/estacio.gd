@@ -8,7 +8,7 @@ extends RefCounted
 # goods yard off leash and the running lines past its wall.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bench", "draw_bin", "draw_bollard", "draw_column", "draw_freedom_beyond", "draw_freedom_ground", "draw_live", "draw_log_prop", "draw_overhead", "draw_van", "on_bark", "stands", "surface", "tick"]
+const HOOKS := ["draw_bench", "draw_bin", "draw_bollard", "draw_column", "draw_freedom_beyond", "draw_freedom_ground", "draw_live", "draw_log_prop", "draw_overhead", "draw_van", "on_bark", "stands", "surface", "tick", "laid_in_yard"]
 
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -290,7 +290,7 @@ static func _draw_goods_yard(m: Node2D, c: Object) -> void:
 		sy += 80.0
 		row += 1
 	# worn pale where every dog plays
-	b.circle(r.get_center() + Vector2(-40.0, 30.0), 150.0, Color(0.70, 0.69, 0.66, 0.30))
+	b.glow(r.get_center() + Vector2(-40.0, 30.0), 210.0, Color(0.70, 0.69, 0.66, 0.35), 0.3)
 	# the old siding set flush into the slabs, rusted, to its buffer stop
 	var ry := r.position.y + r.size.y * 0.62
 	var buf_x := r.end.x - 110.0
@@ -331,7 +331,7 @@ static func _draw_goods_yard(m: Node2D, c: Object) -> void:
 	if b != c:
 		b.flush()
 	m._draw_freedom_benches(c, r, Color(0.36, 0.40, 0.44))
-	m._freedom_sign(c, r, m.gate_text, I18n.t("w_the_old_goods_yard_off_leash"))
+	m._freedom_sign(c, r, I18n.t("w_the_old_goods_yard_off_leash"))
 
 
 # Past L'Estacio's goods yard wall: the running lines (ballast, sleepers,
@@ -710,3 +710,9 @@ static func stands(m: Node2D) -> Array:
 	# the old siding's buffer stop
 	var r: Rect2 = m._freedom_rect()
 	return [Rect2(r.end.x - 122.0, r.position.y + r.size.y * 0.62 - 26.0, 30.0, 52.0)]
+
+
+# the old siding: no tree on the rails (LevelBuild.thin_grove)
+static func laid_in_yard(m: Node2D) -> Array[Rect2]:
+	var r: Rect2 = m._freedom_rect()
+	return [Rect2(r.position.x, r.position.y + r.size.y * 0.62 - 12.0, r.size.x - 90.0, 24.0)]

@@ -386,7 +386,6 @@ var lvl := "street":
 		lvl = v
 		walk_mod = WALK_MODULES.get(v)
 		walk_surface = walk_mod != null and walk_mod.has_method("surface")
-		soft_wear = walk_mod != null and bool(walk_mod.get_script_constant_map().get("SOFT_WEAR", false))
 # The walks laid out in their own module (systems/*.gd). Main calls their
 # hooks through walk_mod by what the module defines, not by the walk's name:
 # build_layer, draw_edge_layer, draw_ground, draw_overhead, draw_freedom,
@@ -479,10 +478,6 @@ const WALK_MODULES := {
 	"spook": preload("res://systems/castanyada.gd"),
 }
 var walk_mod: GDScript = null
-# whether this walk's off-leash area draws its worn patch soft at the edge: a
-# walk module says so with `const SOFT_WEAR := true`; the rest keep the flat
-# disc until they are polished
-var soft_wear := false
 var walk_surface := false
 var lane_ys: Array[float] = []
 var pond := Rect2()
@@ -3664,6 +3659,12 @@ func walk_stands() -> Array:
 	return walk_mod.stands(self) if walk_mod != null and walk_mod.has_method("stands") else []
 
 
+# what is laid in the off-leash area's floor and has no tree on it
+func laid_in_yard() -> Array[Rect2]:
+	var none: Array[Rect2] = []
+	return walk_mod.laid_in_yard(self) if walk_mod != null and walk_mod.has_method("laid_in_yard") else none
+
+
 func sheltered(p: Vector2) -> bool:
 	for r: Rect2 in shelters:
 		if r.has_point(p):
@@ -5149,13 +5150,8 @@ func _draw_freedom_fence(c: Object, r: Rect2, gravel: bool) -> void:
 		c.draw_circle(cp, 4.0, post)
 
 
-func _draw_freedom_benches(c: Object, r: Rect2, col: Color) -> void:
-	var x0 := maxf(r.position.x, _dry_x0())
-	for bx: Vector2 in [
-		Vector2(x0 + 70.0, r.position.y + 60.0),
-		Vector2(r.end.x - 70.0, r.position.y + 120.0),
-		Vector2(x0 + 90.0, r.end.y - 80.0),
-	]:
+func _draw_freedom_benches(c: Object, _r: Rect2, col: Color) -> void:
+	for bx: Vector2 in LevelBuild.yard_benches(self):
 		contact_shadow(c, bx, 22.0, 8.0, 0.20)
 		c.draw_rect(Rect2(bx.x - 22, bx.y - 5, 44, 10), col)
 		c.draw_line(Vector2(bx.x - 20, bx.y - 5), Vector2(bx.x - 20, bx.y + 8), col.darkened(0.2), 2.0)
@@ -5182,7 +5178,9 @@ const FSIGN_LOOKS := {
 	# L'Aeroport's cabin: the airline's slate plaque over the forward bulkhead
 	"aeroport": [Color(0.20, 0.22, 0.28), Color(0.70, 0.72, 0.76), Color(0.95, 0.95, 0.97), Color(0.78, 0.80, 0.86)],
 }
-func _freedom_sign(c: Object, r: Rect2, txt: String, gloss := "") -> void:
+func _freedom_sign(c: Object, r: Rect2, gloss := "") -> void:
+	# always the name on the ground at the gate; a square with none is the dogs'
+	var txt := gate_text if gate_text != "PLAÇA" else "PLAÇA DELS GOSSOS"
 	var kit: GDScript = load("res://hud/ui_kit.gd")
 	var fd: Font = kit.body()
 	var nw: float = fd.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, FSIGN_NAME_PX).x
@@ -5207,14 +5205,10 @@ func _freedom_sign(c: Object, r: Rect2, txt: String, gloss := "") -> void:
 
 
 
-# the patch worn into the middle of a yard, a clearing or a plaça: a flat
-# disc, or on a soft_wear walk a gradient a little wider and denser at its
-# heart, so it reads the same size and weight without an edge
+# the patch worn into the middle of a yard, a clearing or a plaça: a gradient
+# a little wider than its radius and denser at its heart, with no edge
 func _worn_patch(c: Object, at: Vector2, radius: float, col: Color) -> void:
-	if soft_wear:
-		c.glow(at, radius * 1.4, Color(col.r, col.g, col.b, minf(1.0, col.a * 1.15)), 0.3)
-	else:
-		c.draw_circle(at, radius, col)
+	c.glow(at, radius * 1.4, Color(col.r, col.g, col.b, minf(1.0, col.a * 1.15)), 0.3)
 
 
 func _draw_yard(c: Object, gravel: bool) -> void:
@@ -5241,7 +5235,7 @@ func _draw_yard(c: Object, gravel: bool) -> void:
 		walk_mod.draw_yard(self, c, r)
 	_draw_freedom_fence(c, r, gravel)
 	_draw_freedom_benches(c, r, Color(0.5, 0.38, 0.26))
-	_freedom_sign(c, r, gate_text, I18n.t("w_the_off_leash_yard") if gravel else I18n.t("w_the_off_leash_dog_park"))
+	_freedom_sign(c, r, I18n.t("w_the_off_leash_yard") if gravel else I18n.t("w_the_off_leash_dog_park"))
 
 
 # EL BARRI's PIPICÀ: the fenced dog area every neighbourhood park has. Raked
@@ -5311,7 +5305,7 @@ func _draw_placa(c: Object) -> void:
 	if walk_mod != null and walk_mod.has_method("draw_yard"):
 		walk_mod.draw_yard(self, c, r)
 	_draw_freedom_benches(c, r, Color(0.36, 0.30, 0.24))
-	_freedom_sign(c, r, "PLAÇA DELS GOSSOS", I18n.t("w_the_festival_square_off_leash") if lvl == "spook" else I18n.t("w_the_dogs_square_off_leash"))
+	_freedom_sign(c, r, I18n.t("w_the_festival_square_off_leash") if lvl == "spook" else I18n.t("w_the_dogs_square_off_leash"))
 
 
 const HOUSE_COLS: Array[Color] = [Color(0.62, 0.44, 0.34), Color(0.70, 0.58, 0.42), Color(0.56, 0.48, 0.44)]
@@ -5377,7 +5371,7 @@ func _draw_clearing(c: Object) -> void:
 	# tree. They are placed as real trees at build time now, so they have
 	# collision, the rope wraps them, and the grove draws them.
 	_draw_freedom_benches(c, r, Color(0.42, 0.33, 0.22))
-	_freedom_sign(c, r, gate_text, I18n.t("w_the_clearing_off_leash"))
+	_freedom_sign(c, r, I18n.t("w_the_clearing_off_leash"))
 
 
 func _draw_dog_beach(c: Object) -> void:
@@ -5463,11 +5457,11 @@ func _draw_dog_beach(c: Object) -> void:
 		contact_shadow(c, pa, BEACH_PARASOL_R, 30.0, 0.20)
 	_draw_freedom_benches(c, r, Color(0.62, 0.5, 0.34))
 	if lvl == "cremada":
-		_freedom_sign(c, r, "PLATJA DEL DIMONI", I18n.t("w_where_the_devil_burns_off_leash"))
+		_freedom_sign(c, r, I18n.t("w_where_the_devil_burns_off_leash"))
 	elif lvl == "sitges":
-		_freedom_sign(c, r, "PLATJA DE LA FRAGATA", I18n.t("w_under_sant_bartomeu_off_leash"))
+		_freedom_sign(c, r, I18n.t("w_under_sant_bartomeu_off_leash"))
 	else:
-		_freedom_sign(c, r, "PLATJA DELS GOSSOS", I18n.t("w_the_dog_beach_off_leash"))
+		_freedom_sign(c, r, I18n.t("w_the_dog_beach_off_leash"))
 	_draw_espigo(c)
 
 
@@ -7405,6 +7399,7 @@ func owner_news(line: String) -> void:
 # A soft push apart, not a collision: no contact for the rope or the tug to
 # read, and no push at all while an orbit owns their motion or she is off leash.
 func _part_bodies() -> void:
+	_part_from_people()
 	if leash.detached or human.is_whirling() or human.whirl_bailed:
 		return
 	var gap: Vector2 = dog.global_position - human.global_position
@@ -7433,6 +7428,45 @@ func _part_bodies() -> void:
 	# by a wall): they go round, not into her
 	if (held > 0.01 or dog_share == 0.0) and human.walk_intent.dot(n) > 0.0:
 		human.sidestep_round(side)
+
+
+# The people of a walk's live events move, so they are no bodies in the ground;
+# she ran straight through them all the same. The same soft push, hers alone:
+# your human walking into them is the event. Well inside a boop's reach.
+const PERSON_REACH := 20.0
+
+func _part_from_people() -> void:
+	if dog.planted or detour_active:
+		return
+	var at: Vector2 = dog.global_position
+	for p: Vector2 in event_people():
+		var gap := at - p
+		var dist := gap.length()
+		if dist < PERSON_REACH:
+			var n := gap / dist if dist > 0.01 else Vector2.DOWN
+			_nudge(dog, n * (PERSON_REACH - dist) * BODY_PART_RATE)
+
+
+# where this walk's event people are, while they are there to be seen
+func event_people() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for who: String in EVENT_PEOPLE:
+		var o: Variant = get(who)
+		if o is Object and is_instance_valid(o) and not (who in COMES_ON and int(o.state) == 0):
+			out.append(o.skater_pos if who == "angels_skate" else o.pos)
+	if kite_flyer != null and kite_flyer.sky_ok:
+		out.append(KiteFlyer.FLYER_POS)
+	if awning_dump != null:
+		out.append(AwningDump.SHOPKEEPER_POS)
+	if jackhammer != null:
+		out.append(Jackhammer.WORKER_POS)
+	if fisherman != null:
+		out.append(Fisherman.FISHERMAN_POS)
+	if lost_scarf != null and lost_scarf.draws_them():
+		out.append(lost_scarf.at)
+	for w: Variant in blai_waiters:
+		out.append(w.pos)
+	return out
 
 
 # moves a body by `by`, sliding once along whatever it meets; returns how much
@@ -11555,7 +11589,7 @@ func _bodily(delta: float) -> void:
 				_finish_business(false)
 	# the dog shows a good spot under her paws while nature calls, and only
 	# then: read after the state has moved on, so finishing clears it
-	if poop_state != 1:
+	if poop_state != 1 or under_pressure():
 		dog.poop_cue = 0
 	else:
 		dog.poop_cue = 2 if walk_has_good_spots() and poop_spot_good(dog.global_position) else 1
@@ -12802,6 +12836,11 @@ func float_text(pos: Vector2, text: String, color: Color = Color.WHITE, kind := 
 # above whoever says it, so theirs is the only place with that very x. The
 # bubble then goes with them (a rider's "On your left!" hung in the air long
 # after the rider had gone). Null for a line from somewhere that stands still.
+const EVENT_PEOPLE := ["angels_skate", "banderer", "boletaire", "botanic", "castanyera", "escombriaire", "espanya_bubble",
+	"florista", "gardener", "guitarrista", "lost_tourist", "luggage_trolley", "ornitoleg", "scooter", "skater", "surfer",
+	"trail_runner", "unicyclist", "waiter"]
+# and those of them who are not there until they come on
+const COMES_ON := ["castanyera", "guitarrista", "lost_tourist", "surfer"]
 const SPEAKER_GROUPS := ["bikes", "tourists", "challengers", "rivals", "pickpockets"]
 const SPEAKERS_WITH_POS := ["banderer", "boletaire", "botanic", "castanyera", "cone_dog", "escombriaire", "florista", "forklift", "gardener", "gegant", "lost_tourist", "mercat_cart", "ornitoleg", "petanca", "scooter", "surfer", "trail_runner", "unicyclist", "volleyball", "waiter", "wild_boar", "skater", "espanya_bubble"]
 

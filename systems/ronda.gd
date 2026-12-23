@@ -1160,4 +1160,4 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	if m.has_method("_draw_freedom_benches"):
 		m._draw_freedom_benches(c, r, TIMBER)
 	if m.has_method("_freedom_sign"):
-		m._freedom_sign(c, r, m.gate_text, I18n.t("w_the_shingle_cove_off_leash"))
+		m._freedom_sign(c, r, I18n.t("w_the_shingle_cove_off_leash"))

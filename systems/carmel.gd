@@ -22,7 +22,7 @@ extends RefCounted
 # - Live event: El Guitarrista del Carmel (systems/guitarrista.gd) playing sunset rumba.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bin", "draw_bollard", "draw_column", "draw_conveyor", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "on_bark", "surface", "takes_prints", "tick"]
+const HOOKS := ["draw_bin", "draw_bollard", "draw_column", "draw_conveyor", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "on_bark", "surface", "takes_prints", "tick", "laid_in_yard"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -1086,4 +1086,9 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	b.line(Vector2(gap_r, gy - 9.0), Vector2(1220.0, gy - 9.0), STONE_TOP, 3.0)
 	b.flush(c)
 	m._draw_freedom_benches(c, r, Color(0.46, 0.36, 0.26))
-	m._freedom_sign(c, r, m.gate_text, I18n.t("w_the_summit_battery_off_leash"))
+	m._freedom_sign(c, r, I18n.t("w_the_summit_battery_off_leash"))
+
+
+# the searchlight ring in the battery's floor: no tree on it (LevelBuild.thin_grove)
+static func laid_in_yard(m: Node2D) -> Array[Rect2]:
+	return [Rect2(393.0, float(m.GATE_Y) - 382.0, 124.0, 124.0)]

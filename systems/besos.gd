@@ -8,8 +8,6 @@ extends RefCounted
 # river's water and depth (LevelBuild.besos_water_rect, besos_deep_rect)
 # and the clearing past the gate stay where they are.
 
-# its off-leash area's worn patch is soft at the edge (main.soft_wear)
-const SOFT_WEAR := true
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
 const HOOKS := [
 	"build_layer",
@@ -743,7 +741,7 @@ static func draw_clearing(m: Node2D, c: Object, r: Rect2) -> void:
 	b.flush(c)
 	m._worn_patch(c, r.get_center(), 170.0, Color(0.40, 0.36, 0.26, 0.55))
 	m._draw_freedom_benches(c, r, Color(0.42, 0.33, 0.22))
-	m._freedom_sign(c, r, m.gate_text, I18n.t("w_the_river_park_off_leash"))
+	m._freedom_sign(c, r, I18n.t("w_the_river_park_off_leash"))
 
 
 # Threshold where the concrete river path wears into the meadow clearing

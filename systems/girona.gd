@@ -20,11 +20,10 @@ extends RefCounted
 # - Passeig Arqueològic & Muralles (-4040 .. -4860) -> off leash in Jardins
 #   dels Alemanys (y < -5000).
 
-const SOFT_WEAR := true
 const OVERHEAD_FOLLOWS_CAMERA := true
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["cam_lean", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "hush_banner", "idle_status", "is_lamp", "keep_out", "night_fronts", "night_lights", "on_bark", "surface", "tick", "tree_kind", "urgent_status"]
+const HOOKS := ["cam_lean", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "hush_banner", "idle_status", "is_lamp", "keep_out", "night_fronts", "night_lights", "on_bark", "surface", "tick", "tree_kind", "urgent_status", "stands"]
 
 const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -793,16 +792,17 @@ static func draw_live(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 	wc.lod = keep_lod
 
 
+const FOLK: Array = [
+	[Vector2(832.0, -490.0), Vector2(-1.0, 0.0), 4101, Color(0.24, 0.34, 0.48), false],
+	[Vector2(522.0, -1240.0), Vector2(-1.0, 0.0), 4102, Color(0.56, 0.24, 0.22), true],
+	[Vector2(760.0, -1380.0), Vector2(1.0, 0.0), 4103, Color(0.26, 0.38, 0.30), true],
+	[Vector2(686.0, -3320.0), Vector2(-1.0, 0.0), 4104, Color(0.30, 0.32, 0.46), false],
+]
+
 static func _draw_townsfolk(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 	# Dusk walkers & visitors: bakery browser, bridge gazer, tourist at La Lleona's steps
-	var folk: Array = [
-		[Vector2(832.0, -490.0), Vector2(-1.0, 0.0), 4101, Color(0.24, 0.34, 0.48), false],
-		[Vector2(522.0, -1240.0), Vector2(-1.0, 0.0), 4102, Color(0.56, 0.24, 0.22), true],
-		[Vector2(760.0, -1380.0), Vector2(1.0, 0.0), 4103, Color(0.26, 0.38, 0.30), true],
-		[Vector2(686.0, -3320.0), Vector2(-1.0, 0.0), 4104, Color(0.30, 0.32, 0.46), false],
-	]
-	for i in range(folk.size()):
-		var f: Array = folk[i]
+	for i in range(FOLK.size()):
+		var f: Array = FOLK[i]
 		var p: Vector2 = f[0]
 		if p.y < vt - 40.0 or p.y > vb + 40.0:
 			continue
@@ -989,4 +989,10 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	if m.has_method("_draw_freedom_benches"):
 		m._draw_freedom_benches(c, r, Color(0.42, 0.30, 0.20))
 	if m.has_method("_freedom_sign"):
-		m._freedom_sign(c, r, m.gate_text, I18n.t("w_the_alemanys_gardens_off_leash"))
+		m._freedom_sign(c, r, I18n.t("w_the_alemanys_gardens_off_leash"))
+
+
+# the townsfolk standing about, but for the tourist at the kissing steps, who
+# does not stay for the fight
+static func stands(_m: Node2D) -> Array:
+	return NpcFigure.bodies([FOLK[0][0], FOLK[1][0], FOLK[2][0]])

@@ -22,7 +22,7 @@ extends RefCounted
 # maze and the pavilion on the cached edge layer (draw_edge_layer).
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bollard", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_live", "draw_snack", "tick", "tree_kind"]
+const HOOKS := ["draw_bollard", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_live", "draw_snack", "tick", "tree_kind", "stands"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -659,3 +659,8 @@ static func draw_live(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 	var snip := 0.35 + 0.25 * sin(t * 9.0)
 	for s: float in [-1.0, 1.0]:
 		wc.line(g + Vector2(10, s * 4.0), g + Vector2(24, s * 4.0 * (1.0 - snip)), Color(0.70, 0.72, 0.74), 2.0)
+
+
+# the gardener at the hedge
+static func stands(_m: Node2D) -> Array:
+	return NpcFigure.bodies([GARDENER])

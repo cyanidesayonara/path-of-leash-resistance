@@ -143,7 +143,7 @@ static func draw(m: Node2D, c: Object) -> void:
 		out.flush()
 	# the place's name over the forward bulkhead, on the board every off-leash
 	# space has (main._freedom_sign)
-	m._freedom_sign(c, Rect2(Vector2(0.0, f.position.y), Vector2(1280.0, f.size.y)), String(m.gate_text), I18n.t("w_the_cabin_off_leash"))
+	m._freedom_sign(c, Rect2(Vector2(0.0, f.position.y), Vector2(1280.0, f.size.y)), I18n.t("w_the_cabin_off_leash"))
 
 
 # everything static, into a recording batch: hundreds of small round things,

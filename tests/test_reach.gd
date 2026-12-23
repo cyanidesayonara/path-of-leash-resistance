@@ -117,6 +117,7 @@ func _walk(id: String, m: Node2D) -> void:
 			continue
 		_check(_near(seen, t[1], t[2]), "%s: she can get to %s at %s" % [id, t[0], (t[1] as Vector2).round()])
 	_gaps(id, m)
+	_yard(id, m)
 	for st: Variant in m.walk_stands():
 		var c: Vector2 = (st as Rect2).get_center() if st is Rect2 else Vector2(st.x, st.y)
 		var pq := PhysicsPointQueryParameters2D.new()
@@ -137,6 +138,39 @@ func _near(seen: Dictionary, p: Vector2, reach: float) -> bool:
 				return true
 	return false
 
+
+
+# what stands past the gate has its own room: no prop, bench or tree in the
+# water, in another, or in what the walk's own drawing stands there
+func _yard(id: String, m: Node2D) -> void:
+	var LB: GDScript = load("res://world/level_build.gd")
+	var water: int = load("res://world/surfaces.gd").S.WATER
+	var stood: Array[Rect2] = []
+	for st: Variant in m.walk_stands():
+		stood.append(st if st is Rect2 else Rect2(st.x - st.z, st.y - st.z, st.z * 2.0, st.z * 2.0))
+	var laid: Array[Rect2] = m.laid_in_yard()
+	var at: Array = []
+	for pp: Dictionary in m.park_props:
+		if (pp.pos as Vector2).y < float(m.GATE_Y):
+			at.append([String(pp.kind), pp.pos, 34.0])
+	for b: Vector2 in LB.yard_benches(m):
+		at.append(["bench", b, 24.0])
+	for i in range(at.size()):
+		var p: Vector2 = at[i][1]
+		var why := "in the water" if int(m.surface_at(p)) == water else ""
+		for r: Rect2 in stood:
+			if r.grow(10.0).has_point(p):
+				why = "in what stands at %s" % r
+		for j in range(i):
+			if p.distance_to(at[j][1]) < 24.0:
+				why = "on the %s at %s" % [at[j][0], at[j][1]]
+		for t: Vector2 in m.trees:
+			if t.distance_to(p) < float(at[i][2]):
+				why = "in the tree at %s" % t
+		_check(why == "", "%s: the %s past the gate at %s is %s" % [id, at[i][0], p, why])
+	for t: Vector2 in m.trees:
+		for r: Rect2 in laid:
+			_check(not r.has_point(t), "%s: no tree on what is laid at %s (%s)" % [id, r, t])
 
 
 func _gaps(id: String, m: Node2D) -> void:

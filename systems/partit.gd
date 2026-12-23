@@ -1326,7 +1326,7 @@ static func draw_freedom(m: Node2D, ci: Object) -> void:
 		c.line(Vector2(r.position.x, gy), Vector2(r.end.x, gy), PAVING_JOINT if n % 5 != 0 else Color(0.54, 0.52, 0.50), 1.5 if n % 5 != 0 else 6.0)
 		gy += 60.0
 		n += 1
-	c.circle(r.get_center() + Vector2(-80.0, 40.0), 150.0, Color(0.80, 0.78, 0.72, 0.35))
+	c.glow(r.get_center() + Vector2(-80.0, 40.0), 210.0, Color(0.80, 0.78, 0.72, 0.4), 0.3)
 	# the club shop's shutters down the west side, down for the match; a row of
 	# scooters on the east
 	var sy := r.position.y + 30.0
@@ -1360,7 +1360,7 @@ static func draw_freedom(m: Node2D, ci: Object) -> void:
 	c.circle(fr.get_center(), 4.0, Color(0.84, 0.94, 0.98))
 	c.flush(ci)
 	m._draw_freedom_benches(ci, r, Color(0.36, 0.30, 0.24))
-	m._freedom_sign(ci, r, m.gate_text, I18n.t("w_goal_square_off_leash"))
+	m._freedom_sign(ci, r, I18n.t("w_goal_square_off_leash"))
 
 
 # The bowl past the square's top edge: its apron, the outer wall curving away,
