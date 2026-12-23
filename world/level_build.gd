@@ -5198,16 +5198,20 @@ static func _balustrades(out: Array[Rect2], run: Rect2, xs: Array, width: float)
 		out.append(Rect2(Vector2(bx, run.get_center().y) - size * 0.5, size))
 
 
+# a low seat from a to z, `half` thick: she hops up on it, and people keep off
+# it (systems/solids.gd reads the mark). Round pieces, so it can run at a slant.
 static func add_seat_body(m: Node2D, a: Vector2, z: Vector2, half: float) -> void:
 	var sb := StaticBody2D.new()
 	sb.collision_layer = LOW_LAYER
-	sb.position = (a + z) * 0.5
-	sb.rotation = (z - a).angle()
-	var cs := CollisionShape2D.new()
-	var sh := RectangleShape2D.new()
-	sh.size = Vector2(a.distance_to(z) + half, half * 2.0)
-	cs.shape = sh
-	sb.add_child(cs)
+	sb.set_meta("seat", true)
+	var n := maxi(1, int(ceilf(a.distance_to(z) / half)))
+	for k in range(n + 1):
+		var cs := CollisionShape2D.new()
+		var sh := CircleShape2D.new()
+		sh.radius = half
+		cs.shape = sh
+		cs.position = a.lerp(z, float(k) / float(n))
+		sb.add_child(cs)
 	m.add_child(sb)
 
 

@@ -17,6 +17,8 @@ const EventFeed := preload("res://hud/event_feed.gd")
 
 const ROUNDS := 3
 const FLOCK_N := 9
+const Surfaces := preload("res://world/surfaces.gd")
+const Solids := preload("res://systems/solids.gd")
 const SPREAD := 34.0          # crumbs, and the flock pecking at them, this far out
 const WARY_WALK := 44.0       # a pigeon takes off when she comes this close at a walk
 const WARY_SPRINT := 150.0    # ...or this close at a sprint
@@ -43,13 +45,16 @@ func active() -> bool:
 	return not done and at.x < INF and not flock.is_empty()
 
 
-# where to put the crumbs: on the open paving, well away from her
+# where to put the crumbs: on open dry ground, well away from her (they pecked
+# at crumbs in the sea off Badalona)
 func _pick_spot(m: Node2D) -> Vector2:
 	var r: Rect2 = m._freedom_rect().grow(-120.0)
 	var best := r.get_center()
 	var best_d := -1.0
-	for i in range(8):
+	for i in range(40):
 		var p := Vector2(rng.randf_range(r.position.x, r.end.x), rng.randf_range(r.position.y, r.end.y))
+		if not _dry(m, p):
+			continue
 		var d: float = p.distance_to(m.dog.global_position)
 		if d > best_d:
 			best = p
@@ -57,6 +62,13 @@ func _pick_spot(m: Node2D) -> Vector2:
 		if d > 300.0:
 			return p
 	return best
+
+
+func _dry(m: Node2D, p: Vector2) -> bool:
+	for off: Vector2 in [Vector2.ZERO, Vector2(SPREAD, 0.0), Vector2(-SPREAD, 0.0), Vector2(0.0, SPREAD), Vector2(0.0, -SPREAD)]:
+		if int(m.surface_at(p + off)) == Surfaces.S.WATER:
+			return false
+	return not Solids.blocked(m, p, SPREAD)
 
 
 func tick(m: Node2D, delta: float) -> void:

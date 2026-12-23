@@ -103,7 +103,13 @@ func _run() -> void:
 		# the exit is a whole place closing the walk's south end, not a door
 		# on the open path: its fixed part is built and cached once
 		var ex: ShapeBatch = Arrival.ExitPortals.static_geometry(m, mouth.get_center(), Arrival.place_of(m), String(game.weather))
-		_check(ex._points.size() > 600, "%s has a built exit (%d vertices)" % [id, ex._points.size()])
+		var drawn := ex._points.size()
+		if Arrival.place_of(m) == "station":
+			# (its canopy is overhead, over whoever comes out under it)
+			var over := ShapeBatch.new()
+			Arrival.ExitPortals.station_canopy(over, m, mouth.get_center())
+			drawn += over._points.size()
+		_check(drawn > 600, "%s has a built exit (%d vertices)" % [id, drawn])
 		_check(Arrival.ExitPortals.static_geometry(m, mouth.get_center(), Arrival.place_of(m), String(game.weather)) == ex,
 			"%s builds its exit once" % id)
 

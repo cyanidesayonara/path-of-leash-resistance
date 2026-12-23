@@ -18,6 +18,7 @@
   the house fronts.
 - Nobody walks over the roofs south of the start on Dia de Partit and El
   Diluvi. You come out under the station's canopy, not over it.
+- The pigeons off leash land on dry, open ground, not in the sea.
 - Vic's backwater moved to the far end of its meadow: the bench, the trough
   and the name of the place stood in the water.
 - The sign at the end of Passeig Marítim is the real one: Port Badalona's blue
