@@ -155,6 +155,14 @@ explain every changed snapshot line; this does not relax the refactor rule.
   by contact kind; static contacts own vault/shield metadata
   (`contact_pole`), while other-leash points are dynamic snags with their
   own slip. Do not reintroduce a separate pivot/angle bookkeeping layer.
+- **A leash that will not let them past** (`systems/leash_caught.gd`): caught
+  on furniture alone and holding your human still, it is lifted clear for a
+  moment (`furniture_lift_t`). Gone through a gap neither of them fits, it
+  touches nothing: in front of something, pulled on past it, for `THREADED_S`,
+  they hold it over everything (`leash.over_head`) and walk round to the
+  shortest way past (`human.way_round`, `go_round`), her end taking the pull. A
+  leash wound round a post (`POST_WOUND`), a dug-in dog and a boss fight are
+  the game and are never lifted. Test: `tests/test_leash_over_chairs.gd`.
 - **The whirl** (entities/human.gd WHIRL state): when a wound human near a pole
   keeps getting pulled, main.gd starts a choreographed accelerating orbit
   instead of letting them jam against the pole. It arms only while she pulls

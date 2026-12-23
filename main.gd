@@ -656,6 +656,8 @@ var caught_said := false
 var caught_last := Vector2.INF
 # a furniture snag holding your human: how long, and their eased position
 var snag_held_t := 0.0
+var threaded_t := 0.0
+var threaded_on := -INF
 var snag_hum_last := Vector2.INF
 var leap_body: StaticBody2D = null
 var leap_dir := Vector2.ZERO
@@ -8693,6 +8695,9 @@ func _leash_tug(delta: float) -> void:
 		human.whirl_pull = maxf(float(human.whirl_pull), base_tension)
 	if not whirling:
 		h_dir = round_pole_dir(h_dir)
+	# lifting the leash over what it went through and walking round: her pull
+	# held them against it, so for that long her end takes it
+	flying = flying or human.going_round()
 	if not whirling and not flying:
 		# the mood rides on the DOG's side of the tug of war: lunging at
 		# something worth telling off tows the human further than an ordinary

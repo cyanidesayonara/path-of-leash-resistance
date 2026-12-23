@@ -1,0 +1,3 @@
+# The leash through a gap neither fits: your human lifts it over and goes round
+# cost 25
+--headless --fixed-fps 60 --path . --script res://tests/test_leash_over_chairs.gd

@@ -1,5 +1,6 @@
 extends CharacterBody2D
 
+const Solids := preload("res://systems/solids.gd")
 const HumanLook := preload("res://entities/human_appearance.gd")
 const GroundSigns := preload("res://systems/ground_signs.gd")
 const SkyLook := preload("res://systems/sky.gd")
@@ -215,6 +216,17 @@ var sidestep_total := 0.0
 var sidestep_keep_t := 0.0
 var sidestep_dir := Vector2.ZERO
 var sidestep_was := Vector2.ZERO
+# Walking round what the leash went through (LeashCaught.threaded): lifted over
+# it, the shortest way past. Empty while they are not
+const ROUND_S := 7.0            # given up on after this
+const ROUND_PAST := 70.0        # this far on past where they stood: round it
+const ROUND_BODY := 14.0
+const ROUND_CELL := 10.0
+const ROUND_WIDE := 24          # cells to either side
+const ROUND_BACK := 8           # cells back the way they came
+const ROUND_SPEED := 85.0
+var round_way := PackedVector2Array()
+var round_t := 0.0
 const SIDESTEP_DEAD := 0.2
 var sidestep_dead_t := 0.0
 # the faces they have met in the last TOUCH_MEMORY: [normal, time left]. In a
@@ -384,6 +396,11 @@ func tick(delta: float) -> void:
 	iframes = maxf(0.0, iframes - delta)
 	pull_cd = maxf(0.0, pull_cd - delta)
 	halt_t = maxf(0.0, halt_t - delta)
+	# counted here, whatever they are doing: the leash is held up until it ends
+	if not round_way.is_empty():
+		round_t += delta
+		if round_t > ROUND_S or state in [HState.FALLEN, HState.WHIRL]:
+			round_way.clear()
 	whirl_flung_t = maxf(0.0, whirl_flung_t - delta)
 	state_t -= delta
 	slump_t = maxf(0.0, slump_t - delta)
@@ -1019,6 +1036,9 @@ func _walk(delta: float) -> void:
 	if sidestep_t > 0.0:
 		sidestep_t -= delta
 		dir = (sidestep_dir + dir * 0.25).normalized()
+	if not round_way.is_empty():
+		_walk_round(delta)
+		return
 	if march_t > 0.0:
 		march_t = maxf(0.0, march_t - delta)
 		velocity = Vector2(0.0, March.SPEED)
@@ -1028,6 +1048,65 @@ func _walk(delta: float) -> void:
 	velocity = velocity.move_toward(dir * speed, accel * delta)
 	move_and_slide()
 	_check_stuck(delta, dir, cx)
+
+
+# The shortest way past what stands in front of them, as points to walk
+# through; empty if there is none they fit. A flood over a small grid, once.
+func way_round() -> PackedVector2Array:
+	var fwd := 1.0 if homeward else -1.0
+	var here := global_position
+	var from := {Vector2i.ZERO: Vector2i.ZERO}
+	var queue: Array[Vector2i] = [Vector2i.ZERO]
+	var at := 0
+	while at < queue.size():
+		var c := queue[at]
+		at += 1
+		if float(c.y) * ROUND_CELL >= ROUND_PAST:
+			var out := PackedVector2Array()
+			while c != Vector2i.ZERO:
+				out.append(here + Vector2(float(c.x), float(c.y) * fwd) * ROUND_CELL)
+				c = from[c]
+			out.reverse()
+			return out
+		for step: Vector2i in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1)]:
+			var n := c + step
+			if from.has(n) or absi(n.x) > ROUND_WIDE or n.y < -ROUND_BACK:
+				continue
+			var p := here + Vector2(float(n.x), float(n.y) * fwd) * ROUND_CELL
+			var e: Vector2 = main.walk_edges(p.y)
+			if p.x < e.x + ROUND_BODY or p.x > e.y - ROUND_BODY or Solids.blocked(main, p, ROUND_BODY):
+				continue
+			from[n] = c
+			queue.append(n)
+	return PackedVector2Array()
+
+
+func go_round(way: PackedVector2Array) -> void:
+	round_way = way
+	round_t = 0.0
+	sidestep_t = 0.0
+
+
+func going_round() -> bool:
+	return not round_way.is_empty() and state == HState.WALK
+
+
+func _walk_round(delta: float) -> void:
+	while not round_way.is_empty() and global_position.distance_to(round_way[0]) < ROUND_CELL * 0.75:
+		round_way.remove_at(0)
+	if round_way.is_empty():
+		stuck_t = 0.0
+		crook_t = 0.0
+		return
+	walk_intent = (round_way[0] - global_position).normalized() * ROUND_SPEED
+	velocity = velocity.move_toward(walk_intent, 600.0 * delta)
+	var was := global_position
+	move_and_slide()
+	# wedged between two things exactly their width, they cannot slide out:
+	# ease them along the way, which is known to be clear
+	var step := walk_intent * delta
+	if global_position.distance_to(was) < step.length() * 0.3 and not Solids.blocked(main, was + step, ROUND_BODY):
+		global_position = was + step
 
 
 # The dog is in their way and cannot give it (main._part_bodies): the same

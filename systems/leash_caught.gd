@@ -9,6 +9,7 @@ extends RefCounted
 #
 # Static functions over main's state, like the other systems.
 
+const Solids := preload("res://systems/solids.gd")
 const CAUGHT_S := 2.0          # held this long before she is told
 const HELD_SPEED := 60.0       # slower than this, pulling, she is held
 const TAUT := 0.2              # the leash at least this taut (Leash.taut_amount)
@@ -95,9 +96,55 @@ static func furniture_holds(m: Node2D, moved: float) -> bool:
 	return lsh.taut_amount(stretch) >= TAUT
 
 
+# The leash went through a gap neither of them fits (between two cafe chairs):
+# it touches nothing, so nothing above saw it, and while she pulled they stood
+# against the gap for good. In front of something, pulled on past it, and no
+# further along the walk for THREADED_S, they lift the leash over and go round.
+const THREADED_S := 2.0
+const POST_WOUND := 0.5         # turns: more than this round posts is wound
+const THREADED_ON := 8.0        # px further on that counts as getting along
+
+
+static func threaded(m: Node2D) -> bool:
+	var h: CharacterBody2D = m.human
+	var lsh: Node2D = m.leash
+	if h.state != h.HState.WALK or h.walk_intent.length() < 1.0 or bool(lsh.detached) or bool(m.dog.planted):
+		return false
+	# wound round a post is the game: that keeps its grip, a boss's legs above all
+	if int(lsh.pole_contacts) > 0 and (absf(lsh.static_winding()) > POST_WOUND or m.boss_up()):
+		return false
+	var fwd := 1.0 if h.homeward else -1.0
+	if lsh.used_length() < float(lsh.rest_len) * 0.97 or (m.dog.global_position.y - h.global_position.y) * fwd < 40.0:
+		return false
+	return Solids.blocked(m, h.global_position + Vector2(0.0, fwd * 24.0), 14.0)
+
+
+static func _tick_threaded(m: Node2D, delta: float) -> void:
+	var h: CharacterBody2D = m.human
+	if h.going_round():
+		m.leash.furniture_lift_t = LIFT_S
+		m.leash.over_head = true
+		return
+	var on: float = h.global_position.y * (1.0 if h.homeward else -1.0)
+	if on > float(m.threaded_on) + THREADED_ON or on < float(m.threaded_on) - 60.0:
+		m.threaded_on = on
+		m.threaded_t = 0.0
+	if h.state != h.HState.WALK:
+		return
+	if threaded(m):
+		# leaning on a post it takes twice as long: she may be about to swing
+		m.threaded_t = float(m.threaded_t) + delta * (0.5 if int(m.leash.pole_contacts) > 0 else 1.0)
+	else:
+		m.threaded_t = maxf(0.0, float(m.threaded_t) - delta * 0.5)
+	if float(m.threaded_t) >= THREADED_S:
+		m.threaded_t = 0.0
+		h.go_round(h.way_round())
+
+
 static func tick_let_go(m: Node2D, delta: float) -> void:
 	if m.tutorial_mode:
 		return
+	_tick_threaded(m, delta)
 	var at: Vector2 = m.human.global_position
 	var avg: Vector2 = m.snag_hum_last
 	avg = at if avg.x >= INF else avg.lerp(at, minf(delta / WINDOW_S, 1.0))
