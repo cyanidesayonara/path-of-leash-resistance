@@ -169,15 +169,21 @@ func _initialize() -> void:
 	var t_away := _tug_time("away")
 	_check(t_away > 2.5 and t_away < RopeTug.TIME_OUT, "a pulled-away win takes a while (%.1f)" % t_away)
 	_check(_tug("timed") == "won", "timing the pulls wins the tug")
+	_check(_tug("slant") == "won" and _tug_time("slant") < 11.0, "so does pulling well off the straight line")
+	# ahead when the time runs out is a win, not a stalemate
+	var late := RopeTug.new(Vector2.ZERO, Vector2(-84, 0))
+	late.t = RopeTug.TIME_OUT
+	late.origin -= Vector2(30, 0)
+	_check(String(late.step(Vector2.ZERO, Vector2(-84, 0), Vector2.ZERO, true, 1.0 / 60.0)[2]) == "won", "ahead at the end wins")
 	var t_timed := _tug_time("timed")
-	_check(t_timed > 2.5 and t_timed < t_away * 0.6, "timing wins far sooner (%.1f vs %.1f s)" % [t_timed, t_away])
+	_check(t_timed > 2.5 and t_timed < t_away * 0.75, "timing wins far sooner (%.1f vs %.1f s)" % [t_timed, t_away])
 	# the rhythm: every heave is telegraphed by a wind-up first
 	var rt := RopeTug.new(Vector2.ZERO, Vector2(-84, 0))
 	var last := rt.phase
 	var heaves := 0
 	var told := 0
 	for i in range(60 * 10):
-		rt.step(Vector2.ZERO, Vector2(-84, 0), Vector2.ZERO, true, false, 1.0 / 60.0)
+		rt.step(Vector2.ZERO, Vector2(-84, 0), Vector2.ZERO, true, 1.0 / 60.0)
 		if rt.phase != last:
 			if rt.phase == RopeTug.P.HEAVE:
 				heaves += 1
@@ -189,7 +195,7 @@ func _initialize() -> void:
 	var bt := RopeTug.new(Vector2.ZERO, Vector2(-84, 0))
 	var max_bend := 0.0
 	for i in range(60 * 6):
-		bt.step(Vector2.ZERO, Vector2(-84, 0), Vector2.ZERO, true, false, 1.0 / 60.0)
+		bt.step(Vector2.ZERO, Vector2(-84, 0), Vector2.ZERO, true, 1.0 / 60.0)
 		max_bend = maxf(max_bend, absf(bt.bend))
 	_check(max_bend > 2.0 and max_bend <= RopeTug.BEND_MAX, "the rope toy bows and springs (%.1f px)" % max_bend)
 
@@ -215,8 +221,9 @@ func _tug_sim(style: String) -> Array:
 		var planted := style == "plant" or (style == "timed" and tug.phase != RopeTug.P.REST)
 		if style == "away" or (style == "timed" and not planted):
 			pull = Vector2.RIGHT
-			me += pull * 330.0 * RopeTug.MY_SPEED / 60.0
-		var out := tug.step(me, them, pull, planted, false, 1.0 / 60.0)
+		elif style == "slant":
+			pull = Vector2(1.0, 1.0).normalized()
+		var out := tug.step(me, them, pull, planted, 1.0 / 60.0)
 		me = out[0]
 		them = out[1]
 		t += 1.0 / 60.0

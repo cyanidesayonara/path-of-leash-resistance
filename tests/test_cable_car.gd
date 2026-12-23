@@ -57,6 +57,16 @@ func _run() -> void:
 	await physics_frame
 	await physics_frame
 	_check(not m.cable_riding, "no ticket, no ride")
+	_check(m.cable_told, "and it says so")
+	var CC: GDScript = load("res://systems/cable_car.gd")
+	# she cannot walk in under its roof: straight at it from the path
+	_place(m, m.cable_low + Vector2(110.0, 0.0))
+	Input.action_press("move_left")
+	for i in range(60):
+		await physics_frame
+	Input.action_release("move_left")
+	_check(m.dog.global_position.x > m.cable_low.x + 45.0, "the hut stops her (%s from its middle)" % (m.dog.global_position - m.cable_low))
+	_check(m.dog.global_position.distance_to(m.cable_low) < CC.BOARD_R, "and at its wall she is near enough to board")
 
 	# the ticket
 	_place(m, m.cable_ticket_pos)
@@ -64,8 +74,12 @@ func _run() -> void:
 	await physics_frame
 	_check(m.cable_ticket and m.cable_ticket_taken, "she picks up the ticket")
 
-	# up
+	_check(CC.status(m) != "", "the banner sends her to the hut")
+	_check(CC.open_station(m) == m.cable_low, "the arrows are on the low one")
+
+	# up, your human no nearer than the path
 	_place(m, m.cable_low)
+	m.human.global_position = Vector2(m.walk_edges(m.cable_low.y).x + 150.0, m.cable_low.y + 60.0)
 	await physics_frame
 	await physics_frame
 	_check(m.cable_riding and not m.dog.visible, "with it, the pair board at the low station")

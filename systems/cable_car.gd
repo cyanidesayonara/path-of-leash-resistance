@@ -13,7 +13,14 @@ const EventFeed := preload("res://hud/event_feed.gd")
 # round them, and the leash is laid straight again at the far station.
 
 const RIDE_S := 6.5              # the ride, station to station
-const BOARD_R := 70.0            # how near the station both must be to board
+const BOARD_R := 84.0            # how near the station she must be to board
+# ...and your human: anywhere on the leash. They keep to the path, and hauling
+# them out to the hut was the part nobody could work out.
+const HUMAN_R := 320.0
+const NEAR := 760.0              # the banner points at the hut from this far
+# the hut and the cabin in it, round a station's middle: solid, or she walks
+# in under the roof and is lost to sight
+const HUT := Rect2(-40.0, -28.0, 80.0, 57.0)
 const TICKET_R := 28.0           # how near the ticket the dog must get
 # where the cable runs: each station on the inside of a big bend, near the
 # middle of the view (the camera holds x 640 on the walk), so the cable flies
@@ -29,13 +36,43 @@ static func is_on(m: Node2D) -> bool:
 	return m.lvl == "montjuic"
 
 
+# The low station and the top one.
+static func stations(m: Node2D) -> Array[Vector2]:
+	return [Vector2(m.walk_edges(LOW_Y).x - STATION_OUT, LOW_Y), Vector2(m.walk_edges(TOP_Y).y + STATION_OUT, TOP_Y)]
+
+
+static func solids(m: Node2D) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for s: Vector2 in stations(m):
+		out.append(Rect2(s + HUT.position, HUT.size))
+	return out
+
+
+# The station her ticket is good for now, or INF: up from the low one on the
+# way out, down from the top one on the way home.
+static func open_station(m: Node2D) -> Vector2:
+	if m.cable_ticket and not m.cable_riding:
+		if m.phase == "out" and not m.cable_up_done:
+			return m.cable_low
+		if m.phase == "home" and not m.cable_down_done:
+			return m.cable_top
+	return Vector2(INF, INF)
+
+
+# The banner while she holds a ticket and the hut is near enough to go to.
+static func status(m: Node2D) -> String:
+	var s := open_station(m)
+	if s.x == INF or absf(m.dog.global_position.y - s.y) > NEAR:
+		return ""
+	return I18n.t("cable_go_up" if m.phase == "out" else "cable_go_down")
+
+
 # The stations and the ticket, laid out against the path once it is built.
 static func build(m: Node2D) -> void:
-	var lo: Vector2 = m.walk_edges(LOW_Y)
-	var hi: Vector2 = m.walk_edges(TOP_Y)
+	var st := stations(m)
 	var tk: Vector2 = m.walk_edges(TICKET_Y)
-	m.cable_low = Vector2(lo.x - STATION_OUT, LOW_Y)
-	m.cable_top = Vector2(hi.y + STATION_OUT, TOP_Y)
+	m.cable_low = st[0]
+	m.cable_top = st[1]
 	m.cable_ticket_pos = Vector2(tk.x - TICKET_OUT, TICKET_Y)
 	var layer := Node2D.new()
 	layer.set_script(load("res://world/cable_layer.gd"))
@@ -55,14 +92,14 @@ static func tick(m: Node2D, delta: float) -> void:
 		m.feed.say(I18n.t("w_a_teleferic_ticket"), EventFeed.Tone.GOOD)
 		m.float_text(dp + Vector2(0, -34), I18n.t("w_the_cable_car_is_up_the_path"), Color(1, 0.92, 0.8), m.POP_SAY)
 		return
-	if not m.cable_ticket:
+	if not m.cable_ticket_taken and not m.cable_told and m.phase == "out" and dp.distance_to(m.cable_low) < BOARD_R:
+		m.cable_told = true
+		m.float_text(dp + Vector2(0, -34), I18n.t("cable_no_ticket"), Color(1, 0.92, 0.8), m.POP_SAY)
+	var from := open_station(m)
+	if from.x == INF:
 		return
-	# up from the low station on the way out, down from the top on the way home
-	var from: Vector2 = m.cable_low if m.phase == "out" else m.cable_top
 	var to: Vector2 = m.cable_top if m.phase == "out" else m.cable_low
-	if m.phase == "freedom" or (m.phase == "out" and m.cable_up_done) or (m.phase == "home" and m.cable_down_done):
-		return
-	if dp.distance_to(from) < BOARD_R and m.human.global_position.distance_to(from) < BOARD_R + 60.0:
+	if dp.distance_to(from) < BOARD_R and m.human.global_position.distance_to(from) < HUMAN_R:
 		_board(m, from, to)
 
 

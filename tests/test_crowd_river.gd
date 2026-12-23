@@ -33,6 +33,7 @@ func _run() -> void:
 	game.persist = false
 	var R: GDScript = load("res://systems/crowd_river.gd")
 	await _sim(R)
+	_round(R)
 	await _live()
 	await _live_rain()
 	game.level_id = keep_level
@@ -133,6 +134,19 @@ func _sim(R: GDScript) -> void:
 			hopped = true
 		if absf(slack.py[i] + 2000.0) < 8.0 and slack.px[i] > 320.0 and slack.px[i] < 880.0:
 			still_on = true
+	_check(not still_on or hopped, "a slack leash puts a stride in them")
+	# over it in their stride, a few px a frame, not set down past it
+	var leap := 0.0
+	for _f in range(24):
+		var was := slack.py.duplicate()
+		slack.step(1.0 / 60.0, -2000.0, Vector2(300, -2000), Vector2(900, -2000), rope, 0.0, [], edges)
+		for i in 8:
+			leap = maxf(leap, absf(slack.py[i] - was[i]))
+	_check(leap < 5.0, "nobody leaps over it in a frame (%.1f px)" % leap)
+	still_on = false
+	for i in 8:
+		if absf(slack.py[i] + 2000.0) < 8.0:
+			still_on = true
 	_check(hopped, "someone hops a slack leash")
 	_check(not still_on, "nobody stays standing on a slack leash")
 
@@ -206,6 +220,47 @@ func _sim(R: GDScript) -> void:
 		else:
 			edge_n += 1
 	_check(edge_n > mid_n and edge_n > 0, "they keep to the cover (%d in the middle)" % mid_n)
+
+
+# A shopper catching your human up from behind goes round them, and nobody
+# strolls on past the street's ends.
+func _round(R: GDScript) -> void:
+	for kind_i in [0, 1]:
+		for off: float in [0.0, 6.0, -20.0]:
+			var one: CrowdRiver = R.new()
+			one.setup_shuffle(3, 1)
+			one.manage = false
+			one.on[0] = 1
+			one.kind[0] = kind_i
+			var way := -1.0 if kind_i == 0 else 1.0
+			var lane_x: float = one._lane_x(-2000.0, 0, kind_i, _edges)
+			var him := Vector2(lane_x + off, -2000.0)
+			one.px[0] = lane_x
+			one.py[0] = him.y - way * 160.0
+			var close := 0
+			var jolt := 0.0
+			for _f in range(600):
+				var was := Vector2(one.px[0], one.py[0])
+				one.step(1.0 / 60.0, -2000.0, Vector2(2000, 0), him, PackedVector2Array(), 0.0, [], _edges)
+				var now := Vector2(one.px[0], one.py[0])
+				jolt = maxf(jolt, now.distance_to(was))
+				if now.distance_to(him) < 34.0:
+					close += 1
+			_check((one.py[0] - him.y) * way > 80.0, "kind %d from %.0f gets past them" % [kind_i, off])
+			_check(close < 20, "and does not press on them (%d frames)" % close)
+			_check(jolt < 4.0, "nor jitter (%.1f px in a frame)" % jolt)
+	var ends: CrowdRiver = R.new()
+	ends.setup_shuffle(3, CrowdRiver.SHOPPERS)
+	ends.north_end = -4900.0
+	ends.south_end = 500.0
+	for at: float in [-4800.0, -5300.0, 200.0]:
+		var worst := 0.0
+		for _f in range(900):
+			ends.step(1.0 / 30.0, at, Vector2(640, at), Vector2(680, at + 60.0), PackedVector2Array(), 0.0, [], _edges)
+			for i in ends.count:
+				if ends.on[i] != 0:
+					worst = maxf(worst, maxf(ends.north_end - ends.py[i], ends.py[i] - ends.south_end))
+		_check(worst < 60.0, "shoppers keep to the street from %.0f (%.0f px past its end)" % [at, worst])
 
 
 func _live() -> void:

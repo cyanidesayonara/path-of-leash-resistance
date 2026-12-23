@@ -259,9 +259,9 @@
     ]
   },
   "besos": {
-    "about": "The concrete-banked river park along the Besòs during heavy rain, where paved cycling paths hug the water channel beside weirs and flood walls. Reach the clearing at El Prat and the swollen flood front breaks loose behind you for the sprint home.",
-    "about_ca": "El parc fluvial del Besòs amb les ribes de formigó, sota una pluja forta, on els carrils bici asfaltats ressegueixen el canal al costat de rescloses i murs de contenció. Arriba a la clariana d'El Prat i la riuada desbocada es deslliga darrere teu per a l'esprint cap a casa.",
-    "about_es": "El parque fluvial del Besòs con las orillas de hormigón, bajo una lluvia fuerte, donde los carriles bici asfaltados siguen el canal junto a azudes y muros de contención. Llega al claro de El Prat y la riada desbocada se suelta detrás de ti para el esprint hacia casa.",
+    "about": "The concrete-banked river park along the Besòs during heavy rain, where paved cycling paths hug the water channel beside weirs and flood walls. Reach the riverside clearing and the swollen flood front breaks loose behind you for the sprint home.",
+    "about_ca": "El parc fluvial del Besòs amb les ribes de formigó, sota una pluja forta, on els carrils bici asfaltats ressegueixen el canal al costat de rescloses i murs de contenció. Arriba a la clariana vora el riu i la riuada desbocada es deslliga darrere teu per a l'esprint cap a casa.",
+    "about_es": "El parque fluvial del Besòs con las orillas de hormigón, bajo una lluvia fuerte, donde los carriles bici asfaltados siguen el canal junto a azudes y muros de contención. Llega al claro junto al río y la riada desbocada se suelta detrás de ti para el esprint hacia casa.",
     "shots": [
       {
         "file": "shot-besos.jpg",
@@ -283,12 +283,12 @@
       },
       {
         "file": "shot-besos-3.jpg",
-        "caption": "High ground at El Prat",
-        "alt": "El Besòs: the riverside clearing past the gate at El Prat.",
-        "caption_ca": "Terreny alt a El Prat",
-        "caption_es": "Terreno alto en El Prat",
-        "alt_ca": "El Besòs: la clariana vora el riu, passada la porta d'El Prat.",
-        "alt_es": "El Besòs: el claro junto al río, pasada la puerta de El Prat."
+        "caption": "High ground by the river",
+        "alt": "El Besòs: the riverside clearing past the gate.",
+        "caption_ca": "Terreny alt vora el riu",
+        "caption_es": "Terreno alto junto al río",
+        "alt_ca": "El Besòs: la clariana vora el riu, passada la porta.",
+        "alt_es": "El Besòs: el claro junto al río, pasada la puerta."
       }
     ]
   },

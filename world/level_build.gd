@@ -29,6 +29,7 @@ const Cremada := preload("res://systems/cremada.gd")
 const Aeroport := preload("res://systems/aeroport.gd")
 const Montserrat := preload("res://systems/montserrat.gd")
 const Molina := preload("res://systems/molina.gd")
+const CableCar := preload("res://systems/cable_car.gd")
 const Atraccions := preload("res://systems/atraccions.gd")
 const BossMamut := preload("res://systems/boss_mamut.gd")
 const BossDrac := preload("res://systems/boss_drac.gd")
@@ -549,10 +550,14 @@ static func besos_deep_rect(m: Node2D) -> Rect2:
 	return Rect2(BESOS_DEEP_X, y0, BESOS_DEEP_W, y1 - y0)
 
 
+const BESOS_LAMP_OUT := 44.0
+
+
 static func besos(m: Node2D, hyd_list: Array, keb_list: Array) -> void:
 	# A paved path against the flood wall, grass toward the river, lamps
 	# where a street would have hydrants. No traffic: the lane is for people.
-	m.gate_text = "EL PRAT"
+	# not "El Prat", the meadow: that is a town by the city's other river
+	m.gate_text = "PARC FLUVIAL"
 	if not m.tutorial_mode:
 		m.ornitoleg = Ornitoleg.new()
 	m.lane_ys = Array([], TYPE_FLOAT, &"", null)
@@ -562,7 +567,8 @@ static func besos(m: Node2D, hyd_list: Array, keb_list: Array) -> void:
 	m.astands = Array([], TYPE_VECTOR2, &"", null)
 	m.poles.clear()
 	for yy: float in [-600.0, -1400.0, -2250.0, -2500.0, -3400.0, -3950.0, -4500.0]:
-		m.poles.append(Vector2(m.sw_l + 36.0, yy))
+		# out from the flood wall far enough to run all the way round
+		m.poles.append(Vector2(m.walk_edges(yy).x + BESOS_LAMP_OUT, yy))
 	m.deco_pole_count = m.poles.size()
 	m.bins = Array([Vector2(m.sw_l + 120.0, -800.0), Vector2(m.sw_l + 140.0, -3200.0)], TYPE_VECTOR2, &"", null)
 	m.benches = Array([
@@ -1879,6 +1885,9 @@ static func fit_props_to_corridor(m: Node2D) -> void:
 			continue
 		if m.lvl == "station" and arr == m.poles:
 			continue
+		# El Besòs's lamps stand off the flood wall, with room to run round them
+		if m.lvl == "besos" and arr == m.poles:
+			continue
 		# La Neteja's crates are already at the kerb, beside the dumpsters
 		if m.lvl == "neteja" and arr == m.cone_spots:
 			continue
@@ -2906,6 +2915,9 @@ static func build_level_data(m: Node2D) -> void:
 	if m.lvl == "santacoloma":
 		for r: Rect2 in SantaColoma.wrap_rects(m):
 			add_rope_rect(m, r)
+	if m.lvl == "montjuic":
+		for hut: Rect2 in CableCar.solids(m):
+			add_rope_rect(m, hut)
 	if m.lvl == "metro":
 		for r: Rect2 in Metro.wrap_rects():
 			add_rope_rect(m, r)
@@ -3426,7 +3438,7 @@ static func build_dunes(m: Node2D) -> void:
 # The two-line name painted beyond the far fence. Placement uses a
 # conservative width so crowns and long props cannot cover either line.
 static func freedom_sign_rect(m: Node2D) -> Rect2:
-	return Rect2(380.0, m.freedom_lo - 58.0, 520.0, 74.0)
+	return Rect2(380.0, m.freedom_lo - 74.0, 520.0, 90.0)
 
 
 static func freedom_sign_clear(m: Node2D, at: Vector2, radius: float) -> bool:
@@ -4120,6 +4132,10 @@ static func level_solid_rects(m: Node2D) -> Array:
 			var ps_carmel: Array[Rect2] = Carmel.solids(m)
 			for i in range(ps_carmel.size()):
 				out.append(["carmel_bunker_%d" % i, ps_carmel[i]])
+		"montjuic":
+			var huts: Array[Rect2] = CableCar.solids(m)
+			for i in range(huts.size()):
+				out.append(["cable_hut_%d" % i, huts[i]])
 		"metro":
 			var ps_metro: Array[Rect2] = Metro.solids(m)
 			for i in range(ps_metro.size()):
@@ -4465,7 +4481,9 @@ static func build_walls(m: Node2D) -> void:
 		[Vector2(west_x, mid_y), Vector2(100, span)],
 		[Vector2(VIEW_R + 50.0, mid_y), Vector2(100, span)],
 		[Vector2(640, m.START_Y + 160.0), Vector2(1400, 100)],
-		[Vector2(640, m.GATE_Y - 700.0), Vector2(1400, 100)],
+		# its near face on the far fence's own line: 30 px behind it she walked
+		# out over the fence and onto the board
+		[Vector2(640, m.freedom_lo - 50.0), Vector2(1400, 100)],
 	]
 	if seaside:
 		# the sea wall stands out in the bay for the off-leash space, where the
@@ -4720,6 +4738,8 @@ static func build_walls(m: Node2D) -> void:
 			lb.add_child(lcs)
 			m.add_child(lb)
 	if m.lvl == "montjuic":
+		for hut: Rect2 in CableCar.solids(m):
+			add_rect_body(m, hut.get_center(), hut.size)
 		for c: Vector2 in Montjuic.CACTI:
 			var kb := StaticBody2D.new()
 			kb.collision_layer = 1
@@ -5263,6 +5283,8 @@ static func build_entities(m: Node2D) -> void:
 	if m.lvl == "rain":
 		m.match_crowd = CrowdRiver.new()
 		m.match_crowd.setup_shuffle(20261019, CrowdRiver.SHOPPERS)
+		m.match_crowd.north_end = m.GATE_Y + 90.0
+		m.match_crowd.south_end = m.START_Y + 250.0
 		var shoppers := Node2D.new()
 		shoppers.set_script(load("res://world/crowd_layer.gd"))
 		shoppers.z_index = 3

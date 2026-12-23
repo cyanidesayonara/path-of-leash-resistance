@@ -1,0 +1,3 @@
+# kicked litter, the dares' rings and the back fence
+# cost 12
+--headless --path . --script res://tests/test_street_litter.gd

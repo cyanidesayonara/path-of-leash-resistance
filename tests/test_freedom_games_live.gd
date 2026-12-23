@@ -152,6 +152,25 @@ func _run() -> void:
 				break
 			m.freedom_games_tick(1.0 / 60.0)
 		_check(m.tug == null, "a tug always ends")
+		# as it is played: one direction held down, on the grass
+		m.rope_carry_t = 0.0
+		m.dog_carrying = false
+		fd.rope = true
+		m.dog.global_position = Vector2(700.0, m.GATE_Y - 280.0)
+		fd.global_position = Vector2(634.0, m.GATE_Y - 280.0)
+		m.tug = RopeTug.new(m.dog.global_position, fd.global_position)
+		m.tug_prev = m.dog.global_position
+		m.tug_phase_was = m.tug.phase
+		m.dog_carrying = true
+		fd.state = fd.S.TUG
+		var won0: int = m.tugs_won
+		var held := 0.0
+		m.dog.input_dir = Vector2.RIGHT
+		while m.tug != null and held < RopeTug.TIME_OUT:
+			held += 1.0 / 60.0
+			m.freedom_games_tick(1.0 / 60.0)
+		m.dog.input_dir = Vector2.ZERO
+		_check(m.tugs_won == won0 + 1 and held < 11.0, "holding one way wins a tug (%.1f s)" % held)
 
 	# --- the frisbee after fetch, not while the ball is in her mouth
 	m.rope_carry_t = 0.0

@@ -1,6 +1,7 @@
 extends Node2D
 
 const JunkArt := preload("res://entities/junk_art.gd")
+const Solids := preload("res://systems/solids.gd")
 
 # Loose junk that exists to be kicked. Dog, human, riders and the other dog
 # walkers all send it
@@ -86,7 +87,10 @@ func _physics_process(delta: float) -> void:
 		if is_instance_valid(pr.npc_dog):
 			_kick_by(pr.npc_dog.global_position, pv, hit_r)
 	if vel.length_squared() > 1.0:
-		position += vel * delta
+		# off the walls and whatever else is solid, not up on the roofs
+		var went := Solids.roll(main, global_position, global_position + vel * delta, vel, float(k.r) * 0.7)
+		global_position = went[0]
+		vel = went[1]
 		vel = vel.move_toward(Vector2.ZERO, float(k.drag) * delta)
 		rotation += spin * delta
 		spin = move_toward(spin, 0.0, 6.0 * delta)

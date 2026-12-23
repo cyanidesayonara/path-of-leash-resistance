@@ -41,6 +41,7 @@ var cable_top := Vector2.ZERO
 var cable_ticket_pos := Vector2.ZERO
 var cable_ticket := false
 var cable_ticket_taken := false
+var cable_told := false          # told once that the ride wants a ticket
 var cable_riding := false
 var cable_up_done := false
 var cable_down_done := false
@@ -66,6 +67,7 @@ var detour_layer: Node2D = null
 var shot_cam := Vector2(INF, INF)
 var shot_zoom_set := false
 const Things := preload("res://entities/things.gd")
+const DareMarks := preload("res://entities/dare_marks.gd")
 const JunkArt := preload("res://entities/junk_art.gd")
 const NpcFigure := preload("res://entities/npc_figure.gd")
 const Parked := preload("res://entities/parked.gd")
@@ -105,6 +107,8 @@ var solid_rects: Array[Rect2] = []
 # Null on every other walk. The push is px/s along the flow from people held
 # on a taut cross-leash. The canopy layer is the umbrellas, above the leash.
 var match_crowd: CrowdRiver
+# pole -> whether she has room to swing round it (entities/dare_marks.gd)
+var swing_room := {}
 var match_crowd_layer: Node2D
 var match_canopy_layer: Node2D
 var match_crowd_push := Vector2.ZERO
@@ -2804,6 +2808,9 @@ func _plane_trunk(b: Object, p: Vector2) -> void:
 	b.circle(p + Vector2(0.8, 2.4), 1.6, PLANE_BARK[0])
 
 
+const ROOT_STEPS := 5
+
+
 # El Bosc's ground: packed dark earth on the trail, leaf litter either side
 const TRAIL_DIRT := Color(0.50, 0.41, 0.29)
 const TRAIL_FLOOR := Color(0.25, 0.31, 0.19)
@@ -2812,22 +2819,44 @@ const TRAIL_LITTER: Array = [
 ]
 
 
+# one root: thick at the trunk, bending as it goes and tapering into the earth
+func _tree_root(b: ShapeBatch, p: Vector2, dir: Vector2, length: float, bend: float) -> void:
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	var spine := PackedVector2Array()
+	for k in range(ROOT_STEPS + 1):
+		var f := float(k) / float(ROOT_STEPS)
+		var d := dir.rotated(bend * f)
+		var at := p + d * length * f
+		var half := lerpf(4.2, 0.5, f)
+		left.append(at + d.orthogonal() * half)
+		right.append(at - d.orthogonal() * half)
+		spine.append(at + Vector2(-0.8, -0.8))
+	right.reverse()
+	left.append_array(right)
+	b.polygon(left, Color(0.33, 0.25, 0.16))
+	for k in range(ROOT_STEPS - 1):
+		b.line(spine[k], spine[k + 1], Color(0.44, 0.35, 0.23, 1.0 - 0.7 * float(k) / float(ROOT_STEPS)), 1.4)
+
+
 # what of a forest tree lies on the ground: roots out across the trail from a
 # trunk at its edge, and the crown's shadow
 func _forest_ground(c: Object, p: Vector2, i: int) -> void:
+	# only along the trail: past the gate there is no trail edge to run out over,
+	# and on open grass they were sticks poking out from under the crown
 	var e := walk_edges(p.y)
 	var edge_side := 0.0
-	if p.x < e.x + 50.0:
+	if p.y > GATE_Y and p.x < e.x + 50.0:
 		edge_side = 1.0
-	elif p.x > e.y - 50.0:
+	elif p.y > GATE_Y and p.x > e.y - 50.0:
 		edge_side = -1.0
 	if edge_side != 0.0:
+		var b := ShapeBatch.new()
 		for ri in range(3):
 			var a := (float(ri) - 1.0) * 0.55 + (0.2 if i % 2 == 0 else -0.2)
-			var d := Vector2(edge_side, 0.0).rotated(a)
-			var tip := p + d * (34.0 + float((i + ri) % 3) * 12.0)
-			c.draw_line(p, tip, Color(0.33, 0.25, 0.16), 4.0 - float(ri % 2))
-			c.draw_line(p + Vector2(0, -1), tip + Vector2(0, -1), Color(0.44, 0.35, 0.23), 1.2)
+			var bend := 0.5 if (i + ri) % 2 == 0 else -0.5
+			_tree_root(b, p, Vector2(edge_side, 0.0).rotated(a), 38.0 + float((i + ri) % 3) * 12.0, bend)
+		b.flush(c)
 	if i % 3 == 1:
 		_broadleaf_ground(c, p, 0.85)   # holm oak
 		return
@@ -5137,6 +5166,7 @@ func _draw_freedom_benches(c: Object, r: Rect2, col: Color) -> void:
 const FSIGN_NAME_PX := 20
 const FSIGN_GLOSS_PX := 13
 const FSIGN_PAD_X := 16.0
+const FSIGN_LIFT := 22.0         # clear of her nose at the fence
 const FSIGN_LOOKS := {
 	# [board, rim, name ink, gloss ink]
 	"placa": [Color(0.93, 0.91, 0.86), Color(0.50, 0.47, 0.43), Color(0.13, 0.13, 0.15), Color(0.30, 0.29, 0.30)],
@@ -5153,12 +5183,12 @@ func _freedom_sign(c: Object, r: Rect2, txt: String, gloss := "") -> void:
 	var w := maxf(nw, gw) + FSIGN_PAD_X * 2.0
 	var bh := 46.0 if gloss != "" else 30.0
 	var cx := r.get_center().x
-	var board := Rect2(cx - w * 0.5, r.position.y - bh - 6.0, w, bh)
+	var board := Rect2(cx - w * 0.5, r.position.y - bh - FSIGN_LIFT, w, bh)
 	var kind := lvl if lvl in FSIGN_LOOKS else (freedom_kind if freedom_kind in FSIGN_LOOKS else "park")
 	var look: Array = FSIGN_LOOKS[kind]
 	# its two posts in the fence line, and its shadow on the ground beyond
 	for px: float in [board.position.x + 10.0, board.end.x - 10.0]:
-		c.draw_rect(Rect2(px - 3.0, board.end.y - 2.0, 6.0, 9.0), Color(0.16, 0.15, 0.15))
+		c.draw_rect(Rect2(px - 3.0, board.end.y - 2.0, 6.0, FSIGN_LIFT + 3.0), Color(0.16, 0.15, 0.15))
 	c.draw_rect(Rect2(board.position + Vector2(3.0, 4.0), board.size), Color(0.03, 0.03, 0.06, 0.30))
 	c.draw_rect(board, look[0])
 	c.draw_rect(board.grow(-3.0), look[1], false, 1.2)
@@ -5649,7 +5679,7 @@ func _tick_signs(delta: float) -> void:
 			rope.append([leash.pts[k], (leash.pts[k] - leash.prev[k]) / maxf(delta, 0.001)])
 	var toppled := 0
 	for sg: Dictionary in signs:
-		toppled += WorldSign.tick(sg, bodies, rope, delta, elapsed)
+		toppled += WorldSign.tick(sg, bodies, rope, delta, elapsed, self)
 	if toppled > 0:
 		Sfx.play("clatter", 1.0, -14.0)
 
@@ -6620,6 +6650,9 @@ func _refill_zoomies(pts: int) -> void:
 		_update_hud()
 
 
+const DARE_POLE_FAR := 1200.0     # as far as the card sends her for a pole
+
+
 # The live dare card's second line: what just counted, or what to try next,
 # from what is near her (the same spots entities/dare_marks.gd rings).
 func dare_hint() -> String:
@@ -6635,13 +6668,19 @@ func dare_hint() -> String:
 	var pole := INF
 	var kinds: PackedInt32Array = leash.kinds()
 	for i in range(mini(leash.poles.size(), kinds.size())):
-		if kinds[i] == leash.K_POLE:
-			pole = minf(pole, leash.poles[i].distance_to(at))
+		if kinds[i] == leash.K_POLE and leash.poles[i].distance_to(at) < minf(pole, DareMarks.REACH) \
+				and DareMarks.swingable(self, leash.poles[i]):
+			pole = leash.poles[i].distance_to(at)
 	if rail < 160.0 and rail < pole:
 		return Prompts.fill(I18n.t("dare_hint_grind"))
 	if pole < INF:
 		return Prompts.fill(I18n.t("dare_hint_pole"))
-	return Prompts.fill(I18n.t("dare_hint_find"))
+	# nowhere to send her for one (El Mercat's columns are part of the stalls)
+	for i in range(mini(leash.poles.size(), kinds.size())):
+		if kinds[i] == leash.K_POLE and leash.poles[i].distance_to(at) < DARE_POLE_FAR \
+				and DareMarks.swingable(self, leash.poles[i]):
+			return Prompts.fill(I18n.t("dare_hint_find"))
+	return Prompts.fill(I18n.t("dare_hint_any"))
 
 
 # What a dare pays.

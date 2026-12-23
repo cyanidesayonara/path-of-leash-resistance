@@ -319,15 +319,15 @@ static func _tick_tug(m: Node2D, delta: float) -> void:
 			m.feed.say(I18n.t("w_tug_of_war"), EventFeed.Tone.PLAIN)
 			Sfx.play("grunt", 1.3)
 		return
-	# her own running counts for only a part while she hauls
-	var prev: Vector2 = m.tug_prev
-	var me: Vector2 = prev + (m.dog.global_position - prev) * RopeTug.MY_SPEED
-	var out: Array = m.tug.step(me, fd.global_position, m.dog.input_dir, m.dog.planted,
-		m.dog.turbo_active, delta)
+	# her own running does not count: the tug moves her (RopeTug.PACE)
+	var out: Array = m.tug.step(m.tug_prev, fd.global_position, m.dog.input_dir, m.dog.planted, delta)
 	var r: Rect2 = m._freedom_rect()
 	# moved, not placed: a tree or the fence stops her being dragged into it
 	m.dog.move_and_collide((out[0] as Vector2).clamp(r.position, r.end) - m.dog.global_position)
 	fd.global_position = (out[1] as Vector2).clamp(r.position, r.end)
+	# ground a fence or a tree kept either of them from still counts, or a tug
+	# begun with her back to one could not be won
+	m.tug.origin -= ((out[0] as Vector2) - m.dog.global_position + (out[1] as Vector2) - fd.global_position) * 0.5
 	m.tug_prev = m.dog.global_position
 	_face_the_toy(m, fd)
 	var tug: RopeTug = m.tug

@@ -155,3 +155,67 @@ static func step_to(m: Node, from: Vector2, to: Vector2, dist: float, reach: flo
 		if not blocked(m, at + d * probe, reach - 0.5):
 			return at + d * dist
 	return at
+
+
+# Loose things (kicked litter, a sign's fruit) from `from` to `to`, bouncing
+# off what is solid on the way: litter ended up on the roofs. Asks the physics
+# rather than the bands, because the building fronts are thin lines, which the
+# bands leave out. Returns [where it got to, its speed after].
+const BOUNCE := 0.45
+
+
+static func roll(m: Node2D, from: Vector2, to: Vector2, vel: Vector2, reach: float) -> Array:
+	var p := from
+	var left := to - from
+	var space := m.get_world_2d().direct_space_state
+	for _i in range(3):
+		var dist := left.length()
+		if dist < 0.01:
+			break
+		var way := left / dist
+		var ray := PhysicsRayQueryParameters2D.create(p, p + way * (dist + reach), 1)
+		var got := space.intersect_ray(ray)
+		if got.is_empty():
+			# dead on a joint a ray can slip between: ask again beside it
+			var beside := way.orthogonal() * 0.8
+			ray.from += beside
+			ray.to += beside
+			got = space.intersect_ray(ray)
+		if got.is_empty():
+			return [p + left, vel]
+		var n: Vector2 = got["normal"]
+		# on the joint between two lengths of wall it can answer sideways on
+		if n.dot(way) > -0.05:
+			n = -way
+		var go := maxf(0.0, p.distance_to(got["position"]) - reach)
+		p += way * go
+		left = (left - way * go).bounce(n) * BOUNCE
+		if vel.dot(n) < 0.0:
+			vel = vel.bounce(n) * BOUNCE
+	return [p, vel]
+
+
+# Whether she can run all the way round a post at `c`, close in: a post set
+# into a stall, or with no room behind it, is not one to swing round.
+const RING_STEPS := 16
+
+
+static func can_circle(m: Node2D, c: Vector2, out := 25.0, reach := 10.0) -> bool:
+	_refresh(m)
+	var space := m.get_world_2d().direct_space_state
+	var disc := CircleShape2D.new()
+	disc.radius = reach
+	var q := PhysicsShapeQueryParameters2D.new()
+	q.shape = disc
+	q.collision_mask = 1
+	# a tree in a wide tub is run round further out
+	for e: Array in _bands.get(int(floorf(c.y / BAND)), []):
+		var r := _rect(e) if _live(e) else Rect2()
+		if r.has_area() and r.get_center().distance_squared_to(c) < 9.0:
+			var half := r.size.x * 0.5 if bool(e[4]) else r.size.length() * 0.5
+			out = maxf(out, half + reach + 2.0)
+	for k in range(RING_STEPS):
+		q.transform = Transform2D(0.0, c + Vector2.from_angle(TAU * float(k) / float(RING_STEPS)) * out)
+		if not space.intersect_shape(q, 1).is_empty():
+			return false
+	return true

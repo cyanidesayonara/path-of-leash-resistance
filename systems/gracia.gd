@@ -56,15 +56,15 @@ const BEG_T := 1.5
 const BEG_REACH := 60.0
 const BEG_STILL := 25.0
 
-# Festival lampposts for wrapping and slalom
+# Festival lampposts for wrapping and slalom, with room behind to run round
 const GRACIA_POSTS: Array[Vector2] = [
-	Vector2(440.0, -500.0), Vector2(840.0, -500.0),
-	Vector2(440.0, -1000.0), Vector2(840.0, -1000.0),
-	Vector2(440.0, -1600.0), Vector2(840.0, -1600.0),
-	Vector2(440.0, -2200.0), Vector2(840.0, -2200.0),
-	Vector2(440.0, -2900.0), Vector2(840.0, -2900.0),
-	Vector2(440.0, -3700.0), Vector2(840.0, -3700.0),
-	Vector2(440.0, -4200.0), Vector2(840.0, -4200.0),
+	Vector2(458.0, -500.0), Vector2(822.0, -500.0),
+	Vector2(458.0, -1000.0), Vector2(822.0, -1000.0),
+	Vector2(458.0, -1600.0), Vector2(822.0, -1600.0),
+	Vector2(458.0, -2200.0), Vector2(822.0, -2200.0),
+	Vector2(458.0, -2900.0), Vector2(822.0, -2900.0),
+	Vector2(458.0, -3700.0), Vector2(822.0, -3700.0),
+	Vector2(458.0, -4200.0), Vector2(822.0, -4200.0),
 ]
 
 

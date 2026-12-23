@@ -26,6 +26,7 @@ extends RefCounted
 # rule for what goes along a stroke and how it behaves.
 
 const Letters := preload("res://world/sign_letters.gd")
+const Solids := preload("res://systems/solids.gd")
 
 # the material per walk; a walk not listed keeps main.gd's drawn styles
 const MATERIALS := {
@@ -279,7 +280,7 @@ static func _piece(n: int, key: float, p: Vector2, r: float, extra: Dictionary) 
 # One step. bodies: [[position, velocity, radius], ...]; rope: the leash's
 # points with their velocities, [[p, v], ...]. Returns the number of cones
 # knocked over this step, so main can clonk.
-static func tick(sign: Dictionary, bodies: Array, rope: Array, dt: float, t: float) -> int:
+static func tick(sign: Dictionary, bodies: Array, rope: Array, dt: float, t: float, main: Node = null) -> int:
 	var feel: Dictionary = sign.feel
 	var toppled := 0
 	if bool(feel.get("lights", false)):
@@ -368,6 +369,10 @@ static func tick(sign: Dictionary, bodies: Array, rope: Array, dt: float, t: flo
 			v += ((pc.home as Vector2) - p) * spring * dt
 		v *= exp(-drag * dt)
 		p += v * dt
+		if main != null and p != (pc.p as Vector2) and spring <= 0.0:
+			var went := Solids.roll(main, pc.p, p, v, float(pc.r))
+			p = went[0]
+			v = went[1]
 		pc.w = float(pc.w) * exp(-drag * dt)
 		pc.rot = float(pc.rot) + float(pc.w) * dt
 		if bool(feel.get("roll", false)):

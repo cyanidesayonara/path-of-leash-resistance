@@ -17,6 +17,11 @@ const LANE_GAP := 34.0
 const BODY_R := 12.0
 const PART_R := 32.0
 const LEASH_HIT := 16.0
+# somebody in the way is seen coming and walked round, not walked into
+const LOOK := 120.0           # px ahead they notice the dog or your human
+const ROUND := 46.0           # how wide of them they go
+const ROUND_RATE := 3.4       # how fast they step aside (a lane is 1.6)
+const HOP_PACE := 60.0        # px/s quicker while stepping over a slack leash
 const NEAR_PAIR := 240.0
 const PUSH_EACH := 18.0       # px/s added per fan held on a taut cross-leash
 const PUSH_CAP := 70.0
@@ -72,6 +77,11 @@ var on := PackedByteArray()
 var manage := true
 # shoppers on a shopping street: both directions, no stadium carry
 var shuffle := false
+# the street's two ends: a shopper turns back there, at the gate rather than on
+# over the yard behind it and up its roofs. Left open for the match's fans.
+var north_end := -INF
+var south_end := INF
+const TURN_STAGGER := 22.0
 # while the away column is on the east carriageway, the river keeps west of this x
 var clear_east := 0.0
 var anchored := false
@@ -216,13 +226,28 @@ func step(dt: float, view_y: float, dog_p: Vector2, human_p: Vector2, leash: Pac
 		elif kind[i] == 2:
 			rate = VENDOR_FLOW
 		var vy := rate * spd[i] * scale * dt
+		if hop[i] > 0.0:
+			vy += signf(rate) * HOP_PACE * dt
 		py[i] += vy
 		phase[i] += absf(vy) * 0.08
+		if shuffle:
+			var early := float(i % 5) * TURN_STAGGER
+			if kind[i] == 0 and py[i] < north_end + early:
+				kind[i] = 1
+			elif kind[i] != 0 and py[i] > south_end - early:
+				kind[i] = 0
 		if hop[i] > 0.0:
 			hop[i] = maxf(0.0, hop[i] - dt)
 		var home_x := _lane_x(py[i], int(lane[i]), int(kind[i]), edges)
+		var ease_rate := 1.6
+		for body: Vector2 in [human_p, dog_p]:
+			var round_x := _round(i, body, signf(rate), home_x, edges, solids)
+			if round_x != home_x:
+				home_x = round_x
+				ease_rate = ROUND_RATE
+				break
 		if not _blocked(home_x, py[i], solids):
-			px[i] = lerpf(px[i], home_x, minf(1.0, dt * 1.6))
+			px[i] = lerpf(px[i], home_x, minf(1.0, dt * ease_rate))
 	_space_lanes()
 	for i in count:
 		if on[i] == 0:
@@ -269,7 +294,8 @@ func _drain(dt: float, edges: Callable) -> void:
 
 func _relocate(view_y: float, edges: Callable) -> void:
 	var want := target_at(view_y)
-	var span := VIEW_N + VIEW_S
+	var lo := maxf(view_y - VIEW_N, north_end)
+	var span := maxf(minf(view_y + VIEW_S, south_end) - lo, 1.0)
 	for i in count:
 		on[i] = 1 if i < want else 0
 		hop[i] = 0.0
@@ -279,7 +305,7 @@ func _relocate(view_y: float, edges: Callable) -> void:
 			var back := out_wall - 40.0
 			py[i] = back - (float(i) + 0.5) / float(want) * VIEW_N
 		else:
-			py[i] = view_y - VIEW_N + (float(i) + 0.5) / float(want) * span
+			py[i] = lo + (float(i) + 0.5) / float(want) * span
 		px[i] = _lane_x(py[i], int(lane[i]), int(kind[i]), edges)
 
 
@@ -314,6 +340,13 @@ func _recycle(view_y: float, edges: Callable) -> void:
 			continue
 		on[i] = 1
 		spawned += 1
+		if shuffle:
+			# in from whichever end of the view the street still runs to
+			kind[i] = i % 2
+			if north < north_end:
+				kind[i] = 0
+			elif south > south_end:
+				kind[i] = 1
 		if _southbound(i):
 			py[i] = north + _rng.randf() * 36.0
 		else:
@@ -408,6 +441,29 @@ func _insert(bin: Array, i: int) -> void:
 	bin[at] = i
 
 
+# Where to walk to pass `body`: `home_x` when they are not in the way, else
+# wide of them on the side already nearest, or the other if that one is shut.
+func _round(i: int, body: Vector2, dir: float, home_x: float, edges: Callable, solids: Array) -> float:
+	var ahead := (body.y - py[i]) * dir
+	if ahead < -PART_R or ahead > LOOK:
+		return home_x
+	var off := px[i] - body.x
+	# clear of them now, and still clear in their own lane on the same side
+	if absf(home_x - body.x) >= ROUND and (off > 0.0) == (home_x > body.x):
+		return home_x
+	if absf(off) >= ROUND + 40.0 and absf(home_x - body.x) >= ROUND:
+		return home_x
+	var side := signf(off)
+	if absf(off) < 3.0:
+		side = 1.0 if home_x > body.x or (home_x == body.x and lane[i] % 2 == 0) else -1.0
+	var edge: Vector2 = edges.call(body.y)
+	for s: float in [side, -side]:
+		var x := body.x + s * ROUND
+		if x > edge.x + 16.0 and x < edge.y - 16.0 and not _blocked(x, body.y, solids):
+			return x
+	return home_x
+
+
 func _part_body(i: int, body: Vector2) -> void:
 	var dx := px[i] - body.x
 	var dy := py[i] - body.y
@@ -483,11 +539,11 @@ func _leash_react(i: int, leash: PackedVector2Array, taut: float, dog_p: Vector2
 	if best > LEASH_HIT:
 		return 0.0
 	if taut < 0.45:
-		hop[i] = HOP_T
-		var off := _away(px[i], py[i], cx, cy, ax, ay, bx, by, LEASH_HIT + 8.0 - best)
-		px[i] += off.x
-		py[i] += off.y - 14.0
-		_maybe_hup(i)
+		# over it in their stride (step() walks them on quicker), never put
+		# down on the far side of it
+		if hop[i] <= 0.0:
+			hop[i] = HOP_T
+			_maybe_hup(i)
 		return 0.0
 	var chord := human_p - dog_p
 	var across := absf(chord.x) > absf(chord.y) * 0.8

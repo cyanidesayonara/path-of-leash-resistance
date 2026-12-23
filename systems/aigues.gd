@@ -135,7 +135,7 @@ static func on_culvert(y: float) -> bool:
 static func pines(m: Node2D) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	for y: float in [-260.0, -760.0, -1380.0, -1880.0, -2700.0, -3080.0, -3620.0, -4180.0, -4560.0]:
-		out.append(_east(m, y, 26.0))
+		out.append(_east(m, y, 34.0))
 	# the gully's mouth, out on the track: the signature line's vault
 	out.append(_east(m, CULVERT_Y + CULVERT_HALF_SPAN + 70.0, 70.0))
 	return out
