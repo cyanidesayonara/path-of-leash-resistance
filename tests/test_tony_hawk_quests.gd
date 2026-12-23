@@ -83,6 +83,7 @@ func _run() -> void:
 		# Check pernil on this walk
 		var jp: Vector2 = inst.jamon_pos
 		var je: Vector2 = inst.walk_edges(jp.y)
+		_check(absf(jp.x - (je.x + je.y) * 0.5) > (je.y - je.x) * 0.25, "walk '%s': the hidden pernil lies off the line everybody walks" % lvl)
 		_check(jp.x >= je.x + 15.0 and jp.x <= je.y - 15.0,
 			"%s pernil at %s must be on path (edges %.1f - %.1f)" % [lvl, jp, je.x, je.y])
 		for r: Rect2 in inst.solid_rects:

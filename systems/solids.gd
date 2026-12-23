@@ -21,8 +21,9 @@ static func _refresh(m: Node) -> void:
 	if m.get_instance_id() != _owner_id:
 		_owner_id = m.get_instance_id()
 		_dirty = true
-		m.child_entered_tree.connect(_on_child)
-		m.child_exiting_tree.connect(_on_child)
+		if not m.child_entered_tree.is_connected(_on_child):
+			m.child_entered_tree.connect(_on_child)
+			m.child_exiting_tree.connect(_on_child)
 	if not _dirty:
 		return
 	_dirty = false

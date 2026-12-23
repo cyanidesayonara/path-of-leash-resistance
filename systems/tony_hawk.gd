@@ -5,6 +5,7 @@ extends RefCounted
 # 2. Hidden secret pernil leg per walk (Catalan/dog holy grail)
 # 3. Optional beat-the-clock completion under par time (walk has its own clock)
 
+const Solids := preload("res://systems/solids.gd")
 const UiIcons := preload("res://hud/ui_icons.gd")
 const AnimClock := preload("res://systems/anim_clock.gd")
 
@@ -143,6 +144,43 @@ static func jamon_pos_for(lvl: String) -> Vector2:
 	return Vector2(JAMON_POS.get(lvl, Vector2(640.0, -2200.0)))
 
 
+# The hidden pernil lies along the edge, on the side its spot leans to: on
+# half the walks it lay on the line everybody walks, found by not looking.
+const HIDDEN_FROM_EDGE := 36.0
+
+
+static func _off_the_line(m: Node2D, base: Vector2) -> Vector2:
+	var e: Vector2 = m.walk_edges(base.y)
+	var cx := (e.x + e.y) * 0.5
+	var off := base.x - cx
+	if absf(off) > (e.y - e.x) * 0.5 - HIDDEN_FROM_EDGE * 2.0 and _is_clear(m, base) and not Solids.blocked(m, base, 18.0):
+		return base
+	# dead in the middle: a side of its own per walk, the same every time
+	var right := off > 0.0 if absf(off) > 1.0 else hash(m.lvl) % 2 == 0
+	for k in range(9):
+		for up: float in ([0.0] if k == 0 else [40.0, -40.0]):
+			var y := base.y + up * float(k)
+			var at: Vector2 = m.walk_edges(y)
+			for r: bool in [right, not right]:
+				var p := Vector2(at.y - HIDDEN_FROM_EDGE if r else at.x + HIDDEN_FROM_EDGE, y)
+				if _is_clear(m, p) and not Solids.blocked(m, p, 18.0):
+					return p
+	return base
+
+
+static func _is_clear(m: Node2D, cand: Vector2) -> bool:
+	for r: Rect2 in m.solid_rects:
+		if r.grow(16.0).has_point(cand):
+			return false
+	for p: Vector2 in m.poles:
+		if cand.distance_to(p) < 22.0:
+			return false
+	for w: Rect2 in m.water:
+		if m.water_has_point(w, cand):
+			return false
+	return true
+
+
 static func _resolve_clear_pos(m: Node2D, base: Vector2) -> Vector2:
 	var edges: Vector2 = m.walk_edges(base.y)
 	var pad := 35.0
@@ -168,24 +206,7 @@ static func _resolve_clear_pos(m: Node2D, base: Vector2) -> Vector2:
 		var cand_edges: Vector2 = m.walk_edges(cand.y)
 		if cand.x < cand_edges.x + 20.0 or cand.x > cand_edges.y - 20.0:
 			continue
-		var clear := true
-		for r: Rect2 in m.solid_rects:
-			if r.grow(16.0).has_point(cand):
-				clear = false
-				break
-		if not clear:
-			continue
-		for p: Vector2 in m.poles:
-			if cand.distance_to(p) < 22.0:
-				clear = false
-				break
-		if not clear:
-			continue
-		for w: Rect2 in m.water:
-			if m.water_has_point(w, cand):
-				clear = false
-				break
-		if clear:
+		if _is_clear(m, cand):
 			return cand
 
 	push_error("Could not find clear position for Tony Hawk item at %s" % base)
@@ -209,7 +230,7 @@ static func setup_walk(m: Node2D) -> void:
 	m.word_letters.clear()
 
 	var jamon_base: Vector2 = jamon_pos_for(m.lvl)
-	m.jamon_pos = _resolve_clear_pos(m, jamon_base)
+	m.jamon_pos = _resolve_clear_pos(m, _off_the_line(m, jamon_base))
 
 	var w: String = WORD
 	var n: int = w.length()

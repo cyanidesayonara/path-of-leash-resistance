@@ -21,8 +21,12 @@ extends SceneTree
 #   pause      pauses mid-walk and in the off-leash space, then resumes
 #   mash       presses random buttons for MASH_S, seeded by the walk
 #   overshoot  walks back up the path from the door before going in
+# Each walk also lists the goals it ticked (when, where, and the last things
+# said, to see whether a deed was behind each) and what stood on screen longest
+# without a change ("lingered": the banner, a bubble, the good-spot arrows).
 # --clip adds what moved through something solid (tools/clip_watch.gd).
 
+const LINGER := 14.0             # one text up this long, or longer, is listed
 const OUT_CAP := 160.0          # seconds to reach the gate before giving up
 const FREE_S := 10.0            # off the leash, before heading home
 const HOME_CAP := 160.0
@@ -69,6 +73,26 @@ func _dir_acts(v: Vector2) -> Array:
 	if d.y > 0.38: acts.append("move_down")
 	if d.y < -0.38: acts.append("move_up")
 	return acts
+
+
+# how long each text has stood, and the longest any did
+func _linger(up: Dictionary, kind: String, now: String, dt: float) -> void:
+	var e: Dictionary = up.get_or_add(kind, {"text": "", "t": 0.0, "best": {}})
+	if now != String(e.text):
+		e.text = now
+		e.t = 0.0
+	if now != "":
+		e.t = float(e.t) + dt
+		e.best[now] = maxf(float(e.best.get(now, 0.0)), float(e.t))
+
+
+func _lingered(up: Dictionary) -> Array:
+	var out: Array = []
+	for kind: String in up:
+		for s: String in up[kind].best:
+			if float(up[kind].best[s]) >= LINGER:
+				out.append("%s %.0f s: %s" % [kind, up[kind].best[s], s])
+	return out
 
 
 func _center(y: float) -> Vector2:
@@ -177,6 +201,10 @@ func _play(lv: String) -> Dictionary:
 	var was_fallen := false
 	var was_tumbling := false
 	var next_shot := 2.0
+	var ticked := {}
+	var last_said: Array = []
+	var up := {}
+	r["goals"] = []
 	var free_left := FREE_S
 	var extra := 0.0 if route == "" else 80.0
 	var rng := RandomNumberGenerator.new()
@@ -359,6 +387,21 @@ func _play(lv: String) -> Dictionary:
 		if n >= BUSY:
 			r["busy_s"] = float(r["busy_s"]) + dt
 		var fallen: bool = m.human.is_fallen()
+		for q: Dictionary in m.active_quests:
+			if m.run_goals_hit.has(q.id) and not ticked.has(q.id):
+				ticked[q.id] = true
+				(r["goals"] as Array).append("%s @%ds %s (%d, %d) after %s" % [q.id, int(t), ph, int(dog.x), int(dog.y), ", ".join(last_said)])
+		var pops_now: Array = m.pops.pops if m.pops != null else []
+		if not pops_now.is_empty():
+			var said := String(pops_now[-1].text)
+			if last_said.is_empty() or last_said[-1] != said:
+				last_said.append(said)
+				if last_said.size() > 3:
+					last_said.pop_front()
+		_linger(up, "banner", String(m.feed.banner), dt)
+		_linger(up, "bubble", String(m.human.bubble.text) if m.human.bubble != null and m.human.bubble.visible else "", dt)
+		_linger(up, "tip", "tip" if float(m.tip_t) > 0.0 else "", dt)
+		_linger(up, "arrows", "good spot" if int(m.dog.poop_cue) == 2 else "", dt)
 		if fallen and not was_fallen:
 			r["human_falls"] = int(r["human_falls"]) + 1
 		was_fallen = fallen
@@ -371,6 +414,7 @@ func _play(lv: String) -> Dictionary:
 			_shot("%s_%03d" % [lv, int(t)])
 			next_shot += SHOT_EVERY
 	_press([])
+	r["lingered"] = _lingered(up)
 	r["texts_avg"] = snappedf(texts_sum / maxf(frames, 1.0), 0.1)
 	var avg := {}
 	for k: String in parts:
