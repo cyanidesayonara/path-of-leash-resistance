@@ -11,7 +11,7 @@ extends RefCounted
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
 const CityRoofs := preload("res://world/city_roofs.gd")
-const HOOKS := ["build_layer", "draw_edge_layer", "draw_live", "draw_overhead", "night_fronts", "night_lights", "surface", "tick"]
+const HOOKS := ["build_layer", "draw_edge_layer", "draw_live", "draw_overhead", "night_fronts", "night_lights", "stands", "surface", "tick"]
 
 
 const NightFronts := preload("res://world/night_fronts.gd")
@@ -797,3 +797,9 @@ static func night_lights(_m: Node2D) -> Array[Vector3]:
 		out.append(Vector3(BUSKER_POS.x, BUSKER_POS.y, 190.0))
 		out.append(Vector3(BUSKER2_POS.x, BUSKER2_POS.y, 190.0))
 	return out
+
+
+# What stands here and stops her, that no list of `solids` had: she walked
+# through it. Rect2s, and Vector3(x, y, radius) for a round thing.
+static func stands(_m: Node2D) -> Array:
+	return [Rect2(CORRIDOR_L, WING_SOUTH_Y - 10.0, 165.0, 70.0), Rect2(765.0, WING_SOUTH_Y - 10.0, 165.0, 70.0)]

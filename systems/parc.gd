@@ -13,7 +13,7 @@ const Things := preload("res://entities/things.gd")
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
 const Woods := preload("res://world/woods.gd")
-const HOOKS := ["draw_edge_layer", "draw_grove", "draw_live", "draw_over_walkway", "draw_path_edges", "draw_threshold", "draw_wood_layer", "grass_blocked", "night_lights", "surface"]
+const HOOKS := ["draw_edge_layer", "draw_grove", "draw_live", "draw_over_walkway", "draw_path_edges", "draw_threshold", "draw_wood_layer", "grass_blocked", "night_lights", "stands", "surface"]
 
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -390,6 +390,26 @@ static func _lake_shore(m: Node2D, b: ShapeBatch, lk: Rect2) -> void:
 		var hd := dp + Vector2(5.0 if d % 2 == 0 else 3.0, -4.0)
 		b.circle(hd, 3.2, Color(0.16, 0.42, 0.24) if d != 1 else Color(0.48, 0.36, 0.24))
 		b.circle(hd + Vector2(3, 0.5), 1.4, Color(0.92, 0.74, 0.24))
+
+
+# what of a playground stops her: the fence (with its way in on the path side),
+# the slide, the swings' legs and the two spring riders
+static func playground_stands(pg: Rect2) -> Array:
+	var fr := pg.grow(10.0)
+	var gap := fr.get_center().y
+	var out: Array = [
+		Rect2(fr.position.x - 2.0, fr.position.y - 2.0, fr.size.x + 4.0, 4.0),
+		Rect2(fr.position.x - 2.0, fr.end.y - 2.0, fr.size.x + 4.0, 4.0),
+		Rect2(fr.end.x - 2.0, fr.position.y, 4.0, fr.size.y),
+		Rect2(fr.position.x - 2.0, fr.position.y, 4.0, gap - 22.0 - fr.position.y),
+		Rect2(fr.position.x - 2.0, gap + 22.0, 4.0, fr.end.y - gap - 22.0),
+		Rect2(pg.position.x + 28.0, pg.position.y + 18.0, 24.0, 126.0),
+	]
+	for ex: float in [-34.0, 34.0]:
+		out.append(Rect2(pg.position.x + 118.0 + ex - 2.0, pg.position.y + 54.0, 4.0, 32.0))
+	for y: float in [196.0, 248.0]:
+		out.append(Vector3(pg.position.x + 126.0, pg.position.y + y, 9.0))
+	return out
 
 
 static func playground(m: Node2D, b: ShapeBatch, pg: Rect2) -> void:
@@ -1283,3 +1303,9 @@ static func _lawn_people(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void
 		var face := -PI * 0.5 if up else PI * 0.5
 		NpcFigure.person(b, jp, Vector2.from_angle(face), 33, fposmod(t * 9.0, TAU), {"top": Color(0.20, 0.72, 0.56), "step": 1.5,
 			"legs": Color(0.16, 0.17, 0.22), "skin": Color(0.86, 0.68, 0.54), "hair": Color(0.18, 0.12, 0.08), "hair_style": "bun"})
+
+
+# What stands here and stops her, that no list of `solids` had: she walked
+# through it. Rect2s, and Vector3(x, y, radius) for a round thing.
+static func stands(_m: Node2D) -> Array:
+	return playground_stands(LevelBuild.PARK_PLAYGROUND)

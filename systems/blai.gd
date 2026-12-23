@@ -1093,7 +1093,9 @@ static func _plot_marks(side: float, lo: float, hi: float) -> Array:
 	var out: Array = []
 	var y := START + 600.0
 	var k := 0 if side < 0.0 else 1
-	while y > GATE - 300.0:
+	# the last house ends at the off-leash fence: it stood 140 px past it, a roof
+	# to walk over on the square
+	while y > GATE - 31.0:
 		if y <= hi and y >= lo:
 			out.append(y)
 		var w := 90.0 + _h(k * 13 + 7) * 70.0
@@ -1106,7 +1108,7 @@ static func _plot_marks(side: float, lo: float, hi: float) -> Array:
 		for pb: float in [PL_Y0 + PL_RAMP, PL_Y0, PL_Y1, PL_Y1 - PL_RAMP]:
 			if side < 0.0 and ny < pb and y > pb + 30.0:
 				ny = pb
-		y = ny
+		y = maxf(ny, GATE - 30.0) if y > GATE - 29.0 else ny
 		k += 2
 	return out
 

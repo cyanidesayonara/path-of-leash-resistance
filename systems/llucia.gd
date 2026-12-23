@@ -31,6 +31,7 @@ const HOOKS := [
 	"is_lamp",
 	"night_fronts",
 	"night_lights",
+	"stands",
 	"surface",
 	"tick",
 	"tree_kind",
@@ -746,3 +747,9 @@ static func night_lights(m: Node2D) -> Array[Vector3]:
 
 static func night_fronts(m: Node2D) -> Array[Dictionary]:
 	return NightFronts.along_edges(m, START, GATE, 220.0, 0.0, 8100)
+
+
+# What stands here and stops her, that no list of `solids` had: she walked
+# through it. Rect2s, and Vector3(x, y, radius) for a round thing.
+static func stands(m: Node2D) -> Array:
+	return [Vector3(560.0, float(m.GATE_Y) - 430.0, 36.0)]

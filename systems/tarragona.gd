@@ -11,7 +11,7 @@ extends RefCounted
 #
 # No chase, no boss. Campaign sky clear dusk.
 
-const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_grove", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "night_fronts", "on_bark", "surface", "tick", "tree_kind"]
+const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_grove", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind"]
 # draw_bollard receives the hydrant Dictionary (main._draw_world), not a Vector2
 
 const Woods := preload("res://world/woods.gd")
@@ -1951,8 +1951,7 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 		Color(1.0, 0.96, 0.88, 0.10), PackedFloat32Array([1.0, 1.0]), PackedFloat32Array([0.0, 1.0, 1.0, 0.0]))
 	_cathedral(b, r)
 	# Roman fragments set out along the square's sides
-	var frags := [Vector2(r.position.x + 150.0, r.position.y + 260.0), Vector2(r.end.x - 160.0, r.position.y + 300.0),
-		Vector2(r.position.x + 110.0, r.end.y - 120.0), Vector2(r.end.x - 120.0, r.end.y - 160.0)]
+	var frags := _fragments(r)
 	for i in range(frags.size()):
 		_fragment(b, frags[i], i + 1)
 	# a café's tables in the square's corner
@@ -2157,3 +2156,20 @@ static func night_fronts(_m: Node2D) -> Array[Dictionary]:
 			var face := _face(side, top, bot, _strip(z, side, mid))
 			out.append(NightFronts.front(Vector2(face, mid), 1.0 if side == 0 else -1.0, kind, k))
 	return out
+
+
+# What stands here and stops her, that no list of `solids` had: she walked
+# through it. Rect2s, and Vector3(x, y, radius) for a round thing.
+static func stands(m: Node2D) -> Array:
+	var r: Rect2 = m._freedom_rect()
+	var out: Array = []
+	for p: Vector2 in _fragments(r):
+		out.append(Vector3(p.x, p.y, 13.0))
+	for i in range(4):
+		out.append(Vector3(r.end.x - 260.0 + float(i % 2) * 60.0, r.position.y + 200.0 + float(i >> 1) * 60.0, 8.0))
+	return out
+
+
+static func _fragments(r: Rect2) -> Array[Vector2]:
+	return [Vector2(r.position.x + 150.0, r.position.y + 260.0), Vector2(r.end.x - 160.0, r.position.y + 300.0),
+		Vector2(r.position.x + 110.0, r.end.y - 120.0), Vector2(r.end.x - 120.0, r.end.y - 160.0)]

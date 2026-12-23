@@ -10,7 +10,7 @@ extends RefCounted
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
 const CityRoofs := preload("res://world/city_roofs.gd")
-const HOOKS := ["draw_bin", "draw_cross_section", "draw_edge_layer", "draw_espigo", "draw_freedom", "draw_gate", "draw_live", "draw_moving_ground", "draw_overhead", "draw_parasol", "draw_threshold", "on_bark", "surface", "takes_prints", "tick"]
+const HOOKS := ["draw_bin", "draw_cross_section", "draw_edge_layer", "draw_espigo", "draw_freedom", "draw_gate", "draw_live", "draw_moving_ground", "draw_overhead", "draw_parasol", "draw_threshold", "on_bark", "stands", "surface", "takes_prints", "tick"]
 
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -305,7 +305,9 @@ const RESTAURANT_HALL := Rect2(1042.0, RESTAURANT_RECT.position.y + 6.0, 140.0, 
 const GYM_RECT := Rect2(1004.0, -2980.0, 176.0, 210.0)
 const CALISTHENICS_RECT := Rect2(256.0, -2910.0, 88.0, 160.0)
 const WORKS_Y := -3780.0
-const HOTEL_SIGN_RECT := Rect2(540.0, -5415.0, 240.0, 34.0)
+const PORT_PLINTH := Rect2(526.0, -5415.0, 268.0, 34.0)
+# all of it is solid, letters and block, up to the hotel's terrace behind it
+const HOTEL_SIGN_RECT := Rect2(526.0, -5475.0, 268.0, 94.0)
 const HOTEL_RECT := Rect2(452.0, -5620.0, 728.0, 145.0)
 
 
@@ -1771,9 +1773,119 @@ static func draw_gate(m: Node2D, b: ShapeBatch) -> void:
 		b.circle(pr.get_center() - Vector2(1.0, 1.0), 2.0, Color(0.66, 0.84, 0.94))
 
 
+# PORT BADALONA, the letters at the end of the promenade that everybody has
+# their picture taken with: sky blue, waist thick, "Port" standing on
+# "Badalona" with one stem for the P and the B and one for the t and the d, on
+# a long pale concrete block cast in three pieces. Seen from above and in
+# front like the rest of the walk's upright things: the faces, their depth
+# running down behind them, the block below.
+const PORT_BLUE := Color(0.13, 0.55, 0.88)
+const PORT_X := 30.0                    # x-height; a stem is 13 more
+const PORT_W := 9.0                     # how thick a stroke is
+
+
+# the middle of every stroke, the baseline of "Badalona" at y 0 and x from 0
+static func _port_strokes() -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	var xh := PORT_X
+	var r := xh * 0.5 - PORT_W * 0.5
+	var up := -xh - 13.0
+	var line2 := -xh - 11.0             # what "Port" stands on
+	var bowl := func(cx: float, base: float, a0: float, a1: float, n: int) -> PackedVector2Array:
+		var pts := PackedVector2Array()
+		for i in range(n + 1):
+			var a := lerpf(a0, a1, float(i) / float(n))
+			pts.append(Vector2(cx, base - PORT_W * 0.5 - r) + Vector2(cos(a), sin(a)) * r)
+		return pts
+	var stem := func(x: float, top: float, bottom: float) -> PackedVector2Array:
+		return PackedVector2Array([Vector2(x, top), Vector2(x, bottom)])
+	# a D of a bowl off a stem: the P's and the B's two
+	var dee := func(x: float, top: float, bottom: float, wide: float) -> PackedVector2Array:
+		var h := (bottom - top) * 0.5
+		var pts := PackedVector2Array([Vector2(x, top)])
+		for i in range(11):
+			var a := lerpf(-PI * 0.5, PI * 0.5, float(i) / 10.0)
+			pts.append(Vector2(x + wide - h, top + h) + Vector2(cos(a), sin(a)) * h)
+		pts.append(Vector2(x, bottom))
+		return pts
+	var hw := PORT_W * 0.5
+	# the shared stem of the P and the B, foot to top
+	var top := line2 - xh - 12.0
+	out.append(stem.call(hw, top, 0.0))
+	out.append(dee.call(hw, top + hw, line2 - 14.0, 25.0))
+	out.append(dee.call(hw, -xh - 6.0 + hw, -xh * 0.5 - 2.0, 20.0))
+	out.append(dee.call(hw, -xh * 0.5 - 2.0, -hw, 23.0))
+	var x := 33.0
+	var step := xh + 3.5
+	# Badalona: a d a l o n a
+	for ch: String in ["a", "d", "a", "l", "o", "n", "a"]:
+		if ch == "l":
+			out.append(stem.call(x + hw, up, 0.0))
+			x += PORT_W + 3.5
+			continue
+		if ch == "n":
+			out.append(stem.call(x + hw, -xh, 0.0))
+			var arch: PackedVector2Array = bowl.call(x + hw + r, 0.0, -PI, 0.0, 12)
+			arch.append(Vector2(x + hw + r * 2.0, 0.0))
+			out.append(arch)
+			x += step
+			continue
+		out.append(bowl.call(x + hw + r, 0.0, 0.0, TAU, 24))
+		if ch == "a":
+			out.append(stem.call(x + hw + r * 2.0, -xh, 0.0))
+		elif ch == "d":
+			# up through "Port" as its t
+			var tx := x + hw + r * 2.0
+			out.append(stem.call(tx, line2 - xh - 9.0, 0.0))
+			out.append(PackedVector2Array([Vector2(tx - 9.0, line2 - xh + hw), Vector2(tx + 11.0, line2 - xh + hw)]))
+		x += step
+	# Port: the o and the r between the P and the t
+	out.append(bowl.call(30.0 + hw + r, line2, 0.0, TAU, 24))
+	var rx := 30.0 + step + hw
+	out.append(stem.call(rx, line2 - xh, line2))
+	out.append(PackedVector2Array([Vector2(rx, line2 - xh + 13.0), Vector2(rx + 4.0, line2 - xh + 7.0), Vector2(rx + 13.0, line2 - xh + hw)]))
+	return out
+
+
+static func port_sign(b: ShapeBatch, sh: Color) -> void:
+	var r := PORT_PLINTH
+	b.rect(Rect2(r.position + Shade.light * 9.0, r.size), sh)
+	# the block, in three pieces: its top, then its front face
+	var lip := r.size.y - 13.0
+	b.rect(r, Color(0.50, 0.49, 0.47))
+	b.rect(Rect2(r.position, Vector2(r.size.x, lip)), Color(0.71, 0.70, 0.67))
+	for k in [1.0, 2.0]:
+		var jx: float = r.position.x + r.size.x * k / 3.0
+		b.line(Vector2(jx, r.position.y), Vector2(jx, r.end.y), Color(0.34, 0.33, 0.31), 1.4)
+	b.line(Vector2(r.position.x, r.position.y + lip), Vector2(r.end.x, r.position.y + lip), Color(0.84, 0.83, 0.80), 1.4)
+	var strokes := _port_strokes()
+	var wide := 0.0
+	for pl: PackedVector2Array in strokes:
+		for p in pl:
+			wide = maxf(wide, p.x + PORT_W * 0.5)
+	var at := Vector2(r.get_center().x - wide * 0.5, r.position.y + lip - 6.0)
+	# their shadow on the block, a strip rather than a coat of the letters: the
+	# strokes overlap, and a see-through one would show every joint
+	b.rect(Rect2(at + Vector2(4.0, 0.0), Vector2(wide + 6.0, 6.0)), Color(sh.r, sh.g, sh.b, 0.34))
+	# their depth, then the face
+	for i in range(5, 0, -1):
+		_port_pass(b, strokes, at + Vector2(1.0, 1.1) * float(i), PORT_W, PORT_BLUE.darkened(0.46 if i > 1 else 0.3))
+	_port_pass(b, strokes, at, PORT_W, PORT_BLUE)
+
+
+# one coat of the letters. Every stroke is a run of quads with a disc at its
+# bends, so a curve has no notch.
+static func _port_pass(b: ShapeBatch, strokes: Array[PackedVector2Array], at: Vector2, w: float, col: Color) -> void:
+	for pl in strokes:
+		for i in range(pl.size() - 1):
+			b.line(pl[i] + at, pl[i + 1] + at, col, w)
+			if i > 0:
+				b.circle(pl[i] + at, w * 0.5, col)
+
+
 # THE HOTEL L'ONADA PLAZA (off-leash space at the top of Passeig Marítim):
 # coastal limestone esplanade overlooking the sea and the port breakwater, with the
-# 3D BADALONA tourist letters sign on its plinth and the white terraced hotel behind.
+# port's blue letters on their plinth and the white terraced hotel behind.
 static func draw_freedom(m: Node2D, ci: Object) -> void:
 	var r: Rect2 = m._freedom_rect()
 	var top: float = r.position.y
@@ -1938,24 +2050,7 @@ static func draw_freedom(m: Node2D, ci: Object) -> void:
 	for pl: PackedVector2Array in hlay[0]:
 		for i in range(pl.size() - 1):
 			b.line(pl[i], pl[i + 1], Color(0.98, 0.96, 0.90), 2.0)
-	# 4. The 3D BADALONA tourist letters sign on its plinth in the plaza
-	var plinth := HOTEL_SIGN_RECT.grow(6.0)
-	b.rect(Rect2(plinth.position + Shade.light * 12.0, plinth.size), sh)
-	b.rect(plinth, Color(0.32, 0.34, 0.38))
-	b.rect(HOTEL_SIGN_RECT, Color(0.46, 0.48, 0.52))
-	var word := "BADALONA"
-	var lw := (HOTEL_SIGN_RECT.size.x - 20.0) / float(word.length())
-	for i in range(word.length()):
-		var lx := HOTEL_SIGN_RECT.position.x + 10.0 + float(i) * lw
-		var lbox := Rect2(lx + 2.0, HOTEL_SIGN_RECT.position.y + 5.0, lw - 4.0, HOTEL_SIGN_RECT.size.y - 10.0)
-		# 3D extruded shadow & coral-red side bevel, bright white/coral letter face
-		b.rect(Rect2(lbox.position + Shade.light * 7.0, lbox.size), sh)
-		b.rect(Rect2(lbox.position + Vector2(2.5, 3.0), lbox.size), Color(0.76, 0.16, 0.18))
-		b.rect(lbox, Color(0.94, 0.24, 0.24))
-		var ch_lay: Array = Letters.layout(word.substr(i, 1), lbox.get_center() + Vector2(0.0, 6.0), 13.0, lw - 4.0)
-		for pl: PackedVector2Array in ch_lay[0]:
-			for pi in range(pl.size() - 1):
-				b.line(pl[pi], pl[pi + 1], Color(0.99, 0.98, 0.96), 2.4)
+	port_sign(b, sh)
 	b.flush(ci)
 	m._draw_espigo(ci)
 	# Esplanade benches on the limestone plaza (clear of hotel building and sign)
@@ -2003,3 +2098,21 @@ static func takes_prints(m: Node2D, p: Vector2) -> bool:
 # the seafront's bins are recycling stations
 static func draw_bin(m: Node2D, c: Object, bn: Vector2) -> void:
 	_recycling_station(m, c, bn)
+
+
+# What stands here and stops her, that no list of `solids` had: she walked
+# through it. Rect2s, and Vector3(x, y, radius) for a round thing.
+static func stands(_m: Node2D) -> Array:
+	var rk := Rect2(SURF_RACK_RECT.position.x + 26.0, SURF_RACK_RECT.position.y + 8.0, 60.0, 74.0)
+	var cat := Vector2(SURF_RACK_RECT.position.x + 48.0, SURF_RACK_RECT.end.y - 24.0)
+	var out: Array = [BUS_STOP_RECT, rk, Rect2(cat.x - 28.0, cat.y - 15.0, 56.0, 30.0),
+		Vector3(LevelBuild.BEACH_TOWER.x, LevelBuild.BEACH_TOWER.y, 17.0)]
+	# the climbing frame's feet: she goes under the bars
+	var cr := CALISTHENICS_RECT.grow_individual(-18.0, -20.0, -18.0, -20.0)
+	for x: float in [cr.position.x, cr.end.x]:
+		for y: float in [cr.position.y, cr.get_center().y, cr.end.y]:
+			out.append(Vector3(x, y, 5.0))
+	# the restaurant's tables
+	for i in range(4):
+		out.append(Vector3(1014.0, RESTAURANT_RECT.position.y + 32.0 + float(i) * 58.0, 12.0))
+	return out

@@ -18,6 +18,7 @@ const LEGS: Array[Color] = [Color(0.24, 0.28, 0.40), Color(0.20, 0.20, 0.23), Co
 const LOOKS := 9       # people a crowd is made of
 enum { HOME, AWAY, VENDOR, SHOPPER }
 const BAND := 520.0
+const SOUTH := 92.0    # the house fronts' line, down from the start
 
 const COATS: Array[Color] = [
 	Color(0.18, 0.24, 0.36), Color(0.46, 0.22, 0.18),
@@ -91,7 +92,9 @@ func _draw() -> void:
 func paint(b: ShapeBatch, cam_y: float) -> void:
 	_colors()
 	var top := cam_y - BAND
-	var bot := cam_y + BAND
+	# nobody is out over the roofs of the houses at the start line: they step
+	# in and out under its awnings
+	var bot := minf(cam_y + BAND, float(main.START_Y) + SOUTH)
 	for i in river.count:
 		if river.on[i] == 0:
 			continue

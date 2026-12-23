@@ -1,0 +1,6 @@
+# cost 20
+--headless --fixed-fps 60 --path . --script res://tests/test_reach.gd -- --share=1/3
+# cost 20
+--headless --fixed-fps 60 --path . --script res://tests/test_reach.gd -- --share=2/3
+# cost 20
+--headless --fixed-fps 60 --path . --script res://tests/test_reach.gd -- --share=3/3

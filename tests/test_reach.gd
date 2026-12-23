@@ -1,0 +1,151 @@
+extends SceneTree
+
+# WHERE SHE CAN GET TO, on every walk. Her own circle is flooded over the solid
+# ground from the start line. She must not leave the world or walk out over the
+# roofs, everything she is sent to must be somewhere she can reach (a frisbee
+# lay on a roof, finds behind the house fronts), and what a walk says stands
+# there (walk_stands) must stop her.
+#
+# Run (a share of the walks, or all of them):
+#   godot --headless --fixed-fps 60 --path . --script res://tests/test_reach.gd -- --share=1/3
+
+const G := 16.0
+# how far past the house fronts' line she may stand: the wall is 6 px behind it
+const PAST := 26.0
+
+var checks := 0
+var fails := 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _check(ok: bool, what: String) -> void:
+	checks += 1
+	if not ok:
+		fails += 1
+		printerr("FAIL: " + what)
+
+
+func _run() -> void:
+	var share := [1, 1]
+	var only := ""
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--share="):
+			share = [int(a.substr(8).get_slice("/", 0)), int(a.substr(8).get_slice("/", 1))]
+		elif a.begins_with("--walk="):
+			only = a.substr(7)
+	var game: Node = root.get_node("Game")
+	game.persist = false
+	root.get_node("Sfx").muted = true
+	var i := 0
+	for id: String in game.LEVELS:
+		i += 1
+		if id == "tutorial" or (only != "" and id != only) or i % int(share[1]) != int(share[0]) % int(share[1]):
+			continue
+		game.level_id = id
+		var m: Node2D = load("res://main.tscn").instantiate()
+		root.add_child(m)
+		if not m.is_node_ready():
+			await m.ready
+		for k in range(4):
+			await physics_frame
+		_walk(id, m)
+		m.queue_free()
+		await process_frame
+	print("test_reach: %d checks, %d failed" % [checks, fails])
+	quit(1 if fails > 0 or checks == 0 else 0)
+
+
+func _walk(id: String, m: Node2D) -> void:
+	var space: PhysicsDirectSpaceState2D = m.get_world_2d().direct_space_state
+	var bodies: Array[RID] = []
+	for b: Node in m.find_children("*", "CharacterBody2D", true, false):
+		bodies.append((b as CharacterBody2D).get_rid())
+	var sh := CircleShape2D.new()
+	sh.radius = m.dog.collision_radius()
+	var q := PhysicsShapeQueryParameters2D.new()
+	q.shape = sh
+	q.collision_mask = 1
+	q.exclude = bodies
+	var seen := {}
+	var start := Vector2i((m.dog.global_position / G).round())
+	var todo: Array[Vector2i] = [start]
+	seen[start] = true
+	var out := Vector2.INF
+	while not todo.is_empty() and out == Vector2.INF:
+		var c: Vector2i = todo.pop_back()
+		for d: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+			var n := c + d
+			if seen.has(n):
+				continue
+			var p := Vector2(n) * G
+			if p.x < -420.0 or p.x > 1500.0 or p.y > 700.0 or p.y < -6000.0:
+				out = p
+				break
+			q.transform = Transform2D(0.0, p)
+			if not space.intersect_shape(q, 1).is_empty():
+				seen[n] = false
+				continue
+			# (nor a wall too thin for her circle to touch from either side)
+			if not space.intersect_ray(PhysicsRayQueryParameters2D.create(Vector2(c) * G, p, 1, bodies)).is_empty():
+				continue
+			seen[n] = true
+			todo.append(n)
+	_check(out == Vector2.INF, "%s: she cannot leave the world (she did at %s)" % [id, out])
+	if m.built:
+		var worst := 0.0
+		var where := Vector2.ZERO
+		for n: Vector2i in seen:
+			var p := Vector2(n) * G
+			if not seen[n] or p.y > float(m.START_Y) or p.y < float(m.GATE_Y) + 100.0:
+				continue
+			var e: Vector2 = m.building_line(p.y)
+			# (El Besòs' river side is grass and water, not a roof)
+			var past := maxf(e.x - p.x, 0.0 if id == "besos" else p.x - e.y)
+			if past > worst:
+				worst = past
+				where = p
+		_check(worst <= PAST, "%s: she stays off the roofs (%.0f px past the fronts at %s)" % [id, worst, where])
+	var things: Array = []
+	if m.prize_pos.x < INF:
+		things.append(["the prize", m.prize_pos, 28.0])
+	for l: Dictionary in m.word_letters:
+		things.append(["a letter", l.pos, 24.0])
+	for f: Dictionary in m.finds:
+		things.append(["a buried find", f.pos, 26.0])
+	for h: Dictionary in m.hydrants:
+		things.append(["a marking spot", h.pos, 40.0])
+	for t: Vector2 in m.trees:
+		things.append(["a tree", t, 60.0])
+	for t: Vector2 in m.bins:
+		things.append(["a bin", t, 40.0])
+	for t: Vector2 in m.benches:
+		things.append(["a bench", t, 40.0])
+	for pp: Dictionary in m.park_props:
+		things.append(["a " + String(pp.kind), pp.pos, 50.0])
+	for t: Array in things:
+		# (the metro's upper hall lies past ticket gates that open for her)
+		if id == "metro" and (t[1] as Vector2).y < -3900.0:
+			continue
+		_check(_near(seen, t[1], t[2]), "%s: she can get to %s at %s" % [id, t[0], (t[1] as Vector2).round()])
+	for st: Variant in m.walk_stands():
+		var c: Vector2 = (st as Rect2).get_center() if st is Rect2 else Vector2(st.x, st.y)
+		var pq := PhysicsPointQueryParameters2D.new()
+		pq.position = c
+		pq.collision_mask = 1
+		pq.exclude = bodies
+		_check(not space.intersect_point(pq, 1).is_empty(), "%s: what stands at %s stops her" % [id, c.round()])
+
+
+# whether she stood within `reach` of p, give or take half a step of the flood
+func _near(seen: Dictionary, p: Vector2, reach: float) -> bool:
+	var c := Vector2i((p / G).round())
+	var k := int(ceilf(reach / G)) + 1
+	for y in range(-k, k + 1):
+		for x in range(-k, k + 1):
+			var n := c + Vector2i(x, y)
+			if seen.get(n, false) and (Vector2(n) * G).distance_to(p) <= reach + G * 0.5:
+				return true
+	return false

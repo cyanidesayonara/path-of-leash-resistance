@@ -11,7 +11,7 @@ extends RefCounted
 const JunkArt := preload("res://entities/junk_art.gd")
 const CityRoofs := preload("res://world/city_roofs.gd")
 const Woods := preload("res://world/woods.gd")
-const HOOKS := ["draw_bin", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_live", "draw_overhead", "draw_snack", "draw_table", "draw_top", "idle_status", "is_lamp", "night_fronts", "on_bark", "surface", "takes_prints", "tick", "tree_kind"]
+const HOOKS := ["draw_bin", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_live", "draw_overhead", "draw_snack", "draw_table", "draw_top", "idle_status", "is_lamp", "night_fronts", "on_bark", "stands", "surface", "takes_prints", "tick", "tree_kind"]
 
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -1118,3 +1118,10 @@ static func night_fronts(_m: Node2D) -> Array[Dictionary]:
 		y -= 210.0
 		j += 1
 	return out
+
+
+# What stands here and stops her, that no list of `solids` had: she walked
+# through it. Rect2s, and Vector3(x, y, radius) for a round thing.
+static func stands(m: Node2D) -> Array:
+	var t: Vector2 = m.dog_beach_tower()
+	return [Vector3(t.x, t.y, 17.0)]

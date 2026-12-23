@@ -32,6 +32,7 @@ const Molina := preload("res://systems/molina.gd")
 const CableCar := preload("res://systems/cable_car.gd")
 const Atraccions := preload("res://systems/atraccions.gd")
 const BossMamut := preload("res://systems/boss_mamut.gd")
+const Arrival := preload("res://systems/arrival.gd")
 const BossDrac := preload("res://systems/boss_drac.gd")
 const Carmel := preload("res://systems/carmel.gd")
 const Superilla := preload("res://systems/superilla.gd")
@@ -1830,13 +1831,19 @@ static func prop_edges(m: Node2D, y: float) -> Vector2:
 
 # The draws put trees down one by one without looking at each other, and only
 # the walk knows where its sea is: leave out any tree in the water and any
-# grown into one already standing. After the draws too, for the same reason.
+# grown into one already standing or up through what the walk stands there
+# (a tree grew out of the cloister's fountain). After the draws too, for the same reason.
 const TREE_GAP := 48.0
 
 static func thin_grove(m: Node2D) -> void:
 	var kept: Array[Vector2] = []
+	var stood: Array[Rect2] = []
+	for st: Variant in m.walk_stands():
+		stood.append((st as Rect2 if st is Rect2 else Rect2(st.x - st.z, st.y - st.z, st.z * 2.0, st.z * 2.0)).grow(28.0))
 	for t: Vector2 in m.trees:
 		var ok: bool = int(m.surface_at(t)) != Surfaces.S.WATER
+		for r: Rect2 in stood:
+			ok = ok and not r.has_point(t)
 		for k: Vector2 in kept:
 			ok = ok and k.distance_to(t) >= TREE_GAP
 		if ok:
@@ -3125,6 +3132,15 @@ static func build_level_data(m: Node2D) -> void:
 		"besos":
 			m.prize_pos = Vector2(BESOS_CX + 40.0, -2700.0)
 			m.prize_text = "fetch the ball from beside the path"
+		"neteja":
+			m.prize_pos = Vector2(832.0, -2430.0)   # by the wall, past the puddle
+			m.prize_text = "fetch the frisbee"
+		"guell":
+			m.prize_pos = Vector2(884.0, -2410.0)   # in behind the hall's last columns
+			m.prize_text = "fetch the frisbee"
+		"montjuic":
+			m.prize_pos = Vector2(1040.0, -2400.0)  # out by the hill's edge
+			m.prize_text = "fetch the frisbee"
 		_:
 			m.prize_pos = Vector2(m.SHOULDER_R - 12.0, -2400.0)
 			m.prize_text = "fetch the frisbee"
@@ -3853,6 +3869,8 @@ static func build_park_props(m: Node2D) -> void:
 	if m.freedom_kind == "beach" or m.lvl == "beach":
 		if m.freedom_kind == "beach":
 			trough_at = Vector2(m.BEACH_SEA_R + 172.0, m.freedom_lo + 148.0)
+		if m.lvl == "cremada":
+			trough_at.x = 880.0   # clear of the parked float
 	m.park_props.append({"pos": trough_at, "kind": "trough", "done": false, "prog": 0.0})
 
 
@@ -4274,6 +4292,10 @@ static func level_solid_rects(m: Node2D) -> Array:
 			var ps_vet: Array[Rect2] = Vet.solids(m)
 			for i in range(ps_vet.size()):
 				out.append(["vet_solid_%d" % i, ps_vet[i]])
+	var st: Array = m.walk_stands()
+	for i in range(st.size()):
+		var r: Rect2 = st[i] if st[i] is Rect2 else Rect2(st[i].x - st[i].z, st[i].y - st[i].z, st[i].z * 2.0, st[i].z * 2.0)
+		out.append(["stand_%d" % i, r])
 	return out
 
 
@@ -4461,6 +4483,23 @@ const VIEW_L := 140.0
 const VIEW_R := 1140.0
 
 
+const GATE_FUNNEL := 60.0
+
+
+# closes a side wall's end to the off-leash fence either side of the gate
+static func _gate_funnel(body: StaticBody2D, l0: Vector2, r0: Vector2, l1: Vector2, r1: Vector2, right := true) -> void:
+	# straight on for most of the way, and in over the last stretch
+	var lm := Vector2(l0.x, l1.y + GATE_FUNNEL)
+	var rm := Vector2(r0.x, r1.y + GATE_FUNNEL)
+	for pair: Array in ([[l0, lm], [lm, l1], [r0, rm], [rm, r1]] if right else [[l0, lm], [lm, l1]]):
+		var seg := SegmentShape2D.new()
+		seg.a = pair[0]
+		seg.b = pair[1]
+		var cs := CollisionShape2D.new()
+		cs.shape = seg
+		body.add_child(cs)
+
+
 static func build_walls(m: Node2D) -> void:
 	var walls := StaticBody2D.new()
 	walls.collision_layer = 1
@@ -4483,7 +4522,8 @@ static func build_walls(m: Node2D) -> void:
 		[Vector2(640, m.START_Y + 160.0), Vector2(1400, 100)],
 		# its near face on the far fence's own line: 30 px behind it she walked
 		# out over the fence and onto the board
-		[Vector2(640, m.freedom_lo - 50.0), Vector2(1400, 100)],
+		# (and as wide as the sea wall stands out, or she swims round its end)
+		[Vector2((west_x + 1340.0) * 0.5 if seaside else 640.0, m.freedom_lo - 50.0), Vector2(1340.0 - west_x if seaside else 1400.0, 100)],
 	]
 	if seaside:
 		# the sea wall stands out in the bay for the off-leash space, where the
@@ -4546,7 +4586,8 @@ static func build_walls(m: Node2D) -> void:
 			var y2 := maxf(y - 100.0, top)
 			var crossing := false
 			for ly: float in m.lane_ys:
-				if absf((y + y2) * 0.5 - ly) < float(m.LANE_HALF) + 50.0:
+				# (El Diluvi has no straight wall behind this one to close it)
+				if absf((y + y2) * 0.5 - ly) < float(m.LANE_HALF) + 50.0 and m.lvl != "rain":
 					crossing = true
 			if not crossing:
 				# the building line, stepped where the street bends (main.building_line):
@@ -4562,7 +4603,9 @@ static func build_walls(m: Node2D) -> void:
 						var bl: Vector2 = m.building_line(ya - 0.01)
 						pairs.append([Vector2(bl.x - 6.0, ya), Vector2(bl.x - 6.0, yb)])
 						pairs.append([Vector2(bl.y + 6.0, ya), Vector2(bl.y + 6.0, yb)])
-						if yb > y2 + 0.5:
+						# a step can fall on the end of a piece as well as inside it:
+						# left out there, it was a way out onto the roofs
+						if yb > top + 0.5 and absf(yb - roundf(yb / m.EDGE_MOD) * m.EDGE_MOD) < 0.5:
 							# across the step, set out into the yard from the end of
 							# whichever building stands further forward
 							var nb: Vector2 = m.building_line(yb - 0.01)
@@ -4582,6 +4625,13 @@ static func build_walls(m: Node2D) -> void:
 					cs.shape = seg
 					line.add_child(cs)
 			y = y2
+		# then in to the gate's own fence. The front used to stop here, 150 px
+		# short, and she could step round its end and walk the roofs behind it
+		# all the way back to the start. Slanted, so there is no wall end in
+		# the gate mouth to catch a dog coming back through it.
+		var bt: Vector2 = m.building_line(top + 0.01)
+		_gate_funnel(line, Vector2(bt.x - 6.0, top), Vector2(bt.y + 6.0, top), Vector2(m.gate_l - 20.0, fy), Vector2(m.gate_r + 20.0, fy),
+			m.lvl != "besos")
 		m.add_child(line)
 	# EL BOSC'S WOOD LINE: the same kind of segments, TRAIL_WOOD_OUT out from
 	# the trail's edge on both sides, so the forest is a place with an inside
@@ -4604,7 +4654,27 @@ static func build_walls(m: Node2D) -> void:
 				cs.shape = seg
 				wood.add_child(cs)
 			wy = wy2
+		var et: Vector2 = m.walk_edges(wtop)
+		_gate_funnel(wood, Vector2(et.x - TRAIL_WOOD_OUT, wtop), Vector2(et.y + TRAIL_WOOD_OUT, wtop), Vector2(m.gate_l - 20.0, fy), Vector2(m.gate_r + 20.0, fy))
 		m.add_child(wood)
+	# MONTJUÏC'S BROW: the hill narrows to the castle, and past its edge is the
+	# drop to the city. She walked off it and over the rooftops below.
+	if m.lvl == "montjuic":
+		var brow := StaticBody2D.new()
+		brow.collision_layer = 1
+		var b0 := float(m.START_Y) + 200.0
+		var b1 := float(m.GATE_Y) + 120.0
+		var h0 := Montjuic.hill_half(m, b0) - 14.0
+		var h1 := Montjuic.hill_half(m, b1) - 14.0
+		_gate_funnel(brow, Vector2(640.0 - h1, b1), Vector2(640.0 + h1, b1), Vector2(m.gate_l - 20.0, fy), Vector2(m.gate_r + 20.0, fy))
+		for side: float in [-1.0, 1.0]:
+			var seg := SegmentShape2D.new()
+			seg.a = Vector2(640.0 + h0 * side, b0)
+			seg.b = Vector2(640.0 + h1 * side, b1)
+			var cs := CollisionShape2D.new()
+			cs.shape = seg
+			brow.add_child(cs)
+		m.add_child(brow)
 	if m.lvl == "street":
 		var pav := Detour.drac_pavilion(m)
 		add_rect_body(m, pav.get_center(), pav.size)
@@ -4631,6 +4701,16 @@ static func build_walls(m: Node2D) -> void:
 			pcs.shape = psh
 			pb.add_child(pcs)
 			m.add_child(pb)
+	for st: Variant in m.walk_stands():
+		if st is Rect2:
+			add_rect_body(m, st.get_center(), st.size)
+		else:
+			add_circle_body(m, Vector2(st.x, st.y), st.z)
+	# El Mosaic's stair benches: a seat, so she hops up on it
+	if m.lvl == "guell":
+		for spine: Array in BossDrac.STAIR_BENCHES:
+			for i in range(spine.size() - 1):
+				add_seat_body(m, spine[i], spine[i + 1], 9.0)
 	# the tutorial's benches stop the dog; the owner sits on theirs
 	for tb: Rect2 in tutorial_benches(m):
 		var bb := StaticBody2D.new()
@@ -4779,11 +4859,12 @@ static func build_walls(m: Node2D) -> void:
 		"besos", "forum": wall_sides = [-1.0]   # concrete wall on west; coastal sea side stays open
 		_: wall_sides = [-1.0, 1.0]
 	# the straight wall runs the whole walk at sw_l/sw_r, START_Y + 200 to
-	# GATE_Y - 200. El Mercat's hall is far wider than its sw_l..sw_r, so
+	# the off-leash fence (past it, it stood unseen on open ground either side
+	# of the gate). El Mercat's hall is far wider than its sw_l..sw_r, so
 	# there the straight wall stood 130 px inside each hall wall (#153): its
 	# building line follows the walls, and the straight wall only closes the
 	# stretch past the far door where that line stops short of the gate.
-	var wall_lo := float(m.GATE_Y) - 200.0
+	var wall_lo := float(m.GATE_Y) - 30.0
 	var wall_hi := float(m.START_Y) + 200.0
 	if m.lvl == "market":
 		wall_hi = MERCAT_DOOR_Y - 160.0
@@ -5117,6 +5198,23 @@ static func _balustrades(out: Array[Rect2], run: Rect2, xs: Array, width: float)
 		out.append(Rect2(Vector2(bx, run.get_center().y) - size * 0.5, size))
 
 
+# a low seat from a to z, `half` thick: she hops up on it, and people keep off
+# it (systems/solids.gd reads the mark). Round pieces, so it can run at a slant.
+static func add_seat_body(m: Node2D, a: Vector2, z: Vector2, half: float) -> void:
+	var sb := StaticBody2D.new()
+	sb.collision_layer = LOW_LAYER
+	sb.set_meta("seat", true)
+	var n := maxi(1, int(ceilf(a.distance_to(z) / half)))
+	for k in range(n + 1):
+		var cs := CollisionShape2D.new()
+		var sh := CircleShape2D.new()
+		sh.radius = half
+		cs.shape = sh
+		cs.position = a.lerp(z, float(k) / float(n))
+		sb.add_child(cs)
+	m.add_child(sb)
+
+
 static func add_ledge_body(m: Node2D, r: Rect2) -> void:
 	var sb := StaticBody2D.new()
 	sb.collision_layer = LOW_LAYER
@@ -5210,7 +5308,7 @@ static func build_entities(m: Node2D) -> void:
 	# arches, La Castanyada's lantern strings), and whatever a walk module
 	# draws overhead: a module with draw_overhead and no layer drew nothing
 	var has_over: bool = m.walk_mod != null and m.walk_mod.has_method("draw_overhead")
-	if has_over or m.lvl == "oldtown" or m.lvl == "market" or m.lvl == "spook" or m.lvl == "beach" or m.lvl == "llevant" or m.lvl == "scrap" or m.lvl == "partit" or m.lvl == "port" or m.lvl == "reial" or m.lvl == "tibidabo" or m.lvl == "raval" or m.lvl == "gracia":
+	if has_over or Arrival.place_of(m) == "station" or m.lvl == "oldtown" or m.lvl == "market" or m.lvl == "spook" or m.lvl == "beach" or m.lvl == "llevant" or m.lvl == "scrap" or m.lvl == "partit" or m.lvl == "port" or m.lvl == "reial" or m.lvl == "tibidabo" or m.lvl == "raval" or m.lvl == "gracia":
 		var ov := Node2D.new()
 		ov.set_script(load("res://world/overheadlayer.gd"))
 		ov.z_index = 14

@@ -32,6 +32,7 @@ const LEFT := -260.0
 const RIGHT := 1540.0
 const DEEP := 620.0
 const PORTAL_HALF := 30.0
+const STATION_HALF := 120.0
 const MODULE := 92.0
 
 # facade wall and roof by walk, for the apartment block
@@ -293,7 +294,7 @@ static func _station(b: ShapeBatch, m: Node2D, c: Vector2) -> void:
 	var wall := Color(0.66, 0.66, 0.68)
 	var roof := Color(0.52, 0.53, 0.56)
 	var front := c.y + FRONT
-	var half := 120.0
+	var half := STATION_HALF
 	_block(b, m, front, wall, roof, c.x - half, c.x + half)
 	# the concourse roof: long glazed strips and the plant on top
 	var top := front + FACE + CAP
@@ -309,19 +310,7 @@ static func _station(b: ShapeBatch, m: Node2D, c: Vector2) -> void:
 	for k in range(6):
 		var dx := c.x - half + 10.0 + float(k) * (half * 2.0 - 20.0) / 5.0
 		b.line(Vector2(dx, front), Vector2(dx, front + FACE + CAP), RAIL, 2.0)
-	# the canopy over the pavement: glass on steel, its posts, and the sign
-	var can := Rect2(c.x - half - 30.0, front - 46.0, half * 2.0 + 60.0, 46.0)
-	b.rect(Rect2(can.position + Vector2(6.0, 8.0), can.size), Color(0.05, 0.04, 0.07, 0.12))
-	b.rect(can, GLASS)
-	for k in range(9):
-		var gx := can.position.x + float(k) * can.size.x / 8.0
-		b.line(Vector2(gx, can.position.y), Vector2(gx, can.end.y), RAIL, 1.5)
-	b.line(can.position, Vector2(can.end.x, can.position.y), RAIL, 3.0)
-	for px: float in [can.position.x + 6.0, can.end.x - 6.0]:
-		b.circle(Vector2(px, can.position.y + 4.0), 4.0, RAIL)
-	var st_title := "ESTACIÓ DE BADALONA" if String(m.lvl) == "beach" else "ESTACIÓ"
-	var st_w := 260.0 if String(m.lvl) == "beach" else 200.0
-	_sign(b, st_title, Vector2(c.x, can.position.y - 6.0), 16.0, st_w, Color(0.16, 0.20, 0.30), Color(0.96, 0.92, 0.80))
+	# (the canopy over the pavement is overhead: station_canopy)
 	# the station clock on its post, a bike rack, and on Badalona's seafront the bus stop beside the station
 	var ck := Vector2(c.x + half + 70.0, front - 30.0)
 	b.line(ck, ck + Vector2(0.0, 24.0), RAIL, 3.0)
@@ -341,6 +330,25 @@ static func _station(b: ShapeBatch, m: Node2D, c: Vector2) -> void:
 		var bt := Vector2(bs.end.x + 16.0, bs.position.y + 8.0)
 		b.rect(Rect2(bt - Vector2(9.0, 11.0), Vector2(18.0, 22.0)), Color(0.96, 0.78, 0.14))
 		_sign(b, "BUS", bt + Vector2(0.0, 4.0), 8.0, 16.0, Color(0, 0, 0, 0), Color(0.14, 0.16, 0.20))
+
+
+# the canopy over the pavement: glass on steel, its posts, and the name on its
+# roof. Overhead (Arrival.draw_overhead): people came out over the top of it.
+static func station_canopy(b: ShapeBatch, m: Node2D, c: Vector2) -> void:
+	var front := c.y + FRONT
+	var half := STATION_HALF
+	var can := Rect2(c.x - half - 30.0, front - 46.0, half * 2.0 + 60.0, 46.0)
+	b.rect(Rect2(can.position + Vector2(6.0, 8.0), can.size), Color(0.05, 0.04, 0.07, 0.12))
+	b.rect(can, GLASS)
+	for k in range(9):
+		var gx := can.position.x + float(k) * can.size.x / 8.0
+		b.line(Vector2(gx, can.position.y), Vector2(gx, can.end.y), RAIL, 1.5)
+	b.line(can.position, Vector2(can.end.x, can.position.y), RAIL, 3.0)
+	for px: float in [can.position.x + 6.0, can.end.x - 6.0]:
+		b.circle(Vector2(px, can.position.y + 4.0), 4.0, RAIL)
+	var st_title := "ESTACIÓ DE BADALONA" if String(m.lvl) == "beach" else "ESTACIÓ"
+	var st_w := 260.0 if String(m.lvl) == "beach" else 200.0
+	_sign(b, st_title, Vector2(c.x, can.position.y + 31.0), 16.0, st_w, Color(0.16, 0.20, 0.30), Color(0.96, 0.92, 0.80))
 
 
 static func _funicular(b: ShapeBatch, m: Node2D, c: Vector2) -> void:

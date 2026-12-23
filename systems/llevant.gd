@@ -10,7 +10,7 @@ extends RefCounted
 # Gossos where she goes off the leash into the surf.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bin", "draw_cross_section", "draw_edge_layer", "draw_espigo", "draw_moving_ground", "draw_overhead", "rider_lane", "surface", "takes_prints"]
+const HOOKS := ["draw_bin", "draw_cross_section", "draw_edge_layer", "draw_espigo", "draw_moving_ground", "draw_overhead", "rider_lane", "stands", "surface", "takes_prints"]
 
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -266,3 +266,10 @@ static func rider_lane(_m: Node2D, _up: bool) -> Dictionary:
 	if kid and randf() < 0.5:
 		return {"kid": true, "speed": speed, "x": randf_range(590.0, 950.0), "lo": 575.0, "hi": 960.0}
 	return {"kid": kid, "speed": speed, "x": randf_range(492.0, 552.0), "lo": 486.0, "hi": 554.0}
+
+
+# What stands here and stops her, that no list of `solids` had: she walked
+# through it. Rect2s, and Vector3(x, y, radius) for a round thing.
+static func stands(m: Node2D) -> Array:
+	var t: Vector2 = m.dog_beach_tower()
+	return [Vector3(LevelBuild.BEACH_TOWER.x, LevelBuild.BEACH_TOWER.y, 17.0), Vector3(t.x, t.y, 17.0)]

@@ -23,7 +23,7 @@ const Things := preload("res://entities/things.gd")
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
 const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain",
 	"draw_freedom_ground", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp",
-	"name_place", "night_fronts", "night_lights", "on_bark", "surface", "tick", "tree_kind"]
+	"name_place", "night_fronts", "night_lights", "on_bark", "stands", "surface", "tick", "tree_kind"]
 const SOFT_WEAR := true
 
 # the overhead culls to the camera and runs the trains: redrawn at 30 fps
@@ -3461,3 +3461,13 @@ static func draw_bollard(m: Node2D, wc: ShapeBatch, h) -> void:
 
 static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
 	JunkArt.snack(m, wc, kp, ["popcorn", "churro", "floss"][int(_h(kp.x * 0.1 + kp.y * 0.01) * 3.0) % 3])
+
+
+# What stands here and stops her, that no list of `solids` had: she walked
+# through it. Rect2s, and Vector3(x, y, radius) for a round thing.
+static func stands(_m: Node2D) -> Array:
+	var out: Array = [PICNIC_TABLES[2].grow_individual(6.0, 14.0, 6.0, 14.0), PICNIC_TABLES[3].grow_individual(6.0, 14.0, 6.0, 14.0)]
+	for t: Vector2 in TURNSTILES:
+		for d: float in [-22.0, 22.0]:
+			out.append(Rect2(t.x + d - 7.0, t.y - 16.0, 14.0, 32.0))
+	return out

@@ -29,7 +29,7 @@ static func _refresh(m: Node) -> void:
 	_dirty = false
 	_bands.clear()
 	for b: StaticBody2D in m.find_children("*", "StaticBody2D", true, false):
-		if b.collision_layer & 1 == 0:
+		if b.collision_layer & 1 == 0 and not b.has_meta("seat"):
 			continue
 		for cs: Node in b.get_children():
 			if not (cs is CollisionShape2D) or not (cs.shape is RectangleShape2D or cs.shape is CircleShape2D):

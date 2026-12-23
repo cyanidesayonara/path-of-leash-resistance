@@ -253,6 +253,15 @@ static func draw(m: Node2D, b: ShapeBatch) -> void:
 		b.circle(p + Vector2(4.5, 0.8), 2.2, Color(0.16, 0.17, 0.18, 0.32))
 
 
+# a station's glass canopy and its name, over whoever waits under it
+static func draw_overhead(m: Node2D, c: CanvasItem) -> void:
+	if place_of(m) != "station":
+		return
+	var b := ShapeBatch.new(c)
+	ExitPortals.station_canopy(b, m, aperture(m).get_center())
+	b.flush()
+
+
 static func _open_amount(m: Node2D) -> float:
 	if m.arriving:
 		return clampf((float(m.arrival_t) - PULL * 0.4) / DOG_IN, 0.0, 1.0)

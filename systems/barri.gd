@@ -11,10 +11,11 @@ extends RefCounted
 const Parked := preload("res://entities/parked.gd")
 const Woods := preload("res://world/woods.gd")
 const CityRoofs := preload("res://world/city_roofs.gd")
-const HOOKS := ["build_layer", "draw_edge_layer", "draw_fountain", "draw_freedom_ground", "draw_gate_fence", "draw_live", "draw_overhead", "draw_performer", "draw_threshold", "grass_blocked", "night_fronts", "night_lights", "surface", "tree_kind"]
+const HOOKS := ["build_layer", "draw_edge_layer", "draw_fountain", "draw_freedom_ground", "draw_gate_fence", "draw_live", "draw_overhead", "draw_performer", "draw_threshold", "grass_blocked", "night_fronts", "night_lights", "stands", "surface", "tree_kind"]
 
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
+const Parc := preload("res://systems/parc.gd")
 const LevelBuild := preload("res://world/level_build.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const Panot := preload("res://world/panot.gd")
@@ -1680,3 +1681,9 @@ static func night_fronts(m: Node2D) -> Array[Dictionary]:
 		y += 232.0
 		k += 1
 	return out
+
+
+# What stands here and stops her, that no list of `solids` had: she walked
+# through it. Rect2s, and Vector3(x, y, radius) for a round thing.
+static func stands(_m: Node2D) -> Array:
+	return Parc.playground_stands(LevelBuild.BARRI_PLAYGROUND)

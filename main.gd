@@ -3652,9 +3652,16 @@ static func _draw_autumn_leaves(b: ShapeBatch, at: Vector2, seed: float) -> void
 # the overhead layer's picture: El Gotic's bridge, carved stone, a
 # pointed-arch window in its side, over the alley at GOTIC_BRIDGE_Y
 func draw_overhead_onto(c: CanvasItem) -> void:
+	Arrival.draw_overhead(self, c)
 	if walk_mod != null and walk_mod.has_method("draw_overhead"):
 		walk_mod.draw_overhead(self, c)
 		return
+
+
+# what stands on this walk and stops her, beyond its poles, props and buildings:
+# Rect2s, and Vector3(x, y, radius) for a round thing
+func walk_stands() -> Array:
+	return walk_mod.stands(self) if walk_mod != null and walk_mod.has_method("stands") else []
 
 
 func sheltered(p: Vector2) -> bool:

@@ -19,6 +19,7 @@ const HOOKS := [
 	"draw_over_walkway",
 	"draw_threshold",
 	"night_fronts",
+	"stands",
 	"surface",
 ]
 
@@ -347,16 +348,7 @@ static func _draw_porxo(m: Node2D, c: Object) -> void:
 	]), 2, drip_col, drip_rows, end_cols)
 	_porxo_kerbs(b, ix0, ix1, iy0, r.end.y)
 	# the columns along the porch's open edge, each on its square base
-	var cols: Array[Vector2] = []
-	var cx := ix0
-	while cx <= ix1 + 1.0:
-		cols.append(Vector2(cx, iy0))
-		cx += (ix1 - ix0) / roundf((ix1 - ix0) / m.PORXO_BAY)
-	var cy: float = iy0 + m.PORXO_BAY
-	while cy < r.end.y - 30.0:
-		cols.append(Vector2(ix0, cy))
-		cols.append(Vector2(ix1, cy))
-		cy += m.PORXO_BAY
+	var cols := porxo_columns(m, r)
 	for cp: Vector2 in cols:
 		b.circle(cp + Shade.light * 9.0, 12.0, Color(m.SHADOW_COL.r, m.SHADOW_COL.g, m.SHADOW_COL.b, 0.30))
 		b.rect(Rect2(cp - Vector2(13, 13), Vector2(26, 26)), Color(0.64, 0.60, 0.54))
@@ -742,3 +734,30 @@ static func draw_over_walkway(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -
 			wc.rect(Rect2(m.sw_l + GUTTER_W + KERB_W - 1.0, dy - 16.0, 2.0, 32.0), Color(0.72, 0.69, 0.63))
 		wc.rect(Rect2(m.sw_r - GUTTER_W - KERB_W - 1.0, dy - 16.0, GUTTER_W + KERB_W + 1.0, 32.0), Color(0.60, 0.57, 0.52))
 		wc.rect(Rect2(m.sw_r - GUTTER_W - KERB_W - 1.0, dy - 16.0, 2.0, 32.0), Color(0.72, 0.69, 0.63))
+
+
+# What stands here and stops her, that no list of `solids` had: she walked
+# through it. Rect2s, and Vector3(x, y, radius) for a round thing.
+static func stands(m: Node2D) -> Array:
+	var out: Array = []
+	for p: Vector2 in porxo_columns(m, m._freedom_rect()):
+		out.append(Vector3(p.x, p.y, 13.0))
+	return out
+
+
+# the porch's columns, along its open edge
+static func porxo_columns(m: Node2D, r: Rect2) -> Array[Vector2]:
+	var ix0: float = r.position.x + m.PORXO_W
+	var ix1: float = r.end.x - m.PORXO_W
+	var iy0: float = r.position.y + m.PORXO_W
+	var cols: Array[Vector2] = []
+	var cx := ix0
+	while cx <= ix1 + 1.0:
+		cols.append(Vector2(cx, iy0))
+		cx += (ix1 - ix0) / roundf((ix1 - ix0) / m.PORXO_BAY)
+	var cy: float = iy0 + m.PORXO_BAY
+	while cy < r.end.y - 30.0:
+		cols.append(Vector2(ix0, cy))
+		cols.append(Vector2(ix1, cy))
+		cy += m.PORXO_BAY
+	return cols

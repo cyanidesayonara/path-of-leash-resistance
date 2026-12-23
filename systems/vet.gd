@@ -103,7 +103,7 @@ const DOORS: Array[Dictionary] = [
 ]
 
 # Hazardous prize: Liver treat jar on the reception desk
-const PRIZE := Vector2(440.0, -2510.0)
+const PRIZE := Vector2(440.0, -2477.0)
 const PRIZE_TEXT := "raid the liver treat jar on the reception desk"
 
 # Where the chase home holds them (home_chase.VET_BANDS): a cat hissing in its

@@ -103,8 +103,9 @@ func _run() -> void:
 	_check(Vic.surface(m, Vector2(640.0, -4500.0)) == Surfaces.S.GRASS, "meadow approach handles as GRASS")
 	_check(Vic.surface(m, Vector2(300.0, float(m.GATE_Y) - 200.0)) == Surfaces.S.GRASS,
 		"finish meadow handles as GRASS")
-	_check(Vic.surface(m, Vector2(640.0, float(m.GATE_Y) - 160.0)) == Surfaces.S.WATER,
-		"meadow river tongue handles as WATER")
+	_check(Vic.surface(m, Vector2(640.0, float(m.GATE_Y) - 500.0)) == Surfaces.S.WATER,
+		"the meadow's backwater handles as WATER")
+	_check(Vic.surface(m, m.gate_bench) == Surfaces.S.GRASS, "the bench stands on the meadow, not in the water")
 
 	# Poles and lamps
 	_check(m.deco_pole_count > 0 and m.deco_pole_count <= m.poles.size(),

@@ -8,7 +8,7 @@ extends RefCounted
 # goods yard off leash and the running lines past its wall.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bench", "draw_bin", "draw_bollard", "draw_column", "draw_freedom_beyond", "draw_freedom_ground", "draw_live", "draw_log_prop", "draw_overhead", "draw_van", "on_bark", "surface", "tick"]
+const HOOKS := ["draw_bench", "draw_bin", "draw_bollard", "draw_column", "draw_freedom_beyond", "draw_freedom_ground", "draw_live", "draw_log_prop", "draw_overhead", "draw_van", "on_bark", "stands", "surface", "tick"]
 
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -702,3 +702,11 @@ static func draw_overhead(m: Node2D, c: CanvasItem) -> void:
 		b.rect(Rect2(e.x, ty - 4.0, e.y - e.x, 8.0), Color(0.28, 0.30, 0.34, 0.24))
 		b.line(Vector2(e.x, ty - 4.0), Vector2(e.y, ty - 4.0), Color(0.54, 0.56, 0.60, 0.32), 1.5)
 	b.flush(c)
+
+
+# What stands here and stops her, that no list of `solids` had: she walked
+# through it. Rect2s, and Vector3(x, y, radius) for a round thing.
+static func stands(m: Node2D) -> Array:
+	# the old siding's buffer stop
+	var r: Rect2 = m._freedom_rect()
+	return [Rect2(r.end.x - 122.0, r.position.y + r.size.y * 0.62 - 26.0, 30.0, 52.0)]

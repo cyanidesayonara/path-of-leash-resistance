@@ -141,6 +141,10 @@ const BRIDGE_Y0 := -3480.0
 const BRIDGE_Y1 := -4020.0
 const RIVER_L := 420.0
 const RIVER_R := 860.0
+# the meadow's backwater, up from the gate line: at the far end, since across
+# the mouth it put the bench, the trough and the name of the place in the water
+const WATER_N := 596.0
+const WATER_S := 416.0
 
 # Arcade columns (poles to wrap / mark) along both sides of the Mercadal
 const ARCADE_COLS: Array[Vector2] = [
@@ -269,7 +273,7 @@ static func is_lamp(_m: Node2D, p: Vector2) -> bool:
 static func surface(m: Node2D, p: Vector2) -> int:
 	if p.y < float(m.GATE_Y):
 		# riverside meadow off-leash
-		if p.x > RIVER_L and p.x < RIVER_R and p.y > float(m.GATE_Y) - 280.0:
+		if p.x > RIVER_L and p.x < RIVER_R and p.y > float(m.GATE_Y) - WATER_N and p.y < float(m.GATE_Y) - WATER_S:
 			return Surfaces.S.WATER
 		return Surfaces.S.GRASS
 	# bridge river under the span
@@ -2523,7 +2527,7 @@ static func night_fronts(_m: Node2D) -> Array[Dictionary]:
 
 
 static func draw_freedom(m: Node2D, c: Object) -> void:
-	# the riverside meadow: rimed grass, the Mèder's backwater by the gate in
+	# the riverside meadow: rimed grass, the Mèder's backwater at the far end in
 	# its reeds (where it handles as water), bare poplars along it
 	var r: Rect2 = m._freedom_rect()
 	var gy := r.end.y
@@ -2547,9 +2551,9 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 		for i in range(40):
 			var fp := Vector2(lerpf(r.position.x + 20.0, r.end.x - 20.0, _h(i * 3 + 1)), lerpf(top + 20.0, gy - 20.0, _h(i * 7 + 3)))
 			b.circle(fp, 1.5 + _h(i * 9 + 5) * 2.0, FROST)
-	# the backwater: matches surface(), x RIVER_L..RIVER_R, 280 px past the gate
+	# the backwater: matches surface(), x RIVER_L..RIVER_R, at the far end of the meadow
 	var gate := float(m.GATE_Y)
-	var w := Rect2(RIVER_L, gate - 280.0, RIVER_R - RIVER_L, 280.0)
+	var w := Rect2(RIVER_L, gate - WATER_N, RIVER_R - RIVER_L, WATER_N - WATER_S)
 	b.rect(w.grow(10.0), MUD)
 	b.rect(w, RIVER_DEEP)
 	b.band(PackedVector2Array([

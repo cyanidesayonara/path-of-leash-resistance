@@ -223,7 +223,11 @@ explain every changed snapshot line; this does not relax the refactor rule.
   (`LevelBuild.rope_from_solids`). Never keep a second list of what is in the
   way: every one there was had gaps, and people walked through them. A solid
   that comes and goes (El Gòtic's bollards and van) keeps its own entry in
-  `rope_rects`, emptied while it is down. `tools/clip_audit.gd` and
+  `rope_rects`, emptied while it is down. What a walk draws standing by itself (a
+  snowman, a playground, a cloister's columns) goes in its module's `stands`
+  hook; `tests/test_reach.gd` floods every walk with her circle and fails if she
+  gets onto a roof, out of the world, or cannot reach what she is sent to.
+  `tools/clip_audit.gd` and
   `tools/walk_bot.gd --clip` report who is inside what. Test:
   `tests/test_solids.gd`.
 - **Scenery is drawn once** (`world/still_pages.gd`): the edge, ground and
