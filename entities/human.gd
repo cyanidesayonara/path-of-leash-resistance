@@ -214,6 +214,18 @@ var sidestep_t := 0.0
 var sidestep_total := 0.0
 var sidestep_keep_t := 0.0
 var sidestep_dir := Vector2.ZERO
+var sidestep_was := Vector2.ZERO
+const SIDESTEP_DEAD := 0.2
+var sidestep_dead_t := 0.0
+# the faces they have met in the last TOUCH_MEMORY: [normal, time left]. In a
+# crook they bear on one side and then the other, seldom both in one frame
+const TOUCH_MEMORY := 0.5
+var _touching: Array = []
+# out of a crook, they hold to that side of it this long before the dog's pull
+# or the path may draw them across again, or they dropped straight back in
+const CROOK_HOLD := 2.0
+var crook_t := 0.0
+var crook_side := 0.0
 # Held against a post by the rope rather than walking into it: their own slide
 # may touch nothing on most frames, so the hand's rope contact counts as
 # blocked too, and they step round on the dog's side (_check_stuck). Only
@@ -962,6 +974,10 @@ func _walk(delta: float) -> void:
 				tx = maxf(tx, ko.end.x + KEEPOUT_GAP)
 			else:
 				tx = minf(tx, ko.position.x - KEEPOUT_GAP)
+	crook_t = maxf(0.0, crook_t - delta)
+	if crook_t > 0.0:
+		var hold := global_position.x + crook_side * 12.0
+		tx = maxf(tx, hold) if crook_side > 0.0 else minf(tx, hold)
 	var fwd_amt := 1.0
 	# still across the end of the island he is making for: across first, then
 	# on. Walking on into its end face, he met its corner column sliding along
@@ -1030,10 +1046,22 @@ func sidestep_round(side: Vector2) -> void:
 # against (PIN_REACH).
 func _check_stuck(delta: float, dir: Vector2, path_cx: float) -> void:
 	sidestep_keep_t = maxf(0.0, sidestep_keep_t - delta)
+	_note_touches(delta)
 	if sidestep_t > 0.0:
 		sidestep_total += delta
+		# into something else and going nowhere: not that way. Pick again now,
+		# while both are remembered (_out_of_crook)
+		if get_slide_collision_count() > 0 and _touching.size() >= 2 \
+				and get_real_velocity().length() < walk_intent.length() * STUCK_SPEED:
+			sidestep_dead_t += delta
+			if sidestep_dead_t > SIDESTEP_DEAD:
+				sidestep_dead_t = 0.0
+				sidestep_t = 0.0
+				stuck_t = STUCK_T
+		else:
+			sidestep_dead_t = 0.0
 		# still against it: keep going along it, up to the cap
-		if get_slide_collision_count() > 0 and sidestep_total < SIDESTEP_MAX:
+		if sidestep_t > 0.0 and get_slide_collision_count() > 0 and sidestep_total < SIDESTEP_MAX:
 			sidestep_t = maxf(sidestep_t, 0.2)
 		if sidestep_t <= delta:
 			sidestep_keep_t = SIDESTEP_KEEP
@@ -1065,6 +1093,7 @@ func _check_stuck(delta: float, dir: Vector2, path_cx: float) -> void:
 			else _blocked_normal()
 	var side := normal.orthogonal()
 	var ahead := side.dot(dir)
+	sidestep_was = sidestep_dir
 	if pinned:
 		# round the post the way the rope leaves it, toward the dog: the
 		# other way winds it on and pins them harder
@@ -1074,8 +1103,57 @@ func _check_stuck(delta: float, dir: Vector2, path_cx: float) -> void:
 	elif absf(ahead) < 0.05:
 		ahead = side.x * (path_cx - global_position.x)
 	sidestep_dir = side if ahead >= 0.0 else -side
+	if not pinned:
+		sidestep_dir = _out_of_crook(sidestep_dir, dir)
 	sidestep_t = SIDESTEP_T
 	sidestep_total = 0.0
+
+
+func _note_touches(delta: float) -> void:
+	for i in range(_touching.size() - 1, -1, -1):
+		_touching[i][1] = float(_touching[i][1]) - delta
+		if float(_touching[i][1]) <= 0.0:
+			_touching.remove_at(i)
+	for k in get_slide_collision_count():
+		var n := get_slide_collision(k).get_normal()
+		var known := false
+		for e: Array in _touching:
+			if (e[0] as Vector2).dot(n) > 0.95:
+				e[0] = n
+				e[1] = TOUCH_MEMORY
+				known = true
+				break
+		if not known:
+			_touching.append([n, TOUCH_MEMORY])
+
+
+# Wedged between two things (a bench and the fountain beside it at Els
+# Encants), the way along the summed normal ran straight back into one of
+# them, either way, and they stood there. When it does, they go along the face
+# of one of the two instead: whichever way touches neither, best the way they
+# meant, and rather across than back.
+func _out_of_crook(want: Vector2, dir: Vector2) -> Vector2:
+	var normals: Array[Vector2] = []
+	for e: Array in _touching:
+		normals.append(e[0])
+	if normals.size() < 2 or normals.all(func(n: Vector2) -> bool: return want.dot(n) > -0.15):
+		return want
+	var best := want
+	var best_score := -INF
+	for n: Vector2 in normals:
+		for c: Vector2 in [n.orthogonal(), -n.orthogonal()]:
+			if not normals.all(func(o: Vector2) -> bool: return c.dot(o) > -0.1):
+				continue
+			var score := c.dot(dir) + absf(c.x) * 0.5
+			if sidestep_keep_t > 0.0:
+				score += c.dot(sidestep_was) * 0.5
+			if score > best_score:
+				best_score = score
+				best = c
+	if best_score > -INF and absf(best.x) > 0.2:
+		crook_t = CROOK_HOLD
+		crook_side = signf(best.x)
+	return best
 
 
 # What blocks them, as one normal: every body they touch counted once, summed.
