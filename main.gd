@@ -1284,6 +1284,9 @@ var stray_t := 0.0
 var mark_quest_done := false
 var bins: Array[Vector2] = []
 var bag_pending := false
+# your human really picked it up: what the goal asks. bag_pending alone goes
+# false when they give up on it too
+var business_bagged := false
 # Brutus, while he is about (off the leash, some walks)
 var rival: Node2D = null
 # when she came through the gate this visit
@@ -11470,8 +11473,6 @@ func _bodily(delta: float) -> void:
 				dog.squat_ui = squat_progress / (POOP_SQUAT_RUSHED if pressed else POOP_SQUAT)
 				if squat_progress <= 0.0:
 					_poop_sniffed = false
-			# the dog shows a good spot under her paws while nature calls
-			dog.poop_cue = 2 if walk_has_good_spots() and poop_spot_good(dog.global_position) else 1
 			if poop_state == 1 and urge_timer <= 0.0:
 				poop_state = 3
 				urge_timer = 1.2
@@ -11485,9 +11486,11 @@ func _bodily(delta: float) -> void:
 				# bag in hand), and it is there for whoever is chasing
 				if human.give_up_chore():
 					human.notice(I18n.t("w_no_time"), 1.2)
-			elif bag_pending and human.is_available_for_chore():
+			elif bag_pending and (human.is_available_for_chore() or human.can_leave_bench()):
 				if human.carrying_bag:
-					human.resume_to_bin(nearest_bin(human.global_position))
+					# off the leash the bag waits: the bins are down the walk
+					if bins_in_reach(human.global_position):
+						human.resume_to_bin(nearest_bin(human.global_position))
 				elif business_spot.x < INF:
 					human.fetch_poop(business_spot)
 		3:
@@ -11499,6 +11502,12 @@ func _bodily(delta: float) -> void:
 		4:
 			if dog.squat_t <= 0.0:
 				_finish_business(false)
+	# the dog shows a good spot under her paws while nature calls, and only
+	# then: read after the state has moved on, so finishing clears it
+	if poop_state != 1:
+		dog.poop_cue = 0
+	else:
+		dog.poop_cue = 2 if walk_has_good_spots() and poop_spot_good(dog.global_position) else 1
 	# rebuilding the HUD strings every frame was wasted work
 	hud_t -= delta
 	if hud_t <= 0.0:
@@ -11578,7 +11587,6 @@ func walk_has_good_spots() -> bool:
 func _finish_business(voluntary: bool) -> void:
 	poop_state = 2
 	dog.squat_ui = 0.0
-	dog.poop_cue = 0
 	squat_progress = 0.0
 	_poop_sniffed = false
 	business_spot = dog.global_position + Vector2(0, 8)
@@ -11598,6 +11606,11 @@ func _finish_business(voluntary: bool) -> void:
 	bag_pending = true
 
 
+# no off-leash space has a bin, and its fence is between it and the walk's
+func bins_in_reach(pos: Vector2) -> bool:
+	return pos.y > float(GATE_Y) + 40.0
+
+
 func nearest_bin(pos: Vector2) -> Vector2:
 	if bins.is_empty():
 		return pos
@@ -11612,6 +11625,7 @@ func nearest_bin(pos: Vector2) -> Vector2:
 
 
 func on_business_picked() -> void:
+	business_bagged = true
 	# the poop leaves the sidewalk the moment it is bagged, not at the bin
 	business_spot = Vector2(INF, INF)
 

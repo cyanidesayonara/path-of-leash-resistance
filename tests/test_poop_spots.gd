@@ -72,6 +72,31 @@ func _run() -> void:
 	var b: Dictionary = _business_at(m, poor)
 	_check(b.bones == m.POOP_PAVE_BONES and absf(b.patience_lost - m.POOP_PAVE_PATIENCE) < 0.001,
 		"the pavement pays %d and costs %.2f patience (got %d, %.3f)" % [m.POOP_PAVE_BONES, m.POOP_PAVE_PATIENCE, b.bones, b.patience_lost])
+	# the arrows under her say "here" while the call is on, and go once she has
+	# been: finishing on a good spot left them on her for the rest of the walk
+	m.dog.global_position = good
+	m.dog.velocity = Vector2.ZERO
+	m.poop_state = 1
+	m.urge_timer = m.POOP_URGE_S
+	m.squat_progress = 0.0
+	m._bodily(1.0 / 60.0)
+	_check(int(m.dog.poop_cue) == 2, "the arrows show on a good spot while nature calls")
+	Input.action_press("poop")
+	for i in range(600):
+		m._bodily(1.0 / 60.0)
+		if int(m.poop_state) == 2:
+			break
+	Input.action_release("poop")
+	_check(int(m.poop_state) == 2, "holding the button on a good spot finishes")
+	_check(int(m.dog.poop_cue) == 0, "the arrows go the moment she has been")
+	m._bodily(1.0 / 60.0)
+	_check(int(m.dog.poop_cue) == 0, "and they stay gone")
+	# too late to choose: no arrows while the accident happens
+	m.poop_state = 1
+	m.urge_timer = 0.0
+	m._bodily(1.0 / 60.0)
+	_check(int(m.poop_state) == 3 and int(m.dog.poop_cue) == 0, "no arrows once she cannot hold it")
+	m.poop_state = 2
 	# a tree's pit is a good spot even on paving: La Rambla's plane trees
 	await _free(m)
 	m = await _load("street")

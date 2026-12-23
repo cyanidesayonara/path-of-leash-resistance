@@ -128,7 +128,7 @@ static func let_go(m: Node2D, f: Node2D) -> void:
 # your human takes it: a word about it, and bones
 static func give(m: Node2D, f: Node2D) -> void:
 	f.given = true
-	f.held = false
+	f.let_go()
 	f.visible = false
 	m.grab_finds.erase(f)
 	f.queue_free()

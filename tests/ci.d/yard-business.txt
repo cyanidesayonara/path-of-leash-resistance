@@ -1,0 +1,3 @@
+# Her business off the leash is bagged, and only bagging ticks the goal
+# cost 30
+--headless --path . --script res://tests/test_yard_business.gd
