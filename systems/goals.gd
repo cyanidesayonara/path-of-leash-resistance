@@ -137,7 +137,7 @@ static func defs(m: Node2D) -> Dictionary:
 		"sniff": {"text": "Have %d good long sniffs", "target": 4, "fn": func() -> int: return m.sniffs_done},
 		"phone": {"text": "Get the phone home without a scratch", "target": 1, "fn": func() -> int: return 1 if m.phone_hp == 3 else 0},
 		"paws": {"text": "Get yourself home without a bump", "target": 1, "fn": func() -> int: return 1 if m.dog_hits == 0 else 0},
-		"bag": {"text": "Get your business bagged", "target": 1, "fn": func() -> int: return 1 if m.poop_state == 2 and not m.bag_pending else 0},
+		"bag": {"text": "Get your business bagged", "target": 1, "fn": func() -> int: return 1 if m.business_bagged else 0},
 		"fetch": {"text": "Bring the ball back %d times", "target": 3, "fn": func() -> int: return m.romp_catches},
 		"tofu": {"text": "Bring Tofu the cat home", "target": 1, "fn": func() -> int: return 1 if m.tofu_home else 0},
 		"hi": {"text": "Say hello to %d dogs", "target": 3, "fn": func() -> int: return m.dogs_greeted},

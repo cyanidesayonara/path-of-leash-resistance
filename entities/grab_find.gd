@@ -2,15 +2,18 @@ extends Node2D
 
 # One thing lying on the walk that she can pick up with Grab: a stick, a pine
 # cone, a tennis ball, a sock, a newspaper, a bit of driftwood. On the ground
-# it lies under her; carried, it rides crosswise in her jaws above her head,
-# the way a dog carries a stick. systems/grab_finds.gd owns the rules.
+# it lies under her; carried, it is held crosswise in her jaws, drawn by her
+# between her head and the muzzle that closes over it (dog.held, draw_held).
+# systems/grab_finds.gd owns the rules.
 
 const Clay := preload("res://entities/clay.gd")
 const Form := preload("res://entities/form.gd")
 const Things := preload("res://entities/things.gd")
 
 const Z_GROUND := 1
-const Z_HELD := 12
+# how far past the middle of her jaws a thing's middle sits: a round one
+# bulges out past her nose, a long one lies across under it
+const BITE_FWD := {"stick": 1.0, "driftwood": 1.0, "newspaper": 2.5, "sock": 1.5, "cone": 5.0, "ball": 6.0}
 
 var kind := "stick"
 var held := false
@@ -32,33 +35,40 @@ func setup(m: Node2D, d: Node2D, k: String, at: Vector2, rot: float) -> void:
 
 func carry() -> void:
 	held = true
-	z_index = Z_HELD
+	dog.held = self
 	queue_redraw()
 
 
 func drop(at: Vector2) -> void:
-	held = false
-	z_index = Z_GROUND
+	let_go()
 	global_position = at
 	spin = dog.facing.angle() + PI * 0.5 if dog != null else spin
 	queue_redraw()
+
+
+# out of her mouth, dropped or given
+func let_go() -> void:
+	held = false
+	if dog != null and dog.held == self:
+		dog.held = null
+
+
+# in her jaws (entities/dog.gd calls this)
+func draw_held(c: ShapeBatch, bite: Vector2, fwd: Vector2, side: Vector2, _jaw: float) -> void:
+	draw_find(c, bite + fwd * float(BITE_FWD.get(kind, 1.0)), side.angle(), kind)
 
 
 func _process(_delta: float) -> void:
 	if not held or dog == null:
 		return
 	global_position = dog.mouth_point()
-	# crosswise in the jaws: across the way she faces
-	spin = dog.facing.angle() + PI * 0.5
-	queue_redraw()
 
 
 func _draw() -> void:
-	if given:
+	if given or held:
 		return
 	var b := ShapeBatch.new(self)
-	if not held:
-		Clay.ground_shadow(b, Vector2.ZERO, 11.0 if kind in ["stick", "driftwood", "newspaper"] else 6.0, 5.0, 2.0, 0.20)
+	Clay.ground_shadow(b, Vector2.ZERO, 11.0 if kind in ["stick", "driftwood", "newspaper"] else 6.0, 5.0, 2.0, 0.20)
 	draw_find(b, Vector2.ZERO, spin, kind)
 	b.flush()
 

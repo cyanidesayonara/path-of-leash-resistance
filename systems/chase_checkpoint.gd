@@ -56,7 +56,7 @@ const Human := preload("res://entities/human.gd")
 const MAIN_FIELDS := [
 	# business and resources
 	"pee", "poop_state", "urge_y", "urge_timer", "squat_progress", "business_spot",
-	"bag_pending", "bag_flights", "marks", "puddles", "mark_progress", "mark_target",
+	"bag_pending", "business_bagged", "bag_flights", "marks", "puddles", "mark_progress", "mark_target",
 	"mark_quest_done", "overmarks", "stray_t", "golden_t", "drunk_amount",
 	# the leash
 	"leash_len", "leash_target", "leash_haul", "nag_haul_t",

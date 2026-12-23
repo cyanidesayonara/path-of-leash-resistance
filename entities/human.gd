@@ -377,7 +377,8 @@ func tick(delta: float) -> void:
 	slump_t = maxf(0.0, slump_t - delta)
 	# parked at the off-leash area: shuffle to the bench, then play
 	# fetch - throwing the ball out for the dog to bring back
-	if parked:
+	# (they get up from it for her business, below, and come back)
+	if parked and state not in [HState.GO_POOP, HState.BAG]:
 		park_throw_t = maxf(0.0, park_throw_t - delta)
 		var to_seat := park_target - global_position
 		if to_seat.length() > 6.0:
@@ -491,9 +492,15 @@ func tick(delta: float) -> void:
 			if state_t <= 0.0:
 				carrying_bag = true
 				main.on_business_picked()
-				chain_target = main.nearest_bin(global_position)
-				state = HState.GO_BIN
-				_show_bubble(I18n.t("w_where_s_a_trash_can"))
+				if main.bins_in_reach(global_position):
+					chain_target = main.nearest_bin(global_position)
+					state = HState.GO_BIN
+					_show_bubble(I18n.t("w_where_s_a_trash_can"))
+				else:
+					# off the leash: the bag goes back to the bench with them,
+					# and in a bin on the way home
+					state = HState.WALK
+					bubble.visible = false
 		HState.GO_BIN:
 			var to_bin := chain_target - global_position
 			var before_x := global_position
@@ -1515,6 +1522,11 @@ func call_left() -> float:
 
 func is_available_for_chore() -> bool:
 	return state == HState.WALK and not parked
+
+
+# sat on the off-leash space's bench, and not in the middle of a throw
+func can_leave_bench() -> bool:
+	return parked and state == HState.WALK and park_throw_t <= 0.0
 
 
 func fetch_poop(spot: Vector2) -> void:
