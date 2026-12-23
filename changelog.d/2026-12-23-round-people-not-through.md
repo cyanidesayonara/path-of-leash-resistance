@@ -7,7 +7,11 @@
   place is solid now, and your human and the passers-by go round them.
 - Live event people (the florist, the bird watcher, the waiter and the rest)
   push her aside gently instead of letting her through. A boop still reaches.
-- Strollers who walked through her and your human step aside for them.
+- Strollers who walked through her and your human step aside for them, and go
+  round kiosks, columns and people instead of through (eight walks).
+- The dare-giver was missing from the list of solid things every passer-by
+  steers by, on all 53 walks that have one, so people walked through them.
+  Any solid added anywhere on a walk now counts.
 - The off-leash areas were gone over one by one: benches, posts, planters and
   trees no longer stand in the water, in each other, on the rails or in the
   fountains, and the benches are solid seats she can hop up on.

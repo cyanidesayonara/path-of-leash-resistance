@@ -118,6 +118,7 @@ func _walk(id: String, m: Node2D) -> void:
 		_check(_near(seen, t[1], t[2]), "%s: she can get to %s at %s" % [id, t[0], (t[1] as Vector2).round()])
 	_gaps(id, m)
 	_yard(id, m)
+	_all_known(id, m)
 	for st: Variant in m.walk_stands():
 		var c: Vector2 = (st as Rect2).get_center() if st is Rect2 else Vector2(st.x, st.y)
 		var pq := PhysicsPointQueryParameters2D.new()
@@ -138,6 +139,35 @@ func _near(seen: Dictionary, p: Vector2, reach: float) -> bool:
 				return true
 	return false
 
+
+
+# everybody who moves by hand steers by Solids: every body on the walk is in it
+# (one inside another node was not, and people walked through it), and the
+# strollers' way round what is solid ends up clear of it
+func _all_known(id: String, m: Node2D) -> void:
+	var solids: GDScript = load("res://systems/solids.gd")
+	var npc: GDScript = load("res://entities/npc_figure.gd")
+	for b: StaticBody2D in m.find_children("*", "StaticBody2D", true, false):
+		if b.collision_layer & 1 == 0:
+			continue
+		for cs: Node in b.get_children():
+			if not (cs is CollisionShape2D) or cs.disabled or not (cs.shape is RectangleShape2D or cs.shape is CircleShape2D):
+				continue
+			var xf: Transform2D = cs.global_transform
+			if cs.shape is RectangleShape2D and absf(sin(xf.get_rotation() * 2.0)) > 0.01:
+				continue
+			var r: Rect2 = xf * cs.shape.get_rect()
+			var known := false
+			for s: Rect2 in solids.near(m, r.get_center().y):
+				known = known or s.position.distance_to(r.position) < 1.5
+			_check(known, "%s: the walkers know of the solid at %s" % [id, r])
+			var c := r.get_center()
+			# out on the walk, where strollers have their lines
+			var e: Vector2 = m.walk_edges(c.y)
+			if known and maxf(r.size.x, r.size.y) < 60.0 and c.y > float(m.GATE_Y) and c.x > e.x + 60.0 and c.x < e.y - 60.0:
+				var x: float = c.x + npc.aside(m, c)
+				for s: Rect2 in solids.near(m, c.y):
+					_check(not s.grow(6.0).has_point(Vector2(x, c.y)), "%s: a stroller gets round %s clear of %s" % [id, r, s])
 
 
 # what stands past the gate has its own room: no prop, bench or tree in the

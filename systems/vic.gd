@@ -2327,7 +2327,7 @@ static func _draw_people(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> voi
 			_cached(wc, ["stall_folk", i], _stall_folk.bind(i))
 		# shoppers working the aisles, up and down past the fountain
 		for k in range(6):
-			var lane_x := 586.0 if k % 2 == 0 else 694.0
+			var lane_x := 616.0 if k % 2 == 0 else 676.0
 			var span := STREET_END - MARKET_END - 120.0
 			var dir := -1.0 if k % 2 == 0 else 1.0
 			var off := fposmod(_h(k * 11) * span + t * 26.0 * (0.8 + _h(k) * 0.4), span)

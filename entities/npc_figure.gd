@@ -16,6 +16,7 @@ const Things := preload("res://entities/things.gd")
 const Form := preload("res://entities/form.gd")
 const GameScript := preload("res://autoload/game.gd")
 const AnimClock := preload("res://systems/anim_clock.gd")
+const Solids := preload("res://systems/solids.gd")
 
 # An adult, `size` 1, is as big as the tourists about them (entities/tourist.gd);
 # the parts below are laid out for one this many times smaller.
@@ -268,27 +269,67 @@ static var _gave := {}
 
 static func give_way(m: Node2D, p: Vector2, key: int) -> Vector2:
 	var now := float(AnimClock.msec()) * 0.001
-	var g: Array = _gave.get(key, [0.0, 0.0, now])   # how far aside, which side, when
+	# how far aside of their line, which side of whoever is in the way, when,
+	# and the way round what is solid, looked for again every couple of steps
+	var g: Array = _gave.get(key, [0.0, 0.0, -INF, 0.0, 0.0])
+	if absf(p.y - float(g[4])) > 2.0 or now < float(g[2]) or now - float(g[2]) > 1.0:
+		g[3] = aside(m, p)
+		g[4] = p.y
+	var round_it: float = g[3]
+	# out of sight a while, they have long since gone round
+	if now < float(g[2]) or now - float(g[2]) > 1.0:
+		g[0] = round_it
+	var line := Vector2(p.x + round_it, p.y)
 	var want := 0.0
 	for who: Variant in [m.dog, m.human]:
 		if not is_instance_valid(who):
 			continue
-		var d: Vector2 = p - (who as Node2D).global_position
+		var d: Vector2 = line - (who as Node2D).global_position
 		# seen coming: they begin to move over before she is on them
 		var near := absf(d.y) / 2.2
 		if near >= GIVE_R:
 			continue
 		var clear := sqrt(GIVE_R * GIVE_R - near * near)
-		if absf(d.x) >= clear and absf(d.x + float(g[0])) >= clear:
+		if absf(d.x) >= clear and absf(d.x + float(g[0]) - round_it) >= clear:
 			continue
 		if float(g[1]) == 0.0:
 			g[1] = 1.0 if d.x >= 0.0 else -1.0
 		var by: float = clear * float(g[1]) - d.x
 		if absf(by) > absf(want):
 			want = by
-	if want == 0.0 and absf(float(g[0])) < 1.0:
+	if want == 0.0 and absf(float(g[0]) - round_it) < 1.0:
 		g[1] = 0.0
-	g[0] = move_toward(float(g[0]), want, clampf(now - float(g[2]), 0.0, 0.1) * GIVE_PACE)
+	g[0] = move_toward(float(g[0]), round_it + want, clampf(now - float(g[2]), 0.0, 0.1) * GIVE_PACE)
 	g[2] = now
 	_gave[key] = g
 	return p + Vector2(float(g[0]), 0.0)
+
+
+# how far aside of `p` a stroller must be to pass what is solid there: nothing
+# out in the open, growing as they come up to it
+const ROUND_R := 11.0
+const ROUND_AHEAD := 40.0
+
+static func aside(m: Node2D, p: Vector2) -> float:
+	# what of it is near enough to matter, as [left, right, how near]
+	var spans: Array = []
+	for r: Rect2 in Solids.near(m, p.y):
+		var away := maxf(0.0, maxf(r.position.y - ROUND_R - p.y, p.y - r.end.y - ROUND_R))
+		if away < ROUND_AHEAD:
+			spans.append([r.position.x - ROUND_R, r.end.x + ROUND_R, smoothstep(ROUND_AHEAD, 0.0, away)])
+	# the gap to get through is beside all of it that stands together
+	var left := p.x
+	var right := p.x
+	var near := 0.0
+	var grew := true
+	while grew:
+		grew = false
+		for sp: Array in spans:
+			if float(sp[0]) < right + 0.5 and float(sp[1]) > left - 0.5 and (float(sp[0]) < left or float(sp[1]) > right):
+				left = minf(left, sp[0])
+				right = maxf(right, sp[1])
+				grew = true
+	for sp: Array in spans:
+		if float(sp[0]) < right and float(sp[1]) > left:
+			near = maxf(near, sp[2])
+	return ((left if p.x - left < right - p.x else right) - p.x) * near
