@@ -53,6 +53,7 @@ const SOLAR_BLUE := Color(0.18, 0.28, 0.42)
 # Tactical urbanism paint palette
 const PAINT_TURQUOISE := Color(0.22, 0.68, 0.72, 0.85)
 const PAINT_YELLOW := Color(0.95, 0.78, 0.24, 0.85)
+const DECK_TABLE := Vector2(826.0, -4488.0)      # the terrace's other table
 const PAINT_TERRACOTTA := Color(0.84, 0.38, 0.28, 0.85)
 const PAINT_GREEN := Color(0.38, 0.72, 0.42, 0.85)
 const PAINT_WHITE := Color(0.94, 0.94, 0.92, 0.90)
@@ -186,6 +187,9 @@ static func solids(_m: Node2D) -> Array[Rect2]:
 	var out: Array[Rect2] = [PINGPONG_1, PINGPONG_2]
 	for p: Vector2 in PLANTER_POSITIONS:
 		out.append(Rect2(p.x - PLANTER_SIZE * 0.5, p.y - PLANTER_SIZE * 0.5, PLANTER_SIZE, PLANTER_SIZE))
+	# the terrace's two tables: small enough to reach what is on them
+	for p: Vector2 in [PRIZE, DECK_TABLE]:
+		out.append(Rect2(p.x - 10.0, p.y - 10.0, 20.0, 20.0))
 	return out
 
 
@@ -707,13 +711,13 @@ static func _draw_orxateria_terrace(b: ShapeBatch) -> void:
 		b.circle(ch, 7.2, Color(0.24, 0.54, 0.58))
 		b.circle(ch - Shade.light * 1.5, 5.0, Color(0.32, 0.66, 0.70))
 	# White-marble bistro tables (PRIZE table at 740, -4520 and companion table at 826, -4488)
-	for tb: Vector2 in [PRIZE, Vector2(826.0, -4488.0)]:
+	for tb: Vector2 in [PRIZE, DECK_TABLE]:
 		b.circle(tb + Shade.light * 4.5, 17.0, SHADOW)
 		b.circle(tb, 16.5, Color(0.22, 0.22, 0.25))
 		b.circle(tb - Shade.light * 0.6, 14.8, Color(0.94, 0.92, 0.88))
 		b.circle(tb - Shade.light * 3.0, 9.0, Color(0.98, 0.97, 0.94))
 	# Companion table service: pitcher of horchata and napkins
-	var comp := Vector2(826.0, -4488.0)
+	var comp := DECK_TABLE
 	b.circle(comp + Vector2(-3.0, -2.0), 4.5, Color(0.96, 0.93, 0.84))
 	b.circle(comp + Vector2(5.0, 3.0), 3.0, Color(0.86, 0.62, 0.32))
 	# Striped Mediterranean awning projecting from the east shopfront over the sidewalk

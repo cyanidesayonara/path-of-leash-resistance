@@ -152,13 +152,13 @@ static func build(m: Node2D) -> Array:
 	# Bins: sleek stainless steel recycling bins
 	m.bins = Array([
 		Vector2(WALL_L + 25.0, -800.0), Vector2(WALL_R - 25.0, -1500.0),
-		Vector2(WALL_L + 25.0, -2200.0), Vector2(WALL_R - 25.0, -2900.0),
-		Vector2(WALL_L + 25.0, -3600.0), Vector2(WALL_R - 25.0, -4300.0),
+		Vector2(WALL_L + 25.0, -2120.0), Vector2(WALL_R - 25.0, -2900.0),
+		Vector2(WALL_L + 25.0, -3600.0), Vector2(WALL_R - 25.0, -4390.0),
 	], TYPE_VECTOR2, &"", null)
 
 	# Water drinking fountains
 	m.fountains = Array([
-		Vector2(WALL_R - 35.0, -2100.0), Vector2(WALL_L + 35.0, -3300.0)
+		Vector2(WALL_R - 35.0, -2100.0), Vector2(WALL_L + 35.0, -3200.0)
 	], TYPE_VECTOR2, &"", null)
 
 	# Wet-floor caution signs at travelator entries and concourse
