@@ -1,5 +1,6 @@
 extends CharacterBody2D
 
+const Solids := preload("res://systems/solids.gd")
 const HumanLook := preload("res://entities/human_appearance.gd")
 const GroundSigns := preload("res://systems/ground_signs.gd")
 const SkyLook := preload("res://systems/sky.gd")
@@ -215,6 +216,15 @@ var sidestep_total := 0.0
 var sidestep_keep_t := 0.0
 var sidestep_dir := Vector2.ZERO
 var sidestep_was := Vector2.ZERO
+# Walking round what the leash went through (LeashCaught.threaded): lifted over
+# it, to the nearest way past, then on. ROUND_X is INF while they are not
+const ROUND_S := 7.0            # given up on after this
+const ROUND_PAST := 70.0        # this far on past where they stood: round it
+const ROUND_BODY := 17.0
+const ROUND_SPEED := 85.0
+var round_x := INF
+var round_t := 0.0
+var round_from := 0.0
 const SIDESTEP_DEAD := 0.2
 var sidestep_dead_t := 0.0
 # the faces they have met in the last TOUCH_MEMORY: [normal, time left]. In a
@@ -1019,6 +1029,9 @@ func _walk(delta: float) -> void:
 	if sidestep_t > 0.0:
 		sidestep_t -= delta
 		dir = (sidestep_dir + dir * 0.25).normalized()
+	if round_x < INF:
+		_walk_round(delta, fwd_y)
+		return
 	if march_t > 0.0:
 		march_t = maxf(0.0, march_t - delta)
 		velocity = Vector2(0.0, March.SPEED)
@@ -1028,6 +1041,54 @@ func _walk(delta: float) -> void:
 	velocity = velocity.move_toward(dir * speed, accel * delta)
 	move_and_slide()
 	_check_stuck(delta, dir, cx)
+
+
+# The nearest way past what stands in front of them, as an x to walk to; INF
+# if there is none on the path.
+func way_round() -> float:
+	var fwd := 1.0 if homeward else -1.0
+	var e: Vector2 = main.walk_edges(global_position.y)
+	for k in range(2, 40):
+		for s: float in [1.0, -1.0]:
+			var x := global_position.x + s * 8.0 * float(k)
+			if x < e.x + ROUND_BODY or x > e.y - ROUND_BODY:
+				continue
+			var open := true
+			for y in range(0, int(ROUND_PAST), 12):
+				if Solids.blocked(main, Vector2(x, global_position.y + fwd * float(y)), ROUND_BODY):
+					open = false
+					break
+			if open:
+				return x
+	return INF
+
+
+func go_round(x: float) -> void:
+	round_x = x
+	round_t = 0.0
+	round_from = global_position.y
+	sidestep_t = 0.0
+
+
+func going_round() -> bool:
+	return round_x < INF and state == HState.WALK
+
+
+func _walk_round(delta: float, fwd: float) -> void:
+	round_t += delta
+	var off := round_x - global_position.x
+	var on := (global_position.y - round_from) * fwd
+	var dir := Vector2(0.0, fwd)
+	if absf(off) > 5.0:
+		# across, and off whatever they stand against
+		dir = Vector2(signf(off), -fwd * 0.5 if get_slide_collision_count() > 0 and on > -30.0 else 0.0).normalized()
+	walk_intent = dir * ROUND_SPEED
+	velocity = velocity.move_toward(walk_intent, 400.0 * delta)
+	move_and_slide()
+	if round_t > ROUND_S or on > ROUND_PAST:
+		round_x = INF
+		stuck_t = 0.0
+		crook_t = 0.0
 
 
 # The dog is in their way and cannot give it (main._part_bodies): the same

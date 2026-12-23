@@ -111,6 +111,9 @@ var human_contact_is_pole := false
 # nearest dynamic snag (another leash) for tangle presentation. INF when free.
 var contact_dynamic := Vector2(INF, INF)
 var detached := false
+# ... and this is held up over everything, posts too: your human walking round
+# what the leash went through (LeashCaught.threaded)
+var over_head := false
 var near_poles: Array[Vector2] = []
 # Effective collision radius for each static entry in `poles`: the object's
 # waist-high section plus half the strap. An empty/misaligned array keeps the
@@ -151,7 +154,7 @@ var dynamic_obstacles: Array[Vector2] = []
 var free_slip_t := 0.0
 # while > 0 the rope is lifted clear of furniture: furniture circles and rope
 # rects do not collide, so a snag your human cannot walk out of lets go
-# (second grand review, finding 2). Poles are never lifted.
+# (second grand review, finding 2). Posts stay, unless it is over_head.
 var furniture_lift_t := 0.0
 # the player's leash draws every frame (hero element); NPC-pair leashes
 # only need ~30fps, halving their line-heavy rope draw on the web build
@@ -480,6 +483,7 @@ func tick(delta: float) -> void:
 	free_slip_t = maxf(0.0, free_slip_t - delta)
 	furniture_lift_t = maxf(0.0, furniture_lift_t - delta)
 	var lifted := furniture_lift_t > 0.0
+	over_head = over_head and lifted
 	# stick-slip: grip at low tension (coils hold, winding accumulates),
 	# approach free slip by STRETCH_CAP (rope slides off instead of
 	# locking forever against furniture/static snags)
@@ -520,7 +524,7 @@ func tick(delta: float) -> void:
 	_bend_obs.clear()
 	_bend_near.clear()
 	for pi in _poles_between(rt - BEND_BERTH, rb + BEND_BERTH):
-		if lifted and pole_kinds[pi] == K_FURNITURE:
+		if lifted and (over_head or pole_kinds[pi] == K_FURNITURE):
 			continue
 		var npl: Vector2 = poles[pi]
 		var nrad := pole_radii[pi] if pole_radii.size() == poles.size() else POLE_PAD
