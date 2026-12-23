@@ -24,7 +24,7 @@ extends RefCounted
 const Woods := preload("res://world/woods.gd")
 const JunkArt := preload("res://entities/junk_art.gd")
 const CityRoofs := preload("res://world/city_roofs.gd")
-const HOOKS := ["draw_bin", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "night_fronts", "on_bark", "surface", "tick", "tree_kind"]
+const HOOKS := ["draw_bin", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind"]
 
 
 const Panot := preload("res://world/panot.gd")
@@ -1025,3 +1025,9 @@ static func night_fronts(m: Node2D) -> Array[Dictionary]:
 		i += 1
 	return out
 
+
+# What stands here and stops her, that no list of `solids` had: she walked
+# through it. Rect2s, and Vector3(x, y, radius) for a round thing.
+static func stands(m: Node2D) -> Array:
+	# the old mill's chimney on its pedestal
+	return [Rect2(612.0, float(m._freedom_rect().position.y) + 212.0, 56.0, 56.0)]

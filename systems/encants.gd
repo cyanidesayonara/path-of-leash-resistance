@@ -20,7 +20,7 @@ extends RefCounted
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
 const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer",
 	"draw_freedom", "draw_grove", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp",
-	"night_fronts", "on_bark", "surface", "tick", "tree_kind"]
+	"night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind"]
 
 
 const Parked := preload("res://entities/parked.gd")
@@ -832,7 +832,7 @@ static func _edge_north(b: ShapeBatch, lo: float, hi: float) -> void:
 	var pave := _pave()
 	b.rect(Rect2(-420.0, lo, PATH_L + 420.0, hi - lo), pave.darkened(0.12))
 	b.rect(Rect2(PATH_R, lo, 1740.0 - PATH_R, hi - lo), pave.darkened(0.12))
-	var y := -5160.0
+	var y := -5030.0               # from the off-leash fence, not past it
 	var k := 0
 	while y < CANOPY_Y1:
 		var h := 150.0 + _h(k * 7) * 90.0
@@ -2203,4 +2203,15 @@ static func night_fronts(_m: Node2D) -> Array[Dictionary]:
 				out.append(NightFronts.front(Vector2(x, y), -side, kind, 4650 + j))
 			j += 1
 		y -= 170.0
+	return out
+
+
+# What stands here and stops her, that no list of `solids` had: she walked
+# through it. Rect2s, and Vector3(x, y, radius) for a round thing.
+static func stands(m: Node2D) -> Array:
+	# the stalls spilling over into the square, and the vermut cart
+	var r: Rect2 = m._freedom_rect()
+	var out: Array = [Rect2(r.position.x + 104.0, r.position.y + 22.0, 44.0, 24.0)]
+	for x: float in [280.0, 438.0, 570.0, 902.0]:
+		out.append(Rect2(x, r.position.y + 8.0, 84.0, 42.0))
 	return out

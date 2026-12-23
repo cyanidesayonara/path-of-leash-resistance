@@ -23,7 +23,7 @@ const Things := preload("res://entities/things.gd")
 #      and a daytime panoramic view of Barcelona and the sea below (y = -5000 .. -5620)
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bin", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "night_fronts", "on_bark", "surface", "tick", "tree_kind"]
+const HOOKS := ["draw_bin", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -1408,14 +1408,7 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	b.line(Vector2(378.0, -5044.0), Vector2(902.0, -5044.0), Color(0.16, 0.15, 0.17), 2.5)
 
 	# 4. Gnarled Mediterranean olive trees on the bastion terraces
-	for olive_p: Vector2 in [
-		Vector2(210.0, r.position.y + 110.0),
-		Vector2(230.0, r.position.y + 260.0),
-		Vector2(195.0, r.position.y + 410.0),
-		Vector2(1045.0, r.position.y + 115.0),
-		Vector2(1025.0, r.position.y + 265.0),
-		Vector2(1060.0, r.position.y + 415.0),
-	]:
+	for olive_p: Vector2 in _olives(r):
 		b.circle(olive_p + (POBLE_SUN * Shade.throw) * 12.0, 32.0, SHADOW)
 		b.circle(olive_p, 8.0, Color(0.38, 0.28, 0.20))
 		Woods.crown(b, Woods.K.OLIVE, olive_p, 36.0, int(olive_p.x))
@@ -1446,3 +1439,22 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 static func night_fronts(m: Node2D) -> Array[Dictionary]:
 	return NightFronts.along_edges(m, float(m.START_Y), float(m.GATE_Y), 180.0, 0.0, 4)
 
+
+# What stands here and stops her, that no list of `solids` had: she walked
+# through it. Rect2s, and Vector3(x, y, radius) for a round thing.
+static func stands(m: Node2D) -> Array:
+	var out: Array = []
+	for p: Vector2 in _olives(m._freedom_rect()):
+		out.append(Vector3(p.x, p.y, 9.0))
+	return out
+
+
+static func _olives(r: Rect2) -> Array[Vector2]:
+	return [
+		Vector2(210.0, r.position.y + 110.0),
+		Vector2(230.0, r.position.y + 260.0),
+		Vector2(195.0, r.position.y + 410.0),
+		Vector2(1045.0, r.position.y + 115.0),
+		Vector2(1025.0, r.position.y + 265.0),
+		Vector2(1060.0, r.position.y + 415.0),
+	]

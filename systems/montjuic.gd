@@ -2,7 +2,7 @@ class_name Montjuic
 extends RefCounted
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["build_layer", "draw_bollard", "draw_conveyor", "draw_edge_layer", "draw_freedom", "draw_ground", "draw_live", "draw_threshold", "grass_blocked", "idle_status", "is_lamp", "surface", "tick", "tree_kind"]
+const HOOKS := ["build_layer", "draw_bollard", "draw_conveyor", "draw_edge_layer", "draw_freedom", "draw_ground", "draw_live", "draw_threshold", "grass_blocked", "idle_status", "is_lamp", "stands", "surface", "tick", "tree_kind"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -1270,3 +1270,11 @@ static func grass_blocked(m: Node2D, p: Vector2) -> bool:
 # a way marker post for a hydrant (main._draw_waymarker, shared with El Bosc)
 static func draw_bollard(m: Node2D, wc: ShapeBatch, h) -> void:
 	m._draw_waymarker(wc, h)
+
+
+# What stands here and stops her, that no list of `solids` had: she walked
+# through it. Rect2s, and Vector3(x, y, radius) for a round thing.
+static func stands(m: Node2D) -> Array:
+	# the gateway to the L'Estel exhibition
+	var e: Vector2 = m.walk_edges(Detour.ESTEL_DOOR_Y)
+	return [Rect2(e.x - 48.0, Detour.ESTEL_DOOR_Y - 48.0, 36.0, 96.0)]

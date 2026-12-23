@@ -42,7 +42,35 @@ const WALL_KEEP := 18.0             # clear of the wall itself
 
 
 static func _soft(m: Node2D, p: Vector2) -> bool:
-	return int(m.surface_at(p)) in SOFT and not _blocked(m, p) and not _taken(m, p)
+	return int(m.surface_at(p)) in SOFT and not _blocked(m, p) and not _taken(m, p) and _open(m, p)
+
+
+# whether she can stand there: nothing solid on the spot, and no wall between
+# it and the path. The spots just outside the path were picked by the ground's
+# colour alone, and on ten walks a find lay behind the house fronts.
+static func _open(m: Node2D, p: Vector2) -> bool:
+	var space: PhysicsDirectSpaceState2D = m.get_world_2d().direct_space_state
+	if space == null:
+		return true
+	var sh := CircleShape2D.new()
+	sh.radius = 13.0
+	var q := PhysicsShapeQueryParameters2D.new()
+	q.shape = sh
+	q.collision_mask = 1
+	q.exclude = [m.dog.get_rid(), m.human.get_rid()]
+	q.transform = Transform2D(0.0, p)
+	if not space.intersect_shape(q, 1).is_empty():
+		return false
+	# a straight way to it from the middle of the path, or a little up or down
+	# it: a pocket shut in behind posts is no better than a roof
+	for dy: float in [0.0, 70.0, -70.0]:
+		var e: Vector2 = m.walk_edges(p.y + dy)
+		var from := Vector2((e.x + e.y) * 0.5, p.y + dy)
+		q.transform = Transform2D(0.0, from)
+		q.motion = p - from
+		if space.cast_motion(q)[0] >= 1.0:
+			return true
+	return false
 
 
 # whether a find already lies too near this spot
@@ -97,7 +125,7 @@ static func _stash(m: Node2D, y: float) -> Vector2:
 		var mid := (e.x + e.y) * 0.5
 		for off: Vector2 in [Vector2(signf(mid - q.x) * STASH_OFF, 0.0), Vector2(0.0, STASH_OFF), Vector2(0.0, -STASH_OFF)]:
 			var p := q + off
-			if p.x < e.x + WALL_KEEP or p.x > e.y - WALL_KEEP or _blocked(m, p) or _taken(m, p):
+			if p.x < e.x + WALL_KEEP or p.x > e.y - WALL_KEEP or _blocked(m, p) or _taken(m, p) or not _open(m, p):
 				continue
 			best = p
 			best_d = dy
@@ -123,7 +151,7 @@ static func _tree_pit(m: Node2D, y: float) -> Vector2:
 			continue
 		# the side of the trunk toward the path's middle
 		var p := t + Vector2(PIT_OFF * signf((e.x + e.y) * 0.5 - t.x), PIT_OFF * 0.4)
-		if _blocked(m, p) or _taken(m, p):
+		if _blocked(m, p) or _taken(m, p) or not _open(m, p):
 			continue
 		best = p
 		best_d = dy

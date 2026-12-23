@@ -27,7 +27,7 @@ const CityRoofs := preload("res://world/city_roofs.gd")
 # its marking spots are skateboards lying on the plaza: walked over, not into
 # (LevelBuild.build_walls gives every other walk's hydrants a body)
 const FLAT_HYDRANTS := true
-const HOOKS := ["draw_bin", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_grove", "draw_live", "draw_overhead", "draw_snack", "night_fronts", "night_lights", "on_bark", "surface", "tick", "tree_kind"]
+const HOOKS := ["draw_bin", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_grove", "draw_live", "draw_overhead", "draw_snack", "night_fronts", "night_lights", "on_bark", "stands", "surface", "tick", "tree_kind"]
 
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -1320,3 +1320,16 @@ static func night_lights(m: Node2D) -> Array[Vector3]:
 static func night_fronts(m: Node2D) -> Array[Dictionary]:
 	return NightFronts.along_edges(m, float(m.START_Y), float(m.GATE_Y), 190.0, 0.0, 5)
 
+
+# What stands here and stops her, that no list of `solids` had: she walked
+# through it. Rect2s, and Vector3(x, y, radius) for a round thing.
+static func stands(m: Node2D) -> Array:
+	# the cloister's columns and its fountain
+	var r: Rect2 = m._freedom_rect()
+	var out: Array = [Vector3(640.0, r.position.y + 220.0, 40.0)]
+	var cy := r.position.y + 40.0
+	while cy < r.end.y - 20.0:
+		out.append(Vector3(336.0, cy, 8.0))
+		out.append(Vector3(944.0, cy, 8.0))
+		cy += 64.0
+	return out

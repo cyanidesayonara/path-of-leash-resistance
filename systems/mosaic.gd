@@ -7,7 +7,7 @@ extends RefCounted
 # off-leash space, the gate queue and the posers at the salamander.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["cam_lean", "draw_bollard", "draw_clearing", "draw_column", "draw_live", "draw_threshold", "hush_banner", "idle_status", "keep_out", "on_bark", "surface", "tick", "tick_crowd", "urgent_status"]
+const HOOKS := ["cam_lean", "draw_bollard", "draw_clearing", "draw_column", "draw_live", "draw_threshold", "hush_banner", "idle_status", "keep_out", "on_bark", "stands", "surface", "tick", "tick_crowd", "urgent_status"]
 
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -696,3 +696,9 @@ static func draw_bollard(m: Node2D, wc: ShapeBatch, h) -> void:
 		wc.draw_line(hp, hp + Vector2.from_angle(float(f) * TAU / 7.0) * 15.0, Color(0.44, 0.60, 0.54), 3.5)
 	if not h.done and h.progress > 0.0:
 		wc.draw_arc(hp, 21.0, -PI / 2.0, -PI / 2.0 + TAU * h.progress / 0.8, 20, Color(1, 0.95, 0.7), 3.0)
+
+
+# What stands here and stops her, that no list of `solids` had: she walked
+# through it. Rect2s, and Vector3(x, y, radius) for a round thing.
+static func stands(_m: Node2D) -> Array:
+	return [Vector3(LevelBuild.MOSAIC_CALVARY.x, LevelBuild.MOSAIC_CALVARY.y, 62.0)]

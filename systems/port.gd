@@ -100,7 +100,7 @@ const BOATS: Array[Rect2] = [
 ]
 
 # prize catch: rare Mediterranean red sea bass on the auction scale
-const PRIZE := Vector2(386.0, -2256.0)
+const PRIZE := Vector2(417.0, -2256.0)
 const PRIZE_TEXT := "snatch the prize catch from the auction stall"
 
 # gulls perched along the pier. They take off as the live flocks do (the dog
@@ -255,7 +255,7 @@ static func build(m: Node2D) -> Array:
 	var marks: Array[Vector2] = [
 		Vector2(382.0, -850.0),
 		Vector2(895.0, -1350.0),
-		Vector2(382.0, -2220.0),
+		Vector2(438.0, -2168.0),
 		Vector2(382.0, -3100.0),
 		Vector2(640.0, -4380.0),
 	]

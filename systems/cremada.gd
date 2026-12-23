@@ -17,7 +17,7 @@ extends RefCounted
 # arch: the two respites.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_live", "draw_overhead", "draw_scenery", "on_bark", "tick"]
+const HOOKS := ["draw_live", "draw_overhead", "draw_scenery", "on_bark", "stands", "tick"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -467,3 +467,10 @@ static func _rail_deck(b: ShapeBatch) -> void:
 static func _palm_crown(b: ShapeBatch, p: Vector2) -> void:
 	b.circle(p + Vector2(10.0, 16.0), 46.0, Color(0.02, 0.03, 0.05, 0.22))
 	Woods.palm(b, p, 54.0, p.y * 0.01)
+
+
+# What stands here and stops her, that no list of `solids` had: she walked
+# through it. Rect2s, and Vector3(x, y, radius) for a round thing.
+static func stands(m: Node2D) -> Array:
+	var t: Vector2 = m.dog_beach_tower()
+	return [Vector3(t.x, t.y, 17.0)]

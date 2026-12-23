@@ -6,7 +6,7 @@ extends SceneTree
 # bar huts are solid and clear of their terraces; no towel is laid across a
 # landmark; the sand is the ground itself; Badalona's landmarks sit in their
 # real south-to-north order from Estació de Badalona and the bus stop up to
-# Pont del Petroli and the Hotel L'Onada plaza with the BADALONA sign;
+# Pont del Petroli and the Hotel L'Onada plaza with the Port Badalona sign;
 # rollerbladers skate the bike lane; and Platja de Llevant owns the dog beach
 # (PLATJA DELS GOSSOS) past the gate.
 
@@ -89,7 +89,7 @@ func _run() -> void:
 		"the BADALONA letters sign stops the dog")
 	for t: Vector2 in m.trees:
 		_check(not Passeig.HOTEL_RECT.grow(20.0).has_point(t), "plaza tree at (%.0f, %.0f) is clear of Hotel L'Onada" % [t.x, t.y])
-		_check(not Passeig.HOTEL_SIGN_RECT.grow(20.0).has_point(t), "plaza tree at (%.0f, %.0f) is clear of BADALONA sign" % [t.x, t.y])
+		_check(not Passeig.HOTEL_SIGN_RECT.grow(20.0).has_point(t), "plaza tree at (%.0f, %.0f) is clear of Port Badalona sign" % [t.x, t.y])
 
 	# no towel across the court, under the tower or in a shower's puddle
 	for tw: Dictionary in m.towels:
@@ -112,8 +112,8 @@ func _run() -> void:
 	_check(Passeig.RESTAURANT_RECT.position.y > Passeig.GYM_RECT.position.y, "restaurant is south of gym")
 	_check(Passeig.GYM_RECT.position.y > LevelBuild.BEACH_PIER_Y, "gym is south of Pont del Petroli")
 	_check(absf(Passeig.WORKS_Y - LevelBuild.BEACH_PIER_Y) < 420.0, "Anís del Mono works sit opposite Pont del Petroli")
-	_check(Passeig.HOTEL_SIGN_RECT.position.y < float(m.GATE_Y), "BADALONA sign stands in the hotel plaza past the gate")
-	_check(Passeig.HOTEL_RECT.position.y < Passeig.HOTEL_SIGN_RECT.position.y, "Hotel L'Onada stands north of the BADALONA sign")
+	_check(Passeig.HOTEL_SIGN_RECT.position.y < float(m.GATE_Y), "Port Badalona sign stands in the hotel plaza past the gate")
+	_check(Passeig.HOTEL_RECT.position.y < Passeig.HOTEL_SIGN_RECT.position.y, "Hotel L'Onada stands north of the Port Badalona sign")
 
 	# Rollerbladers (kind == "roller") spawn on the seafront bike lane
 	m.cam.position.y = -2000.0
