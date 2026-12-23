@@ -10,6 +10,7 @@ const ARRIVING := 1
 const PARKED := 2
 const RECALLING := 3
 const DEPARTING := 4
+const GOING_IN := 5
 
 var failures := 0
 var fixtures: Array[Node] = []
@@ -153,6 +154,7 @@ func _test_interface_and_explicit_arrival() -> void:
 			"PARKED": PARKED,
 			"RECALLING": RECALLING,
 			"DEPARTING": DEPARTING,
+			"GOING_IN": GOING_IN,
 		},
 		"PairState exposes the required ordered lifecycle"
 	)

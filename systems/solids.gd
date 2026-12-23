@@ -127,6 +127,10 @@ static func _hit(m: Node, p: Vector2, reach: float) -> Rect2:
 	return Rect2()
 
 
+static func hit(m: Node, p: Vector2, reach: float) -> Rect2:
+	return _hit(m, p, reach)
+
+
 static func blocked(m: Node, p: Vector2, reach: float) -> bool:
 	return _hit(m, p, reach).has_area()
 

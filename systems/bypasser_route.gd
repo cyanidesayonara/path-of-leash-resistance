@@ -188,11 +188,24 @@ func step(
 	}
 
 
+# The bare body a step from position to `to` runs into, as a box, or an empty one.
+func body_hit(position: Vector2, to: Vector2) -> Rect2:
+	for blocker: Dictionary in _blockers:
+		if _body_touches(blocker, to) and not _body_touches(blocker, position):
+			return Rect2(float(blocker.left), float(blocker.top), float(blocker.right) - float(blocker.left),
+				float(blocker.bottom) - float(blocker.top)).grow(-clearance)
+	return Rect2()
+
+
 # Whether moving the walker from position to next_x puts their body into a
 # blocker their body is not already touching.
 # Blockers are stored grown by the clearance; this tests the bare bodies.
 func _step_enters_blocker(position: Vector2, next_x: float) -> bool:
-	var to := Vector2(next_x, position.y)
+	return enters_body(position, Vector2(next_x, position.y))
+
+
+# The same for a step any way (a pair threading through, entities/otherpair.gd).
+func enters_body(position: Vector2, to: Vector2) -> bool:
 	for blocker: Dictionary in _blockers:
 		if _body_touches(blocker, to) and not _body_touches(blocker, position):
 			return true
@@ -203,6 +216,14 @@ func _step_enters_blocker(position: Vector2, next_x: float) -> bool:
 func in_body(p: Vector2) -> bool:
 	for blocker: Dictionary in _blockers:
 		if _body_touches(blocker, p, 0.0):
+			return true
+	return false
+
+
+# Whether a walker standing at a point would touch any of the bare bodies.
+func in_reach(p: Vector2) -> bool:
+	for blocker: Dictionary in _blockers:
+		if _body_touches(blocker, p):
 			return true
 	return false
 
