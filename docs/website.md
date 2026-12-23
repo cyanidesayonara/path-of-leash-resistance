@@ -110,7 +110,9 @@ film one alone:
 
 ```
 godot --path . --rendering-method gl_compatibility --fixed-fps 60 --resolution 1280x720 --script res://tools/site_clips.gd -- --scene=whirl --out=DIR
-``` Set `JOBS=N` to run shots in parallel (default 4). Keep
+``` Set `JOBS=N` to run shots in parallel (default 4), and
+`STAGE=DIR` to keep what is finished if a run fails and pick up from there
+(without a GPU a whole run takes about 50 minutes). Keep
 the whole `site/img/` folder well under 15 MB. Rerun it after a visual change
 worth showing and commit `site/img/`.
 

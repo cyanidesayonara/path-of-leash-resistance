@@ -240,7 +240,8 @@ func _post_ahead() -> Vector2:
 
 # --- save ------------------------------------------------------------------
 
-const SAVE_LEAD := 210.0      # px short of the crossing your human starts
+const SAVE_LEAD := 185.0      # px short of the crossing your human starts: near
+# enough that she catches him with the bike really coming at him (systems/saves.gd)
 const SAVE_BIKE := 560.0      # px/s along the lane
 const SAVE_DASH := 260.0      # how far ahead he dashes, into the lane
 const SAVE_REEL := 230.0      # slack enough for his dash to get up to speed
