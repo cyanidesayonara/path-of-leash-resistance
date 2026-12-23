@@ -656,8 +656,6 @@ var caught_said := false
 var caught_last := Vector2.INF
 # a furniture snag holding your human: how long, and their eased position
 var snag_held_t := 0.0
-var queue_haul_t := 0.0
-var queue_haul_last := Vector2(INF, INF)
 var threaded_t := 0.0
 var threaded_on := -INF
 var snag_hum_last := Vector2.INF

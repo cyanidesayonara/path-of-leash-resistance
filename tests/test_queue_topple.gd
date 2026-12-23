@@ -83,40 +83,5 @@ func _run() -> void:
 	m.dog.velocity = Vector2(-200.0, 0.0)
 	A._tick_queues(m)
 	_check(A.queue_post_down(m, 13), "running into a stanchion topples it")
-	# the leash wound tight round one and neither end getting anywhere, it comes
-	# down; dug in, she is holding on purpose and it stays up
-	var s5: Vector2 = A.QUEUE_POSTS[5]
-	m.human.global_position = s5 + Vector2(24.0, -110.0)
-	m.dog.global_position = s5 + Vector2(-24.0, -110.0)
-	m.human.halt(9.0)
-	var path := PackedVector2Array([m.human.global_position, s5 + Vector2(13.0, 0.0), s5 + Vector2(0.0, 14.0), s5 + Vector2(-13.0, 0.0), m.dog.global_position])
-	var whole := 0.0
-	for i in range(4):
-		whole += path[i].distance_to(path[i + 1])
-	for i in range(m.leash.pts.size()):
-		var left := whole * float(i) / float(m.leash.pts.size() - 1)
-		var j := 0
-		while j < 3 and left > path[j].distance_to(path[j + 1]):
-			left -= path[j].distance_to(path[j + 1])
-			j += 1
-		m.leash.pts[i] = path[j].move_toward(path[j + 1], left)
-		m.leash.prev[i] = m.leash.pts[i]
-	m.leash_len = whole * 0.94
-	m.leash_target = m.leash_len
-	m.leash.rest_len = m.leash_len
-	Input.action_press("plant")
-	for f in range(120):
-		await physics_frame
-	Input.action_release("plant")
-	_check(not A.queue_post_down(m, 5), "dug in with the leash round a stanchion, it stays up")
-	m.dog.planted = false
-	m.queue_haul_last = Vector2(INF, INF)
-	var t := 0
-	while t < 200 and not A.queue_post_down(m, 5):
-		A._tick_haul(m, 1.0 / 60.0)
-		t += 1
-	_check(A.queue_post_down(m, 5), "a leash hauled tight on a stanchion pulls it over")
-	_check(t > 40, "but not at the first tug (%d frames)" % t)
-	_check(m.poles[A.queue_pole_index(m, 5)].distance_to(s5) > 10000.0, "and the leash is off it")
 	print("test_queue_topple: %d checks, %d failures" % [checks, failures.size()])
 	quit(1 if failures.size() > 0 else 0)

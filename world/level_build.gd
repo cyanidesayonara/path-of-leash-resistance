@@ -1814,21 +1814,32 @@ static func thin_grove(m: Node2D) -> void:
 	m.trees.assign(kept)
 
 
+# Walks that place everything in level space, by hand or in their own file
+# (the First Walk's stations are laid out on El Barri's), and the beaches,
+# whose sand and bike path put things outside the walkway on purpose. A walk
+# with its own file belongs here unless it draws its props from main's lists:
+# left out, its posts are solid off to one side of what is drawn for them
+# (tests/test_props_where_drawn.gd).
+const KEEPS_ITS_PLACES: Array[String] = [
+	"oldtown", "market", "spook", "guell", "partit", "port", "reial", "vet", "tibidabo",
+	"aigues", "horta", "raval", "boars", "gracia", "carmel", "superilla", "forum",
+	"eixample", "diagonal", "metro", "blai", "santpau", "ronda", "encants", "tarragona",
+	"vic", "girona", "poblenou", "xemeneies", "llucia", "santacoloma", "sarria", "angels",
+	"poble", "ciutadella", "cremada", "aeroport", "montserrat", "sitges", "molina",
+	"atraccions", "espanya", "barri", "beach", "llevant",
+]
+
+
+static func keeps_its_places(lvl: String) -> bool:
+	return lvl in KEEPS_ITS_PLACES
+
+
 static func fit_props_to_corridor(m: Node2D) -> void:
-	# El Gotic, El Mercat, La Castanyada and El Mosaic place everything in
-	# level space
-	if m.lvl == "oldtown" or m.lvl == "market" or m.lvl == "spook" or m.lvl == "guell" or m.lvl == "partit" or m.lvl == "port" or m.lvl == "reial" or m.lvl == "vet" or m.lvl == "tibidabo" or m.lvl == "aigues" or m.lvl == "horta" or m.lvl == "raval" or m.lvl == "boars" or m.lvl == "gracia" or m.lvl == "carmel" or m.lvl == "superilla" or m.lvl == "forum" or m.lvl == "eixample" or m.lvl == "diagonal" or m.lvl == "metro" or m.lvl == "blai" or m.lvl == "santpau" or m.lvl == "ronda" or m.lvl == "encants" or m.lvl == "tarragona" or m.lvl == "vic" or m.lvl == "girona" or m.lvl == "poblenou" or m.lvl == "xemeneies" or m.lvl == "llucia" or m.lvl == "santacoloma" or m.lvl == "sarria" or m.lvl == "angels" or m.lvl == "poble" or m.lvl == "ciutadella" or m.lvl == "cremada" or m.lvl == "aeroport" or m.lvl == "montserrat" or m.lvl == "sitges" or m.lvl == "molina":
-		return
-	# and so does El Barri, and the First Walk built on it, whose stations
-	# (systems/tutorial.gd) are laid out where they stand
-	if m.lvl == "barri":
-		return
 	# Props were all authored for the old fixed 300..980 corridor, so a
 	# narrower walk would leave them stranded out on the verge. Pull every
 	# placed prop back inside whatever corridor this level declared, keeping
-	# its side of the path. The beach is exempt: its sand/boardwalk/bike-path
-	# cross-section deliberately places things outside the walkway.
-	if m.lvl == "beach" or m.lvl == "llevant":
+	# its side of the path.
+	if keeps_its_places(String(m.lvl)):
 		return
 	# Fitted at each prop's OWN y, so a bend in the path carries its lampposts
 	# and bins around with it. Against the straight sw_l/sw_r a curved street
