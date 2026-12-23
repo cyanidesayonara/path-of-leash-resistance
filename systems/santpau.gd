@@ -867,7 +867,8 @@ static func draw_live(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 static func draw_performer(m: Node2D, wc: ShapeBatch, pf: Vector2, idx: int) -> void:
 	if idx >= m.santpau_sketchers.size():
 		return
-	if pf.y < m.view_lo(60.0) or pf.y > m.view_hi(60.0):
+	# the margin is from the middle of the screen: half its height and more
+	if pf.y < m.view_lo(500.0) or pf.y > m.view_hi(500.0):
 		return
 	var sk: Dictionary = m.santpau_sketchers[idx]
 	var face: Vector2 = sk["face"]

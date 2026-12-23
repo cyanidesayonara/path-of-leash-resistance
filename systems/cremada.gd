@@ -115,8 +115,8 @@ static func build(m: Node2D) -> Array:
 	m.benches = Array([
 		Vector2(452.0, -1300.0),
 		Vector2(828.0, -2400.0),
-		Vector2(452.0, -3950.0),
-		Vector2(828.0, -4500.0),
+		Vector2(452.0, -4060.0),
+		Vector2(828.0, -4550.0),
 	], TYPE_VECTOR2, &"", null)
 	m.bins = Array([
 		Vector2(440.0, -800.0),

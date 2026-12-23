@@ -21,7 +21,7 @@ const Things := preload("res://entities/things.gd")
 # side, or plant there, for a dodge; caught, they soak.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer",
+const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain",
 	"draw_freedom_ground", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp",
 	"name_place", "night_fronts", "night_lights", "on_bark", "surface", "tick", "tree_kind"]
 const SOFT_WEAR := true
@@ -96,6 +96,7 @@ const PICNIC_Y := -4400.0
 # entrance
 const ARCH := Vector2(CX, -120.0)
 const FOUNTAIN := Vector2(CX, -280.0)
+const FOUNTAIN_R := 48.0                # its basin, as drawn and as solid
 const BOOTH := Rect2(PATH_L + 16.0, -90.0, 86.0, 64.0)
 const TURNSTILES: Array[Vector2] = [
 	Vector2(560.0, -340.0), Vector2(640.0, -340.0), Vector2(720.0, -340.0),
@@ -249,6 +250,8 @@ static func build(m: Node2D) -> Array:
 	m.manholes = Array([], TYPE_VECTOR2, &"", null)
 	m.cone_spots = Array([], TYPE_VECTOR2, &"", null)
 	m.fountains = Array([FOUNTAIN], TYPE_VECTOR2, &"", null)
+	# your human goes round the basin, on the side clear of the turnstiles
+	m.islands = Array([{"rect": Rect2(FOUNTAIN, Vector2.ZERO).grow(FOUNTAIN_R + 22.0), "side": 1.0, "lead": 180.0}], TYPE_DICTIONARY, &"", null)
 	m.bins = Array([
 		Vector2(PATH_L + 28.0, -350.0),
 		Vector2(PATH_R - 28.0, -1200.0),
@@ -2160,8 +2163,8 @@ static func _draw_gates(wc: ShapeBatch, lo: float, hi: float) -> void:
 		wc.circle(BOOTH.get_center(), 5.0, SAFFRON)
 	# the fountain: a stepped basin, its water soft at the rim, the jet
 	if FOUNTAIN.y > lo - 60.0 and FOUNTAIN.y < hi + 60.0:
-		_disc_shadow(wc, FOUNTAIN, 48.0, 10.0)
-		wc.circle(FOUNTAIN, 48.0, Color(0.86, 0.80, 0.70))
+		_disc_shadow(wc, FOUNTAIN, FOUNTAIN_R, 10.0)
+		wc.circle(FOUNTAIN, FOUNTAIN_R, Color(0.86, 0.80, 0.70))
 		wc.circle(FOUNTAIN, 44.0, Color(0.74, 0.68, 0.60))
 		wc.circle(FOUNTAIN, 40.0, WATER_DEEP)
 		wc.glow(FOUNTAIN + Vector2(-4.0, -4.0), 38.0, Color(WATER, 0.95), 0.3)
@@ -2180,6 +2183,11 @@ static func _draw_gates(wc: ShapeBatch, lo: float, hi: float) -> void:
 			var clip_r := minf(sh.end.x, PATH_R)
 			if clip_r > clip_l:
 				wc.rect(Rect2(clip_l, sh.position.y, clip_r - clip_l, sh.size.y), Color(SHADOW, 0.24))
+
+
+# the basin is part of the plaza's ground (above): no street drinking tap on it
+static func draw_fountain(_m: Node2D, _f: Vector2) -> void:
+	pass
 
 
 static func _draw_canyon(wc: ShapeBatch, lo: float, hi: float) -> void:

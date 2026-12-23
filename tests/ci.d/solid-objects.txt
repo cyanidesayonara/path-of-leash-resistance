@@ -10,3 +10,8 @@
 
 # A walk with its own layout has its posts where it draws them
 --headless --path . --script res://tests/test_props_where_drawn.gd
+
+# Nothing solid that is not seen: people drawn across the whole screen, no
+# bench or bin inside a desk or a palm
+# cost 25
+--headless --path . --script res://tests/test_solid_is_seen.gd

@@ -157,8 +157,8 @@ func _run() -> void:
 	_check(m.cargo != null, "SuperillaCargo live event initialized")
 
 	var solids: Array[Rect2] = Superilla.solids(m)
-	_check(solids.size() == 10, "10 solid obstacles (2 ping-pong tables + 8 planter boxes): %d" % solids.size())
-	_check(Superilla.wrap_rects().size() == 10, "10 wrap rects matching solids")
+	_check(solids.size() == 12, "12 solid obstacles (2 ping-pong tables, 8 planter boxes, 2 terrace tables): %d" % solids.size())
+	_check(Superilla.wrap_rects().size() == 12, "12 wrap rects matching solids")
 
 	# 4. Surface detection
 	_check(Superilla.surface(m, Vector2(640.0, -2000.0)) == Surfaces.S.PAVEMENT, "asphalt court is pavement")

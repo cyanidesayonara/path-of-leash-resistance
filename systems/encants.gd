@@ -273,7 +273,7 @@ static func build(m: Node2D) -> Array:
 	m.bins = Array([
 		Vector2(PATH_L + 50.0, -400.0),
 		Vector2(PATH_R - 50.0, -1600.0),
-		Vector2(PATH_L + 50.0, -3200.0),
+		Vector2(PATH_L + 50.0, -3148.0),
 		Vector2(PATH_R - 50.0, -4100.0),
 	], TYPE_VECTOR2, &"", null)
 
