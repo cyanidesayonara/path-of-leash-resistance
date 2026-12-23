@@ -149,6 +149,17 @@ func _yard(id: String, m: Node2D) -> void:
 	for st: Variant in m.walk_stands():
 		stood.append(st if st is Rect2 else Rect2(st.x - st.z, st.y - st.z, st.z * 2.0, st.z * 2.0))
 	var laid: Array[Rect2] = m.laid_in_yard()
+	# her way home: straight down past your human's bench to the gate. The
+	# bench once stopped her there, a step short of the leash
+	var q := PhysicsShapeQueryParameters2D.new()
+	var lane := RectangleShape2D.new()
+	lane.size = Vector2(16.0, 160.0)
+	q.shape = lane
+	q.transform = Transform2D(0.0, Vector2(m.gate_bench.x, m.gate_bench.y + 30.0))
+	q.collision_mask = 1 | 8
+	q.exclude = [m.dog.get_rid(), m.human.get_rid()]
+	for hit: Dictionary in m.get_world_2d().direct_space_state.intersect_shape(q):
+		_check(hit.collider == m.gate_body, "%s: nothing in her way home at the gate (%s)" % [id, hit.collider.global_position])
 	var at: Array = []
 	for pp: Dictionary in m.park_props:
 		if (pp.pos as Vector2).y < float(m.GATE_Y):

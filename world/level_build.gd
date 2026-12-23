@@ -4996,11 +4996,10 @@ static func build_walls(m: Node2D) -> void:
 	# top-down seat used by drawing, routing and rope geometry.
 	for bn: Vector2 in m.benches:
 		add_rect_body(m, bn, m.BENCH_BODY_SIZE)
-	# the benches past the gate, and the one your human throws from: she hops
-	# up on them, and other people and dogs go round
+	# the benches past the gate: she hops up on them, and other people and dogs
+	# go round. Not the one your human throws from, which is on her way home.
 	for yb: Vector2 in yard_benches(m):
 		add_seat_body(m, yb - Vector2(15.0, 0.0), yb + Vector2(15.0, 0.0), 7.0)
-	add_seat_body(m, m.gate_bench - Vector2(11.0, 0.0), m.gate_bench + Vector2(11.0, 0.0), 7.0)
 	if stands_a_fountain(m):
 		for f: Vector2 in m.fountains:
 			add_circle_body(m, f, fountain_radius(m))
