@@ -160,7 +160,7 @@ explain every changed snapshot line; this does not relax the refactor rule.
   moment (`furniture_lift_t`). Gone through a gap neither of them fits, it
   touches nothing: in front of something, pulled on past it, for `THREADED_S`,
   they hold it over everything (`leash.over_head`) and walk round to the
-  nearest way past (`human.way_round`, `go_round`), her end taking the pull. A
+  shortest way past (`human.way_round`, `go_round`), her end taking the pull. A
   leash wound round a post (`POST_WOUND`), a dug-in dog and a boss fight are
   the game and are never lifted. Test: `tests/test_leash_over_chairs.gd`.
 - **The whirl** (entities/human.gd WHIRL state): when a wound human near a pole

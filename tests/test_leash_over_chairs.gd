@@ -11,6 +11,7 @@ const SECS := 13.0
 const SPOTS := [
 	["blai", Vector2(489, -3371), Vector2(499, -3678), 7],
 	["blai", Vector2(448, -4092), Vector2(449, -4283), 7],
+	["partit", Vector2(361, -1985), Vector2(373, -1609), 7],
 	["atraccions", Vector2(745, -4534), Vector2(754, -4887), 7],
 ]
 var checks := 0
@@ -42,6 +43,9 @@ func _start(lvl: String, human: Vector2, dog: Vector2, s: int) -> Node2D:
 	m.human.global_position = human
 	m.dog.global_position = dog
 	m.leash.resnap()
+	if m.dog.global_position.y > m.human.global_position.y:
+		m.phase = "home"
+		m.human.homeward = true
 	return m
 
 
@@ -52,19 +56,20 @@ func _run() -> void:
 	for s: Array in SPOTS:
 		var m: Node2D = await _start(s[0], s[1], s[2], s[3])
 		var t := 0
+		var act := "move_down" if m.human.homeward else "move_up"
 		while t < int(60 * SECS) and m.human.global_position.distance_to(s[1]) < 110.0:
 			# she walks on, by fits and starts
 			if t % 90 == 0:
-				Input.action_press("move_up")
+				Input.action_press(act)
 			elif t % 90 == 45:
-				Input.action_release("move_up")
+				Input.action_release(act)
 			await physics_frame
 			t += 1
 			lifted = lifted or bool(m.leash.over_head)
 			# a call or a selfie on the way is no part of this
 			if m.human.state not in [m.human.HState.WALK, m.human.HState.STUMBLE, m.human.HState.FALLEN]:
 				m.human.state_t = minf(m.human.state_t, 0.0)
-		Input.action_release("move_up")
+		Input.action_release(act)
 		_check(m.human.global_position.distance_to(s[1]) >= 110.0,
 			"%s: your human is still at %s after %d s, held at %s" % [s[0], m.human.global_position.round(), int(SECS), s[1]])
 		for k in range(60):

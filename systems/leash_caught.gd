@@ -108,7 +108,7 @@ const THREADED_ON := 8.0        # px further on that counts as getting along
 static func threaded(m: Node2D) -> bool:
 	var h: CharacterBody2D = m.human
 	var lsh: Node2D = m.leash
-	if h.state != h.HState.WALK or bool(lsh.detached) or bool(m.dog.planted):
+	if h.state != h.HState.WALK or h.walk_intent.length() < 1.0 or bool(lsh.detached) or bool(m.dog.planted):
 		return false
 	# wound round a post is the game: that keeps its grip, a boss's legs above all
 	if int(lsh.pole_contacts) > 0 and (absf(lsh.static_winding()) > POST_WOUND or m.boss_up()):
@@ -138,9 +138,7 @@ static func _tick_threaded(m: Node2D, delta: float) -> void:
 		m.threaded_t = maxf(0.0, float(m.threaded_t) - delta * 0.5)
 	if float(m.threaded_t) >= THREADED_S:
 		m.threaded_t = 0.0
-		var x: float = h.way_round()
-		if x < INF:
-			h.go_round(x)
+		h.go_round(h.way_round())
 
 
 static func tick_let_go(m: Node2D, delta: float) -> void:

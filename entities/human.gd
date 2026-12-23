@@ -217,14 +217,16 @@ var sidestep_keep_t := 0.0
 var sidestep_dir := Vector2.ZERO
 var sidestep_was := Vector2.ZERO
 # Walking round what the leash went through (LeashCaught.threaded): lifted over
-# it, to the nearest way past, then on. ROUND_X is INF while they are not
+# it, the shortest way past. Empty while they are not
 const ROUND_S := 7.0            # given up on after this
 const ROUND_PAST := 70.0        # this far on past where they stood: round it
-const ROUND_BODY := 17.0
+const ROUND_BODY := 14.0
+const ROUND_CELL := 10.0
+const ROUND_WIDE := 24          # cells to either side
+const ROUND_BACK := 8           # cells back the way they came
 const ROUND_SPEED := 85.0
-var round_x := INF
+var round_way := PackedVector2Array()
 var round_t := 0.0
-var round_from := 0.0
 const SIDESTEP_DEAD := 0.2
 var sidestep_dead_t := 0.0
 # the faces they have met in the last TOUCH_MEMORY: [normal, time left]. In a
@@ -394,6 +396,11 @@ func tick(delta: float) -> void:
 	iframes = maxf(0.0, iframes - delta)
 	pull_cd = maxf(0.0, pull_cd - delta)
 	halt_t = maxf(0.0, halt_t - delta)
+	# counted here, whatever they are doing: the leash is held up until it ends
+	if not round_way.is_empty():
+		round_t += delta
+		if round_t > ROUND_S or state in [HState.FALLEN, HState.WHIRL]:
+			round_way.clear()
 	whirl_flung_t = maxf(0.0, whirl_flung_t - delta)
 	state_t -= delta
 	slump_t = maxf(0.0, slump_t - delta)
@@ -1029,8 +1036,8 @@ func _walk(delta: float) -> void:
 	if sidestep_t > 0.0:
 		sidestep_t -= delta
 		dir = (sidestep_dir + dir * 0.25).normalized()
-	if round_x < INF:
-		_walk_round(delta, fwd_y)
+	if not round_way.is_empty():
+		_walk_round(delta)
 		return
 	if march_t > 0.0:
 		march_t = maxf(0.0, march_t - delta)
@@ -1043,52 +1050,63 @@ func _walk(delta: float) -> void:
 	_check_stuck(delta, dir, cx)
 
 
-# The nearest way past what stands in front of them, as an x to walk to; INF
-# if there is none on the path.
-func way_round() -> float:
+# The shortest way past what stands in front of them, as points to walk
+# through; empty if there is none they fit. A flood over a small grid, once.
+func way_round() -> PackedVector2Array:
 	var fwd := 1.0 if homeward else -1.0
-	var e: Vector2 = main.walk_edges(global_position.y)
-	for k in range(2, 40):
-		for s: float in [1.0, -1.0]:
-			var x := global_position.x + s * 8.0 * float(k)
-			if x < e.x + ROUND_BODY or x > e.y - ROUND_BODY:
+	var here := global_position
+	var from := {Vector2i.ZERO: Vector2i.ZERO}
+	var queue: Array[Vector2i] = [Vector2i.ZERO]
+	var at := 0
+	while at < queue.size():
+		var c := queue[at]
+		at += 1
+		if float(c.y) * ROUND_CELL >= ROUND_PAST:
+			var out := PackedVector2Array()
+			while c != Vector2i.ZERO:
+				out.append(here + Vector2(float(c.x), float(c.y) * fwd) * ROUND_CELL)
+				c = from[c]
+			out.reverse()
+			return out
+		for step: Vector2i in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1)]:
+			var n := c + step
+			if from.has(n) or absi(n.x) > ROUND_WIDE or n.y < -ROUND_BACK:
 				continue
-			var open := true
-			for y in range(0, int(ROUND_PAST), 12):
-				if Solids.blocked(main, Vector2(x, global_position.y + fwd * float(y)), ROUND_BODY):
-					open = false
-					break
-			if open:
-				return x
-	return INF
+			var p := here + Vector2(float(n.x), float(n.y) * fwd) * ROUND_CELL
+			var e: Vector2 = main.walk_edges(p.y)
+			if p.x < e.x + ROUND_BODY or p.x > e.y - ROUND_BODY or Solids.blocked(main, p, ROUND_BODY):
+				continue
+			from[n] = c
+			queue.append(n)
+	return PackedVector2Array()
 
 
-func go_round(x: float) -> void:
-	round_x = x
+func go_round(way: PackedVector2Array) -> void:
+	round_way = way
 	round_t = 0.0
-	round_from = global_position.y
 	sidestep_t = 0.0
 
 
 func going_round() -> bool:
-	return round_x < INF and state == HState.WALK
+	return not round_way.is_empty() and state == HState.WALK
 
 
-func _walk_round(delta: float, fwd: float) -> void:
-	round_t += delta
-	var off := round_x - global_position.x
-	var on := (global_position.y - round_from) * fwd
-	var dir := Vector2(0.0, fwd)
-	if absf(off) > 5.0:
-		# across, and off whatever they stand against
-		dir = Vector2(signf(off), -fwd * 0.5 if get_slide_collision_count() > 0 and on > -30.0 else 0.0).normalized()
-	walk_intent = dir * ROUND_SPEED
-	velocity = velocity.move_toward(walk_intent, 400.0 * delta)
-	move_and_slide()
-	if round_t > ROUND_S or on > ROUND_PAST:
-		round_x = INF
+func _walk_round(delta: float) -> void:
+	while not round_way.is_empty() and global_position.distance_to(round_way[0]) < ROUND_CELL * 0.75:
+		round_way.remove_at(0)
+	if round_way.is_empty():
 		stuck_t = 0.0
 		crook_t = 0.0
+		return
+	walk_intent = (round_way[0] - global_position).normalized() * ROUND_SPEED
+	velocity = velocity.move_toward(walk_intent, 600.0 * delta)
+	var was := global_position
+	move_and_slide()
+	# wedged between two things exactly their width, they cannot slide out:
+	# ease them along the way, which is known to be clear
+	var step := walk_intent * delta
+	if global_position.distance_to(was) < step.length() * 0.3 and not Solids.blocked(main, was + step, ROUND_BODY):
+		global_position = was + step
 
 
 # The dog is in their way and cannot give it (main._part_bodies): the same
