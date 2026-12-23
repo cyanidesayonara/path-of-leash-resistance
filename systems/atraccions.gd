@@ -2133,22 +2133,28 @@ static func _draw_track_shadows(wc: ShapeBatch, lo: float, hi: float) -> void:
 		]), 2, SHADOW, PackedFloat32Array([0.0, 0.9, 0.9, 0.0]))
 
 
+# one between each lane and the next: a lane is 66 px, room for your human
+static func turnstile_cabinets() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for i in range(TURNSTILES.size() + 1):
+		out.append(Rect2(TURNSTILES[0].x - 47.0 + 80.0 * float(i), TURNSTILES[0].y - 16.0, 14.0, 32.0))
+	return out
+
+
 static func _draw_gates(wc: ShapeBatch, lo: float, hi: float) -> void:
 	if hi < -400.0 or lo > 140.0:
 		return
-	# the turnstiles: steel cabinets, their three arms, a light on each
-	for t: Vector2 in TURNSTILES:
-		if t.y < lo - 40.0 or t.y > hi + 40.0:
+	# the turnstiles: a steel cabinet between each lane and the next, the three
+	# arms turned back out of the way, a light on each
+	for c: Rect2 in turnstile_cabinets():
+		if c.end.y < lo - 40.0 or c.position.y > hi + 40.0:
 			continue
-		for d: float in [-1.0, 1.0]:
-			var cab := Rect2(t.x + d * 22.0 - 7.0, t.y - 16.0, 14.0, 32.0)
-			wc.rect(Rect2(cab.position + Shade.light * 8.0, cab.size), Color(SHADOW, 0.3))
-			wc.rect(cab, STEEL_DARK)
-			wc.rect(cab.grow(-2.0), STEEL)
-			wc.circle(cab.get_center() + Vector2(0.0, -10.0), 2.5, Color(0.30, 0.90, 0.50))
+		wc.rect(Rect2(c.position + Shade.light * 8.0, c.size), Color(SHADOW, 0.3))
+		wc.rect(c, STEEL_DARK)
+		wc.rect(c.grow(-2.0), STEEL)
+		wc.circle(c.get_center() + Vector2(0.0, -10.0), 2.5, Color(0.30, 0.90, 0.50))
 		for j in range(3):
-			var a := float(j) * TAU / 3.0 + 0.4
-			wc.line(t + Vector2(-15.0, 0.0), t + Vector2(-15.0, 0.0) + Vector2.from_angle(a) * 14.0, Color(0.80, 0.82, 0.86), 2.5)
+			wc.line(c.get_center(), c.get_center() + Vector2.from_angle(float(j) * TAU / 3.0 + 0.4) * 11.0, Color(0.80, 0.82, 0.86), 2.5)
 	# the ticket booth: a little building under a hipped roof, its window on
 	# the path with a striped awning
 	if BOOTH.end.y > lo and BOOTH.position.y < hi:
@@ -3467,7 +3473,5 @@ static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
 # through it. Rect2s, and Vector3(x, y, radius) for a round thing.
 static func stands(_m: Node2D) -> Array:
 	var out: Array = [PICNIC_TABLES[2].grow_individual(6.0, 14.0, 6.0, 14.0), PICNIC_TABLES[3].grow_individual(6.0, 14.0, 6.0, 14.0)]
-	for t: Vector2 in TURNSTILES:
-		for d: float in [-22.0, 22.0]:
-			out.append(Rect2(t.x + d - 7.0, t.y - 16.0, 14.0, 32.0))
+	out.append_array(turnstile_cabinets())
 	return out
