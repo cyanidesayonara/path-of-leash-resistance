@@ -16,3 +16,6 @@
   and no dark wedge shows between the roofs where the Rambla del Poblenou,
   Santa Coloma, the Fira de Santa Llúcia and Les Tres Xemeneies narrow. A wall
   on a slant has no lit door standing square in it.
+- The Camí de Ronda has pine wood running inland, where there was bare flat
+  ground with a ruled line across it, and La Punta at Sitges stands on boulders
+  rather than a sawtooth.

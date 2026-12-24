@@ -119,6 +119,21 @@ const PARASOL_COLORS: Array[Color] = [
 static var _nodes_cache: Array = []
 
 
+# one boulder: an uneven stone, dark below, lit on its top
+static func _boulder(wc: ShapeBatch, p: Vector2, r: float, salt: float) -> void:
+	var out := PackedVector2Array()
+	var mid := PackedVector2Array()
+	var top := PackedVector2Array()
+	for i in range(8):
+		var d := Vector2.from_angle(TAU * (float(i) + 0.6 * _h(salt + float(i), 3.0)) / 8.0) * r * (0.84 + 0.22 * _h(salt + float(i), 9.0))
+		out.append(p + d)
+		mid.append(p + d * 0.86 - Vector2(1.0, 1.5))
+		top.append(p + d * 0.52 - Vector2(r * 0.14, r * 0.18))
+	wc.polygon(out, ROCK_DARK.darkened(0.34))
+	wc.polygon(mid, ROCK_MID.darkened(0.06))
+	wc.polygon(top, ROCK_TOP)
+
+
 static func _h(i: float, s: float = 1.0) -> float:
 	var v := sin(i * 12.9898 + s * 78.233) * 43758.5453
 	return v - floor(v)
@@ -675,14 +690,11 @@ static func _ground(m: Node2D, wc: ShapeBatch, lo: float, hi: float) -> void:
 		wc.rect(Rect2(436.0, rlo, 76.0, rhi - rlo), ROCK_TOP)
 		var ry := ceilf(rlo / 48.0) * 48.0
 		while ry < rhi:
-			var jag := _h(ry, 11.0) * 28.0
-			wc.polygon(PackedVector2Array([
-				Vector2(344.0 + jag, ry - 44.0),
-				Vector2(448.0, ry - 48.0),
-				Vector2(448.0, ry),
-				Vector2(336.0 + _h(ry + 12.0, 13.0) * 32.0, ry),
-			]), ROCK_MID)
-			wc.line(Vector2(362.0 + jag, ry - 22.0), Vector2(468.0, ry - 18.0), ROCK_DARK, 2.0)
+			# boulders heaped along the water, one row in front of another
+			for q in range(4):
+				var s := ry + float(q) * 7.0
+				_boulder(wc, Vector2(356.0 + float(q % 2) * 34.0 + _h(s, 11.0) * 14.0, ry - 40.0 + float(q) * 12.0 + _h(s, 5.0) * 6.0), 17.0 + _h(s, 7.0) * 9.0, s)
+			wc.line(Vector2(410.0 + _h(ry, 11.0) * 20.0, ry - 22.0), Vector2(468.0, ry - 18.0), ROCK_DARK, 2.0)
 			ry += 48.0
 		# La Punta main stone plaza
 		wc.polygon(_promenade_poly(rlo, rhi), PAVE_STONE)
