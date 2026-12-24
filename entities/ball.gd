@@ -6,6 +6,8 @@ extends Node2D
 # It bounces as it goes. Snatched while it is still bouncing or rolling (no
 # pickup press needed), and brought back quick, it pays more.
 
+const Solids := preload("res://systems/solids.gd")
+
 enum State { THROWN, RESTING, CARRIED }
 
 var main: Node2D
@@ -23,6 +25,7 @@ var x_hi := 1100.0
 var snatched := false   # taken on the move, not picked up off the grass
 var out_t := 0.0        # seconds since it was thrown
 const SNATCH_R := 24.0
+const BALL_R := 6.0
 const QUICK_S := 4.0    # back to the thrower within this: a quick fetch
 
 
@@ -106,7 +109,10 @@ func _physics_process(delta: float) -> void:
 	_hold(dog)
 	match state:
 		State.THROWN:
-			position += vel * delta
+			# off whatever is solid: it stopped inside trees and floats
+			var went: Array = Solids.roll(main, global_position, global_position + vel * delta, vel, BALL_R)
+			global_position = went[0]
+			vel = went[1]
 			vel = vel.move_toward(Vector2.ZERO, 300.0 * delta)
 			# bounces, lower and quicker as it slows
 			arc = absf(sin(out_t * 7.0)) * clampf(vel.length() / 32.0, 0.0, 14.0)

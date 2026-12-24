@@ -220,6 +220,28 @@ static func draw_wants(m: Node2D, gb: ShapeBatch) -> void:
 				GroundSigns.chevrons(gb, Vector2.ZERO, to.limit_length(SHADE_POINT), 34.0, 1.0, Color(GroundSigns.HERE, a))
 
 
+# Who threw the ball or the frisbee in her mouth, while they are off the
+# screen, or INF: a phone shows less of the park than she runs in.
+static func bring_to(m: Node2D) -> Vector2:
+	if m.get("phase") != "freedom" or not bool(m.dog_carrying) or not m.is_inside_tree():
+		return Vector2.INF
+	for toy in [m.ball, m.npc_ball, m.frisbee]:
+		if is_instance_valid(toy) and toy.is_carried() and is_instance_valid(toy.thrower):
+			var vp := m.get_viewport()
+			var at: Vector2 = toy.thrower.global_position
+			if Rect2(Vector2.ZERO, vp.get_visible_rect().size).has_point(vp.get_canvas_transform() * at):
+				return Vector2.INF
+			return at
+	return Vector2.INF
+
+
+# and the way to them: the chevrons that point at shade further off
+static func draw_bring(m: Node2D, gb: ShapeBatch) -> void:
+	var at := bring_to(m)
+	if at.x < INF:
+		GroundSigns.chevrons(gb, Vector2.ZERO, (at - m.dog.global_position).limit_length(SHADE_POINT), 34.0, 1.0, GroundSigns.HERE)
+
+
 # Every shadow on the walk worth resting in, as [centre, squared half-axes],
 # built once a walk (rebuilt if its trees, parasols or wrecks change count).
 static func shade_spots(m: Node2D) -> Array:

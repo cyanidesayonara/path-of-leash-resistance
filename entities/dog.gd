@@ -581,7 +581,7 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 	# what is on her mind, over her head, and where it is, on the ground: the
 	# player's dog only, drawn only while there is something and once to clear
-	var on := mood_sign_shown()
+	var on: bool = mood_sign_shown() or (main != null and main.get("dog") == self and MoodWiring.bring_to(main).x < INF)
 	if on and _ground == null:
 		_ground = GroundSigns.attach(self, _draw_ground)
 		_thought = GroundSigns.attach(self, _draw_thought)
@@ -608,6 +608,7 @@ func mood_sign_shown() -> bool:
 func _draw_ground(gb: ShapeBatch) -> void:
 	if mood_sign_shown():
 		MoodWiring.draw_wants(main, gb)
+	MoodWiring.draw_bring(main, gb)
 
 
 func _draw_thought(gb: ShapeBatch) -> void:

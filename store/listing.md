@@ -437,6 +437,22 @@ changed since the icon was last generated, so the icon is as it was.
 
 As submitted, newest first. The current one is in "Current listing".
 
+### What's new in 1.88 (tagged 2026-12-24, live by 2026-12-25)
+
+```
+- What looks solid is solid, and nothing invisible gets in your way. Playgrounds, stalls, picnic tables and people standing about are walked round, not through.
+- Your human gets unstuck: out of the nook between a bench and a fountain, and when the leash goes through a gap in the café chairs they lift it over and walk round.
+- The off-leash areas are yours from fence to fence, with squares that look like squares and lamps after dark.
+- The tug of war can be won: a straight pull away does it.
+- Bridges, arches and palms fade when you or your human are under them.
+- The leash stays in the street instead of lying over the rooftops.
+- Snow lies on the whole town, lamps light the paving and not the dog, and it no longer rains indoors.
+- Dog walkers make room for each other and for your human, and riders steer round what is in front of them.
+- A lamppost knocked down in a chase goes dark.
+- Reminders at the top of the screen show for a few seconds, then step aside.
+- On a touch screen, GRAB comes up for everything you can pick up, the menus can be tapped, and the buttons no longer lie on what you are reading.
+```
+
 ### What's new in 1.87 (tagged 2026-12-22, submitted the same day)
 
 ```

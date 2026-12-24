@@ -57,9 +57,9 @@ limit like every player-facing change.
    25 December). Then Vic, the ten chases and the five bosses, grabbing
    whatever was there to grab (`--touch --route=grab --beat-boss`, 25
    December). Then the dares and the four galleries at a phone's
-   size (25 December). Next: the off-leash games by touch at that size (the
-   tug, fetch, the frisbee, the squirrel), then the results and the lost-walk
-   cards.
+   size (25 December). Then the off-leash games by
+   touch (`tests/test_freedom_by_touch.gd`, 25 December). Next: the results
+   and the lost-walk cards by touch at that size.
 1. **A film when a walk is lost:** Done (PR for 2026-12-20,
    `intro/film_loss.gd`, `test_loss_film.gd`). Every loss cause plays a
    3.9 s side-on sting telling its card's joke before the card, an iris
@@ -430,9 +430,8 @@ standard as the rest of the game.
    once the sweeper and the devils are in the picture, before the next
    submission.
 2. **v1.88 (2026-12-24):** Tagged on `3b08a9e5`; the full run passed first
-   time. On itch (both channels) and submitted to the Store the same day (in
-   certification, publishes on pass). When it is live, move its What's new to
-   "Past What's new" in `store/listing.md`. The CrazyGames zip is on the
+   time. On itch (both channels), and on the Store by 2026-12-25, a few hours
+   after it was submitted. The CrazyGames zip is on the
    GitHub release for Santtu to upload.
 2. **v1.87 (2026-12-22):** Tagged on `7f9fc95e`; the full run passed first
    time. On itch (both channels), submitted to the Store the same day (in
