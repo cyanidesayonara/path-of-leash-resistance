@@ -85,9 +85,23 @@ func _draw() -> void:
 				var y0 := at.y + 6.0 + f * r * 0.9
 				b.rect(Rect2(at.x - w * 0.5, y0, w, r * 0.9 / float(REFLECT_BITS) - 2.0),
 					SkyLook.light(Color(1.0, 0.88, 0.62, 0.16 * lit * (1.0 - f)), tint))
+		if r == main.NIGHT_POST_R:
+			_post(b, at, -1.0 if at.x < main.walk_cx else 1.0)
 		if r < main.NIGHT_LAMP_R:
 			# a wall lamp: the bracket and the lit glass
 			b.circle(at, 5.0, Color(0.16, 0.15, 0.17))
 			b.circle(at, 3.4, SkyLook.light(BULB, tint))
 			b.glow(at, 14.0, SkyLook.light(Color(BULB.r, BULB.g, BULB.b, 0.45 * lit), tint), 0.3)
 	b.flush()
+
+
+# The post an edge lamp stands on where there is no wall: its foot on the
+# walk's edge, `side` of the lantern, and an arm out over the path.
+func _post(b: ShapeBatch, at: Vector2, side: float) -> void:
+	var foot := at + Vector2(side * 15.0, 4.0)
+	b.circle(foot + Vector2(2.0, 3.0), 6.4, Color(0.02, 0.03, 0.05, 0.30))
+	b.circle(foot, 5.6, Color(0.08, 0.09, 0.11))
+	b.circle(foot + Vector2(-0.8, -1.0), 3.6, Color(0.27, 0.30, 0.34))
+	b.line(foot, at, Color(0.08, 0.09, 0.11), 4.6)
+	b.line(foot, at, Color(0.27, 0.30, 0.34), 2.2)
+	b.rect(Rect2(at.x - 6.5, at.y - 6.5, 13.0, 13.0), Color(0.08, 0.09, 0.11))

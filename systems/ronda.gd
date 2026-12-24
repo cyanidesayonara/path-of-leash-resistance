@@ -22,7 +22,7 @@ extends RefCounted
 # to anchor them on the leash. Nobody ever goes over the cliff edge.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind"]
+const HOOKS := ["edge_lamp", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -1176,3 +1176,8 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 		m._draw_freedom_benches(c, r, TIMBER)
 	if m.has_method("_freedom_sign"):
 		m._freedom_sign(c, r, I18n.t("w_the_shingle_cove_off_leash"))
+
+
+# after dark the edge lamps stand on posts: past the village it is rock and pines
+static func edge_lamp(m: Node2D, _at: Vector2, _side: float) -> int:
+	return m.LAMP_POST

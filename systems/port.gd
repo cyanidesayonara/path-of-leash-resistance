@@ -8,7 +8,7 @@ extends RefCounted
 # and moored fishing boats rocking gently in the Mediterranean harbor basin.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["cam_lean", "draw_bollard", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "hush_banner", "idle_status", "on_bark", "surface", "tick", "urgent_status"]
+const HOOKS := ["edge_lamp", "cam_lean", "draw_bollard", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "hush_banner", "idle_status", "on_bark", "surface", "tick", "urgent_status"]
 
 
 const CritterArt := preload("res://entities/critter_art.gd")
@@ -842,3 +842,8 @@ static func hush_banner(m: Node2D) -> bool:
 
 static func cam_lean(m: Node2D) -> float:
 	return m.lleons.lean if m.lleons != null else 0.0
+
+
+# the warehouses have walls, the quay's edge a post
+static func edge_lamp(m: Node2D, _at: Vector2, side: float) -> int:
+	return m.LAMP_POST if side > 0.0 else m.LAMP_WALL

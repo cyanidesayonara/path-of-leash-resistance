@@ -90,6 +90,8 @@ static func build(m: Node2D) -> Array[Dictionary]:
 					var dy := y + door_y + (TV_OFFSET if kind == "tv" else 0.0)
 					if dy <= float(m.GATE_Y) + 20.0 or dy > float(m.START_Y) + 60.0:
 						continue
+					if m.in_side_street(dy, float(KINDS[kind][1]) * 0.5 + 6.0):
+						continue   # a street's mouth, not a door
 					var bl: Vector2 = m.building_line(dy)
 					var fx: float = (bl.x - 27.0) if side < 0.0 else (bl.y + 27.0)
 					out.append(front(Vector2(fx, dy), -side, kind, k))

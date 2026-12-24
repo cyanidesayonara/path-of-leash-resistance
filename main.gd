@@ -3256,6 +3256,7 @@ func is_lamppost(i: int) -> bool:
 # NIGHT_GAP. Built once; world/light_layer.gd draws the light.
 const NIGHT_LAMP_R := 190.0
 const NIGHT_WALL_R := 150.0
+const NIGHT_POST_R := 160.0        # the same, on a post of its own where there is no wall
 const NIGHT_GAP := 300.0
 const NIGHT_WALL_STEP := 280.0
 var _night_lights: Array[Vector3] = []
@@ -3322,11 +3323,34 @@ func street_night_lights() -> Array[Vector3]:
 			if Vector2(l.x, l.y).distance_to(at) < NIGHT_GAP:
 				near = true
 				break
-		if not near:
-			out.append(Vector3(at.x, at.y, NIGHT_WALL_R))
+		# never out in the mouth of a side street
+		if not near and not in_side_street(y, 8.0):
+			var on := edge_lamp(at, side)
+			if on != LAMP_NONE:
+				out.append(Vector3(at.x, at.y, NIGHT_POST_R if on == LAMP_POST else NIGHT_WALL_R))
 		side = -side
 		y -= NIGHT_WALL_STEP
 	return out
+
+
+# What an edge lamp hangs on: a house wall, or a post of its own where the walk
+# is lined by a hedge, a kerb, a quay or a fence. A walk says so in its
+# `edge_lamp(m, at, side)` hook; LAMP_NONE leaves that spot dark.
+enum { LAMP_NONE, LAMP_WALL, LAMP_POST }
+
+
+func edge_lamp(at: Vector2, side: float) -> int:
+	if walk_mod != null and walk_mod.has_method("edge_lamp"):
+		return walk_mod.edge_lamp(self, at, side)
+	return LAMP_POST if lvl == "scrap" or lvl == "site" else LAMP_WALL
+
+
+# within a cross street's lane, or `margin` of it
+func in_side_street(y: float, margin: float) -> bool:
+	for ly: float in lane_ys:
+		if absf(y - ly) < LANE_HALF + margin:
+			return true
+	return false
 
 
 # The lit doorways, shopfronts and windows of the street after dark
@@ -6396,6 +6420,7 @@ func apply_sky() -> void:
 	if weather_fx != null:
 		weather_fx.set_sky(Game.weather, Game.rain_amount(), Game.wind_amount(), Game.dust_amount())
 		weather_fx.night = Game.night
+	SnowCover.lay(self, [edge_layer, ground_layer, verge_layer, freedomlayer])
 
 
 func _apply_menu_step() -> void:

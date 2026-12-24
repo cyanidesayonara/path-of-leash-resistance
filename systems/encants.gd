@@ -18,7 +18,7 @@ extends RefCounted
 # clear; a slack leash lets them walk into it and risk their phone.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer",
+const HOOKS := ["edge_lamp", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer",
 	"draw_freedom", "draw_grove", "draw_live", "laid_in_yard", "draw_overhead", "draw_snack", "idle_status", "is_lamp",
 	"night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind"]
 
@@ -2246,3 +2246,8 @@ static func stands(m: Node2D) -> Array:
 static func laid_in_yard(m: Node2D) -> Array[Rect2]:
 	var at: Vector2 = m._freedom_rect().get_center() + Vector2(0.0, -16.0)
 	return [Rect2(at - Vector2(68.0, 68.0), Vector2(136.0, 136.0))]
+
+
+# under the canopy the edge lamps stand among its columns, past it on the flats
+static func edge_lamp(m: Node2D, at: Vector2, _side: float) -> int:
+	return m.LAMP_POST if at.y > CANOPY_Y1 else m.LAMP_WALL

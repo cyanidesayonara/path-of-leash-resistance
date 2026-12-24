@@ -18,7 +18,7 @@ extends RefCounted
 # Bump or bark rules match the other crowd events.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_performer", "is_lamp", "night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind"]
+const HOOKS := ["edge_lamp", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_performer", "is_lamp", "night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -975,3 +975,8 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 		m._draw_freedom_benches(c, r, KERB_STONE)
 	if m.has_method("_freedom_sign"):
 		m._freedom_sign(c, r, I18n.t("w_the_modernista_garden_courtyard_off_leash"))
+
+
+# after dark the edge lamps stand on posts: the garden has no houses on its edges
+static func edge_lamp(m: Node2D, _at: Vector2, _side: float) -> int:
+	return m.LAMP_POST

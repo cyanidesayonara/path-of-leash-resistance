@@ -1,0 +1,3 @@
+# Edge lamps on a wall or a post, no lights in side streets, and snow lying round the walk
+# cost 15
+--headless --path . --script res://tests/test_edge_lamps.gd

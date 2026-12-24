@@ -22,7 +22,7 @@ extends RefCounted
 #   the open pavement practicing an ollie.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bin", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "on_bark", "surface", "tick", "tree_kind"]
+const HOOKS := ["edge_lamp", "draw_bin", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "on_bark", "surface", "tick", "tree_kind"]
 
 
 const JunkArt := preload("res://entities/junk_art.gd")
@@ -795,3 +795,8 @@ static func draw_live(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 	# Signature live event: El Skater de l'Esplanada
 	if m.skater != null:
 		m.skater.draw(m, wc, vt, vb)
+
+
+# after dark the edge lamps stand on posts: a quay and a wide esplanade
+static func edge_lamp(m: Node2D, _at: Vector2, _side: float) -> int:
+	return m.LAMP_POST

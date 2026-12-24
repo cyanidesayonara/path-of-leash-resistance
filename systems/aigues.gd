@@ -21,7 +21,7 @@ extends RefCounted
 # cached edge layer (draw_edge_layer).
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bollard", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_live", "draw_snack", "draw_threshold", "rider_lane", "tick", "tree_kind"]
+const HOOKS := ["edge_lamp", "draw_bollard", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_live", "draw_snack", "draw_threshold", "rider_lane", "tick", "tree_kind"]
 # how far the track's grit and the clearing's grass run into each other at the
 # gate; main only draws the threshold near the gate, so none of this may reach
 # past GATE_Y + 100 .. GATE_Y - 120 of the view
@@ -589,3 +589,8 @@ static func draw_live(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 	for k in range(pts.size() - 1):
 		wc.line(pts[k], pts[k + 1], Color(0.96, 0.84, 0.26), 4.0)
 	wc.circle(pts[0], 1.6, Color(0.36, 0.28, 0.16))
+
+
+# a mountain track is not lit
+static func edge_lamp(m: Node2D, _at: Vector2, _side: float) -> int:
+	return m.LAMP_NONE

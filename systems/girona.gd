@@ -23,7 +23,7 @@ extends RefCounted
 const OVERHEAD_FOLLOWS_CAMERA := true
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["cam_lean", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "hush_banner", "idle_status", "is_lamp", "keep_out", "night_fronts", "night_lights", "on_bark", "surface", "tick", "tree_kind", "urgent_status", "stands", "people_about"]
+const HOOKS := ["edge_lamp", "cam_lean", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "hush_banner", "idle_status", "is_lamp", "keep_out", "night_fronts", "night_lights", "on_bark", "surface", "tick", "tree_kind", "urgent_status", "stands", "people_about"]
 
 const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -941,8 +941,10 @@ static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
 
 static func night_lights(m: Node2D) -> Array[Vector3]:
 	var out: Array[Vector3] = m.street_night_lights()
+	# a lamp by each door she is after, on its house's wall
 	for p: Vector2 in HOUSE_SNIFFS:
-		out.append(Vector3(p.x, p.y, 110.0))
+		var e: Vector2 = m.building_line(p.y)
+		out.append(Vector3(e.x + 8.0 if p.x < CX else e.y - 8.0, p.y, 110.0))
 	return out
 
 
@@ -1011,3 +1013,8 @@ static func people_about(m: Node2D) -> Array[Vector2]:
 	if m.lleona == null or not m.lleona.in_fight():
 		out.append(FOLK[3][0])
 	return out
+
+
+# past the old town's steps there are gardens, not houses
+static func edge_lamp(m: Node2D, at: Vector2, _side: float) -> int:
+	return m.LAMP_POST if at.y < STEPS_Y1 else m.LAMP_WALL

@@ -21,7 +21,7 @@ extends RefCounted
 
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["cam_lean", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_live", "draw_overhead", "draw_threshold", "grass_blocked", "hush_banner", "idle_status", "is_lamp", "keep_out", "on_bark", "surface", "tick", "tree_kind", "urgent_status"]
+const HOOKS := ["edge_lamp", "cam_lean", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_live", "draw_overhead", "draw_threshold", "grass_blocked", "hush_banner", "idle_status", "is_lamp", "keep_out", "on_bark", "surface", "tick", "tree_kind", "urgent_status"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -1215,3 +1215,8 @@ static func _arms_quarter(b: ShapeBatch, mid: Vector2, sd: float, upper: bool, c
 			# down to the slanted edge: y = mid.y + 18 - 15 * |x| / 13, capped at the flat part
 			bottom = minf(mid.y + 18.0 - 15.0 * absf(px - mid.x) / 13.0, mid.y + 18.0) - 1.0
 		b.line(Vector2(px, top), Vector2(px, bottom), red, 1.6)
+
+
+# after dark the edge lamps stand on posts: the park has hedges and lawns
+static func edge_lamp(m: Node2D, _at: Vector2, _side: float) -> int:
+	return m.LAMP_POST

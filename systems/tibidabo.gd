@@ -12,7 +12,7 @@ extends RefCounted
 # has pennant bunting and a cotton candy cart with the prize.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["build_layer", "draw_edge_layer", "draw_grove", "draw_live", "draw_overhead", "night_lights", "surface", "tick"]
+const HOOKS := ["edge_lamp", "build_layer", "draw_edge_layer", "draw_grove", "draw_live", "draw_overhead", "night_lights", "surface", "tick"]
 
 
 const Letters := preload("res://world/sign_letters.gd")
@@ -597,3 +597,8 @@ static func night_lights(m: Node2D) -> Array[Vector3]:
 	var out: Array[Vector3] = m.street_night_lights()
 	out.append_array(m.freedom_side_lamps(MIRADOR_LAMPS, MIRADOR_FRONT, MIRADOR_LAMP_R))
 	return out
+
+
+# after dark the edge lamps stand on posts: a balustrade and a funicular track
+static func edge_lamp(m: Node2D, _at: Vector2, _side: float) -> int:
+	return m.LAMP_POST
