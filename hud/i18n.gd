@@ -1328,6 +1328,8 @@ const T := {
 	"w_the_festival_square_off_leash": {"en": "The festival square, off leash", "ca": "La plaça de la festa, sense corretja", "es": "La plaza de la fiesta, sin correa"},
 	"w_the_dogs_square_off_leash": {"en": "The dogs' square, off leash", "ca": "La plaça dels gossos, sense corretja", "es": "La plaza de los perros, sin correa"},
 	"w_the_river_park_off_leash": {"en": "The river park, off leash", "ca": "El parc del riu, sense corretja", "es": "El parque del río, sin correa"},
+	"w_below_the_monastery_off_leash": {"en": "The clearing below the monastery, off leash", "ca": "La clariana sota el monestir, sense corretja", "es": "El claro bajo el monasterio, sin correa"},
+	"w_the_snow_by_the_chalet_off_leash": {"en": "The snow by the chalet, off leash", "ca": "La neu vora el xalet, sense corretja", "es": "La nieve junto al chalet, sin correa"},
 	"w_the_clearing_off_leash": {"en": "The clearing, off leash", "ca": "La clariana, sense corretja", "es": "El claro, sin correa"},
 	"w_where_the_devil_burns_off_leash": {"en": "Where the devil burns, off leash", "ca": "On crema el dimoni, sense corretja", "es": "Donde arde el diablo, sin correa"},
 	"w_under_sant_bartomeu_off_leash": {"en": "Under Sant Bartomeu, off leash", "ca": "Sota Sant Bartomeu, sense corretja", "es": "Bajo Sant Bartomeu, sin correa"},

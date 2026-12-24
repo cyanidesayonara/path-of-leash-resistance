@@ -5496,7 +5496,11 @@ func _draw_clearing(c: Object) -> void:
 	# tree. They are placed as real trees at build time now, so they have
 	# collision, the rope wraps them, and the grove draws them.
 	_draw_freedom_benches(c, r, Color(0.42, 0.33, 0.22))
-	_freedom_sign(c, r, I18n.t("w_the_clearing_off_leash"))
+	var gloss := "w_the_clearing_off_leash"
+	match lvl:
+		"montserrat": gloss = "w_below_the_monastery_off_leash"
+		"molina": gloss = "w_the_snow_by_the_chalet_off_leash"
+	_freedom_sign(c, r, I18n.t(gloss))
 
 
 func _draw_dog_beach(c: Object) -> void:

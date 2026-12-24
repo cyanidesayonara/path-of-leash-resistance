@@ -35,3 +35,5 @@
 - Banys del Fòrum is by the sea on every side it should be. It was backed by a
   lawn with waves on it. There are trees outside the wall at Girona's gardens,
   whose sign now says what they are, and real scrub on Güell's hilltop.
+- Montserrat's and La Molina's gate signs say what the place is; both said
+  "The clearing".
