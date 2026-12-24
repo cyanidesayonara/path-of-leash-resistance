@@ -129,6 +129,16 @@ var let_go := Vector2i.ZERO
 # The circle samples still provide the grip; these stop the strap resting in
 # the hollow those circles leave inside the body.
 var rope_rects: Array[Rect2] = []
+# the walk's side walls (LevelBuild.rope_walls): how far west and east the rope
+# may lie at each WALL_STEP down from wall_top. A slack leash lay out over the
+# roofs wherever a street bent. Empty: no walls.
+const WALL_STEP := 16.0
+const WALL_PAIR_OUT := 40.0
+const WALL_GIVE := 7.0          # the most one pass moves a point back
+var wall_lo := PackedFloat32Array()
+var wall_hi := PackedFloat32Array()
+var wall_top := 0.0
+var walls_off := false          # inside a detour's room
 # those within RECT_NEAR of the rope, gathered as it ticks
 var _near_rects: Array[Rect2] = []
 const RECT_NEAR := 140.0
@@ -579,6 +589,7 @@ func tick(delta: float) -> void:
 	# Obstacles further than this from a segment's bounding box cannot touch it.
 	# The margin is POLE_PAD plus slack, so the reject never skips a contact the
 	# exact test below would have found.
+	var by_wall := _near_wall()
 	for _iter in range(ITER):
 		pts[0] = dog_end
 		pts[N - 1] = hand_end
@@ -614,6 +625,8 @@ func tick(delta: float) -> void:
 		# a stall and haul a body into the face.
 		if not _near_rects.is_empty() and not lifted:
 			_expel_rects(false)
+		if by_wall:
+			_keep_in()
 	contacts = 0
 	static_contacts = 0
 	dynamic_contacts = 0
@@ -680,6 +693,46 @@ func tick(delta: float) -> void:
 				break
 	if hero or (Engine.get_physics_frames() % 2 == 0 and not out_of_view):
 		Redraw.later(self)
+
+
+# Is any of the rope at or past a side wall this frame? Not when one of the
+# pair is out past it: there it is not between them and the street.
+func _near_wall() -> bool:
+	var n := wall_lo.size()
+	if n == 0 or walls_off:
+		return false
+	for p: Vector2 in [pts[0], pts[N - 1]]:
+		var k := int((p.y - wall_top) / WALL_STEP)
+		if k >= 0 and k < n and (p.x < wall_lo[k] - WALL_PAIR_OUT or p.x > wall_hi[k] + WALL_PAIR_OUT):
+			return false
+	for p in pts:
+		var k := int((p.y - wall_top) / WALL_STEP)
+		if k >= 0 and k < n and (p.x < wall_lo[k] + WALL_STEP or p.x > wall_hi[k] - WALL_STEP):
+			return true
+	return false
+
+
+# Points past a wall come back to it a little at a time, and lose what carried
+# them there. The ends are where the pair is, and a point on a post is the
+# post's: only the free rope is kept in.
+func _keep_in() -> void:
+	var n := wall_lo.size()
+	for i in range(1, N - 1):
+		if _touch[i] >= 0:
+			continue
+		var p: Vector2 = pts[i]
+		var k := int((p.y - wall_top) / WALL_STEP)
+		if k < 0 or k >= n:
+			continue
+		var x := p.x
+		if x < wall_lo[k]:
+			x = minf(wall_lo[k], x + WALL_GIVE)
+		elif x > wall_hi[k]:
+			x = maxf(wall_hi[k], x - WALL_GIVE)
+		else:
+			continue
+		pts[i] = Vector2(x, p.y)
+		prev[i] = Vector2(x, prev[i].y)
 
 
 # One pass of the bending constraint (see BEND_MIN), before the solve: it only

@@ -228,7 +228,9 @@ explain every changed snapshot line; this does not relax the refactor rule.
   gets onto a roof, out of the world, or cannot reach what she is sent to.
   `tools/clip_audit.gd` and
   `tools/walk_bot.gd --clip` report who is inside what. Test:
-  `tests/test_solids.gd`.
+  `tests/test_solids.gd`. The rope keeps to the street as well: how far it may
+  lie to each side is read off the walls (`LevelBuild.rope_walls`), eased back
+  a little each pass, never off a post. Test: `tests/test_leash_walls.gd`.
 - **Scenery is drawn once** (`world/still_pages.gd`): the edge, ground and
   verge layers are cut into pages down the walk, each drawn once and kept; the
   world's sections are recorded whole and a long recording is frozen into a
@@ -326,7 +328,9 @@ explain every changed snapshot line; this does not relax the refactor rule.
   built-up walk is one kind of front by a hash of its module (dark, a door
   ajar, a shopfront, a bar, a television), and the lit ones spill a soft fan
   of light across the paving with a lit window on the roof behind, drawn by
-  `world/light_layer.gd` in its one batch and scaled by `Game.lamp_glow()`.
+  `world/light_layer.gd` and scaled by `Game.lamp_glow()`. That layer is two:
+  the light on the paving under everyone, and a faint wash of it with the
+  lanterns over them (all of it over them made ghosts of a black dog).
   A walk that draws its own edges lists its fronts in a `night_fronts(m)`
   hook (`NightFronts.along_edges`). Never the RNG. Test:
   `tests/test_night_fronts.gd`.

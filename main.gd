@@ -8827,6 +8827,7 @@ func _leash_tug(delta: float) -> void:
 		return
 	if shore_poles != Vector2i.ZERO:
 		Parc.tick_shore(self)
+	leash.walls_off = detour_active
 	leash.tick(delta)
 	# The whirl manages its own release (aimed at the dog); no early exit, or
 	# the launch direction would be random. `whirling` means the owner's
@@ -9552,6 +9553,9 @@ func _make_pair(start: Vector2, direction: Vector2, activate := true) -> Node2D:
 	pair.leash.roaming = rope_roaming
 	pair.leash.furniture_poles = _furniture_wrap_poles()
 	pair.leash.rope_rects = rope_rects
+	pair.leash.wall_top = leash.wall_top
+	pair.leash.wall_lo = leash.wall_lo
+	pair.leash.wall_hi = leash.wall_hi
 	if not pair.configure_route(
 		start.x,
 		walk_cx - walk_half + 30.0,

@@ -1,0 +1,3 @@
+# the slack leash stays off the roofs (24 December)
+# cost 25
+--headless --path . --script res://tests/test_leash_walls.gd
