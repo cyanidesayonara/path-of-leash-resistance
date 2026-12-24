@@ -132,7 +132,7 @@ func _center(y: float) -> Vector2:
 func _texts_on_screen(parts := {}) -> int:
 	var f: Node = m.feed
 	var c := {"shout": (f.lines as Array).size(), "toast": (f.toasts as Array).size(),
-		"banner": 1 if String(f.banner) != "" else 0, "say": 0, "sound": 0, "score": 0,
+		"banner": 1 if String(f.banner_shown()) != "" else 0, "say": 0, "sound": 0, "score": 0,
 		"human": 1 if m.human.bubble != null and m.human.bubble.visible else 0,
 		"tip": 1 if float(m.tip_t) > 0.0 else 0}
 	if m.pops != null:
@@ -428,7 +428,7 @@ func _play(lv: String) -> Dictionary:
 				last_said.append(said)
 				if last_said.size() > 3:
 					last_said.pop_front()
-		_linger(up, "banner", String(m.feed.banner), dt)
+		_linger(up, "banner", String(m.feed.banner_shown()), dt)
 		_linger(up, "bubble", String(m.human.bubble.text) if m.human.bubble != null and m.human.bubble.visible else "", dt)
 		_linger(up, "tip", "tip" if float(m.tip_t) > 0.0 else "", dt)
 		_linger(up, "arrows", "good spot" if int(m.dog.poop_cue) == 2 else "", dt)

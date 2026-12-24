@@ -154,7 +154,7 @@ const FLUME_FOOT := Vector2(1060.0, -3070.0)
 const PICNIC_TABLES: Array[Rect2] = [
 	Rect2(400.0, -4560.0, 96.0, 44.0),
 	Rect2(760.0, -4560.0, 96.0, 44.0),
-	Rect2(520.0, -4720.0, 96.0, 44.0),
+	Rect2(458.0, -4756.0, 96.0, 44.0),
 	Rect2(700.0, -4840.0, 96.0, 44.0),
 ]
 const PRIZE := Vector2(640.0, -4680.0)
@@ -204,7 +204,7 @@ const PARK_LAMPS: Array[Vector2] = [
 	Vector2(520.0, -4550.0), Vector2(736.0, -4550.0),
 ]
 const JUNGLE_TREES: Array[Vector2] = [
-	Vector2(460.0, -2500.0), Vector2(830.0, -2650.0),
+	Vector2(460.0, -2500.0), Vector2(840.0, -2560.0),
 	Vector2(470.0, -3100.0), Vector2(820.0, -3300.0),
 ]
 
@@ -2384,7 +2384,7 @@ static func _draw_carts(wc: ShapeBatch, lo: float, hi: float) -> void:
 
 # the picnics on the lawn past the gate
 const BLANKETS: Array[Vector2] = [
-	Vector2(460.0, -4640.0), Vector2(830.0, -4760.0), Vector2(560.0, -4900.0), Vector2(840.0, -4470.0),
+	Vector2(460.0, -4640.0), Vector2(830.0, -4716.0), Vector2(560.0, -4900.0), Vector2(840.0, -4470.0),
 ]
 
 const FAMILIES: Array[Vector2] = [
@@ -2965,26 +2965,11 @@ static func _palm_crown(b: ShapeBatch, p: Vector2, r: float, seed_n: float) -> v
 
 static func _jungle_crown(b: ShapeBatch, p: Vector2, r: float, seed_n: float) -> void:
 	b.coarse(p + Shade.light * (r * 0.9), r, Color(SHADOW, 0.25))
-	for tier in range(3):
-		var tr := r * (1.0 - float(tier) * 0.25)
-		b.coarse(p - Vector2(1.0, 1.0) * float(tier) * 4.0, tr, JUNGLE.lerp(JUNGLE_LIT, float(tier) * 0.35))
-	for i in range(6):
-		var a := float(i) * TAU / 6.0 + seed_n
-		b.coarse(p + Vector2.from_angle(a) * r * 0.62, r * 0.34, JUNGLE_LIT if i % 2 == 0 else JUNGLE)
-		b.coarse(p + Vector2.from_angle(a) * r * 0.62 - Vector2(3.0, 3.0), r * 0.16, JUNGLE_LIT.lightened(0.1))
+	Woods.crown(b, Woods.K.HOLM if int(seed_n) % 3 != 1 else Woods.K.CHESTNUT, p, r, int(seed_n))
 
 
 static func _shade_crown(b: ShapeBatch, p: Vector2, seed_n: float) -> void:
-	var r := 62.0
-	for i in range(7):
-		var a := float(i) * TAU / 7.0 + seed_n
-		var q := p + Vector2.from_angle(a) * r * 0.55
-		b.coarse(q, r * 0.48, Color(0.20, 0.42, 0.24))
-	b.coarse(p, r * 0.7, Color(0.24, 0.48, 0.26))
-	for i in range(5):
-		var a := float(i) * TAU / 5.0 + seed_n * 2.0
-		b.coarse(p + Vector2.from_angle(a) * r * 0.35 - Vector2(8.0, 8.0), r * 0.28, Color(0.34, 0.58, 0.32))
-	b.coarse(p - Vector2(14.0, 14.0), r * 0.22, Color(0.44, 0.66, 0.38))
+	Woods.crown(b, Woods.K.PLANE, p, 62.0, int(seed_n))
 
 
 # the length along a polyline to each of its points
@@ -3483,6 +3468,7 @@ static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
 # through it. Rect2s, and Vector3(x, y, radius) for a round thing.
 static func stands(_m: Node2D) -> Array:
 	var out: Array = [PICNIC_TABLES[2].grow_individual(6.0, 14.0, 6.0, 14.0), PICNIC_TABLES[3].grow_individual(6.0, 14.0, 6.0, 14.0)]
+	out.append(Rect2(PRIZE.x - 40.0, PRIZE.y - 56.0, 80.0, 32.0))  # the grill
 	out.append_array(turnstile_cabinets())
 	# the visitors: a queue in every maze, families, balloon sellers, picnics
 	if Outdoors.theme_park(Game.weather, Game.hour):

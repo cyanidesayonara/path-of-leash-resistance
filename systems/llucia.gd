@@ -39,6 +39,7 @@ const HOOKS := [
 
 
 const JunkArt := preload("res://entities/junk_art.gd")
+const Woods := preload("res://world/woods.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const EdgePath := preload("res://world/edge_path.gd")
@@ -609,8 +610,7 @@ static func _draw_pine_planter(wc: ShapeBatch, r: Rect2) -> void:
 	wc.rect(r.grow(-3.5), WARM_CREAM)
 	wc.rect(r.grow(-6.5), PINE_DARK)
 	var c := r.get_center()
-	wc.circle(c, 16.0, PINE_LIT)
-	wc.circle(c + Vector2(-3.0, -3.0), 9.0, Color(0.34, 0.66, 0.34))
+	Woods.crown(wc, Woods.K.FIR, c, 19.0, int(absf(c.y)))
 	for b_i in range(4):
 		var bp := c + Vector2.from_angle(float(b_i) * PI * 0.5 + 0.4) * 10.0
 		wc.circle(bp, 3.0, RED_FELT if b_i % 2 == 0 else GOLD)

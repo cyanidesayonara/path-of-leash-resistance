@@ -2726,6 +2726,10 @@ static func build_level_data(m: Node2D) -> void:
 				clear = clear and tree.distance_to(pp.pos) > 60.0
 			for w: Rect2 in m.water:
 				clear = clear and not w.grow(30.0).has_point(tree)
+			if m.freedom_kind == "beach":
+				# no palm through a parasol
+				for pa: Vector2 in m.beach_parasol_spots():
+					clear = clear and tree.distance_to(pa) > 84.0
 			for si in range(m.PAIR_PARK_SPOTS.size()):
 				var spot: Vector2 = m.pair_park_spot(si)
 				clear = clear and tree.distance_to(spot) > 85.0
