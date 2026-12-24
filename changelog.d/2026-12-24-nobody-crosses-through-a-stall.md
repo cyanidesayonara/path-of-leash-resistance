@@ -24,3 +24,5 @@
 - No wall lamp hangs over Tarragona's arena or Vic's meadow.
 - She can stand on the vet's scale: what she marks is its readout, not the
   middle of the mat.
+- Riders heading back down a walk leave at the start line. They rode on over
+  the roofs of the houses behind it, and through L'Aigües' fence.
