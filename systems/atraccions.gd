@@ -255,7 +255,7 @@ static func build(m: Node2D) -> Array:
 		Vector2(PATH_L + 28.0, -350.0),
 		Vector2(PATH_R - 28.0, -1200.0),
 		Vector2(PATH_L + 28.0, -2200.0),
-		Vector2(PATH_R - 28.0, -3000.0),
+		Vector2(PATH_R - 28.0, -3230.0),
 		Vector2(PATH_L + 28.0, -3900.0),
 		Vector2(PATH_R - 28.0, -4500.0),
 	], TYPE_VECTOR2, &"", null)

@@ -54,5 +54,24 @@ func _run() -> void:
 	var i18n: GDScript = load("res://hud/i18n.gd")
 	_check(String(i18n.t("death_human_trench")).contains("TRENCH"), "the trench has words of its own")
 	_check(load("res://intro/film_loss.gd").has_film("trench") and load("res://systems/losses.gd").HINT.has("trench"), "and a film and a hint")
+	m.free()
+	# whoever has a dare stands on the walk: the hiker had a shoulder in the
+	# cliff, the surfer stood in a bin and the drummer in a lamppost
+	for id: String in ["aigues", "llevant", "gracia", "scrap"]:
+		game.level_id = id
+		var w: Node2D = load("res://main.tscn").instantiate()
+		root.add_child(w)
+		if not w.is_node_ready():
+			await w.ready
+		await physics_frame
+		for g: Node2D in get_nodes_in_group("challengers"):
+			var p := g.global_position
+			var e: Vector2 = w.walk_edges(p.y)
+			_check(p.x > e.x + 18.0 and p.x < e.y - 18.0, "%s: who has a dare is inside the walk" % id)
+			for i in range(w.body_pole_count):
+				_check(p.distance_to(w.poles[i]) > 28.0, "%s: and not in the post at %s" % [id, w.poles[i]])
+			for b: Vector2 in w.bins:
+				_check(p.distance_to(b) > 28.0, "%s: nor in the bin at %s" % [id, b])
+		w.free()
 	print("test_standers: %d checks, %s" % [checks, "OK" if failures == 0 else "%d FAILED" % failures])
 	quit(1 if failures > 0 else 0)

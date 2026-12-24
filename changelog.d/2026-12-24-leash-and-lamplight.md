@@ -21,3 +21,6 @@
 - The home squad on the Tibidabo picnic lawn no longer climbs over the grill,
   which stood in the middle of their way, and nobody's picnic is pitched a
   step from the fire.
+- Nobody with a dare stands in the scenery: the hiker had a shoulder in
+  Carretera de les Aigües' cliff, the surfer stood in a bin and Gràcia's
+  drummer in a lamppost. A bin stood in the Canyon's queue too.

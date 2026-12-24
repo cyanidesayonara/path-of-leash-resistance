@@ -3729,7 +3729,9 @@ func draw_overhead_onto(c: CanvasItem) -> void:
 
 # the boss layer's picture (world/boss_layer.gd): a statue boss himself
 func draw_boss_onto(b: ShapeBatch) -> void:
-	walk_mod.draw_boss(self, b, view_lo(440.0), view_hi(440.0))
+	var vt := view_lo(440.0)
+	var vb := view_hi(440.0)
+	walk_mod.draw_boss(self, b, vt, vb)
 
 
 # what stands on this walk and stops her, beyond its poles, props and buildings:
@@ -12397,9 +12399,8 @@ func _spawn_challenger() -> void:
 		Vector2(170.0, 100.0), Vector2(-170.0, 100.0),
 	]:
 		var p := base + offset
-		if lvl == "oldtown":
-			var e := walk_edges(p.y)
-			p.x = clampf(p.x, e.x + 22.0, e.y - 22.0)
+		var e := walk_edges(p.y)
+		p.x = clampf(p.x, e.x + 22.0, e.y - 22.0)
 		giver.position = p
 		if _challenger_clear_of_trees(giver.position):
 			break
@@ -12411,6 +12412,13 @@ func _spawn_challenger() -> void:
 
 func _challenger_clear_of_trees(at: Vector2) -> bool:
 	const PERSON_R := 24.0
+	# nor in a lamppost, a bin or a bench: the drummer stood in one of Gràcia's
+	for p: Vector2 in bins + benches:
+		if at.distance_to(p) < PERSON_R + 22.0:
+			return false
+	for i in range(body_pole_count):
+		if at.distance_to(poles[i]) < PERSON_R + POLE_RADIUS:
+			return false
 	for i in range(deco_pole_count):
 		var kind := pole_tree(i)
 		if kind != TREE_NONE and at.distance_to(poles[i]) < _crown_r(kind, i) + PERSON_R:
