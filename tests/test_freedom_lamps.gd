@@ -42,6 +42,32 @@ func _run() -> void:
 	_check(m.freedom_side_lamps([] as Array[float], 0.0, 100.0).is_empty(), "no fractions, no lamps")
 	m.queue_free()
 	await process_frame
+	# a wall lamp hangs on a wall: the seafronts, the woods and the parks have
+	# none, and theirs floated over the promenade
+	for id: String in ["beach", "llevant", "trail", "montjuic", "rain"]:
+		game.level_id = id
+		m = load("res://main.tscn").instantiate()
+		root.add_child(m)
+		if not m.is_node_ready():
+			await m.ready
+		await physics_frame
+		var loose: Array[Vector2] = []
+		for l: Vector3 in m.street_night_lights():
+			if l.z < m.NIGHT_LAMP_R:
+				var q := PhysicsShapeQueryParameters2D.new()
+				var c := CircleShape2D.new()
+				c.radius = 24.0
+				q.shape = c
+				q.transform = Transform2D(0.0, Vector2(l.x, l.y))
+				q.collision_mask = 1
+				q.exclude = [m.dog.get_rid(), m.human.get_rid()]
+				if m.get_world_2d().direct_space_state.intersect_shape(q).is_empty():
+					loose.append(Vector2(l.x, l.y))
+		_check(loose.is_empty(), "%s: no wall lamp without a wall %s" % [id, loose])
+		if id == "beach":
+			_check(m.street_night_lights().size() >= 8, "the seafront's palms are lit instead")
+		m.queue_free()
+		await process_frame
 	print("%d checks, %d failures" % [checks, failures.size()])
 	if failures.is_empty():
 		print("test_freedom_lamps: OK")

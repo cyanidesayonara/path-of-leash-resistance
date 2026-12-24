@@ -1129,10 +1129,14 @@ static func _queue(b: ShapeBatch, vt: float, vb: float) -> void:
 	b.line(sp + Vector2(-14.0, 0.0), sp + Vector2(14.0, 0.0), PAINT_WHITE, 3.0)
 	# who is in the queue
 	for k in range(4):
-		var qp := Vector2(770.0 + float(k) * 28.0, QUEUE_Y - 112.0 + (h(k + 70) - 0.5) * 10.0)
+		var qp := queuer(k)
 		person(b, qp, 0.0, pick(CLOTHES, k + 71), pick(HAIR, k + 72), pick(SKIN, k + 73))
 		if k % 2 == 0:
 			roller(b, qp + Vector2(-13.0, 4.0), PI, pick(BAGS, k + 74), 0.85)
+
+
+static func queuer(k: int) -> Vector2:
+	return Vector2(770.0 + float(k) * 28.0, QUEUE_Y - 112.0 + (h(k + 70) - 0.5) * 10.0)
 
 
 # a queue post: weighted base, chrome post, the belt's cassette on top

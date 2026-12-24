@@ -18,6 +18,7 @@ const HOOKS := [
 	"draw_over_walkway",
 	"draw_threshold",
 	"night_lights",
+	"stands",
 ]
 
 
@@ -558,7 +559,7 @@ static func draw_moving_ground(m: Node2D, wc: ShapeBatch, vt: float, vb: float) 
 
 	# 10. SAHBE electronic entrance information sign (OBERT / ALERTA RIU),
 	# tucked east of the cycle lane, below the walk's name and gloss
-	var board := Rect2(m.sw_l + 114.0, 118.0, 46.0, 28.0)
+	var board := _flood_panel(m)
 	if board.end.y > vt - 20.0 and board.position.y < vb + 20.0:
 		var open := String(m.chase_phase) == ""
 		# Support posts, solar panel, and dark steel display cabinet
@@ -825,3 +826,12 @@ static func draw_over_walkway(m: Node2D, _wc: ShapeBatch, vt: float, vb: float) 
 # the waymarker posts, where other walks have hydrants
 static func draw_bollard(m: Node2D, wc: Object, h: Dictionary) -> void:
 	draw_post(m, wc, h)
+
+
+# the flood panel on its two posts by the way in, solid as it looks
+static func _flood_panel(m: Node2D) -> Rect2:
+	return Rect2(m.sw_l + 114.0, 118.0, 46.0, 28.0)
+
+
+static func stands(m: Node2D) -> Array:
+	return [_flood_panel(m)]

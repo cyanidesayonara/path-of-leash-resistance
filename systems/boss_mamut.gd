@@ -205,6 +205,7 @@ var jetty_broken := false
 # the chairs: each stack whole until a swipe scatters it; each lying chair
 # {p, a} until a charge trips over it
 var stacks_up: Array[bool] = [true, true]
+var _stack_bodies: Array[StaticBody2D] = []
 var chairs_down: Array[Dictionary] = []
 var stun_booped := false
 var stun_bowled := false
@@ -258,6 +259,17 @@ const RAINBOW: Array[Color] = [
 
 func setup(m_ref: Node2D) -> void:
 	main = m_ref
+	# the chairs stand solid until he sends them flying
+	for p: Vector2 in CHAIR_STACKS:
+		var body := StaticBody2D.new()
+		body.position = p + Vector2(0.0, 1.0)
+		var cs := CollisionShape2D.new()
+		var shape := RectangleShape2D.new()
+		shape.size = Vector2(32.0, 28.0)
+		cs.shape = shape
+		body.add_child(cs)
+		main.add_child(body)
+		_stack_bodies.append(body)
 	state = State.IDLE
 	hp = MAX_HP
 	phase = 1
@@ -525,6 +537,8 @@ func _strike_swipe(reach: float) -> void:
 	for si in range(CHAIR_STACKS.size()):
 		if stacks_up[si] and in_sector(CHAIR_STACKS[si], swipe_dir, reach + 30.0, SWIPE_HALF + 0.2):
 			stacks_up[si] = false
+			if si < _stack_bodies.size() and is_instance_valid(_stack_bodies[si]):
+				_stack_bodies[si].queue_free()
 			_scatter_chairs(CHAIR_STACKS[si], push)
 	# the gravel swept aside in an arc
 	for i in range(8):

@@ -3293,6 +3293,18 @@ func street_night_lights() -> Array[Vector3]:
 			continue
 		if is_lamppost(i):
 			out.append(Vector3(poles[i].x, poles[i].y + 16.0, NIGHT_LAMP_R))
+	if not built:
+		# no houses to hang a lamp on: on the seafront a palm here and there is
+		# lit from its foot, and the woods and the parks have only their posts
+		if lvl == "beach" or lvl == "llevant":
+			for i in range(deco_pole_count):
+				var p: Vector2 = poles[i]
+				var clear := p.y < START_Y - 60.0 and p.y > GATE_Y + 120.0
+				for l: Vector3 in out:
+					clear = clear and (absf(l.x - p.x) > 200.0 or absf(l.y - p.y) >= NIGHT_WALL_STEP * 1.5)
+				if clear:
+					out.append(Vector3(p.x, p.y, NIGHT_LAMP_R))
+		return out
 	var side := -1.0
 	var y := START_Y - 60.0
 	while y > GATE_Y + 120.0:
