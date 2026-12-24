@@ -5624,7 +5624,8 @@ static func on_cross_street(m: Node2D, p: Vector2) -> bool:
 	for ly: float in m.lane_ys:
 		if absf(p.y - ly) < m.LANE_HALF + 14.0:
 			return true
-	return false
+	# the road up Montjuïc, where the tourist train crosses
+	return m.lvl == "montjuic" and absf(p.y - Montjuic.TRAIN_Y) < 40.0
 
 
 # somewhere loose junk can lie: on the path, off the side streets and not
