@@ -37,6 +37,41 @@ func _run() -> void:
 	quit(1 if failures.size() > 0 else 0)
 
 
+# A post in the way, wherever it stands on the line and whatever its size: the
+# way round it was planned for a body thinner than theirs, so they leaned on a
+# yard tree and crawled along it, sometimes until they let it lie.
+func _round_posts(m: Node2D) -> void:
+	var h: Node = m.human
+	m.set_physics_process(false)
+	var start := Vector2(9000.0, 9000.0)
+	for ang: float in [0.0, 0.6, PI * 0.5, 2.5, PI, 4.0, PI * 1.5, 5.5]:
+		for rad: float in [7.0, 14.0, 22.0]:
+			for off: float in [-24.0, -12.0, -5.0, 0.0, 5.0, 12.0, 24.0]:
+				var way := Vector2.from_angle(ang)
+				var post := StaticBody2D.new()
+				var cs := CollisionShape2D.new()
+				var ci := CircleShape2D.new()
+				ci.radius = rad
+				cs.shape = ci
+				post.add_child(cs)
+				post.position = start + way * 100.0 + way.orthogonal() * off
+				m.add_child(post)
+				h.global_position = start
+				h.velocity = Vector2.ZERO
+				h.state = h.HState.WALK
+				await physics_frame
+				h.fetch_poop(start + way * 220.0)
+				var held := 0.0
+				for k in range(400):
+					h.tick(1.0 / 60.0)
+					held = maxf(held, h.poop_stuck_t)
+					if h.state != h.HState.GO_POOP:
+						break
+				_check(h.state == h.HState.BAG and held < 0.5,
+					"round a post of %d, %d off the line at %.1f: held up %.2f s" % [rad, off, ang, held])
+				post.free()
+
+
 func _yard(game: Node, lvl: String) -> void:
 	game.level_id = lvl
 	var m: Node2D = load("res://main.tscn").instantiate()
@@ -107,5 +142,7 @@ func _yard(game: Node, lvl: String) -> void:
 	m.business_bagged = false
 	m.on_poop_unreachable()
 	_check(_goal(m) <= 0, lvl + ": given up on is not bagged")
+	if lvl == "barri":
+		await _round_posts(m)
 	m.queue_free()
 	await process_frame

@@ -25,6 +25,8 @@
 - The harbor lions' victory film: the gull has both wings on every frame.
 - Your human goes round a tree to bag her business. They used to walk into the
   trunk, say "Forget it" and lose her the goal.
+- They give the tree room as well. The way round was planned for somebody
+  thinner, so they leaned on the trunk and sometimes said "Forget it" there.
 - The trees and the hedge behind every dog park are drawn like the rest of the
   game's, leaves, blossom, snow and all. They were flat green discs.
 - Interior d'Illa has the city's real roofs behind it, and the water tower's

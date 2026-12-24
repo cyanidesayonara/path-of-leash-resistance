@@ -226,6 +226,9 @@ var sidestep_was := Vector2.ZERO
 const ROUND_S := 7.0            # given up on after this
 const ROUND_PAST := 70.0        # this far on past where they stood: round it
 const ROUND_BODY := 14.0
+# the room a chore's way round leaves them: more than their own body's 15, or
+# they lean on what they are walking round and crawl along it
+const CHORE_BODY := 17.0
 const ROUND_CELL := 10.0
 const ROUND_WIDE := 24          # cells to either side
 const ROUND_BACK := 8           # cells back the way they came
@@ -1764,7 +1767,7 @@ func fetch_poop(spot: Vector2) -> void:
 # which way to walk on a chore: straight there, round whatever solid stands
 # between. They walked into a tree beside it until they let it lie
 func _way_to(to: Vector2) -> Vector2:
-	var step := Solids.step_to(main, global_position, to, 3.0, ROUND_BODY) - global_position
+	var step := Solids.step_to(main, global_position, to, 3.0, CHORE_BODY) - global_position
 	return step.normalized() if step.length() > 0.1 else (to - global_position).normalized()
 
 
