@@ -33,8 +33,8 @@ enum State {
 	SETTLED,
 }
 
-const START_POS := Vector2(850.0, -1750.0)
-const END_POS := Vector2(430.0, -1750.0)
+const START_POS := Vector2(804.0, -1750.0)
+const END_POS := Vector2(514.0, -1750.0)
 const CROSSING_Y := -1750.0
 const TRIGGER_Y := -1450.0
 const DROP_X := 640.0

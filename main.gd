@@ -2540,6 +2540,9 @@ func _draw_grass_tufts(c: Object, y: float, xs: PackedFloat32Array) -> void:
 			c.draw_circle(p + Vector2(lean * 4.0, -11.5), 1.6, seedc)
 
 
+const PICNIC_SEATS: Array[Vector2] = [Vector2(-30.0, -22.0), Vector2(32.0, -18.0), Vector2(6.0, 26.0)]
+
+
 func _draw_picnic(c: Object, at: Vector2) -> void:
 	# A blanket on the grass with people sitting round it, from above: the
 	# blanket is the shape you read first, then heads. Same top-down anatomy as
@@ -2566,7 +2569,7 @@ func _draw_picnic(c: Object, at: Vector2) -> void:
 	# two or three sitters round the edge, facing in
 	var skins := [Color(0.88, 0.73, 0.58), Color(0.70, 0.54, 0.40), Color(0.94, 0.82, 0.70)]
 	var shirts := [Color(0.42, 0.52, 0.44), Color(0.78, 0.72, 0.42), Color(0.50, 0.42, 0.60)]
-	var seats := [Vector2(-30.0, -22.0), Vector2(32.0, -18.0), Vector2(6.0, 26.0)]
+	var seats := PICNIC_SEATS
 	for i in range(3):
 		var s: Vector2 = at + seats[i]
 		var pic: ShapeBatch = c if c is ShapeBatch else ShapeBatch.new(c)
@@ -3293,6 +3296,18 @@ func street_night_lights() -> Array[Vector3]:
 			continue
 		if is_lamppost(i):
 			out.append(Vector3(poles[i].x, poles[i].y + 16.0, NIGHT_LAMP_R))
+	if not built:
+		# no houses to hang a lamp on: on the seafront a palm here and there is
+		# lit from its foot, and the woods and the parks have only their posts
+		if lvl == "beach" or lvl == "llevant":
+			for i in range(deco_pole_count):
+				var p: Vector2 = poles[i]
+				var clear := p.y < START_Y - 60.0 and p.y > GATE_Y + 120.0
+				for l: Vector3 in out:
+					clear = clear and (absf(l.x - p.x) > 200.0 or absf(l.y - p.y) >= NIGHT_WALL_STEP * 1.5)
+				if clear:
+					out.append(Vector3(p.x, p.y, NIGHT_LAMP_R))
+		return out
 	var side := -1.0
 	var y := START_Y - 60.0
 	while y > GATE_Y + 120.0:
@@ -3656,7 +3671,13 @@ func draw_overhead_onto(c: CanvasItem) -> void:
 # what stands on this walk and stops her, beyond its poles, props and buildings:
 # Rect2s, and Vector3(x, y, radius) for a round thing
 func walk_stands() -> Array:
-	return walk_mod.stands(self) if walk_mod != null and walk_mod.has_method("stands") else []
+	var out: Array = walk_mod.stands(self) if walk_mod != null and walk_mod.has_method("stands") else []
+	# whoever sits round a picnic blanket on the verge
+	for it: Dictionary in verge_items:
+		if String(it["kind"]) == "picnic":
+			for seat: Vector2 in PICNIC_SEATS:
+				out.append(Vector3(it["pos"].x + seat.x, it["pos"].y + seat.y, NpcFigure.BODY_R))
+	return out
 
 
 # what is laid in the off-leash area's floor and has no tree on it

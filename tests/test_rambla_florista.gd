@@ -50,8 +50,8 @@ func _run() -> void:
 	_check(f.state == Florista.State.IDLE, "remains IDLE when south of trigger line")
 
 	# 3. Crossing trigger line triggers 0.8s warning telegraph
-	var near_dog := Vector2(640.0, -2680.0)
-	var near_human := Vector2(640.0, -2665.0)
+	var near_dog := Vector2(640.0, Florista.TRIGGER_Y - 20.0)
+	var near_human := Vector2(640.0, Florista.TRIGGER_Y - 5.0)
 	var out2: Dictionary = f.tick(0.016, near_dog, Vector2.ZERO, near_human)
 	_check(bool(out2["warn"]), "triggers 0.8s warning telegraph")
 	_check(f.state == Florista.State.TELEGRAPH, "transitions to TELEGRAPH state")
@@ -138,8 +138,8 @@ func _run() -> void:
 
 	# 13. Autowalk safety: autowalk pair clears crossing safely
 	var sim_f := Florista.new()
-	var auto_human := Vector2(640.0, -2650.0)
-	var auto_dog := Vector2(640.0, -2680.0)
+	var auto_human := Vector2(640.0, Florista.TRIGGER_Y + 10.0)
+	var auto_dog := Vector2(640.0, Florista.TRIGGER_Y - 20.0)
 	var auto_hit := false
 	for frame in range(400):
 		auto_human.y -= 125.0 * 0.016

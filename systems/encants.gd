@@ -2232,6 +2232,10 @@ static func stands(m: Node2D) -> Array:
 	out.append(Rect2(CX - 24.0, AUCTION_Y - AUCTION_R - 24.0, 48.0, 38.0))
 	for x: float in [PATH_L + 14.0, PATH_R - 100.0]:
 		out.append(Rect2(x, AUCTION_Y - 92.0, 86.0, 185.0))
+	# the tower of chairs, the crates at its foot and its seller
+	out.append(Rect2(SPILL_STALL + Vector2(-24.0, -92.0), Vector2(32.0, 90.0)))
+	out.append(Rect2(SPILL_STALL + Vector2(-26.0, -2.0), Vector2(54.0, 22.0)))
+	out.append(Vector3(SPILL_STALL.x + 42.0, SPILL_STALL.y + 16.0, NpcFigure.BODY_R))
 	return out
 
 

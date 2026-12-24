@@ -34,7 +34,7 @@ enum State {
 }
 
 const START_POS := Vector2(680.0, -2680.0)
-const END_POS := Vector2(170.0, -2680.0)
+const END_POS := Vector2(224.0, -2680.0)
 const CROSSING_Y := -2680.0
 const TRIGGER_Y := -2340.0
 const DROP_X := 420.0

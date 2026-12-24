@@ -43,8 +43,8 @@ const CHURRO_DROP_POS := Vector2(695.0, -4168.0)
 const WARN_DURATION := 0.8
 const DROP_DURATION := 2.5
 
-const HIT_R := 28.0
-const THREAT_R := 52.0
+const HIT_R := 44.0        # brushing the cart itself, which is solid
+const THREAT_R := 66.0
 const SNACK_R := 26.0
 const BARK_R := 140.0
 const BUMP_PATIENCE := 0.08

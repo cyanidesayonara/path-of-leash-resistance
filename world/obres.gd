@@ -13,7 +13,7 @@ const Things := preload("res://entities/things.gd")
 # the digger, the worker and the conduit bundles are its hooks, below.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_log_prop", "draw_performer", "draw_top", "draw_van"]
+const HOOKS := ["draw_log_prop", "draw_performer", "draw_top", "draw_van", "stands"]
 
 
 const Form := preload("res://entities/form.gd")
@@ -459,7 +459,20 @@ static func draw_pour(b: Object, cz: Vector2, size: Vector2, stage: int) -> void
 		b.polygon(_quad(Vector2(r.get_center().x, r.position.y + 30.0) + Shade.light * 2.0, Vector2(r.size.x * 0.5 + 14.0, 3.5), 0.0), SHADOW)
 		b.polygon(_quad(Vector2(r.get_center().x, r.position.y + 30.0), Vector2(r.size.x * 0.5 + 14.0, 3.5), 0.0), Color(0.78, 0.80, 0.82))
 		# the barrow it came in by, standing off the east side
-		draw_barrow(b, Vector2(r.end.x + 46.0, r.end.y - 50.0), -0.4)
+		draw_barrow(b, _barrow_at(r), -0.4)
+
+
+static func _barrow_at(pour: Rect2) -> Vector2:
+	return Vector2(pour.end.x + 46.0, pour.end.y - 50.0)
+
+
+# the barrow by each screeded pour
+static func stands(m: Node2D) -> Array:
+	var out: Array = []
+	for zi in range(1, m.cement_zones.size(), 2):
+		var c := _barrow_at(m.cement_zones[zi])
+		out.append(Vector3(c.x, c.y, 16.0))
+	return out
 
 
 static func draw_barrow(b: Object, c: Vector2, ang: float) -> void:

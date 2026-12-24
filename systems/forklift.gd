@@ -36,13 +36,13 @@ const Things := preload("res://entities/things.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const AnimClock := preload("res://systems/anim_clock.gd")
 
-const START_POS := Vector2(240.0, -1150.0)
-const END_POS := Vector2(950.0, -1150.0)
+const START_POS := Vector2(360.0, -1150.0)
+const END_POS := Vector2(822.0, -1150.0)
 const CROSSING_Y := -1150.0
 const TRIGGER_Y := -820.0
 
 const WARN_DURATION := 0.8
-const WALK_SPEED := 240.0
+const WALK_SPEED := 180.0
 const BUMP_RADIUS := 34.0
 const THREAT := 70.0
 const SNATCH_RADIUS := 28.0

@@ -473,4 +473,7 @@ static func _palm_crown(b: ShapeBatch, p: Vector2) -> void:
 # through it. Rect2s, and Vector3(x, y, radius) for a round thing.
 static func stands(m: Node2D) -> Array:
 	var t: Vector2 = m.dog_beach_tower()
-	return [Vector3(t.x, t.y, 17.0)]
+	var out: Array = [Vector3(t.x, t.y, 17.0)]
+	if m.churro_cart != null and m.churro_cart.sky_ok:
+		out.append(Rect2(ChurroCart.CART_POS - ChurroCart.CART_SIZE * 0.5, ChurroCart.CART_SIZE))
+	return out

@@ -11,7 +11,7 @@ extends RefCounted
 # hash of position, so a walk looks the same every run.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bollard", "draw_column", "draw_grove", "draw_live", "draw_log_prop", "draw_overhead", "draw_top", "draw_van", "draw_verge", "draw_yard", "idle_status"]
+const HOOKS := ["draw_bollard", "draw_column", "draw_grove", "draw_live", "draw_log_prop", "draw_overhead", "draw_top", "draw_van", "draw_verge", "draw_yard", "idle_status", "stands"]
 
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -434,6 +434,17 @@ static func _draw_crane(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void
 	b.flush(wc)
 
 
+static func _kennel_at(m: Node2D, post: Vector2) -> Vector2:
+	return post + Vector2(-46.0 if post.x < m.walk_cx else 46.0, -10.0)
+
+
+static func stands(m: Node2D) -> Array:
+	var out: Array = []
+	for gp: Vector2 in m.guard_posts:
+		out.append(Rect2(_kennel_at(m, gp) - Vector2(22.0, 18.0), Vector2(44.0, 36.0)))
+	return out
+
+
 # a kennel beside each sleeping guard dog, its chain run out to the dog
 static func _draw_kennels(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 	var b := ShapeBatch.new()
@@ -441,7 +452,7 @@ static func _draw_kennels(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> vo
 		if gp.y < vt - 80.0 or gp.y > vb + 80.0:
 			continue
 		var side := -1.0 if gp.x < m.walk_cx else 1.0
-		var kp := gp + Vector2(side * 46.0, -10.0)
+		var kp := _kennel_at(m, gp)
 		b.rect(Rect2(kp.x - 22.0 + 6.0, kp.y - 18.0 + 8.0, 44.0, 36.0), Color(0, 0, 0, 0.2))
 		b.rect(Rect2(kp.x - 22.0, kp.y - 18.0, 44.0, 36.0), Color(0.44, 0.30, 0.18))
 		b.rect(Rect2(kp.x - 22.0, kp.y - 18.0, 44.0, 10.0), Color(0.34, 0.22, 0.14))

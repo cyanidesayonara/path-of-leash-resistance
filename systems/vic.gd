@@ -2508,7 +2508,9 @@ static func draw_overhead(_m: Node2D, ci: Object) -> void:
 # the street's lamps, and a lantern hung at the front of every market stall
 # for the stallholders packing up after dark
 static func night_lights(m: Node2D) -> Array[Vector3]:
-	var out: Array[Vector3] = m.street_night_lights()
+	# no house to hang a lamp on along the bridge and the meadow
+	var out: Array[Vector3] = m.street_night_lights().filter(func(l: Vector3) -> bool:
+		return l.z >= m.NIGHT_LAMP_R or l.y > BRIDGE_Y0)
 	for s: Vector2 in STALLS:
 		var face := 1.0 if s.x < CX else -1.0
 		out.append(Vector3(s.x + face * 2.0, s.y - 24.0, LANTERN_R))

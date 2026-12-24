@@ -27,6 +27,7 @@ class FakeMain:
 	var walk_mod: GDScript = null
 	var said: Array[String] = []
 	const POP_SAY := 0
+	var START_Y := 1.0e6   # far down the walk, so nothing here is leaving it
 
 	func walk_edges(_y: float) -> Vector2:
 		return Vector2(-2000.0, 2000.0)
@@ -194,6 +195,25 @@ func _initialize() -> void:
 	_check(not Outdoors.rider_out("kid", "pram", "clear", "night"), "no prams out at night")
 	_check(Outdoors.rider_out("bike", "bicing", "snow", "night"), "Bicing in any sky")
 	_check(not Outdoors.rider_out("roller", "skate", "rain", "day"), "skaters keep off a wet path")
+
+	# 9. a rider heading back past the start line is gone before the houses
+	# behind it, and bumps nobody on the way out
+	w = _world()
+	w.main.START_Y = 260.0
+	b = _rider(w, Vector2(0, 200), Vector2(0, 300))
+	b.configure_route(0.0, -20.0, 20.0, [] as Array[Dictionary])
+	(w.human as Node2D).position = Vector2(0, 372)
+	var furthest := 0.0
+	for i in range(120):
+		if b.is_queued_for_deletion():
+			break
+		b._physics_process(DT)
+		if b.modulate.a > 0.0:
+			furthest = maxf(furthest, b.global_position.y)
+	_check(b.is_queued_for_deletion(), "a rider past the start line leaves")
+	_check(furthest > 290.0 and furthest < 350.0, "and is not seen past it (%.0f)" % furthest)
+	_check(int(w.human.bumps) == 0 and not (w.human as Node2D).has_meta("falls"), "and bumps nobody going")
+	(w.main as Node2D).queue_free()
 
 	print("test_rider_ways: %d checks, %s" % [checks, "OK" if failures == 0 else "%d FAILED" % failures])
 	quit(1 if failures > 0 else 0)

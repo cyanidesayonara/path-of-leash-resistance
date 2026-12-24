@@ -663,4 +663,7 @@ static func draw_live(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 
 # the gardener at the hedge
 static func stands(_m: Node2D) -> Array:
-	return NpcFigure.bodies([GARDENER])
+	var out: Array = NpcFigure.bodies([GARDENER])
+	# his barrow, with the bocadillo on it
+	out.append(Rect2(BARROW - Vector2(18.0, 14.0), Vector2(36.0, 28.0)))
+	return out

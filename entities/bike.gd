@@ -222,6 +222,17 @@ func configure_route(
 # a step of its travel and the camera's
 const VIEW_MARGIN := 60.0
 
+# A rider along the walk comes and goes at its start line: behind it stand
+# houses, a station or a fence, and they rode on over the roofs. They fade
+# over this stretch past it, and bump nobody once they are half gone.
+const LEAVE_FROM := 30.0
+const LEAVE_TO := 85.0
+
+
+# How much of a rider at `y` is still there, 1 to 0.
+static func here(y: float, start_y: float) -> float:
+	return 1.0 - smoothstep(start_y + LEAVE_FROM, start_y + LEAVE_TO, y)
+
 
 func _physics_process(delta: float) -> void:
 	if main.phase == "freedom":
@@ -244,10 +255,14 @@ func _physics_process(delta: float) -> void:
 				clampf(target_x, maxf(band_lo, route_min), minf(band_hi, route_max))
 			)
 	_ride(delta)
+	var there := 1.0
+	if axis.y != 0.0:
+		there = here(global_position.y, float(main.START_Y))
+		modulate.a = there
 	var hp: Vector2 = human.global_position
 	var dh := global_position.distance_to(hp)
 	min_dist = minf(min_dist, dh)
-	if not hit_done and dh < 38.0:
+	if not hit_done and dh < 38.0 and there > 0.5:
 		if kind == "bike" and speed >= SOFT_SPEED:
 			if human.fall("rider"):
 				hit_done = true
@@ -255,11 +270,12 @@ func _physics_process(delta: float) -> void:
 			hit_done = true
 			human.bumped((hp - global_position).normalized())
 			main.float_text(global_position, sorry_line(), Color(1, 1, 1, 0.9), main.POP_SAY)
-	if speed >= DOG_SOFT_SPEED and global_position.distance_to(dog.global_position) < 32.0:
+	if there > 0.5 and speed >= DOG_SOFT_SPEED and global_position.distance_to(dog.global_position) < 32.0:
 		dog.hit_by_rider(vel.normalized())
 	var gone_x := global_position.x < -320.0 or global_position.x > 1600.0
 	var gone_y := absf(global_position.y - float(main.cam.position.y)) > 1150.0
-	if gone_x or gone_y:
+	var left := there <= 0.0 and axis.y > 0.0
+	if gone_x or gone_y or left:
 		if not hit_done and kind == "bike" and min_dist < 80.0:
 			main.close_call(human.global_position)
 		queue_free()
@@ -282,7 +298,8 @@ func sorry_line() -> String:
 # move, and turn and lean with it.
 func _ride(delta: float) -> void:
 	var fwd := axis
-	var want := minf(cruise, _clear_speed(fwd))
+	# one on the way out does not stop half gone for somebody ahead
+	var want := cruise if modulate.a < 1.0 and fwd.y > 0.0 else minf(cruise, _clear_speed(fwd))
 	braking = want < speed - 20.0
 	speed = move_toward(speed, want, (BRAKE_DECEL if want < speed else ACCEL) * delta)
 	stall_t = stall_t + delta if speed < 8.0 else 0.0

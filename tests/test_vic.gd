@@ -117,9 +117,16 @@ func _run() -> void:
 
 	# After dark every stall keeps its lantern, over the street's own lamps
 	var lights: Array[Vector3] = Vic.night_lights(m)
-	var street_lights: Array[Vector3] = m.street_night_lights()
-	_check(lights.size() == street_lights.size() + Vic.STALLS.size(),
+	# less the wall lamps past the bridge's start, where there is no wall
+	var kept := 0
+	for l: Vector3 in m.street_night_lights():
+		if l.z >= m.NIGHT_LAMP_R or l.y > Vic.BRIDGE_Y0:
+			kept += 1
+	_check(kept > 0 and lights.size() == kept + Vic.STALLS.size(),
 		"night_lights is the street's lamps plus one lantern a stall (%d)" % lights.size())
+	for l: Vector3 in lights:
+		_check(l.z >= m.NIGHT_LAMP_R or l.y > Vic.BRIDGE_Y0,
+			"no wall lamp on the bridge or the meadow (%s)" % l)
 	for s: Vector2 in Vic.STALLS:
 		var lit := false
 		for l: Vector3 in lights:

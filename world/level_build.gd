@@ -5624,7 +5624,8 @@ static func on_cross_street(m: Node2D, p: Vector2) -> bool:
 	for ly: float in m.lane_ys:
 		if absf(p.y - ly) < m.LANE_HALF + 14.0:
 			return true
-	return false
+	# the road up Montjuïc, where the tourist train crosses
+	return m.lvl == "montjuic" and absf(p.y - Montjuic.TRAIN_Y) < 40.0
 
 
 # somewhere loose junk can lie: on the path, off the side streets and not
@@ -5643,6 +5644,9 @@ static func _clear_toward_middle(m: Node2D, p: Vector2) -> Vector2:
 
 static func junk_spot_clear(m: Node2D, p: Vector2) -> bool:
 	if on_cross_street(m, p):
+		return false
+	# nor on the water: a bin bag sat in L'Eixample's pool
+	if m.surface_at(p) == Surfaces.S.WATER:
 		return false
 	# a walk whose path winds (edge_nodes) has roofs and terrace walls where
 	# the old straight corridor was: on the path, or nowhere

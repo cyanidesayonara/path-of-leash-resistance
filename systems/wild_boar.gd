@@ -4,12 +4,12 @@ extends RefCounted
 # WALK 25: ELS SENGLARS - WILD BOAR FAMILY CROSSING
 # Signature live event for Els Senglars (Collserola mountain woods):
 # A wild sow (la truja senglara) and her two striped piglets root along
-# the trail edge and cross the path westbound-to-eastbound at y = -2150.0,
+# the trail edge and cross the path westbound-to-eastbound at y = -2050.0,
 # heading toward the oak hollows and mud wallow.
 #
 # Gameplay contract:
 # - 0.8 s warning telegraph: Sow grunts deeply from the western thicket at
-#   x = 340.0, y = -2150.0 ("Gronf!") with a telegraphed speech bubble
+#   x = 340.0, y = -2050.0 ("Gronf!") with a telegraphed speech bubble
 #   and rustling brush sound as two striped piglets peek out first.
 # - Soft failure / hazard: distracted human wandering into the sow's crossing path
 #   gets bumped flat by the protective sow (-8 patience drop, "Is that a boar?!").
@@ -30,10 +30,10 @@ const BoarThreat := preload("res://entities/boar_threat.gd")
 const SOW_K := 0.62         # her size, as the stampede's boars are drawn
 const PIGLET_K := 0.3
 
-const START_POS := Vector2(340.0, -2150.0)
-const END_POS := Vector2(940.0, -2150.0)
-const CROSSING_Y := -2150.0
-const TRIGGER_Y := -1920.0
+const START_POS := Vector2(340.0, -2050.0)
+const END_POS := Vector2(940.0, -2050.0)
+const CROSSING_Y := -2050.0
+const TRIGGER_Y := -1820.0
 
 const WARN_DURATION := 0.8
 const RUN_SPEED := 175.0

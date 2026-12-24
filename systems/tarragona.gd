@@ -11,7 +11,7 @@ extends RefCounted
 #
 # No chase, no boss. Campaign sky clear dusk.
 
-const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_grove", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind", "laid_in_yard"]
+const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_grove", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "night_fronts", "night_lights", "on_bark", "stands", "surface", "tick", "tree_kind", "laid_in_yard"]
 # draw_bollard receives the hydrant Dictionary (main._draw_world), not a Vector2
 
 const Woods := preload("res://world/woods.gd")
@@ -2203,3 +2203,11 @@ static func _fragments(r: Rect2) -> Array[Vector2]:
 static func laid_in_yard(m: Node2D) -> Array[Rect2]:
 	var r: Rect2 = m._freedom_rect()
 	return [Rect2(r.get_center().x - 200.0, r.position.y, 400.0, 110.0)]
+
+
+# the street's lamps, less the wall lamps on the sea side, where there is no
+# wall till the Rambla: one hung over the amphitheatre's arena
+static func night_lights(m: Node2D) -> Array[Vector3]:
+	var out: Array[Vector3] = m.street_night_lights().filter(func(l: Vector3) -> bool:
+		return l.z >= m.NIGHT_LAMP_R or l.y < AMPHI_Y1 or l.x < 640.0)
+	return out
