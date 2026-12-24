@@ -6614,8 +6614,14 @@ func _update_hud() -> void:
 		if tip_t > 0.0 and tip_text != "":
 			hud_status = tip_text
 		# the tutorial teaches one thing at a time: the lesson card is the only instruction
-		feed.set_banner(hud_status if started and not tutorial_mode else "")
+		feed.set_banner(hud_status if started and not tutorial_mode else "", hud_status in _chore_lines())
 	goals_card.visible = started and not tutorial_mode
+
+
+# The banners that only ask for something, with no clock and no danger in them.
+func _chore_lines() -> Array[String]:
+	return [I18n.t("hud_head_home"), I18n.t("hud_cat_home"), I18n.t("hud_nature_find"),
+		Prompts.fill(I18n.t("hud_nature_hold")), I18n.t("hud_bursting"), I18n.t("hud_thirsty")]
 
 
 func goal_card_data() -> Dictionary:

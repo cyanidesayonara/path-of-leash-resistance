@@ -129,6 +129,14 @@ const TONE_COL := {
 var main: Node2D
 var banner := ""
 var banner_col := Kit.CREAM
+# a chore (head home, find grass) says itself, steps back, and comes back now
+# and then: it stood over the top of the picture for a minute and more. A line
+# with a clock or a danger in it is never a chore, and stays.
+const CHORE_FIRST := 7.0
+const CHORE_AGAIN := 4.0
+const CHORE_REST := 14.0
+var banner_chore := false
+var banner_t := 0.0
 # newest last; each is {"text": String, "tone": int, "t": float}
 var lines: Array[Dictionary] = []
 # a reward that arrived while a warning held the line; shown when it lets go
@@ -225,12 +233,32 @@ func clear() -> void:
 	queue_redraw()
 
 
-func set_banner(text: String, col: Color = Kit.CREAM) -> void:
+func set_banner(text: String, chore := false, col: Color = Kit.CREAM) -> void:
 	if text == banner:
+		if chore != banner_chore:
+			banner_chore = chore
+			banner_t = 0.0
+			queue_redraw()
 		return
 	banner = text
 	banner_col = col
+	banner_chore = chore
+	banner_t = 0.0
 	queue_redraw()
+
+
+# What the banner pill says right now: the news for its moment, the standing
+# line, or nothing while a chore is resting.
+func banner_shown() -> String:
+	if flash_t > 0.0:
+		return flash_text
+	return "" if _chore_resting() else banner
+
+
+func _chore_resting() -> bool:
+	if not banner_chore or banner_t < CHORE_FIRST:
+		return false
+	return fposmod(banner_t - CHORE_FIRST, CHORE_REST + CHORE_AGAIN) < CHORE_REST
 
 
 # Continuous fade/rise/halo redraws tick at 30 Hz; new messages, clears and
@@ -244,6 +272,10 @@ func _process(delta: float) -> void:
 	var dirty := false
 	var was_flash := flash_t > 0.0
 	flash_t = maxf(0.0, flash_t - delta)
+	var was_resting := _chore_resting()
+	banner_t += delta
+	if _chore_resting() != was_resting:
+		dirty = true
 	if was_flash and flash_t <= 0.0:
 		dirty = true
 	var was_took := _took_t > 0.0
@@ -326,7 +358,7 @@ func _pill_rect(vs: Vector2, y: float, text: String) -> Rect2:
 # Where the banner pill is on screen right now (an empty rect without one),
 # so speech bubbles can keep clear of it (world/pops_layer.gd).
 func banner_rect() -> Rect2:
-	var shown := flash_text if flash_t > 0.0 else banner
+	var shown := banner_shown()
 	if shown == "" or not is_visible_in_tree():
 		return Rect2()
 	return get_global_transform() * _pill_rect(size, BANNER_Y, shown)
@@ -598,7 +630,7 @@ func layout(vs: Vector2) -> Array[Dictionary]:
 	var y: float = vs.y * 0.63
 	# the lowest ink drawn so far; the next slot starts under it
 	var floor_y: float = -INF
-	var shown := flash_text if flash_t > 0.0 else banner
+	var shown := banner_shown()
 	if shown != "":
 		# at the top, out of the middle: what is true right now, not news.
 		# Gently pulsing, so it reads as live rather than painted on.

@@ -39,6 +39,29 @@ func _run() -> void:
 	# after fetch the off-leash banner takes turns suggesting what is left to do
 	_check(main.feed.banner == main._freedom_hint() and main.feed.banner != "", "the banner follows the status as it changes (banner '%s')" % main.feed.banner)
 
+	# a chore says itself, steps back and comes back; a line with a clock stays
+	main.phase = "home"
+	main.tofu_quest_active = false
+	main._update_hud()
+	var home: String = main.feed.banner
+	_check(home != "" and main.feed.banner_shown() == home, "the way home is announced ('%s')" % main.feed.banner_shown())
+	main.feed.flash_t = 0.0
+	main.feed.set_process(false)
+	var seen := {}
+	var up := 0
+	for i in 600:
+		main.feed._process(0.1)
+		main._update_hud()
+		if main.feed.banner_shown() != "":
+			up += 1
+		seen[main.feed.banner_shown()] = true
+	_check(up > 80 and up < 240, "and does not stand there the whole way (%d of 600)" % up)
+	_check(main.feed.banner == home, "the status itself never changed")
+	main.feed.set_banner("RUN! 5 M")
+	for i in 600:
+		main.feed._process(0.1)
+	_check(main.feed.banner_shown() == "RUN! 5 M", "a danger stays up")
+
 	# on the title the status stays off the screen
 	main.started = false
 	main._update_hud()
