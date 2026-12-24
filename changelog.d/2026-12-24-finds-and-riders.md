@@ -39,3 +39,6 @@
   "The clearing".
 - El Poble's olive terrace looks over a wooded slope and real roofs, and the
   spray caps that spell Jardí de les Xemeneies are bright enough to read.
+- The tourists on La Rambla and El Mosaic turn round at the gate. They walked
+  on through the dog park and stood in a row against its back fence.
+- Plaça de la Seu has the old town's roofs beside the cathedral.

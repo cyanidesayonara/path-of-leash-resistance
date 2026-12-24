@@ -21,6 +21,7 @@ const WALK_MAX := 58.0
 const GIVE_WAY_R := 34.0       # step aside from anything this close
 const SHOULDERS := 26.0        # and never nearer your human than this
 const PHOTO_T := 2.2
+const TURN_BACK := 70.0        # an ambler heads back this far short of the gate, or a little more
 const BODY_R := 12.0           # kept this far outside any solid body
 const BODY_GAP := 8.0          # and an ambler aims this much further out
 const LOOK_AHEAD := 120.0      # how far ahead an ambler sees a body coming
@@ -124,6 +125,13 @@ func _physics_process(delta: float) -> void:
 		return
 	var e: Vector2 = main.walk_edges(global_position.y)
 	lane_x = clampf(lane_x, e.x + 30.0, e.y - 30.0)
+	# the promenade ends at the gate and at the way in, and they turn round:
+	# they used to walk on across the dog park and stand in a row at its fence
+	var turn := TURN_BACK + fposmod(lane_x * 7.0, 60.0)
+	if dir < 0.0 and global_position.y < float(main.GATE_Y) + turn:
+		dir = 1.0
+	elif dir > 0.0 and global_position.y > float(main.START_Y) - 40.0:
+		dir = -1.0
 	var step := Vector2(0.0, dir * speed)
 	# drift back to their line (or round the body in it), and give way to
 	# whatever is in the road

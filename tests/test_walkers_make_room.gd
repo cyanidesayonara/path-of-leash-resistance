@@ -40,11 +40,35 @@ func _clear_pairs(m: Node2D) -> void:
 	m.pair_spawn_t = 1000.0
 
 
+# La Rambla's crowd keeps to the promenade: they walked through the gate and
+# across the dog park, and stood in a row against its back fence
+func _tourists_turn_back() -> void:
+	var m := await _open("street")
+	m.human.global_position = m.gate_bench
+	m.dog.global_position = m.gate_bench + Vector2(60.0, -40.0)
+	m._enter_freedom()
+	var out: Array[Node2D] = []
+	for i in range(6):
+		var t: Node2D = m._spawn_tourist(Vector2(m.walk_cx - 150.0 + 60.0 * float(i), m.GATE_Y + 160.0), -1.0)
+		t.speed = 58.0
+		out.append(t)
+	var over := 0
+	for k in range(900):
+		await physics_frame
+		for t: Node2D in out:
+			if is_instance_valid(t) and t.global_position.y < float(m.GATE_Y):
+				over += 1
+	_check(over == 0, "no tourist walks into the dog park (%d frames past the gate)" % over)
+	m.queue_free()
+	await process_frame
+
+
 func _run() -> void:
 	var game: Node = root.get_node("Game")
 	game.persist = false
 	game.quick_start = true
 	root.get_node("Sfx").muted = true
+	await _tourists_turn_back()
 	for lv: String in ["girona", "eixample"]:
 		var m := await _open(lv)
 		_clear_pairs(m)
