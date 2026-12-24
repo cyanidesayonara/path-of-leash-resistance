@@ -12,3 +12,7 @@
   the lawn below the gate of El Poble Espanyol.
 - Girona's lamps by the doors she sniffs are on the houses, not out in the
   street, and the maze at Horta goes on to the edge of the view.
+- The shore below Montjuïc runs in one line instead of coming down in stairs,
+  and no dark wedge shows between the roofs where the Rambla del Poblenou,
+  Santa Coloma, the Fira de Santa Llúcia and Les Tres Xemeneies narrow. A wall
+  on a slant has no lit door standing square in it.

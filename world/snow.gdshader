@@ -19,8 +19,8 @@ void fragment() {
 	vec4 c = COLOR;
 	float lum = dot(c.rgb, vec3(0.30, 0.59, 0.11));
 	float drift = texture(drifts, at / 1100.0).r * 0.7 + texture(drifts, at / 260.0).r * 0.3;
-	// bluer than it is red by a good way: the sea, a pool, a pond
-	float water = smoothstep(0.16, 0.30, c.b - c.r);
+	// bluer than it is red by a good share: the sea, a river, a pool, a pond
+	float water = smoothstep(0.22, 0.34, (c.b - c.r) / max(c.b, 0.05));
 	float solid = step(0.93, c.a);
 	float lies = mix(smoothstep(0.18, 0.55, lum), mix(0.55, 1.0, smoothstep(0.12, 0.40, lum)), solid);
 	// asphalt: dark and hardly any colour, driven over

@@ -757,6 +757,7 @@ static func _draw_pavilion(b: ShapeBatch, r: Rect2, idx: int) -> void:
 	while ty < roof.end.y - 12.0:
 		b.line(Vector2(roof.position.x + 4.0, ty), Vector2(roof.end.x - 4.0, ty), BRICK_DARK, 1.4)
 		ty += 18.0
+	SnowCover.on_roof(b, roof)
 	# Glazed saffron ceramic ridge cresting
 	b.line(Vector2(mid_x, roof.position.y + 6.0), Vector2(mid_x, roof.end.y - 6.0), TILE_SAFFRON, 5.0)
 	b.line(Vector2(mid_x, roof.position.y + 6.0), Vector2(mid_x, roof.end.y - 6.0), TILE_CREAM, 1.8)
@@ -777,6 +778,7 @@ static func _draw_admin_wing(b: ShapeBatch, r: Rect2, west: bool) -> void:
 	var roof := r.grow(-11.0)
 	b.rect(roof, ROOF_CLAY)
 	b.rect(Rect2(roof.position.x, roof.position.y, roof.size.x * 0.52, roof.size.y), ROOF_CLAY_LIT)
+	SnowCover.on_roof(b, roof)
 	# Trencadis cornice band along the south garden-facing eaves
 	var ey := roof.end.y - 8.0
 	var sx := roof.position.x + 8.0

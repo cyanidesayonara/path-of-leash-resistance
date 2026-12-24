@@ -17,6 +17,11 @@ static func lies(m: Node2D) -> bool:
 	return Game.weather == "snow" and not (m.lvl in BARE)
 
 
+# What lies outside the still layers and is snowed on too (El Barri's roofs, on
+# canvases of their own): a node in this group.
+const GROUP := "snow_lies"
+
+
 # on, or off again, as the sky changes (main.apply_sky)
 static func lay(m: Node2D, layers: Array) -> void:
 	var mat: ShaderMaterial = null
@@ -24,9 +29,21 @@ static func lay(m: Node2D, layers: Array) -> void:
 		mat = ShaderMaterial.new()
 		mat.shader = load("res://world/snow.gdshader")
 		mat.set_shader_parameter("drifts", drifts())
+	if m.is_inside_tree():
+		for n: Node in m.get_tree().get_nodes_in_group(GROUP):
+			if m.is_ancestor_of(n):
+				layers.append(n)
 	for l: Node2D in layers:
 		if l != null:
 			l.material = mat
+
+
+# snow on a roof the world pass draws, which has no layer to take the material:
+# a coat over the tiles
+static func on_roof(b: ShapeBatch, r: Rect2) -> void:
+	if Game.weather != "snow":
+		return
+	b.rect(r, Color(0.90, 0.93, 0.98, 0.70))
 
 
 static func drifts() -> NoiseTexture2D:

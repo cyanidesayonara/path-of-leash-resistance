@@ -532,6 +532,7 @@ static func draw_overhead(m: Node2D, ci: CanvasItem) -> void:
 		while ty < 400.0:
 			b.line(Vector2(f + side * 9.0, ty), Vector2(f + side * 117.0, ty), ARCADE_ROOF.darkened(0.24), 1.4)
 			ty += 10.0
+		SnowCover.on_roof(b, x.call(8.0, 118.0))
 		b.rect(x.call(62.0, 66.0), ARCADE_ROOF.lightened(0.28))
 		b.rect(x.call(-8.0, 8.0), ARCADE_PARAPET)
 		b.rect(x.call(-8.0, -5.0), ARCADE_PARAPET.lightened(0.18))
