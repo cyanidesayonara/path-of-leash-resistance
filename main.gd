@@ -1420,6 +1420,14 @@ const GATE_SIGN_MATS := {"cones": "rubble", "pipes": "pinecones"}
 # cones', reads on the asphalt as it is)
 const GATE_SIGN_BACKINGS := {"sand": ["timber"], "shells": ["timber"],
 	"rubble": ["tiles", [Color(0.40, 0.40, 0.42), Color(0.32, 0.32, 0.34), Color(0.28, 0.28, 0.30)]]}
+# and where the walk's own ground past the gate swallows its words (clipped box
+# on a dark lawn, tan on tan paving): a flat panel of the place's paving
+const GATE_SIGN_PANELS := {
+	"horta": WorldSign.SANDSTONE_TILE, "montserrat": WorldSign.SANDSTONE_TILE, "park": WorldSign.SANDSTONE_TILE,
+	"vet": WorldSign.PALE_TILE, "oldtown": WorldSign.PALE_TILE,
+	"poblenou": WorldSign.DARK_TILE, "superilla": WorldSign.DARK_TILE, "station": WorldSign.DARK_TILE,
+	"santacoloma": WorldSign.DARK_TILE, "xemeneies": WorldSign.DARK_TILE,
+}
 var _name_baseline := 0.0
 # the gloss's cap line sits this far under the name's last baseline, the same
 # on every walk whatever size the name came out
@@ -3272,9 +3280,30 @@ func night_lights() -> Array[Vector3]:
 	_night_lights.clear()
 	if walk_mod != null and walk_mod.has_method("night_lights"):
 		_night_lights.append_array(walk_mod.night_lights(self))
-		return _night_lights
-	_night_lights.append_array(street_night_lights())
+	else:
+		_night_lights.append_array(street_night_lights())
+	_night_lights.append_array(_yard_lamps_wanted())
 	return _night_lights
+
+
+# A square, a yard or a dog park whose walk hangs no lamp in it gets a pair on
+# each side: past the gate it was pitch dark at night. Not a wood or a beach,
+# nor the jet's cabin, which has its own lights.
+const YARD_LAMP_FRACS: Array[float] = [0.25, 0.6]
+const YARD_LAMP_REACH := 150.0
+
+
+func _yard_lamps_wanted() -> Array[Vector3]:
+	if freedom_kind in ["beach", "clearing"] or lvl in ["beach", "aeroport"]:
+		return []
+	var r := _freedom_rect()
+	for l: Vector3 in _night_lights:
+		if l.y < r.end.y - 60.0:
+			return []
+	var mid := r.get_center().x
+	# (nothing to hang one on over the water at El Fòrum's baths)
+	return freedom_side_lamps(YARD_LAMP_FRACS, 6.0, YARD_LAMP_REACH).filter(func(l: Vector3) -> bool:
+		return surface_at(Vector2(l.x + signf(mid - l.x) * 24.0, l.y)) != Surfaces.S.WATER)
 
 
 # Lamps down both sides of the off-leash area, for a walk's night_lights hook:
@@ -3434,8 +3463,10 @@ func _beach_parasol_canopy(b: ShapeBatch, pa: Vector2, i: int) -> void:
 func beach_parasol_spots() -> Array[Vector2]:
 	var r := _freedom_rect()
 	var out: Array[Vector2] = []
-	for dy: float in [150.0, 390.0, 540.0]:
+	for dy: float in [150.0, 390.0]:
 		out.append(Vector2(r.end.x - 260.0, r.position.y + dy))
+	# the last one stands inland, off the words laid at the gate
+	out.append(Vector2(r.end.x - 140.0, r.position.y + 545.0))
 	return out
 
 
@@ -5354,7 +5385,7 @@ func _draw_placa(c: Object) -> void:
 	if walk_mod != null and walk_mod.has_method("draw_yard"):
 		walk_mod.draw_yard(self, c, r)
 	_draw_freedom_benches(c, r, Color(0.36, 0.30, 0.24))
-	_freedom_sign(c, r, I18n.t("w_the_festival_square_off_leash") if lvl == "spook" else I18n.t("w_the_dogs_square_off_leash"))
+	_freedom_sign(c, r, I18n.t("w_the_festival_square_off_leash") if lvl in ["spook", "gracia"] else I18n.t("w_the_dogs_square_off_leash"))
 
 
 const HOUSE_COLS: Array[Color] = [Color(0.62, 0.44, 0.34), Color(0.70, 0.58, 0.42), Color(0.56, 0.48, 0.44)]
@@ -5703,6 +5734,10 @@ func build_signs() -> void:
 			sg.backing = gb[0]
 			if gb.size() > 1:
 				sg.tones = gb[1]
+	elif GATE_SIGN_PANELS.has(lvl) and not tutorial_mode:
+		for sg: Dictionary in [signs[signs.size() - 2], signs[signs.size() - 1]]:
+			sg.backing = "tiles"
+			sg.tones = GATE_SIGN_PANELS[lvl]
 	_share_bed(signs[signs.size() - 2], signs[signs.size() - 1])
 
 
@@ -11923,6 +11958,9 @@ const FREEDOM_KINDS := {
 	"santacoloma": "yard",
 	# up the stairs at Sant Gos, into its little square
 	"metro": "placa",
+	# Plaça de la Virreina, where the festival's streets come out, and the
+	# paved square at the foot of the fountains
+	"gracia": "placa", "espanya": "placa",
 	# the beach where the Dimoni is burned
 	"cremada": "beach",
 	# Platja de la Fragata below La Punta

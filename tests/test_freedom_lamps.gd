@@ -4,6 +4,7 @@ extends SceneTree
 # down both sides of its off-leash area: a pair at each fraction asked for,
 # inset from the area's edges, each a wall lamp to the light layer.
 
+const Surfaces := preload("res://world/surfaces.gd")
 var checks := 0
 var failures: Array[String] = []
 
@@ -40,6 +41,26 @@ func _run() -> void:
 		wall = wall and l.z < m.NIGHT_LAMP_R and r.has_point(Vector2(l.x, l.y))
 	_check(wall, "each is a wall lamp inside the off-leash area")
 	_check(m.freedom_side_lamps([] as Array[float], 0.0, 100.0).is_empty(), "no fractions, no lamps")
+	# no square, yard or dog park is left dark, and no lamp hangs over water
+	for id: String in ["street", "gracia", "espanya", "forum", "port"]:
+		m.queue_free()
+		await process_frame
+		game.level_id = id
+		m = load("res://main.tscn").instantiate()
+		root.add_child(m)
+		if not m.is_node_ready():
+			await m.ready
+		var yard: Rect2 = m._freedom_rect()
+		var mid: float = yard.get_center().x
+		var up := 0
+		var wet := 0
+		for l: Vector3 in m.night_lights():
+			if l.y < yard.end.y - 60.0:
+				up += 1
+				if int(m.surface_at(Vector2(l.x + signf(mid - l.x) * 24.0, l.y))) == Surfaces.S.WATER:
+					wet += 1
+		_check(up >= 2, "%s: its off-leash area has lamps (%d)" % [id, up])
+		_check(wet == 0, "%s: none of them over water" % id)
 	m.queue_free()
 	await process_frame
 	# a wall lamp hangs on a wall: the seafronts, the woods and the parks have
