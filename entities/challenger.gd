@@ -402,7 +402,8 @@ func _physics_process(delta: float) -> void:
 		Redraw.later(self)
 		return
 	if not fired:
-		if d < notice_r():
+		# (not over the groomer's card: they would have used up their first)
+		if d < notice_r() and not main.challenge.showing():
 			fired = true
 			_offer(false)
 		return

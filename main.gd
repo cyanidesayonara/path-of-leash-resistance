@@ -3743,6 +3743,8 @@ func walk_stands() -> Array:
 		if String(it["kind"]) == "picnic":
 			for seat: Vector2 in PICNIC_SEATS:
 				out.append(Vector3(it["pos"].x + seat.x, it["pos"].y + seat.y, NpcFigure.BODY_R))
+			# and the lunch in the middle: your human stood in it, among them
+			out.append(Vector3(it["pos"].x, it["pos"].y, 14.0))
 	return out
 
 
@@ -6796,7 +6798,8 @@ func start_challenge(giver: Node2D, target: int, seconds: float, follow_up := fa
 	# no dare card over a boss fight
 	if (boss_gat != null and boss_gat.in_fight()) or (mamut != null and mamut.in_fight()) or (drac != null and drac.in_fight()) or (lleons != null and lleons.in_fight()) or (lleona != null and lleona.in_fight()):
 		return
-	if challenge_offered and not follow_up:
+	# one first offer from each giver (the van's was the kite kid's only one)
+	if challenge_offered and not follow_up and challenge_giver == giver:
 		return
 	if not tutorial_mode and not dares_open():
 		return
@@ -13221,6 +13224,19 @@ func _rot_pad() -> float:
 	return half.x * absf(sin(cam.rotation)) + half.y * absf(cos(cam.rotation)) - half.y
 
 
+# Words over a thing in the world, centered in `w`, upright on the screen
+# whichever way the street runs on it: La Diagonal's camera is turned, and its
+# words lay along the street.
+func world_text(c: ShapeBatch, f: Font, at: Vector2, off: Vector2, txt: String, w: float, px: int, col: Color) -> void:
+	var turn: float = cam.rotation if cam != null else 0.0
+	if turn == 0.0:
+		c.draw_string(f, at + off, txt, HORIZONTAL_ALIGNMENT_CENTER, w, px, col)
+		return
+	c.draw_set_transform(at, turn)
+	c.draw_string(f, off, txt, HORIZONTAL_ALIGNMENT_CENTER, w, px, col)
+	c.draw_set_transform(Vector2.ZERO)
+
+
 # The cross-section, on its own canvas behind main's when it does not animate
 # (world/ground_layer.gd draws the whole walk's, once), and the world pass
 # draws nothing for it. The first time, it is recorded to see whether it reads
@@ -13920,7 +13936,7 @@ func _draw_world() -> void:
 		_wc.draw_arc(prize_pos, 16.0 + pg * 5.0, 0, TAU, 20, Color(1.0, 0.85, 0.3, 0.35 + pg * 0.3), 2.0)
 		_wc.draw_circle(prize_pos, 7.0, Color(0.95, 0.8, 0.35))
 		_wc.draw_circle(prize_pos + Vector2(-2, -2), 2.5, Color(1, 0.97, 0.85))
-		_wc.draw_string(font, prize_pos + Vector2(-30, -22), "!", HORIZONTAL_ALIGNMENT_CENTER, 60, 18, Color(1, 0.9, 0.5))
+		world_text(_wc, font, prize_pos, Vector2(-30, -22), "!", 60, 18, Color(1, 0.9, 0.5))
 	TonyHawk.draw_world(self, _wc, font, vt, vb)
 	# carry mission: the parcel where it waits, the drop-off marker, and
 	# the parcel riding in Millie's mouth while she totes it
@@ -13932,7 +13948,7 @@ func _draw_world() -> void:
 		var dp := 0.5 + 0.5 * sin(prize_glow)
 		_wc.draw_rect(Rect2(carry_drop.x - 16.0, carry_drop.y - 10.0, 32.0, 20.0), Color(0.35, 0.4, 0.5, 0.4 + dp * 0.25))
 		_wc.draw_rect(Rect2(carry_drop.x - 16.0, carry_drop.y - 10.0, 32.0, 20.0), Color(0.7, 0.8, 0.95, 0.5), false, 2.0)
-		_wc.draw_string(font, carry_drop + Vector2(-40, -16), I18n.t("w_drop_here"), HORIZONTAL_ALIGNMENT_CENTER, 80, 13, Color(0.8, 0.9, 1.0, 0.8))
+		world_text(_wc, font, carry_drop, Vector2(-40, -16), I18n.t("w_drop_here"), 80, 13, Color(0.8, 0.9, 1.0, 0.8))
 	if carry_state == 1:
 		var mp: Vector2 = dog.global_position + dog.facing * 20.0
 		JunkArt.draw(_wc, "parcel", mp, dog.facing.orthogonal())

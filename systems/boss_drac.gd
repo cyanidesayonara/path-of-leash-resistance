@@ -372,6 +372,7 @@ func beaten() -> bool:
 # on them for a minute (the boss bot, 2026-12-15). The thin tail stays a
 # thing to step over.
 const TRUNK := [[50.0, 28.0], [10.0, 30.0], [-25.0, 24.0]]
+const HUMAN_CLEAR := 14.0      # they wait a step off him, not on his foot
 
 
 # her and your human out of his trunk, after the leash solve (Mosaic.keep_out)
@@ -383,7 +384,7 @@ func keep_out() -> void:
 		var at: Vector2 = pos + face_dir * float(c[0])
 		_shove_out_of(main.dog, at, float(c[1]))
 		if not main.human.is_whirling():
-			_shove_out_of(main.human, at, float(c[1]))
+			_shove_out_of(main.human, at, float(c[1]) + HUMAN_CLEAR)
 
 
 func _shove_out_of(body: Node2D, centre: Vector2, radius: float) -> void:

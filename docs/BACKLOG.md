@@ -35,8 +35,12 @@ limit like every player-facing change.
    (`tests/test_edge_lamps.gd`, 24 December). Then in a storm at
    dusk and in fog at dawn: bare ground behind the houses filled, sliced trees
    made whole, and people who speak of a sky that is not there given another
-   line (`tests/test_outdoors.gd`, 24 December). Next: real-input replays of
-   the walks where she is held longest (Diagonal, Girona, Encants).
+   line (`tests/test_outdoors.gd`, 24 December). Then every walk was played
+   with real input and photographed nine times over its first stretch, and
+   walkers, letters and marks kept off one another
+   (`tests/test_walkers_make_room.gd`, 24 December). Next: real-input replays
+   of the walks where she is held longest (Diagonal, Girona, Encants), and the
+   same photographs of each walk's second half and home leg.
 1. **A film when a walk is lost:** Done (PR for 2026-12-20,
    `intro/film_loss.gd`, `test_loss_film.gd`). Every loss cause plays a
    3.9 s side-on sting telling its card's joke before the card, an iris

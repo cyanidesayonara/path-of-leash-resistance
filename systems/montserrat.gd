@@ -209,7 +209,7 @@ static func build(m: Node2D) -> Array:
 		Vector2(800.0, -1200.0),
 		Vector2(490.0, -2000.0),
 		Vector2(790.0, -2900.0),
-		CHEESE_STALL_POS,
+		CHEESE_STALL_POS + Vector2(62.0, 34.0),  # by the stall, not on its awning
 		Vector2(510.0, -4500.0), # Font del Portal
 		PRIZE,
 	]

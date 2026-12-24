@@ -396,7 +396,7 @@ static func surface(m: Node2D, p: Vector2) -> int:
 	if p.y <= WOOD_START_Y:
 		# Pine-needle flanks handle as grass; central packed trail as dirt
 		var mid := (e.x + e.y) * 0.5
-		if absf(p.x - mid) > 96.0:
+		if absf(p.x - mid) > _trail_half(p.y, signf(p.x - mid)):
 			return Surfaces.S.GRASS
 		return Surfaces.S.SAND
 	# Headland stone wall & overlook aprons are stone; footpath is dirt
@@ -884,6 +884,16 @@ static func draw_cross_section(m: Node2D, wc: ShapeBatch, _top: float, _bottom: 
 	wc.lod = keep_lod
 
 
+# Half the worn trail's width under the pines, on one side of it. The needles
+# come in from the edges over the first stretch: they began in one straight cut
+# across the path, two green boxes.
+static func _trail_half(y: float, side: float) -> float:
+	var e := _edges_at(y)
+	var into := clampf((WOOD_START_Y - y) / 150.0, 0.0, 1.0)
+	var worn := 96.0 + sin(y * 0.021 + side * 1.7) * 9.0 + sin(y * 0.057 - side) * 4.0
+	return lerpf((e.y - e.x) * 0.5, worn, smoothstep(0.0, 1.0, into))
+
+
 static func _draw_path_ribbon(wc: ShapeBatch, lo: float, hi: float) -> void:
 	var step := 24.0
 	var y := floorf(hi / step) * step
@@ -904,9 +914,15 @@ static func _draw_path_ribbon(wc: ShapeBatch, lo: float, hi: float) -> void:
 			wc.polygon(poly, NEEDLE_BED)
 			var mid_a := (ea.x + ea.y) * 0.5
 			var mid_b := (eb.x + eb.y) * 0.5
-			wc.quad(Vector2(mid_a - 96.0, y), Vector2(mid_a + 96.0, y), Vector2(mid_b + 96.0, y + step + 0.5), Vector2(mid_b - 96.0, y + step + 0.5), PATH_DIRT)
-			wc.line(Vector2(mid_a - 96.0, y), Vector2(mid_b - 96.0, y + step), NEEDLE_DARK, 3.0)
-			wc.line(Vector2(mid_a + 96.0, y), Vector2(mid_b + 96.0, y + step), NEEDLE_DARK, 3.0)
+			# its foot meets the footpath's own row, whatever the grid's step
+			var yb := minf(y + step, WOOD_START_Y)
+			var la := Vector2(mid_a - _trail_half(y, -1.0), y)
+			var ra := Vector2(mid_a + _trail_half(y, 1.0), y)
+			var lb := Vector2(mid_b - _trail_half(yb, -1.0), yb)
+			var rb := Vector2(mid_b + _trail_half(yb, 1.0), yb)
+			wc.quad(la, ra, Vector2(rb.x, y + step + 0.5), Vector2(lb.x, y + step + 0.5), PATH_DIRT)
+			wc.line(la, lb, NEEDLE_DARK, 3.0)
+			wc.line(ra, rb, NEEDLE_DARK, 3.0)
 			# Fallen pine needle streaks on the flanks
 			for ni in range(2):
 				var nx := (ea.x + 26.0 + _h(k * 11 + ni) * 58.0) if ni == 0 else (ea.y - 26.0 - _h(k * 17 + ni) * 58.0)
