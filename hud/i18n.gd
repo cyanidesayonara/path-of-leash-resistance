@@ -124,6 +124,7 @@ const T := {
 	"verb_teach_tricks": {"en": "teach me the tricks", "ca": "ensenya'm els trucs", "es": "enséñame los trucos"},
 	"verb_choose": {"en": "choose", "ca": "d'acord", "es": "vale"},
 	"verb_dont_ask": {"en": "don't ask again", "ca": "no ho preguntis més", "es": "no preguntar más"},
+	"verb_skip": {"en": "skip", "ca": "salta", "es": "saltar"},
 	"verb_back": {"en": "back", "ca": "enrere", "es": "atrás"},
 	"verb_chapter": {"en": "chapter", "ca": "capítol", "es": "capítulo"},
 	"verb_page": {"en": "page", "ca": "pàgina", "es": "página"},
@@ -868,7 +869,7 @@ const T := {
 	"boss_lleona_stalk": {"en": "LA LLEONA IS STALKING. DODGE AND BAIT HER", "ca": "LA LLEONA T'ACORRALA. ESQUIVA I PROVOCA-LA", "es": "LA LLEONA TE ACECHA. ESQUIVA Y PROVÓCALA"},
 	"boss_lleona_down": {"en": "SHE'S DOWN! {bark} ON HER NOSE", "ca": "HA CAIGUT! {bark} AL NAS", "es": "¡HA CAÍDO! {bark} EN LA NARIZ"},
 	"boss_lleons_pincer": {"en": "PINCER ATTACK! STEP OUT", "ca": "ATAC EN PINÇA! APARTA'T", "es": "¡ATAQUE EN PINZA! APÁRTATE"},
-	"boss_lleons_roar": {"en": "ROAR COMING! {plant} TO DIG IN", "ca": "VE UN RUGIT! {plant} PER PLANTAR-TE", "es": "¡VIENE UN RUGIDO! {plant} PARA PLANTARTE"},
+	"boss_lleons_roar": {"en": "ROAR COMING! {plant} DIG IN", "ca": "VE UN RUGIT! {plant} PER PLANTAR-TE", "es": "¡VIENE UN RUGIDO! {plant} PARA PLANTARTE"},
 	"boss_lleons_rush": {"en": "CROSSING RUSH! MAKE THEM COLLIDE", "ca": "CARREGUEN CREUATS! FES QUE XOQUIN", "es": "¡CARGAN CRUZADOS! HAZ QUE CHOQUEN"},
 	"boss_lleons_net": {"en": "NETTED! {bark} AT HIS NOSE", "ca": "ATRAPAT A LA XARXA! {bark} AL NAS", "es": "¡ATRAPADO EN LA RED! {bark} EN LA NARIZ"},
 	"boss_lleons_flinch": {"en": "THEY FLINCHED! {bark} AT THEIR NOSES", "ca": "S'HAN ESPANTAT! {bark} ALS NASSOS", "es": "¡SE HAN ASUSTADO! {bark} EN LAS NARICES"},
@@ -974,7 +975,7 @@ const T := {
 	"loss_comfort": {"en": "Everyone loses a walk now and then. It starts fresh every time.", "ca": "Tothom perd un passeig de tant en tant. Cada cop es comença de nou.", "es": "Todo el mundo pierde un paseo de vez en cuando. Siempre se empieza de cero."},
 
 	# --- first-time tips (systems/tips.gd) ----------------------------------------------
-	"tip_start": {"en": "{plant} DIGS IN WHEN THEY PULL. {pee} MARKS A SPOT", "ca": "{plant} ET PLANTA QUAN ESTIRA. {pee} MARCA UN LLOC", "es": "{plant} TE PLANTA CUANDO TIRA. {pee} MARCA UN SITIO"},
+	"tip_start": {"en": "HOLD {plant} WHEN THEY PULL. {pee} MARKS A SPOT", "ca": "MANTÉN {plant} QUAN ESTIRA. {pee} MARCA UN LLOC", "es": "MANTÉN {plant} CUANDO TIRA. {pee} MARCA UN SITIO"},
 	"tip_crack": {"en": "KEEP YOUR HUMAN ON THEIR FEET. THREE CRACKS AND THE PHONE IS GONE", "ca": "QUE EL TEU HUMÀ NO CAIGUI. TRES ESQUERDES I ADEU MÒBIL", "es": "QUE TU HUMANO NO SE CAIGA. TRES GRIETAS Y ADIÓS MÓVIL"},
 	"tip_teeter": {"en": "WOBBLING! STEER AWAY FROM THE HOLE", "ca": "ET BALANCEGES! ALLUNYA'T DEL FORAT", "es": "¡TE TAMBALEAS! APÁRTATE DEL AGUJERO"},
 	"tip_correct": {"en": "PULL GENTLY AND YOUR HUMAN FOLLOWS. HAUL AND THEY SNAP", "ca": "ESTIRA SUAU I EL TEU HUMÀ ET SEGUEIX. ESTIRA FORT I S'ENFADA", "es": "TIRA SUAVE Y TU HUMANO TE SIGUE. TIRA FUERTE Y SE ENFADA"},

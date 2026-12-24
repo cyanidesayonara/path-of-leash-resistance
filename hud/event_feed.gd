@@ -739,13 +739,30 @@ func slot_above(size: int, outline: int) -> float:
 	return maxf(ink_above(size, outline, PUNCH), ink_above(size, outline, 1.0) + SHOW_S * RISE)
 
 
+# Where the shouts are centred and how wide one may be: the middle of the
+# screen, or on a touch screen the middle of what HOP and RUN leave free.
+func _shout_room(vs: Vector2) -> Vector2:
+	var room := vs.x * 0.78
+	if main == null or main.touch_ui == null or not main.touch_ui.visible:
+		return Vector2(vs.x * 0.5, room)
+	var y := vs.y * 0.63
+	var end: float = main.touch_ui.clear_to(y - slot_above(SIZE_SAY, OUTLINE_SAY), y + 60.0) - 10.0
+	if end > vs.x * 0.9:
+		return Vector2(vs.x * 0.5, room)
+	return Vector2(end, minf(room, end - 16.0))
+
+
+# the middle of a line this wide: the screen's, or as near as the room lets it
+func _shout_cx(at: Vector2, vs: Vector2, half: float) -> float:
+	return minf(vs.x * 0.5, at.x - half) if at.x != vs.x * 0.5 else at.x
+
+
 # Never let a line run the full width of the screen. Big type only shouts if
 # it is short; a sentence set at 34px reaches both edges and stops reading as
 # a shout at all. Copy should be kept short, and this is the backstop for when
 # it is not - shrink to fit rather than spill. Returns [size, outline, width].
-func _fit(f: Font, w: float, up: String, size: int, outline: int) -> Array:
+func _fit(f: Font, room: float, up: String, size: int, outline: int) -> Array:
 	var tw: float = f.get_string_size(up, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	var room: float = w * 0.78
 	while tw > room and size > 15:
 		size -= 2
 		outline = maxi(4, outline - 1)
@@ -758,14 +775,16 @@ func _fit(f: Font, w: float, up: String, size: int, outline: int) -> Array:
 func ink_rects(vs: Vector2) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	var f := Kit.display()
+	var shouts := _shout_room(vs)
 	for e: Dictionary in layout(vs):
-		var fit := _fit(f, vs.x, String(e["text"]).to_upper(), int(e["size"]), int(e["outline"]))
+		var room := Vector2(vs.x * 0.5, vs.x * 0.78) if bool(e.get("pill", false)) else shouts
+		var fit := _fit(f, room.y, String(e["text"]).to_upper(), int(e["size"]), int(e["outline"]))
 		var p := float(e["punch"])
 		var y := float(e["y"])
 		var half_w := (float(fit[2]) * 0.5 + int(fit[1]) * 0.5) * p
 		var top := y - ink_above(int(fit[0]), int(fit[1]), p)
 		var bottom := y + ink_below(int(fit[0]), int(fit[1]), p)
-		out.append(Rect2(vs.x * 0.5 - half_w, top, half_w * 2.0, bottom - top))
+		out.append(Rect2(_shout_cx(room, vs, half_w) - half_w, top, half_w * 2.0, bottom - top))
 	return out
 
 
@@ -775,11 +794,13 @@ func _line(f: Font, w: float, y: float, text: String, size: int, outline: int,
 	# is what makes this legible over pale paving and black tarmac alike, and
 	# it is why none of this needs a box drawn under it.
 	var up := text.to_upper()
-	var fit := _fit(f, w, up, size, outline)
+	var vs := Vector2(w, get_viewport_rect().size.y)
+	var room := _shout_room(vs)
+	var fit := _fit(f, room.y, up, size, outline)
 	size = fit[0]
 	outline = fit[1]
 	var tw: float = fit[2]
-	var cx := w * 0.5
+	var cx := _shout_cx(room, vs, tw * 0.5 + float(outline))
 	var shade := Color(Kit.NAVY_DEEP, col.a)
 	if punch != 1.0:
 		# scaled about the middle of the line, so a punch grows outward from

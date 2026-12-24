@@ -138,6 +138,20 @@ func bonk(m: Node2D, body: Rect2, delta: float) -> bool:
 	return hit
 
 
+# It is put down in the middle of the walk, before it has moved: what light
+# things stand where it does are already under it. A lamppost stood up through
+# its cab. No judder and no noise, and nothing falls into view from under it.
+func clear_under(m: Node2D, body: Rect2) -> void:
+	_gather(m, body.end.y)
+	for bl: Dictionary in _blockers:
+		var id := String(bl.get("id", ""))
+		if not _is(id, LIGHT) or m.wrecked.has(id) or not body.intersects(_rect(bl)):
+			continue
+		_bonked[id] = true
+		if ChaseWrecks.wreck(m, bl, Vector2.DOWN):
+			m.wrecked[id]["t"] = 1.0
+
+
 # Whether its body has just hit something heavy (it could not swerve round),
 # once each; throws the bits like a bonk. The threat holds it SLAM_SECS.
 # Returns the side the thing was on (-1 west, 1 east) or 0 for none.

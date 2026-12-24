@@ -54,9 +54,10 @@ limit like every player-facing change.
    Catalan and Spanish (`tests/test_phone_layout.gd`). The First Walk and
    the first three walks on a touch screen's own stick and buttons, and every
    menu by finger (`tools/walk_bot.gd --touch`, `tests/test_touch_screens.gd`,
-   25 December). Next: the same with `--touch` over the walks with buttons of
-   their own to need (Vic's sausages, the chases, the five bosses), watching
-   for a "no_button" in the log.
+   25 December). Then Vic, the ten chases and the five bosses, grabbing
+   whatever was there to grab (`--touch --route=grab --beat-boss`, 25
+   December). Next: the dares and the four galleries by touch, at a phone's
+   size, with an eye on what the round buttons cover.
 1. **A film when a walk is lost:** Done (PR for 2026-12-20,
    `intro/film_loss.gd`, `test_loss_film.gd`). Every loss cause plays a
    3.9 s side-on sting telling its card's joke before the card, an iris

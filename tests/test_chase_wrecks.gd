@@ -55,6 +55,44 @@ func _run() -> void:
 	ChaseWrecks.tick(m, 1.0)
 	_check(is_equal_approx(float(m.wrecked["pole_0"]["t"]), 1.0), "ChaseWrecks.tick settles fall to 1.0")
 
+	# --- a toppled lamp is gone at once: head, pool of light and all ---
+	var lamp := -1
+	for i in range(m.deco_pole_count):
+		if m.is_lamppost(i) and not m.wrecked.has("pole_%d" % i):
+			lamp = i
+	var at: Vector2 = m.poles[lamp]
+	var shines := func() -> bool:
+		return m.night_lights().any(func(l: Vector3) -> bool: return Vector2(l.x, l.y).distance_to(at) < 21.0)
+	var lights: int = m.night_lights().size()
+	_check(shines.call(), "a lamppost has its pool of light")
+	var canopy: Node2D = null
+	for c: Node in m.get_children():
+		if c.get_script() != null and String(c.get_script().resource_path).ends_with("canopylayer.gd"):
+			canopy = c
+	canopy._physics_process(0.0)
+	var key: Array = canopy._sky_key.duplicate()
+	for bl: Dictionary in m.bypasser_blockers:
+		if String(bl.get("id", "")) == "pole_%d" % lamp:
+			ChaseWrecks.wreck(m, bl, Vector2.DOWN)
+	canopy._physics_process(0.0)
+	_check(canopy._sky_key != key, "its head comes down without waiting for the camera")
+	_check(not shines.call(), "and its light goes out with it")
+	_check(m.night_lights().size() == lights - 1, "and no other lamp comes or goes (%d, was %d)" % [m.night_lights().size(), lights])
+
+	# --- put down on top of a post, it does not stand up through the cab ---
+	var under := -1
+	for i in range(m.deco_pole_count):
+		if m.is_lamppost(i) and not m.wrecked.has("pole_%d" % i) and absf(m.poles[i].x - m.walk_cx) < 60.0:
+			under = i
+	_check(under >= 0, "neteja has a post in the middle of the street")
+	m.dog.global_position = Vector2(m.walk_cx, m.poles[under].y + 170.0 + 650.0)
+	load("res://systems/home_chase.gd").begin(m)
+	_check(m.chase_sweeper.body_rect().has_point(m.poles[under]), "the sweeper is put down on it")
+	_check(m.wrecked.has("pole_%d" % under), "and the post is down")
+	m.chase_sweeper.free()
+	m.chase_sweeper = null
+	m.chase_active = false
+
 	# --- live sweeper on La Neteja ---
 	var Sweeper: GDScript = load("res://entities/sweeper.gd")
 	var sw = Sweeper.new()

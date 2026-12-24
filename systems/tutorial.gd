@@ -77,7 +77,7 @@ const STEPS: Array[Dictionary] = [
 	{
 		"id": "hop", "at": -2450.0, "hold": false,
 		"title": "Take a hop.",
-		"body": "Tap {hop} to jump over low kerbs, puddles and bollards.",
+		"body": "Tap {hop} to jump over low curbs, puddles and bollards.",
 	},
 	{
 		"id": "poop", "at": -2700.0, "hold": true, "bench": true, "ghost": "grass",

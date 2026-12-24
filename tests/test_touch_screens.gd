@@ -210,5 +210,26 @@ func _run() -> void:
 		var beside := pill.position.x >= float(menu.center.x) + float(menu.r)
 		var below := pill.position.y >= float(menu.center.y) + float(menu.r)
 		_check(beside or below, "the banner '%s' keeps off MENU (%s)" % [line, pill])
+	# a shout stops short of HOP and RUN, in any language, large text and all
+	var i18n: Script = load("res://hud/i18n.gd")
+	for lang: String in ["en", "ca", "es"]:
+		game.language = lang
+		for key: String in ["w_street_sweeper_run", "w_off_the_leash_go_fetch"]:
+			m.feed.lines.clear()
+			_check(i18n.language == lang, "%s is set" % lang)
+			m.feed.say(i18n.t(key), 0)
+			for r: Rect2 in m.feed.ink_rects(vs.call()):
+				if r.position.y < vs.call().y * 0.4:
+					continue
+				_check(r.position.x >= 0.0, "%s: the shout starts on the screen (%s)" % [lang, r])
+				for b: Dictionary in _shown().values():
+					if b.action in ["hop", "turbo"]:
+						var c := Vector2(b.center)
+						var near := Vector2(clampf(c.x, r.position.x, r.end.x), clampf(c.y, r.position.y, r.end.y))
+						_check(c.distance_to(near) >= float(b.r), "%s: the shout keeps off %s (%s)" % [lang, b.label, r])
+	game.language = "en"
+	m.letterbox_amt = 1.0
+	_check(not _shown().has("pause"), "MENU is not over a boss's name")
+	m.letterbox_amt = 0.0
 	print("test_touch_screens: %d checks, %d failures" % [checks, failures.size()])
 	quit(1 if failures.size() > 0 else 0)

@@ -43,8 +43,13 @@ static func refill(m: Node2D) -> void:
 		m.tip_text = Prompts.fill(I18n.t("tip_" + showing))
 
 
+# A boss's name is up: the tip waits its turn, and keeps its time.
+static func hushed(m: Node2D) -> bool:
+	return m.walk_mod != null and m.walk_mod.has_method("hush_banner") and bool(m.walk_mod.hush_banner(m))
+
+
 static func tick(m: Node2D, delta: float) -> void:
-	if m.tip_t <= 0.0:
+	if m.tip_t <= 0.0 or hushed(m):
 		return
 	m.tip_t -= delta
 	if m.tip_t <= 0.0:

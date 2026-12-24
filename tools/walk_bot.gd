@@ -20,6 +20,8 @@ extends SceneTree
 #   idle       stands still at the start, and again on the way home
 #   pause      pauses mid-walk and in the off-leash space, then resumes
 #   mash       presses random buttons for MASH_S, seeded by the walk
+#   grab       goes out of its way for whatever her jaws can take, picks it up
+#              and puts it down again; "grabbed" counts them by kind
 #   overshoot  walks back up the path from the door before going in
 # Each walk also lists the goals it ticked (when, where, and the last things
 # said, to see whether a deed was behind each) and what stood on screen longest
@@ -41,10 +43,14 @@ const SHOT_EVERY := 15.0
 const BUSY := 4                 # this many texts on screen at once is busy
 const ROUTE_S := 8.0            # how long a detour lasts
 const IDLE_S := 30.0
+const GRAB_WAY := 260.0         # the grab route goes this far for a thing
+const GRAB_S := 8.0             # and gives up on it after this long
+const GRAB_HOLD := 1.5          # and puts it down after this long
 const MASH_S := 40.0
 const MASH_ACTS := ["move_up", "move_down", "move_left", "move_right", "plant", "hop",
 	"pee", "poop", "bark", "pickup", "turbo"]
 
+var ContextPrompt: GDScript      # loaded once the autoloads are up
 var m: Node2D
 var game: Node
 var out_dir := ""
@@ -176,6 +182,7 @@ func _shot(name: String) -> void:
 
 func _run() -> void:
 	game = root.get_node("Game")
+	ContextPrompt = load("res://hud/context_prompt.gd")
 	game.persist = false
 	game.ask_tutorial = false
 	root.get_node("Sfx").muted = true
@@ -250,6 +257,12 @@ func _play(lv: String) -> Dictionary:
 	var mash_next := 0.0
 	var paused_at := -1.0
 	var pauses := 0
+	var grab_at := Vector2.INF
+	var grab_kind := ""
+	var grab_t := 0.0
+	var hold_t := 0.0
+	var carried := Vector2.INF
+	var given_up: Array[Vector2] = []
 	var retraced := false
 	var retrace_t := -1.0
 	var home_seen_t := -1.0
@@ -301,6 +314,7 @@ func _play(lv: String) -> Dictionary:
 			target = door + Vector2(0, 60) if door.x < INF and dog.y > door.y - AHEAD else _center(dog.y + AHEAD)
 		var forced := false
 		var idle := false
+		var grab_press := false
 		match route:
 			"back":
 				if ph == "out" and t < ROUTE_S:
@@ -342,6 +356,39 @@ func _play(lv: String) -> Dictionary:
 								mash_acts.append(a)
 						mash_next = t + rng.randf_range(0.1, 0.6)
 					forced = true
+			"grab":
+				var full: bool = bool(m.dog_carrying) or m.GrabFinds.held(m) != null \
+					or (m.lvl == "vic" and bool((m.vic_sausage as Dictionary).get("carried", false)))
+				if full:
+					if hold_t <= 0.0:
+						var got: Dictionary = r.get_or_add("grabbed", {})
+						got[grab_kind] = int(got.get(grab_kind, 0)) + 1
+						given_up.append(grab_at)
+						grab_at = Vector2.INF
+					hold_t += dt
+					carried = dog
+					grab_press = hold_t > GRAB_HOLD and m.GrabFinds.held(m) != null and frames % 20 < 3
+				elif ph != "freedom" or free_left > 0.0:
+					# where it was put down it is not gone for again
+					if hold_t > 0.0:
+						given_up.append(carried)
+					hold_t = 0.0
+					var near := GRAB_WAY
+					var to := Vector2.INF
+					for c: Array in ContextPrompt.things(m):
+						var at: Vector2 = c[1]
+						if float(c[2]) < near and not given_up.any(func(g: Vector2) -> bool: return g.distance_to(at) < 40.0):
+							near = float(c[2])
+							to = at
+							grab_kind = String(c[0])
+							grab_press = near < float(c[3]) and frames % 20 < 3
+					if to.x < INF:
+						target = to
+						grab_t = grab_t + dt if grab_at.x < INF and grab_at.distance_to(to) < 40.0 else 0.0
+						grab_at = to
+						if grab_t > GRAB_S:
+							given_up.append(to)
+							_note(r, "went for a %s at %s and could not have it" % [grab_kind, to.round()])
 			"pause":
 				var want_pause := (ph == "out" and leg_t > 12.0 and pauses == 0) \
 					or (ph == "freedom" and leg_t > 3.0 and pauses == 1)
@@ -386,6 +433,8 @@ func _play(lv: String) -> Dictionary:
 				unstick_t -= dt
 				want = Vector2(unstick_dir, 0.0) * 100.0 + Vector2(0, -40.0 if ph != "home" else 40.0)
 			acts = _dir_acts(want)
+			if grab_press:
+				acts.append("pickup")
 		# stuck: wanting to go and getting nowhere, judged over a window
 		sample_t += dt
 		if sample_t >= STUCK_WINDOW:

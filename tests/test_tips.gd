@@ -49,6 +49,19 @@ func _run() -> void:
 	_check(m.tip_t > 0.0 and m.feed.banner_text() == m.tip_text if m.feed.has_method("banner_text") else m.tip_t > 0.0,
 		"it takes the banner")
 	_check(not T.show(m, "teeter"), "the same tip never shows twice")
+	# a boss's name goes up: the tip gets out of its way, and keeps its time
+	var walk: Variant = m.walk_mod
+	var hush := GDScript.new()
+	hush.source_code = "extends RefCounted\nstatic func hush_banner(_m: Node2D) -> bool:\n\treturn true\n"
+	hush.reload()
+	m.walk_mod = hush
+	var left: float = m.tip_t
+	T.tick(m, 1.0)
+	m._update_hud()
+	_check(m.tip_t == left and m.feed.banner != m.tip_text, "a tip waits while a boss's name is up")
+	m.walk_mod = walk
+	m._update_hud()
+	_check(m.feed.banner == m.tip_text, "and is back after it")
 	T.tick(m, T.SHOW_S + 0.1)
 	_check(m.tip_t <= 0.0 and m.tip_text == "", "it clears itself after a few seconds")
 

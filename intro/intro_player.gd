@@ -69,7 +69,7 @@ class SkipHint:
 		var vs := get_viewport().get_visible_rect().size
 		var breath := 0.5 + 0.5 * sin(TAU * (t - SHOW_AT) / PULSE)
 		var label := Prompts.key("intro_skip")
-		var word := "skip"
+		var word := I18n.t("verb_skip")
 		var cap_w := UI.keycap_w(label, PX)
 		var word_w := UI.text_w(UI.display(), word, PX)
 		var w := cap_w + 10.0 + word_w
