@@ -47,11 +47,12 @@ const SEA := Color(0.16, 0.42, 0.56)
 const SEA_LIT := Color(0.42, 0.68, 0.78)
 const STEEL := Color(0.42, 0.44, 0.47)
 const CARDBOARD := Color(0.72, 0.53, 0.32)
+const EARTH := Color(0.55, 0.40, 0.26)
 const PHONE_BODY := Color(0.12, 0.12, 0.15)
 const SCREEN := Color(0.55, 0.80, 0.98)
 const CRACK := Color(0.96, 0.98, 1.0)
 
-const CAUSES := ["phone", "manhole", "cellar", "dog_hole", "edge", "chase"]
+const CAUSES := ["phone", "manhole", "cellar", "trench", "dog_hole", "edge", "chase"]
 
 static var cause := "phone"
 
@@ -62,6 +63,7 @@ const CUES_BY := {
 	"manhole": [[1.30, "whoa", 1.0, -4.0], [1.75, "grunt", 0.7, -4.0], [2.35, "chime", 1.4, -8.0]],
 	"cellar": [[1.30, "whoa", 1.0, -4.0], [1.70, "thud", 0.85, -2.0], [1.95, "rustle", 0.8, -6.0],
 		[2.35, "chime", 1.4, -8.0]],
+	"trench": [[1.30, "whoa", 1.0, -4.0], [1.75, "thud", 0.7, -3.0], [2.35, "chime", 1.4, -8.0]],
 	"dog_hole": [[1.55, "whoa", 1.1, -4.0], [1.85, "intro_taut", 1.0, -8.0], [2.45, "bark", 1.1, -6.0]],
 	"edge": [[1.45, "intro_taut", 1.0, -8.0], [1.65, "whoa", 0.95, -3.0], [2.15, "splash", 0.9, -2.0],
 		[2.32, "splash", 0.85, -2.0]],
@@ -94,7 +96,7 @@ static func camera(t: float) -> Array:
 				[2.75, Vector2(900, 470), "io"]])
 			var z: float = Anim.k(t, [[0.0, 1.15], [1.6, 1.1], [1.85, 2.6, "snap"], [2.45, 2.7], [2.75, 1.3, "io"]])
 			return [p, z]
-		"manhole", "cellar":
+		"manhole", "cellar", "trench":
 			var p2: Vector2 = Anim.k(t, [[0.0, Vector2(600, 440)], [1.2, Vector2(HOLE_X - 40.0, 440)],
 				[1.8, Vector2(HOLE_X, 500), "out"], [2.3, Vector2(HOLE_X, 520), "io"]])
 			var z2: float = Anim.k(t, [[0.0, 1.15], [1.2, 1.2], [1.8, 1.45, "out"], [2.3, 1.6, "io"]])
@@ -138,7 +140,7 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 	match cause:
 		"phone":
 			subject = _phone_gag(c, t, t_real)
-		"manhole", "cellar":
+		"manhole", "cellar", "trench":
 			subject = _fall_gag(c, t, t_real)
 		"dog_hole":
 			subject = _dog_hole_gag(c, t, t_real)
@@ -397,6 +399,8 @@ static func _fall_gag(c: CanvasItem, t: float, tr: float) -> Vector2:
 	_shaft(c)
 	if cellar:
 		_cellar_doors(c)
+	elif cause == "trench":
+		_trench_works(c)
 	else:
 		_manhole_cover(c)
 	# her: trotting ahead, round the hole, then back to its rim to look in
@@ -483,6 +487,34 @@ static func _cellar_doors(c: CanvasItem) -> void:
 		c.draw_polyline(PackedVector2Array([pts[0], pts[3], pts[2], pts[1]]), INK, 3.0)
 	IntroKit.box(c, Rect2(l - 150.0, FEET - 84.0, 70, 54), 3.0, CARDBOARD)
 	IntroKit.box(c, Rect2(l - 140.0, FEET - 124.0, 50, 40), 3.0, CARDBOARD.lightened(0.1))
+
+
+# Les Obres' trench: the earth heaped behind it, a striped barrier either
+# side that they walked between, and a cone
+static func _trench_works(c: CanvasItem) -> void:
+	var l := HOLE_X - HOLE_W * 0.5
+	var r := HOLE_X + HOLE_W * 0.5
+	var heap := PackedVector2Array([Vector2(r + 40.0, FEET - 30.0)])
+	for kk in range(13):
+		var u := float(kk) / 12.0
+		heap.append(Vector2(lerpf(r + 44.0, r + 250.0, u), FEET - 30.0 - sin(u * PI) * (70.0 + 9.0 * sin(u * 23.0))))
+	heap.append(Vector2(r + 254.0, FEET - 30.0))
+	c.draw_colored_polygon(heap, EARTH)
+	c.draw_polyline(heap, INK, 3.0)
+	for kk in range(6):
+		c.draw_circle(Vector2(r + 88.0 + float(kk) * 24.0, FEET - 48.0 - float((kk * 7) % 4) * 8.0), 4.5, EARTH.darkened(0.25))
+	for x: float in [l - 128.0, r + 26.0]:
+		for lx: float in [x + 10.0, x + 88.0]:
+			IntroKit.box(c, Rect2(lx - 4.0, FEET - 112.0, 8, 84), 2.0, STEEL)
+		IntroKit.box(c, Rect2(x, FEET - 108.0, 98, 24), 3.0, Color(0.95, 0.93, 0.88))
+		for kk in range(3):
+			var sx := x + 6.0 + float(kk) * 32.0
+			c.draw_colored_polygon(PackedVector2Array([Vector2(sx + 8.0, FEET - 107.0), Vector2(sx + 22.0, FEET - 107.0),
+				Vector2(sx + 14.0, FEET - 85.0), Vector2(sx, FEET - 85.0)]), Color(0.86, 0.22, 0.18))
+	var cone := Vector2(l - 168.0, FEET - 28.0)
+	c.draw_colored_polygon(PackedVector2Array([cone + Vector2(-17, 0), cone + Vector2(17, 0), cone + Vector2(5, -50), cone + Vector2(-5, -50)]), Color(0.95, 0.45, 0.12))
+	c.draw_colored_polygon(PackedVector2Array([cone + Vector2(-12, -16), cone + Vector2(12, -16), cone + Vector2(8, -30), cone + Vector2(-8, -30)]), Color(0.96, 0.95, 0.92))
+	IntroKit.box(c, Rect2(cone.x - 24.0, cone.y - 3.0, 48, 7), 2.0, Color(0.95, 0.45, 0.12))
 
 
 # his hand up out of the hole, the phone held high, its bars filling in

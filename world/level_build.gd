@@ -5434,6 +5434,11 @@ static func build_entities(m: Node2D) -> void:
 		ov.z_index = 14
 		m.add_child(ov)
 		ov.setup(m)
+	if m.walk_mod != null and m.walk_mod.has_method("draw_boss"):
+		var boss_layer := Node2D.new()
+		boss_layer.set_script(load("res://world/boss_layer.gd"))
+		m.add_child(boss_layer)
+		boss_layer.setup(m)
 	# the lamps' light at night: on the ground under everyone, and a wash of it
 	# with the lanterns over them, under the crowns
 	for on_ground: bool in [true, false]:

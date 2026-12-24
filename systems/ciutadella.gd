@@ -21,7 +21,7 @@ extends RefCounted
 
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["edge_lamp", "cam_lean", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_live", "draw_overhead", "draw_threshold", "grass_blocked", "hush_banner", "idle_status", "is_lamp", "keep_out", "on_bark", "surface", "tick", "tree_kind", "urgent_status"]
+const HOOKS := ["edge_lamp", "cam_lean", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_live", "draw_overhead", "draw_threshold", "grass_blocked", "hush_banner", "idle_status", "is_lamp", "keep_out", "on_bark", "surface", "tick", "tree_kind", "urgent_status", "draw_boss"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -1035,6 +1035,18 @@ static func draw_threshold(m: Node2D, b: ShapeBatch) -> void:
 
 # --- What moves: the mammoth, the crowd, the giraffes, the parakeets --------
 
+# El Mamut himself, on the bosses' own layer (world/boss_layer.gd)
+static func draw_boss(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
+	var t: float = AnimClock.msec() / 1000.0
+	var mam: BossMamut = m.mamut
+	if mam != null and BossMamut.PLINTH.y > vt - 600.0 and BossMamut.PLINTH.y < vb + 600.0:
+		if mam.pos.y > vt - 240.0 and mam.pos.y < vb + 240.0:
+			mam.draw_mamut(b, t)
+		mam.draw_rings(b, t)
+		mam.draw_bits(b, vt, vb)
+		mam.draw_health_bar(b)
+
+
 static func draw_live(m: Node2D, c: Object, vt: float, vb: float) -> void:
 	var b: ShapeBatch = c as ShapeBatch if c is ShapeBatch else ShapeBatch.new(c)
 	var t: float = AnimClock.msec() / 1000.0
@@ -1043,11 +1055,6 @@ static func draw_live(m: Node2D, c: Object, vt: float, vb: float) -> void:
 		mam.draw_ground(b, vt, vb)
 		mam.draw_warnings(b, t)
 		mam.draw_crowd(b, vt, vb, t)
-		if mam.pos.y > vt - 240.0 and mam.pos.y < vb + 240.0:
-			mam.draw_mamut(b, t)
-		mam.draw_rings(b, t)
-		mam.draw_bits(b, vt, vb)
-		mam.draw_health_bar(b)
 	_draw_giraffes(b, vt, vb, t)
 	_draw_birds(m, b, vt, vb, t)
 	if not (c is ShapeBatch):

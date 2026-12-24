@@ -3727,6 +3727,11 @@ func draw_overhead_onto(c: CanvasItem) -> void:
 		return
 
 
+# the boss layer's picture (world/boss_layer.gd): a statue boss himself
+func draw_boss_onto(b: ShapeBatch) -> void:
+	walk_mod.draw_boss(self, b, view_lo(440.0), view_hi(440.0))
+
+
 # what stands on this walk and stops her, beyond its poles, props and buildings:
 # Rect2s, and Vector3(x, y, radius) for a round thing
 func walk_stands() -> Array:
@@ -7525,21 +7530,23 @@ func _part_bodies() -> void:
 # she ran straight through them all the same. The same soft push: hers alone
 # for an event's people, because your human walking into them is the event. Well inside a boop's reach.
 const PERSON_REACH := 20.0
+const STANDER_REACH := 28.0      # your human and someone standing there
 
 func _part_from_people() -> void:
 	if detour_active:
 		return
-	# and your human eases past whoever simply stands about on the walk
-	if walk_mod != null and walk_mod.has_method("people_about") and not human.is_whirling():
-		for p: Vector2 in walk_mod.people_about(self):
+	# and your human eases past whoever simply stands about on the walk: they
+	# stood on top of whoever had a dare for her
+	if not human.is_whirling():
+		for p: Vector2 in standing_people():
 			var gap: Vector2 = human.global_position - p
 			var dist := gap.length()
-			if dist < PERSON_REACH and dist > 0.01:
+			if dist < STANDER_REACH and dist > 0.01:
 				var n := gap / dist
 				var side := n.orthogonal()
 				if side.dot(human.walk_intent) < 0.0:
 					side = -side
-				_nudge(human, (n + side) * (PERSON_REACH - dist) * BODY_PART_RATE)
+				_nudge(human, (n + side) * (STANDER_REACH - dist) * BODY_PART_RATE)
 	if dog.planted:
 		return
 	var at: Vector2 = dog.global_position
@@ -7549,6 +7556,17 @@ func _part_from_people() -> void:
 		if dist < PERSON_REACH:
 			var n := gap / dist if dist > 0.01 else Vector2.DOWN
 			_nudge(dog, n * (PERSON_REACH - dist) * BODY_PART_RATE)
+
+
+# whoever keeps to one spot on the walk: the dare-givers, and those a walk
+# module says stand about
+func standing_people() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for g: Node in get_tree().get_nodes_in_group("challengers"):
+		out.append((g as Node2D).global_position)
+	if walk_mod != null and walk_mod.has_method("people_about"):
+		out.append_array(walk_mod.people_about(self))
+	return out
 
 
 # where this walk's event people are, while they are there to be seen
@@ -11425,10 +11443,13 @@ func _hazards(delta: float) -> void:
 			continue
 		if c.has_point(human.global_position) and not human.is_fallen():
 			if lvl == "site" or not _trip_in_hole(c.get_center(), maxf(c.size.x, c.size.y) * 0.5 + 24.0):
-				_death(I18n.t("death_human_cellar"), "cellar")
+				if lvl == "site":
+					_death(I18n.t("death_human_trench"), "trench")
+				else:
+					_death(I18n.t("death_human_cellar"), "cellar")
 			return
 		if c.grow(6.0).has_point(dog.global_position):
-			_start_teeter("hole", c.get_center(), I18n.t("death_dog_cellar") % Game.dog_name().to_upper())
+			_start_teeter("hole", c.get_center(), I18n.t("death_dog_trench" if lvl == "site" else "death_dog_cellar") % Game.dog_name().to_upper())
 			return
 
 

@@ -1278,6 +1278,10 @@ func draw(b: ShapeBatch, vt: float, vb: float, t: float) -> void:
 	if in_fight() or cheer > 0.0:
 		_draw_crowd(b, vt, vb, t)
 	_draw_warnings(b, t)
+
+
+# La Lleona herself, on the bosses' own layer (world/boss_layer.gd)
+func draw_body(b: ShapeBatch, vt: float, vb: float, t: float) -> void:
 	if pos.y > vt - 200.0 and pos.y < vb + 200.0:
 		_draw_lioness(b, t)
 	_draw_rings(b, t)

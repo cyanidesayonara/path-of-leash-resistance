@@ -5,7 +5,7 @@ extends SceneTree
 #   godot --rendering-method gl_compatibility --path . --script res://tools/intro_render.gd -- walkies OUTDIR [fps] [width] [dog]
 # `dog` draws that dog (millie, pipa, mochi, bruna, tito) instead of the saved one;
 # a sixth argument draws your human as `him`, `her`, or the NEW LOOK a number seeds.
-# Scenes: walkies, rooftops, titlefight, home (the epilogue; home_tofu with Tofu home), the chase films (sweeper, flood, vet, boars, gracia, gat, mamut) and the lost walk's films (loss_phone, loss_manhole, loss_cellar, loss_dog_hole, loss_edge, loss_chase). Join the frames into a clip with
+# Scenes: walkies, rooftops, titlefight, home (the epilogue; home_tofu with Tofu home), the chase films (sweeper, flood, vet, boars, gracia, gat, mamut) and the lost walk's films (loss_phone, loss_manhole, loss_cellar, loss_trench, loss_dog_hole, loss_edge, loss_chase). Join the frames into a clip with
 # tools/frames_to_gif.py.
 
 const SS := 2
@@ -39,6 +39,7 @@ const SCENES := {
 	"loss_phone": "res://intro/film_loss.gd",
 	"loss_manhole": "res://intro/film_loss.gd",
 	"loss_cellar": "res://intro/film_loss.gd",
+	"loss_trench": "res://intro/film_loss.gd",
 	"loss_dog_hole": "res://intro/film_loss.gd",
 	"loss_edge": "res://intro/film_loss.gd",
 	"loss_chase": "res://intro/film_loss.gd",

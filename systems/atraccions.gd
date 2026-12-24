@@ -157,7 +157,7 @@ const PICNIC_TABLES: Array[Rect2] = [
 	Rect2(458.0, -4756.0, 96.0, 44.0),
 	Rect2(700.0, -4840.0, 96.0, 44.0),
 ]
-const PRIZE := Vector2(640.0, -4680.0)
+const PRIZE := Vector2(735.0, -4680.0)
 const PRIZE_TEXT := "snatch the churro off the picnic grill"
 
 # queue rope posts the leash wraps (and she marks) — zig-zag mazes
@@ -2384,7 +2384,7 @@ static func _draw_carts(wc: ShapeBatch, lo: float, hi: float) -> void:
 
 # the picnics on the lawn past the gate
 const BLANKETS: Array[Vector2] = [
-	Vector2(460.0, -4640.0), Vector2(830.0, -4716.0), Vector2(560.0, -4900.0), Vector2(840.0, -4470.0),
+	Vector2(460.0, -4640.0), Vector2(880.0, -4716.0), Vector2(560.0, -4900.0), Vector2(840.0, -4470.0),
 ]
 
 const FAMILIES: Array[Vector2] = [

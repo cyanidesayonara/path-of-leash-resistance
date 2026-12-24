@@ -34,7 +34,7 @@ extends RefCounted
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
 const NpcFigure := preload("res://entities/npc_figure.gd")
 const CityRoofs := preload("res://world/city_roofs.gd")
-const HOOKS := ["edge_lamp", "cam_lean", "draw_edge_layer", "draw_live", "draw_overhead", "hush_banner", "idle_status", "keep_out", "night_fronts", "night_lights", "on_bark", "surface", "tick", "urgent_status"]
+const HOOKS := ["edge_lamp", "cam_lean", "draw_edge_layer", "draw_live", "draw_overhead", "hush_banner", "idle_status", "keep_out", "night_fronts", "night_lights", "on_bark", "surface", "tick", "urgent_status", "draw_boss"]
 
 
 const NightFronts := preload("res://world/night_fronts.gd")
@@ -152,6 +152,7 @@ const ENRAGE_BLAST := 0.55
 # walkers are kept this far from his middle while he is off his plinths
 const BODY_R := 56.0
 const HEAD_R := 38.0
+const HUMAN_CLEAR := 72.0
 const STEP_WIDE := 62.0         # he keeps his bulk this far off a bench or a palm
 # the last stand on his plinth: a swat at her this often, this far out
 const LAST_SWAT_EVERY := 2.4
@@ -997,8 +998,16 @@ func _crowd_shout(lines: Array[String]) -> void:
 			Color(1.0, 1.0, 1.0), main.POP_SAY)
 
 
-# Keeps a walker out of his body while he is down on the paving.
+# Keeps a walker out of his body while he is down on the paving. Your human
+# keeps right clear of the bronze as it is drawn, haunches and all: they stood
+# on his back. She may lean in, to boop him and to get at his legs, and a
+# human flung at him has to reach him.
 func _shove_out(body: Node2D) -> void:
+	if body == main.human and body.whirl_flung_t <= 0.0 and body.velocity.length() < 200.0:
+		_shove_from(body, pos - face_dir * 22.0, HUMAN_CLEAR)
+		_shove_from(body, pos + face_dir * 18.0, HUMAN_CLEAR)
+		_shove_from(body, pos + face_dir * 30.0 + look_dir * 22.0, HEAD_R + 12.0)
+		return
 	# his bulk, then his head, which stands out of the front of it
 	_shove_from(body, pos, BODY_R)
 	_shove_from(body, pos + face_dir * 30.0 + look_dir * 22.0, HEAD_R)
@@ -2114,9 +2123,16 @@ static func draw_live(m: Node2D, c: Object, vt: float, vb: float) -> void:
 	gat.draw_market(c, vt, vb, t)
 	gat.draw_crowd(c, vt, vb, t)
 	gat.draw_awnings(c, vt, vb, t)
+
+
+# El Gat himself, on the bosses' own layer (world/boss_layer.gd)
+static func draw_boss(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
+	var gat: BossGat = m.boss_gat
+	if gat == null:
+		return
 	if gat.pos.y > vt - 240.0 and gat.pos.y < vb + 240.0:
-		gat.draw_gat(c, t)
-	gat.draw_bits(c, vt, vb)
+		gat.draw_gat(b, AnimClock.msec() / 1000.0)
+	gat.draw_bits(b, vt, vb)
 
 
 # The cracked plinth he left and the paving his paws cracked.

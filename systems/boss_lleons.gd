@@ -1211,6 +1211,12 @@ func draw(wc: ShapeBatch, vt: float, vb: float) -> void:
 	elif state == State.RUSH_WARN:
 		_draw_rush_warning(wc, t)
 
+
+# The lions themselves, on the bosses' own layer (world/boss_layer.gd)
+func draw_body(wc: ShapeBatch, vt: float, vb: float) -> void:
+	if COLOM_POS.y < vt - 600.0 or COLOM_POS.y > vb + 600.0:
+		return
+	var t: float = AnimClock.msec() / 1000.0
 	# the far one first, so the near one overlaps him
 	if (lion_a.pos as Vector2).y <= (lion_b.pos as Vector2).y:
 		_draw_lion(wc, lion_a, t)

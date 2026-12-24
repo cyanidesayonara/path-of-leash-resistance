@@ -45,11 +45,17 @@ func _run() -> void:
 
 func _met(m: Node2D, id: String, at: Vector2) -> void:
 	var nearest := INF
+	var ways := 0
 	for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2(signf(at.x - 640.0), 0.0)]:
 		m.dog.global_position = at - way * 40.0
 		m.dog.velocity = way * 200.0
+		# a start inside a stall is nowhere she could come from
+		if m.dog.test_move(m.dog.global_transform, Vector2.ZERO):
+			continue
+		ways += 1
 		for i in range(24):
 			m.dog.move_and_collide(way * 3.0)
 			m._part_from_people()
 			nearest = minf(nearest, (m.dog.global_position as Vector2).distance_to(at))
+	_check(ways > 0, "%s: there is a way to run at whoever is at %s" % [id, at])
 	_check(nearest > 9.0, "%s: she does not get inside whoever is at %s (%.1f px)" % [id, at, nearest])

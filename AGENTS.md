@@ -324,6 +324,11 @@ explain every changed snapshot line; this does not relax the refactor rule.
   _apply_leash, leash.tick explicitly. Do not move entity logic into
   _physics_process on the entities themselves (except bikes, which are
   self-managing and order-independent).
+- **Bosses are drawn on their own layer** (`world/boss_layer.gd`, z 3): over
+  the litter, the verge and the lamplight on the ground, under the leash and
+  everyone who walks. A boss walk answers `draw_boss(m, b, vt, vb)`; never
+  draw one from the walk's own ground or verge hooks. Test:
+  `tests/test_boss_layer.gd`.
 - **The street after dark** (`world/night_fronts.gd`): every doorway on a
   built-up walk is one kind of front by a hash of its module (dark, a door
   ajar, a shopfront, a bar, a television), and the lit ones spill a soft fan
@@ -638,7 +643,7 @@ played as she first passes El Gat's plinth): `--script res://tools/intro_render.
 The lost walk's film (`intro/film_loss.gd`, one script for every cause, set
 by `FilmLoss.for_cause`) plays from `main._death` before the loss card, under
 the same rules (`Losses.film_plays`); render one as `loss_phone`,
-`loss_manhole`, `loss_cellar`, `loss_dog_hole`, `loss_edge` or `loss_chase`.
+`loss_manhole`, `loss_cellar`, `loss_trench`, `loss_dog_hole`, `loss_edge` or `loss_chase`.
 Two more arguments pick the dog (`millie`, `pipa`, `mochi`, `bruna`, `tito`, `perla`, `duna`)
 and your human (`him`, `her`, or a number for a NEW LOOK), so a film can be
 checked with every pair: `-- vet OUTDIR 10 480 tito 7`.

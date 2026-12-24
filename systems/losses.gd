@@ -12,6 +12,7 @@ const HINT := {
 	"phone": "loss_hint_phone",
 	"manhole": "loss_hint_manhole",
 	"cellar": "loss_hint_cellar",
+	"trench": "loss_hint_trench",
 	"dog_hole": "loss_hint_dog_hole",
 	"edge": "loss_hint_edge",
 	"chase": "loss_hint_chase",
