@@ -27,6 +27,7 @@ const HOOKS := ["covers", "draw_cover", "edge_lamp", "draw_bin", "draw_bollard",
 
 
 const Woods := preload("res://world/woods.gd")
+const CityRoofs := preload("res://world/city_roofs.gd")
 const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Surfaces := preload("res://world/surfaces.gd")
@@ -1371,18 +1372,15 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 		Vector2(-420.0, para_y - 360.0), Vector2(1720.0, para_y - 360.0),
 		Vector2(-420.0, para_y - 250.0), Vector2(1720.0, para_y - 250.0),
 	]), 2, Color(0.38, 0.70, 0.88, 0.75), PackedFloat32Array([0.0, 1.0]))
-	# Distant Eixample terracotta city grid & Sagrada Familia / Montjuic silhouette
-	b.rect(Rect2(-420.0, para_y - 250.0, 2140.0, 150.0), Color(0.76, 0.62, 0.52))
-	for blk_i: int in range(18):
-		var bx := -320.0 + float(blk_i) * 110.0
-		var bh := 38.0 + float(blk_i % 3) * 18.0
-		b.rect(Rect2(bx, para_y - 230.0, 82.0, bh), Color(0.68, 0.44, 0.34) if blk_i % 2 == 0 else Color(0.78, 0.66, 0.54))
+	# the roofs of the city below
+	CityRoofs.quarter(b, Rect2(-420.0, para_y - 250.0, 2140.0, 150.0), 61)
 	# Wooded green slopes of Montjuic directly below the bastion wall
 	b.rect(Rect2(-420.0, para_y - 110.0, 2140.0, 115.0), Color(0.28, 0.44, 0.26))
 	b.band(PackedVector2Array([
 		Vector2(-420.0, para_y - 110.0), Vector2(1720.0, para_y - 110.0),
 		Vector2(-420.0, para_y + 5.0), Vector2(1720.0, para_y + 5.0),
 	]), 2, Color(0.20, 0.34, 0.18, 0.85), PackedFloat32Array([0.0, 1.0]))
+	Woods.trees(b, Rect2(-420.0, para_y - 122.0, 2140.0, 96.0), "garden", 29, 52.0)
 
 	# 2. Terraced garden on the old bastion walls (dry-stone walls, thyme & olive groves)
 	var grass_med := Color(0.38, 0.50, 0.28)

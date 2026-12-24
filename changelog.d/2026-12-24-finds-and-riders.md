@@ -37,3 +37,5 @@
   whose sign now says what they are, and real scrub on Güell's hilltop.
 - Montserrat's and La Molina's gate signs say what the place is; both said
   "The clearing".
+- El Poble's olive terrace looks over a wooded slope and real roofs, and the
+  spray caps that spell Jardí de les Xemeneies are bright enough to read.
