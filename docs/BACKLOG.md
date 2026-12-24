@@ -425,9 +425,15 @@ standard as the rest of the game.
 
 ## Next: finish and ship
 
-2. **v1.88:** notes written 2026-12-25 (Store in three languages,
-   certification, itch) and the changelog folded. Left: Santtu plays it on a
-   phone, the full CI by hand on `main`, and the tag when he says.
+1. **The Store's two chase pictures show no chaser** (`tools/store_images.py`,
+   La Neteja's and Gràcia's): both are taken during the head start. Take them
+   once the sweeper and the devils are in the picture, before the next
+   submission.
+2. **v1.88 (2026-12-24):** Tagged on `3b08a9e5`; the full run passed first
+   time. On itch (both channels) and submitted to the Store the same day (in
+   certification, publishes on pass). When it is live, move its What's new to
+   "Past What's new" in `store/listing.md`. The CrazyGames zip is on the
+   GitHub release for Santtu to upload.
 2. **v1.87 (2026-12-22):** Tagged on `7f9fc95e`; the full run passed first
    time. On itch (both channels), submitted to the Store the same day (in
    certification, publishes on pass), CrazyGames files handed to Santtu with
