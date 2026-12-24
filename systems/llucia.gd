@@ -37,7 +37,6 @@ const HOOKS := [
 	"tree_kind",
 ]
 
-const SOFT_WEAR := true
 
 const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -680,7 +679,7 @@ static func draw_live(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 		if sy < vt - 30.0 or sy > vb + 30.0:
 			continue
 		var sx := CX + (-58.0 if k % 2 == 0 else 58.0)
-		NpcFigure.person(wc, Vector2(sx, sy), Vector2(0.0, dir), 8200 + k, t * 5.2 + float(k), {})
+		NpcFigure.person(wc, NpcFigure.give_way(m, Vector2(sx, sy), 8200 + k), Vector2(0.0, dir), 8200 + k, t * 5.2 + float(k), {})
 	wc.lod = keep_lod
 
 
@@ -730,7 +729,7 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	if m.has_method("_draw_freedom_benches"):
 		m._draw_freedom_benches(c, r, WOOD)
 	if m.has_method("_freedom_sign"):
-		m._freedom_sign(c, r, m.gate_text, I18n.t("w_llucia_freedom"))
+		m._freedom_sign(c, r, I18n.t("w_llucia_freedom"))
 
 
 # --- after dark ---------------------------------------------------------------
@@ -752,4 +751,4 @@ static func night_fronts(m: Node2D) -> Array[Dictionary]:
 # What stands here and stops her, that no list of `solids` had: she walked
 # through it. Rect2s, and Vector3(x, y, radius) for a round thing.
 static func stands(m: Node2D) -> Array:
-	return [Vector3(560.0, float(m.GATE_Y) - 430.0, 36.0)]
+	return [Vector3(560.0, float(m.GATE_Y) - 430.0, 36.0)] + NpcFigure.bodies(TIO_SPOTS)

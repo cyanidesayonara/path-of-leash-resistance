@@ -1,0 +1,2 @@
+# She goes round a live event's people
+--headless --path . --script res://tests/test_event_people.gd

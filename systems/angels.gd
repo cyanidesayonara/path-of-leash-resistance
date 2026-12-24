@@ -1288,7 +1288,7 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	if m.has_method("_draw_freedom_benches"):
 		m._draw_freedom_benches(c, r, BENCH_STONE)
 	if m.has_method("_freedom_sign"):
-		m._freedom_sign(c, r, m.gate_text, I18n.t("w_the_university_courtyard_off_leash"))
+		m._freedom_sign(c, r, I18n.t("w_the_university_courtyard_off_leash"))
 
 
 static func surface(m: Node2D, p: Vector2) -> int:
@@ -1332,4 +1332,7 @@ static func stands(m: Node2D) -> Array:
 		out.append(Vector3(336.0, cy, 8.0))
 		out.append(Vector3(944.0, cy, 8.0))
 		cy += 64.0
+	# the skaters hanging out: standing, or sat on the ledges
+	for h: Vector3 in HANGERS:
+		out.append(Vector3(h.x, h.y, 9.0))
 	return out

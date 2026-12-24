@@ -208,7 +208,7 @@ static func _draw_pipica(m: Node2D, c: Object) -> void:
 	b.circle(bn, 7.5, Color(0.16, 0.17, 0.18))
 	b.flush(c)
 	m._draw_freedom_benches(c, r, Color(0.42, 0.30, 0.20))
-	m._freedom_sign(c, r, m.gate_text, I18n.t("w_the_off_leash_dog_park"))
+	m._freedom_sign(c, r, I18n.t("w_the_off_leash_dog_park"))
 
 
 # Outside the pipicà's east and west fences: a clipped privet hedge on the

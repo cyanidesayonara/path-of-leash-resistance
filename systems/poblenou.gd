@@ -33,10 +33,8 @@ const HOOKS := [
 	"night_lights",
 	"surface",
 	"tick",
-	"tree_kind",
-]
+	"tree_kind", "stands"]
 
-const SOFT_WEAR := true
 
 const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -708,7 +706,7 @@ static func draw_live(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 		if sy < vt - 30.0 or sy > vb + 30.0:
 			continue
 		var sx := CX - 42.0 if k % 2 == 0 else CX + 42.0
-		NpcFigure.person(wc, Vector2(sx + sin(t * 0.7 + float(k)) * 8.0, sy), Vector2(0.0, dir), 6200 + k, t * 5.6 + float(k), {})
+		NpcFigure.person(wc, NpcFigure.give_way(m, Vector2(sx + sin(t * 0.7 + float(k)) * 8.0, sy), 6200 + k), Vector2(0.0, dir), 6200 + k, t * 5.6 + float(k), {})
 	wc.lod = keep_lod
 
 
@@ -748,7 +746,7 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	if m.has_method("_draw_freedom_benches"):
 		m._draw_freedom_benches(c, r, WOOD)
 	if m.has_method("_freedom_sign"):
-		m._freedom_sign(c, r, m.gate_text, I18n.t("w_poblenou_freedom"))
+		m._freedom_sign(c, r, I18n.t("w_poblenou_freedom"))
 
 
 # --- after dark ---------------------------------------------------------------
@@ -763,3 +761,8 @@ static func night_lights(m: Node2D) -> Array[Vector3]:
 
 static func night_fronts(m: Node2D) -> Array[Dictionary]:
 	return NightFronts.along_edges(m, START, GATE, 220.0, 0.0, 6100)
+
+
+# the waiters at their terraces
+static func stands(_m: Node2D) -> Array:
+	return NpcFigure.bodies(WAITER_SPOTS)

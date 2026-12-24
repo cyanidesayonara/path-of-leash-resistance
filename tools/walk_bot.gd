@@ -24,8 +24,11 @@ extends SceneTree
 # Each walk also lists the goals it ticked (when, where, and the last things
 # said, to see whether a deed was behind each) and what stood on screen longest
 # without a change ("lingered": the banner, a bubble, the good-spot arrows).
+# --beat-boss settles a statue boss after BOSS_S of the fight, which the bot is
+# too simple to win, so the rest of a boss walk is played too.
 # --clip adds what moved through something solid (tools/clip_watch.gd).
 
+const BOSS_S := 12.0
 const LINGER := 14.0             # one text up this long, or longer, is listed
 const OUT_CAP := 160.0          # seconds to reach the gate before giving up
 const FREE_S := 10.0            # off the leash, before heading home
@@ -47,10 +50,35 @@ var game: Node
 var out_dir := ""
 var held: Array[String] = []
 var route := ""
+var beat_boss := "--beat-boss" in OS.get_cmdline_user_args()
+var boss_t := 0.0
 
 
 func _initialize() -> void:
 	call_deferred("_run")
+
+
+func _settle_boss(dt: float) -> void:
+	for b: RefCounted in [m.mamut, m.drac, m.lleona, m.boss_gat, m.lleons]:
+		if b == null:
+			continue
+		# the port's pair are out of the fight once they sit, and wait there
+		# for a boop on each nose
+		if not b.in_fight() and not (b == m.lleons and b.state == b.State.SAT):
+			continue
+		boss_t += dt
+		if boss_t < BOSS_S:
+			return
+		boss_t = BOSS_S - 3.0
+		var states: Dictionary = b.get_script().get_script_constant_map()["State"]
+		# through his own ending: up on the plinth, wound, sat down
+		if b.state == states["WRAPPED"]:
+			continue
+		if b.state in [states.get("SAT"), states.get("SLIDE"), states.get("TOPPLED")]:
+			b.transition_to(states.get("CONTENT", states.get("PURR")))
+			continue
+		var stand: int = states.get("STAND", states.get("ROAR"))
+		b.transition_to(states["WRAPPED"] if b.state == stand else stand)
 
 
 func _press(acts: Array) -> void:
@@ -239,6 +267,8 @@ func _play(lv: String) -> Dictionary:
 		if (ph == "out" and leg_t > OUT_CAP + extra) or (ph == "home" and leg_t > HOME_CAP + extra) or (ph == "freedom" and leg_t > FREE_S + 50.0 + extra) or t > OUT_CAP + HOME_CAP + 60.0 + extra * 2.0:
 			r["result"] = "timeout in " + ph
 			break
+		if beat_boss:
+			_settle_boss(dt)
 		var dog: Vector2 = m.dog.global_position
 		var acts: Array = []
 		var target: Vector2

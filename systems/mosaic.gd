@@ -522,8 +522,7 @@ const HILL_SCRUB := Color(0.40, 0.40, 0.26)
 static func draw_clearing(m: Node2D, c: Object, r: Rect2) -> void:
 	var b := ShapeBatch.new()
 	b.rect(r, HILL_EARTH)
-	b.circle(r.get_center(), 190.0, Color(0.80, 0.70, 0.52, 0.5))       # worn pale
-	b.circle(r.get_center() + Vector2(-60, 40), 120.0, Color(0.82, 0.73, 0.55, 0.4))
+	b.glow(r.get_center(), 250.0, Color(0.82, 0.72, 0.54, 0.6), 0.3)   # worn pale
 	_gate_ground(m, b)
 	# its sides thin into the garden's scrub on a ragged line, not a ruled one
 	for sd: float in [-1.0, 1.0]:
@@ -561,7 +560,7 @@ static func draw_clearing(m: Node2D, c: Object, r: Rect2) -> void:
 		y += 38.0
 	b.flush(c)
 	m._draw_freedom_benches(c, r, Color(0.42, 0.33, 0.22))
-	m._freedom_sign(c, r, m.gate_text, I18n.t("w_the_hilltop_off_leash"))
+	m._freedom_sign(c, r, I18n.t("w_the_hilltop_off_leash"))
 
 
 static func _hash(x: float) -> float:

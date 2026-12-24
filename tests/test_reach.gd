@@ -18,6 +18,7 @@ const HUMAN_R := 15.0
 const TIGHT := 40.0      # a gap narrower than this, and they catch in it
 const SHUT := 14.0       # ...unless it is plainly no gap at all
 
+var _seed := 0
 var checks := 0
 var fails := 0
 
@@ -41,6 +42,8 @@ func _run() -> void:
 			share = [int(a.substr(8).get_slice("/", 0)), int(a.substr(8).get_slice("/", 1))]
 		elif a.begins_with("--walk="):
 			only = a.substr(7)
+		elif a.begins_with("--seed="):
+			_seed = int(a.substr(7))
 	var game: Node = root.get_node("Game")
 	game.persist = false
 	root.get_node("Sfx").muted = true
@@ -49,6 +52,9 @@ func _run() -> void:
 		i += 1
 		if id == "tutorial" or (only != "" and id != only) or i % int(share[1]) != int(share[0]) % int(share[1]):
 			continue
+		# the same walks every run; --seed=N lays them out another way (main
+		# takes that flag too, and then N alone decides)
+		seed(hash(id) + _seed)
 		game.level_id = id
 		var m: Node2D = load("res://main.tscn").instantiate()
 		root.add_child(m)
@@ -117,6 +123,8 @@ func _walk(id: String, m: Node2D) -> void:
 			continue
 		_check(_near(seen, t[1], t[2]), "%s: she can get to %s at %s" % [id, t[0], (t[1] as Vector2).round()])
 	_gaps(id, m)
+	_yard(id, m)
+	_all_known(id, m)
 	for st: Variant in m.walk_stands():
 		var c: Vector2 = (st as Rect2).get_center() if st is Rect2 else Vector2(st.x, st.y)
 		var pq := PhysicsPointQueryParameters2D.new()
@@ -137,6 +145,79 @@ func _near(seen: Dictionary, p: Vector2, reach: float) -> bool:
 				return true
 	return false
 
+
+
+# everybody who moves by hand steers by Solids: every body on the walk is in it
+# (one inside another node was not, and people walked through it), and the
+# strollers' way round what is solid ends up clear of it
+func _all_known(id: String, m: Node2D) -> void:
+	var solids: GDScript = load("res://systems/solids.gd")
+	var npc: GDScript = load("res://entities/npc_figure.gd")
+	for b: StaticBody2D in m.find_children("*", "StaticBody2D", true, false):
+		if b.collision_layer & 1 == 0:
+			continue
+		for cs: Node in b.get_children():
+			if not (cs is CollisionShape2D) or cs.disabled or not (cs.shape is RectangleShape2D or cs.shape is CircleShape2D):
+				continue
+			var xf: Transform2D = cs.global_transform
+			if cs.shape is RectangleShape2D and absf(sin(xf.get_rotation() * 2.0)) > 0.01:
+				continue
+			var r: Rect2 = xf * cs.shape.get_rect()
+			var known := false
+			for s: Rect2 in solids.near(m, r.get_center().y):
+				known = known or s.position.distance_to(r.position) < 1.5
+			_check(known, "%s: the walkers know of the solid at %s" % [id, r])
+			var c := r.get_center()
+			# out on the walk, where strollers have their lines
+			var e: Vector2 = m.walk_edges(c.y)
+			if known and maxf(r.size.x, r.size.y) < 60.0 and c.y > float(m.GATE_Y) and c.x > e.x + 60.0 and c.x < e.y - 60.0:
+				var x: float = c.x + npc.aside(m, c)
+				for s: Rect2 in solids.near(m, c.y):
+					_check(not s.grow(6.0).has_point(Vector2(x, c.y)), "%s: a stroller gets round %s clear of %s" % [id, r, s])
+
+
+# what stands past the gate has its own room: no prop, bench or tree in the
+# water, in another, or in what the walk's own drawing stands there
+func _yard(id: String, m: Node2D) -> void:
+	var LB: GDScript = load("res://world/level_build.gd")
+	var water: int = load("res://world/surfaces.gd").S.WATER
+	var stood: Array[Rect2] = []
+	for st: Variant in m.walk_stands():
+		stood.append(st if st is Rect2 else Rect2(st.x - st.z, st.y - st.z, st.z * 2.0, st.z * 2.0))
+	var laid: Array[Rect2] = m.laid_in_yard()
+	# her way home: straight down past your human's bench to the gate. The
+	# bench once stopped her there, a step short of the leash
+	var q := PhysicsShapeQueryParameters2D.new()
+	var lane := RectangleShape2D.new()
+	lane.size = Vector2(16.0, 160.0)
+	q.shape = lane
+	q.transform = Transform2D(0.0, Vector2(m.gate_bench.x, m.gate_bench.y + 30.0))
+	q.collision_mask = 1 | 8
+	q.exclude = [m.dog.get_rid(), m.human.get_rid()]
+	for hit: Dictionary in m.get_world_2d().direct_space_state.intersect_shape(q):
+		_check(hit.collider == m.gate_body, "%s: nothing in her way home at the gate (%s)" % [id, hit.collider.global_position])
+	var at: Array = []
+	for pp: Dictionary in m.park_props:
+		if (pp.pos as Vector2).y < float(m.GATE_Y):
+			at.append([String(pp.kind), pp.pos, 34.0])
+	for b: Vector2 in LB.yard_benches(m):
+		at.append(["bench", b, 24.0])
+	for i in range(at.size()):
+		var p: Vector2 = at[i][1]
+		var why := "in the water" if int(m.surface_at(p)) == water else ""
+		for r: Rect2 in stood:
+			if r.grow(10.0).has_point(p):
+				why = "in what stands at %s" % r
+		for j in range(i):
+			if p.distance_to(at[j][1]) < 24.0:
+				why = "on the %s at %s" % [at[j][0], at[j][1]]
+		for t: Vector2 in m.trees:
+			if t.distance_to(p) < float(at[i][2]):
+				why = "in the tree at %s" % t
+		_check(why == "", "%s: the %s past the gate at %s is %s" % [id, at[i][0], p, why])
+	for t: Vector2 in m.trees:
+		for r: Rect2 in laid:
+			_check(not r.has_point(t), "%s: no tree on what is laid at %s (%s)" % [id, r, t])
 
 
 func _gaps(id: String, m: Node2D) -> void:

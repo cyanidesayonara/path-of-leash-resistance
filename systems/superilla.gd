@@ -990,7 +990,7 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	if m.has_method("_draw_freedom_benches"):
 		m._draw_freedom_benches(c, r, BENCH_WOOD)
 	if m.has_method("_freedom_sign"):
-		m._freedom_sign(c, r, m.gate_text, I18n.t("w_the_old_steam_mill_courtyard_off"))
+		m._freedom_sign(c, r, I18n.t("w_the_old_steam_mill_courtyard_off"))
 
 
 static func surface(m: Node2D, p: Vector2) -> int:

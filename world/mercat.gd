@@ -13,7 +13,6 @@ const HOOKS := [
 	"draw_column", "draw_edge_layer", "draw_freedom_beyond", "draw_live",
 	"draw_over_walkway", "draw_overhead", "draw_stall", "draw_threshold", "draw_van", "draw_yard", "surface",
 ]
-const SOFT_WEAR := true
 
 
 const Parked := preload("res://entities/parked.gd")

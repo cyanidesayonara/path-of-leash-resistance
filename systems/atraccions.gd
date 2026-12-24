@@ -24,7 +24,6 @@ const Things := preload("res://entities/things.gd")
 const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain",
 	"draw_freedom_ground", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp",
 	"name_place", "night_fronts", "night_lights", "on_bark", "stands", "surface", "tick", "tree_kind"]
-const SOFT_WEAR := true
 
 # the overhead culls to the camera and runs the trains: redrawn at 30 fps
 const OVERHEAD_FOLLOWS_CAMERA := true
@@ -213,7 +212,7 @@ const JUNGLE_TREES: Array[Vector2] = [
 const CHURRO := Vector2(780.0, -720.0)
 const ICECREAM := Vector2(500.0, -1820.0)
 const BALLOON_SPOTS: Array[Vector2] = [
-	Vector2(560.0, -340.0), Vector2(720.0, -1480.0), Vector2(580.0, -3180.0),
+	Vector2(440.0, -470.0), Vector2(720.0, -1480.0), Vector2(580.0, -3180.0),
 ]
 const CAROUSEL := Vector2(PATH_L + 110.0, -3600.0)
 const CAROUSEL_R := 56.0
@@ -2264,11 +2263,8 @@ static func _draw_picnic(wc: ShapeBatch, lo: float, hi: float) -> void:
 				g + Vector2(-22.0 + float(i) * 22.0, 0.0) + Vector2(8.0, 0.0), 3.4, Color(0.80, 0.52, 0.22))
 	# families on blankets, a parasol over one, a cool box
 	if Outdoors.theme_park(Game.weather, Game.hour) or Outdoors.picnics(Game.weather, Game.hour):
-		var blankets: Array[Vector2] = [
-			Vector2(460.0, -4640.0), Vector2(830.0, -4760.0), Vector2(560.0, -4900.0), Vector2(840.0, -4470.0),
-		]
-		for i in range(blankets.size()):
-			var bp: Vector2 = blankets[i]
+		for i in range(BLANKETS.size()):
+			var bp: Vector2 = BLANKETS[i]
 			if bp.y < lo - 40.0 or bp.y > hi + 40.0:
 				continue
 			var col: Color = [Color(0.86, 0.28, 0.32), Color(0.20, 0.45, 0.70), SAFFRON, TURQ][i]
@@ -2334,25 +2330,32 @@ static func _draw_queues(m: Node2D, wc: ShapeBatch, lo: float, hi: float) -> voi
 				wc.line(mid, z, rope, 2.0)
 		if not Outdoors.theme_park(Game.weather, Game.hour):
 			continue
-		var lanes: Array = mz[1]
-		var total: int = mz[2]
-		var hat: String = mz[3]
-		var placed := 0
-		for li in range(lanes.size()):
-			var tail: Vector2 = lanes[li][0]
-			var head: Vector2 = lanes[li][1]
-			var len := tail.distance_to(head)
-			var dir := (head - tail).normalized()
-			var t := 8.0 + _hk(float(mi * 10 + li), 1.0) * 14.0
-			while t < len - 6.0 and placed < total:
-				var k := float(mi * 100 + placed) + 0.5
-				var p := tail + dir * t + dir.orthogonal() * (_hk(k, 8.0) - 0.5) * 8.0
-				if p.y > lo - 20.0 and p.y < hi + 20.0:
-					var kid := _hk(k, 9.0) < 0.25
-					var wear := hat if _hk(k, 10.0) < 0.55 else ("cap" if _hk(k, 11.0) < 0.3 else "")
-					_person(wc, p, k, 0.72 if kid else 1.0, dir, wear)
-				placed += 1
-				t += 18.0 + _hk(k, 12.0) * 12.0
+		for q: Array in _queuers(mi):
+			var p: Vector2 = q[0]
+			if p.y > lo - 20.0 and p.y < hi + 20.0:
+				var k: float = q[2]
+				var kid := _hk(k, 9.0) < 0.25
+				var hat: String = mz[3]
+				var wear := hat if _hk(k, 10.0) < 0.55 else ("cap" if _hk(k, 11.0) < 0.3 else "")
+				_person(wc, p, k, 0.72 if kid else 1.0, q[1], wear)
+
+
+# who stands in maze `mi`'s lanes: [where, facing, which]
+static func _queuers(mi: int) -> Array:
+	var out: Array = []
+	var lanes: Array = MAZES[mi][1]
+	var total: int = MAZES[mi][2]
+	for li in range(lanes.size()):
+		var tail: Vector2 = lanes[li][0]
+		var head: Vector2 = lanes[li][1]
+		var len := tail.distance_to(head)
+		var dir := (head - tail).normalized()
+		var t := 8.0 + _hk(float(mi * 10 + li), 1.0) * 14.0
+		while t < len - 6.0 and out.size() < total:
+			var k := float(mi * 100 + out.size()) + 0.5
+			out.append([tail + dir * t + dir.orthogonal() * (_hk(k, 8.0) - 0.5) * 8.0, dir, k])
+			t += 18.0 + _hk(k, 12.0) * 12.0
+	return out
 
 
 static func _draw_carts(wc: ShapeBatch, lo: float, hi: float) -> void:
@@ -2379,17 +2382,24 @@ static func _draw_carts(wc: ShapeBatch, lo: float, hi: float) -> void:
 		_cone(wc, ICECREAM + Vector2(-8.0, -6.0), 26.0, TURQ, Color(0.98, 0.96, 0.90), 10, 0.1)
 
 
+# the picnics on the lawn past the gate
+const BLANKETS: Array[Vector2] = [
+	Vector2(460.0, -4640.0), Vector2(830.0, -4760.0), Vector2(560.0, -4900.0), Vector2(840.0, -4470.0),
+]
+
+const FAMILIES: Array[Vector2] = [
+	Vector2(600.0, -880.0), Vector2(700.0, -1320.0), Vector2(580.0, -1980.0),
+	Vector2(690.0, -2780.0), Vector2(610.0, -3380.0), Vector2(720.0, -3880.0),
+	Vector2(560.0, -160.0), Vector2(780.0, -560.0), Vector2(520.0, -2350.0),
+]
+
+
 static func _draw_crowd(wc: ShapeBatch, lo: float, hi: float) -> void:
 	if not Outdoors.theme_park(Game.weather, Game.hour):
 		return
 	# families out for the day: a grown-up or two and their kids, strolling
-	var spots: Array[Vector2] = [
-		Vector2(600.0, -880.0), Vector2(700.0, -1320.0), Vector2(580.0, -1980.0),
-		Vector2(690.0, -2780.0), Vector2(610.0, -3380.0), Vector2(720.0, -3880.0),
-		Vector2(560.0, -160.0), Vector2(780.0, -560.0), Vector2(520.0, -2350.0),
-	]
-	for i in range(spots.size()):
-		var p: Vector2 = spots[i]
+	for i in range(FAMILIES.size()):
+		var p: Vector2 = FAMILIES[i]
 		if p.y < lo - 40.0 or p.y > hi + 40.0:
 			continue
 		var face := Vector2.UP if i % 3 != 1 else Vector2.DOWN
@@ -3450,7 +3460,7 @@ static func draw_freedom_ground(m: Node2D, c: Object) -> void:
 	if m.has_method("_draw_freedom_benches"):
 		m._draw_freedom_benches(c, r, WOOD)
 	if m.has_method("_freedom_sign"):
-		m._freedom_sign(c, r, m.gate_text, I18n.t("w_the_picnic_lawn_off_leash"))
+		m._freedom_sign(c, r, I18n.t("w_the_picnic_lawn_off_leash"))
 
 
 static func draw_bollard(m: Node2D, wc: ShapeBatch, h) -> void:
@@ -3474,4 +3484,19 @@ static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
 static func stands(_m: Node2D) -> Array:
 	var out: Array = [PICNIC_TABLES[2].grow_individual(6.0, 14.0, 6.0, 14.0), PICNIC_TABLES[3].grow_individual(6.0, 14.0, 6.0, 14.0)]
 	out.append_array(turnstile_cabinets())
+	# the visitors: a queue in every maze, families, balloon sellers, picnics
+	if Outdoors.theme_park(Game.weather, Game.hour):
+		out.append_array(NpcFigure.bodies(BALLOON_SPOTS))
+		for mi in range(MAZES.size()):
+			var at: Array = []
+			for q: Array in _queuers(mi):
+				at.append(q[0])
+			if not at.is_empty():
+				out.append(NpcFigure.group(at))
+		for i in range(FAMILIES.size()):
+			var f: Vector2 = FAMILIES[i]
+			out.append(NpcFigure.group([f, f + Vector2(16.0, 8.0), f + Vector2(-18.0, 4.0)] if i % 2 == 0 else [f, f + Vector2(16.0, 8.0)]))
+	if Outdoors.theme_park(Game.weather, Game.hour) or Outdoors.picnics(Game.weather, Game.hour):
+		for b: Vector2 in BLANKETS:
+			out.append(NpcFigure.group([b + Vector2(-14.0, -2.0), b + Vector2(14.0, 6.0)]))
 	return out

@@ -83,7 +83,6 @@ func _run() -> void:
 	_check(m.surface_at(mid) == G, "the middle of the clearing is lawn (%s)" % mid)
 	_check(m.surface_at(Vector2(m.walk_cx, m.GATE_Y - 120.0)) == G, "and so is the way in from the gate")
 	_check(m.surface_at(Vector2(m.walk_cx, -3100.0)) != G, "the trail itself is not")
-	_check(m.soft_wear, "the clearing's trodden earth is soft at the edge")
 	m.queue_free()
 	await process_frame
 	print("\n%d checks, %d failures" % [checks, failures.size()])

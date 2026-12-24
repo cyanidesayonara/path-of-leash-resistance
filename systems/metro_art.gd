@@ -1124,7 +1124,6 @@ static func _bars(wc: ShapeBatch, st) -> void:
 # per-frame loops allocate nothing
 const ENDS: Array[int] = [1, -1]
 const SIDES: Array[float] = [-1.0, 1.0]
-const SHAKER_AT: Array[Vector2] = [Vector2(430.0, -860.0), Vector2(852.0, -872.0)]
 const SHAKER_KEY: Array[int] = [41, 53]
 static var _canopy := PackedVector2Array()
 
@@ -1254,8 +1253,8 @@ static func _busker(wc: ShapeBatch, t: float) -> void:
 
 # out of the rain: two people at the foot of the stairs shaking out their umbrellas
 static func _shakers(wc: ShapeBatch, t: float) -> void:
-	for si in range(SHAKER_AT.size()):
-		var p: Vector2 = SHAKER_AT[si]
+	for si in range(M.SHAKER_AT.size()):
+		var p: Vector2 = M.SHAKER_AT[si]
 		var k: int = SHAKER_KEY[si]
 		var face := Vector2.RIGHT if p.x < M.CX else Vector2.LEFT
 		NpcFigure.person(wc, p, face, k, -1.0, {"arms": NpcFigure.Arms.READY})

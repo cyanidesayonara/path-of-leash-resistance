@@ -34,10 +34,8 @@ const HOOKS := [
 	"on_bark",
 	"surface",
 	"tick",
-	"tree_kind",
-]
+	"tree_kind", "stands"]
 
-const SOFT_WEAR := true
 
 const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -646,7 +644,7 @@ static func draw_live(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 		if sy < vt - 30.0 or sy > vb + 30.0:
 			continue
 		var sx := CX + (-72.0 if k % 2 == 0 else 72.0)
-		NpcFigure.person(wc, Vector2(sx, sy), Vector2(0.0, dir), 7200 + k, t * 5.8 + float(k), {})
+		NpcFigure.person(wc, NpcFigure.give_way(m, Vector2(sx, sy), 7200 + k), Vector2(0.0, dir), 7200 + k, t * 5.8 + float(k), {})
 	wc.lod = keep_lod
 
 
@@ -684,3 +682,8 @@ static func night_lights(m: Node2D) -> Array[Vector3]:
 
 static func night_fronts(m: Node2D) -> Array[Dictionary]:
 	return NightFronts.along_edges(m, START, GATE, 220.0, 0.0, 7100)
+
+
+# the mural painters at their walls
+static func stands(_m: Node2D) -> Array:
+	return NpcFigure.bodies(ARTIST_SPOTS)

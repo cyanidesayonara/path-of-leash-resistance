@@ -21,9 +21,11 @@ static func _refresh(m: Node) -> void:
 	if m.get_instance_id() != _owner_id:
 		_owner_id = m.get_instance_id()
 		_dirty = true
-		if not m.child_entered_tree.is_connected(_on_child):
-			m.child_entered_tree.connect(_on_child)
-			m.child_exiting_tree.connect(_on_child)
+		# anywhere under main, not only its own children: a body inside another
+		# node was missed, one on every walk, and people walked through it
+		if not m.get_tree().node_added.is_connected(_on_node):
+			m.get_tree().node_added.connect(_on_node)
+			m.get_tree().node_removed.connect(_on_node)
 	if not _dirty:
 		return
 	_dirty = false
@@ -46,7 +48,7 @@ static func _refresh(m: Node) -> void:
 				_bands[k].append(e)
 
 
-static func _on_child(n: Node) -> void:
+static func _on_node(n: Node) -> void:
 	if n is StaticBody2D:
 		_dirty = true
 

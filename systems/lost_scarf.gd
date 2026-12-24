@@ -83,8 +83,12 @@ func waiting() -> bool:
 	return _said
 
 
+func draws_them() -> bool:
+	return state != St.MISSED and state != St.BACK
+
+
 func draw(wc: ShapeBatch, vt: float, vb: float) -> void:
-	if state == St.MISSED or state == St.BACK:
+	if not draws_them():
 		return
 	if at.y < vt - 80.0 or at.y > vb + 120.0:
 		return

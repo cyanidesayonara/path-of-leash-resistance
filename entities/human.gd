@@ -107,6 +107,8 @@ var state: HState = HState.WALK
 var state_t := 0.0
 var event_timer := 4.0
 var telegraph_t := 0.0
+const SAID_S := 3.5   # how long a line stays up while they walk on
+var said_t := 0.0
 var pending_event: HState = HState.STOPPED
 # a dash is decided as it is telegraphed, so the ground can show where to:
 # the offset from where they stand (or the bench) it bolts for
@@ -403,6 +405,12 @@ func tick(delta: float) -> void:
 			round_way.clear()
 	whirl_flung_t = maxf(0.0, whirl_flung_t - delta)
 	state_t -= delta
+	# a line said while they simply walk on is over in a few seconds ("Forget
+	# it." stayed up through the whole of a boss)
+	if state == HState.WALK and telegraph_t <= 0.0:
+		said_t += delta
+		if said_t > SAID_S:
+			bubble.visible = false
 	slump_t = maxf(0.0, slump_t - delta)
 	# parked at the off-leash area: shuffle to the bench, then play
 	# fetch - throwing the ball out for the dog to bring back
@@ -1481,6 +1489,7 @@ func _show_bubble(text: String, dog_news: String = "") -> void:
 	# game - so anything that changes what she can get away with was landing
 	# out in the corner of the eye and going unread. dog_news is the same
 	# moment said again next to her, in her voice.
+	said_t = 0.0
 	bubble.text = I18n.of_english(text)
 	bubble.reset_size()
 	bubble.position.x = -bubble.size.x * 0.5

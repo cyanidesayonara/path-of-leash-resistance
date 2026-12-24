@@ -94,8 +94,7 @@ path-of-leash-resistance/
 A walk module declares what main asks of it in its own file, never in a
 shared list, so walks polished side by side touch different files: the hooks
 it answers (`const HOOKS := [...]`, held to its functions by
-`tests/test_walk_hooks.gd`) and a soft worn patch past its gate
-(`const SOFT_WEAR := true`, read into `main.soft_wear`).
+`tests/test_walk_hooks.gd`).
 
 The split-out modules (`systems/goals.gd`, `hud/hud_build.gd`,
 `world/level_build.gd`, ...) are static functions over main's state: the

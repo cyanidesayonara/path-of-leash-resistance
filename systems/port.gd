@@ -816,7 +816,7 @@ static func draw_freedom(m: Node2D, ci: Object) -> void:
 	c.glow(lh, 90.0, Color(0.50, 1.0, 0.68, 0.22))
 	c.flush(ci)
 	m._draw_freedom_benches(ci, r, Color(0.36, 0.30, 0.24))
-	m._freedom_sign(ci, r, m.gate_text, I18n.t("w_the_lighthouse_square_off_leash"))
+	m._freedom_sign(ci, r, I18n.t("w_the_lighthouse_square_off_leash"))
 
 
 # main.surface_at, through walk_mod: the ground here, or -1 for main's own

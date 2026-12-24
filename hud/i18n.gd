@@ -2658,7 +2658,7 @@ const T := {
 	"w_tray_dodged_clean": {"en": "Tray dodged clean!", "ca": "Safata esquivada net!", "es": "¡Bandeja esquivada limpio!"},
 	"w_farton_snatch_2": {"en": "farton! +2", "ca": "fartó! +2", "es": "¡fartón! +2"},
 	"w_sweet_farton": {"en": "sweet farton!", "ca": "fartó dolç!", "es": "¡fartón dulce!"},
-	"w_poblenou_freedom": {"en": "Plaça del Poblenou, off leash", "ca": "Plaça del Poblenou, sense corretja", "es": "Plaça del Poblenou, sin correa"},
+	"w_poblenou_freedom": {"en": "The square at the end of the Rambla, off leash", "ca": "La plaça del final de la Rambla, sense corretja", "es": "La plaza al final de la Rambla, sin correa"},
 	# --- the walks: systems/xemeneies.gd --------------------------------------------------
 	"w_mural_sniff_2": {"en": "mural! +2", "ca": "mural! +2", "es": "¡mural! +2"},
 	"w_tss_taka": {"en": "Tss-taka-taka!", "ca": "Tss-taca-taca!", "es": "¡Tss-taca-taca!"},
@@ -2679,7 +2679,7 @@ const T := {
 	"w_tio_dodged_clean": {"en": "Torró drop dodged!", "ca": "Pluja de torró esquivada!", "es": "¡Lluvia de turrón esquivada!"},
 	"w_torro_snatch_2": {"en": "torró! +2", "ca": "torró! +2", "es": "¡turrón! +2"},
 	"w_sweet_torro": {"en": "almond torró!", "ca": "torró d'ametlla!", "es": "¡turrón de almendra!"},
-	"w_llucia_freedom": {"en": "Plaça de la Catedral, off leash", "ca": "Plaça de la Catedral, sense corretja", "es": "Plaça de la Catedral, sin correa"},
+	"w_llucia_freedom": {"en": "The cathedral square, off leash", "ca": "La plaça de la catedral, sense corretja", "es": "La plaza de la catedral, sin correa"},
 	# --- the walks: systems/santacoloma.gd ------------------------------------------------
 	"w_fondo_spice_1": {"en": "spice stall! +1", "ca": "parada d'espècies! +1", "es": "¡puesto de especias! +1"},
 	"w_capicua": {"en": "Capicua!", "ca": "Capicua!", "es": "¡Capicúa!"},

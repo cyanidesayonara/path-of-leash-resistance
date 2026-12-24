@@ -126,6 +126,10 @@ const WORKSHOPS: Array[Dictionary] = [
 	},
 ]
 const WORKSHOP_SNIFF_R := 74.0
+# the furnace and its bench, the wheel and its plates, the cobbler's bench
+const CRAFTS: Array[Rect2] = [
+	Rect2(394.0, -1104.0, 50.0, 46.0), Rect2(914.0, -2273.0, 44.0, 36.0), Rect2(420.0, -3530.0, 32.0, 42.0),
+]
 
 # 4. Aragonese Mudejar brick tower with pointed roof (far landmark)
 const TOWER_POS := Vector2(822.0, -4640.0)
@@ -232,13 +236,13 @@ static func build(m: Node2D) -> Array:
 	var hyd_list: Array[Vector2] = [
 		Vector2(445.0, -120.0),
 		Vector2(710.0, -880.0),
-		Vector2(436.0, -1080.0),
+		Vector2(444.0, -1026.0),
 		Vector2(555.0, -1380.0),
 		Vector2(325.0, -2260.0),
-		Vector2(920.0, -2255.0),
+		Vector2(900.0, -2205.0),
 		Vector2(955.0, -2520.0),
 		Vector2(735.0, -3220.0),
-		Vector2(450.0, -3520.0),
+		Vector2(456.0, -3466.0),
 		Vector2(505.0, -3840.0),
 		Vector2(445.0, -4420.0),
 	]
@@ -1123,7 +1127,6 @@ static func _draw_crenellated_gate_tower(b: ShapeBatch, center: Vector2) -> void
 	b.circle(center, 5.0, Color(0.24, 0.20, 0.16))
 
 
-
 # --- custom furniture hooks (cached in main's furniture pass) ----------------
 
 # piers, columns and a wayside cross: nothing here grows
@@ -1431,7 +1434,7 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	if m.has_method("_draw_freedom_benches"):
 		m._draw_freedom_benches(c, r, Color(0.48, 0.32, 0.20))
 	if m.has_method("_freedom_sign"):
-		m._freedom_sign(c, r, m.gate_text, I18n.t("w_the_olive_terrace_on_the_old"))
+		m._freedom_sign(c, r, I18n.t("w_the_olive_terrace_on_the_old"))
 
 
 # The street after dark (world/night_fronts.gd): this walk draws its own
@@ -1446,6 +1449,9 @@ static func stands(m: Node2D) -> Array:
 	var out: Array = []
 	for p: Vector2 in _olives(m._freedom_rect()):
 		out.append(Vector3(p.x, p.y, 9.0))
+	out.append_array(CRAFTS)
+	# the guide in the Plaza Mayor and her party
+	out.append(NpcFigure.group([GUIDE_POS] + TOURIST_SPOTS))
 	return out
 
 

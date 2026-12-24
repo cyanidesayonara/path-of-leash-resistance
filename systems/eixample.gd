@@ -789,7 +789,7 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	if m.has_method("_draw_freedom_benches"):
 		m._draw_freedom_benches(c, r, BENCH_WOOD)
 	if m.has_method("_freedom_sign"):
-		m._freedom_sign(c, r, m.gate_text, I18n.t("w_the_garden_inside_the_block_off"))
+		m._freedom_sign(c, r, I18n.t("w_the_garden_inside_the_block_off"))
 
 
 # Where the street's last blocks meet the garden: the left block shows the

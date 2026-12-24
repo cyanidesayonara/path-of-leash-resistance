@@ -19,7 +19,7 @@ extends RefCounted
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
 const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer",
-	"draw_freedom", "draw_grove", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp",
+	"draw_freedom", "draw_grove", "draw_live", "laid_in_yard", "draw_overhead", "draw_snack", "idle_status", "is_lamp",
 	"night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind"]
 
 
@@ -1096,17 +1096,25 @@ static func _draw_stalls(wc: ShapeBatch, lo: float, hi: float) -> void:
 		var face := 1.0 if r.get_center().x < CX else -1.0
 		_stall(wc, r, face, i, true)
 		# a browser or two at the front, looking at the goods
-		var fill := Outdoors.flea_browsers(Game.weather, Game.hour)
 		for j in range(2):
-			var hk := _h(i * 17 + j * 3 + 1)
-			if hk < fill * (0.85 if j == 0 else 0.45):
-				var front_x := r.end.x if face > 0.0 else r.position.x
-				var p := Vector2(front_x + face * (18.0 + _h(i + j * 7) * 16.0), r.position.y + 12.0 + hk * (r.size.y - 18.0))
+			var p := _browser_at(i, j)
+			if p != Vector2.INF:
 				var look := Vector2(-face, (_h(i * 3 + j) - 0.5) * 0.8)
 				var o := {}
 				if _h(i * 5 + j) < 0.4:
 					o["arms"] = NpcFigure.Arms.READY
 				_person(wc, p, look, 6100 + i * 5 + j, -1.0, o)
+
+
+# where stall `i`'s browser `j` stands, or INF for nobody
+static func _browser_at(i: int, j: int) -> Vector2:
+	var r: Rect2 = STALL_SOLIDS[i]
+	var face := 1.0 if r.get_center().x < CX else -1.0
+	var hk := _h(i * 17 + j * 3 + 1)
+	if hk >= Outdoors.flea_browsers(Game.weather, Game.hour) * (0.85 if j == 0 else 0.45):
+		return Vector2.INF
+	return Vector2((r.end.x if face > 0.0 else r.position.x) + face * (18.0 + _h(i + j * 7) * 16.0),
+		r.position.y + 12.0 + hk * (r.size.y - 18.0))
 
 
 # --- a stall ----------------------------------------------------------------------
@@ -1907,7 +1915,7 @@ static func draw_live(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 			continue
 		var x := (PATH_L + 118.0 + _h(i * 9) * 110.0) if side < 0.0 else (PATH_R - 118.0 - _h(i * 9) * 110.0)
 		var fwd := Vector2(0.0, -1.0) if going_up else Vector2(0.0, 1.0)
-		_person(b, Vector2(x, y), fwd, 9100 + i * 7, tsec * speed * 0.45)
+		_person(b, NpcFigure.give_way(m, Vector2(x, y), 9100 + i * 7), fwd, 9100 + i * 7, tsec * speed * 0.45)
 	# auction: the auctioneer's gavel arm going
 	if AUCTION_Y >= vt - 120.0 and AUCTION_Y <= vb + 120.0:
 		var wave := sin(tsec * 6.0) * 5.0
@@ -2150,7 +2158,7 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	if m.has_method("_draw_freedom_benches"):
 		m._draw_freedom_benches(c, r, STALL_WOOD)
 	if m.has_method("_freedom_sign"):
-		m._freedom_sign(c, r, m.gate_text, I18n.t("w_the_encants_square_off_leash"))
+		m._freedom_sign(c, r, I18n.t("w_the_encants_square_off_leash"))
 
 
 static func draw_bollard(m: Node2D, wc: ShapeBatch, h) -> void:
@@ -2214,4 +2222,20 @@ static func stands(m: Node2D) -> Array:
 	var out: Array = [Rect2(r.position.x + 104.0, r.position.y + 22.0, 44.0, 24.0)]
 	for x: float in [280.0, 438.0, 570.0, 902.0]:
 		out.append(Rect2(x, r.position.y + 8.0, 84.0, 42.0))
+	for i in range(STALL_SOLIDS.size()):
+		for j in range(2):
+			var p := _browser_at(i, j)
+			if p != Vector2.INF:
+				out.append(Vector3(p.x, p.y, NpcFigure.BODY_R))
+	# the auction: its rostrum with the auctioneer behind, and the two blocks
+	# of bidders on their folding chairs
+	out.append(Rect2(CX - 24.0, AUCTION_Y - AUCTION_R - 24.0, 48.0, 38.0))
+	for x: float in [PATH_L + 14.0, PATH_R - 100.0]:
+		out.append(Rect2(x, AUCTION_Y - 92.0, 86.0, 185.0))
 	return out
+
+
+# the trencadís rose in the square's floor: no tree on it (LevelBuild.thin_grove)
+static func laid_in_yard(m: Node2D) -> Array[Rect2]:
+	var at: Vector2 = m._freedom_rect().get_center() + Vector2(0.0, -16.0)
+	return [Rect2(at - Vector2(68.0, 68.0), Vector2(136.0, 136.0))]

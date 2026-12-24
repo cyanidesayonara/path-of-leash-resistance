@@ -11,7 +11,7 @@ extends RefCounted
 #
 # No chase, no boss. Campaign sky clear dusk.
 
-const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_grove", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind"]
+const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_grove", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind", "laid_in_yard"]
 # draw_bollard receives the hydrant Dictionary (main._draw_world), not a Vector2
 
 const Woods := preload("res://world/woods.gd")
@@ -1698,7 +1698,7 @@ static func draw_live(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 		_lookers(b, vt, vb)
 		if BALCO_SPOT.y >= vt - 60.0 and BALCO_SPOT.y <= vb + 60.0 and not bool(m.tarragona_balco):
 			b.glow(BALCO_SPOT, BALCO_R * 0.8, Color(1.0, 0.80, 0.44, 0.10 + 0.04 * sin(t_sec * 2.0)))
-	_strollers(b, vt, vb, t_sec)
+	_strollers(m, b, vt, vb, t_sec)
 	# the live casteller practice
 	var cst: Dictionary = m.tarragona_castell
 	var cstate := String(cst.get("state", "idle"))
@@ -1708,7 +1708,7 @@ static func draw_live(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 			var tier := int(cst.get("tier", 0))
 			if tier > 0:
 				_draw_castell(b, CASTELL_CENTER, tier, t_sec, cstate == "crowned")
-		_draw_band(b, CASTELL_CENTER + Vector2(-190.0, 92.0), cstate, t_sec)
+		_draw_band(b, CASTELL_CENTER + BAND_OFF, cstate, t_sec)
 	if not bool(m.prize_taken) and PRIZE.y >= vt - 40.0 and PRIZE.y <= vb + 40.0:
 		# a doorstep, and on it the bowl of olives
 		b.rect(Rect2(PRIZE.x - 18.0 + 3.0, PRIZE.y - 12.0 + 4.0, 36.0, 24.0), Color(0.05, 0.04, 0.10, 0.22))
@@ -1746,16 +1746,30 @@ static func _surf(b: ShapeBatch, lo: float, hi: float, t: float) -> void:
 
 # people at the Balcó's railing looking out to sea; one touches the rail
 static func _lookers(b: ShapeBatch, vt: float, vb: float) -> void:
-	var n := Outdoors.crowd_here(7, 2)
-	for i in range(n):
-		var y := 180.0 - float(i) * 150.0 - _h(float(i), 4.0) * 60.0
-		if y < BALCO_Y1 + 20.0 or y < vt - 40.0 or y > vb + 40.0:
+	for q: Array in _looker_spots():
+		var p: Vector2 = q[0]
+		var i: int = q[1]
+		if p.y < vt - 40.0 or p.y > vb + 40.0:
 			continue
-		var p := Vector2(RAIL_X - 12.0, y)
+		if bool(q[2]):
+			NpcFigure.person(b, p, Vector2(1.0, -0.2), 4301 + i * 7, -1.0, {"arms": NpcFigure.Arms.SIDE})
+			continue
 		var arms := NpcFigure.Arms.READY if i % 3 == 0 else (NpcFigure.Arms.UP if i % 3 == 1 else NpcFigure.Arms.BEHIND)
 		NpcFigure.person(b, p, Vector2(1.0, (_h(float(i), 6.0) - 0.5) * 0.6), 4300 + i * 7, -1.0, {"arms": arms})
+
+
+# [where, which, whether this is their company], the same for the drawing and
+# the ground
+static func _looker_spots() -> Array:
+	var out: Array = []
+	for i in range(Outdoors.crowd_here(7, 2)):
+		var y := 180.0 - float(i) * 150.0 - _h(float(i), 4.0) * 60.0
+		if y < BALCO_Y1 + 20.0:
+			continue
+		out.append([Vector2(RAIL_X - 12.0, y), i, false])
 		if i % 2 == 1:
-			NpcFigure.person(b, p + Vector2(-3.0, 25.0), Vector2(1.0, -0.2), 4301 + i * 7, -1.0, {"arms": NpcFigure.Arms.SIDE})
+			out.append([Vector2(RAIL_X - 15.0, y + 25.0), i, true])
+	return out
 
 
 # Strollers on the promenades, each pacing its own stretch and back: the
@@ -1769,7 +1783,7 @@ const STROLLS := [
 ]
 
 
-static func _strollers(b: ShapeBatch, vt: float, vb: float, t: float) -> void:
+static func _strollers(m: Node2D, b: ShapeBatch, vt: float, vb: float, t: float) -> void:
 	var n := Outdoors.crowd_here(STROLLS.size(), 3)
 	for i in range(n):
 		var s: Array = STROLLS[i]
@@ -1784,7 +1798,7 @@ static func _strollers(b: ShapeBatch, vt: float, vb: float, t: float) -> void:
 		if y < vt - 40.0 or y > vb + 40.0:
 			continue
 		var x: float = s[0] + sin(t * 0.3 + float(key)) * 10.0
-		var p := Vector2(x, y)
+		var p := NpcFigure.give_way(m, Vector2(x, y), key)
 		NpcFigure.person(b, p, Vector2(0.0, -1.0 if up else 1.0), key, t * 8.0 + float(key))
 		if key % 20 == 0:
 			# a couple, arm in arm
@@ -1793,10 +1807,16 @@ static func _strollers(b: ShapeBatch, vt: float, vb: float, t: float) -> void:
 
 # the colla's band: grallers and a drummer by the plaça's corner, playing
 # from the hush until the tower is down
+const BAND_OFF := Vector2(-190.0, 92.0)
+
+static func band_step(k: int) -> Vector2:
+	return Vector2(float(k) * 27.0, float(k % 2) * 8.0)
+
+
 static func _draw_band(b: ShapeBatch, p: Vector2, state: String, t: float) -> void:
 	var playing := state == "telegraph" or state == "build" or state == "crowned"
 	for k in range(3):
-		var q := p + Vector2(float(k) * 27.0, float(k % 2) * 8.0)
+		var q := p + band_step(k)
 		NpcFigure.person(b, q, Vector2(0.4, -1.0), 4400 + k, -1.0, {"arms": NpcFigure.Arms.READY, "top": COLLA})
 		if k < 2:
 			var tip := q + Vector2(5.0 + sin(t * 14.0 + float(k)) * (1.5 if playing else 0.0), -20.0)
@@ -1972,7 +1992,7 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	if m.has_method("_draw_freedom_benches"):
 		m._draw_freedom_benches(c, r, Color(0.42, 0.32, 0.22))
 	if m.has_method("_freedom_sign"):
-		m._freedom_sign(c, r, m.gate_text, I18n.t("w_the_cathedral_square_off_leash"))
+		m._freedom_sign(c, r, I18n.t("w_the_cathedral_square_off_leash"))
 
 
 # The cathedral from the square: its nave roof running away north, the
@@ -2167,9 +2187,19 @@ static func stands(m: Node2D) -> Array:
 		out.append(Vector3(p.x, p.y, 13.0))
 	for i in range(4):
 		out.append(Vector3(r.end.x - 260.0 + float(i % 2) * 60.0, r.position.y + 200.0 + float(i >> 1) * 60.0, 8.0))
+	for q: Array in _looker_spots():
+		out.append(Vector3(q[0].x, q[0].y, NpcFigure.BODY_R))
+	var band := CASTELL_CENTER + BAND_OFF
+	out.append(NpcFigure.group([band, band + band_step(1), band + band_step(2)]))
 	return out
 
 
 static func _fragments(r: Rect2) -> Array[Vector2]:
 	return [Vector2(r.position.x + 150.0, r.position.y + 260.0), Vector2(r.end.x - 160.0, r.position.y + 300.0),
 		Vector2(r.position.x + 110.0, r.end.y - 120.0), Vector2(r.end.x - 120.0, r.end.y - 160.0)]
+
+
+# the cathedral's stair: no tree on it (LevelBuild.thin_grove)
+static func laid_in_yard(m: Node2D) -> Array[Rect2]:
+	var r: Rect2 = m._freedom_rect()
+	return [Rect2(r.get_center().x - 200.0, r.position.y, 400.0, 110.0)]

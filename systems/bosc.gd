@@ -6,10 +6,8 @@ extends RefCounted
 # and its stepping stones, the fallen logs, the trail's ragged edges, the
 # way markers, the forest spring and the bocadillos.
 
-# its off-leash area's worn patch is soft at the edge (main.soft_wear)
 const JunkArt := preload("res://entities/junk_art.gd")
 const Woods := preload("res://world/woods.gd")
-const SOFT_WEAR := true
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
 const HOOKS := ["draw_bollard", "draw_live", "draw_path_edges", "draw_scenery", "draw_snack", "draw_threshold", "draw_trough_prop", "draw_wood_layer", "grass_blocked", "surface"]
 
