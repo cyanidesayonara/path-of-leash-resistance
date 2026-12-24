@@ -44,8 +44,11 @@ limit like every player-facing change.
    (`tests/test_riders_get_through.gd`), finds lie in the open
    (`tests/test_finds_show.gd`), and what a walk lays over the way fades over
    the pair (its `covers` hook; `tools/cover_audit.gd` measures every walk).
-   What still holds her is boss fights and the flat ends of stall blocks. Next:
-   the same photographs in the walks' off-leash yards, with real input.
+   What still holds her is boss fights and the flat ends of stall blocks. The
+   same with real input in all 55 off-leash yards (24 December): tourists
+   turn back at the gate, and what lies past each far fence is a place. Next:
+   the same photographs of the detours (El Somni and the rest) and of each
+   walk's home leg in weather that is not its own.
 1. **A film when a walk is lost:** Done (PR for 2026-12-20,
    `intro/film_loss.gd`, `test_loss_film.gd`). Every loss cause plays a
    3.9 s side-on sting telling its card's joke before the card, an iris
