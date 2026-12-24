@@ -9,3 +9,7 @@
   no longer gets a line of its own.
 - `tests/test_end_cards.gd` holds every way to lose a walk to it, in three
   languages and both text sizes, and taps R and BARK.
+- A long shout on a phone no longer swells over HOP as it lands. The test for
+  it had been failing on `main` since the off-leash games went in, because no
+  pull request picked it: a change to what is drawn over the walk now picks
+  the touch tests.

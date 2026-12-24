@@ -11,9 +11,10 @@ change the game never reads (docs, the site, the changelog).
 
 What is picked, in order, until the budget is spent:
  1. the changed tests, and the few every change runs (CORE);
- 2. the walks whose module changed, or whose module uses a changed script;
- 3. for a change whose diff touches a TOPIC (the walkers' blocker lists and
-    routes), every test of that topic;
+ 2. for a change whose diff touches a TOPIC (the walkers' blocker lists and
+    routes, what shares the screen with a phone's buttons), every test of
+    that topic;
+ 3. the walks whose module changed, or whose module uses a changed script;
  4. the tests named after a changed script, then those that mention one;
  5. for a change to what every walk stands on (WIDE), a few walks, which ones
     depending on the change, and the cheapest tests that are left.
@@ -43,6 +44,10 @@ TOPICS = [
     (re.compile(r"bypasser_blockers|route_blockers|configure_route|configure_blockers|append_entity_blockers"
                 r"|_make_pair|_spawn_bike|BypasserRoute"),
      re.compile(r"pair|rider|bike|route|bypass|block|traffic|walker|crowd")),
+    # what is drawn over the walk shares the screen with a phone's buttons:
+    # #946 changed how a shout lands and broke a touch test nothing picked
+    (re.compile(r"touch_ui|_shout_|ink_rects|prompt_bar|_pill_rect|notice_layout"),
+     re.compile(r"touch|phone|end_cards")),
 ]
 GAME = re.compile(r"\.(gd|tscn|godot|gdshader|ttf|import)$|^tests/ci|^tools/(run_tests|godot_ci)\.sh$"
                   r"|^\.github/workflows/ci\.yml$")
@@ -95,11 +100,11 @@ def pick(changed: list, diff_text: str = "") -> list:
     stems = [Path(s).stem for s in scripts]
     must = ["res://" + c for c in game if "res://" + c in cost] + CORE
     order = list(must)
-    order += [f"walk {w}" for w, p in mods.items() if p in users]
     for words, names_re in TOPICS:
         if words.search(diff_text):
             order += sorted((t for t in bodies if names_re.search(Path(t).stem) or words.search(bodies[t])),
                             key=cost.get)
+    order += [f"walk {w}" for w, p in mods.items() if p in users]
     order += [t for t in bodies if any(Path(t).stem == f"test_{s}" for s in stems)]
     order += [t for t in bodies if any(s in Path(t).stem for s in stems if len(s) > 3)]
     order += sorted((t for t in bodies if any("res://" + s in bodies[t] for s in scripts if s != "main.gd")),
