@@ -71,6 +71,25 @@ func _yard(game: Node, lvl: String) -> void:
 		_check(m.business_spot.x == INF, "%s %d: it is off the ground" % [lvl, i])
 		if _goal(m) >= 0:
 			_check(_goal(m) == 1, "%s %d: and the goal is met" % [lvl, i])
+	# done right behind a tree, they go round it: they walked into the trunk
+	# until they said "Forget it", and the goal was lost with it
+	if lvl == "park":
+		var tree := Vector2(INF, INF)
+		for t: Vector2 in m.trees:
+			if t.distance_to(m.gate_bench) < tree.distance_to(m.gate_bench) and t.distance_to(m.gate_bench) > 90.0:
+				tree = t
+		_check(tree.x < INF, "the park has a tree to go behind")
+		h.global_position = m.gate_bench
+		h.velocity = Vector2.ZERO
+		h.carrying_bag = false
+		m.dog.global_position = tree + (tree - m.gate_bench).normalized() * 34.0
+		m._finish_business(true)
+		m.dog.global_position = m.gate_bench + Vector2(200.0, 40.0)
+		for k in range(1200):
+			await physics_frame
+			if h.carrying_bag:
+				break
+		_check(h.carrying_bag, "park: behind a tree it is bagged as well")
 	# back on the bench, bag in hand, and no hunt for a bin through the fence
 	for k in range(900):
 		await physics_frame

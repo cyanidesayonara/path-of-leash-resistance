@@ -23,3 +23,5 @@
 - El Partit: PARTIT and LLIGA sit in the middle of the gate's board, L'ESTADI
   has its L back, and PORTES is painted on the ground and not on the curb.
 - The harbor lions' victory film: the gull has both wings on every frame.
+- Your human goes round a tree to bag her business. They used to walk into the
+  trunk, say "Forget it" and lose her the goal.
