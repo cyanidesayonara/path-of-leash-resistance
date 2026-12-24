@@ -3511,10 +3511,10 @@ const FREEDOM_PROPS := {
 		[Vector2(980.0, -304.0), "rock"], [Vector2(536.0, -210.0), "post"], [Vector2(890.0, -198.0), "shrub"],
 	],
 	"rain": [
-		[Vector2(242.0, -530.0), "dig"], [Vector2(648.0, -280.0), "dig"], [Vector2(1044.0, -302.0), "dig"],
-		[Vector2(318.0, -526.0), "planter"], [Vector2(920.0, -246.0), "planter"], [Vector2(1082.0, -455.0), "planter"],
-		[Vector2(212.0, -400.0), "post"], [Vector2(178.0, -268.0), "shrub"], [Vector2(292.0, -318.0), "rock"],
-		[Vector2(560.0, -498.0), "shrub"], [Vector2(810.0, -528.0), "post"], [Vector2(832.0, -310.0), "shrub"],
+		[Vector2(242.0, -482.0), "dig"], [Vector2(648.0, -280.0), "dig"], [Vector2(1010.0, -302.0), "dig"],
+		[Vector2(330.0, -480.0), "planter"], [Vector2(920.0, -246.0), "planter"], [Vector2(1036.0, -440.0), "planter"],
+		[Vector2(212.0, -400.0), "post"], [Vector2(226.0, -262.0), "shrub"], [Vector2(292.0, -318.0), "rock"],
+		[Vector2(560.0, -498.0), "shrub"], [Vector2(810.0, -484.0), "post"], [Vector2(832.0, -310.0), "shrub"],
 	],
 	"market": [
 		[Vector2(265.0, -465.0), "dig"], [Vector2(635.0, -430.0), "dig"], [Vector2(905.0, -218.0), "dig"],
@@ -3602,8 +3602,8 @@ const FREEDOM_PROPS := {
 		[Vector2(292.0, -458.0), "dig"], [Vector2(968.0, -312.0), "dig"], [Vector2(658.0, -278.0), "dig"],
 		[Vector2(388.0, -482.0), "planter"], [Vector2(992.0, -498.0), "planter"],
 		[Vector2(600.0, -480.0), "tyre"],
-		[Vector2(238.0, -338.0), "post"], [Vector2(538.0, -468.0), "post"], [Vector2(778.0, -452.0), "post"],
-		[Vector2(1028.0, -358.0), "post"], [Vector2(258.0, -228.0), "shrub"], [Vector2(998.0, -218.0), "shrub"],
+		[Vector2(170.0, -262.0), "post"], [Vector2(538.0, -468.0), "post"], [Vector2(778.0, -452.0), "post"],
+		[Vector2(1098.0, -262.0), "post"], [Vector2(258.0, -228.0), "shrub"], [Vector2(998.0, -218.0), "shrub"],
 	],
 	"vic": [
 		[Vector2(280.0, -460.0), "dig"], [Vector2(640.0, -290.0), "dig"], [Vector2(980.0, -310.0), "dig"],
@@ -3663,7 +3663,7 @@ const FREEDOM_PROPS := {
 		[Vector2(762.0, -222.0), "shrub"],
 	],
 	"angels": [
-		[Vector2(314.0, -448.0), "dig"], [Vector2(660.0, -318.0), "dig"], [Vector2(886.0, -236.0), "dig"],
+		[Vector2(392.0, -390.0), "dig"], [Vector2(660.0, -318.0), "dig"], [Vector2(886.0, -236.0), "dig"],
 		[Vector2(392.0, -468.0), "planter"], [Vector2(1042.0, -246.0), "planter"],
 		[Vector2(276.0, -352.0), "post"], [Vector2(538.0, -450.0), "post"], [Vector2(768.0, -436.0), "post"],
 		[Vector2(1034.0, -462.0), "post"], [Vector2(288.0, -222.0), "shrub"], [Vector2(554.0, -242.0), "post"],
@@ -3843,8 +3843,8 @@ const FREEDOM_PROPS := {
 	# rocks under their caps of snow, a piste marker
 	"molina": [
 		[Vector2(226.0, -506.0), "dig"], [Vector2(610.0, -300.0), "dig"], [Vector2(1046.0, -330.0), "dig"],
-		[Vector2(380.0, -540.0), "log"], [Vector2(870.0, -500.0), "log"],
-		[Vector2(160.0, -400.0), "rock"], [Vector2(300.0, -300.0), "rock"], [Vector2(790.0, -540.0), "rock"],
+		[Vector2(444.0, -524.0), "log"], [Vector2(870.0, -500.0), "log"],
+		[Vector2(196.0, -350.0), "rock"], [Vector2(300.0, -300.0), "rock"], [Vector2(726.0, -520.0), "rock"],
 		[Vector2(1090.0, -460.0), "rock"], [Vector2(950.0, -250.0), "post"],
 	],
 	# picnic lawn behind the last land: digs, a log, shrubs, a post
@@ -4561,9 +4561,18 @@ static func build_walls(m: Node2D) -> void:
 	# she could run wholly off screen (Santtu, the First Walk, 2026-12-15).
 	var seaside: bool = m.lvl == "beach" or m.lvl == "llevant" or m.lvl == "sitges"
 	var west_x: float = m.FREEDOM_WALL_W if seaside else VIEW_L - 50.0
+	# In the off-leash space the camera does follow her, out to its fences: the
+	# walls stand on those. At the view's edges they stopped her 70 px short of
+	# one fence and 40 of the other, on open grass.
+	var yard: Rect2 = m._freedom_rect()
+	var yard_top := mid_y - span * 0.5
+	var walk_h := mid_y + span * 0.5 - yard.end.y
+	var yard_h := yard.end.y - yard_top
 	var defs := [
-		[Vector2(west_x, mid_y), Vector2(100, span)],
-		[Vector2(VIEW_R + 50.0, mid_y), Vector2(100, span)],
+		[Vector2(west_x, yard.end.y + walk_h * 0.5), Vector2(100, walk_h)],
+		[Vector2(VIEW_R + 50.0, yard.end.y + walk_h * 0.5), Vector2(100, walk_h)],
+		[Vector2(west_x if seaside else yard.position.x - 50.0, yard_top + yard_h * 0.5), Vector2(100, yard_h)],
+		[Vector2(yard.end.x + 50.0, yard_top + yard_h * 0.5), Vector2(100, yard_h)],
 		[Vector2(640, m.START_Y + 160.0), Vector2(1400, 100)],
 		# its near face on the far fence's own line: 30 px behind it she walked
 		# out over the fence and onto the board
@@ -5387,7 +5396,9 @@ static func build_entities(m: Node2D) -> void:
 	# is drawn once onto its own canvas rather than thirty times a second
 	m.freedomlayer = Node2D.new()
 	m.freedomlayer.set_script(load("res://world/freedomlayer.gd"))
-	m.freedomlayer.z_index = -9
+	# over the edges: a roof or a pavement that reaches past the gate would lie
+	# on the off-leash ground, and hide the posts and planters standing on it
+	m.freedomlayer.z_index = -4
 	m.add_child(m.freedomlayer)
 	m.freedomlayer.setup(m)
 	m.cam = Camera2D.new()

@@ -22,7 +22,7 @@ extends RefCounted
 # to anchor them on the leash. Nobody ever goes over the cliff edge.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "night_fronts", "on_bark", "surface", "tick", "tree_kind"]
+const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -1108,6 +1108,21 @@ static func night_fronts(_m: Node2D) -> Array[Dictionary]:
 
 # --- off-leash shingle cove: CALA DEL PINAR ---------------------------------
 
+# the boat pulled up on the cove
+const COVE_BOAT_ROT := -0.45
+
+
+static func _cove_boat(yard: Rect2) -> Vector2:
+	return Vector2(COVE_WATER_X - 58.0, yard.position.y + 84.0)
+
+
+static func stands(m: Node2D) -> Array:
+	var at := _cove_boat(m._freedom_rect())
+	var along := Vector2.from_angle(COVE_BOAT_ROT)
+	return [Vector3(at.x, at.y, 9.0), Vector3(at.x + along.x * 15.0, at.y + along.y * 15.0, 8.0),
+		Vector3(at.x - along.x * 15.0, at.y - along.y * 15.0, 8.0)]
+
+
 static func draw_freedom(m: Node2D, c: Object) -> void:
 	var r: Rect2 = m._freedom_rect()
 	var gy := r.end.y
@@ -1131,7 +1146,7 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	# Approach threshold connecting seamlessly from GATE_Y
 	b.rect(Rect2(385.0, gy - 8.0, 410.0, float(m.GATE_Y) - gy + 16.0), PATH_DIRT)
 	# Pine-needle verge along west & north rocky rim
-	b.rect(Rect2(-420.0, top - 20.0, 550.0, r.size.y + 40.0), NEEDLE_BED)
+	b.rect(Rect2(-420.0, top - 20.0, 550.0, r.size.y + 20.0), NEEDLE_BED)
 	b.rect(Rect2(130.0, top - 26.0, COVE_WATER_X - 130.0, 40.0), CLIFF_ROCK)
 	b.rect(Rect2(130.0, top - 10.0, COVE_WATER_X - 130.0, 18.0), CLIFF_TOP)
 
@@ -1143,7 +1158,7 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	b.line(Vector2(COVE_WATER_X - 4.0, top + 6.0), Vector2(COVE_WATER_X - 4.0, gy - 6.0), FOAM, 5.0)
 
 	# 3. Fishing boat pulled up on the cove shingle
-	_draw_llagut(b, Vector2(COVE_WATER_X - 58.0, top + 84.0), -0.45, true)
+	_draw_llagut(b, _cove_boat(r), COVE_BOAT_ROT, true)
 
 	# 4. South rock rim flanking the cove gate, tapering seaward toward the east headland
 	var gl: float = float(m.gate_l) if "gate_l" in m else 415.0

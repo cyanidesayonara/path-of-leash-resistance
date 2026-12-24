@@ -3408,7 +3408,7 @@ func _beach_parasol_canopy(b: ShapeBatch, pa: Vector2, i: int) -> void:
 func beach_parasol_spots() -> Array[Vector2]:
 	var r := _freedom_rect()
 	var out: Array[Vector2] = []
-	for dy: float in [150.0, 390.0, 600.0]:
+	for dy: float in [150.0, 390.0, 540.0]:
 		out.append(Vector2(r.end.x - 260.0, r.position.y + dy))
 	return out
 
@@ -4769,9 +4769,9 @@ func draw_freedom_onto(c: Object) -> void:
 		surround = Mosaic.HILL_SCRUB
 	elif lvl == "carmel":
 		surround = Carmel.SCRUB_DARK
-	# El Gòtic's roofscape runs on under the gate's last few feet, from the
-	# edge layer: stop short of it rather than paint a grey band over it
-	c.draw_rect(Rect2(-400.0, GATE_Y - 2400.0, 2100.0, 2370.0 if lvl == "oldtown" else 2400.0), surround)
+	# the edges run on up to the fence line, under this layer: stop there
+	# rather than paint a band over them
+	c.draw_rect(Rect2(-400.0, GATE_Y - 2400.0, 2100.0, 2370.0), surround)
 	# Montjuic's off-leash space is a plaça in everything but its look: the
 	# castle's esplanade
 	if walk_mod != null and walk_mod.has_method("draw_freedom"):
@@ -13603,7 +13603,7 @@ func _draw_world() -> void:
 			# never under a junction's zebra
 			if gy < vb + 40.0 and gy > vt - 40.0:
 				for g: Array in [[Vector2(bl_mid + 20.0, gy), Vector2.UP], [Vector2(bl_mid - 20.0, gy - 90.0), Vector2.DOWN]]:
-					var clear := true
+					var clear := (g[0] as Vector2).y > GATE_Y + 40.0
 					for ly: float in lane_ys:
 						clear = clear and absf((g[0] as Vector2).y - ly) > LANE_HALF + ZEBRA_GAP + ZEBRA_DEPTH + 60.0
 					if clear:

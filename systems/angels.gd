@@ -1199,7 +1199,7 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	var b := ShapeBatch.new()
 
 	# 1. Outer historic university roofscape beyond the cloister walls
-	b.rect(Rect2(-420.0, gate_y - 2400.0, 2140.0, 2400.0), CONVENT_DARK)
+	b.rect(Rect2(-420.0, gate_y - 2400.0, 2140.0, 2370.0), CONVENT_DARK)
 	var ry := r.position.y - 220.0
 	while ry < r.end.y + 40.0:
 		for sx: Vector2 in [Vector2(-380.0, r.position.x - 24.0), Vector2(r.end.x + 24.0, 1680.0)]:
@@ -1233,17 +1233,13 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	var grass_base := Color(0.28, 0.45, 0.26)
 	var grass_lit := Color(0.34, 0.52, 0.30)
 	b.rect(r, grass_base)
-	for bed: Rect2 in [
-		Rect2(r.position.x + 18.0, r.position.y + 20.0, 282.0 - r.position.x, r.size.y - 40.0),
-		Rect2(980.0, r.position.y + 20.0, r.end.x - 998.0, r.size.y - 40.0),
-	]:
+	for bed: Rect2 in _lawns(r):
 		b.rect(bed, grass_lit)
-		# Bitter-orange trees and clipped boxwood parterre rings in the cloister beds
-		for ti in range(4):
-			var ty := bed.position.y + 70.0 + float(ti) * 125.0
-			var tp := Vector2(bed.get_center().x, ty)
-			b.circle(tp + Shade.light * 6.0, 22.0, SHADOW)
-			Woods.crown(b, Woods.K.ORANGE, tp, 23.0, ti)
+	# the bitter-orange trees on them
+	var oranges := _cloister_oranges(r)
+	for ti in range(oranges.size()):
+		b.circle(oranges[ti] + Shade.light * 6.0, 22.0, SHADOW)
+		Woods.crown(b, Woods.K.ORANGE, oranges[ti], 23.0, ti % 4)
 
 	# 3. Central sandstone cloister walkway & courtyard (x = 300 .. 980 -> Surfaces.S.PAVEMENT)
 	var court := Rect2(300.0, r.position.y, 680.0, r.size.y)
@@ -1323,10 +1319,26 @@ static func night_fronts(m: Node2D) -> Array[Dictionary]:
 
 # What stands here and stops her, that no list of `solids` had: she walked
 # through it. Rect2s, and Vector3(x, y, radius) for a round thing.
+# the cloister's two lawns, and the four orange trees down each
+static func _lawns(r: Rect2) -> Array[Rect2]:
+	return [Rect2(r.position.x + 18.0, r.position.y + 20.0, 282.0 - r.position.x, r.size.y - 40.0),
+		Rect2(980.0, r.position.y + 20.0, r.end.x - 998.0, r.size.y - 40.0)]
+
+
+static func _cloister_oranges(r: Rect2) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for bed: Rect2 in _lawns(r):
+		for ti in range(4):
+			out.append(Vector2(bed.get_center().x, bed.position.y + 70.0 + float(ti) * 125.0))
+	return out
+
+
 static func stands(m: Node2D) -> Array:
-	# the cloister's columns and its fountain
+	# the cloister's columns, its fountain and its orange trees
 	var r: Rect2 = m._freedom_rect()
 	var out: Array = [Vector3(640.0, r.position.y + 220.0, 40.0)]
+	for t: Vector2 in _cloister_oranges(r):
+		out.append(Vector3(t.x, t.y, 8.0))
 	var cy := r.position.y + 40.0
 	while cy < r.end.y - 20.0:
 		out.append(Vector3(336.0, cy, 8.0))

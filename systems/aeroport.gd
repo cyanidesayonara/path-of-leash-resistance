@@ -598,8 +598,10 @@ static func draw_gate(m: Node2D, b: ShapeBatch) -> void:
 
 # the four in the queue for gate B22: she goes round them (the belts hang at
 # knee height and stop nobody)
-static func stands(_m: Node2D) -> Array:
+static func stands(m: Node2D) -> Array:
 	var at: Array = []
 	for k in range(4):
 		at.append(AeroportArt.queuer(k))
-	return [NpcFigure.group(at)]
+	var out: Array = [NpcFigure.group(at)]
+	out.append_array(AeroportCabin.fittings(m))
+	return out

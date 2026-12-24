@@ -370,7 +370,7 @@ const LAMPS: Array[Vector2] = [Vector2(470.0, -2420.0), Vector2(780.0, -3050.0)]
 # down each side as fractions of its depth; under main.NIGHT_LAMP_R, so the
 # light layer draws each its bracket
 const VICENC_LAMPS: Array[float] = [0.25, 0.6]
-const VICENC_FRONT := 30.0
+const VICENC_FRONT := 6.0
 const VICENC_LAMP_R := 140.0
 
 

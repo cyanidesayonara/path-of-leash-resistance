@@ -1947,7 +1947,7 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	var r: Rect2 = m._freedom_rect()
 	var b := ShapeBatch.new()
 	b.lod = true
-	b.rect(Rect2(r.position.x - 400.0, r.position.y - 400.0, r.size.x + 800.0, r.size.y + 600.0), Color(0.36, 0.32, 0.28))
+	b.rect(Rect2(r.position.x - 400.0, r.position.y - 400.0, r.size.x + 800.0, r.size.y + 400.0), Color(0.36, 0.32, 0.28))
 	b.rect(r, SEU_STONE)
 	var y := r.position.y
 	var row := 0
@@ -2069,14 +2069,19 @@ static func _cathedral(b: ShapeBatch, r: Rect2) -> void:
 		b.rect(Rect2(step.position.x, step.end.y, step.size.x, 3.0), Color(0.05, 0.04, 0.10, 0.16))
 		sy += 12.0
 	# people sitting on the steps in the evening
+	for s: Array in _sitters(cx, f.end.y):
+		NpcFigure.person(b, s[0], Vector2(0.0, 1.0), 4800 + int(s[1]) * 5, -1.0, {"arms": NpcFigure.Arms.READY})
+
+
+# who is sitting on the cathedral's steps, [where, which of them]
+static func _sitters(cx: float, top: float) -> Array:
+	var out: Array = []
 	var fill := Outdoors.terrace_diners(Game.weather, Game.hour)
 	for k in range(8):
-		if _h(float(k), 12.0) > fill:
-			continue
-		var sp := Vector2(cx - 150.0 + _h(float(k), 13.0) * 300.0, f.end.y + 20.0 + float(k % 4) * 24.0)
-		if absf(sp.x - cx) < 30.0:
-			continue
-		NpcFigure.person(b, sp, Vector2(0.0, 1.0), 4800 + k * 5, -1.0, {"arms": NpcFigure.Arms.READY})
+		var sp := Vector2(cx - 150.0 + _h(float(k), 13.0) * 300.0, top + 20.0 + float(k % 4) * 24.0)
+		if _h(float(k), 12.0) <= fill and absf(sp.x - cx) >= 30.0:
+			out.append([sp, k])
+	return out
 
 
 # --- posts, stones and small things ----------------------------------------------
@@ -2187,6 +2192,8 @@ static func stands(m: Node2D) -> Array:
 		out.append(Vector3(p.x, p.y, 13.0))
 	for i in range(4):
 		out.append(Vector3(r.end.x - 260.0 + float(i % 2) * 60.0, r.position.y + 200.0 + float(i >> 1) * 60.0, 8.0))
+	for s: Array in _sitters(640.0, r.position.y - 6.0):
+		out.append(Vector3(s[0].x, s[0].y, NpcFigure.BODY_R))
 	for q: Array in _looker_spots():
 		out.append(Vector3(q[0].x, q[0].y, NpcFigure.BODY_R))
 	var band := CASTELL_CENTER + BAND_OFF

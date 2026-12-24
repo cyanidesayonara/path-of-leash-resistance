@@ -548,9 +548,7 @@ static func draw_kites(m: Node2D, c: Object, vt: float, vb: float) -> void:
 		if p.y > vb + 80.0 or f.y < vt - 80.0:
 			continue
 		# the flyer: a head and shoulders, arms up to the string
-		b.circle(f + Vector2(3, 4), 10.0, Color(0, 0, 0, 0.18))
-		b.circle(f, 10.0, Color(0.30 + 0.1 * float(i % 2), 0.34, 0.50))
-		b.circle(f, 5.5, Color(0.50, 0.36, 0.26))
+		NpcFigure.person(b, f, (KITES[i][0] as Vector2) - f, 5200 + i * 7, -1.0, {"arms": NpcFigure.Arms.READY})
 		# the string, sagging a little
 		var mid := (f + p) * 0.5 + Vector2(10.0, 18.0)
 		b.line(f, mid, Color(1, 1, 1, 0.55), 1.0)
@@ -1277,4 +1275,7 @@ static func draw_bollard(m: Node2D, wc: ShapeBatch, h) -> void:
 static func stands(m: Node2D) -> Array:
 	# the gateway to the L'Estel exhibition
 	var e: Vector2 = m.walk_edges(Detour.ESTEL_DOOR_Y)
-	return [Rect2(e.x - 48.0, Detour.ESTEL_DOOR_Y - 48.0, 36.0, 96.0)]
+	var out: Array = [Rect2(e.x - 48.0, Detour.ESTEL_DOOR_Y - 48.0, 36.0, 96.0)]
+	# and whoever is flying a kite on the esplanade
+	out.append_array(NpcFigure.bodies(KITES.map(func(k: Array) -> Vector2: return k[1])))
+	return out

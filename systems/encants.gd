@@ -2006,7 +2006,7 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	var gl: float = float(m.gate_l) if "gate_l" in m else 420.0
 	var gr: float = float(m.gate_r) if "gate_r" in m else 860.0
 	# Plaça dels Encants: panot promenade surround, double stone kerb, perimeter blocks
-	b.rect(Rect2(r.position.x - 100.0, r.position.y - 100.0, r.size.x + 200.0, r.size.y + 200.0), pave.darkened(0.12))
+	b.rect(Rect2(r.position.x - 100.0, r.position.y - 100.0, r.size.x + 200.0, r.size.y + 100.0), pave.darkened(0.12))
 	b.rect(r, pave)
 	Panot.flor(b, r.position.x + 8.0, r.end.x - 8.0, r.position.y + 8.0, r.end.y - 8.0,
 		PANOT_WET_GROOVE if wet else PANOT_DRY_GROOVE, PANOT_WET_SHINE if wet else PANOT_DRY_SHINE)
@@ -2139,16 +2139,7 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 				30.0 + _h(j) * 24.0, Color(0.36, 0.44, 0.56, 0.34))
 	# Barcelona cast-iron fanal lamps round the plaza perimeter
 	var glow_a := Game.lamp_glow()
-	for corner: Vector2 in [
-		Vector2(r.position.x + 30.0, r.position.y + 30.0),
-		Vector2(r.end.x - 30.0, r.position.y + 30.0),
-		Vector2(r.position.x + 30.0, r.end.y - 30.0),
-		Vector2(r.end.x - 30.0, r.end.y - 30.0),
-		Vector2(r.position.x + 148.0, mc.y),
-		Vector2(r.end.x - 148.0, mc.y),
-		Vector2(gl - 26.0, r.end.y - 44.0),
-		Vector2(gr + 26.0, r.end.y - 44.0),
-	]:
+	for corner: Vector2 in _yard_lamps(m):
 		b.circle(corner + Shade.light * 6.0, 8.5, SHADOW)
 		b.circle(corner, 7.0, Color(0.18, 0.20, 0.22))
 		b.circle(corner, 4.2, Color(0.84, 0.80, 0.64) if glow_a <= 0.05 else Color(1.0, 0.90, 0.58))
@@ -2216,10 +2207,22 @@ static func night_fronts(_m: Node2D) -> Array[Dictionary]:
 
 # What stands here and stops her, that no list of `solids` had: she walked
 # through it. Rect2s, and Vector3(x, y, radius) for a round thing.
+# the lamps round the square and either side of its gate
+static func _yard_lamps(m: Node2D) -> Array[Vector2]:
+	var r: Rect2 = m._freedom_rect()
+	var mid := r.get_center().y - 16.0
+	return [Vector2(r.position.x + 30.0, r.position.y + 30.0), Vector2(r.end.x - 30.0, r.position.y + 30.0),
+		Vector2(r.position.x + 30.0, r.end.y - 30.0), Vector2(r.end.x - 30.0, r.end.y - 30.0),
+		Vector2(r.position.x + 148.0, mid), Vector2(r.end.x - 148.0, mid),
+		Vector2(float(m.gate_l) - 26.0, r.end.y - 44.0), Vector2(float(m.gate_r) + 26.0, r.end.y - 44.0)]
+
+
 static func stands(m: Node2D) -> Array:
 	# the stalls spilling over into the square, and the vermut cart
 	var r: Rect2 = m._freedom_rect()
 	var out: Array = [Rect2(r.position.x + 104.0, r.position.y + 22.0, 44.0, 24.0)]
+	for l: Vector2 in _yard_lamps(m):
+		out.append(Vector3(l.x, l.y, 7.0))
 	for x: float in [280.0, 438.0, 570.0, 902.0]:
 		out.append(Rect2(x, r.position.y + 8.0, 84.0, 42.0))
 	for i in range(STALL_SOLIDS.size()):

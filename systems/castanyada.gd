@@ -25,7 +25,7 @@ const WINDOW_SPILL := Color(1.0, 0.72, 0.38, 0.09)
 # wall lamps on the yard's house fronts, down each side as fractions of its
 # depth; under main.NIGHT_LAMP_R, so the light layer draws each its bracket
 const YARD_LAMPS: Array[float] = [0.25, 0.6]
-const YARD_FRONT := 30.0
+const YARD_FRONT := 6.0
 const YARD_LAMP_R := 140.0
 
 static func _draw_street(m: Node2D, vt: float, vb: float) -> void:

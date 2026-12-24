@@ -1838,7 +1838,7 @@ const PERGOLA := Rect2(PATH_R + 40.0, -4800.0, 150.0, 180.0)
 
 
 static func _edge_picnic(b: ShapeBatch, top: float, bot: float) -> void:
-	var s := _span(top, bot, -5200.0, PICNIC_Y)
+	var s := _span(top, bot, -5030.0, PICNIC_Y)
 	if s.y <= s.x:
 		return
 	# mown stripes

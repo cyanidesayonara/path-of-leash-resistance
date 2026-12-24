@@ -27,6 +27,8 @@ const EventFeed := preload("res://hud/event_feed.gd")
 
 const CX := 640.0
 const HALF := 300.0                    # wall to wall
+# where the avenue ends at Les Glòries: main's GATE_Y
+const END_Y := -5000.0
 const WALL_L := CX - HALF              # 340
 const WALL_R := CX + HALF              # 940
 const TRACK_L := 820.0                 # the grass track, to the right wall
@@ -491,12 +493,13 @@ static func _ground(wc: ShapeBatch, lo: float, hi: float) -> void:
 			var x0 := maxf(sx, WALL_L)
 			var x1 := minf(sx + 96.0, TRACK_L)
 			if h > 0.5 and x1 > x0:
-				wc.rect(Rect2(x0, sy, x1 - x0, 64.0), PROMENADE_LIT if h > 0.78 else PROMENADE_DIM)
+				wc.rect(Rect2(x0, maxf(sy, lo), x1 - x0, sy + 64.0 - maxf(sy, lo)), PROMENADE_LIT if h > 0.78 else PROMENADE_DIM)
 			if sx > WALL_L:
-				wc.line(Vector2(sx, sy), Vector2(sx, sy + 64.0), PROMENADE_JOINT, 1.1)
+				wc.line(Vector2(sx, maxf(sy, lo)), Vector2(sx, sy + 64.0), PROMENADE_JOINT, 1.1)
 			sx += 96.0
 			col += 1
-		wc.line(Vector2(WALL_L, sy), Vector2(TRACK_L, sy), PROMENADE_JOINT, 1.3)
+		if sy >= lo:
+			wc.line(Vector2(WALL_L, sy), Vector2(TRACK_L, sy), PROMENADE_JOINT, 1.3)
 		row += 1
 		sy += 64.0
 	# a strip of sauló down each row of plane trees, edged in stone
@@ -525,6 +528,9 @@ static func _ground(wc: ShapeBatch, lo: float, hi: float) -> void:
 				var g := Vector2(bx + BIKE_W * 0.5 + s * 11.0, by + s * 60.0)
 				# the arrow of that side's direction, ahead of its bike
 				var tip := g + Vector2(0.0, s * 34.0)
+				# none in the square past the end of the lanes
+				if g.y < END_Y + 40.0:
+					continue
 				wc.line(g + Vector2(0.0, s * 14.0), tip - Vector2(0.0, s * 6.0), BIKE_LANE_LINE, 1.6)
 				wc.polygon(PackedVector2Array([tip, tip + Vector2(-4.5, -s * 8.0), tip + Vector2(4.5, -s * 8.0)]), BIKE_LANE_LINE)
 				wc.circle(g + Vector2(0.0, -5.0), 3.2, BIKE_LANE_LINE)
@@ -538,13 +544,14 @@ static func _ground(wc: ShapeBatch, lo: float, hi: float) -> void:
 	wc.rect(Rect2(TRACK_L, lo, WALL_R - TRACK_L, hi - lo), TRACK_GRASS)
 	var my := floorf(lo / 150.0) * 150.0
 	while my < hi:
-		wc.rect(Rect2(TRACK_L, my, WALL_R - TRACK_L, 75.0), TRACK_GRASS_MOWN)
+		if my + 75.0 > lo:
+			wc.rect(Rect2(TRACK_L, maxf(my, lo), WALL_R - TRACK_L, my + 75.0 - maxf(my, lo)), TRACK_GRASS_MOWN)
 		my += 150.0
-	var ty := floorf(lo / 34.0) * 34.0
+	var ty := ceilf(lo / 34.0) * 34.0
 	while ty < hi:
 		wc.rect(Rect2(TRACK_X - RAIL_GAP - 13.0, ty, RAIL_GAP * 2.0 + 26.0, 9.0), SLEEPER)
 		ty += 34.0
-	var gy := floorf(lo / 23.0) * 23.0
+	var gy := ceilf((lo + 10.0) / 23.0) * 23.0
 	while gy < hi:
 		var gk := int(gy)
 		var gx := TRACK_L + 8.0 + _h(gk) * (WALL_R - TRACK_L - 16.0)

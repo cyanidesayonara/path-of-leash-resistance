@@ -745,7 +745,7 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	b.lod = true
 	var gate_y := float(m.GATE_Y)
 	# the block's back: everyone's rear galleries and washing, all round
-	b.rect(Rect2(-440.0, gate_y - 2400.0, 2160.0, 2400.0), ROOF_TONES[1].darkened(0.1))
+	b.rect(Rect2(-440.0, gate_y - 2400.0, 2160.0, 2370.0), ROOF_TONES[1].darkened(0.1))
 	var k := 0
 	var x := -400.0
 	while x < 1700.0:
