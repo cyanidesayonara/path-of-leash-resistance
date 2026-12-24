@@ -345,7 +345,7 @@ static func draw_edge_layer(m: Node2D, c: Object, vt: float, vb: float) -> void:
 	var py := floorf((vt - 120.0) / 300.0) * 300.0
 	while py < vb + 120.0:
 		var pp := Vector2(310.0, py + 150.0)
-		if not (pp.y > -1770.0 and pp.y < -430.0) and not (pp.y > -3720.0 and pp.y < -1880.0) and pp.y > float(m.GATE_Y) + 40.0:
+		if not (pp.y > -1770.0 and pp.y < -430.0) and not (pp.y > -3720.0 and pp.y < -1880.0) and pp.y > -3800.0:
 			b.circle(pp, 16.0, CONCRETE_MID)
 			b.circle(pp, 12.0, Color(0.38, 0.30, 0.22))
 			Woods.crown(b, Woods.K.PINE, pp, 34.0, int(absf(py)))

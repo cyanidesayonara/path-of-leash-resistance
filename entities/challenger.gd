@@ -492,6 +492,27 @@ func speech() -> Dictionary:
 		"paper": SpeechBubble.PAPER_WIN if result == "win" else SpeechBubble.PAPER}
 
 
+# Their opening line, unless it speaks of a sky or an hour it is not: nobody
+# calls it golden hour in a storm.
+func _idle(said: Dictionary) -> String:
+	var dry := Game.weather == "clear" or Game.weather == "wind"
+	var low_sun := Game.hour == "dawn" or Game.hour == "dusk"
+	var fits := true
+	match who:
+		"surfer":
+			if Game.wind_amount() >= 0.5:
+				return "Waves too big today. Want a dare?"
+		"photographer": fits = Game.weather == "clear" and low_sun and Game.fog_amount() < 0.5
+		"sketcher": fits = dry and Game.hour != "night" and Game.fog_amount() < 0.5
+		"baker": fits = Game.hour == "dawn" or Game.hour == "day"
+		"nightowl": fits = Game.hour == "dawn" or Game.hour == "night"
+		"umbrella": fits = Game.weather == "rain" or Game.weather == "snow"
+		"florist": fits = Game.weather == "rain"
+		"farmer": fits = Game.fog_amount() >= 0.3
+		"snorkeler", "kitesurfer": fits = Game.wind_amount() >= 0.3
+	return String(said["idle"]) if fits else "Hey, dog! Want a dare?"
+
+
 # What they are saying, as people talk: the dare spelled out while it is on
 # offer (and that a bark takes it), a count while it runs, how it went and
 # what comes next.
@@ -502,7 +523,7 @@ func _line() -> String:
 	if mine and String(ch.phase) == "offer":
 		# the card carries the terms and the key; the bubble only taunts
 		# (second grand review, finding 5)
-		return I18n.of_english(String(said["idle"])) if bool(ch.waiting) else I18n.of_english(GET_READY)
+		return I18n.of_english(_idle(said)) if bool(ch.waiting) else I18n.of_english(GET_READY)
 	if mine and String(ch.phase) == "live":
 		var left := int(ch.target) - int(ch.count)
 		return I18n.of_english(COUNT) % left if left > 1 else I18n.of_english(LAST)
@@ -510,4 +531,4 @@ func _line() -> String:
 		return I18n.of_english(String(said["won" if has_another_go() else "done"]))
 	if result == "lose":
 		return I18n.of_english(String(said["lost"]))
-	return I18n.of_english(String(said["idle"]))
+	return I18n.of_english(_idle(said))

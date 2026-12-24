@@ -285,6 +285,27 @@ static func draw_verge_cell(c: Object, p: Vector2, h: float) -> void:
 		c.draw_circle(p, 1.0, GRAVEL.darkened(0.2))
 
 
+# The yard behind the sheds, out to the frame: wrecks parked in rows on oily
+# ground, waiting for the crane.
+static func draw_wreck_rows(b: Object, r: Rect2, side: float, k: int) -> void:
+	var out: float = r.position.x if side < 0.0 else r.end.x
+	var g := Rect2(out - 620.0, r.position.y, 620.0, r.size.y) if side < 0.0 else Rect2(out, r.position.y, 620.0, r.size.y)
+	b.rect(g, Color(0.31, 0.28, 0.24))
+	for i in range(4):
+		draw_oil(b, g.position + g.size * Vector2(_h(float(k), 31.0 + float(i)), 0.2 + 0.6 * _h(float(k), 41.0 + float(i))), 30.0, 16.0, float(k * 5 + i))
+	for col in range(7):
+		if col % 3 == 2:
+			continue        # the lane the forklift takes
+		for row in range(2):
+			var s := _h(float(k * 7 + col), 51.0 + float(row))
+			if s < 0.14:
+				continue
+			var p := Vector2(out + side * (54.0 + float(col) * 78.0), r.position.y + r.size.y * (0.27 + 0.5 * float(row)) + (s - 0.5) * 12.0)
+			var ang := (_h(float(k + col * 3), 61.0 + float(row)) - 0.5) * 0.22 + (PI if s > 0.55 else 0.0)
+			b.polygon(_part(p + Shade.light * 12.0, ang, Rect2(-28.0, -56.0, 56.0, 112.0)), SHADOW)
+			draw_car(b, p, ang, int(s * 40.0) % 4, PAINT[int(s * 97.0) % PAINT.size()].lerp(RUST, 0.25).lerp(Color(0.31, 0.28, 0.24), 0.35), s, true)
+
+
 # The shed roofs' rust: streaks running down the corrugations from the
 # ridge, each its own length and width, and only on some roofs a patch where
 # the sheet has gone through. Never a grid.

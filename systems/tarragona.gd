@@ -1202,6 +1202,10 @@ static func draw_edge_layer(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> v
 	if lo < BALCO_Y1 and hi > AMPHI_Y1:
 		_garden(m, b, maxf(lo, AMPHI_Y1), minf(hi, BALCO_Y1))
 	for side in range(2):
+		# the town behind the first houses, before them: it was bare ground
+		for p: Array in _all_plots(side):
+			if float(p[1]) >= lo and float(p[0]) <= hi:
+				_draw_behind(m, b, side, p)
 		for p: Array in _all_plots(side):
 			if float(p[1]) < lo or float(p[0]) > hi:
 				continue
@@ -1345,6 +1349,28 @@ static func _garden(m: Node2D, b: ShapeBatch, lo: float, hi: float) -> void:
 		if _h(py, 11.0) < 0.5:
 			_palm(b, Vector2(e.x - 120.0, py + 100.0), 26.0, _h(py, 8.0))
 		py += 130.0
+
+
+static func _draw_behind(m: Node2D, b: ShapeBatch, side: int, p: Array) -> void:
+	var top: float = p[0]
+	var bot: float = p[1]
+	var h: int = p[2]
+	var z: int = p[3]
+	if z == Z.PLACA and side == 0:
+		return
+	var dir := 1.0 if side == 0 else -1.0
+	var d := 230.0 + float((h >> 5) % 4) * 24.0 + 22.0
+	var face := _face(side, top, bot, _strip(z, side, (top + bot) * 0.5))
+	for i in range(2):
+		var w := 190.0 + float((h >> (4 + i * 3)) % 5) * 22.0
+		var x := face - dir * d
+		var r := Rect2(x - w, top, w, bot - top) if side == 0 else Rect2(x, top, w, bot - top)
+		var k := Gotic.roof_hash(h % 9973, 57 + i)
+		if z == Z.BALCO or z == Z.RAMBLA:
+			_modern(b, r, k, x, dir)
+		else:
+			Gotic.draw_block(m, b, r.grow_individual(0.0, -1.0, 0.0, -1.0), k)
+		d += w + (16.0 if i == 0 else 0.0)
 
 
 static func _draw_plot(m: Node2D, b: ShapeBatch, side: int, p: Array) -> void:

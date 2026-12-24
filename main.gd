@@ -2234,19 +2234,19 @@ func _draw_edge_module(c: Object, r: Rect2, side: float, k: int) -> void:
 		"guell":
 			# beyond the terrace wall, the park's garden on the hillside: dry
 			# ground, stone pines and carobs, agaves, all of it out to the frame
-			var gx: float = r.position.x - 440.0 if side < 0.0 else r.end.x
-			c.draw_rect(Rect2(gx, r.position.y, 440.0, r.size.y), Mosaic.HILL_SCRUB)
-			for gi in range(9):
+			var gx: float = r.position.x - 640.0 if side < 0.0 else r.end.x
+			c.draw_rect(Rect2(gx, r.position.y, 640.0, r.size.y), Mosaic.HILL_SCRUB)
+			for gi in range(14):
 				var gh := fmod(absf(sin(float(k * 11 + gi) * 12.9898) * 43758.5453), 1.0)
-				var gp := Vector2(gx + 30.0 + fmod(float(gi) * 97.0 + gh * 60.0, 380.0), r.position.y + fmod(float(gi) * 61.0 + gh * 40.0, r.size.y))
+				var gp := Vector2(gx + 30.0 + fmod(float(gi) * 97.0 + gh * 60.0, 580.0), r.position.y + fmod(float(gi) * 61.0 + gh * 40.0, r.size.y))
 				if gi % 3 == 2:
 					for f in range(7):
 						c.draw_line(gp, gp + Vector2.from_angle(float(f) * TAU / 7.0 + gh) * 15.0, Color(0.44, 0.58, 0.54), 4.0)
 					continue
+				# whole within its own module: the next one's ground cut it in half
 				var gr := 26.0 + gh * 18.0
-				c.draw_circle(gp + Shade.light * 10.0, gr, Color(0.12, 0.14, 0.08, 0.45))
-				c.draw_circle(gp, gr, Color(0.22, 0.34, 0.18) if gi % 3 == 0 else Color(0.30, 0.40, 0.20))
-				c.draw_circle(gp - Shade.light * gr * 0.3, gr * 0.45, Color(0.34, 0.46, 0.24))
+				gp.y = clampf(gp.y, r.position.y + gr + 2.0, r.end.y - gr - 2.0)
+				Woods.crown(c, Woods.K.PINE if gi % 3 == 0 else Woods.K.OLIVE, gp, gr, k * 11 + gi)
 			# rubble-stone terrace walls, the stones laid rough, and the
 			# planting along the top: palms and agaves
 			var stone := Color(0.56, 0.48, 0.38).lightened(lit * 0.08)
@@ -2312,6 +2312,7 @@ func _draw_edge_module(c: Object, r: Rect2, side: float, k: int) -> void:
 		"station":
 			# a glazed platform canopy: steel frame, dusty glass panels, and
 			# the light that leaks through it onto the concourse
+			Estacio.draw_tracks(c, r, side)
 			var glass := Color(0.52, 0.58, 0.62).lightened(lit * 0.07)
 			c.draw_rect(r, glass)
 			var pane_y := r.position.y
@@ -2331,6 +2332,7 @@ func _draw_edge_module(c: Object, r: Rect2, side: float, k: int) -> void:
 			_draw_doorway(c, inner_x, side, r.position.y + 168.0, Color(0.48, 0.30, 0.22))
 		"scrap":
 			# corrugated shed roofs, rusting, with junk heaps between them
+			Ferralla.draw_wreck_rows(c, r, side, k)
 			var iron := Color(0.40, 0.38, 0.35).lightened(lit * 0.09)
 			c.draw_rect(r, iron)
 			var rib := r.position.x

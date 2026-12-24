@@ -437,6 +437,53 @@ static func _pillar(m: Node2D, p: Vector2) -> void:
 	b.flush(m._wc)
 
 
+# The tracks outside the hall, under the platform canopies' edges and out to
+# the frame: ballast, sleepers, rails, the wires' masts and the odd train
+# left in the sidings.
+const TRACK_STEP := 86.0
+
+
+static func draw_tracks(b: Object, r: Rect2, side: float) -> void:
+	var inner: float = r.end.x if side < 0.0 else r.position.x
+	var out: float = r.position.x if side < 0.0 else r.end.x
+	b.draw_rect(Rect2(out - 620.0, r.position.y, 620.0, r.size.y) if side < 0.0 else Rect2(out, r.position.y, 620.0, r.size.y), Color(0.40, 0.38, 0.36))
+	var y0 := r.position.y
+	var y1 := r.end.y
+	var row := int(roundf(absf(y0) / 220.0))
+	for t in range(-9, 26):
+		# the tracks run straight, whatever the hall's wall does
+		var x := 26.0 + float(t) * TRACK_STEP
+		if (x - inner) * side < 0.0 or (x - out) * side > 600.0:
+			continue
+		b.draw_rect(Rect2(x - 27.0, y0, 54.0, y1 - y0), Color(0.45, 0.42, 0.39))
+		var sy := ceilf(y0 / 14.0) * 14.0
+		while sy < y1:
+			b.draw_rect(Rect2(x - 20.0, sy, 40.0, 6.0), Color(0.33, 0.29, 0.26))
+			sy += 14.0
+		for rx: float in [-12.0, 12.0]:
+			b.draw_rect(Rect2(x + rx - 2.0, y0, 4.0, y1 - y0), Color(0.30, 0.28, 0.28))
+			b.draw_rect(Rect2(x + rx - 1.0, y0, 1.6, y1 - y0), Color(0.72, 0.73, 0.76))
+		# a train is some modules long, one car to a module
+		var h := fposmod(sin(float(t) * 12.9898 + float(row / 5) * 78.233) * 43758.5453, 1.0)
+		if h < 0.30 and row % 5 != 4:
+			var car := Rect2(x - 23.0, y0 + 5.0, 46.0, y1 - y0 - 10.0)
+			b.draw_rect(Rect2(car.position + Shade.light * 9.0, car.size), Color(0.05, 0.04, 0.10, 0.28))
+			b.draw_rect(Rect2(x - 7.0, y0 - 5.0, 14.0, 10.0), Color(0.20, 0.20, 0.22))
+			b.draw_rect(car, Color(0.74, 0.75, 0.78))
+			b.draw_rect(Rect2(car.position.x, car.position.y, 5.0, car.size.y), Color(0.80, 0.34, 0.18) if h < 0.17 else Color(0.42, 0.22, 0.46))
+			b.draw_rect(Rect2(car.end.x - 5.0, car.position.y, 5.0, car.size.y), Color(0.56, 0.57, 0.61))
+			for u in range(3):
+				var ur := Rect2(x - 12.0, car.position.y + 20.0 + float(u) * 66.0, 24.0, 36.0)
+				b.draw_rect(ur, Color(0.62, 0.63, 0.67))
+				b.draw_rect(Rect2(ur.position + Vector2(4.0, 5.0), Vector2(16.0, 26.0)), Color(0.48, 0.49, 0.53))
+		elif posmod(t, 2) == 0:
+			# a mast between two tracks, its arm out over them
+			var mp := Vector2(x + TRACK_STEP * 0.5, y0 + 110.0)
+			b.draw_line(mp, mp + Shade.light * 40.0, Color(0.05, 0.04, 0.10, 0.22), 4.0)
+			b.draw_line(mp - Vector2(TRACK_STEP * 0.5, 0.0), mp + Vector2(TRACK_STEP * 0.5, 0.0), Color(0.42, 0.44, 0.47), 2.5)
+			b.draw_circle(mp, 5.0, Color(0.34, 0.36, 0.40))
+
+
 # --- main's walk hooks (main.WALK_MODULES) ---------------------------------------
 
 # the concourse, up to the gate

@@ -21,6 +21,7 @@ extends RefCounted
 # cached edge layer (draw_edge_layer).
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
+const Woods := preload("res://world/woods.gd")
 const HOOKS := ["edge_lamp", "draw_bollard", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_live", "draw_snack", "draw_threshold", "rider_lane", "tick", "tree_kind"]
 # how far the track's grit and the clearing's grass run into each other at the
 # gate; main only draws the threshold near the gate, so none of this may reach
@@ -431,7 +432,7 @@ static func _draw_hillside(m: Node2D, b: ShapeBatch, top: float, bot: float) -> 
 		var eb: Vector2 = m.walk_edges(y + step)
 		var k := int(absf(y) / step)
 		var h := fmod(absf(sin(float(k) * 45.164) * 43758.5453), 1.0)
-		b.polygon(PackedVector2Array([Vector2(ea.y, y), Vector2(1400.0, y), Vector2(1400.0, y + step + 1.0), Vector2(eb.y, y + step + 1.0)]), SCRUB)
+		b.polygon(PackedVector2Array([Vector2(ea.y, y), Vector2(1700.0, y), Vector2(1700.0, y + step + 1.0), Vector2(eb.y, y + step + 1.0)]), SCRUB)
 		var walled := int(absf(y) / 640.0) % 2 == 0
 		var bank := 18.0 if walled else 22.0 + h * 10.0
 		b.polygon(PackedVector2Array([Vector2(ea.y, y), Vector2(ea.y + bank, y), Vector2(eb.y + bank, y + step + 1.0), Vector2(eb.y, y + step + 1.0)]), DRYSTONE if walled else ROCK_CUT)
@@ -446,16 +447,14 @@ static func _draw_hillside(m: Node2D, b: ShapeBatch, top: float, bot: float) -> 
 		b.circle(Vector2(e.y + 50.0 + h * 30.0, y + 16.0), 16.0 + h * 6.0, SCRUB_DARK)
 		if k % 4 == 1:
 			b.circle(Vector2(e.y + 70.0 + h * 40.0, y + 10.0), 8.0, BROOM)
-		for c in range(4):
-			var hc := fmod(absf(sin(float(k * 5 + c) * 91.7) * 43758.5453), 1.0)
-			if hc < 0.45:
-				continue
-			var at := Vector2(e.y + 110.0 + float(c) * 70.0 + hc * 24.0, y + hc * step)
-			var r := 22.0 + hc * 12.0
-			b.circle(at + Shade.light * 8.0, r, Color(0.10, 0.16, 0.10, 0.5))
-			b.circle(at, r, Color(0.20, 0.32, 0.18))
-			b.circle(at - Shade.light * r * 0.3, r * 0.45, Color(0.28, 0.40, 0.22))
 		y += step
+	# the pines up the hill, after all the ground they lean over: drawn strip by
+	# strip with it, the next strip cut every crown in half
+	y = floorf(top / 64.0) * 64.0
+	while y < bot:
+		var row := int(absf(y) / 64.0)
+		Woods.kept_row(b, "collserola", snappedf((m.walk_edges(y) as Vector2).y, 1.0) + 96.0, 1.0, y, 64.0, 640.0, row)
+		y += 64.0
 
 
 # The gully: a winding bed of earth and pale stones down the hill to the

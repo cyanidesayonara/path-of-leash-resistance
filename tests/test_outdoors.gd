@@ -195,6 +195,28 @@ func _run() -> void:
 	m = await _load("encants", "rain", "day")
 	_check(m.encants_browsers.size() > 0, "Encants has browsers in the rain (%d)" % m.encants_browsers.size())
 
+	# a game on the sand wants a dry sky and light to see the ball by
+	m = await _load("beach", "wind", "dawn")
+	_check(m.volleyball != null, "La Platja's players are out in its own windy dawn")
+	m = await _load("beach", "rain", "day")
+	_check(m.volleyball == null, "nobody plays volleyball in the rain")
+
+	# whoever gives the dare only speaks of a sky that is there
+	var giver: Node2D = load("res://entities/challenger.gd").new()
+	for c: Array in [["surfer", "clear", "day", "No waves"], ["surfer", "storm", "day", "too big"],
+			["photographer", "clear", "dusk", "Golden hour"], ["photographer", "storm", "day", "Hey, dog"],
+			["baker", "clear", "night", "Hey, dog"], ["nightowl", "clear", "day", "Hey, dog"],
+			["umbrella", "rain", "day", "Umbrella"], ["umbrella", "clear", "day", "Hey, dog"],
+			["farmer", "fog", "morning", "Fog"], ["farmer", "clear", "day", "Hey, dog"],
+			["snorkeler", "wind", "day", "choppy"], ["snorkeler", "clear", "day", "Hey, dog"]]:
+		giver.who = c[0]
+		game.weather = c[1]
+		game.hour = c[2]
+		var line: String = giver._idle(giver.LINES[c[0]])
+		_check(line.contains(c[3]) and load("res://hud/i18n.gd").of_english(line) != "",
+			"%s in %s at %s: %s" % [c[0], c[1], c[2], line])
+	giver.free()
+
 	if _level != null:
 		_level.get_parent().remove_child(_level)
 		_level.free()
