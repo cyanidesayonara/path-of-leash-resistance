@@ -62,6 +62,16 @@ static func floor_rect(m: Node2D) -> Rect2:
 	return Rect2(X0, gy + TOP_OFF, X1 - X0, BOT_OFF - TOP_OFF)
 
 
+# what is built in along the hull: the forward galley, and the lavatories with
+# the rear galley between them
+static func fittings(m: Node2D) -> Array[Rect2]:
+	var f := floor_rect(m)
+	var top := f.position.y
+	return [Rect2(f.position.x, top, 47.0, f.size.y),
+		Rect2(f.end.x - 62.0, top + 6.0, 62.0, 110.0), Rect2(f.end.x - 62.0, f.end.y - 116.0, 62.0, 110.0),
+		Rect2(f.end.x - 40.0, top + 116.0, 40.0, f.size.y - 232.0)]
+
+
 static func _row_x(i: int) -> float:
 	return ROW_X0 + float(i) * PITCH
 

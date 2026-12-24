@@ -886,7 +886,7 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	var b := ShapeBatch.new()
 
 	# 1. Outer Poblenou industrial brick roofscape beyond the courtyard perimeter
-	b.rect(Rect2(-420.0, gate_y - 2400.0, 2140.0, 2400.0), BRICK_DARK)
+	b.rect(Rect2(-420.0, gate_y - 2400.0, 2140.0, 2370.0), BRICK_DARK)
 	var by := r.position.y - 240.0
 	var bk := 0
 	while by < r.end.y + 40.0:

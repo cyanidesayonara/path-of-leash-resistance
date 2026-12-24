@@ -2534,6 +2534,16 @@ static func night_fronts(_m: Node2D) -> Array[Dictionary]:
 	return out
 
 
+# the bare poplars either side of the backwater, and which shape each has
+static func _poplars(r: Rect2) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for pi in range(6):
+		var px := lerpf(r.position.x + 40.0, r.end.x - 40.0, float(pi) / 5.0)
+		if px <= RIVER_L - 40.0 or px >= RIVER_R + 40.0:
+			out.append(Vector3(px, r.position.y + 60.0 + _h(pi * 3) * 40.0, pi + 40))
+	return out
+
+
 static func draw_freedom(m: Node2D, c: Object) -> void:
 	# the riverside meadow: rimed grass, the Mèder's backwater at the far end in
 	# its reeds (where it handles as water), bare poplars along it
@@ -2590,11 +2600,8 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 				b.line(base, base + Vector2(-4.0 + float(s) * 4.0, -10.0 - float(s) * 3.0), col, 1.5)
 		x += 16.0
 		n += 1
-	for pi in range(6):
-		var px := lerpf(r.position.x + 40.0, r.end.x - 40.0, float(pi) / 5.0)
-		if px > RIVER_L - 40.0 and px < RIVER_R + 40.0:
-			continue
-		_bare_tree(b, Vector2(px, top + 60.0 + _h(pi * 3) * 40.0), 24.0, pi + 40)
+	for p: Vector3 in _poplars(r):
+		_bare_tree(b, Vector2(p.x, p.y), 24.0, int(p.z))
 	b.flush(c)
 	if m.has_method("_draw_freedom_benches"):
 		m._draw_freedom_benches(c, r, WOOD)
@@ -2617,9 +2624,11 @@ static func people_about(_m: Node2D) -> Array[Vector2]:
 
 
 # the neighbours of _draw_people who stand still, and the cafés' tables
-static func stands(_m: Node2D) -> Array:
+static func stands(m: Node2D) -> Array:
 	var at: Array = []
 	var out: Array = []
+	for p: Vector3 in _poplars(m._freedom_rect()):
+		out.append(Vector3(p.x, p.y, 6.0))
 	if Game.hour != "night":
 		at.append(Vector2(_edge_x(-180.0, 1.0) - 14.0, -180.0))
 		at.append(Vector2(_edge_x(-2460.0, -1.0) + 22.0, -2460.0))

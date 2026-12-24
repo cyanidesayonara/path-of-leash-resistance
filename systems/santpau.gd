@@ -18,7 +18,7 @@ extends RefCounted
 # Bump or bark rules match the other crowd events.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_performer", "is_lamp", "night_fronts", "on_bark", "surface", "tick", "tree_kind"]
+const HOOKS := ["draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_performer", "is_lamp", "night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -901,6 +901,23 @@ static func night_fronts(_m: Node2D) -> Array[Dictionary]:
 
 # --- off-leash garden courtyard: JARDINS DE SANT PAU --------------------------
 
+# two orange trees to each bed of the courtyard
+static func _courtyard_oranges() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for bed: Rect2 in COURTYARD_BEDS:
+		for dx: float in [-85.0, 85.0]:
+			out.append(bed.get_center() + Vector2(dx, 0.0))
+	return out
+
+
+# the courtyard's orange trees and its tiled fountain
+static func stands(_m: Node2D) -> Array:
+	var out: Array = [Vector3(COURTYARD_FOUNTAIN.x, COURTYARD_FOUNTAIN.y, 42.0)]
+	for t: Vector2 in _courtyard_oranges():
+		out.append(Vector3(t.x, t.y, 8.0))
+	return out
+
+
 static func draw_freedom(m: Node2D, c: Object) -> void:
 	var r: Rect2 = m._freedom_rect() if m.has_method("_freedom_rect") else Rect2(70.0, -5620.0, 1110.0, 590.0)
 	var gate_y: float = float(m.GATE_Y) if "GATE_Y" in m else GATE
@@ -910,7 +927,6 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	# so the approach corridor below the gate meets the walk seamlessly without a brown band)
 	var cloister_lo := gate_y - 2400.0
 	b.rect(Rect2(-420.0, cloister_lo, 2140.0, r.end.y - cloister_lo), Color(0.24, 0.16, 0.15))
-	b.rect(Rect2(-420.0, r.end.y, 2140.0, gate_y - r.end.y + 4.0), Color(0.20, 0.32, 0.19))
 	var ry := r.position.y - 320.0
 	while ry < r.end.y + 40.0:
 		b.rect(Rect2(-400.0, ry, r.position.x + 380.0, 62.0), ROOF_CLAY)
@@ -932,11 +948,9 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	# Four lush grass, lavender & orange-tree quadrant beds (matching COURTYARD_BEDS)
 	for bed: Rect2 in COURTYARD_BEDS:
 		_draw_garden_bed(b, bed, 10)
-		var mid := bed.get_center()
-		for dx: float in [-85.0, 85.0]:
-			var tp := Vector2(mid.x + dx, mid.y)
-			b.circle(tp + SUN * 5.0, 19.0, SHADOW)
-			Woods.crown(b, Woods.K.ORANGE, tp, 21.0, int(absf(tp.x)))
+	for tp: Vector2 in _courtyard_oranges():
+		b.circle(tp + SUN * 5.0, 19.0, SHADOW)
+		Woods.crown(b, Woods.K.ORANGE, tp, 21.0, int(absf(tp.x)))
 
 	# Central octagonal Modernista tiled garden fountain
 	var fp := COURTYARD_FOUNTAIN

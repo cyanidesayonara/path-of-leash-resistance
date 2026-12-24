@@ -27,7 +27,7 @@ const SHADOW := Color(0.04, 0.05, 0.08, 0.22)
 # fractions of its depth; under main.NIGHT_LAMP_R, so the light layer draws
 # each its bracket
 const MIRADOR_LAMPS: Array[float] = [0.25, 0.6]
-const MIRADOR_FRONT := 30.0
+const MIRADOR_FRONT := 6.0
 const MIRADOR_LAMP_R := 140.0
 
 # --- colors ------------------------------------------------------------------

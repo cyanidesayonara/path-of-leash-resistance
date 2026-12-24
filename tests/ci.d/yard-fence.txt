@@ -1,0 +1,3 @@
+# The off-leash area is hers from fence to fence, and drawn over the walk's edges
+# cost 15
+--headless --path . --script res://tests/test_yard_fence.gd

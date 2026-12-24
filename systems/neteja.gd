@@ -31,7 +31,7 @@ static var SHOP_COLS := PackedFloat32Array([1.0, 0.46, 0.0])
 const PLACA_LAMPS: Array[float] = [0.25, 0.6]
 const PLACA_LAMP_R := 140.0
 # how far in from the plaça's edge its house fronts stand
-const PLACA_FRONT := 30.0
+const PLACA_FRONT := 6.0
 
 
 static func _shop_span(m: Node2D, mod_y: float, h: int) -> Vector2:

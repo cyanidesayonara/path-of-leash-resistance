@@ -24,7 +24,7 @@ extends RefCounted
 # Static functions over main's state, like the other systems.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bollard", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_van", "night_fronts"]
+const HOOKS := ["draw_bollard", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_van", "night_fronts", "stands"]
 
 
 const Parked := preload("res://entities/parked.gd")
@@ -197,6 +197,15 @@ static func build(m: Node2D) -> Array:
 # What the dog, your human and the passers-by have to go round, beyond main's
 # own furniture: the stalls, the parked cars, the barrier stubs, the officers,
 # the ticket office, the drummers' stand and the gates' barrier lanes.
+# the scooters parked against the square's east side: ten, 34 px apart
+static func scooter_row(yard: Rect2) -> Rect2:
+	return Rect2(yard.end.x - 38.0, yard.position.y + 82.0, 34.0, 10.0 * 34.0 + 16.0)
+
+
+static func stands(m: Node2D) -> Array:
+	return [scooter_row(m._freedom_rect())]
+
+
 static func solids(_m: Node2D) -> Array[Rect2]:
 	var out: Array[Rect2] = [SCARF_STALL, CART, SAUSAGE, OFFICERS, GRANDAD, REGULARS, CART_SELLER, TAQUILLES, DRUM_STAND]
 	for c: Rect2 in CARS:
@@ -1339,9 +1348,14 @@ static func draw_freedom(m: Node2D, ci: Object) -> void:
 			ly += 6.0
 		c.rect(Rect2(sh.end.x - 4.0, sh.position.y, 4.0, sh.size.y), HOME_CLARET)
 		sy += 130.0
-	var scy := r.position.y + 90.0
-	while scy < r.end.y - 120.0:
-		var sp := Vector2(r.end.x - 22.0, scy)
+	var row := scooter_row(r)
+	var scy := row.position.y + 8.0
+	while scy < row.end.y:
+		var sp := Vector2(row.get_center().x, scy)
+		# the plane trees stand in the row: none is parked on a trunk
+		if m.trees.any(func(t: Vector2) -> bool: return t.distance_to(sp) < 32.0):
+			scy += 34.0
+			continue
 		c.polygon(_rr(Rect2(sp - Vector2(14, 6), Vector2(28, 12)), 5.0), [HOME_BLUE, Color(0.86, 0.86, 0.84), Color(0.20, 0.20, 0.22)][int(scy) % 3])
 		c.circle(sp + Vector2(-14, 0), 4.0, Color(0.10, 0.10, 0.12))
 		c.circle(sp + Vector2(14, 0), 4.0, Color(0.10, 0.10, 0.12))

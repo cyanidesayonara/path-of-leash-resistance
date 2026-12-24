@@ -958,11 +958,17 @@ static func night_fronts(m: Node2D) -> Array[Dictionary]:
 
 # --- off the leash: Jardins dels Alemanys -------------------------------------
 
+# what is left of two of the garden's old walls, clear of the benches
+static func _ruins(r: Rect2) -> Array[Rect2]:
+	return [Rect2(r.position.x + 90.0, r.position.y + 104.0, 44.0, 18.0),
+		Rect2(r.end.x - 130.0, r.position.y + 150.0, 44.0, 18.0)]
+
+
 static func draw_freedom(m: Node2D, c: Object) -> void:
 	var r: Rect2 = m._freedom_rect()
 	var b := ShapeBatch.new()
 	b.lod = true
-	b.rect(Rect2(r.position.x - 300.0, r.position.y - 300.0, r.size.x + 600.0, r.size.y + 420.0), GRASS_MOSS)
+	b.rect(Rect2(r.position.x - 300.0, r.position.y - 300.0, r.size.x + 600.0, r.size.y + 300.0), GRASS_MOSS)
 	for i in range(12):
 		var gp := Vector2(lerpf(r.position.x + 40.0, r.end.x - 40.0, _h(i * 11 + 3)), lerpf(r.position.y + 40.0, r.end.y - 40.0, _h(i * 7 + 5)))
 		var gcol := GRASS_LIT if i % 2 == 0 else GRASS_DK
@@ -972,8 +978,7 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	b.rect(Rect2(r.position.x + 120.0, r.get_center().y - 26.0, r.size.x - 240.0, 52.0), LIMESTONE_DK)
 	# Old walled garden battlements around the north & side edges
 	b.rect(Rect2(r.position.x - 20.0, r.position.y - 16.0, r.size.x + 40.0, 26.0), LIMESTONE)
-	for sx: float in [r.position.x + 90.0, r.end.x - 130.0]:
-		var ruin := Rect2(sx, r.position.y + 70.0, 44.0, 18.0)
+	for ruin: Rect2 in _ruins(r):
 		b.rect(Rect2(ruin.position + Shade.light * 6.0, ruin.size), SHADOW)
 		b.rect(ruin, LIMESTONE)
 		b.rect(Rect2(ruin.position.x + 4.0, ruin.position.y + 3.0, ruin.size.x - 8.0, 5.0), LIMESTONE_LIT)
@@ -993,9 +998,11 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 
 
 # the townsfolk standing about, but for the tourist at the kissing steps, who
-# does not stay for the fight
-static func stands(_m: Node2D) -> Array:
-	return NpcFigure.bodies([FOLK[0][0], FOLK[1][0], FOLK[2][0]])
+# does not stay for the fight; and the ruined walls in the garden
+static func stands(m: Node2D) -> Array:
+	var out := NpcFigure.bodies([FOLK[0][0], FOLK[1][0], FOLK[2][0]])
+	out.append_array(_ruins(m._freedom_rect()))
+	return out
 
 
 # the tourist at the kissing steps, until the fight
