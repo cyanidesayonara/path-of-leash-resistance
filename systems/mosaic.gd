@@ -11,6 +11,7 @@ const HOOKS := ["edge_lamp", "cam_lean", "draw_bollard", "draw_clearing", "draw_
 
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
+const Woods := preload("res://world/woods.gd")
 const LevelBuild := preload("res://world/level_build.gd")
 
 # El Mosaic's gate queue: this many people up the west side of the forecourt
@@ -370,8 +371,7 @@ static func _draw_scenery(m: Node2D, vt: float, vb: float) -> void:
 				var hh := fmod(absf(bank[i].y) * 0.731, 1.0)
 				var sp := Vector2(bank[i].x + w * (0.25 + hh * 0.5), bank[i].y + hh * 10.0)
 				if int(absf(bank[i].y) / 25.0) % 2 == 0:
-					b3.circle(sp + Shade.light * 4.0, 9.0, Color(m.SHADOW_COL.r, m.SHADOW_COL.g, m.SHADOW_COL.b, 0.2))
-					b3.circle(sp, 8.0 + hh * 4.0, Color(0.38, 0.44, 0.28))
+					Woods.crown(b3, Woods.K.OLIVE if hh < 0.5 else Woods.K.SHRUB, sp, 9.0 + hh * 4.0, int(absf(sp.y)), true)
 				else:
 					b3.circle(sp, 3.5, Color(0.66, 0.60, 0.50))
 				b3.circle(foot[i] + Vector2(-5.0, 12.0 * hh), 6.0, Color(0.52, 0.45, 0.36))
@@ -553,9 +553,7 @@ static func draw_clearing(m: Node2D, c: Object, r: Rect2) -> void:
 			var mid := at.distance_to(r.get_center()) < 200.0
 			if k % 5 == 0 and not mid:
 				# a clump of scrub, darker green-grey, with its shadow
-				b.circle(at + Shade.light * 5.0, 13.0, Color(m.SHADOW_COL.r, m.SHADOW_COL.g, m.SHADOW_COL.b, 0.18))
-				b.circle(at, 12.0 + h * 5.0, Color(0.36, 0.40, 0.26))
-				b.circle(at - Shade.light * 4.0, 6.0 + h * 3.0, Color(0.46, 0.50, 0.32))
+				Woods.crown(b, Woods.K.OLIVE if h < 0.5 else Woods.K.SHRUB, at, 13.0 + h * 5.0, int(absf(at.y)), true)
 			elif k % 3 == 0:
 				b.circle(at, 2.5 + h * 3.0, Color(0.56, 0.50, 0.42))       # a stone
 			else:

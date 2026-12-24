@@ -27,6 +27,7 @@ const HOOKS := ["edge_lamp", "cam_lean", "draw_bollard", "draw_column", "draw_cr
 
 const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
+const Woods := preload("res://world/woods.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const EdgePath := preload("res://world/edge_path.gd")
 const Panot := preload("res://world/panot.gd")
@@ -984,6 +985,8 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	# Flagged garden cross-walks & ruined stone arches of Jardins dels Alemanys
 	b.rect(Rect2(CX - 38.0, r.position.y + 40.0, 76.0, r.size.y - 40.0), LIMESTONE_DK)
 	b.rect(Rect2(r.position.x + 120.0, r.get_center().y - 26.0, r.size.x - 240.0, 52.0), LIMESTONE_DK)
+	# the cypresses and pines of the gardens outside the wall
+	Woods.trees(b, Rect2(-420.0, r.position.y - 620.0, 2140.0, 560.0), "garden", 23, 84.0)
 	# Old walled garden battlements around the north & side edges
 	b.rect(Rect2(r.position.x - 20.0, r.position.y - 16.0, r.size.x + 40.0, 26.0), LIMESTONE)
 	for ruin: Rect2 in _ruins(r):

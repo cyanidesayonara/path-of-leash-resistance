@@ -609,6 +609,31 @@ static func draw_freedom(m: Node2D, ci: Object) -> void:
 	var r: Rect2 = m._freedom_rect()
 	var sh := Color(m.SHADOW_COL.r, m.SHADOW_COL.g, m.SHADOW_COL.b, 0.24)
 
+	# 0. The point of the Fòrum stops at the sea: it goes on past the far edge
+	# and round the baths, shallow along the quay and its row of tetrapods
+	var out := 900.0
+	b.rect(Rect2(-420.0, r.position.y - out, 2140.0, out), SEA_DEEP)
+	b.rect(Rect2(r.end.x, r.position.y - out, 1720.0 - r.end.x, out + r.size.y), SEA_DEEP)
+	b.band(PackedVector2Array([
+		Vector2(r.end.x, r.position.y), Vector2(r.end.x + 60.0, r.position.y), Vector2(r.end.x + 200.0, r.position.y),
+		Vector2(r.end.x, r.end.y), Vector2(r.end.x + 60.0, r.end.y), Vector2(r.end.x + 200.0, r.end.y),
+	]), 3, SEA_MID, PackedFloat32Array([1.0, 1.0]), PackedFloat32Array([1.0, 0.7, 0.0]))
+	var qy := r.position.y - 12.0
+	b.band(PackedVector2Array([
+		Vector2(-420.0, qy), Vector2(-420.0, qy - 46.0), Vector2(-420.0, qy - 110.0), Vector2(-420.0, qy - 190.0),
+		Vector2(1720.0, qy), Vector2(1720.0, qy - 46.0), Vector2(1720.0, qy - 110.0), Vector2(1720.0, qy - 190.0),
+	]), 4, SEA_SHALLOW, PackedFloat32Array([1.0, 1.0]), PackedFloat32Array([0.78, 0.40, 0.14, 0.0]))
+	var qx := -400.0
+	while qx < 1720.0:
+		var tq := Vector2(qx, qy - 14.0)
+		b.circle(tq + Shade.light * 4.0, 9.5, sh)
+		for arm: Rect2 in [Rect2(-9.0, -3.0, 18.0, 6.0), Rect2(-3.0, -9.0, 6.0, 18.0)]:
+			b.rect(Rect2(tq + arm.position, arm.size), TETRAPOD_DARK)
+			b.rect(Rect2(tq + arm.position + Vector2(1.0, 1.0), arm.size - Vector2(2.0, 2.0)), TETRAPOD_STONE)
+		qx += 40.0
+	b.rect(Rect2(-420.0, qy - 4.0, 2140.0, 16.0), CONCRETE_DARK)
+	b.rect(Rect2(-420.0, qy - 4.0, 2140.0, 6.0), CONCRETE_LIGHT)
+
 	# 1. Base seaside esplanade concrete ground
 	b.rect(r, CONCRETE_MID)
 

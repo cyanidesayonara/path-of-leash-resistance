@@ -32,3 +32,6 @@
   darker at the foot and the tip.
 - The waves on Platja del Dimoni run under the Dimoni's float, not over it.
 - One pigeon is one pigeon: it said "WHOOSH! 1 PIGEONS".
+- Banys del Fòrum is by the sea on every side it should be. It was backed by a
+  lawn with waves on it. There are trees outside the wall at Girona's gardens,
+  whose sign now says what they are, and real scrub on Güell's hilltop.

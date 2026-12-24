@@ -2530,7 +2530,7 @@ const T := {
 	"w_the_stone_lioness_and_she_is": {"en": "The stone lioness has awoken", "ca": "La lleona de pedra s'ha despertat", "es": "La leona de piedra se ha despertado"},
 	"w_rumble": {"en": "Rumble...", "ca": "Rrum...", "es": "Rrum..."},
 	"w_did_that_statue_just_twitch": {"en": "Did that statue just twitch?", "ca": "S'ha mogut aquella estàtua?", "es": "¿Se ha movido esa estatua?"},
-	"w_the_alemanys_gardens_off_leash": {"en": "Jardins dels Alemanys, off leash", "ca": "Jardins dels Alemanys, sense corretja", "es": "Jardins dels Alemanys, sin correa"},
+	"w_the_alemanys_gardens_off_leash": {"en": "The gardens under the old wall, off leash", "ca": "Els jardins sota la muralla, sense corretja", "es": "Los jardines bajo la muralla, sin correa"},
 	"w_caught_a_hat_2": {"en": "caught a hat! +2", "ca": "barret caçat! +2", "es": "¡sombrero cazado! +2"},
 	"w_caught_a_map_2": {"en": "caught a map! +2", "ca": "mapa caçat! +2", "es": "¡mapa cazado! +2"},
 	# --- the walks: systems/encants.gd ----------------------------------------------------
