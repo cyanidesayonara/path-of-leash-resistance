@@ -1,2 +1,3 @@
 # the off-leash games on a phone: throws within reach, fetch's own banner, a way back to your human (25 December)
+# cost 18
 --headless --fixed-fps 60 --path . --script res://tests/test_freedom_by_touch.gd
