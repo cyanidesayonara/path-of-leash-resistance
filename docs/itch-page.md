@@ -240,6 +240,32 @@ Cincuenta y cinco paseos por Barcelona y sus alrededores (El Barri, La Rambla, E
 Teclado, mando o táctil. Un jugador. Sin anuncios, sin compras, sin cuenta. Hecho con Godot por Santtu Nykänen.
 ```
 
+## What's new in 1.88
+
+For a devlog post or the top of the body. Everything since v1.87, from
+changelog.d. The Store's What's new is the short form of this. A bug-fix
+release: every walk was gone over for what a player bumps into, gets stuck
+on or cannot see.
+
+```
+- What looks solid is solid. Playgrounds, market stalls, picnic tables, the lifeguard towers, the snowman, the Christmas tree and the people standing in queues are walked round, not through. The things that stopped you with nothing there are gone, and so are the ways up onto the roofs and out of the world.
+- Your human gets unstuck. They find the way out of the nook between a bench and a fountain, and when the leash has gone through a gap in the café chairs they lift it over and walk round. A leash wound round a post still holds.
+- The off-leash areas are yours from fence to fence: unseen walls stood inside the fences on all 55 walks. Plaça de la Virreina and Plaça d'Espanya are paved squares now instead of lawns, and no yard is pitch dark at night.
+- The tug of war can be won: a straight pull away does it, and if time runs out it goes to whoever is ahead.
+- Bridges, arches and palms fade over whoever is under them. The railway on La Cremada used to hide your human in the middle of telling you off.
+- The leash keeps to the street instead of lying over the rooftops where it bends.
+- Snow lies on the whole town, roofs, lawns and beaches, with slush on the roads. Lamps light the paving and no longer turn a black dog into a ghost. It does not rain, snow or blow in the train station, the airport, the market hall or the vet's any more.
+- Dog walkers go in single file where there is no room for two, and make way for each other and your human. Bikes, scooters and mopeds steer round what is in front of them.
+- People see each other coming: the florist no longer walks through their own stall, nor your human through a picnic.
+- A good spot's arrows go when you have used it, your human gets up off the bench to bag your business, and a stick is carried in your jaws and not on your nose.
+- El Gat can be tied from either side, and nothing lies on top of a statue boss.
+- A lamppost knocked down in a chase goes dark, and none stands up through the street sweeper.
+- The banner says a chore for seven seconds and then steps aside. A phone call sounds like one. WILD! wears off.
+- Kicked bottles and cans bounce off the houses instead of sliding up onto the roofs.
+- On a touch screen, GRAB comes up for everything your jaws can take, the prompt bar can be tapped, and the buttons keep off menus, goals and boss names.
+- The rest of the tutorial and the films are in Catalan and Spanish: the hop lesson and "skip" were still in English.
+```
+
 ## What's new in 1.87
 
 For a devlog post or the top of the body. Everything since v1.86, from
