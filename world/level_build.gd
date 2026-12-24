@@ -1832,6 +1832,9 @@ static func prop_edges(m: Node2D, y: float) -> Vector2:
 # grown into one already standing or up through what the walk stands there
 # (a tree grew out of the cloister's fountain). After the draws too, for the same reason.
 const TREE_GAP := 48.0
+# past the gate she runs loose among them: room for her between any two, or
+# one grown in front of the row along the fence sealed it off
+const YARD_TREE_GAP := 88.0
 
 static func thin_grove(m: Node2D) -> void:
 	var kept: Array[Vector2] = []
@@ -1846,7 +1849,7 @@ static func thin_grove(m: Node2D) -> void:
 		for r: Rect2 in stood:
 			ok = ok and not r.has_point(t)
 		for k: Vector2 in kept:
-			ok = ok and k.distance_to(t) >= TREE_GAP
+			ok = ok and k.distance_to(t) >= (YARD_TREE_GAP if t.y < m.GATE_Y and k.y < m.GATE_Y else TREE_GAP)
 		if ok:
 			kept.append(t)
 	m.trees.assign(kept)

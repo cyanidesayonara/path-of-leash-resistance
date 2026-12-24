@@ -25,3 +25,5 @@
   head for two minutes.
 - Poble Espanyol's furnace, potter's wheel and leather bench are solid, and
   three marking stones that stood inside things moved clear.
+- No two trees past the gate stand so close that she cannot get between them;
+  one could seal off a tree by the fence that she needed to mark.
