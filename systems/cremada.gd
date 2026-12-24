@@ -17,7 +17,7 @@ extends RefCounted
 # arch: the two respites.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["covers", "draw_cover", "draw_live", "draw_overhead", "draw_scenery", "on_bark", "stands", "tick"]
+const HOOKS := ["covers", "draw_cover", "draw_in_surf", "draw_live", "draw_overhead", "draw_scenery", "on_bark", "stands", "tick"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -343,15 +343,30 @@ static func _draw_stall(b: ShapeBatch, sh: Color) -> void:
 		b.circle(mp + Vector2(2.0, -1.0), 1.5, PENNANT_GOLD)
 
 
+# while the wave game's water runs, its layer draws the float, over the water
+static func _surf_up(m: Node2D) -> bool:
+	return m.phase == "freedom" and m.wave_game != null and not m.wave_game.done
+
+
+static func draw_in_surf(m: Node2D, b: ShapeBatch) -> void:
+	_draw_parked(m, b, AnimClock.msec() * 0.001)
+
+
+static func _draw_parked(m: Node2D, wc: ShapeBatch, t: float) -> void:
+	if m.chase_sweeper != null:
+		return
+	var b := ShapeBatch.new()
+	DimoniThreat.paint_float(b, Vector2(PARKED_AT.x, PARKED_AT.y), HALF * DimoniThreat.CATCH_SPAN, t, false,
+		(m.night_cm as CanvasModulate).color if m.get("night_cm") != null else Color.WHITE)
+	b.append_to(wc)
+
+
 # The Dimoni parked on the beach before he is lit, and the traca's fuse and
 # bangs. The parked float goes once the chase has him.
 static func draw_live(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 	var t: float = AnimClock.msec() * 0.001
-	if m.chase_sweeper == null and parked_rect().end.y > vt - 120.0 and parked_rect().position.y < vb + 160.0:
-		var b := ShapeBatch.new()
-		DimoniThreat.paint_float(b, Vector2(PARKED_AT.x, PARKED_AT.y), HALF * DimoniThreat.CATCH_SPAN, t, false,
-			(m.night_cm as CanvasModulate).color if m.get("night_cm") != null else Color.WHITE)
-		b.append_to(wc)
+	if not _surf_up(m) and parked_rect().end.y > vt - 120.0 and parked_rect().position.y < vb + 160.0:
+		_draw_parked(m, wc, t)
 	if m.churro_cart != null:
 		m.churro_cart.draw(m, wc, vt, vb)
 	var tr: Dictionary = m.cremada_traca

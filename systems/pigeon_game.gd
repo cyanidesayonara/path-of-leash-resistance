@@ -127,7 +127,9 @@ func on_bark(m: Node2D, pos: Vector2) -> void:
 		pay += FULL_BONUS
 	m.bones += pay
 	m.combo.add("PIGEONS", pay)
-	var shout := I18n.t("w_whoosh_all") % n if whole else I18n.t("w_whoosh_pigeons") % n
+	var shout := I18n.t("w_whoosh_one")
+	if n > 1:
+		shout = I18n.t("w_whoosh_all" if whole else "w_whoosh_pigeons") % n
 	if close:
 		shout += I18n.t("w_right_among_them")
 	m.feed.say(shout, EventFeed.Tone.GOOD)

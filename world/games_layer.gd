@@ -80,6 +80,7 @@ func _draw() -> void:
 			main.pigeon_game.draw_ground(_b)
 		if main.wave_game != null and not main.wave_game.done:
 			_draw_waves(main.wave_game)
+			main.draw_in_surf(_b)
 		if main.tug != null:
 			_draw_tug_ground(main.tug)
 		_draw_rope_ground()

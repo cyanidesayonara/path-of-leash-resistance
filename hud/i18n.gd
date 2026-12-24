@@ -2433,6 +2433,7 @@ const T := {
 	"w_pigeons": {"en": "pigeons! +%d", "ca": "coloms! +%d", "es": "¡palomas! +%d"},
 	"w_not_a_pigeon_left_in_the_placa": {"en": "NOT A PIGEON LEFT IN THE PLAÇA", "ca": "NI UN COLOM A LA PLAÇA", "es": "NI UNA PALOMA EN LA PLAÇA"},
 	"w_whoosh_all": {"en": "WHOOSH! ALL %d", "ca": "FIUUU! TOTS ELS %d", "es": "¡FIUUU! LAS %d"},
+	"w_whoosh_one": {"en": "WHOOSH! ONE PIGEON", "ca": "FIUUU! UN COLOM", "es": "¡FIUUU! UNA PALOMA"},
 	"w_whoosh_pigeons": {"en": "WHOOSH! %d PIGEONS", "ca": "FIUUU! %d COLOMS", "es": "¡FIUUU! %d PALOMAS"},
 	"w_right_among_them": {"en": ", RIGHT AMONG THEM", "ca": ", ENMIG DE TOTS", "es": ", EN MEDIO DE ELLAS"},
 	# --- the walks: systems/pilones_retractils.gd -----------------------------------------

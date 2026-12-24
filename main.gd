@@ -404,7 +404,7 @@ var lvl := "street":
 # on_bark and draw_live. El Diluvi's arcade pillars
 # are draw_column, its panots draw_over_walkway, and El Porxo is
 # draw_freedom_beyond and draw_freedom_ground.
-# El Mercat's hall is draw_live, its arches draw_overhead, its cast-iron
+# El Mercat's hall is draw_live, its arches covers, its cast-iron
 # columns draw_column, and its greengrocer's van draw_van. La Castanyada's
 # street is draw_live, its lights draw_overhead and its festival yard on the
 # plaça draw_yard. El Gòtic's module is the El Somni detour, which forwards
@@ -4942,6 +4942,13 @@ static func walk_cam_x(dog_x: float, human_x: float, hw: float) -> float:
 	var east := maxf(0.0, maxf(dog_x, human_x) + CAM_KEEP - (640.0 + hw))
 	var west := maxf(0.0, (640.0 - hw) - (minf(dog_x, human_x) - CAM_KEEP))
 	return 640.0 + clampf(east - west, -CAM_LEAN, CAM_LEAN)
+
+
+# what a walk has standing on its beach, over the wave game's water: a wave
+# ran up over La Cremada's float (world/games_layer.gd)
+func draw_in_surf(b: ShapeBatch) -> void:
+	if walk_mod != null and walk_mod.has_method("draw_in_surf"):
+		walk_mod.draw_in_surf(self, b)
 
 
 func _freedom_rect() -> Rect2:

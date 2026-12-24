@@ -27,3 +27,8 @@
   trunk, say "Forget it" and lose her the goal.
 - The trees and the hedge behind every dog park are drawn like the rest of the
   game's, leaves, blossom, snow and all. They were flat green discs.
+- Interior d'Illa has the city's real roofs behind it, and the water tower's
+  shadow falls over the wall. Every post's shadow is one even tone; they were
+  darker at the foot and the tip.
+- The waves on Platja del Dimoni run under the Dimoni's float, not over it.
+- One pigeon is one pigeon: it said "WHOOSH! 1 PIGEONS".

@@ -240,8 +240,23 @@ func quad(a: Vector2, b: Vector2, c: Vector2, d: Vector2, color: Color) -> void:
 
 
 # a rounded bar from a to b, radius r: a body, a limb, a case. One line and
-# its two round ends, batched like any shape.
+# its two round ends, batched like any shape. A see-through one (a shadow) is
+# one outline, so that nothing in it is laid twice: a post's shadow was darker
+# at its foot and its tip than along it.
 func capsule(a: Vector2, b: Vector2, r: float, color: Color) -> void:
+	if color.a < 1.0 and a.distance_squared_to(b) > 0.0001:
+		var half := maxi((lod_sides(r) if lod else SEGMENTS) / 2, 3)
+		var from := (b - a).angle() + PI / 2.0
+		var rim := PackedVector2Array()
+		for i in range(half + 1):
+			rim.append(a + Vector2.from_angle(from + PI * float(i) / float(half)) * r)
+		for i in range(half + 1):
+			rim.append(b + Vector2.from_angle(from + PI + PI * float(i) / float(half)) * r)
+		var mid := (a + b) * 0.5
+		for i in range(rim.size()):
+			_points.append_array(PackedVector2Array([mid, rim[i], rim[(i + 1) % rim.size()]]))
+		_add_colors(color, rim.size() * 3)
+		return
 	if a.distance_squared_to(b) > 0.0001:
 		line(a, b, color, r * 2.0)
 	circle(a, r, color)
