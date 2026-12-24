@@ -290,6 +290,7 @@ const UiScale := preload("res://hud/ui_scale.gd")
 const LevelBuild := preload("res://world/level_build.gd")
 const WorldSign := preload("res://world/world_sign.gd")
 const PopsLayer := preload("res://world/pops_layer.gd")
+const Roofs := preload("res://systems/roofs.gd")
 const Rambla := preload("res://world/rambla.gd")
 const Guitarrista := preload("res://systems/guitarrista.gd")
 const Carmel := preload("res://systems/carmel.gd")
@@ -610,6 +611,7 @@ var swam := false
 var night_cm: CanvasModulate
 # the weather's and the hour's changes to the grade (systems/sky.gd)
 var sky_mod: Dictionary = SkyLook.NONE
+var roof_u := -1.0               # how far in under a roof the pair is (systems/roofs.gd)
 # the walk has three legs: out to the destination, an off-leash FREEDOM
 # romp there, then the walk HOME. Reaching the gate is halfway, not the end.
 var phase := "out"  # "out" | "freedom" | "home"
@@ -3787,7 +3789,7 @@ func sheltered(p: Vector2) -> bool:
 	for r: Rect2 in shelters:
 		if r.has_point(p):
 			return true
-	return false
+	return Roofs.over(lvl, p)
 
 
 # El Besòs: the flood's shallow edge, crossed at speed, is the same trick as
@@ -6507,6 +6509,7 @@ func apply_sky() -> void:
 		weather_fx.set_sky(Game.weather, Game.rain_amount(), Game.wind_amount(), Game.dust_amount())
 		weather_fx.night = Game.night
 	SnowCover.lay(self, [edge_layer, ground_layer, verge_layer, freedomlayer])
+	Roofs.tick(self, true)
 
 
 func _apply_menu_step() -> void:
@@ -6924,13 +6927,18 @@ func _physics_process(delta: float) -> void:
 			_tick_shallows(delta)
 	if lvl == "rain":
 		_tick_wet(delta)
-	dog.ice = Game.weather == "snow"
-	human.ice = Game.weather == "snow"
+	var dog_in := Roofs.indoors(self, dog.global_position)
+	var human_in := Roofs.indoors(self, human.global_position)
+	dog.ice = Game.weather == "snow" and not dog_in
+	human.ice = Game.weather == "snow" and not human_in
 	if Game.weather == "wind":
-		dog.velocity += Vector2(46.0, 0) * delta
-		human.velocity += Vector2(70.0, 0) * delta
+		if not dog_in:
+			dog.velocity += Vector2(46.0, 0) * delta
+		if not human_in:
+			human.velocity += Vector2(70.0, 0) * delta
 	# a windy sky comes in telegraphed gusts that shove the pair downwind
 	Gusts.tick(self, delta)
+	Roofs.tick(self)
 	if weather_fx != null:
 		weather_fx.push = Gusts.push(self)
 		weather_fx.wind_sign = 1.0 if wind_dir.x >= 0.0 else -1.0
@@ -10685,7 +10693,7 @@ const DENT_MAX := 240
 
 
 func _takes_prints(p: Vector2) -> bool:
-	if Game.weather == "snow" and p.y > GATE_Y:
+	if Game.weather == "snow" and p.y > GATE_Y and not Roofs.indoors(self, p):
 		return true
 	if walk_mod != null and walk_mod.has_method("takes_prints"):
 		return walk_mod.takes_prints(self, p)

@@ -868,17 +868,64 @@ static func _draw_steps_cascade(m: Node2D, wc: ShapeBatch, vt: float, vb: float,
 			wc.rect(Rect2(SPOUT_X0, cy, SPOUT_X1 - SPOUT_X0, 20.0), Color(0.40, 0.74, 0.96, 0.10 + fill * 0.12))
 			cy += 44.0
 	elif state == "rush":
-		var bot := _rush_bot(m)
-		wc.rect(Rect2(SPOUT_X0, SPOUT_TOP, SPOUT_X1 - SPOUT_X0, bot - SPOUT_TOP), Color(0.20, 0.56, 0.88, 0.68))
-		wc.band(PackedVector2Array([
-			Vector2(SPOUT_X0, SPOUT_TOP), Vector2(CX, SPOUT_TOP), Vector2(SPOUT_X1, SPOUT_TOP),
-			Vector2(SPOUT_X0, bot), Vector2(CX, bot), Vector2(SPOUT_X1, bot),
-		]), 3, Color(0.80, 0.94, 1.0, 0.52), PackedFloat32Array([1.0, 1.0]), PackedFloat32Array([0.0, 1.0, 0.0]))
-		# Moving white foam streaks racing down the steps
-		var fy := SPOUT_TOP + fposmod(t * 280.0, 48.0)
-		while fy < bot - 12.0:
-			wc.line(Vector2(SPOUT_X0 + 16.0, fy), Vector2(SPOUT_X1 - 16.0, fy + 6.0), Color(0.95, 0.99, 1.0, 0.78), 2.8)
-			fy += 48.0
+		_draw_rush(wc, _rush_bot(m), vt, vb, t)
+
+
+const TREAD := 22.0            # the steps' own depth (_draw_steps_ground)
+const RUSH := Color(0.34, 0.48, 0.58, 0.74)
+const RUSH_DEEP := Color(0.14, 0.26, 0.38, 0.50)
+const FOAM := Color(0.90, 0.95, 0.97)
+
+# The rain coming down the steps: a thin sheet with ragged sides, deeper down
+# the middle, breaking white over the edge of every tread. It was a flat blue
+# oblong laid across them.
+static func _draw_rush(wc: ShapeBatch, bot: float, vt: float, vb: float, t: float) -> void:
+	var y0 := -2480.0 + floorf((SPOUT_TOP + 2480.0) / TREAD) * TREAD
+	# the sheet, a row of points to a tread, its sides wandering
+	var pts := PackedVector2Array()
+	var rows := PackedFloat32Array()
+	var y := SPOUT_TOP
+	var k := 0
+	while true:
+		var l := SPOUT_X0 + 12.0 * sin(float(k) * 1.7 + t * 2.0) + 6.0 * (_h(k * 5 + 3) - 0.5)
+		var r := SPOUT_X1 - 12.0 * sin(float(k) * 1.3 + 2.0 + t * 1.8) - 6.0 * (_h(k * 7 + 1) - 0.5)
+		pts.append_array([Vector2(l - 16.0, y), Vector2(l + 10.0, y), Vector2(CX, y), Vector2(r - 10.0, y), Vector2(r + 16.0, y)])
+		rows.append(1.0)
+		if y >= bot:
+			break
+		y = minf(y + TREAD, bot)
+		k += 1
+	rows[0] = 0.4
+	wc.band(pts, 5, RUSH, rows, PackedFloat32Array([0.0, 1.0, 1.0, 1.0, 0.0]))
+	wc.band(pts, 5, RUSH_DEEP, rows, PackedFloat32Array([0.0, 0.0, 1.0, 0.0, 0.0]))
+	# white water over each tread's edge, in broken lengths that shift
+	y = y0 + TREAD
+	k = 0
+	while y < bot - 4.0:
+		if y > vt - 30.0 and y < vb + 30.0:
+			var x := SPOUT_X0 + 6.0
+			var j := 0
+			while x < SPOUT_X1 - 10.0:
+				var salt := k * 31 + j * 7
+				var ln := 12.0 + 26.0 * _h(salt)
+				var a := 0.30 + 0.45 * (0.5 + 0.5 * sin(t * 9.0 + TAU * _h(salt + 2)))
+				var e := minf(x + ln, SPOUT_X1 - 6.0)
+				var dip := 1.5 + 2.0 * _h(salt + 4)
+				wc.line(Vector2(x, y), Vector2(e, y + dip * 0.3), Color(FOAM, a), 2.2)
+				# and what falls from it, down across the next tread
+				var f := fposmod(t * 3.2 + _h(salt + 5), 1.0)
+				var fx := lerpf(x, e, _h(salt + 6))
+				wc.line(Vector2(fx, y + f * TREAD * 0.7), Vector2(fx, y + f * TREAD * 0.7 + 7.0), Color(FOAM, 0.42 * (1.0 - f)), 1.6)
+				x += ln + 5.0 + 12.0 * _h(salt + 1)
+				j += 1
+		y += TREAD
+		k += 1
+	# the front of it, tumbling
+	if bot > vt - 30.0 and bot < vb + 30.0:
+		for q in range(18):
+			var u := (float(q) + 0.5) / 18.0
+			var p := Vector2(lerpf(SPOUT_X0 - 4.0, SPOUT_X1 + 4.0, u), bot + 5.0 * sin(t * 11.0 + float(q) * 2.1))
+			wc.circle(p, 4.0 + 4.0 * _h(q * 13), Color(FOAM, 0.34 + 0.22 * _h(q * 3)))
 
 
 static func _draw_house_sniff_prompts(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:

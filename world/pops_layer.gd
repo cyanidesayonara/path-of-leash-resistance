@@ -268,6 +268,10 @@ func _draw_speech() -> Array[Rect2]:
 		return placed
 	var cards := _hud_cards()
 	var banner := _banner_rect()
+	var overlays := _overlays()
+	if banner.size.x > 0.0:
+		overlays.append(banner)
+	overlays.append_array(cards)
 	for it: Dictionary in items:
 		var ls: Array[String] = Bubble.lines(String(it.text), String(it.split))
 		var sz := Bubble.size_of(ls)
@@ -289,6 +293,8 @@ func _draw_speech() -> Array[Rect2]:
 			var under := banner.end.y + CARD_GAP
 			if under + sz.y <= tip.y - Bubble.TAIL_H * 0.5:
 				box.position.y = under
+		if overlays.any(func(o: Rect2) -> bool: return o.grow(4.0).intersects(box)):
+			box = _clear_of_overlays(box, tip, overlays, vis)
 		for _pass in range(6):
 			var moved := false
 			for q: Rect2 in placed:
@@ -362,8 +368,8 @@ static func _rect_of(p: Dictionary) -> Rect2:
 # layer's (world) coordinates. Both live on the HUD layer, which draws over
 # the world unscaled by the camera.
 # A bubble stands this far off a HUD card or the banner, never touching it.
-const EARSHOT := 500.0         # a speaker this far past the screen is not heard
 const CARD_GAP := 12.0
+const EARSHOT := 500.0         # a speaker this far past the screen is not heard
 
 
 func _banner_rect() -> Rect2:
@@ -377,6 +383,54 @@ func _banner_rect() -> Rect2:
 	if r.size.x <= 0.0:
 		return r
 	return get_global_transform_with_canvas().affine_inverse() * r
+
+
+# What comes and goes over the middle of the screen: a lesson's card, a dare's,
+# and the word she is spelling (hud/word_strip.gd).
+func _overlays() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var m := get_parent()
+	if m == null:
+		return out
+	var to_world := get_global_transform_with_canvas().affine_inverse()
+	var feed = m.get("feed")
+	if feed != null and feed.get("card_rects") is Array and (feed as Control).is_visible_in_tree():
+		for r: Rect2 in feed.card_rects:
+			out.append(to_world * r)
+	var strip = m.get("word_strip")
+	if strip != null and strip.has_method("strip_rect"):
+		var r: Rect2 = strip.strip_rect()
+		if r.size.x > 0.0:
+			out.append(to_world * r)
+	return out
+
+
+# A bubble that would lie under one of `all`: to the free place nearest whoever
+# is speaking, below, beside or above any of them. Where nothing is free within
+# STRAY it stays put: a line with a tail across the screen is nobody's.
+const STRAY := 300.0
+
+
+static func _clear_of_overlays(box: Rect2, tip: Vector2, all: Array[Rect2], vis: Rect2) -> Rect2:
+	var sz := box.size
+	var best := box
+	var best_d := STRAY
+	var over := Vector2(tip.x - sz.x * 0.5, tip.y - Bubble.TAIL_H - sz.y)
+	var xs: Array[float] = [over.x, box.position.x]
+	var ys: Array[float] = [over.y, box.position.y]
+	for o: Rect2 in all:
+		xs.append_array([o.position.x - CARD_GAP - sz.x, o.end.x + CARD_GAP])
+		ys.append_array([o.position.y - CARD_GAP - sz.y, o.end.y + CARD_GAP])
+	for y: float in ys:
+		if y > over.y + Bubble.TAIL_H * 0.5:
+			continue
+		for x: float in xs:
+			var r := Rect2(Vector2(x, y), sz)
+			var d := Vector2(r.get_center().x, r.end.y).distance_to(tip)
+			if d < best_d and vis.encloses(r) and not all.any(func(q: Rect2) -> bool: return q.grow(4.0).intersects(r)):
+				best = r
+				best_d = d
+	return best
 
 
 func _hud_cards() -> Array[Rect2]:

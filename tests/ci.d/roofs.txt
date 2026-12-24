@@ -1,0 +1,2 @@
+# the weather stays outside a walk with a roof; a storm after dark leaves light to see by (25 December)
+--headless --fixed-fps 60 --path . --script res://tests/test_roofs.gd

@@ -86,6 +86,10 @@ const GRADE_DUSK := {
 # over the kind's at the sky's strength.
 const FOG := Color(0.93, 0.94, 0.96)
 const STORM := Color(0.86, 0.88, 0.94)
+# After dark there is no sun left for a cloud to hide, so rain and storm take
+# only this much of what they take by day: all of it, a black dog and her leash
+# were lost against the paving.
+const CLOUD_AT_NIGHT := 0.5
 # The blue hour: the sun gone, the sky still lit, deeper and bluer than dusk
 # and brighter than night, the lamps already on. Morning: a low, clean sun
 # from the east side of the screen, warm but not gold, the mist burned off.
@@ -182,12 +186,13 @@ static func tint(lvl: String, weather: String, hour: Variant) -> Color:
 		"dusk": c = DUSK
 	var sk := _sky(weather)
 	var k := _kind_k(sk)
+	var left := CLOUD_AT_NIGHT if _dark(lvl, hour) else 1.0
 	match String(sk.kind):
-		"rain": c = c * Color.WHITE.lerp(RAIN, k)
+		"rain": c = c * Color.WHITE.lerp(RAIN, k * left)
 		"wind": c = c * Color.WHITE.lerp(WIND, k)
 		"snow": c = c * SNOW
 	if weather == "storm":
-		c = c * STORM
+		c = c * Color.WHITE.lerp(STORM, left)
 	if float(sk.fog) > 0.0:
 		c = c * Color.WHITE.lerp(FOG, float(sk.fog))
 	var dust := float(sk.get("dust", 0.0))
@@ -217,7 +222,7 @@ static func grade_mod(lvl: String, weather: String, hour: Variant) -> Dictionary
 		"wind": out = _stack(out, _scaled(GRADE_WIND, k))
 		"snow": out = _stack(out, GRADE_SNOW)
 	if weather == "storm":
-		out = _stack(out, GRADE_STORM)
+		out = _stack(out, _scaled(GRADE_STORM, CLOUD_AT_NIGHT if _dark(lvl, hour) else 1.0))
 	var fog := float(sk.fog)
 	if fog > 0.0:
 		out = _stack(out, _scaled(GRADE_FOG, fog))

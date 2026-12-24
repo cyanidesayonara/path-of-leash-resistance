@@ -64,6 +64,16 @@ func tile_rect(i: int, n: int, vs: Vector2) -> Rect2:
 	return Rect2(vs.x * 0.5 - w * 0.5 + float(i) * (TILE + GAP), vs.y * Y_SHARE, TILE, TILE)
 
 
+# the whole row while it is up, in screen terms (speech keeps clear of it:
+# world/pops_layer.gd), else an empty rect
+func strip_rect() -> Rect2:
+	if main == null or not showing() or not is_visible_in_tree() or main.word_letters.is_empty():
+		return Rect2()
+	var n: int = main.word_letters.size()
+	var vs := get_viewport_rect().size
+	return get_global_transform() * tile_rect(0, n, vs).merge(tile_rect(n - 1, n, vs))
+
+
 func _draw() -> void:
 	if main == null or not showing():
 		return

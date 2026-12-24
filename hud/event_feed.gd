@@ -268,8 +268,15 @@ var _redraw_t := REDRAW_STEP
 var _had_cards := false
 
 
+# where the goal list was when this was last drawn: it opens and shuts by
+# itself, and the banner makes room for it
+var _goals_was := Rect2()
+
+
 func _process(delta: float) -> void:
-	var dirty := false
+	var goals := _goals_rect()
+	var dirty := goals != _goals_was
+	_goals_was = goals
 	var was_flash := flash_t > 0.0
 	flash_t = maxf(0.0, flash_t - delta)
 	var was_resting := _chore_resting()
@@ -457,7 +464,13 @@ func _draw_toasts(vs: Vector2) -> void:
 			HORIZONTAL_ALIGNMENT_LEFT, tw - 28.0, 14, Color(Kit.INK, a))
 
 
+# where a lesson's and a dare's cards were last drawn, on screen: speech keeps
+# clear of them (world/pops_layer.gd)
+var card_rects: Array[Rect2] = []
+
+
 func _draw_cards(vs: Vector2) -> void:
+	card_rects.clear()
 	# a tutorial lesson and a dare, as cards under the banner. The Labels on
 	# main keep the text and whether each is up; they are never drawn.
 	if main == null:
@@ -468,6 +481,7 @@ func _draw_cards(vs: Vector2) -> void:
 		var hint := String(main.tut_hint.text)
 		var w := clampf(maxf(Kit.text_w(Kit.display(), title, 22), Kit.text_w(Kit.body(), hint, 16)) + 60.0, 360.0, vs.x - 80.0)
 		var r := Rect2(vs.x * 0.5 - w * 0.5, y, w, 70.0)
+		card_rects.append(get_global_transform() * r)
 		var glow: Color = main.tut_label.modulate
 		Kit.card(self, r, Kit.TURQUOISE.lerp(Kit.LEAF, 1.0 - glow.b), 12)
 		Kit.heading(self, Vector2(r.position.x, r.position.y + 32.0), title, 22, Kit.INK, HORIZONTAL_ALIGNMENT_CENTER, w)
@@ -547,6 +561,7 @@ func _dare_card(vs: Vector2, y: float) -> void:
 			r.position.x = (gap.x + gap.y) * 0.5 - w * 0.5
 		else:
 			r.position.y = goals.end.y + 8.0
+	card_rects.append(get_global_transform() * r)
 	Kit.card(self, r, col, 12)
 	Kit.heading(self, Vector2(r.position.x + 18.0, r.position.y + 28.0), title, 18, col)
 	if String(ch.phase) == "live":

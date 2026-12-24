@@ -49,3 +49,12 @@
   is a person and not a few squares, and the velvet rope runs beside the
   carpet, not across it.
 - A dare-giver out in the street is no longer heard inside a gallery.
+- It no longer rains, snows or blows inside the walks with a roof: the vet's
+  corridor, L'Estació, L'Aeroport and the market hall are dry, lit as on a clear
+  day and not icy underfoot. No gust reaches her in there, nor in El Metro or
+  under Els Encants' canopy.
+- A storm after dark leaves enough light to see her and the leash by.
+- Girona's rain comes down the old steps as water, breaking white on every
+  tread. It was a flat blue oblong.
+- Speech keeps clear of a dare's card and of the letters of LEASH, and the
+  banner makes room when the goal list opens by itself.

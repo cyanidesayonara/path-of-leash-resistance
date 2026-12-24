@@ -369,6 +369,10 @@ explain every changed snapshot line; this does not relax the refactor rule.
   blows in gusts (`systems/gusts.gd`): telegraphed 0.8 s ahead, then a shove
   downwind that a planted dog resists, a bowed leash and flying litter, off
   the sea on a coastal walk. Test: `tests/test_gusts.gd`.
+- **Under a roof** (`systems/roofs.gd`): a walk with a roof names how far it
+  reaches in `SPAN`, and the sky stays outside it: no rain or snow on the
+  screen, no grey over the light, no wet, ice, wind or gust. Anything the
+  weather does to the ground asks `Roofs.indoors`. Test: `tests/test_roofs.gd`.
 - **Who is out** (`systems/outdoors.gd`): one rule per kind of passer-by or
   prop for the weather and the hour (sunbathers, picnics, the ice-cream cart,
   kids on scooters and beach parasols in fair weather by day only; crowd sizes

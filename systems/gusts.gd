@@ -15,6 +15,7 @@ extends RefCounted
 # wind wherever it comes from.
 
 const Surfaces := preload("res://world/surfaces.gd")
+const Roofs := preload("res://systems/roofs.gd")
 
 const GUST_FROM := 0.5             # the wind strength gusts start at
 const GUST_WARN := 0.8
@@ -81,6 +82,11 @@ static func tick_sea(m: Node2D, delta: float) -> void:
 static func tick(m: Node2D, delta: float) -> void:
 	tick_sea(m, delta)
 	if not windy() or _quiet(m):
+		return
+	# in under a roof the wind is outside: a gust already blowing dies there
+	if Roofs.indoors(m, m.dog.global_position):
+		m.wind_gust = 0.0
+		m.wind_warn = 0.0
 		return
 	var wk := Game.wind_amount()
 	if not bool(m.wind_rng_seeded):
