@@ -58,8 +58,10 @@ limit like every player-facing change.
    whatever was there to grab (`--touch --route=grab --beat-boss`, 25
    December). Then the dares and the four galleries at a phone's
    size (25 December). Then the off-leash games by
-   touch (`tests/test_freedom_by_touch.gd`, 25 December). Next: the results
-   and the lost-walk cards by touch at that size.
+   touch (`tests/test_freedom_by_touch.gd`, 25 December). Then the
+   results and the lost-walk cards (`tests/test_end_cards.gd`, 25
+   December). Next: a new player's first minute on a phone in the portal
+   build, from the tap to the first lesson learned.
 1. **A film when a walk is lost:** Done (PR for 2026-12-20,
    `intro/film_loss.gd`, `test_loss_film.gd`). Every loss cause plays a
    3.9 s side-on sting telling its card's joke before the card, an iris
