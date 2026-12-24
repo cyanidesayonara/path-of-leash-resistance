@@ -371,7 +371,22 @@ func banner_rect() -> Rect2:
 	var shown := banner_shown()
 	if shown == "" or not is_visible_in_tree():
 		return Rect2()
-	return get_global_transform() * _pill_rect(size, BANNER_Y, shown)
+	# measured across the view, as _draw does: this node has no size of its own
+	return get_global_transform() * _pill_rect(get_viewport_rect().size, BANNER_Y, shown)
+
+
+# Where the shouts are now, in the same coordinates, so speech can keep clear.
+func shout_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if not is_visible_in_tree():
+		return out
+	var vs := get_viewport_rect().size
+	var ink := ink_rects(vs)
+	var all := layout(vs)
+	for i in range(ink.size()):
+		if not bool(all[i].get("pill", false)):
+			out.append(get_global_transform() * ink[i])
+	return out
 
 
 func _pill(vs: Vector2, y: float, text: String, col: Color) -> void:

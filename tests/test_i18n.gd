@@ -397,6 +397,16 @@ func _walk_tables() -> void:
 	for m in RegEx.create_from_string("\"name\": \"([^\"]+)\"").search_all(FileAccess.get_file_as_string("res://systems/poble.gd")):
 		_check(en.has(m.get_string(1)), "the workshop '%s' has an entry" % m.get_string(1))
 	var Steps: GDScript = load("res://systems/tutorial.gd")
+	# a dare's lines with every giver's name in them: "cerca de de la abuela"
+	var names: Dictionary = load("res://entities/challenger.gd").NAMES
+	var table: Script = load("res://hud/i18n.gd")
+	for lang: String in ["ca", "es"]:
+		for who: String in names:
+			var called := String(table.T["w_" + String(names[who]).replace("à", "a").replace(" ", "_").replace("-", "_")][lang])
+			for key: String in ["dare_harder", "dare_last", "dare_try_again"]:
+				var said := String(table.T[key][lang]) % called
+				n += 1
+				_check(not said.contains(" de de"), "%s: '%s' says it once" % [lang, said])
 	var i := 0
 	while String(Steps.step(i).id) != "":
 		var st: Dictionary = Steps.step(i)

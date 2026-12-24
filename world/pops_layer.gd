@@ -397,6 +397,9 @@ func _overlays() -> Array[Rect2]:
 	if feed != null and feed.get("card_rects") is Array and (feed as Control).is_visible_in_tree():
 		for r: Rect2 in feed.card_rects:
 			out.append(to_world * r)
+	if feed != null and feed.has_method("shout_rects"):
+		for r: Rect2 in feed.shout_rects():
+			out.append(to_world * r)
 	var strip = m.get("word_strip")
 	if strip != null and strip.has_method("strip_rect"):
 		var r: Rect2 = strip.strip_rect()
@@ -409,6 +412,10 @@ func _overlays() -> Array[Rect2]:
 # is speaking, below, beside or above any of them. Where nothing is free within
 # STRAY it stays put: a line with a tail across the screen is nobody's.
 const STRAY := 300.0
+# At their shoulder: this far from the middle of whoever speaks, and no lower
+# than this past the top of their head.
+const SHOULDER := 24.0
+const SHOULDER_DROP := 30.0
 
 
 static func _clear_of_overlays(box: Rect2, tip: Vector2, all: Array[Rect2], vis: Rect2) -> Rect2:
@@ -421,10 +428,14 @@ static func _clear_of_overlays(box: Rect2, tip: Vector2, all: Array[Rect2], vis:
 	for o: Rect2 in all:
 		xs.append_array([o.position.x - CARD_GAP - sz.x, o.end.x + CARD_GAP])
 		ys.append_array([o.position.y - CARD_GAP - sz.y, o.end.y + CARD_GAP])
+	xs.append_array([tip.x + SHOULDER, tip.x - SHOULDER - sz.x])
 	for y: float in ys:
-		if y > over.y + Bubble.TAIL_H * 0.5:
+		if y > tip.y + SHOULDER_DROP - sz.y * 0.5:
 			continue
 		for x: float in xs:
+			# lower than over their head, only beside them
+			if y > over.y + Bubble.TAIL_H * 0.5 and x < tip.x + SHOULDER and x + sz.x > tip.x - SHOULDER:
+				continue
 			var r := Rect2(Vector2(x, y), sz)
 			var d := Vector2(r.get_center().x, r.end.y).distance_to(tip)
 			if d < best_d and vis.encloses(r) and not all.any(func(q: Rect2) -> bool: return q.grow(4.0).intersects(r)):

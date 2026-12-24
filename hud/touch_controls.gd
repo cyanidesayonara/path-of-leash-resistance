@@ -284,6 +284,26 @@ func _grab_in_reach() -> bool:
 	return is_instance_valid(f) and f.state == f.State.LANDED and at.distance_to(f.global_position) < GRAB_REACH
 
 
+# How much of a round button is left while she, your human or whoever has a dare
+# for her stands under it: HOP lay on the dare-giver on most walks.
+const SEE_THROUGH := 0.4
+const BODY_R := 14.0
+
+
+func _over_somebody(b: Dictionary) -> bool:
+	if not _walking() or main.dog == null or main.human == null:
+		return false
+	var to_ui := get_global_transform_with_canvas().affine_inverse() * get_viewport().get_canvas_transform()
+	var reach := float(b.r) + BODY_R * to_ui.get_scale().x
+	var who: Array = [main.dog, main.human]
+	if main.challenge != null and main.challenge.showing() and is_instance_valid(main.challenge_giver):
+		who.append(main.challenge_giver)
+	for n: Node2D in who:
+		if (to_ui * n.global_position).distance_to(b.center) < reach:
+			return true
+	return false
+
+
 func _process(_delta: float) -> void:
 	# Every visibility predicate belongs in the signature. Tutorial progress
 	# and opening a menu can change the set without changing walking/stopped
@@ -292,7 +312,7 @@ func _process(_delta: float) -> void:
 		return
 	var state := ""
 	for b: Dictionary in buttons:
-		state += "1" if _shown(b) else "0"
+		state += ("2" if _over_somebody(b) else "1") if _shown(b) else "0"
 	state += "o" if _open_list().size.y > 0.0 else ""
 	if state != _shown_state:
 		_shown_state = state
@@ -371,17 +391,19 @@ func _draw() -> void:
 		if not _shown(b):
 			continue
 		var active: bool = int(b.id) != -1
+		# somebody she needs to see is under it: the glass clears
+		var see: float = SEE_THROUGH if _over_somebody(b) and not active else 1.0
 		# over an open goal list the disc is dark enough to read the label on
 		var over: bool = open.size.x > 0.0 and open.grow(float(b.r)).has_point(b.center)
-		draw_circle(b.center, float(b.r), Color(0, 0, 0, 0.62 if over else (0.35 if active else 0.22)))
-		draw_arc(b.center, float(b.r), 0, TAU, 24, Color(1, 1, 1, 0.55 if active else 0.3), 3.0)
+		draw_circle(b.center, float(b.r), Color(0, 0, 0, 0.62 if over else (0.35 if active else 0.22 * see)))
+		draw_arc(b.center, float(b.r), 0, TAU, 24, Color(1, 1, 1, 0.55 if active else 0.3 * see), 3.0)
 		var label: String = b.label
 		if b.action == "pee" and main != null and main.poop_state == 1:
 			label = "POOP"
 		# as big as fits inside its own ring
 		var px := label_px(f, label, float(b.r))
 		var lw := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-		draw_string(f, Vector2(b.center) + Vector2(-lw * 0.5, float(px) * 0.36), label, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(1, 1, 1, 0.7))
+		draw_string(f, Vector2(b.center) + Vector2(-lw * 0.5, float(px) * 0.36), label, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(1, 1, 1, 0.7 * see))
 	if stick_id != -1:
 		draw_circle(stick_origin, 74.0, Color(1, 1, 1, 0.07))
 		draw_arc(stick_origin, 74.0, 0, TAU, 28, Color(1, 1, 1, 0.3), 3.0)

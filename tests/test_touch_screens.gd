@@ -228,6 +228,18 @@ func _run() -> void:
 						var near := Vector2(clampf(c.x, r.position.x, r.end.x), clampf(c.y, r.position.y, r.end.y))
 						_check(c.distance_to(near) >= float(b.r), "%s: the shout keeps off %s (%s)" % [lang, b.label, r])
 	game.language = "en"
+	# whoever stands under a button can be seen through it
+	var hop: Dictionary = _shown()["hop"]
+	var to_world: Transform2D = root.get_canvas_transform().affine_inverse() * t.get_global_transform_with_canvas()
+	var was: Vector2 = m.human.global_position
+	var dog_was: Vector2 = m.dog.global_position
+	m.dog.global_position = to_world * Vector2(vs.call().x * 0.4, vs.call().y * 0.5)
+	m.human.global_position = m.dog.global_position
+	_check(not t._over_somebody(hop), "HOP is itself with nobody under it")
+	m.human.global_position = to_world * Vector2(hop.center)
+	_check(t._over_somebody(hop), "and clears over your human")
+	m.human.global_position = was
+	m.dog.global_position = dog_was
 	m.letterbox_amt = 1.0
 	_check(not _shown().has("pause"), "MENU is not over a boss's name")
 	m.letterbox_amt = 0.0
