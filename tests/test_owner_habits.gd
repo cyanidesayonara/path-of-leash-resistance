@@ -111,6 +111,31 @@ func _run() -> void:
 	c._tick_walking(dt, false)
 	_check(once and c._said, "and only the one")
 
+	# your human's own call: several lines with pauses, never the same picture
+	# for all of it, and a goodbye before they walk on
+	var h: Node2D = m.human
+	h.state = h.HState.CALL
+	h.call_total = 18.0
+	h.state_t = 18.0
+	h._show_bubble("Hello?")
+	var lines := {}
+	var longest := 0.0
+	var up := 0.0
+	var bye_at := 0.0
+	var bye: String = load("res://hud/i18n.gd").t("w_call_bye")
+	while h.state_t > 0.0:
+		h.state_t -= dt
+		h._chat(dt)
+		up = up + dt if h.bubble.visible else 0.0
+		longest = maxf(longest, up)
+		if h.bubble.visible:
+			lines[h.bubble.text] = true
+		if h.bubble.visible and h.bubble.text == bye and bye_at == 0.0:
+			bye_at = h.state_t
+	_check(lines.size() >= 5, "a call is several lines (%s)" % [lines.keys()])
+	_check(longest < 3.0, "no line of it stands for more than three seconds (%.1f)" % longest)
+	_check(bye_at > 1.5 and h.bubble.visible, "and it ends on a goodbye, in time to act on (%.1f s)" % bye_at)
+
 	m.queue_free()
 	if failures.is_empty():
 		print("test_owner_habits: %d checks, OK" % checks)

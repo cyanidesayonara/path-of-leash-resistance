@@ -487,6 +487,7 @@ func tick(delta: float) -> void:
 			var shuf := sin(main.elapsed / 0.9) * 6.0
 			velocity = velocity.move_toward(Vector2(shuf, 0.0), 180.0 * delta)
 			move_and_slide()
+			_chat(delta)
 			if state_t <= 0.0:
 				state = HState.WALK
 				bubble.visible = false
@@ -1480,6 +1481,30 @@ func warn_external(text: String, secs: float) -> bool:
 func clear_external_warning(text: String) -> void:
 	external_warning_t = 0.0
 	if bubble.text == I18n.of_english(text):
+		bubble.visible = false
+
+
+# The call, a line at a time with pauses to listen: one "Hello?" stood over
+# them for all twenty seconds of it. The goodbye comes CALL_BYE seconds before
+# they hang up and walk on, so the slack never ends without a word. Worked out
+# from how long the call has run, so it needs no state of its own.
+const CALL_LINES: Array[String] = ["w_call_mhm", "w_call_no_way", "w_call_just_out", "w_call_say_again", "w_call_classic"]
+const CALL_EVERY := 3.4
+const CALL_SAYS := 2.3
+const CALL_BYE := 2.0
+
+
+func _chat(delta: float) -> void:
+	if state_t <= CALL_BYE:
+		if state_t + delta > CALL_BYE:
+			_show_bubble(I18n.t("w_call_bye"))
+		return
+	var now := call_total - state_t
+	var was := now - delta
+	var turn := int(now / CALL_EVERY)
+	if turn > 0 and int(was / CALL_EVERY) < turn and state_t > CALL_BYE + 1.0:
+		_show_bubble(I18n.t(CALL_LINES[(turn + int(call_total * 10.0)) % CALL_LINES.size()]))
+	elif fmod(now, CALL_EVERY) >= CALL_SAYS and fmod(was, CALL_EVERY) < CALL_SAYS:
 		bubble.visible = false
 
 

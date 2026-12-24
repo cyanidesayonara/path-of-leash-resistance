@@ -515,6 +515,14 @@ static func _draw_hillside_slopes(m: Node2D, b: ShapeBatch, top: float, bot: flo
 		drop_b = drop_a
 		y -= strip
 
+	# pines up the rest of the hill, out to the frame: it was bare flat green
+	y = floorf(top / 64.0) * 64.0
+	while y < bot:
+		if y > lim + 60.0:
+			var row := int(absf(y) / 64.0)
+			Woods.kept_row(b, "dry", snappedf((m.walk_edges(clampf(y, m.GATE_Y, float(m.START_Y))) as Vector2).y, 1.0) + 206.0, 1.0, y, 64.0, 512.0, row)
+		y += 64.0
+
 
 static func _draw_agave(b: ShapeBatch, p: Vector2, r: float) -> void:
 	b.coarse(p + Shade.light * 2.5, r * 0.75, SHADOW)

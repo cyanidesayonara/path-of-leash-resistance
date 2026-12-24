@@ -100,6 +100,11 @@ static func busking(weather: String, _hour: String) -> bool:
 	return weather == "clear" or weather == "wind"
 
 
+# A game on the sand: dry and light enough to see the ball.
+static func beach_games(weather: String, hour: String) -> bool:
+	return (weather == "clear" or weather == "wind") and hour != "night"
+
+
 # Underground (El Metro) the weather stops at the stairs. The busker in the
 # passage plays in any weather, under cover, but has gone home after dark.
 static func underground_busker(_weather: String, hour: String) -> bool:

@@ -1491,12 +1491,24 @@ static func _meadow(b: ShapeBatch, lo: float, hi: float) -> void:
 	var fld := PackedVector2Array([Vector2(FAR_L, -4820.0), Vector2(250.0, -4780.0), Vector2(300.0, -4240.0), Vector2(FAR_L, -4200.0)])
 	if a < -4200.0 and z > -4820.0:
 		b.polygon(fld, FIELD)
-		var fy := -4800.0
-		while fy < -4220.0:
-			var fx1 := lerpf(250.0, 300.0, (fy + 4780.0) / 540.0)
-			b.line(Vector2(FAR_L, fy), Vector2(fx1 - 6.0, fy + 4.0), FIELD_LIT if not frosty else Color(0.84, 0.86, 0.86, 0.8), 2.0)
-			b.line(Vector2(FAR_L, fy + 5.0), Vector2(fx1 - 6.0, fy + 9.0), FIELD.darkened(0.2), 2.0)
-			fy += 14.0
+		# they run from one end wall to the other, so the last ones lie along the
+		# field's own edges, and wander: ruled ones read as a tiled roof
+		for fi in range(40):
+			var t := (float(fi) + 0.5) / 40.0
+			var yl := lerpf(-4814.0, -4206.0, t)
+			var yr := lerpf(-4774.0, -4246.0, t)
+			var fx1 := lerpf(250.0, 300.0, t) - 10.0 - _h(fi * 3) * 14.0
+			var prev := Vector2(FAR_L, yl)
+			for si in range(1, 13):
+				var f := float(si) / 12.0
+				var at := Vector2(lerpf(FAR_L, fx1, f), lerpf(yl, yr, f) + sin(f * 9.0 + float(fi) * 0.35) * 2.4)
+				if _h(fi * 17 + si) > 0.16:
+					b.line(prev, at, FIELD_LIT if not frosty else Color(0.84, 0.86, 0.86, 0.35 + 0.4 * _h(fi * 5 + si)), 2.4)
+				b.line(prev + Vector2(0.0, 6.0), at + Vector2(0.0, 6.0), FIELD.darkened(0.2), 2.4)
+				# clods, and the winter wheat just through
+				if _h(fi * 23 + si) > 0.6:
+					b.coarse(at + Vector2(-14.0, 3.0), 2.6, FIELD.darkened(0.28) if si % 2 == 0 else Color(0.42, 0.52, 0.30))
+				prev = at
 	# dry-stone walls: one along each side of the path, with gaps, and the
 	# field's wall west
 	for side: float in SIDES:
