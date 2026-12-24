@@ -113,6 +113,10 @@ func _run() -> void:
 
 	# 7. Pet scale weigh-in interaction
 	_check(not bool(m.vet_scale_weighed), "scale unweighed initially")
+	var on_mat := true
+	for h in m.hydrants:
+		on_mat = on_mat and not Rect2(V.SCALE_POS - V.SCALE_SIZE * 0.5, V.SCALE_SIZE).has_point(h.pos)
+	_check(on_mat, "nothing stands in the middle of the scale's mat")
 	m.dog.global_position = V.SCALE_POS
 	V.tick(m, 1.0 / 60.0)
 	_check(bool(m.vet_scale_weighed), "stepping on scale triggers weigh-in")

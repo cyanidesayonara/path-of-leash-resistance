@@ -683,9 +683,17 @@ static func _draw_pingpong_table(b: ShapeBatch, r: Rect2) -> void:
 	b.circle(pad1 + Vector2(11.0, -3.0), 2.4, Color(0.98, 0.98, 0.96))
 
 
+const DECK := Rect2(708.0, -4584.0, 168.0, 128.0)
+const DECK_TROUGHS: Array[Rect2] = [Rect2(712.0, -4580.0, 42.0, 14.0), Rect2(712.0, -4474.0, 42.0, 14.0)]
+const DECK_CHAIRS: Array[Vector2] = [
+	PRIZE + Vector2(-24.0, -6.0), PRIZE + Vector2(24.0, 6.0), PRIZE + Vector2(0.0, 24.0),
+	Vector2(826.0, -4514.0), Vector2(826.0, -4462.0), Vector2(800.0, -4488.0),
+]
+
+
 static func _draw_orxateria_terrace(b: ShapeBatch) -> void:
 	# Slatted wooden terrace platform outside the Poblenou Orxateria (around PRIZE = 740, -4520)
-	var deck := Rect2(708.0, -4584.0, 168.0, 128.0)
+	var deck := DECK
 	b.rect(Rect2(deck.position + Shade.light * 6.0, deck.size), SHADOW)
 	b.rect(deck, TIMBER_BOX.darkened(0.15))
 	b.rect(deck.grow(-3.0), TIMBER_BOX)
@@ -694,19 +702,13 @@ static func _draw_orxateria_terrace(b: ShapeBatch) -> void:
 		b.line(Vector2(deck.position.x + 4.0, py), Vector2(deck.end.x - 4.0, py), TIMBER_BOX.darkened(0.22), 1.4)
 		py += 8.0
 	# Corner rosemary trough planters framing the terrace deck
-	for cr: Rect2 in [
-		Rect2(deck.position.x + 4.0, deck.position.y + 4.0, 42.0, 14.0),
-		Rect2(deck.position.x + 4.0, deck.end.y - 18.0, 42.0, 14.0),
-	]:
+	for cr: Rect2 in DECK_TROUGHS:
 		b.rect(cr, Color(0.20, 0.22, 0.24))
 		b.rect(cr.grow(-2.0), PLANTER_SOIL)
 		for k in range(3):
 			b.circle(Vector2(cr.position.x + 9.0 + float(k) * 12.0, cr.get_center().y), 5.0, OLIVE_LEAF)
 	# Cafe chairs around the two marble tables
-	for ch: Vector2 in [
-		PRIZE + Vector2(-24.0, -6.0), PRIZE + Vector2(24.0, 6.0), PRIZE + Vector2(0.0, 24.0),
-		Vector2(826.0, -4514.0), Vector2(826.0, -4462.0), Vector2(800.0, -4488.0),
-	]:
+	for ch: Vector2 in DECK_CHAIRS:
 		b.circle(ch + Shade.light * 3.0, 7.5, SHADOW)
 		b.circle(ch, 7.2, Color(0.24, 0.54, 0.58))
 		b.circle(ch - Shade.light * 1.5, 5.0, Color(0.32, 0.66, 0.70))
@@ -1030,4 +1032,11 @@ static func night_fronts(m: Node2D) -> Array[Dictionary]:
 # through it. Rect2s, and Vector3(x, y, radius) for a round thing.
 static func stands(m: Node2D) -> Array:
 	# the old mill's chimney on its pedestal
-	return [Rect2(612.0, float(m._freedom_rect().position.y) + 212.0, 56.0, 56.0)]
+	var out: Array = [Rect2(612.0, float(m._freedom_rect().position.y) + 212.0, 56.0, 56.0)]
+	# the orxateria's terrace: its tables, chairs and troughs
+	out.append_array(DECK_TROUGHS)
+	for tb: Vector2 in [PRIZE, DECK_TABLE]:
+		out.append(Vector3(tb.x, tb.y, 16.0))
+	for ch: Vector2 in DECK_CHAIRS:
+		out.append(Vector3(ch.x, ch.y, 7.0))
+	return out

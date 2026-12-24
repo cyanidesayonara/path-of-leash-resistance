@@ -8,7 +8,7 @@ extends RefCounted
 # goods yard off leash and the running lines past its wall.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bench", "draw_bin", "draw_bollard", "draw_column", "draw_freedom_beyond", "draw_freedom_ground", "draw_live", "draw_log_prop", "draw_overhead", "draw_van", "on_bark", "stands", "surface", "tick", "laid_in_yard"]
+const HOOKS := ["draw_bench", "draw_bin", "draw_bollard", "draw_column", "draw_freedom_beyond", "draw_freedom_ground", "draw_live", "draw_log_prop", "draw_overhead", "draw_path_edges", "draw_van", "on_bark", "stands", "surface", "tick", "laid_in_yard"]
 
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -709,7 +709,18 @@ static func draw_overhead(m: Node2D, c: CanvasItem) -> void:
 static func stands(m: Node2D) -> Array:
 	# the old siding's buffer stop
 	var r: Rect2 = m._freedom_rect()
-	return [Rect2(r.end.x - 122.0, r.position.y + r.size.y * 0.62 - 26.0, 30.0, 52.0)]
+	var out: Array = [Rect2(r.end.x - 122.0, r.position.y + r.size.y * 0.62 - 26.0, 30.0, 52.0)]
+	# the suitcases left standing about the concourse
+	for lp: Vector2 in m.LevelBuild.ESTACIO_LUGGAGE:
+		out.append(Rect2(lp - Vector2(10.0, 14.0), Vector2(20.0, 28.0)))
+	return out
+
+
+# no kerb indoors: the walls are the edge, and step where the hall widens
+static func draw_path_edges(m: Node2D, left: PackedVector2Array, right: PackedVector2Array, col: Color) -> void:
+	# only the seam closed, in the floor's own colour
+	m._wc.draw_polyline(left, col, 4.0)
+	m._wc.draw_polyline(right, col, 4.0)
 
 
 # the old siding: no tree on the rails (LevelBuild.thin_grove)

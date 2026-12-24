@@ -700,8 +700,10 @@ static func draw_bollard(m: Node2D, wc: ShapeBatch, h) -> void:
 # What stands here and stops her, that no list of `solids` had: she walked
 # through it. Rect2s, and Vector3(x, y, radius) for a round thing.
 # no kerb: the retaining walls are the edge, and step where the path curves
-static func draw_path_edges(_m: Node2D, _left: PackedVector2Array, _right: PackedVector2Array, _col: Color) -> void:
-	pass
+static func draw_path_edges(m: Node2D, left: PackedVector2Array, right: PackedVector2Array, col: Color) -> void:
+	# only the seam closed, in the floor's own colour
+	m._wc.draw_polyline(left, col, 4.0)
+	m._wc.draw_polyline(right, col, 4.0)
 
 
 static func stands(_m: Node2D) -> Array:

@@ -72,6 +72,7 @@ const IV_POLES: Array[Vector2] = [
 # Digital pet scale platform at y = -1600.0
 const SCALE_POS := Vector2(490.0, -1600.0)
 const SCALE_SIZE := Vector2(74.0, 52.0)
+const SCALE_POST := SCALE_POS + Vector2(0.0, -31.0)   # its readout: what she marks, clear of the mat
 
 # Reception desk counter at y = -2500.0
 const RECEPTION_DESK := Rect2(362.0, -2540.0, 160.0, 70.0)
@@ -197,7 +198,7 @@ static func build(m: Node2D) -> Array:
 	# 5. Examination room threshold
 	var marks: Array[Vector2] = [
 		Vector2(450.0, -780.0),
-		SCALE_POS,
+		SCALE_POST,
 		CAT_CARRIERS[0],
 		Vector2(420.0, -3150.0),
 		Vector2(640.0, -4400.0),
@@ -381,7 +382,7 @@ static func draw_bin(_m: Node2D, wc: ShapeBatch, p: Vector2) -> void:
 # the scale, a carrier and a cabinet
 static func draw_bollard(m: Node2D, wc: ShapeBatch, h) -> void:
 	var p: Vector2 = h.pos
-	if p.distance_to(SCALE_POS) > 10.0 and p.distance_to(CAT_CARRIERS[0]) > 10.0 and absf(p.y + 3150.0) > 10.0:
+	if p.distance_to(SCALE_POST) > 10.0 and p.distance_to(CAT_CARRIERS[0]) > 10.0 and absf(p.y + 3150.0) > 10.0:
 		# a rubber plant in its pot, every dog's first choice
 		Rooms._plant(wc, p)
 	if not h.done and h.progress > 0.0:

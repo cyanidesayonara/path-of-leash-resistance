@@ -16,4 +16,11 @@
   El Laberint d'Horta's barrow and the people sitting on a picnic blanket in
   El Parc and El Barri are solid too.
 - Litter no longer lies in the water: a bin bag sat in L'Eixample's pool.
-- El Mosaic has no loose line across its sand where the walls step out.
+- El Mosaic and L'Estació have no loose line across the floor where the walls
+  step out.
+- La Ferralla's kennels, Les Obres' wheelbarrows, the suitcases in L'Estació
+  and the terrace in La Superilla are solid, and no bin bag sits on
+  Montjuïc's road.
+- No wall lamp hangs over Tarragona's arena or Vic's meadow.
+- She can stand on the vet's scale: what she marks is its readout, not the
+  middle of the mat.
