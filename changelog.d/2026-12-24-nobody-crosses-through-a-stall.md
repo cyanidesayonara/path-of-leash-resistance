@@ -12,3 +12,8 @@
   them flying.
 - Wall lamps no longer hang in mid-air where there is no wall: the seafront's
   palms are lit instead, and the woods and the parks keep to their own posts.
+- La Cremada's churro cart, Els Encants' tower of chairs and its seller,
+  El Laberint d'Horta's barrow and the people sitting on a picnic blanket in
+  El Parc and El Barri are solid too.
+- Litter no longer lies in the water: a bin bag sat in L'Eixample's pool.
+- El Mosaic has no loose line across its sand where the walls step out.

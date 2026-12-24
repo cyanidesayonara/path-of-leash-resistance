@@ -7,7 +7,7 @@ extends RefCounted
 # off-leash space, the gate queue and the posers at the salamander.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["cam_lean", "draw_bollard", "draw_clearing", "draw_column", "draw_live", "draw_threshold", "hush_banner", "idle_status", "keep_out", "on_bark", "stands", "surface", "tick", "tick_crowd", "urgent_status"]
+const HOOKS := ["cam_lean", "draw_bollard", "draw_clearing", "draw_column", "draw_live", "draw_path_edges", "draw_threshold", "hush_banner", "idle_status", "keep_out", "on_bark", "stands", "surface", "tick", "tick_crowd", "urgent_status"]
 
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -699,5 +699,10 @@ static func draw_bollard(m: Node2D, wc: ShapeBatch, h) -> void:
 
 # What stands here and stops her, that no list of `solids` had: she walked
 # through it. Rect2s, and Vector3(x, y, radius) for a round thing.
+# no kerb: the retaining walls are the edge, and step where the path curves
+static func draw_path_edges(_m: Node2D, _left: PackedVector2Array, _right: PackedVector2Array, _col: Color) -> void:
+	pass
+
+
 static func stands(_m: Node2D) -> Array:
 	return [Vector3(LevelBuild.MOSAIC_CALVARY.x, LevelBuild.MOSAIC_CALVARY.y, 62.0)]
