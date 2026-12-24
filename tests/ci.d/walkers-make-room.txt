@@ -1,0 +1,3 @@
+# dog walkers keep off each other and off your human; letters out from under trees (24 December)
+# cost 27
+--headless --fixed-fps 60 --path . --script res://tests/test_walkers_make_room.gd

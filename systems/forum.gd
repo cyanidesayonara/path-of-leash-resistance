@@ -548,6 +548,11 @@ static func draw_cross_section(m: Node2D, wc: ShapeBatch, _top: float, bottom: f
 		wc.rect(Rect2(pp.x - 2.0, pp.y - 2.0, 4.0, 4.0), Color(1.0, 1.0, 1.0, 0.9))
 
 
+# how much of each layer of the pergola is left over the pair. Four of them
+# lie one on another: at 0.3 she was a dark smudge under three quarters of it
+const UNDER := 0.13
+
+
 static func draw_overhead(m: Node2D, c: Object) -> void:
 	# Massive Pèrgola Fotovoltaica steel space frame & 4,000 m² photovoltaic array
 	var b: ShapeBatch = c as ShapeBatch if c is ShapeBatch else ShapeBatch.new(c)
@@ -564,7 +569,7 @@ static func draw_overhead(m: Node2D, c: Object) -> void:
 	var f := 1.0
 	for who: Node2D in [m.dog, m.human]:
 		if who != null and pergola_rect.grow(30.0).has_point(who.global_position):
-			f = 0.3
+			f = UNDER
 
 	# 1. Structural steel perimeter space truss
 	b.rect(pergola_rect, Color(SOLAR_STEEL_DARK.r, SOLAR_STEEL_DARK.g, SOLAR_STEEL_DARK.b, 0.94 * f))

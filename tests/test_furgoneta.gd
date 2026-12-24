@@ -144,6 +144,21 @@ func _run() -> void:
 	_check(m.challenge.showing(), "dare challenge card is showing")
 	_check(m.challenge.phase == "offer", "dare challenge phase is offer")
 
+	# Walking off drops the card, coming back brings the offer again, and the
+	# walk's own dare-giver still has theirs to make
+	m.dog.global_position = van_pos + Vector2(30.0, 400.0)
+	FurgonetaMod.tick(m, 1.0 / 60.0)
+	_check(not m.challenge.showing(), "the groomer's card goes when she walks off")
+	m.dog.global_position = van_pos + Vector2(30.0, 30.0)
+	FurgonetaMod.tick(m, 1.0 / 60.0)
+	_check(m.challenge.showing(), "and is there again when she comes back")
+	m.dog.global_position = van_pos + Vector2(30.0, 400.0)
+	FurgonetaMod.tick(m, 1.0 / 60.0)
+	for g: Node2D in get_nodes_in_group("challengers"):
+		m.start_challenge(g, 4, 20.0)
+		_check(m.challenge.showing() and m.challenge_giver == g, "the walk's own giver still makes an offer after the van's")
+		m.challenge.lapse()
+
 	# Test winning the dare
 	FurgonetaMod.resolve_dare(m, true)
 	_check(m.furgoneta_dare_won, "style dare marked won")

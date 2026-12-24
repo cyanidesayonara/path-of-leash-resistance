@@ -241,7 +241,7 @@ static func build(m: Node2D) -> Array:
 		Vector2(430.0, -2100.0),
 		CANNON_1 + Vector2(0.0, -CANNON_1_R - 10.0),
 		CANNON_2 + Vector2(0.0, -CANNON_2_R - 10.0),
-		BUNKER.position + Vector2(16.0, 16.0),
+		BUNKER.position + Vector2(-14.0, 16.0),   # outside its corner, not in it
 		CANNON_3 + Vector2(0.0, -CANNON_3_R - 10.0),
 	]
 

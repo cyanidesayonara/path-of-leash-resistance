@@ -175,8 +175,21 @@ static func _is_clear(m: Node2D, cand: Vector2) -> bool:
 	for p: Vector2 in m.poles:
 		if cand.distance_to(p) < 22.0:
 			return false
+	# nor under a crown: a letter showed half its face from under a plane tree
+	for i in range(m.deco_pole_count):
+		var kind: int = m.pole_tree(i)
+		if kind != m.TREE_NONE and cand.distance_to(m.poles[i]) < m._crown_r(kind, i) + LETTER_R:
+			return false
 	for w: Rect2 in m.water:
 		if m.water_has_point(w, cand):
+			return false
+	return true
+
+
+# nor on anybody: PortAventura's E was the balloon seller's face
+static func _off_people(m: Node2D, cand: Vector2) -> bool:
+	for p: Vector2 in m.standing_people() + m.event_people():
+		if cand.distance_to(p) < 40.0:
 			return false
 	return true
 
@@ -206,7 +219,7 @@ static func _resolve_clear_pos(m: Node2D, base: Vector2) -> Vector2:
 		var cand_edges: Vector2 = m.walk_edges(cand.y)
 		if cand.x < cand_edges.x + 20.0 or cand.x > cand_edges.y - 20.0:
 			continue
-		if _is_clear(m, cand):
+		if _is_clear(m, cand) and not Solids.blocked(m, cand, LETTER_R + 3.0) and _off_people(m, cand):
 			return cand
 
 	push_error("Could not find clear position for Tony Hawk item at %s" % base)
@@ -314,8 +327,7 @@ static func draw_world(m: Node2D, wc: Object, font: Font, vt: float, vb: float) 
 			continue
 		var bob: float = sin(AnimClock.msec() * 0.005 + float(l.index) * 1.5) * 4.0
 		var p: Vector2 = lpos + Vector2(0.0, bob)
-		wc.draw_string(Kit.display(), p + Vector2(-20.0, LETTER_PX * 0.36), String(l.letter), HORIZONTAL_ALIGNMENT_CENTER, 40,
-			LETTER_PX, Color(0.22, 0.13, 0.03))
+		m.world_text(wc, Kit.display(), p, Vector2(-20.0, LETTER_PX * 0.36), String(l.letter), 40.0, LETTER_PX, Color(0.22, 0.13, 0.03))
 
 	# Draw secret pernil leg
 	if not m.jamon_found and m.jamon_pos.x < INF:

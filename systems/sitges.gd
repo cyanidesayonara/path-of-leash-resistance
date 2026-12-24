@@ -293,7 +293,7 @@ static func build(m: Node2D) -> Array:
 
 	# Dropped snacks/churros/tapas along the café promenade (avoiding church & sand)
 	var keb_list: Array[Vector2] = [
-		Vector2(794.0, -340.0),
+		Vector2(740.0, -330.0),
 		Vector2(764.0, -660.0),
 		Vector2(804.0, -980.0),
 		Vector2(780.0, -1860.0),

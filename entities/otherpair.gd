@@ -478,7 +478,116 @@ func greet() -> void:
 	mark_t = 0.0
 
 
+# Two owners about to share a spot each keep half a body to their own side
+# until they are past: they walked through one another, or the whole length of
+# a bridge one on top of the other.
+const PASS_LOOK := 130.0       # how far up or down the walk they mind another
+const PASS_GAP := 34.0         # shoulder to shoulder
+const PASS_SPEED := 46.0
+const PASS_BACK := 0.4         # the pace of one dropping back behind another
+var dropping_back := false     # both going round the same thing: this one waits
+
+func _keep_apart(delta: float) -> void:
+	dropping_back = false
+	if route == null or main == null:
+		return
+	var round_it := thread_t > 0.0 or int(route.get("detour_side")) != 0
+	var others: Variant = main.get("pairs_cache")
+	if others is not Array:
+		return
+	var here: Vector2 = npc_owner.global_position
+	var lane: float = float(route.get("preferred_x"))
+	var near := false
+	# and your human, who will not look up: they walked straight through them
+	var yours: Variant = main.get("human")
+	if is_instance_valid(yours) and yours is Node2D and not round_it:
+		var at: Vector2 = (yours as Node2D).global_position
+		if absf(at.y - here.y) < PASS_LOOK and absf(here.x - at.x) < PASS_GAP * 1.5:
+			near = true
+			if absf(here.x - at.x) < PASS_GAP:
+				lane = at.x + (1.0 if here.x >= at.x else -1.0) * (PASS_GAP + 2.0)
+				# hard against the edge there is no room on that side: the other
+				if lane < float(route.get("min_x")) or lane > float(route.get("max_x")):
+					lane = at.x - (1.0 if here.x >= at.x else -1.0) * (PASS_GAP + 2.0)
+	for o: Variant in others:
+		if not is_instance_valid(o) or o is not Node2D or o == self or not is_instance_valid(o.get("npc_owner")):
+			continue
+		var there: Vector2 = (o.npc_owner as Node2D).global_position
+		if absf(there.y - here.y) > PASS_LOOK:
+			continue
+		var gap := here.x - there.x
+		if absf(gap) > PASS_GAP * 1.5:
+			continue
+		var way := signf(desired_vertical_speed)
+		if round_it:
+			# no room to go aside: whoever is behind, going the same way
+			var ahead := (there.y - here.y) * way
+			if way == signf(float(o.desired_vertical_speed)) and ahead < PASS_GAP + 12.0 \
+					and (ahead > 1.0 or (ahead > -1.0 and get_instance_id() < o.get_instance_id())):
+				dropping_back = true
+			continue
+		near = true
+		if absf(gap) < PASS_GAP:
+			# level with each other, whoever came first goes left
+			var side := signf(gap) if absf(gap) > 0.5 else (-1.0 if get_instance_id() < o.get_instance_id() else 1.0)
+			lane = here.x + side * (PASS_GAP - absf(gap) + 2.0)
+	if round_it:
+		return
+	if not near:
+		lane = walking_lane_x
+	route.set("preferred_x", move_toward(float(route.get("preferred_x")),
+		clampf(lane, float(route.get("min_x")), float(route.get("max_x"))), PASS_SPEED * delta))
+
+
+# And if it comes to that, shoulder to shoulder: somebody comes at them too
+# fast or too much aslant to step aside for, and they are moved off the spot.
+const SHOULDERS := 25.0
+
+func _shoulder_aside() -> void:
+	if main == null or route == null:
+		return
+	var others: Variant = main.get("pairs_cache")
+	if others is Array:
+		for o: Variant in others:
+			if is_instance_valid(o) and o is Node2D and o != self and is_instance_valid(o.get("npc_owner")):
+				_off_spot((o.npc_owner as Node2D).global_position)
+	# your human last: whoever else is about, nobody stands in them
+	var yours: Variant = main.get("human")
+	if is_instance_valid(yours) and yours is Node2D:
+		_off_spot((yours as Node2D).global_position)
+
+
+func _off_spot(at: Vector2) -> void:
+	var away: Vector2 = npc_owner.global_position - at
+	if away.length() >= SHOULDERS:
+		return
+	var out := away.normalized() if away.length() > 0.5 else Vector2(1.0, 0.0)
+	# straight off, or round to either side if something solid is there
+	for turn: float in [0.0, 0.7, -0.7, 1.4, -1.4]:
+		var to: Vector2 = npc_owner.position + (at + out.rotated(turn) * SHOULDERS - npc_owner.global_position)
+		if to.x >= float(route.get("min_x")) and to.x <= float(route.get("max_x")) and not Solids.blocked(main, to, OWNER_R * 0.8):
+			npc_owner.position = to
+			return
+
+
+# Held where they stand by a snag or a hello, they still step out of your
+# human's way: "Excuse me, go ahead", and your human went through them.
+func _make_way(delta: float) -> void:
+	var yours: Variant = main.get("human") if main != null else null
+	if not is_instance_valid(yours) or yours is not Node2D:
+		return
+	var away: Vector2 = npc_owner.global_position - (yours as Node2D).global_position
+	if absf(away.y) > PASS_LOOK * 0.6 or absf(away.x) > PASS_GAP:
+		return
+	var side := 1.0 if away.x >= 0.0 else -1.0
+	var to: Vector2 = npc_owner.position + Vector2(side * PASS_SPEED * delta, 0.0)
+	if to.x < float(route.get("min_x")) or to.x > float(route.get("max_x")) or Solids.blocked(main, to, OWNER_R * 0.8):
+		return
+	npc_owner.position = to
+
+
 func _tick_walking(delta: float, _allow_arrival: bool) -> void:
+	_keep_apart(delta)
 	greet_t = maxf(0.0, greet_t - delta)
 	_tick_meet(delta)
 	_tick_habit(delta)
@@ -553,6 +662,9 @@ func _tick_walking(delta: float, _allow_arrival: bool) -> void:
 		if Solids.blocked(main, to, OWNER_R * 0.8):
 			npc_owner.position = Solids.step_to(main, before, to + Vector2(0.0, signf(desired_vertical_speed) * 40.0),
 				maxf(before.distance_to(to), absf(desired_vertical_speed) * delta), OWNER_R * 0.8)
+	elif route != null:
+		_make_way(delta)
+	_shoulder_aside()
 	var detour_side := int(route.get("detour_side")) if route != null else 0
 	var route_blocked := bool(route.get("blocked")) if route != null else false
 	if thread_t > 0.0:
@@ -863,6 +975,8 @@ func _owner_pace() -> float:
 		return HELLO_PACE
 	if type_t > 0.0:
 		return 0.0
+	if dropping_back:
+		return PASS_BACK
 	return SNIFF_PACE if (sniff_t > 0.0 or mark_t > 0.0) and greet_t <= 0.0 else 1.0
 
 

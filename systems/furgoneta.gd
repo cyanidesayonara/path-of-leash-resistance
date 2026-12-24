@@ -28,6 +28,10 @@ const UiIcons := preload("res://hud/ui_icons.gd")
 const EventFeed := preload("res://hud/event_feed.gd")
 
 
+# this far from the van she has left it, and its offer lapses
+const LEFT_R := 260.0
+
+
 class GroomerGiver extends Node2D:
 	var m: Node2D
 	var who: String = "kid"
@@ -73,16 +77,28 @@ static func tick(m: Node2D, delta: float) -> void:
 	# Style dare offer (not during autowalk bot or active challenge)
 	if m.get("auto_walk") == true or not Game.has_opened("dares"):
 		return
+	if m.dog == null or m.challenge == null:
+		return
+	var d: float = m.dog.global_position.distance_to(m.furgoneta)
+	if d > LEFT_R and m.furgoneta_dare_offered and not m.furgoneta_dare_won:
+		# walked off without barking: the offer goes, as any giver's does, and
+		# it is there again when she comes back (its card stayed up all walk)
+		if m.challenge_giver is GroomerGiver and String(m.challenge.phase) == "offer" and bool(m.challenge.waiting):
+			m.challenge.lapse()
+		if not m.challenge.showing():
+			m.furgoneta_dare_offered = false
 	if not m.furgoneta_dare_offered and not m.furgoneta_dare_won:
-		if m.dog != null and m.challenge != null and not m.challenge.showing() and not m.challenge_offered:
-			var d: float = m.dog.global_position.distance_to(m.furgoneta)
+		# (on the way out only: the way home may have something behind her)
+		if not m.challenge.showing() and m.phase == "out":
 			if d < 130.0 and m.dog.velocity.length() < 120.0:
 				m.furgoneta_dare_offered = true
-				var giver := GroomerGiver.new()
-				giver.setup(m)
-				m.add_child(giver)
+				var giver: Node2D = m.challenge_giver if is_instance_valid(m.challenge_giver) else null
+				if giver is not GroomerGiver:
+					giver = GroomerGiver.new()
+					giver.setup(m)
+					m.add_child(giver)
 				m.float_text(m.furgoneta + Vector2(0.0, -72.0), I18n.t("w_looking_scruffy_pup_six_tricks_for_a"), Color(0.96, 0.94, 0.88), m.POP_SAY)
-				m.start_challenge(giver, 6, 20.0)
+				m.start_challenge(giver, 6, 20.0, true)
 
 
 static func resolve_dare(m: Node2D, win: bool) -> void:

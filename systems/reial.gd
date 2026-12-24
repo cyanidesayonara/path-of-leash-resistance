@@ -280,7 +280,7 @@ static func build(m: Node2D) -> Array:
 		Vector2(640.0, -3300.0),
 		Vector2(640.0, -2500.0 - FOUNTAIN_RADIUS - 6.0),
 		Vector2(385.0, -1950.0),
-		Vector2(850.0, -2650.0),
+		Vector2(836.0, -2676.0),   # off the corner of the terrace
 	]
 
 	# Snacks: dropped churros and tapas crumbs
