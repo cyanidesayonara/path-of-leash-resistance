@@ -285,6 +285,7 @@ static func build_layer(m: Node2D) -> void:
 		var y1 := minf(y + STREET_BAND, bot)
 		var band := Node2D.new()
 		band.name = "BarriStreets%d" % i
+		band.add_to_group(SnowCover.GROUP)
 		m.add_child(band)
 		m.move_child(band, i)
 		var clip := Rect2(-2000.0, y, 5280.0, y1 - y)

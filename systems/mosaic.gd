@@ -7,7 +7,7 @@ extends RefCounted
 # off-leash space, the gate queue and the posers at the salamander.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["cam_lean", "draw_bollard", "draw_clearing", "draw_column", "draw_live", "draw_path_edges", "draw_threshold", "hush_banner", "idle_status", "keep_out", "on_bark", "stands", "surface", "tick", "tick_crowd", "urgent_status"]
+const HOOKS := ["edge_lamp", "cam_lean", "draw_bollard", "draw_clearing", "draw_column", "draw_live", "draw_path_edges", "draw_threshold", "hush_banner", "idle_status", "keep_out", "on_bark", "stands", "surface", "tick", "tick_crowd", "urgent_status"]
 
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -708,3 +708,8 @@ static func draw_path_edges(m: Node2D, left: PackedVector2Array, right: PackedVe
 
 static func stands(_m: Node2D) -> Array:
 	return [Vector3(LevelBuild.MOSAIC_CALVARY.x, LevelBuild.MOSAIC_CALVARY.y, 62.0)]
+
+
+# after dark the edge lamps stand on posts: rubble walls too low to hang one on
+static func edge_lamp(m: Node2D, _at: Vector2, _side: float) -> int:
+	return m.LAMP_POST

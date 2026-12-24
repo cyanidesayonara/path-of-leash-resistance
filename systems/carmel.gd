@@ -22,7 +22,7 @@ extends RefCounted
 # - Live event: El Guitarrista del Carmel (systems/guitarrista.gd) playing sunset rumba.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bin", "draw_bollard", "draw_column", "draw_conveyor", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "on_bark", "surface", "takes_prints", "tick", "laid_in_yard"]
+const HOOKS := ["edge_lamp", "draw_bin", "draw_bollard", "draw_column", "draw_conveyor", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "on_bark", "surface", "takes_prints", "tick", "laid_in_yard"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -1092,3 +1092,10 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 # the searchlight ring in the battery's floor: no tree on it (LevelBuild.thin_grove)
 static func laid_in_yard(m: Node2D) -> Array[Rect2]:
 	return [Rect2(393.0, float(m.GATE_Y) - 382.0, 124.0, 124.0)]
+
+
+# after dark the edge lamps stand on posts: a hill track has no walls
+static func edge_lamp(m: Node2D, at: Vector2, _side: float) -> int:
+	if m.conveyor_zone.grow(12.0).has_point(at):
+		return m.LAMP_NONE   # not over the escalator
+	return m.LAMP_POST

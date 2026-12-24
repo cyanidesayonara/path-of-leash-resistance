@@ -17,7 +17,7 @@ extends RefCounted
 # the side roads, then the blocks, cut off by the avenue.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_cross_section", "draw_edge_layer", "draw_live", "draw_overhead", "grass_blocked", "idle_status", "is_lamp", "name_place", "on_bark", "rider_lane", "surface", "tick", "tree_kind"]
+const HOOKS := ["edge_lamp", "draw_cross_section", "draw_edge_layer", "draw_live", "draw_overhead", "grass_blocked", "idle_status", "is_lamp", "name_place", "on_bark", "rider_lane", "surface", "tick", "tree_kind"]
 
 
 const Parked := preload("res://entities/parked.gd")
@@ -1452,3 +1452,8 @@ static func draw_overhead(m: Node2D, c: CanvasItem) -> void:
 # where main lays the walk's name and gloss (main.name_place)
 static func name_place(_m: Node2D) -> Dictionary:
 	return {"x": NAME_X, "room": NAME_ROOM, "down": NAME_DOWN}
+
+
+# after dark the edge lamps stand on posts: kerbs and tram track on both sides
+static func edge_lamp(m: Node2D, _at: Vector2, _side: float) -> int:
+	return m.LAMP_POST

@@ -29,8 +29,11 @@ limit like every player-facing change.
    to a walk's solids. The leash catches only on what is drawn, too
    (`tests/test_reach.gd` `_posts`, 24 December). The off-leash spaces were
    photographed whole on all 55 walks with their solids outlined and put right
-   (`tests/test_yard_fence.gd`, 24 December). Next: the same photographs of
-   the walks themselves under other skies and hours.
+   (`tests/test_yard_fence.gd`, 24 December). Every walk was
+   then photographed on a clear night and in snow, and the lights with nothing
+   to hang on, the bare roofs and the ragged edges put right
+   (`tests/test_edge_lamps.gd`, 24 December). Next: the same in a storm, in
+   fog and at dusk and dawn.
 1. **A film when a walk is lost:** Done (PR for 2026-12-20,
    `intro/film_loss.gd`, `test_loss_film.gd`). Every loss cause plays a
    3.9 s side-on sting telling its card's joke before the card, an iris

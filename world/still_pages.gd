@@ -107,6 +107,7 @@ func _start(turned: bool) -> void:
 func _add(top: float, h: float, cut: bool) -> void:
 	var p := Page.new()
 	p.layer = self
+	p.use_parent_material = true   # snow lying on it (world/snow_cover.gd)
 	p.top = top
 	p.bot = top + h
 	p.cut = cut

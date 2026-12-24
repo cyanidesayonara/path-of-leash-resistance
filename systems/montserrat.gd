@@ -18,7 +18,7 @@ extends RefCounted
 # them, kicking boulders loose.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_live", "draw_overhead", "draw_snack", "is_lamp", "on_bark", "surface", "tick", "tree_kind"]
+const HOOKS := ["edge_lamp", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_live", "draw_overhead", "draw_snack", "is_lamp", "on_bark", "surface", "tick", "tree_kind"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -1184,3 +1184,8 @@ static func draw_bollard(m: Node2D, wc: ShapeBatch, h) -> void:
 # spilt from its paper bag
 static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
 	JunkArt.snack(m, wc, kp, "carquinyoli")
+
+
+# after dark the edge lamps stand on posts: terraces and a parapet
+static func edge_lamp(m: Node2D, _at: Vector2, _side: float) -> int:
+	return m.LAMP_POST

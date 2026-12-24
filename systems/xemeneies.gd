@@ -434,16 +434,21 @@ static func _corridor(wc: ShapeBatch, y0: float, y1: float, col: Color, inset :=
 		y = yn
 
 
-static func _outside(b: ShapeBatch, side: float, y0: float, y1: float, col: Color) -> void:
+static func _outside(b: ShapeBatch, side: float, y0: float, y1: float, col: Color, deep := 0.0) -> void:
 	var far := FAR_L if side < 0.0 else FAR_R
 	var y := y0
 	var xa := _edge_x(y, side)
 	while y < y1:
 		var yn := minf(y + 20.0, y1)
 		var xb := _edge_x(yn, side)
-		b.quad(Vector2(xa, y), Vector2(far, y), Vector2(far, yn), Vector2(xb, yn), col)
+		var fa := xa + side * deep if deep > 0.0 else far
+		var fb := xb + side * deep if deep > 0.0 else far
+		b.quad(Vector2(xa, y), Vector2(fa, y), Vector2(fb, yn), Vector2(xb, yn), col)
 		xa = xb
 		y = yn
+
+
+const WEDGE_WALL := Color(0.66, 0.60, 0.54)
 
 
 # --- edge layer (Paral·lel roofs & industrial turbine hall yard) --------------
@@ -457,6 +462,9 @@ static func draw_edge_layer(_m: Node2D, b: ShapeBatch, vt: float, vb: float) -> 
 	if hi > lo:
 		for side: float in SIDES:
 			_outside(b, side, lo, hi, Color(0.20, 0.20, 0.23))
+			# the fronts where the street narrows on a slant: the roofs step, and the
+			# road behind showed through as a dark wedge
+			_outside(b, side, lo, hi, WEDGE_WALL, 90.0)
 		var seg := 220.0
 		var s0 := int(floorf(lo / seg))
 		var s1 := int(floorf(hi / seg))

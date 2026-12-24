@@ -22,7 +22,7 @@ extends RefCounted
 # to anchor them on the leash. Nobody ever goes over the cliff edge.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind"]
+const HOOKS := ["edge_lamp", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -798,6 +798,9 @@ static func _draw_llagut(b: ShapeBatch, at: Vector2, rot: float, blue_trim: bool
 	b.circle(at + ax * 12.0, 3.0, Color(0.76, 0.64, 0.44))
 
 
+const SLOPE_FLOOR := Color(0.40, 0.37, 0.24)
+
+
 static func _draw_land_flank(b: ShapeBatch, lo: float, hi: float) -> void:
 	# West slope backdrop: village plaster, rock cuts, pine wood floor
 	b.rect(Rect2(-420.0, lo, 980.0, hi - lo), CLIFF_ROCK)
@@ -841,7 +844,8 @@ static func _draw_land_flank(b: ShapeBatch, lo: float, hi: float) -> void:
 			var k := int(absf(y) / step)
 			var hk := _h(k * 17)
 			var wood := y <= WOOD_START_Y
-			var base_col := NEEDLE_DARK if wood else CLIFF_ROCK
+			# the dry slope's floor turning to the wood's over a stretch, not on a line
+			var base_col := SLOPE_FLOOR.lerp(NEEDLE_DARK, smoothstep(WOOD_START_Y + 200.0, WOOD_START_Y - 200.0, y))
 			b.quad(Vector2(-420.0, y), Vector2(ea.x, y), Vector2(eb.x, y + step + 1.0), Vector2(-420.0, y + step + 1.0), base_col)
 			# Cut rock shoulder or mossy bank right along e.x
 			var bank := 26.0 + hk * 12.0
@@ -856,6 +860,12 @@ static func _draw_land_flank(b: ShapeBatch, lo: float, hi: float) -> void:
 				Woods.crown(b, Woods.K.PINE, Vector2(ea.x - 62.0 - hk * 50.0, y + 16.0), 24.0 + hk * 12.0, k)
 			ea = eb
 			y += step
+		# the pines that run inland behind it, after all the ground they lean over
+		y = floorf(lo / (step * 2.0)) * step * 2.0
+		while y < c_hi - 30.0:
+			var row := int(absf(y) / (step * 2.0))
+			Woods.kept_row(b, "mountain" if y <= WOOD_START_Y else "dry", snappedf(_edges_at(y).x, 1.0) - 112.0, -1.0, y, step * 2.0, 448.0, row)
+			y += step * 2.0
 
 
 # --- ground pass (cached by ground_layer; never read AnimClock here) ----------
@@ -1176,3 +1186,8 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 		m._draw_freedom_benches(c, r, TIMBER)
 	if m.has_method("_freedom_sign"):
 		m._freedom_sign(c, r, I18n.t("w_the_shingle_cove_off_leash"))
+
+
+# after dark the edge lamps stand on posts: past the village it is rock and pines
+static func edge_lamp(m: Node2D, _at: Vector2, _side: float) -> int:
+	return m.LAMP_POST

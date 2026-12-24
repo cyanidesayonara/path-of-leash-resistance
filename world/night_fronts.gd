@@ -46,6 +46,8 @@ const ROOF_SHARE := 0.55
 # the opening itself, a bright slit in the wall face
 const SLIT_DEPTH := 9.0
 const MOD := 220.0
+# a front needs its wall this near to straight over its 60 px
+const SLANT := 20.0
 
 
 static func _hash(k: int, salt: float) -> float:
@@ -90,6 +92,8 @@ static func build(m: Node2D) -> Array[Dictionary]:
 					var dy := y + door_y + (TV_OFFSET if kind == "tv" else 0.0)
 					if dy <= float(m.GATE_Y) + 20.0 or dy > float(m.START_Y) + 60.0:
 						continue
+					if m.in_side_street(dy, float(KINDS[kind][1]) * 0.5 + 6.0):
+						continue   # a street's mouth, not a door
 					var bl: Vector2 = m.building_line(dy)
 					var fx: float = (bl.x - 27.0) if side < 0.0 else (bl.y + 27.0)
 					out.append(front(Vector2(fx, dy), -side, kind, k))
@@ -107,10 +111,14 @@ static func along_edges(m: Node2D, y_from: float, y_to: float, step: float, inse
 	var i := 0
 	while y < minf(y_from, float(m.START_Y) + 60.0):
 		var e: Vector2 = m.walk_edges(y)
+		var ea: Vector2 = m.walk_edges(y - 30.0)
+		var eb: Vector2 = m.walk_edges(y + 30.0)
 		for side: float in [-1.0, 1.0]:
 			var k := i * 2 + (0 if side < 0.0 else 1) + salt * 101
 			var kind := kind_of(k)
-			if kind != "":
+			# a wall on a slant has no square door in it
+			var lean: float = absf((ea.x - eb.x) if side < 0.0 else (ea.y - eb.y))
+			if kind != "" and lean < SLANT:
 				out.append(front(Vector2(e.x - inset if side < 0.0 else e.y + inset, y), -side, kind, k))
 		y += step
 		i += 1

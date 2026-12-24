@@ -22,7 +22,7 @@ extends RefCounted
 # maze and the pavilion on the cached edge layer (draw_edge_layer).
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bollard", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_live", "draw_snack", "tick", "tree_kind", "stands"]
+const HOOKS := ["edge_lamp", "draw_bollard", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_live", "draw_snack", "tick", "tree_kind", "stands"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -488,10 +488,11 @@ static func _draw_canal(b: ShapeBatch) -> void:
 
 
 # The rest of the maze, past its walls on both sides: hedges with gravel
-# alleys between, laid on a grid that is the same each visit. Solid (solids):
+# alleys between, laid on a grid that is the same each visit, out as far as the
+# lawns go (_draw_lawns). Solid (solids):
 # it is the maze she can see over the walls and not get into.
 static func _draw_outer_maze(b: ShapeBatch, top: float, bot: float) -> void:
-	for xs: Vector2 in [Vector2(OUTER_X0 - 60.0, MAZE_X0 - 34.0), Vector2(MAZE_X1 + 34.0, OUTER_X1 + 160.0)]:
+	for xs: Vector2 in [Vector2(-200.0, MAZE_X0 - 34.0), Vector2(MAZE_X1 + 34.0, 1480.0)]:
 		b.rect(Rect2(xs.x, top, xs.y - xs.x, bot - top), HEDGE)
 		var cell := 64.0
 		var cy := floorf(top / cell) * cell
@@ -667,3 +668,8 @@ static func stands(_m: Node2D) -> Array:
 	# his barrow, with the bocadillo on it
 	out.append(Rect2(BARROW - Vector2(18.0, 14.0), Vector2(36.0, 28.0)))
 	return out
+
+
+# after dark the edge lamps stand on posts: hedges all the way
+static func edge_lamp(m: Node2D, _at: Vector2, _side: float) -> int:
+	return m.LAMP_POST

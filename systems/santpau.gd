@@ -18,7 +18,7 @@ extends RefCounted
 # Bump or bark rules match the other crowd events.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_performer", "is_lamp", "night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind"]
+const HOOKS := ["edge_lamp", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_performer", "is_lamp", "night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -757,6 +757,7 @@ static func _draw_pavilion(b: ShapeBatch, r: Rect2, idx: int) -> void:
 	while ty < roof.end.y - 12.0:
 		b.line(Vector2(roof.position.x + 4.0, ty), Vector2(roof.end.x - 4.0, ty), BRICK_DARK, 1.4)
 		ty += 18.0
+	SnowCover.on_roof(b, roof)
 	# Glazed saffron ceramic ridge cresting
 	b.line(Vector2(mid_x, roof.position.y + 6.0), Vector2(mid_x, roof.end.y - 6.0), TILE_SAFFRON, 5.0)
 	b.line(Vector2(mid_x, roof.position.y + 6.0), Vector2(mid_x, roof.end.y - 6.0), TILE_CREAM, 1.8)
@@ -777,6 +778,7 @@ static func _draw_admin_wing(b: ShapeBatch, r: Rect2, west: bool) -> void:
 	var roof := r.grow(-11.0)
 	b.rect(roof, ROOF_CLAY)
 	b.rect(Rect2(roof.position.x, roof.position.y, roof.size.x * 0.52, roof.size.y), ROOF_CLAY_LIT)
+	SnowCover.on_roof(b, roof)
 	# Trencadis cornice band along the south garden-facing eaves
 	var ey := roof.end.y - 8.0
 	var sx := roof.position.x + 8.0
@@ -975,3 +977,8 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 		m._draw_freedom_benches(c, r, KERB_STONE)
 	if m.has_method("_freedom_sign"):
 		m._freedom_sign(c, r, I18n.t("w_the_modernista_garden_courtyard_off_leash"))
+
+
+# after dark the edge lamps stand on posts: the garden has no houses on its edges
+static func edge_lamp(m: Node2D, _at: Vector2, _side: float) -> int:
+	return m.LAMP_POST

@@ -1090,11 +1090,12 @@ static func draw_edge_layer(m: Node2D, c: Object, vt: float, vb: float) -> void:
 	while y < vb + 300.0:
 		var h := climb(m, y + 30.0)
 		var haze := 0.18 + 0.55 * h * h
-		var rx := _hill_rim_xs(m, y + 30.0)
-		var sea_to := lerpf(-900.0, rx.x - 10.0, clampf((h - 0.45) / 0.4, 0.0, 1.0))
 		b.rect(Rect2(-400.0, y, 2100.0, 61.0), street.lerp(HAZE, haze))
-		if sea_to > -400.0:
-			b.rect(Rect2(-400.0, y, sea_to + 400.0, 61.0), SEA.lerp(HAZE, haze * 0.8))
+		# the shore runs on from strip to strip, or it came down in stairs
+		var s0 := maxf(_sea_to(m, y), -400.0)
+		var s1 := maxf(_sea_to(m, y + 61.0), -400.0)
+		if s0 > -400.0 or s1 > -400.0:
+			b.quad(Vector2(-400.0, y), Vector2(s0, y), Vector2(s1, y + 61.0), Vector2(-400.0, y + 61.0), SEA.lerp(HAZE, haze * 0.8))
 		y += 60.0
 	# the blocks, on their own grid so they do not jump between strips
 	var cell := 64.0
@@ -1110,7 +1111,7 @@ static func draw_edge_layer(m: Node2D, c: Object, vt: float, vb: float) -> void:
 		var haze2 := 0.18 + 0.55 * h2 * h2
 		var s := lerpf(1.0, 0.45, h2)            # further below, smaller
 		var rx2 := _hill_rim_xs(m, by)
-		var sea2 := lerpf(-900.0, rx2.x - 10.0, clampf((h2 - 0.45) / 0.4, 0.0, 1.0))
+		var sea2 := _sea_to(m, by)
 		var step := cell * s
 		# the camera never leaves 0..1280 on this walk: nothing wider is seen
 		var bx := -40.0
@@ -1123,6 +1124,11 @@ static func draw_edge_layer(m: Node2D, c: Object, vt: float, vb: float) -> void:
 		by += step
 	_rim_shadow(m, b, vt, vb)
 	b.flush(c)
+
+
+# how far across the sea has come at this height: from halfway up
+static func _sea_to(m: Node2D, y: float) -> float:
+	return lerpf(-900.0, _hill_rim_xs(m, y).x - 10.0, clampf((climb(m, y) - 0.45) / 0.4, 0.0, 1.0))
 
 
 # The hill's shade on the city below, just past each rim: one feathered strip

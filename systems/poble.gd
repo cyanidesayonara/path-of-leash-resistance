@@ -23,7 +23,7 @@ const Things := preload("res://entities/things.gd")
 #      and a daytime panoramic view of Barcelona and the sea below (y = -5000 .. -5620)
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bin", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind"]
+const HOOKS := ["edge_lamp", "draw_bin", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -1440,7 +1440,8 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 # The street after dark (world/night_fronts.gd): this walk draws its own
 # edges, so it lists its illuminated artisan workshops, taverns and village doorways.
 static func night_fronts(m: Node2D) -> Array[Dictionary]:
-	return NightFronts.along_edges(m, float(m.START_Y), float(m.GATE_Y), 180.0, 0.0, 4)
+	# from the gate towers in: the approach below them is lawn and road
+	return NightFronts.along_edges(m, GATE_PINCH_TOP - 40.0, float(m.GATE_Y), 180.0, 0.0, 4)
 
 
 # What stands here and stops her, that no list of `solids` had: she walked
@@ -1464,3 +1465,8 @@ static func _olives(r: Rect2) -> Array[Vector2]:
 		Vector2(1025.0, r.position.y + 265.0),
 		Vector2(1060.0, r.position.y + 415.0),
 	]
+
+
+# the approach road below the walls has lamps on posts; inside there are houses
+static func edge_lamp(m: Node2D, at: Vector2, _side: float) -> int:
+	return m.LAMP_POST if at.y > GATE_PINCH_TOP else m.LAMP_WALL

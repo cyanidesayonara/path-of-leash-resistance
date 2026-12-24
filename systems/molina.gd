@@ -22,7 +22,7 @@ extends RefCounted
 # the ski-hire rack, then at the chairlift's queue barriers.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "on_bark", "stands", "surface", "tick", "tree_kind"]
+const HOOKS := ["edge_lamp", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "on_bark", "stands", "surface", "tick", "tree_kind"]
 
 
 const JunkArt := preload("res://entities/junk_art.gd")
@@ -723,3 +723,8 @@ static func draw_snack(m: Node2D, wc: Object, kp: Vector2) -> void:
 # through it. Rect2s, and Vector3(x, y, radius) for a round thing.
 static func stands(_m: Node2D) -> Array:
 	return [Vector3(SNOWMAN.x, SNOWMAN.y, 22.0)]
+
+
+# after dark the edge lamps stand on posts: a floodlit piste
+static func edge_lamp(m: Node2D, _at: Vector2, _side: float) -> int:
+	return m.LAMP_POST

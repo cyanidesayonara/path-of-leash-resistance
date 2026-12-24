@@ -34,7 +34,7 @@ extends RefCounted
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
 const NpcFigure := preload("res://entities/npc_figure.gd")
 const CityRoofs := preload("res://world/city_roofs.gd")
-const HOOKS := ["cam_lean", "draw_edge_layer", "draw_live", "draw_overhead", "hush_banner", "idle_status", "keep_out", "night_fronts", "night_lights", "on_bark", "surface", "tick", "urgent_status"]
+const HOOKS := ["edge_lamp", "cam_lean", "draw_edge_layer", "draw_live", "draw_overhead", "hush_banner", "idle_status", "keep_out", "night_fronts", "night_lights", "on_bark", "surface", "tick", "urgent_status"]
 
 
 const NightFronts := preload("res://world/night_fronts.gd")
@@ -2646,3 +2646,8 @@ static func night_fronts(m: Node2D) -> Array[Dictionary]:
 		var tr := _stall_rect(bp)
 		out.append(NightFronts.front(Vector2(tr.end.x if side > 0.0 else tr.position.x, bp.y), -side, "shop", k))
 	return out
+
+
+# after dark the edge lamps stand on posts: the rambla's edge is a kerb
+static func edge_lamp(m: Node2D, _at: Vector2, _side: float) -> int:
+	return m.LAMP_POST

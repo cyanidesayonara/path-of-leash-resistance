@@ -679,14 +679,16 @@ static func _corridor(wc: ShapeBatch, y0: float, y1: float, col: Color, inset :=
 
 # Everything from the corridor's edge (plus `from`) out past the screen on one
 # side, in the same 20 px quads.
-static func _outside(b: ShapeBatch, side: float, y0: float, y1: float, col: Color, from := 0.0) -> void:
+static func _outside(b: ShapeBatch, side: float, y0: float, y1: float, col: Color, from := 0.0, deep := 0.0) -> void:
 	var far := FAR_L if side < 0.0 else FAR_R
 	var y := y0
 	var xa := _edge_x(y, side) + side * from
 	while y < y1:
 		var yn := minf(y + 20.0, y1)
 		var xb := _edge_x(yn, side) + side * from
-		b.quad(Vector2(xa, y), Vector2(far, y), Vector2(far, yn), Vector2(xb, yn), col)
+		var fa := xa + side * deep if deep > 0.0 else far
+		var fb := xb + side * deep if deep > 0.0 else far
+		b.quad(Vector2(xa, y), Vector2(fa, y), Vector2(fb, yn), Vector2(xb, yn), col)
 		xa = xb
 		y = yn
 
@@ -778,6 +780,9 @@ static func _sweep_shadow(b: ShapeBatch, r: Rect2, v: Vector2, col: Color) -> vo
 
 # --- the edge layer -------------------------------------------------------------
 
+const WEDGE_WALL := Color(0.60, 0.55, 0.46)
+
+
 static func draw_edge_layer(_m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 	_rec_valid()
 	var keep_lod := b.lod
@@ -790,6 +795,8 @@ static func draw_edge_layer(_m: Node2D, b: ShapeBatch, vt: float, vb: float) -> 
 		if hi > town_lo:
 			for side: float in SIDES:
 				_outside(b, side, town_lo, hi, Color(0.24, 0.21, 0.20))
+				# and stone along the street, where the houses step back on a slant
+				_outside(b, side, town_lo, hi, WEDGE_WALL, 0.0, 90.0)
 			for side: float in SIDES:
 				_town(b, side, lo, hi)
 			if hi > PRECINCT_Y1 and lo < PRECINCT_Y0:
