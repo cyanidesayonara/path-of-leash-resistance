@@ -4948,6 +4948,10 @@ func _freedom_rect() -> Rect2:
 	return Rect2(70.0, freedom_lo, 1110.0, GATE_Y - 30.0 - freedom_lo)
 
 
+# the trees behind a dog park in a park
+const PARK_WOOD := [Woods.K.TOWN, Woods.K.CHESTNUT, Woods.K.TOWN, Woods.K.HOLM, Woods.K.PLANE]
+
+
 # PAST THE FAR FENCE. The off-leash space used to stop in a ruled line onto
 # the grey of nothing, wherever the camera could see over it. Now there is a
 # place beyond it: a hedge and trees behind a dog park, sheds and a wall behind
@@ -4980,18 +4984,14 @@ func _draw_freedom_beyond(c: Object) -> void:
 				while tx < 1700.0:
 					var rr := (26.0 if built else 34.0) + 22.0 * fmod(absf(sin(float(k) * 12.99) * 43758.5), 1.0)
 					var tp := Vector2(tx, top - 82.0 - float(row) * 92.0 + 22.0 * sin(float(k) * 2.3))
-					b.circle(tp + Shade.light * rr * 0.4, rr, Color(SHADOW_COL.r, SHADOW_COL.g, SHADOW_COL.b, 0.24))
-					b.circle(tp, rr, Color(0.20, 0.35, 0.20).lightened(0.05 * float(k % 3)))
-					for q in range(6):
-						b.circle(tp + Vector2.from_angle(float(q) * TAU / 6.0 + float(k)) * rr * 0.55, rr * 0.48, Color(0.25, 0.42, 0.24).lightened(0.04 * float((q + k) % 4)))
-					b.circle(tp - Shade.light * rr * 0.34, rr * 0.36, Color(0.38, 0.55, 0.32))
+					# a street's planes, or the park's own trees going on
+					Woods.crown(b, Woods.K.PLANE if built else int(PARK_WOOD[k % PARK_WOOD.size()]), tp, rr * 1.12, k, not built and row > 1)
 					tx += (150.0 if built else 92.0) + 36.0 * fmod(absf(sin(float(k) * 78.2) * 9631.7), 1.0)
 					k += 1
 			b.rect(Rect2(-400.0, top - 34.0, 2100.0, 30.0), Color(0.18, 0.30, 0.18))
 			var hx := -380.0
 			while hx < 1700.0:
-				b.circle(Vector2(hx, top - 19.0), 17.0, Color(0.24, 0.40, 0.23))
-				b.circle(Vector2(hx - 5.0, top - 24.0), 8.0, Color(0.34, 0.51, 0.30))
+				Woods.crown(b, Woods.K.SHRUB, Vector2(hx, top - 19.0), 19.0, absi(int(hx / 24.0)), true)
 				hx += 24.0
 		"lot":
 			# a block wall along the fence, and the backs of sheds behind it

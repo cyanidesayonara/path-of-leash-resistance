@@ -25,3 +25,5 @@
 - The harbor lions' victory film: the gull has both wings on every frame.
 - Your human goes round a tree to bag her business. They used to walk into the
   trunk, say "Forget it" and lose her the goal.
+- The trees and the hedge behind every dog park are drawn like the rest of the
+  game's, leaves, blossom, snow and all. They were flat green discs.
