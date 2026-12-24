@@ -58,3 +58,8 @@
   tread. It was a flat blue oblong.
 - Speech keeps clear of a dare's card and of the letters of LEASH, and the
   banner makes room when the goal list opens by itself.
+- On a phone the prompt bar stops covering the main menu's corner, the results
+  and THIS WALK. With large text the menu's last row is back on the screen, the
+  lesson card stands beside the vitals and the banner beside the goal list.
+- The wardrobe says all of what training costs; the end of the line was cut.
+- Lessons on a phone or a controller name the stick in Catalan and Spanish.

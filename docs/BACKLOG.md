@@ -49,8 +49,10 @@ limit like every player-facing change.
    turn back at the gate, and what lies past each far fence is a place. The
    four galleries and every way home under a sky not its own (25 December): a
    pot out of El Somni's door, signs that fit, the weather kept out of roofed
-   walks (`systems/roofs.gd`), speech clear of the cards. Next: the same with
-   the phone's enlarged interface (`--ui-scale`), and in Catalan and Spanish.
+   walks (`systems/roofs.gd`), speech clear of the cards. The
+   menus and the walk's cards at a phone's size, normal and large text, in
+   Catalan and Spanish (`tests/test_phone_layout.gd`). Next: the same for the
+   dare card, the credits, the postcards, the map and the controls screen.
 1. **A film when a walk is lost:** Done (PR for 2026-12-20,
    `intro/film_loss.gd`, `test_loss_film.gd`). Every loss cause plays a
    3.9 s side-on sting telling its card's joke before the card, an iris

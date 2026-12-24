@@ -14,6 +14,7 @@ extends Control
 
 const Icons := preload("res://hud/ui_icons.gd")
 const Kit := preload("res://hud/ui_kit.gd")
+const Flow := preload("res://hud/menu_flow.gd")
 
 const W := 900.0
 const PAD := 34.0
@@ -64,7 +65,7 @@ func _draw() -> void:
 	var vs := get_viewport_rect().size
 	# a narrow or short viewport (a phone's enlarged interface) shrinks the
 	# card to fit, leaving the side margins the touch buttons stand in
-	var bar_top := Kit.prompt_bar_top(self, vs, []) - 14.0
+	var bar_top := Kit.prompt_bar_top(self, vs, Flow.prompts(main, "results")) - 14.0
 	var k := minf(1.0, minf((vs.x - 2.0 * SIDE_ROOM) / W, (bar_top - 16.0) / h))
 	scale = Vector2(k, k)
 	position = Vector2((vs.x - W * k) * 0.5, clampf((bar_top - h * k) * 0.5, 16.0, maxf(16.0, bar_top - h * k)))

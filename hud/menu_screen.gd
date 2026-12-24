@@ -33,9 +33,11 @@ const Ptr := preload("res://hud/menu_pointer.gd")
 
 const MAIN_W := 300.0
 const MAIN_ROW_H := 44.0
+const MAIN_ROW_MIN := 20.0
 const SHOP_W := 1040.0
 const SHOP_H := 540.0
 const SHOP_ROW_H := 44.0
+const SHOP_NOTE_W := 364.0
 const DETAILS_W := 400.0
 const PORTRAIT_W := 240.0
 const PROGRESS_W := 900.0
@@ -175,6 +177,7 @@ var _fade := 0.0
 var _fade_from := ""
 var _open_t := 1.0
 var _shop_t := 0.45
+var _bar_clear := 0.0            # how far in a card stands beside the prompt bar
 var _idle_t := IDLE_REDRAW
 
 
@@ -191,6 +194,7 @@ func _draw() -> void:
 	var s := Flow.screen(main)
 	# what the mouse can pick is what this draw puts up (hud/menu_pointer.gd)
 	Ptr.begin(self, s)
+	_bar_clear = 0.0
 	if s == "walking" and _fade > 0.0:
 		s = _fade_from
 	match s:
@@ -223,7 +227,7 @@ func _draw() -> void:
 	var caps: Array = []
 	var bar_a := bar_alpha(main, s)
 	if bar_a > 0.0:
-		Kit.prompt_bar(self, vs, Flow.prompts(main, s), bar_a, caps)
+		Kit.prompt_bar(self, vs, Flow.prompts(main, s), bar_a, caps, _bar_clear)
 	if s == Flow.screen(main) and bar_a >= 1.0:
 		Ptr.add_caps(self, caps)
 
@@ -255,12 +259,21 @@ func _main(vs: Vector2) -> void:
 	var bottom := vs.y - Kit.BAR_FROM_BOTTOM - 24.0
 	var pad := 14.0
 	var row_h := clampf((bottom - top - pad * 2.0) / float(n), 30.0, MAIN_ROW_H)
+	if top + pad * 2.0 + row_h * float(n) > vs.y - 10.0:
+		# large text on a phone: beside the bar, down to the screen's edge, and
+		# the rows as close as that takes
+		pad = 8.0
+		bottom = vs.y - 10.0
+		row_h = clampf((bottom - top - pad * 2.0) / float(n), MAIN_ROW_MIN, 30.0)
 	var h := pad * 2.0 + row_h * float(n)
 	var y0 := maxf(top, (top + bottom) * 0.5 - h * 0.5)
 	var r := Rect2(48.0, y0, MAIN_W, h)
 	Kit.mosaic_card(self, r, acc)
+	# on a phone the list runs down beside the prompt bar
+	if r.end.y > Kit.prompt_bar_top(self, vs, Flow.prompts(main, "title")) - 6.0:
+		_bar_clear = r.end.x + 12.0
 	var f := Kit.display()
-	var px := 20 if row_h >= 40.0 else 17
+	var px := 20 if row_h >= 40.0 else (17 if row_h >= 28.0 else 15)
 	var picked_i := clampi(int(main.main_idx), 0, n - 1)
 	for i in range(n):
 		var rr := Rect2(r.position.x + 12.0, r.position.y + pad + row_h * float(i), r.size.x - 24.0, row_h)
@@ -765,14 +778,17 @@ func _shop(vs: Vector2) -> void:
 				note = I18n.t("shop_short_note") % [int(data.cost), int(data.cost) - Game.total_bones]
 			ncol = Kit.INK_FAINT
 	var shake: float = sin(float(main.locked_nudge) * 60.0) * 8.0 * (float(main.locked_nudge) / 0.35) if Game.screen_shake else 0.0
-	draw_string(Kit.body(), Vector2(r.position.x + 36.0 + shake, r.position.y + 482.0), note,
-		HORIZONTAL_ALIGNMENT_CENTER, 364.0, 16, ncol)
+	var ny := r.position.y + 482.0
+	for l: String in _wrap_lines([note], Kit.body(), 16, SHOP_NOTE_W):
+		draw_string(Kit.body(), Vector2(r.position.x + 36.0 + shake, ny), l,
+			HORIZONTAL_ALIGNMENT_CENTER, SHOP_NOTE_W, 16, ncol)
+		ny += 20.0
 	if String(it.kind) == "stats":
 		# the levels her breed gave her, which she never paid for
 		var born := Game.innate_stat(Game.dog, String(it.key))
 		if born > 0:
-			draw_string(Kit.body(), Vector2(r.position.x + 36.0, r.position.y + 504.0),
-				I18n.t("shop_born_note") % [Game.dog_name(), born], HORIZONTAL_ALIGNMENT_CENTER, 364.0, 14, Kit.TURQUOISE)
+			draw_string(Kit.body(), Vector2(r.position.x + 36.0, ny + 2.0),
+				I18n.t("shop_born_note") % [Game.dog_name(), born], HORIZONTAL_ALIGNMENT_CENTER, SHOP_NOTE_W, 14, Kit.TURQUOISE)
 	# the list for this tab
 	var y := r.position.y + 136.0
 	var lx := r.position.x + 440.0
@@ -1324,11 +1340,18 @@ const WALKCARD_COL_SPLIT := 6
 const WALKCARD_TWO_COL_W := 860.0
 
 
+# how far apart the card's goals stand: closer where a phone's enlarged
+# interface would push the last of them under the prompt bar
+static func walk_card_row(vs: Vector2, per_col: int) -> float:
+	var room := vs.y - Kit.BAR_FROM_BOTTOM - 16.0 - 16.0 - 150.0
+	return clampf(room / float(maxi(per_col, 1)), 20.0, 28.0)
+
+
 static func walk_card_rect(vs: Vector2, goal_count: int, has_lesson := false) -> Rect2:
 	var two_col := not has_lesson and goal_count > WALKCARD_COL_SPLIT
 	var per_col := int(ceil(float(goal_count) / 2.0)) if two_col else (1 if has_lesson else maxi(goal_count, 1))
 	var w := minf(WALKCARD_TWO_COL_W if two_col else WALKCARD_W, vs.x - 48.0)
-	var h := 130.0 + float(per_col) * 28.0 + 20.0
+	var h := 130.0 + float(per_col) * walk_card_row(vs, per_col) + 20.0
 	var bottom_limit := vs.y - Kit.BAR_FROM_BOTTOM - 16.0
 	var y0 := clampf(vs.y * 0.5 - h * 0.5 - 20.0, 16.0, maxf(16.0, bottom_limit - h))
 	return Rect2(vs.x * 0.5 - w * 0.5, y0, w, h)
@@ -1362,10 +1385,11 @@ func _walk_card(vs: Vector2) -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 	var col_w := (w - 48.0) / (2.0 if two_col else 1.0)
+	var step := walk_card_row(vs, per_col)
 	for i in range(goals.size()):
 		var g: Dictionary = goals[i]
 		var col := 0 if not two_col else (0 if i < per_col else 1)
-		var ry := y + float(i - col * per_col) * 28.0
+		var ry := y + float(i - col * per_col) * step
 		var rx := r.position.x + 24.0 + float(col) * col_w
 		var done := bool(g.done)
 		Icons.draw_check(self, Vector2(rx + 6.0, ry - 11.0), 14.0, int(g.state))

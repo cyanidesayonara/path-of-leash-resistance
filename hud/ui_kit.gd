@@ -396,14 +396,22 @@ static func prompt_bar_top(c: CanvasItem, vs: Vector2, items: Array) -> float:
 	return vs.y - BAR_FROM_BOTTOM - ins.w - float(rc - 1) * row_step - 9.0
 
 
+# How far right of centre a bar `w` wide goes to stay clear of a card.
+static func prompt_bar_shift(vs: Vector2, w: float, clear_of: float) -> float:
+	var left := (vs.x - w) * 0.5 - 18.0
+	return clampf(clear_of - left, 0.0, maxf(0.0, left - 8.0)) if clear_of > 0.0 else 0.0
+
+
 # What this screen lets you do, as key caps and verbs, centred along the
 # bottom of the screen. Every screen puts it in the same place, so there is
 # one place to look. items: [[action, verb], ...]; an item with a third entry
 # of false is shown dimmed (a thing you cannot do yet, like buying a coat you
 # cannot afford).
 # `caps`, when given, gets [Rect2, action] for each item, cap and verb
-# together, so the mouse can press them (hud/menu_pointer.gd).
-static func prompt_bar(c: CanvasItem, vs: Vector2, items: Array, a := 1.0, caps: Variant = null) -> void:
+# together, so the mouse can press them (hud/menu_pointer.gd). `clear_of` is
+# how far in from the left a card reaches down beside the bar: the bar moves
+# over rather than cover its corner, as far as the screen lets it.
+static func prompt_bar(c: CanvasItem, vs: Vector2, items: Array, a := 1.0, caps: Variant = null, clear_of := 0.0) -> void:
 	if items.is_empty():
 		return
 	var ins := UiScale.safe_insets(c.get_window() if c.is_inside_tree() else null)
@@ -418,14 +426,15 @@ static func prompt_bar(c: CanvasItem, vs: Vector2, items: Array, a := 1.0, caps:
 	for rw in widths:
 		max_w = maxf(max_w, float(rw))
 	var back_h := BAR_CAP_H + 20.0 + float(rows.size() - 1) * row_step
-	var back := Rect2((vs.x - max_w) * 0.5 - 18.0, y_top - 9.0, max_w + 36.0, back_h)
+	var over := prompt_bar_shift(vs, max_w, clear_of)
+	var back := Rect2((vs.x - max_w) * 0.5 - 18.0 + over, y_top - 9.0, max_w + 36.0, back_h)
 	# dark enough that a lit window or a parked car under it does not read
 	# as part of the bar
 	c.draw_rect(back, Color(NAVY_DEEP.r, NAVY_DEEP.g, NAVY_DEEP.b, 0.84 * a))
 	for r_i in range(rows.size()):
 		var row: Array = rows[r_i]
 		var rw := float(widths[r_i])
-		var x := (vs.x - rw) * 0.5
+		var x := (vs.x - rw) * 0.5 + over
 		var y := y_top + float(r_i) * row_step
 		for it: Array in row:
 			var on: bool = it.size() < 3 or bool(it[2])

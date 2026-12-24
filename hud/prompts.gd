@@ -137,7 +137,7 @@ static func key(action: String) -> String:
 		if action == "back" and _custom_pad_binds.has("bark"):
 			return pad_bind_label(_custom_pad_binds["bark"])
 		if (action == "move" or action == "move_with") and _pad_uses_right_stick():
-			return "the right stick" if action == "move_with" else "right stick"
+			return _word("the right stick") if action == "move_with" else "right stick"
 		if (action == "left" or action == "right") and _custom_pad_binds.has("move_" + action):
 			return pad_bind_label(_custom_pad_binds["move_" + action])
 		if (action == "up_down" or action == "left_right") and _pad_uses_right_stick():
@@ -146,7 +146,20 @@ static func key(action: String) -> String:
 	var n := String(names[device])
 	if device == PAD and pad_style == PadStyle.PLAYSTATION and PS_NAMES.has(n):
 		return String(PS_NAMES[n])
-	return n if n != "" else String(names[KEYS])
+	return _word(n if n != "" else String(names[KEYS]))
+
+
+# The names that are words in a sentence, not letters on a button, in the
+# game's language ("con the stick").
+const WORDS := {
+	"the stick": "ctl_name_the_stick", "the left stick": "ctl_name_the_left_stick", "the right stick": "ctl_name_the_right_stick",
+	"left/right": "ctl_name_left_right", "tap": "ctl_name_tap",
+	"up": "ctl_name_up", "down": "ctl_name_down", "left": "ctl_name_left", "right": "ctl_name_right",
+}
+
+
+static func _word(n: String) -> String:
+	return I18n.t(String(WORDS[n])) if WORDS.has(n) else n
 
 
 static func pad() -> bool:

@@ -303,6 +303,16 @@ const T := {
 	"shop_maxed_note": {"en": "Maxed out (Level %d)", "ca": "Al màxim (nivell %d)", "es": "Al máximo (nivel %d)"},
 	"shop_wearing_note": {"en": "%s is wearing this", "ca": "%s ja el porta", "es": "%s ya lo lleva"},
 	"shop_owned_note": {"en": "Yours already", "ca": "Ja és teu", "es": "Ya es tuyo"},
+	# button names that are words in a sentence (hud/prompts.gd WORDS)
+	"ctl_name_the_stick": {"en": "the stick", "ca": "el joystick", "es": "el joystick"},
+	"ctl_name_the_left_stick": {"en": "the left stick", "ca": "el joystick esquerre", "es": "el joystick izquierdo"},
+	"ctl_name_the_right_stick": {"en": "the right stick", "ca": "el joystick dret", "es": "el joystick derecho"},
+	"ctl_name_left_right": {"en": "left/right", "ca": "esq./dreta", "es": "izq./dcha."},
+	"ctl_name_tap": {"en": "tap", "ca": "toca", "es": "toca"},
+	"ctl_name_up": {"en": "up", "ca": "amunt", "es": "arriba"},
+	"ctl_name_down": {"en": "down", "ca": "avall", "es": "abajo"},
+	"ctl_name_left": {"en": "left", "ca": "esquerra", "es": "izquierda"},
+	"ctl_name_right": {"en": "right", "ca": "dreta", "es": "derecha"},
 	"shop_cost_note": {"en": "%d bones", "ca": "%d ossos", "es": "%d huesos"},
 	"shop_short_note": {"en": "%d bones - %d more to go", "ca": "%d ossos - en falten %d", "es": "%d huesos - faltan %d"},
 	"shop_maxed": {"en": "MAXED", "ca": "MÀXIM", "es": "MÁXIMO"},
@@ -2617,7 +2627,7 @@ const T := {
 	"w_funicular_3": {"en": "funicular! +3", "ca": "funicular! +3", "es": "¡funicular! +3"},
 	"w_the_funicular_goes_by": {"en": "THE FUNICULAR GOES BY!", "ca": "PASSA EL FUNICULAR!", "es": "¡PASA EL FUNICULAR!"},
 	# --- the walks: systems/tony_hawk.gd --------------------------------------------------
-	"w_spelled_leash": {"en": "SPELLED LEASH!", "ca": "HAS ESCRIT CORRETJA!", "es": "¡HAS ESCRITO CORREA!"},
+	"w_spelled_leash": {"en": "SPELLED LEASH!", "ca": "HAS ESCRIT LEASH!", "es": "¡HAS ESCRITO LEASH!"},
 	"w_pernil": {"en": "pernil!", "ca": "pernil!", "es": "¡jamón!"},
 	# --- the walks: systems/tutorial.gd ---------------------------------------------------
 	"w_move_on": {"en": "move on", "ca": "endavant", "es": "seguir"},
