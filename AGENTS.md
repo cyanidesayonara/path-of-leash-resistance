@@ -399,6 +399,15 @@ explain every changed snapshot line; this does not relax the refactor rule.
   the device changes. `tests/test_prompts.gd` fails on a key name in a UI
   string. `--prompts=pad|touch` starts on that device, for screenshots.
 
+- **Touch** (`hud/touch_controls.gd`, `main.touch_ui`): in a menu a round
+  button shows only if the screen's prompt bar offers its action
+  (`MenuFlow.prompts`), and the bar's caps can be tapped for the rest. GRAB
+  shows for whatever `ContextPrompt.things` lists, so something new she can
+  take is a line there. A card asks `touch_ui.beside(rect)` to stand clear of
+  the buttons. `--touch` has `tools/walk_bot.gd` and `tools/tutorial_play.gd`
+  play with fingers and log any button they missed. Test:
+  `tests/test_touch_screens.gd`.
+
 ## Commands
 
 Run the game (local portable editor, gitignored):

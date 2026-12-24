@@ -51,8 +51,12 @@ limit like every player-facing change.
    pot out of El Somni's door, signs that fit, the weather kept out of roofed
    walks (`systems/roofs.gd`), speech clear of the cards. The
    menus and the walk's cards at a phone's size, normal and large text, in
-   Catalan and Spanish (`tests/test_phone_layout.gd`). Next: play the
-   first three walks on a touch screen's buttons from start to finish.
+   Catalan and Spanish (`tests/test_phone_layout.gd`). The First Walk and
+   the first three walks on a touch screen's own stick and buttons, and every
+   menu by finger (`tools/walk_bot.gd --touch`, `tests/test_touch_screens.gd`,
+   25 December). Next: the same with `--touch` over the walks with buttons of
+   their own to need (Vic's sausages, the chases, the five bosses), watching
+   for a "no_button" in the log.
 1. **A film when a walk is lost:** Done (PR for 2026-12-20,
    `intro/film_loss.gd`, `test_loss_film.gd`). Every loss cause plays a
    3.9 s side-on sting telling its card's joke before the card, an iris

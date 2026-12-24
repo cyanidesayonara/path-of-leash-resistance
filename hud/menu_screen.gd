@@ -694,6 +694,11 @@ func _portrait(r: Rect2, acc: Color) -> void:
 	IntroKit.leash(self, m["ring"], hand, 30.0)
 
 
+# clear of the round buttons on a touch screen
+func _beside(r: Rect2) -> Rect2:
+	return main.touch_ui.beside(r) if main != null and main.touch_ui != null else r
+
+
 func shop_layout(vs: Vector2) -> Dictionary:
 	var bar_top := Kit.prompt_bar_top(self, vs, Flow.prompts(main, "shop") if main != null else []) - 14.0
 	var avail_w := maxf(320.0, vs.x - 40.0)
@@ -703,7 +708,7 @@ func shop_layout(vs: Vector2) -> Dictionary:
 	var h := SHOP_H * k
 	var x0 := (vs.x - w) * 0.5
 	var y0 := clampf(14.0 + (avail_h - h) * 0.5, 14.0, maxf(14.0, bar_top - h))
-	return {"rect": Rect2(x0, y0, w, h), "scale": k}
+	return {"rect": _beside(Rect2(x0, y0, w, h)), "scale": k}
 
 
 func shop_rect() -> Rect2:
@@ -881,6 +886,13 @@ static func progress_rect(vs: Vector2, row_count: int) -> Rect2:
 	return Rect2(vs.x * 0.5 - w * 0.5, y0, w, h)
 
 
+# the size, from px down to low, at which text fits w whole
+static func fit_px(f: Font, text: String, px: int, low: int, w: float) -> int:
+	while px > low and Kit.text_w(f, text, px) > w:
+		px -= 1
+	return px
+
+
 # text cut at a word, or a letter, to fit w, with "..." where it was cut
 static func fit_text(f: Font, text: String, px: int, w: float) -> String:
 	if Kit.text_w(f, text, px) <= w:
@@ -899,7 +911,7 @@ func _progress(vs: Vector2) -> void:
 	var acc := Kit.accent("progress")
 	var rows := Flow.progress_rows(main)
 	var rh := progress_row_h(vs, rows.size())
-	var r := progress_rect(vs, rows.size())
+	var r := _beside(progress_rect(vs, rows.size()))
 	var w := r.size.x
 	_card_pop(r.get_center())
 	Kit.card(self, r, acc, 16)
@@ -1365,6 +1377,10 @@ func _walk_card(vs: Vector2) -> void:
 	var two_col := not has_lesson and goals.size() > WALKCARD_COL_SPLIT
 	var per_col := int(ceil(float(goals.size()) / 2.0)) if two_col else maxi(goals.size(), 1)
 	var r := walk_card_rect(vs, goals.size(), has_lesson)
+	# on a touch screen, beside BARK and not under it
+	if main.touch_ui != null and main.touch_ui.visible:
+		r.size.x = minf(r.size.x, float(main.touch_ui.column_x()) - 16.0 - 16.0)
+		r.position.x = clampf(r.position.x, 16.0, maxf(16.0, float(main.touch_ui.column_x()) - 16.0 - r.size.x))
 	var w := r.size.x
 	_card_pop(r.get_center())
 	Kit.card(self, r, acc)
@@ -1394,8 +1410,9 @@ func _walk_card(vs: Vector2) -> void:
 		var done := bool(g.done)
 		Icons.draw_check(self, Vector2(rx + 6.0, ry - 11.0), 14.0, int(g.state))
 		var count_room := 64.0 if (int(g.target) > 1 and not done) else 12.0
+		var room := col_w - 28.0 - count_room
 		draw_string(body, Vector2(rx + 28.0, ry), String(g.text), HORIZONTAL_ALIGNMENT_LEFT,
-			col_w - 28.0 - count_room, 16 if two_col else 17, Kit.INK_FAINT if done else Kit.INK)
+			room, fit_px(body, String(g.text), 16 if two_col else 17, 11, room), Kit.INK_FAINT if done else Kit.INK)
 		if int(g.target) > 1 and not done:
 			draw_string(body, Vector2(rx + col_w - 68.0, ry), "%d / %d" % [int(g.got), int(g.target)],
 				HORIZONTAL_ALIGNMENT_RIGHT, 56.0, 14, Kit.INK_SOFT)

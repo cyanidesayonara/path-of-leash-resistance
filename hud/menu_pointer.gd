@@ -8,9 +8,10 @@ extends RefCounted
 # does goes through the same input actions and flow functions the keys use,
 # so a locked walk still shakes and a question still asks.
 #
-# Touch is not handled here: a finger already has the stick and DIG, and the
+# A finger has the stick and the round buttons (hud/touch_controls.gd), and the
 # mouse events a touch screen emulates are ignored so a tap on DIG cannot also
-# click whatever menu row lies under it.
+# click whatever menu row lies under it. What a finger can press here is the
+# prompt bar's caps (tap_cap): the bar offers things no round button does.
 
 const Flow := preload("res://hud/menu_flow.gd")
 
@@ -63,6 +64,7 @@ static func add_caps(owner: CanvasItem, caps: Array) -> void:
 		if _cap_action(act) == "":
 			continue
 		add(owner, c[0], Callable(), func(_p: Vector2) -> void: press_cap(act))
+		(owner.get_meta(META) as Array)[-1].append_array([true, act])
 
 
 static func _cap_action(act: String) -> String:
@@ -137,6 +139,21 @@ static func _hit_at(screen: String, p: Vector2) -> Array:
 			if (h[0] as Rect2).has_point(p):
 				found = h
 	return found
+
+
+# A finger on the prompt bar. A cap is smaller than a thumb, so near is on.
+const CAP_SLOP := 10.0
+
+
+static func tap_cap(screen: String, p: Vector2) -> bool:
+	for e: Dictionary in entries():
+		if String(e.screen) != screen or not bool(e.visible):
+			continue
+		for h: Array in e.list:
+			if h.size() > 3 and (h[0] as Rect2).grow_individual(4.0, CAP_SLOP, 4.0, CAP_SLOP).has_point(p):
+				(h[2] as Callable).call(p)
+				return true
+	return false
 
 
 static func set_pointing(on: bool) -> void:

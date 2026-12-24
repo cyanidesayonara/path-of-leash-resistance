@@ -2,6 +2,9 @@ extends Control
 
 const TutorialSteps := preload("res://systems/tutorial.gd")
 const UiScale := preload("res://hud/ui_scale.gd")
+const Flow := preload("res://hud/menu_flow.gd")
+const Ptr := preload("res://hud/menu_pointer.gd")
+const ContextPrompt := preload("res://hud/context_prompt.gd")
 
 # Virtual touch controls for phones and tablets. A floating joystick on
 # the left half of the screen feeds the move_* input actions with analog
@@ -32,6 +35,7 @@ var split_x := 620.0
 # the MENU button's centre: just right of the vitals card (hud_panel.gd,
 # 16 + 196 wide), clear of it
 const MENU_X := 264.0
+const SKIP_X := 344.0
 # GRAB appears this close to the carry item, a little before the 28 px the
 # grab itself needs, so the button is up before she arrives
 const GRAB_REACH := 90.0
@@ -86,7 +90,10 @@ func _layout() -> void:
 		{"action": "plant", "label": "DIG", "center": corner, "r": 56.0, "id": -1, "when": "primary"},
 		# BARK is also "walk select" once a walk has stopped
 		{"action": "bark", "label": "BARK", "center": corner + Vector2(5.0, -138.0), "r": 44.0, "id": -1, "when": "bark"},
-		{"action": "pee", "label": "PEE", "center": corner + Vector2(-128.0, 62.0), "r": 44.0, "id": -1, "when": "primary"},
+		{"action": "pee", "label": "PEE", "center": corner + Vector2(-128.0, 62.0), "r": 44.0, "id": -1, "when": "walking"},
+		# in a menu it stands off the prompt bar, which runs under its place on
+		# a walk
+		{"action": "pee", "label": "PEE", "center": corner + Vector2(-130.0, -110.0), "r": 40.0, "id": -1, "when": "menu pee"},
 		# turbo is held, like the rest: in reach of the thumb on DIG
 		{"action": "turbo", "label": "RUN", "center": corner + Vector2(-130.0, -72.0), "r": 40.0, "id": -1, "when": "walking"},
 		# the hop, beside RUN: a thumb rolls from one to the other for a run and jump
@@ -101,7 +108,7 @@ func _layout() -> void:
 		{"action": "pause", "label": "MENU", "center": Vector2(MENU_X + ins.x, 40.0 + ins.y), "r": 26.0, "id": -1, "when": "menu"},
 		# C / Y skips a tutorial lesson; kept clear of the results card and
 		# the thumbs.
-		{"action": "share", "label": "SKIP", "center": Vector2(360.0 + ins.x, 40.0 + ins.y), "r": 30.0, "id": -1, "when": "tutorial"},
+		{"action": "share", "label": "SKIP", "center": Vector2(SKIP_X + ins.x, 40.0 + ins.y), "r": 26.0, "id": -1, "when": "tutorial"},
 		# R restarts at once, so it only appears when the walk has stopped.
 		# Big, and at the left edge: the results card, the death card and the
 		# pause text all sit in the middle, and nothing needs the stick then
@@ -118,14 +125,7 @@ func _input(event: InputEvent) -> void:
 		var e := event as InputEventScreenTouch
 		if e.pressed:
 			var hit := false
-			if _walking() and main.goals_card != null and main.goals_card.visible \
-					and main.goals_card.get_global_rect().has_point(e.position):
-				goals_id = e.index
-				Input.action_press("goals")
-				hit = true
 			for b in buttons:
-				if hit:
-					break
 				if not _shown(b):
 					continue
 				if e.position.distance_to(b.center) < float(b.r) + 16.0:
@@ -136,6 +136,14 @@ func _input(event: InputEvent) -> void:
 					Input.action_press(b.pressed)
 					hit = true
 					break
+			# after the buttons: an open list reaches down under some of them
+			if not hit and _walking() and main.goals_card != null and main.goals_card.visible \
+					and main.goals_card.get_global_rect().has_point(e.position):
+				goals_id = e.index
+				Input.action_press("goals")
+				hit = true
+			if not hit and main != null and not _walking():
+				hit = Ptr.tap_cap(Flow.screen(main), e.position)
 			if not hit and e.position.x < split_x:
 				stick_id = e.index
 				stick_origin = e.position
@@ -218,16 +226,20 @@ func _tutorial_skip() -> bool:
 	return String(TutorialSteps.step(int(main.tut_step)).id) != ""
 
 
-func _primary_controls() -> bool:
-	# These actions also drive the title, shop, progress and settings. Only
-	# death/results make all three dead; a paused walk still uses them.
-	return main != null and (not bool(main.started) or not bool(main.frozen) or bool(main.paused))
+# Whether the screen that is up offers this action in its prompt bar. The round
+# buttons follow it, so none stands over a card doing nothing and none the bar
+# names is missing (the First Walk's end asked for DIG and showed no DIG).
+func _offered(action: String) -> bool:
+	if main == null:
+		return false
+	for p: Array in Flow._prompt_keys(main, ""):
+		if String(p[0]) == action:
+			return true
+	return false
 
 
 func _menu_button() -> bool:
-	if main == null or bool(main.in_settings) or bool(main.in_controls) or bool(main.in_shop) or bool(main.in_progress_view) or bool(main.in_credits):
-		return false
-	return _walking() or bool(main.paused)
+	return main != null and (_walking() or Flow.screen(main) == "pause")
 
 
 func _shown(b: Dictionary) -> bool:
@@ -235,26 +247,34 @@ func _shown(b: Dictionary) -> bool:
 		"walking":
 			return _walking()
 		"stopped":
-			return _stopped()
+			return _stopped() and (not bool(main.paused) or Flow.screen(main) == "pause")
 		"tutorial":
 			return _tutorial_skip()
 		"menu":
 			return _menu_button()
 		"primary":
-			return _primary_controls()
+			return _walking() or _offered("confirm")
+		"menu pee":
+			return not _walking() and _offered("pee")
 		"bark":
-			return _primary_controls() or _stopped()
+			return _walking() or _offered("back") or (_stopped() and not bool(main.paused))
 		"grab":
 			return _grab_in_reach()
 	return true
 
 
 func _grab_in_reach() -> bool:
-	if not _walking() or bool(main.dog_carrying) or main.dog == null:
+	if not _walking() or main.dog == null:
 		return false
-	var at: Vector2 = main.dog.global_position
-	if main.carry_pickup.x < INF and int(main.carry_state) == 0 and at.distance_to(main.carry_pickup) < GRAB_REACH:
+	# a find in her mouth: the same button puts it down
+	if main.GrabFinds.held(main) != null:
 		return true
+	if bool(main.dog_carrying):
+		return false
+	for c: Array in ContextPrompt.things(main):
+		if float(c[2]) < GRAB_REACH:
+			return true
+	var at: Vector2 = main.dog.global_position
 	# untyped: the walk home frees the balls without clearing main's fields
 	for b in [main.ball, main.npc_ball]:
 		if is_instance_valid(b) and b.state == b.State.RESTING and at.distance_to(b.global_position) < GRAB_REACH:
@@ -272,23 +292,83 @@ func _process(_delta: float) -> void:
 	var state := ""
 	for b: Dictionary in buttons:
 		state += "1" if _shown(b) else "0"
+	state += "o" if _open_list().size.y > 0.0 else ""
 	if state != _shown_state:
 		_shown_state = state
 		queue_redraw()
 
 
+static func label_px(f: Font, label: String, r: float) -> int:
+	var px := 18
+	while px > 11 and f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > r * 2.0 - 10.0:
+		px -= 1
+	return px
+
+
+# whether a finger here lands on a round button
+func touch_wins(p: Vector2) -> bool:
+	for b: Dictionary in buttons:
+		if _shown(b) and p.distance_to(b.center) < float(b.r) + 16.0:
+			return true
+	return false
+
+
+# where the small buttons beside the vitals end, along the top of the screen
+func top_row_end() -> float:
+	var end := 0.0
+	for b: Dictionary in buttons:
+		if String(b.action) in ["pause", "share"] and _shown(b):
+			end = maxf(end, float(b.center.x) + float(b.r))
+	return end
+
+
+# A menu card moved left to stand beside the round buttons, as far as the
+# screen has room for it.
+func beside(r: Rect2) -> Rect2:
+	if not visible:
+		return r
+	var x := get_viewport_rect().size.x
+	for b: Dictionary in buttons:
+		if String(b.action) in ["bark", "plant"] and _shown(b):
+			x = minf(x, float(b.center.x) - float(b.r))
+	r.position.x = clampf(x - 12.0 - r.size.x, minf(8.0, r.position.x), r.position.x)
+	return r
+
+
+# the left edge of the column BARK and DIG stand in
+func column_x() -> float:
+	var x := get_viewport_rect().size.x
+	for b: Dictionary in buttons:
+		if String(b.action) == "bark":
+			x = float(b.center.x) - float(b.r)
+	return x
+
+
+# the goal list's rect while it is open mid-walk, else an empty one
+func _open_list() -> Rect2:
+	if not _walking() or main.goals_card == null or not main.goals_card.visible or main.goals_card.size.y < 80.0:
+		return Rect2()
+	return main.goals_card.get_global_rect()
+
+
 func _draw() -> void:
 	var f := ThemeDB.fallback_font
+	var open := _open_list()
 	for b in buttons:
 		if not _shown(b):
 			continue
 		var active: bool = int(b.id) != -1
-		draw_circle(b.center, float(b.r), Color(0, 0, 0, 0.35 if active else 0.22))
+		# over an open goal list the disc is dark enough to read the label on
+		var over: bool = open.size.x > 0.0 and open.grow(float(b.r)).has_point(b.center)
+		draw_circle(b.center, float(b.r), Color(0, 0, 0, 0.62 if over else (0.35 if active else 0.22)))
 		draw_arc(b.center, float(b.r), 0, TAU, 24, Color(1, 1, 1, 0.55 if active else 0.3), 3.0)
 		var label: String = b.label
 		if b.action == "pee" and main != null and main.poop_state == 1:
 			label = "POOP"
-		draw_string(f, Vector2(b.center) + Vector2(-11.0 * label.length() / 2.0, 7.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1, 0.7))
+		# as big as fits inside its own ring
+		var px := label_px(f, label, float(b.r))
+		var lw := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		draw_string(f, Vector2(b.center) + Vector2(-lw * 0.5, float(px) * 0.36), label, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(1, 1, 1, 0.7))
 	if stick_id != -1:
 		draw_circle(stick_origin, 74.0, Color(1, 1, 1, 0.07))
 		draw_arc(stick_origin, 74.0, 0, TAU, 28, Color(1, 1, 1, 0.3), 3.0)

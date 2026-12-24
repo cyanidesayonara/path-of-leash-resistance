@@ -496,6 +496,15 @@ static func _tick_sausage(m: Node2D, delta: float, dp: Vector2) -> void:
 	m.vic_sausage = st
 
 
+# where a sausage lies for her to take, or INF
+static func sausage_at(m: Node2D) -> Vector2:
+	var st: Dictionary = m.vic_sausage
+	if st.is_empty() or String(st.get("state", "idle")) == "idle" or bool(st.get("eaten", false)) \
+			or bool(st.get("returned", false)) or bool(st.get("carried", false)):
+		return Vector2(INF, INF)
+	return st["pos"]
+
+
 static func _sausage_interact(m: Node2D, st: Dictionary, dp: Vector2, delta: float) -> void:
 	if bool(st.get("eaten", false)) or bool(st.get("returned", false)) or bool(st.get("carried", false)):
 		return

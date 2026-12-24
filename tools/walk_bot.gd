@@ -81,7 +81,15 @@ func _settle_boss(dt: float) -> void:
 		b.transition_to(states["WRAPPED"] if b.state == stand else stand)
 
 
+# --touch plays with fingers on the screen's own stick and buttons
+var fingers: RefCounted = load("res://tools/fingers.gd").new()
+var touching := "--touch" in OS.get_cmdline_user_args()
+
+
 func _press(acts: Array) -> void:
+	if touching:
+		fingers.press(m.touch_ui, acts)
+		return
 	for a: String in held:
 		if not acts.has(a):
 			Input.action_release(a)
@@ -203,6 +211,7 @@ func _play(lv: String) -> Dictionary:
 	if not m.is_node_ready():
 		await m.ready
 	await physics_frame
+	fingers.lift()
 	m.arriving = false
 	m.frozen = false
 	var r := {"walk": lv, "route": route, "notes": [], "out_s": -1.0, "free_s": -1.0, "home_s": -1.0, "result": "timeout",
@@ -444,6 +453,8 @@ func _play(lv: String) -> Dictionary:
 			_shot("%s_%03d" % [lv, int(t)])
 			next_shot += SHOT_EVERY
 	_press([])
+	if touching:
+		r["no_button"] = fingers.missing
 	r["lingered"] = _lingered(up)
 	r["texts_avg"] = snappedf(texts_sum / maxf(frames, 1.0), 0.1)
 	var avg := {}

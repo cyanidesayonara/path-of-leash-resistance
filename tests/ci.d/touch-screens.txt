@@ -1,0 +1,3 @@
+# every screen on a phone by touch: what the prompt bar offers can be pressed, and nothing lies under a
+# button; the caps are where they were drawn, so it needs a rendering context (25 December)
+--rendering-method gl_compatibility --path . --script res://tests/test_touch_screens.gd

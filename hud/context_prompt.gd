@@ -2,6 +2,7 @@ extends Node2D
 
 const UiKit := preload("res://hud/ui_kit.gd")
 const FreedomGames := preload("res://systems/freedom_games.gd")
+const Vic := preload("res://systems/vic.gd")
 
 # The button to press, at the thing it works on: a key cap and a word over the
 # tug dog's rope, a frisbee or ball lying in the grass, a find she can carry,
@@ -68,10 +69,27 @@ static func choose(m: Node2D) -> Dictionary:
 	if not Game.button_prompts or bool(m.auto_walk) or bool(m.finished) or bool(m.paused) \
 			or not bool(m.started) or bool(m.dog_carrying) or m.tug != null:
 		return {}
-	var dog: Node2D = m.dog
 	var best := {}
 	var best_d := INF
+	for c: Array in things(m):
+		if int(used.get(c[0], 0)) >= LEARNED:
+			continue
+		var d: float = c[2]
+		var reach: float = c[3]
+		if d < reach * NEAR_K and d / reach < best_d:
+			best_d = d / reach
+			best = {"kind": c[0], "at": c[1], "reach": d < reach, "verb": c[4]}
+	return best
+
+
+# Everything her jaws could take hold of now, near or far: [kind, where, how
+# far off, the reach it takes, the word]. The touch screen's GRAB button goes
+# by the same list (hud/touch_controls.gd).
+static func things(m: Node2D) -> Array:
+	var dog: Node2D = m.dog
 	var cands: Array = []
+	if bool(m.dog_carrying) or m.tug != null:
+		return cands
 	# the other dog offering its rope
 	var fd: Node2D = m.tug_dog
 	if is_instance_valid(fd) and fd.rope and (m.agility == null or not m.agility.running):
@@ -91,15 +109,11 @@ static func choose(m: Node2D) -> Dictionary:
 		if f != null:
 			cands.append(["find", f.global_position, f.global_position.distance_to(dog.global_position),
 				m.GrabFinds.REACH, "prompt_grab"])
-	for c: Array in cands:
-		if int(used.get(c[0], 0)) >= LEARNED:
-			continue
-		var d: float = c[2]
-		var reach: float = c[3]
-		if d < reach * NEAR_K and d / reach < best_d:
-			best_d = d / reach
-			best = {"kind": c[0], "at": c[1], "reach": d < reach, "verb": c[4]}
-	return best
+	if m.lvl == "vic":
+		var s: Vector2 = Vic.sausage_at(m)
+		if s.x < INF:
+			cands.append(["sausage", s, s.distance_to(dog.global_position), Vic.SAUSAGE_CATCH_R, "prompt_grab"])
+	return cands
 
 
 func _draw() -> void:
