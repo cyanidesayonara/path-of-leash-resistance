@@ -1554,9 +1554,11 @@ static func _caps(c: Object, sign: Dictionary, _h: float) -> void:
 		var r: float = pc.r
 		var p: Vector2 = pc.p
 		var col := CAP_COLS[int(float(pc["var"]) * 97.0) % CAP_COLS.size()]
-		c.draw_circle(p, r, Color(0.14, 0.14, 0.18))
-		c.draw_circle(p, r * 0.82, col)
-		c.draw_circle(p, r * 0.26, Color(0.12, 0.12, 0.14))
+		# bright to the rim: a dark one on the dark tiles left specks of
+		# colour that no letter could be read from
+		c.draw_circle(p, r * 1.08, col.darkened(0.2))
+		c.draw_circle(p, r * 0.9, col.lerp(Color(1.0, 0.98, 0.92), 0.42))
+		c.draw_circle(p, r * 0.2, Color(0.12, 0.12, 0.14))
 
 
 const TINSEL_COLS: Array[Color] = [

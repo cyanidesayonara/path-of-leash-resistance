@@ -570,6 +570,27 @@ func _off_spot(at: Vector2) -> void:
 			return
 
 
+# Their dog is somebody too: it stood in your human's shoes for a sniff, or
+# trotted through them on its way across.
+const DOG_SHOULDERS := 26.0
+
+func _dog_aside() -> void:
+	var yours: Variant = main.get("human") if main != null else null
+	if not is_instance_valid(yours) or yours is not Node2D:
+		return
+	var at: Vector2 = (yours as Node2D).global_position
+	var away: Vector2 = npc_dog.global_position - at
+	if away.length() >= DOG_SHOULDERS:
+		return
+	# round the side its owner is on, so the strap does not cross your human
+	var out := away.normalized() if away.length() > 0.5 else Vector2(signf(npc_owner.global_position.x - at.x + 0.01), 0.0)
+	for turn: float in [0.0, 0.7, -0.7, 1.4, -1.4]:
+		var to: Vector2 = npc_dog.position + (at + out.rotated(turn) * DOG_SHOULDERS - npc_dog.global_position)
+		if not Solids.blocked(main, to, DOG_R):
+			npc_dog.position = to
+			return
+
+
 # Held where they stand by a snag or a hello, they still step out of your
 # human's way: "Excuse me, go ahead", and your human went through them.
 func _make_way(delta: float) -> void:
@@ -742,6 +763,7 @@ func _tick_walking(delta: float, _allow_arrival: bool) -> void:
 			var pace := DOG_TROT if npc_dog.position.distance_to(target) > DOG_TROT_GAP else DOG_SPEED
 			dog_speed_now = move_toward(dog_speed_now, pace, DOG_ACCEL * delta)
 			npc_dog.position = npc_dog.position.move_toward(target, dog_speed_now * delta)
+	_dog_aside()
 	# keep the dog within their (short) leash; towed off a post, it gives up
 	# on it, mark or no mark, and towed off any sniff it comes along
 	if _cap_dog_to_owner() and (sniff_spot.x < INF or (sniff_t > 0.0 and greet_t <= 0.0)):

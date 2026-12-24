@@ -50,6 +50,7 @@ func _run() -> void:
 	_test_every_mood_ends()
 	_test_grade_returns_home()
 	_test_strongest_wins()
+	_test_wild_runs_off()
 	_test_effects_bounded()
 	_test_wobble()
 	_test_soothing()
@@ -177,6 +178,28 @@ func _test_strongest_wins() -> void:
 	m.bump(Mood.M.BARKY, 0.45)
 	m.tick(DT)
 	_check(m.active == Mood.M.ZOOMIES, "a smaller provocation does not interrupt")
+	m.free()
+
+
+# Running feeds the zoomies, and a dog on her way home is always running: fed
+# every frame, they are over inside the fifteen seconds the file promises.
+func _test_wild_runs_off() -> void:
+	print("\n--- the zoomies run themselves off ---")
+	var m := _fresh()
+	m.bump(Mood.M.ZOOMIES, 0.6)
+	var lasted := 0.0
+	for i in range(int(60.0 / DT)):
+		m.tick(DT)
+		if m.active != Mood.M.ZOOMIES:
+			break
+		lasted += DT
+		m.bump(Mood.M.ZOOMIES, DT * 0.65)
+	_check(lasted > 7.0 and lasted < 15.5, "fed all the way they last %.1f s" % lasted)
+	for i in range(int(8.0 / DT)):
+		m.tick(DT)
+	m.bump(Mood.M.ZOOMIES, 0.6)
+	m.tick(DT)
+	_check(m.active == Mood.M.ZOOMIES, "and a rested dog can have them again")
 	m.free()
 
 

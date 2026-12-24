@@ -13,8 +13,10 @@ extends RefCounted
 
 const TofuRoute := preload("res://systems/tofu_route.gd")
 const FindScript := preload("res://entities/grab_find.gd")
+const Surfaces := preload("res://world/surfaces.gd")
 
 const COUNT := 3
+const CLEAR := 44.0        # how far from a letter, a prize or a cover it lies
 const REACH := 26.0        # how close her jaws must be to take one
 const HINT := 48.0         # how close for the banner to offer it
 const GIVE := 52.0         # dropped this close to your human, it is a gift
@@ -52,10 +54,28 @@ static func spots(m: Node2D) -> Array[Vector2]:
 				continue
 			var p := Vector2(rng.randf_range(e.x + 36.0, e.y - 36.0), y)
 			if TofuRoute.point_ok(m, p, 18.0) and not TofuRoute.static_hit(m, p) \
-					and not TofuRoute.static_hit(m, p + Vector2(12.0, 0.0)) and not TofuRoute.static_hit(m, p - Vector2(12.0, 0.0)):
+					and not TofuRoute.static_hit(m, p + Vector2(12.0, 0.0)) and not TofuRoute.static_hit(m, p - Vector2(12.0, 0.0)) \
+					and int(m.surface_at(p)) != Surfaces.S.WATER and _alone(m, p):
 				out.append(p)
 				break
 	return out
+
+
+# not under a letter of LEASH, the prize or a buried find, nor on a street's
+# cover: each of those asks something else of her at that spot
+static func _alone(m: Node2D, p: Vector2) -> bool:
+	if p.distance_to(m.prize_pos) < CLEAR:
+		return false
+	for l: Dictionary in m.word_letters:
+		if p.distance_to(l.pos) < CLEAR:
+			return false
+	for f: Dictionary in m.finds:
+		if p.distance_to(f.pos) < CLEAR:
+			return false
+	for h: Vector2 in m.manholes:
+		if p.distance_to(h) < CLEAR:
+			return false
+	return true
 
 
 static func build(m: Node2D) -> void:

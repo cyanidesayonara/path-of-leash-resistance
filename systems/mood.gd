@@ -41,7 +41,9 @@ extends Node
 #   - the biggest speed change is a fifth either way, so a mood re-colours how
 #     a stretch of pavement handles without ever driving for you.
 #   - the longest mood is fifteen seconds and the HUD names it the whole time,
-#     so a mood you dislike is never a sentence.
+#     so a mood you dislike is never a sentence. Running feeds the zoomies and
+#     a dog is always running, so they are run off after WILD_S whatever feeds
+#     them; only a threat still coming at her keeps SCARED up for longer.
 #
 # Pure logic, like teeter.gd: main feeds it events and a delta, and reads
 # multipliers and a grade back out. No node lookups, no drawing, so the whole
@@ -66,6 +68,10 @@ const FADE := {
 # Below it the mood is "brewing" and does nothing at all, which keeps one
 # startled pigeon from re-grading the screen.
 const ONSET := 0.34
+
+# The zoomies take nothing more in after this long, and fade: with FADE that is
+# the fifteen seconds. She used to be WILD, and hard to steer, all the way home.
+const WILD_S := 8.0
 
 # Effects at FULL strength. Everything is a multiplier scaled from 1.0 by the
 # mood's intensity, so a half-strength mood is half the change - moods arrive
@@ -175,6 +181,8 @@ var charge := {}
 var active := M.HAPPY
 var intensity := 0.0
 var t := 0.0
+# how long this burst of the zoomies has lasted, until every bit of it is gone
+var wild_t := 0.0
 # what the grade is showing right now, chased toward the active mood's target
 var shown := {}
 var _last_said := M.HAPPY
@@ -194,6 +202,7 @@ func reset() -> void:
 	active = M.HAPPY
 	intensity = 0.0
 	t = 0.0
+	wild_t = 0.0
 	_last_said = M.HAPPY
 	_cause = ""
 	_cause_mood = -1
@@ -209,6 +218,8 @@ var asleep := false
 
 func bump(m: int, amount: float) -> void:
 	if asleep or m == M.HAPPY or not charge.has(m):
+		return
+	if m == M.ZOOMIES and wild_t >= WILD_S:
 		return
 	charge[m] = clampf(float(charge[m]) + amount, 0.0, 1.0)
 
@@ -245,6 +256,10 @@ func tick(delta: float) -> void:
 			best = m
 			best_v = float(charge[m])
 	active = best
+	if float(charge[M.ZOOMIES]) <= 0.0:
+		wild_t = 0.0
+	elif active == M.ZOOMIES or wild_t > 0.0:
+		wild_t += delta
 	# rescale so intensity runs 0..1 across the part of the charge that counts,
 	# rather than jumping to a third of the effect the instant a mood lands
 	intensity = 0.0 if active == M.HAPPY else clampf((best_v - ONSET) / (1.0 - ONSET), 0.0, 1.0)

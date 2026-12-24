@@ -23,10 +23,11 @@ const Things := preload("res://entities/things.gd")
 #      and a daytime panoramic view of Barcelona and the sea below (y = -5000 .. -5620)
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["edge_lamp", "draw_bin", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind"]
+const HOOKS := ["covers", "draw_cover", "edge_lamp", "draw_bin", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind"]
 
 
 const Woods := preload("res://world/woods.gd")
+const CityRoofs := preload("res://world/city_roofs.gd")
 const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Surfaces := preload("res://world/surfaces.gd")
@@ -1292,27 +1293,33 @@ static func draw_live(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 		b.rect(Rect2(hp.x, hp.y, 32.0 * float(m.human_soak), 5.0), Color(0.45, 0.68, 0.96) if float(m.human_soak) < 0.5 else Color(0.28, 0.46, 0.88))
 
 
-# --- overhead layer: medieval gate bridge arch & Plaza Mayor bunting ---------
+# --- overhead: the medieval gate arch and Plaza Mayor's bunting -------------
+
+# The crenellated stone arch between the two round entrance towers: it fades
+# over whoever is in the gateway (world/canopylayer.gd)
+static func covers(_m: Node2D) -> Array:
+	return [GATE_ARCH_RECT.grow_individual(-44.0, 4.0, -44.0, 4.0)]
+
+
+static func draw_cover(_m: Node2D, b: ShapeBatch, _i: int) -> void:
+	var ar := GATE_ARCH_RECT
+	b.rect(Rect2(ar.position.x + 48.0, ar.position.y + 12.0, ar.size.x - 96.0, ar.size.y), Color(0.04, 0.03, 0.07, 0.28))
+	b.rect(Rect2(ar.position.x + 44.0, ar.position.y, ar.size.x - 88.0, ar.size.y), Color(0.62, 0.54, 0.44))
+	b.rect(Rect2(ar.position.x + 44.0, ar.position.y + 8.0, ar.size.x - 88.0, ar.size.y - 16.0), Color(0.70, 0.62, 0.50))
+	# Stone merlons along both parapets of the gate bridge
+	var mx := ar.position.x + 56.0
+	while mx < ar.end.x - 68.0:
+		b.rect(Rect2(mx, ar.position.y - 4.0, 18.0, 10.0), Color(0.78, 0.70, 0.58))
+		b.rect(Rect2(mx, ar.end.y - 6.0, 18.0, 10.0), Color(0.74, 0.66, 0.54))
+		mx += 28.0
+
 
 static func draw_overhead(m: Node2D, wc: Object) -> void:
 	var vt: float = m.view_lo(320.0) if m.has_method("view_lo") else -6000.0
 	var vb: float = m.view_hi(320.0) if m.has_method("view_hi") else 800.0
 	var b := ShapeBatch.new()
 
-	# 1. Crenellated stone gate arch spanning between the two round entrance towers
-	if GATE_ARCH_RECT.end.y + 40.0 >= vt and GATE_ARCH_RECT.position.y - 40.0 <= vb:
-		var ar := GATE_ARCH_RECT
-		b.rect(Rect2(ar.position.x + 48.0, ar.position.y + 12.0, ar.size.x - 96.0, ar.size.y), Color(0.04, 0.03, 0.07, 0.28))
-		b.rect(Rect2(ar.position.x + 44.0, ar.position.y, ar.size.x - 88.0, ar.size.y), Color(0.62, 0.54, 0.44))
-		b.rect(Rect2(ar.position.x + 44.0, ar.position.y + 8.0, ar.size.x - 88.0, ar.size.y - 16.0), Color(0.70, 0.62, 0.50))
-		# Stone merlons along both parapets of the gate bridge
-		var mx := ar.position.x + 56.0
-		while mx < ar.end.x - 68.0:
-			b.rect(Rect2(mx, ar.position.y - 4.0, 18.0, 10.0), Color(0.78, 0.70, 0.58))
-			b.rect(Rect2(mx, ar.end.y - 6.0, 18.0, 10.0), Color(0.74, 0.66, 0.54))
-			mx += 28.0
-
-	# 2. Strings of festival bunting (banderoles) crisscrossing overhead in Plaza Mayor
+	# Strings of festival bunting (banderoles) crisscrossing overhead in Plaza Mayor
 	var pennant_cols: Array[Color] = [
 		Color(0.86, 0.20, 0.22),
 		Color(0.96, 0.78, 0.20),
@@ -1365,18 +1372,15 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 		Vector2(-420.0, para_y - 360.0), Vector2(1720.0, para_y - 360.0),
 		Vector2(-420.0, para_y - 250.0), Vector2(1720.0, para_y - 250.0),
 	]), 2, Color(0.38, 0.70, 0.88, 0.75), PackedFloat32Array([0.0, 1.0]))
-	# Distant Eixample terracotta city grid & Sagrada Familia / Montjuic silhouette
-	b.rect(Rect2(-420.0, para_y - 250.0, 2140.0, 150.0), Color(0.76, 0.62, 0.52))
-	for blk_i: int in range(18):
-		var bx := -320.0 + float(blk_i) * 110.0
-		var bh := 38.0 + float(blk_i % 3) * 18.0
-		b.rect(Rect2(bx, para_y - 230.0, 82.0, bh), Color(0.68, 0.44, 0.34) if blk_i % 2 == 0 else Color(0.78, 0.66, 0.54))
+	# the roofs of the city below
+	CityRoofs.quarter(b, Rect2(-420.0, para_y - 250.0, 2140.0, 150.0), 61)
 	# Wooded green slopes of Montjuic directly below the bastion wall
 	b.rect(Rect2(-420.0, para_y - 110.0, 2140.0, 115.0), Color(0.28, 0.44, 0.26))
 	b.band(PackedVector2Array([
 		Vector2(-420.0, para_y - 110.0), Vector2(1720.0, para_y - 110.0),
 		Vector2(-420.0, para_y + 5.0), Vector2(1720.0, para_y + 5.0),
 	]), 2, Color(0.20, 0.34, 0.18, 0.85), PackedFloat32Array([0.0, 1.0]))
+	Woods.trees(b, Rect2(-420.0, para_y - 122.0, 2140.0, 96.0), "garden", 29, 52.0)
 
 	# 2. Terraced garden on the old bastion walls (dry-stone walls, thyme & olive groves)
 	var grass_med := Color(0.38, 0.50, 0.28)

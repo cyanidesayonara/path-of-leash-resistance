@@ -265,6 +265,14 @@ explain every changed snapshot line; this does not relax the refactor rule.
   and posts stand is held by `tests/test_post_places.gd` (`tools/post_audit.gd`:
   not in a road, a bike lane, water, a doorway or each other), and
   `tools/post_sheet.gd` photographs every one on a walk.
+- **What hangs over the way fades** (`world/canopylayer.gd`): anything a walk
+  draws overhead that is big enough to hide somebody (a bridge, an arch, its
+  own palms) is in its module's `covers` hook (Rect2s, or Vector3(x, y, radius)
+  for a crown) and drawn by `draw_cover`; `draw_overhead` is for wires, bunting
+  and lantern strings, and never fades. `COVERS_MOVE := true` redraws them each
+  frame. Letters and the ham keep out from under them. `tools/cover_audit.gd`
+  stands someone under everything on a walk and measures what still hides
+  them. Test: `tests/test_zorder_overhead.gd`.
 - **What is parked** (`entities/parked.gd`): bikes, Bicing's bikes, mopeds,
   cars, taxis and vans are one set for every walk (`Parked.bike`, `bicing`,
   `moped`, `car`, `van`), each cached by `ShapeBatch.rigid`. A walk adds its
@@ -361,6 +369,10 @@ explain every changed snapshot line; this does not relax the refactor rule.
   blows in gusts (`systems/gusts.gd`): telegraphed 0.8 s ahead, then a shove
   downwind that a planted dog resists, a bowed leash and flying litter, off
   the sea on a coastal walk. Test: `tests/test_gusts.gd`.
+- **Under a roof** (`systems/roofs.gd`): a walk with a roof names how far it
+  reaches in `SPAN`, and the sky stays outside it: no rain or snow on the
+  screen, no grey over the light, no wet, ice, wind or gust. Anything the
+  weather does to the ground asks `Roofs.indoors`. Test: `tests/test_roofs.gd`.
 - **Who is out** (`systems/outdoors.gd`): one rule per kind of passer-by or
   prop for the weather and the hour (sunbathers, picnics, the ice-cream cart,
   kids on scooters and beach parasols in fair weather by day only; crowd sizes

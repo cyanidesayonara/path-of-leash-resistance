@@ -26,6 +26,7 @@ const ROW_H := 21.0
 # a long list opened on purpose tightens to fit the screen (systems/goals.gd
 # decides when, from the same two heights)
 const ROW_H_COMPACT := 16.0
+const SKILL_GAP := 5.0         # over the dog's own goal in a tight list
 const BOX := 13.0
 const TEXT_X := 34.0
 const METER_W := 62.0
@@ -125,6 +126,8 @@ func _draw() -> void:
 	var bottom := ROWS_TOP + float(maxi(rows.size() - 1, 0)) * row_h + ink
 	if extra > 0 or folded > 0:
 		bottom = ROWS_TOP + float(rows.size()) * row_h + 14.0
+	if compact and rows.any(func(r: Dictionary) -> bool: return bool(r.get("skill", false))):
+		bottom += SKILL_GAP
 	var margin := PAD + 10.0 - HEAD_ASCENT
 	var h := bottom + margin
 	if not open:
@@ -182,6 +185,13 @@ func _draw() -> void:
 	var y := PAD + 30.0
 	for row: Dictionary in rows:
 		var state := int(row.state)
+		# the dog's own skill goal, under the walk's: set apart by a rule and
+		# her colour, and never part of the walk's count
+		if bool(row.get("skill", false)):
+			# (a tight list has no room between its rows, so it makes some)
+			if compact:
+				y += SKILL_GAP
+			draw_line(Vector2(PAD, y - 3.0), Vector2(W - PAD, y - 3.0), Color(Kit.TURQUOISE, 0.35), 1.0)
 		Icons.draw_check(self, Vector2(PAD, y + (0.0 if compact else 1.0)), BOX, state)
 		var txt_col := Kit.INK
 		if state == Icons.Check.DONE_NOW:
@@ -190,12 +200,8 @@ func _draw() -> void:
 			txt_col = Kit.INK_MUTE
 		var target := int(row.target)
 		var open_row: bool = state != Icons.Check.DONE_NOW and state != Icons.Check.DONE_BEFORE
-		# the dog's own skill goal, under the walk's: set apart by a rule and
-		# her colour, and never part of the walk's count
-		if bool(row.get("skill", false)):
-			draw_line(Vector2(PAD, y - 3.0), Vector2(W - PAD, y - 3.0), Color(Kit.TURQUOISE, 0.35), 1.0)
-			if open_row:
-				txt_col = Kit.TURQUOISE
+		if bool(row.get("skill", false)) and open_row:
+			txt_col = Kit.TURQUOISE
 		var letters: Array = row.get("letters", []) if open_row else []
 		var readout: String = String(row.get("readout", "")) if open_row else ""
 		var show_meter: bool = target > 1 and open_row and letters.is_empty()

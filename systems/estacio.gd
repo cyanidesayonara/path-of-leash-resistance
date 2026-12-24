@@ -8,7 +8,7 @@ extends RefCounted
 # goods yard off leash and the running lines past its wall.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bench", "draw_bin", "draw_bollard", "draw_column", "draw_freedom_beyond", "draw_freedom_ground", "draw_live", "draw_log_prop", "draw_overhead", "draw_path_edges", "draw_van", "on_bark", "stands", "surface", "tick", "laid_in_yard"]
+const HOOKS := ["covers", "draw_cover", "draw_bench", "draw_bin", "draw_bollard", "draw_column", "draw_freedom_beyond", "draw_freedom_ground", "draw_live", "draw_log_prop", "draw_overhead", "draw_path_edges", "draw_van", "on_bark", "stands", "surface", "tick", "laid_in_yard"]
 
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -717,30 +717,38 @@ static func on_bark(m: Node2D, pos: Vector2) -> void:
 		m.award_points(2, I18n.t("w_commuter_bark_2"))
 
 
-# Overhead platform indicator boards (VIA 1 / VIA 2) and train-shed trusses
+# the platform indicator boards just past the ticket barriers: they fade over
+# whoever is under them, and flash when a train is called
+# (world/canopylayer.gd)
+const COVERS_MOVE := true
+
+static func covers(m: Node2D) -> Array:
+	return m.LevelBuild.ESTACIO_PLATFORM_BOARDS.map(func(p: Vector2) -> Rect2: return Rect2(p.x - 76.0, p.y - 20.0, 152.0, 40.0))
+
+
+static func draw_cover(m: Node2D, b: ShapeBatch, i: int) -> void:
+	var pb: Vector2 = m.LevelBuild.ESTACIO_PLATFORM_BOARDS[i]
+	var flash: bool = Game.flashes and m.estacio_crowd != null and m.estacio_crowd.is_active() and ((AnimClock.msec() / 240) % 2) == 0
+	var active_row: int = m.estacio_crowd.called_row if (m.estacio_crowd != null and m.estacio_crowd.is_active()) else -1
+	var via := "VIA 1" if i == 0 else "VIA 2"
+	var dest := "SERRA BLAVA" if i == 0 else "ROCA ALTA"
+	var is_this := (i == 0 and active_row == 4) or (i == 1 and active_row == 2)
+	b.rect(Rect2(pb.x - 76.0, pb.y - 20.0, 152.0, 40.0), Color(0.36, 0.38, 0.42))
+	b.rect(Rect2(pb.x - 72.0, pb.y - 16.0, 144.0, 32.0), Color(0.08, 0.08, 0.10))
+	b.rect(Rect2(pb.x - 72.0, pb.y - 16.0, 46.0, 32.0), Color(0.16, 0.30, 0.56))
+	b.draw_string(m.font, Vector2(pb.x - 66.0, pb.y + 4.0), via, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.96, 0.97, 1.0))
+	var tcol := (Color(0.45, 0.98, 0.56) if flash else Color(1.0, 0.92, 0.50)) if is_this else Color(1.0, 0.72, 0.18)
+	b.draw_string(m.font, Vector2(pb.x - 20.0, pb.y - 2.0), dest, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, tcol)
+	b.draw_string(m.font, Vector2(pb.x - 20.0, pb.y + 11.0), "BOARDING" if is_this else "ON TIME", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, tcol)
+
+
+# The train-shed trusses
 # past the ticket barriers.
 static func draw_overhead(m: Node2D, c: CanvasItem) -> void:
 	var cy: float = m.cam.position.y if m.cam != null else 0.0
 	var vt := cy - 540.0
 	var vb := cy + 540.0
 	var b := ShapeBatch.new(c)
-	# platform indicator boards just past the ticket barriers
-	var flash: bool = Game.flashes and m.estacio_crowd != null and m.estacio_crowd.is_active() and ((AnimClock.msec() / 240) % 2) == 0
-	var active_row: int = m.estacio_crowd.called_row if (m.estacio_crowd != null and m.estacio_crowd.is_active()) else -1
-	for i in range(m.LevelBuild.ESTACIO_PLATFORM_BOARDS.size()):
-		var pb: Vector2 = m.LevelBuild.ESTACIO_PLATFORM_BOARDS[i]
-		if pb.y < vt - 80.0 or pb.y > vb + 80.0:
-			continue
-		var via := "VIA 1" if i == 0 else "VIA 2"
-		var dest := "SERRA BLAVA" if i == 0 else "ROCA ALTA"
-		var is_this := (i == 0 and active_row == 4) or (i == 1 and active_row == 2)
-		b.rect(Rect2(pb.x - 76.0, pb.y - 20.0, 152.0, 40.0), Color(0.36, 0.38, 0.42))
-		b.rect(Rect2(pb.x - 72.0, pb.y - 16.0, 144.0, 32.0), Color(0.08, 0.08, 0.10))
-		b.rect(Rect2(pb.x - 72.0, pb.y - 16.0, 46.0, 32.0), Color(0.16, 0.30, 0.56))
-		b.draw_string(m.font, Vector2(pb.x - 66.0, pb.y + 4.0), via, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.96, 0.97, 1.0))
-		var tcol := (Color(0.45, 0.98, 0.56) if flash else Color(1.0, 0.92, 0.50)) if is_this else Color(1.0, 0.72, 0.18)
-		b.draw_string(m.font, Vector2(pb.x - 20.0, pb.y - 2.0), dest, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, tcol)
-		b.draw_string(m.font, Vector2(pb.x - 20.0, pb.y + 11.0), "BOARDING" if is_this else "ON TIME", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, tcol)
 	# overhead train-shed steel cross-trusses spanning the platforms
 	for ty: float in SHED_TRUSS_YS:
 		if ty < vt - 40.0 or ty > vb + 40.0:

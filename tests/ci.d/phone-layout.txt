@@ -1,0 +1,2 @@
+# the prompt bar, the results card and the wardrobe at a phone's size, in three languages (25 December)
+--headless --fixed-fps 60 --path . --script res://tests/test_phone_layout.gd

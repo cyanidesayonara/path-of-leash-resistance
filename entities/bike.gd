@@ -41,9 +41,14 @@ const STOP_SHORT := 50.0        # px: a stop leaves this much room (a touch is 3
 const DODGE_SLOW := 0.72        # cruising share while steering round someone
 const STEER_SHARE := 0.45       # sideways speed per forward speed: no crabbing sideways at a stop
 const STEER_MIN := 30.0
+const STEER_HARD := 1.0        # and the most, to clear something close ahead
+const HELD_TURN := 1.5         # s held up by something before trying its other side
+const NOSE := 8.0              # px a rider stops short of what they cannot pass
+const EDGE_ROOM := 22.0        # off the walk's edge, when they use its whole width
 const STALL_T := 2.4            # s stopped before a rider looks for a way round off the lane
 const STALL_WIDEN := 64.0       # how far off the lane they will go then
 const FOLLOW_GAP := 64.0        # px behind the rider ahead in the same line
+const ABREAST := 28.0           # and how far to a side is out of that line
 const SOFT_SPEED := 140.0       # px/s: slower than this a collision is a bump, never a fall
 const DOG_SOFT_SPEED := 90.0    # and slower than this they stop against a dog without knocking her
 const TURN_RATE := 7.0          # how fast the heading follows the travel
@@ -111,6 +116,8 @@ var dodge_lat := NAN          # the same for a crossing rider
 var lane_lo := 0.0            # the lane a lane rider was given, and their line in it
 var lane_hi := 0.0
 var lane_x := 0.0
+var held_t := 0.0              # s held up by something solid, not by anyone
+var off_lane := false          # using the walk's whole width to get round something
 
 
 func setup(m: Node2D, d: Node2D, h: Node2D, v: Vector2, k: String) -> void:
@@ -224,14 +231,16 @@ const VIEW_MARGIN := 60.0
 
 # A rider along the walk comes and goes at its start line: behind it stand
 # houses, a station or a fence, and they rode on over the roofs. They fade
-# over this stretch past it, and bump nobody once they are half gone.
+# over this stretch past it, and bump nobody once they are half gone. The
+# same short of the gate, whose fence they rode through into the dogs' area.
 const LEAVE_FROM := 30.0
 const LEAVE_TO := 85.0
 
 
 # How much of a rider at `y` is still there, 1 to 0.
-static func here(y: float, start_y: float) -> float:
-	return 1.0 - smoothstep(start_y + LEAVE_FROM, start_y + LEAVE_TO, y)
+static func here(y: float, start_y: float, gate_y := -INF) -> float:
+	var at_gate := 1.0 if gate_y == -INF else smoothstep(gate_y + LEAVE_FROM, gate_y + LEAVE_TO, y)
+	return (1.0 - smoothstep(start_y + LEAVE_FROM, start_y + LEAVE_TO, y)) * at_gate
 
 
 func _physics_process(delta: float) -> void:
@@ -257,7 +266,7 @@ func _physics_process(delta: float) -> void:
 	_ride(delta)
 	var there := 1.0
 	if axis.y != 0.0:
-		there = here(global_position.y, float(main.START_Y))
+		there = here(global_position.y, float(main.START_Y), float(main.GATE_Y))
 		modulate.a = there
 	var hp: Vector2 = human.global_position
 	var dh := global_position.distance_to(hp)
@@ -274,7 +283,7 @@ func _physics_process(delta: float) -> void:
 		dog.hit_by_rider(vel.normalized())
 	var gone_x := global_position.x < -320.0 or global_position.x > 1600.0
 	var gone_y := absf(global_position.y - float(main.cam.position.y)) > 1150.0
-	var left := there <= 0.0 and axis.y > 0.0
+	var left := there <= 0.0 and (axis.y > 0.0) == (global_position.y > float(main.GATE_Y) + LEAVE_TO)
 	if gone_x or gone_y or left:
 		if not hit_done and kind == "bike" and min_dist < 80.0:
 			main.close_call(human.global_position)
@@ -299,7 +308,7 @@ func sorry_line() -> String:
 func _ride(delta: float) -> void:
 	var fwd := axis
 	# one on the way out does not stop half gone for somebody ahead
-	var want := cruise if modulate.a < 1.0 and fwd.y > 0.0 else minf(cruise, _clear_speed(fwd))
+	var want := cruise if modulate.a < 1.0 and fwd.y != 0.0 else minf(cruise, _clear_speed(fwd))
 	braking = want < speed - 20.0
 	speed = move_toward(speed, want, (BRAKE_DECEL if want < speed else ACCEL) * delta)
 	stall_t = stall_t + delta if speed < 8.0 else 0.0
@@ -307,13 +316,7 @@ func _ride(delta: float) -> void:
 	if route != null:
 		if not is_nan(dodge_x):
 			route.set("preferred_x", dodge_x)
-		route.set("max_lateral_speed", clampf(speed * STEER_SHARE, STEER_MIN, RIDER_MAX_LATERAL_SPEED))
-		var sv := signf(fwd.y) * speed
-		var result: Dictionary = route.call("step", before, sv, delta)
-		global_position = Vector2(
-			float(result.x),
-			before.y if bool(result.blocked) else before.y + sv * delta
-		)
+		_steer(before, signf(fwd.y), delta)
 	else:
 		var side := fwd.orthogonal()
 		var to_lat := 0.0 if is_nan(dodge_lat) else dodge_lat
@@ -333,6 +336,70 @@ func _ride(delta: float) -> void:
 	if not braking:
 		crank += speed * delta * _cadence()
 	clear_t += delta
+
+
+# One step along the route. The route picks the line round what is ahead; this
+# makes sure the rider is on it in time. They took the next step forward
+# whatever stood there, so a slow one, who steers slowly, rode straight through
+# a living statue; and with no way round they stood still for good, far short
+# of whatever it was.
+func _steer(from: Vector2, dir: float, delta: float) -> void:
+	var lateral := clampf(speed * STEER_SHARE, STEER_MIN, RIDER_MAX_LATERAL_SPEED)
+	var go := speed
+	var ahead: Dictionary = route.call("dead_ahead", from, int(dir), NOTICE_MIN + speed * RIDER_LOOKAHEAD_TIME)
+	var to_x := float(route.get("detour_target_x"))
+	var no_way := bool(route.get("blocked"))
+	if not ahead.is_empty() and not bool(ahead.inside):
+		var room := maxf(float(ahead.room) - NOSE, 0.0)
+		# past this one first, on the side they are headed or the nearer one
+		var past := float(ahead.right) + 1.0 if to_x > from.x else float(ahead.left) - 1.0
+		if no_way or absf(to_x - from.x) < 1.0 or (to_x > from.x) != (to_x >= past):
+			past = float(ahead.left) - 1.0 if from.x - float(ahead.left) < float(ahead.right) - from.x else float(ahead.right) + 1.0
+		var over := absf(past - from.x)
+		lateral = clampf(maxf(lateral, speed * over / maxf(room, 1.0)), STEER_MIN, maxf(speed * STEER_HARD, STEER_MIN))
+		go = minf(go, lateral * room / maxf(over, 1.0))
+		if no_way:
+			go = minf(go, sqrt(2.0 * BRAKE_DECEL * BRAKE_PLAN * room))
+	route.set("max_lateral_speed", lateral)
+	var result: Dictionary = route.call("step", from, dir * speed, delta)
+	var x := float(result.x)
+	if bool(result.blocked):
+		# no way round inside their lane: the whole width of the walk is there
+		var e: Vector2 = main.walk_edges(from.y + dir * NOTICE_MIN)
+		route.set("min_x", minf(float(route.get("min_x")), e.x + EDGE_ROOM))
+		route.set("max_x", maxf(float(route.get("max_x")), e.y - EDGE_ROOM))
+		off_lane = true
+	elif off_lane and route.get("active_blocker_id") == null:
+		off_lane = false
+		if is_nan(dodge_x):
+			_restore_lane()
+	if off_lane:
+		var now: Vector2 = main.walk_edges(from.y)
+		x = clampf(x, minf(from.x, now.x + EDGE_ROOM), maxf(from.x, now.y - EDGE_ROOM))
+	if x != from.x:
+		# a clear line is not left for one with something on it too close to
+		# get across in front of: they were pulled back into what they had
+		# just cleared
+		var there: Dictionary = route.call("dead_ahead", Vector2(x, from.y), int(dir), NOTICE_MIN)
+		if not there.is_empty() and (ahead.is_empty() or float(there.room) + 1.0 < float(ahead.room)):
+			var across := (float(there.right) - from.x) if x > from.x else (from.x - float(there.left))
+			if float(there.room) < across * speed / maxf(lateral, 1.0):
+				x = from.x
+	elif not ahead.is_empty() and float(ahead.room) <= NOSE and is_equal_approx(x, from.x):
+		# up against its shoulder and the route's way is through it: slide off
+		# the near side
+		var near := float(ahead.left) - 1.0 if from.x - float(ahead.left) < float(ahead.right) - from.x else float(ahead.right) + 1.0
+		var slid := move_toward(from.x, near, lateral * delta)
+		if not route.call("enters_body", from, Vector2(slid, from.y)):
+			x = slid
+	global_position = Vector2(x, from.y + dir * go * delta)
+	# (alongside something is fine; into it is not)
+	if route.call("enters_body", from, global_position):
+		global_position = Vector2(x, from.y)
+	held_t = held_t + delta if speed > 20.0 and absf(global_position.y - from.y) < speed * delta * 0.1 else 0.0
+	if held_t > HELD_TURN:
+		held_t = 0.0
+		route.set("detour_side", -int(route.get("detour_side")))
 
 
 # how many radians of pedal stroke (or stride, or push) per px travelled
@@ -403,9 +470,11 @@ func _clear_speed(fwd: Vector2) -> float:
 				continue
 			var rel2 := o.global_position - global_position
 			var a2 := rel2.dot(fwd)
-			if a2 <= 0.0 or a2 > FOLLOW_GAP + notice or absf(rel2.dot(side)) > 18.0:
+			if a2 <= 0.0 or a2 > FOLLOW_GAP + notice or absf(rel2.dot(side)) > ABREAST:
 				continue
-			limit = minf(limit, float(o.get("speed")) + maxf(0.0, a2 - FOLLOW_GAP) * 2.0)
+			# (nearer than the gap they drop back: the market's prams, once
+			# together, rolled along inside each other)
+			limit = minf(limit, maxf(0.0, float(o.get("speed")) + (a2 - FOLLOW_GAP) * 2.0))
 	# a walk's own stop lines: red lights, a crossing to give way at
 	var wm: Variant = main.get("walk_mod")
 	if wm != null and (wm as Object).has_method("rider_hold"):

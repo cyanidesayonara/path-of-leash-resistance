@@ -187,6 +187,21 @@ func _run() -> void:
 	_check(d1 == 0, "ShapeBatch matches the plain draw calls pixel for pixel (%d px differ)" % d1)
 	var d2 := _differ(plain_extras, standin)
 	_check(d2 == 0, "the stand-in canvas matches too, fall-throughs included (%d px differ)" % d2)
+	# a see-through capsule is one shape: its ends no darker than its middle
+	var tones := {}
+	var cap: Image = await _render(func(ci: CanvasItem) -> void:
+		var b := ShapeBatch.new()
+		b.capsule(Vector2(60, 60), Vector2(240, 170), 24.0, Color(0, 0, 0, 0.3))
+		b.flush(ci))
+	for y in range(SIZE.y):
+		for x in range(SIZE.x):
+			var t := cap.get_pixel(x, y).to_html()
+			tones[t] = int(tones.get(t, 0)) + 1
+	_check(tones.size() == 2, "a see-through capsule is one even tone (%s)" % tones)
+	var full := 0
+	for t: String in tones:
+		full = mini(int(tones[t]), full) if full > 0 else int(tones[t])
+	_check(absf(float(full) - (211.0 * 48.0 + PI * 24.0 * 24.0)) < 160.0, "and the size a capsule is (%d px)" % full)
 	_check(_differ(plain, plain_extras) > 0, "the fall-through shapes actually drew")
 	var d3 := _differ(repeated_plain, repeated_cached)
 	_check(d3 == 0, "cached geometry can be appended repeatedly without being consumed (%d px differ)" % d3)

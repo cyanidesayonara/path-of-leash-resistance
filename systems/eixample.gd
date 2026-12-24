@@ -746,12 +746,11 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	var gate_y := float(m.GATE_Y)
 	# the block's back: everyone's rear galleries and washing, all round
 	b.rect(Rect2(-440.0, gate_y - 2400.0, 2160.0, 2370.0), ROOF_TONES[1].darkened(0.1))
+	CityRoofs.quarter(b, Rect2(-440.0, r.position.y - 900.0, 2160.0, 840.0), 53)
 	var k := 0
 	var x := -400.0
 	while x < 1700.0:
 		var w := 120.0 + _h(k) * 80.0
-		var tone: Color = ROOF_TONES[k % ROOF_TONES.size()]
-		b.rect(Rect2(x, r.position.y - 200.0, w - 4.0, 170.0), tone)
 		b.rect(Rect2(x + 10.0, r.position.y - 60.0, w - 24.0, 26.0), Color(0.86, 0.84, 0.78))
 		for i in range(int(w / 26.0)):
 			b.rect(Rect2(x + 12.0 + float(i) * 26.0, r.position.y - 56.0, 14.0, 10.0), TRENCADIS[(k + i) % TRENCADIS.size()].lightened(0.3))
@@ -776,14 +775,14 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 		if absf(tp.x - CX) > 70.0:
 			b.circle(tp, 5.0, Color(0.32, 0.48, 0.26))
 	var tower := Vector2(r.position.x + 150.0, r.position.y - 70.0)
+	b.rect(Rect2(r.position.x - 20.0, r.position.y - 20.0, r.size.x + 40.0, 20.0), Color(0.86, 0.84, 0.78))
+	b.rect(Rect2(r.position.x - 20.0, r.position.y, 20.0, r.size.y), Color(0.86, 0.84, 0.78))
+	b.rect(Rect2(r.end.x, r.position.y, 20.0, r.size.y), Color(0.86, 0.84, 0.78))
 	b.capsule(tower, tower + Shade.light * 120.0, 40.0, SHADOW)
 	b.circle(tower, 46.0, Color(0.56, 0.30, 0.22))
 	b.circle(tower - Shade.light * 4.0, 38.0, Color(0.68, 0.38, 0.28))
 	b.circle(tower - Shade.light * 8.0, 24.0, Color(0.30, 0.42, 0.48))
 	b.circle(tower - Shade.light * 10.0, 8.0, Color(0.20, 0.20, 0.22))
-	b.rect(Rect2(r.position.x - 20.0, r.position.y - 20.0, r.size.x + 40.0, 20.0), Color(0.86, 0.84, 0.78))
-	b.rect(Rect2(r.position.x - 20.0, r.position.y, 20.0, r.size.y), Color(0.86, 0.84, 0.78))
-	b.rect(Rect2(r.end.x, r.position.y, 20.0, r.size.y), Color(0.86, 0.84, 0.78))
 	_garden_backs(b, gate_y - 40.0)
 	b.flush(c)
 	if m.has_method("_draw_freedom_benches"):

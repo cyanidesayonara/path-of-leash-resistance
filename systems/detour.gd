@@ -1,7 +1,7 @@
 extends RefCounted
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["build_layer", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "night_fronts", "on_bark", "surface", "tick"]
+const HOOKS := ["covers", "draw_cover", "build_layer", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "night_fronts", "on_bark", "surface", "tick"]
 
 
 const EventFeed := preload("res://hud/event_feed.gd")
@@ -592,12 +592,15 @@ static func night_fronts(m: Node2D) -> Array[Dictionary]:
 
 
 # the Pont del Bisbe over the alley, above everyone
-static func draw_overhead(m: Node2D, c: CanvasItem) -> void:
-	var by: float = LevelBuild.GOTIC_BRIDGE_Y
-	var e: Vector2 = m.walk_edges(by)
-	var b := ShapeBatch.new(c)
-	Gotic.draw_bridge(b, by, e)
-	b.flush()
+static func covers(m: Node2D) -> Array:
+	if m.lvl != "oldtown":
+		return []
+	var e: Vector2 = m.walk_edges(LevelBuild.GOTIC_BRIDGE_Y)
+	return [Rect2(e.x - 30.0, LevelBuild.GOTIC_BRIDGE_Y - 40.0, e.y - e.x + 60.0, 80.0)]
+
+
+static func draw_cover(m: Node2D, b: ShapeBatch, _i: int) -> void:
+	Gotic.draw_bridge(b, LevelBuild.GOTIC_BRIDGE_Y, m.walk_edges(LevelBuild.GOTIC_BRIDGE_Y))
 
 
 # El Gòtic's plaça sits in the same roofscape as the alleys

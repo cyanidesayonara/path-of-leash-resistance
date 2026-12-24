@@ -1,0 +1,2 @@
+# speech clear of the dare card and the letters, the banner clear of the goal list (25 December)
+--headless --fixed-fps 60 --path . --script res://tests/test_speech_clear.gd

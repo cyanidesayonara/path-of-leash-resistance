@@ -22,7 +22,7 @@ extends RefCounted
 # to anchor them on the leash. Nobody ever goes over the cliff edge.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["edge_lamp", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind"]
+const HOOKS := ["covers", "draw_cover", "edge_lamp", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_snack", "idle_status", "is_lamp", "night_fronts", "on_bark", "stands", "surface", "tick", "tree_kind"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -36,7 +36,6 @@ const Outdoors := preload("res://systems/outdoors.gd")
 const AnimClock := preload("res://systems/anim_clock.gd")
 const NpcFigure := preload("res://entities/npc_figure.gd")
 
-const OVERHEAD_FOLLOWS_CAMERA := true
 
 const CX := 640.0
 const HALF := 320.0
@@ -1091,32 +1090,43 @@ static func draw_live(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 
 # --- overhead: leaning swaying/bowing umbrella pines & village eaves ---------
 
-static func draw_overhead(m: Node2D, ci: Object) -> void:
-	var b := ShapeBatch.new(ci)
-	b.lod = true
-	var vt: float = m.view_lo(160.0) if m.has_method("view_lo") else -6000.0
-	var vb: float = m.view_hi(160.0) if m.has_method("view_hi") else 600.0
-	var wt := float(AnimClock.msec()) * 0.001
-	var bow := float(m.ronda_gust.get("bow", 0.0))
-	var wind_mult := 1.0 if Game.weather == "wind" else 0.4
+# The leaning coastal umbrella pines rooted on the landward side, reaching over
+# the path: they sway, and fade over whoever is under them
+# (world/canopylayer.gd). Not beside a path pine: two crowns there grew into one
+const COVERS_MOVE := true
+const LEAN_R := 42.0
 
-	# Leaning coastal umbrella pines rooted on the landward side, reaching over the path
+static func _leaning() -> PackedVector2Array:
+	var out := PackedVector2Array()
 	var py := -760.0
 	var idx := 0
 	while py > GATE + 80.0:
-		# (not beside a path pine: two crowns there grew into one)
-		if py >= vt - 100.0 and py <= vb + 100.0 and not _by_pine(py):
-			var e := _edges_at(py)
-			var root := Vector2(e.x - 16.0, py)
-			var sway := sin(wt * 2.2 + float(idx) * 1.4) * (5.0 * wind_mult + 5.0 * bow)
-			var lean := Vector2(34.0 + bow * 22.0 + sway, 8.0 + bow * 14.0)
-			var crown := root + lean
-			b.line(root, crown, PINE_TRUNK, 7.0)
-			b.line(root + Vector2(-1.0, -1.0), crown + Vector2(-1.0, -1.0), PINE_TRUNK.lightened(0.2), 2.5)
-			Woods.crown(b, Woods.K.ALEPPO, crown, 32.0 + _h(idx * 13) * 10.0, idx)
+		if not _by_pine(py):
+			out.append(Vector2(py, float(idx)))
 		py -= 230.0
 		idx += 1
-	b.flush()
+	return out
+
+
+static func covers(_m: Node2D) -> Array:
+	var out: Array = []
+	for l: Vector2 in _leaning():
+		out.append(Vector3(_edges_at(l.x).x + 18.0, l.x + 8.0, LEAN_R))
+	return out
+
+
+static func draw_cover(m: Node2D, b: ShapeBatch, i: int) -> void:
+	var l: Vector2 = _leaning()[i]
+	var idx := int(l.y)
+	var wt := float(AnimClock.msec()) * 0.001
+	var bow := float(m.ronda_gust.get("bow", 0.0))
+	var wind_mult := 1.0 if Game.weather == "wind" else 0.4
+	var root := Vector2(_edges_at(l.x).x - 16.0, l.x)
+	var sway := sin(wt * 2.2 + float(idx) * 1.4) * (5.0 * wind_mult + 5.0 * bow)
+	var crown := root + Vector2(34.0 + bow * 22.0 + sway, 8.0 + bow * 14.0)
+	b.line(root, crown, PINE_TRUNK, 7.0)
+	b.line(root + Vector2(-1.0, -1.0), crown + Vector2(-1.0, -1.0), PINE_TRUNK.lightened(0.2), 2.5)
+	Woods.crown(b, Woods.K.ALEPPO, crown, 32.0 + _h(idx * 13) * 10.0, idx)
 
 
 static func night_fronts(_m: Node2D) -> Array[Dictionary]:

@@ -38,9 +38,21 @@ limit like every player-facing change.
    line (`tests/test_outdoors.gd`, 24 December). Then every walk was played
    with real input and photographed nine times over its first stretch, and
    walkers, letters and marks kept off one another
-   (`tests/test_walkers_make_room.gd`, 24 December). Next: real-input replays
-   of the walks where she is held longest (Diagonal, Girona, Encants), and the
-   same photographs of each walk's second half and home leg.
+   (`tests/test_walkers_make_room.gd`, 24 December). Then the same
+   over each walk's second half and home leg, and a replay of every place she
+   was held for seconds (24 December): riders steer round
+   (`tests/test_riders_get_through.gd`), finds lie in the open
+   (`tests/test_finds_show.gd`), and what a walk lays over the way fades over
+   the pair (its `covers` hook; `tools/cover_audit.gd` measures every walk).
+   What still holds her is boss fights and the flat ends of stall blocks. The
+   same with real input in all 55 off-leash yards (24 December): tourists
+   turn back at the gate, and what lies past each far fence is a place. The
+   four galleries and every way home under a sky not its own (25 December): a
+   pot out of El Somni's door, signs that fit, the weather kept out of roofed
+   walks (`systems/roofs.gd`), speech clear of the cards. The
+   menus and the walk's cards at a phone's size, normal and large text, in
+   Catalan and Spanish (`tests/test_phone_layout.gd`). Next: play the
+   first three walks on a touch screen's buttons from start to finish.
 1. **A film when a walk is lost:** Done (PR for 2026-12-20,
    `intro/film_loss.gd`, `test_loss_film.gd`). Every loss cause plays a
    3.9 s side-on sting telling its card's joke before the card, an iris

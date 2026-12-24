@@ -54,8 +54,9 @@ func _run() -> void:
 		i += 1
 		if id == "tutorial" or (only != "" and id != only) or i % int(share[1]) != int(share[0]) % int(share[1]):
 			continue
-		# the same walks every run; --seed=N lays them out another way (main
-		# takes that flag too, and then N alone decides)
+		# the same walks every run: CI gives --seed=N, which main takes too.
+		# Without it main's own run_seed is the clock's, and what hangs on that
+		# (El Bosc's high stream) changes from run to run
 		seed(hash(id) + _seed)
 		game.level_id = id
 		var m: Node2D = load("res://main.tscn").instantiate()

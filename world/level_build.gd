@@ -19,6 +19,7 @@ const Surfaces := preload("res://world/surfaces.gd")
 const TUT := preload("res://systems/tutorial.gd")
 const Detour := preload("res://systems/detour.gd")
 const Hop := preload("res://systems/hop.gd")
+const TonyHawk := preload("res://systems/tony_hawk.gd")
 const Boars := preload("res://systems/boars.gd")
 const Gracia := preload("res://systems/gracia.gd")
 const BossGat := preload("res://systems/boss_gat.gd")
@@ -2281,9 +2282,10 @@ static func build_level_data(m: Node2D) -> void:
 			# someone's bocadillo, dropped in its foil
 			keb_list = [Vector2(620, -1900), Vector2(700, -4200)]
 		"oldtown":
-			# flowerpots at the doors: geraniums in terracotta
+			# flowerpots at the doors: geraniums in terracotta. None by El Somni's
+			# (y -2150): one stood in its doorway, hidden under the carpet
 			hyd_list = [gotic_wall(m, -600.0, false, 16.0), gotic_wall(m, -1550.0, true, 16.0),
-				gotic_wall(m, -2150.0, false, 16.0), gotic_wall(m, -3550.0, true, 16.0),
+				gotic_wall(m, -2010.0, false, 16.0), gotic_wall(m, -3550.0, true, 16.0),
 				gotic_wall(m, -4450.0, false, 16.0)]
 			keb_list = [gotic_wall(m, -1250.0, true, 70.0), gotic_wall(m, -3900.0, false, 70.0)]
 		"scrap":
@@ -3215,7 +3217,7 @@ static func build_level_data(m: Node2D) -> void:
 	match m.lvl:
 		"street":
 			m.carry_pickup = Vector2(360.0, -1150.0)
-			m.carry_drop = Vector2(905.0, -2850.0)
+			m.carry_drop = Vector2(905.0, -2780.0)   # past the shop's board, not under it
 			m.carry_item = "the newspaper"
 			m.carry_text = "deliver the newspaper to the stoop"
 		"market":
@@ -3228,7 +3230,7 @@ static func build_level_data(m: Node2D) -> void:
 			m.carry_pickup = Encants.SOCK_PICKUP
 			m.carry_drop = Encants.SOCK_DROP
 			m.carry_item = "the sock"
-			m.carry_text = "steal a sock off a stall and bring it to your human"
+			m.carry_text = "steal a sock off a stall and put it up for auction"
 		_:
 			pass
 
@@ -5424,11 +5426,11 @@ static func build_entities(m: Node2D) -> void:
 	m.edge_layer = Node2D.new()
 	m.edge_layer.set_script(load("res://world/edgelayer.gd"))
 	m.edge_layer.z_index = -5   # behind everything in the world
-	# what hangs over the walk, above everyone (El Gotic's bridge, El Mercat's
-	# arches, La Castanyada's lantern strings), and whatever a walk module
+	# what hangs over the walk, above everyone (La Castanyada's lantern
+	# strings), and whatever a walk module
 	# draws overhead: a module with draw_overhead and no layer drew nothing
 	var has_over: bool = m.walk_mod != null and m.walk_mod.has_method("draw_overhead")
-	if has_over or Arrival.place_of(m) == "station" or m.lvl == "oldtown" or m.lvl == "market" or m.lvl == "spook" or m.lvl == "beach" or m.lvl == "llevant" or m.lvl == "scrap" or m.lvl == "partit" or m.lvl == "port" or m.lvl == "reial" or m.lvl == "tibidabo" or m.lvl == "raval" or m.lvl == "gracia":
+	if has_over or Arrival.place_of(m) == "station" or m.lvl == "spook" or m.lvl == "beach" or m.lvl == "llevant" or m.lvl == "scrap" or m.lvl == "partit" or m.lvl == "port" or m.lvl == "reial" or m.lvl == "tibidabo" or m.lvl == "raval" or m.lvl == "gracia":
 		var ov := Node2D.new()
 		ov.set_script(load("res://world/overheadlayer.gd"))
 		ov.z_index = 14
@@ -5753,7 +5755,7 @@ static func junk_spot_clear(m: Node2D, p: Vector2) -> bool:
 	for bl: Dictionary in m.blankets:
 		if Rect2(bl["rect"]).grow(10.0).has_point(p):
 			return false
-	return true
+	return TonyHawk.litter_clear(m, p)
 
 
 static func spawn_junk(m: Node2D, at: Vector2, kind: String) -> void:

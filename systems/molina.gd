@@ -22,7 +22,7 @@ extends RefCounted
 # the ski-hire rack, then at the chairlift's queue barriers.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["edge_lamp", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "on_bark", "stands", "surface", "tick", "tree_kind"]
+const HOOKS := ["covers", "draw_cover", "edge_lamp", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp", "on_bark", "stands", "surface", "tick", "tree_kind"]
 
 
 const JunkArt := preload("res://entities/junk_art.gd")
@@ -612,13 +612,20 @@ static func draw_live(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 
 # over the pair: the firs' crowns, the slalom flags, the chairlift's cable and
 # its chairs going over
+# the firs' tops fade over whoever is under them (world/canopylayer.gd)
+static func covers(_m: Node2D) -> Array:
+	return FIRS.map(func(p: Vector2) -> Vector3: return Vector3(p.x, p.y - 12.0, FIR_CROWN))
+
+
+static func draw_cover(_m: Node2D, b: ShapeBatch, i: int) -> void:
+	fir_top(b, FIRS[i] + Vector2(0.0, -12.0), FIR_CROWN, float(i) * 2.7)
+
+
 static func draw_overhead(m: Node2D, ci: Object) -> void:
 	if m.lvl != "molina":
 		return
 	var b := ShapeBatch.new()
 	b.lod = true
-	for i in range(FIRS.size()):
-		fir_top(b, FIRS[i] + Vector2(0.0, -12.0), FIR_CROWN, float(i) * 2.7)
 	# each slalom pole's flag at its top, stirring in the air
 	for i in range(GATES.size()):
 		var top: Vector2 = GATES[i] + Vector2(0.0, -26.0)

@@ -2,6 +2,7 @@ extends Node2D
 
 const DetourScript := preload("res://systems/detour.gd")
 const Panot := preload("res://world/panot.gd")
+const NpcFigure := preload("res://entities/npc_figure.gd")
 
 var main: Node2D
 
@@ -109,6 +110,44 @@ func _draw() -> void:
 # El Drac's banner: where it hangs from the door, and how wide
 const DRAC_BANNER_AT := Vector2(52.0, -56.0)
 const DRAC_BANNER_W := 140.0
+# the others': wide enough for the same words. El Colom's hangs further back,
+# clear of the palms
+const BANNER_AT := Vector2(26.0, -56.0)
+const COLOM_BANNER_AT := Vector2(10.0, -56.0)
+const BANNER_W := 128.0
+# the board on the pavement, its show's name over its picture
+const BOARD_AT := Vector2(77.0, 40.0)
+const BOARD := Rect2(-25.0, -15.0, 50.0, 30.0)
+const BOARD_PIC := Vector2(0.0, 6.0)
+# whoever greets her, at the foot of the wall beside the door
+const GREETER_AT := Vector2(32.0, -34.0)
+
+
+# Brass posts either side of the carpet, each roped back to the wall: roped to
+# one another, they shut the door she is meant to go in at.
+func _draw_ropes(b: ShapeBatch, dp: Vector2, px: float, cord: Color) -> void:
+	for sy: float in [-26.0, 26.0]:
+		var sp := dp + Vector2(px, sy)
+		var wall := dp + Vector2(14.0, sy - 8.0)
+		var sag := (sp + wall) * 0.5
+		b.rect(Rect2(sp + Vector2(-3.0, -1.0), Vector2(7.0, 4.0)), Color(0.0, 0.0, 0.0, 0.25))
+		b.line(sp + Vector2(0.0, -11.0), sag, cord, 2.4)
+		b.line(sag, wall, cord, 2.4)
+		b.line(sp + Vector2(0.0, -12.0), sp + Vector2(0.0, 2.0), C_BRASS, 2.4)
+		b.circle(sp + Vector2(0.0, -12.0), 3.5, C_BRASS)
+
+
+func _draw_greeter(b: ShapeBatch, dp: Vector2, key: int, o: Dictionary) -> void:
+	o["arms"] = NpcFigure.Arms.READY
+	NpcFigure.person(b, dp + GREETER_AT, Vector2(0.8, 0.6).normalized(), key, -1.0, o)
+
+
+func _draw_board(b: ShapeBatch, dp: Vector2, frame: Color, face: Color) -> Vector2:
+	var at := dp + BOARD_AT
+	b.rect(Rect2(at + BOARD.position + Vector2(3.0, 4.0), BOARD.size), Color(0.0, 0.0, 0.0, 0.22))
+	b.rect(Rect2(at + BOARD.position, BOARD.size), frame)
+	b.rect(Rect2(at + BOARD.position, BOARD.size).grow(-1.5), face)
+	return at
 
 
 func _draw_street_doorway(b: ShapeBatch, _t: float) -> void:
@@ -155,28 +194,13 @@ func _draw_street_doorway(b: ShapeBatch, _t: float) -> void:
 			b.circle(Vector2(cx, carpet_rect.position.y + 26.0), 3.2, C_TRENCADIS_GREEN)
 
 		# Brass stanchions and emerald/gold cord
-		for sy: float in [-24.0, 24.0]:
-			var sp := dp + Vector2(50.0, sy)
-			b.rect(Rect2(sp + Vector2(-3.0, -1.0), Vector2(7.0, 4.0)), Color(0.0, 0.0, 0.0, 0.25))
-			b.circle(sp + Vector2(0.0, -12.0), 3.5, C_BRASS)
-			b.line(sp + Vector2(0.0, -12.0), sp + Vector2(0.0, 2.0), C_BRASS, 2.4)
-		b.line(dp + Vector2(50.0, -22.0), dp + Vector2(54.0, 0.0), C_TRENCADIS_GREEN, 2.4)
-		b.line(dp + Vector2(54.0, 0.0), dp + Vector2(50.0, 22.0), C_TRENCADIS_GREEN, 2.4)
+		_draw_ropes(b, dp, 50.0, C_TRENCADIS_GREEN)
 
 		# Easel displaying mosaic dragon study artwork
-		var easel_p := dp + Vector2(64.0, 38.0)
-		b.rect(Rect2(easel_p + Vector2(-8.0, -12.0), Vector2(16.0, 24.0)), C_SANDSTONE)
-		b.rect(Rect2(easel_p + Vector2(-7.0, -11.0), Vector2(14.0, 22.0)), C_TRENCADIS_BLUE)
-		_draw_dragon_icon(b, easel_p + Vector2(0.0, 1.0), 5.5)
+		_draw_dragon_icon(b, _draw_board(b, dp, C_SANDSTONE, C_TRENCADIS_BLUE) + BOARD_PIC, 5.5)
 
 		# Gallery host in 1900s newsboy cap & brown modernisme vest
-		var gp := dp + Vector2(40.0, -38.0)
-		b.circle(gp + Vector2(1.0, 2.0), 7.0, Color(0.0, 0.0, 0.0, 0.20))
-		b.rect(Rect2(gp + Vector2(-5.0, -10.0), Vector2(10.0, 16.0)), C_CREAM)
-		b.rect(Rect2(gp + Vector2(-4.0, -9.0), Vector2(8.0, 14.0)), Color(0.38, 0.26, 0.18)) # Brown vest
-		b.circle(gp + Vector2(0.0, -16.0), 5.5, Color(0.92, 0.78, 0.65)) # Face
-		b.circle(gp + Vector2(0.0, -19.0), 6.5, Color(0.24, 0.22, 0.20)) # Newsboy cap
-		b.rect(Rect2(gp + Vector2(4.0, -6.0), Vector2(6.0, 8.0)), C_TRENCADIS_GOLD) # Exhibition brochure
+		_draw_greeter(b, dp, 4401, {"top": C_CREAM, "vest": Color(0.38, 0.26, 0.18), "headwear": "cap", "headwear_col": Color(0.24, 0.22, 0.20)})
 
 		# Overhead modernisme curved banner, wide enough for its words and
 		# reaching over the promenade, not the road
@@ -211,35 +235,19 @@ func _draw_street_doorway(b: ShapeBatch, _t: float) -> void:
 		b.line(carpet_rect.position + Vector2(0.0, carpet_rect.size.y), carpet_rect.end, C_CHARCOAL, 2.2)
 
 		# Brass stanchions and blue cord
-		for sy: float in [-24.0, 24.0]:
-			var sp := dp + Vector2(50.0, sy)
-			b.rect(Rect2(sp + Vector2(-3.0, -1.0), Vector2(7.0, 4.0)), Color(0.0, 0.0, 0.0, 0.25))
-			b.circle(sp + Vector2(0.0, -12.0), 3.5, C_BRASS)
-			b.line(sp + Vector2(0.0, -12.0), sp + Vector2(0.0, 2.0), C_BRASS, 2.4)
-		b.line(dp + Vector2(50.0, -22.0), dp + Vector2(54.0, 0.0), C_BLUE, 2.4)
-		b.line(dp + Vector2(54.0, 0.0), dp + Vector2(50.0, 22.0), C_BLUE, 2.4)
+		_draw_ropes(b, dp, 50.0, C_BLUE)
 
 		# Easel displaying a faceted pigeon
-		var easel_p := dp + Vector2(64.0, 38.0)
-		b.rect(Rect2(easel_p + Vector2(-8.0, -12.0), Vector2(16.0, 24.0)), C_CREAM)
-		b.rect(Rect2(easel_p + Vector2(-7.0, -11.0), Vector2(14.0, 22.0)), C_TERRACOTTA)
-		_draw_dove_icon(b, easel_p + Vector2(0.0, 1.0), 5.5)
+		_draw_dove_icon(b, _draw_board(b, dp, C_CREAM, C_TERRACOTTA) + BOARD_PIC, 5.5)
 
 		# Greeter in striped blue/white Breton sailor shirt (marinière) & dark beret
-		var gp := dp + Vector2(40.0, -38.0)
-		b.circle(gp + Vector2(1.0, 2.0), 7.0, Color(0.0, 0.0, 0.0, 0.20))
-		b.rect(Rect2(gp + Vector2(-5.0, -10.0), Vector2(10.0, 16.0)), C_WHITE)
-		for si in range(4):
-			b.line(gp + Vector2(-5.0, -9.0 + float(si) * 4.0), gp + Vector2(5.0, -9.0 + float(si) * 4.0), C_BLUE, 1.6)
-		b.circle(gp + Vector2(0.0, -16.0), 5.5, Color(0.92, 0.78, 0.65)) # Face
-		b.circle(gp + Vector2(0.0, -19.0), 6.5, C_CHARCOAL) # Dark artist beret
-		b.rect(Rect2(gp + Vector2(4.0, -6.0), Vector2(6.0, 8.0)), C_OCHRE) # Catalogue
+		_draw_greeter(b, dp, 4402, {"top": C_WHITE, "stripes": C_BLUE, "headwear": "beret", "headwear_col": C_CHARCOAL})
 
 		# Overhead banner
-		var bp := dp + Vector2(26.0, -56.0)
-		b.rect(Rect2(bp + Vector2(-44.0, -14.0), Vector2(88.0, 28.0)), C_CREAM)
-		b.rect(Rect2(bp + Vector2(-46.0, -15.0), Vector2(92.0, 2.2)), C_TERRACOTTA)
-		b.rect(Rect2(bp + Vector2(-46.0, 13.0), Vector2(92.0, 2.2)), C_CHARCOAL)
+		var bp := dp + COLOM_BANNER_AT
+		b.rect(Rect2(bp + Vector2(-64.0, -14.0), Vector2(BANNER_W, 28.0)), C_CREAM)
+		b.rect(Rect2(bp + Vector2(-66.0, -15.0), Vector2(132.0, 2.2)), C_TERRACOTTA)
+		b.rect(Rect2(bp + Vector2(-66.0, 13.0), Vector2(132.0, 2.2)), C_CHARCOAL)
 	elif is_estel:
 		# Crisp white modernist pavilion gateway on Montjuïc terrace
 		var door_rect := Rect2(dp.x - 34.0, dp.y - 48.0, 48.0, 96.0)
@@ -265,32 +273,19 @@ func _draw_street_doorway(b: ShapeBatch, _t: float) -> void:
 		b.line(carpet_rect.position + Vector2(0.0, carpet_rect.size.y), carpet_rect.end, C_BLACK, 2.2)
 
 		# Brass stanchions and ultramarine blue velvet rope
-		for sy: float in [-24.0, 24.0]:
-			var sp := dp + Vector2(50.0, sy)
-			b.rect(Rect2(sp + Vector2(-3.0, -1.0), Vector2(7.0, 4.0)), Color(0.0, 0.0, 0.0, 0.25))
-			b.circle(sp + Vector2(0.0, -12.0), 3.5, C_BRASS)
-			b.line(sp + Vector2(0.0, -12.0), sp + Vector2(0.0, 2.0), C_BRASS, 2.4)
-		b.line(dp + Vector2(50.0, -22.0), dp + Vector2(54.0, 0.0), C_BLUE, 2.4)
-		b.line(dp + Vector2(54.0, 0.0), dp + Vector2(50.0, 22.0), C_BLUE, 2.4)
+		_draw_ropes(b, dp, 50.0, C_BLUE)
 
 		# Sandwich board easel
-		var easel_p := dp + Vector2(64.0, 38.0)
-		b.rect(Rect2(easel_p + Vector2(-8.0, -12.0), Vector2(16.0, 24.0)), C_WHITE)
-		b.rect(Rect2(easel_p + Vector2(-7.0, -11.0), Vector2(14.0, 22.0)), C_BLACK)
+		_draw_miro_star(b, _draw_board(b, dp, C_WHITE, C_BLACK) + BOARD_PIC, 6.0, C_YELLOW)
 
 		# Gallery Greeter in stylish black coat & white artist beret
-		var gp := dp + Vector2(40.0, -38.0)
-		b.circle(gp + Vector2(1.0, 2.0), 7.0, Color(0.0, 0.0, 0.0, 0.20))
-		b.rect(Rect2(gp + Vector2(-5.0, -10.0), Vector2(10.0, 16.0)), C_BLACK)
-		b.circle(gp + Vector2(0.0, -16.0), 5.5, Color(0.92, 0.78, 0.65)) # Face
-		b.circle(gp + Vector2(0.0, -19.0), 6.5, C_WHITE) # White artist beret
-		b.rect(Rect2(gp + Vector2(4.0, -6.0), Vector2(6.0, 8.0)), C_YELLOW) # Catalogue
+		_draw_greeter(b, dp, 4403, {"top": C_BLACK, "coat": true, "headwear": "beret", "headwear_col": C_WHITE})
 
 		# Overhead hanging banner
 		var bp := dp + Vector2(26.0, -56.0)
-		b.rect(Rect2(bp + Vector2(-44.0, -14.0), Vector2(88.0, 28.0)), C_WHITE)
-		b.rect(Rect2(bp + Vector2(-46.0, -15.0), Vector2(92.0, 2.2)), C_RED)
-		b.rect(Rect2(bp + Vector2(-46.0, 13.0), Vector2(92.0, 2.2)), C_BLUE)
+		b.rect(Rect2(bp + Vector2(-64.0, -14.0), Vector2(BANNER_W, 28.0)), C_WHITE)
+		b.rect(Rect2(bp + Vector2(-66.0, -15.0), Vector2(132.0, 2.2)), C_RED)
+		b.rect(Rect2(bp + Vector2(-66.0, 13.0), Vector2(132.0, 2.2)), C_BLUE)
 	else:
 		# Carved Gothic sandstone portal set cleanly into the alley wall (clearing the wallcat ledge below)
 		var stone_outer := Color(0.56, 0.51, 0.44)
@@ -319,13 +314,7 @@ func _draw_street_doorway(b: ShapeBatch, _t: float) -> void:
 		b.line(carpet_rect.position + Vector2(0.0, carpet_rect.size.y), carpet_rect.end, C_CARPET_GOLD, 2.0)
 
 		# Brass stanchions and velvet rope
-		for sy: float in [-24.0, 24.0]:
-			var sp := dp + Vector2(48.0, sy)
-			b.rect(Rect2(sp + Vector2(-3.0, -1.0), Vector2(7.0, 4.0)), Color(0.0, 0.0, 0.0, 0.25))
-			b.circle(sp + Vector2(0.0, -12.0), 3.5, C_BRASS)
-			b.line(sp + Vector2(0.0, -12.0), sp + Vector2(0.0, 2.0), C_BRASS, 2.4)
-		b.line(dp + Vector2(48.0, -22.0), dp + Vector2(52.0, 0.0), C_CARPET, 2.2)
-		b.line(dp + Vector2(52.0, 0.0), dp + Vector2(48.0, 22.0), C_CARPET, 2.2)
+		_draw_ropes(b, dp, 48.0, C_CARPET)
 
 		# Sandwich board easel
 		var easel_p := dp + Vector2(62.0, 38.0)
@@ -333,12 +322,7 @@ func _draw_street_doorway(b: ShapeBatch, _t: float) -> void:
 		b.rect(Rect2(easel_p + Vector2(-17.0, -10.0), Vector2(34.0, 20.0)), Color(0.10, 0.10, 0.12))
 
 		# Gallery Greeter in stylish beret
-		var gp := dp + Vector2(38.0, -38.0)
-		b.circle(gp + Vector2(1.0, 2.0), 7.0, Color(0.0, 0.0, 0.0, 0.20))
-		b.rect(Rect2(gp + Vector2(-5.0, -10.0), Vector2(10.0, 16.0)), Color(0.18, 0.22, 0.32)) # Navy blazer
-		b.circle(gp + Vector2(0.0, -16.0), 5.5, Color(0.92, 0.78, 0.65)) # Face
-		b.circle(gp + Vector2(0.0, -19.0), 6.5, Color(0.48, 0.12, 0.18)) # Burgundy beret
-		b.rect(Rect2(gp + Vector2(4.0, -6.0), Vector2(6.0, 8.0)), Color(0.98, 0.96, 0.90))
+		_draw_greeter(b, dp, 4404, {"top": Color(0.18, 0.22, 0.32), "coat": true, "headwear": "beret", "headwear_col": Color(0.48, 0.12, 0.18)})
 
 		# Overhead hanging banner
 		var bp := dp + Vector2(26.0, -56.0)
@@ -1535,24 +1519,24 @@ func _draw_labels() -> void:
 	# Street entrance banner labels
 	var dp: Vector2 = main.detour_door_pos
 	if dp != Vector2.ZERO:
-		var bp := dp + Vector2(26.0, -56.0)
+		var bp := dp + (COLOM_BANNER_AT if is_colom else BANNER_AT)
 		if is_drac:
 			var dbp := dp + DRAC_BANNER_AT
 			var tw := DRAC_BANNER_W - 8.0
 			draw_string(f, dbp + Vector2(-tw * 0.5, -1.0), "EXPOSICIÓ - ENTRADA LLIURE", HORIZONTAL_ALIGNMENT_CENTER, tw, 8, C_WROUGHT_IRON)
-			draw_string(f, dbp + Vector2(-tw * 0.5, 9.0), "«EL DRAC»", HORIZONTAL_ALIGNMENT_CENTER, tw, 9, C_TRENCADIS_GOLD)
-			var easel_p := dp + Vector2(64.0, 38.0)
-			draw_string(f, easel_p + Vector2(-8.0, 0.0), "«EL DRAC»", HORIZONTAL_ALIGNMENT_CENTER, 16, 7, C_WHITE)
+			draw_string(f, dbp + Vector2(-tw * 0.5, 9.0), "«EL DRAC»", HORIZONTAL_ALIGNMENT_CENTER, tw, 9, C_TRENCADIS_BLUE)
+			var easel_p := dp + BOARD_AT
+			draw_string(f, easel_p + Vector2(BOARD.position.x, -5.0), "«EL DRAC»", HORIZONTAL_ALIGNMENT_CENTER, BOARD.size.x, 7, C_WHITE)
 		elif is_colom:
-			draw_string(f, bp + Vector2(-40.0, -1.0), "EXPOSICIÓ - ENTRADA LLIURE", HORIZONTAL_ALIGNMENT_CENTER, 80, 8, C_CHARCOAL)
-			draw_string(f, bp + Vector2(-40.0, 9.0), "«EL COLOM»", HORIZONTAL_ALIGNMENT_CENTER, 80, 9, C_TERRACOTTA)
-			var easel_p := dp + Vector2(64.0, 38.0)
-			draw_string(f, easel_p + Vector2(-8.0, 0.0), "«EL COLOM»", HORIZONTAL_ALIGNMENT_CENTER, 16, 7, C_WHITE)
+			draw_string(f, bp + Vector2(-62.0, -1.0), "EXPOSICIÓ - ENTRADA LLIURE", HORIZONTAL_ALIGNMENT_CENTER, 124, 8, C_CHARCOAL)
+			draw_string(f, bp + Vector2(-62.0, 9.0), "«EL COLOM»", HORIZONTAL_ALIGNMENT_CENTER, 124, 9, C_TERRACOTTA)
+			var easel_p := dp + BOARD_AT
+			draw_string(f, easel_p + Vector2(BOARD.position.x, -5.0), "«EL COLOM»", HORIZONTAL_ALIGNMENT_CENTER, BOARD.size.x, 7, C_WHITE)
 		elif is_estel:
-			draw_string(f, bp + Vector2(-40.0, -1.0), "EXPOSICIÓ - ENTRADA LLIURE", HORIZONTAL_ALIGNMENT_CENTER, 80, 8, C_BLACK)
-			draw_string(f, bp + Vector2(-40.0, 9.0), "«L'ESTEL»", HORIZONTAL_ALIGNMENT_CENTER, 80, 9, C_RED)
-			var easel_p := dp + Vector2(64.0, 38.0)
-			draw_string(f, easel_p + Vector2(-8.0, 0.0), "«L'ESTEL»", HORIZONTAL_ALIGNMENT_CENTER, 16, 7, C_WHITE)
+			draw_string(f, bp + Vector2(-62.0, -1.0), "EXPOSICIÓ - ENTRADA LLIURE", HORIZONTAL_ALIGNMENT_CENTER, 124, 8, C_BLACK)
+			draw_string(f, bp + Vector2(-62.0, 9.0), "«L'ESTEL»", HORIZONTAL_ALIGNMENT_CENTER, 124, 9, C_RED)
+			var easel_p := dp + BOARD_AT
+			draw_string(f, easel_p + Vector2(BOARD.position.x, -5.0), "«L'ESTEL»", HORIZONTAL_ALIGNMENT_CENTER, BOARD.size.x, 7, C_WHITE)
 		else:
 			draw_string(f, bp + Vector2(-62.0, -1.0), "EXPOSICIÓ - ENTRADA LLIURE", HORIZONTAL_ALIGNMENT_CENTER, 124, 8, Color.WHITE)
 			draw_string(f, bp + Vector2(-62.0, 9.0), "«EL SOMNI»", HORIZONTAL_ALIGNMENT_CENTER, 124, 9, C_CARPET_GOLD)

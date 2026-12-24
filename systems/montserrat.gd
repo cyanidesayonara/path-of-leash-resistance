@@ -18,7 +18,7 @@ extends RefCounted
 # them, kicking boulders loose.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["edge_lamp", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_live", "draw_overhead", "draw_snack", "is_lamp", "on_bark", "surface", "tick", "tree_kind"]
+const HOOKS := ["covers", "draw_cover", "edge_lamp", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_live", "draw_snack", "is_lamp", "on_bark", "surface", "tick", "tree_kind"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -1095,16 +1095,21 @@ static func _draw_car(wc: ShapeBatch, car_x: float, elapsed: float) -> void:
 
 # over the pair: the needles' upper halves, standing north of their feet as
 # tall things do from here, and the pines' crowns
-static func draw_overhead(m: Node2D, ci: Object) -> void:
-	if m.lvl != "montserrat":
-		return
-	var b := ShapeBatch.new()
-	b.lod = true
-	for i in range(SPIRES.size()):
+static func covers(_m: Node2D) -> Array:
+	var out: Array = []
+	for p: Vector2 in SPIRES:
+		out.append(Rect2(p.x - SPIRE_R, p.y - SPIRE_LEAN - SPIRE_R, SPIRE_R * 2.0, SPIRE_LEAN + SPIRE_R * 2.0))
+	for p: Vector2 in PINES:
+		out.append(Vector3(p.x, p.y, PINE_CROWN))
+	return out
+
+
+static func draw_cover(_m: Node2D, b: ShapeBatch, i: int) -> void:
+	if i < SPIRES.size():
 		_draw_spire_top(b, SPIRES[i], float(i))
-	for i in range(PINES.size()):
-		_draw_pine_crown(b, PINES[i], float(i))
-	b.flush(ci)
+	else:
+		var k := i - SPIRES.size()
+		_draw_pine_crown(b, PINES[k], float(k))
 
 
 # an agulla: a rounded finger of conglomerate, drawn as it leans away from the

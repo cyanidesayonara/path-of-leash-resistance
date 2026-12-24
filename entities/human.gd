@@ -226,6 +226,9 @@ var sidestep_was := Vector2.ZERO
 const ROUND_S := 7.0            # given up on after this
 const ROUND_PAST := 70.0        # this far on past where they stood: round it
 const ROUND_BODY := 14.0
+# the room a chore's way round leaves them: more than their own body's 15, or
+# they lean on what they are walking round and crawl along it
+const CHORE_BODY := 17.0
 const ROUND_CELL := 10.0
 const ROUND_WIDE := 24          # cells to either side
 const ROUND_BACK := 8           # cells back the way they came
@@ -526,7 +529,7 @@ func tick(delta: float) -> void:
 				velocity = Vector2.ZERO
 				_show_bubble(I18n.t("w_bagging_it"))
 			else:
-				velocity = velocity.move_toward(to_poop.normalized() * 120.0, 300.0 * delta)
+				velocity = velocity.move_toward(_way_to(chain_target) * 120.0, 300.0 * delta)
 				move_and_slide()
 		HState.BAG:
 			velocity = Vector2.ZERO
@@ -555,7 +558,7 @@ func tick(delta: float) -> void:
 				bin_stuck_t = 0.0
 				_show_bubble(I18n.t("w_in_it_goes"))
 			else:
-				velocity = velocity.move_toward(to_bin.normalized() * 120.0, 300.0 * delta)
+				velocity = velocity.move_toward(_way_to(chain_target) * 120.0, 300.0 * delta)
 				move_and_slide()
 				if global_position.distance_to(before_x) < 0.6:
 					bin_stuck_t += delta
@@ -1759,6 +1762,13 @@ func fetch_poop(spot: Vector2) -> void:
 	chain_target = spot
 	telegraph_t = 0.0
 	_show_bubble(I18n.t("w_ugh_hold_on"))
+
+
+# which way to walk on a chore: straight there, round whatever solid stands
+# between. They walked into a tree beside it until they let it lie
+func _way_to(to: Vector2) -> Vector2:
+	var step := Solids.step_to(main, global_position, to, 3.0, CHORE_BODY) - global_position
+	return step.normalized() if step.length() > 0.1 else (to - global_position).normalized()
 
 
 func show_nag() -> void:

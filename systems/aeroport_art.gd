@@ -1264,12 +1264,38 @@ static func _carousel(m: Node2D, b: ShapeBatch, r: Rect2) -> void:
 
 # A hanging sign seen from below-and-above at once, as the game's signs are:
 # the board laid flat, its two drop rods, a shadow on the floor far beneath.
-static func hanging_sign(m: Node2D, c: CanvasItem, r: Rect2, fill: Color) -> void:
+static func hanging_sign(_m: Node2D, c: Object, r: Rect2, fill: Color) -> void:
 	c.draw_rect(Rect2(r.position + Shade.light * 26.0, r.size), Color(SHADOW, 0.10))
 	c.draw_rect(Rect2(r.position.x + 8.0, r.position.y - 7.0, 3.0, 7.0), STEEL_DARK)
 	c.draw_rect(Rect2(r.end.x - 11.0, r.position.y - 7.0, 3.0, 7.0), STEEL_DARK)
 	c.draw_rect(r, SIGN_INK)
 	c.draw_rect(r.grow(-2.0), fill)
+
+
+# the departures boards over the west lane, rows of flights: big enough to hide
+# somebody, so they fade over them (world/canopylayer.gd)
+const BOARD_YS: Array[float] = [-470.0, -2250.0, -3560.0]
+
+static func board_rect(i: int) -> Rect2:
+	return Rect2(392.0, BOARD_YS[i], 150.0, 74.0)
+
+
+static func draw_board(m: Node2D, c: ShapeBatch, i: int) -> void:
+	var font: Font = m.font
+	var board := board_rect(i)
+	var by := board.position.y
+	hanging_sign(m, c, board, Color(0.07, 0.08, 0.10))
+	c.draw_rect(Rect2(board.position.x + 4.0, board.position.y + 4.0, board.size.x - 8.0, 11.0), SIGN_YELLOW)
+	c.draw_string(font, Vector2(board.position.x + 8.0, board.position.y + 13.5), "SORTIDES", HORIZONTAL_ALIGNMENT_LEFT, 90.0, 10, SIGN_INK)
+	c.draw_string(font, Vector2(board.position.x + 78.0, board.position.y + 13.5), "Departures", HORIZONTAL_ALIGNMENT_LEFT, 70.0, 9, SIGN_INK)
+	for row in range(5):
+		var ry := board.position.y + 21.0 + float(row) * 10.0
+		var seed := int(by) + row
+		c.draw_rect(Rect2(board.position.x + 7.0, ry, 22.0, 5.0), Color(0.98, 0.84, 0.30))
+		c.draw_rect(Rect2(board.position.x + 34.0, ry, 30.0 + h(seed) * 30.0, 5.0), Color(0.90, 0.90, 0.86))
+		c.draw_rect(Rect2(board.position.x + 104.0, ry, 14.0, 5.0), Color(0.90, 0.90, 0.86))
+		var late := h(seed * 3) < 0.3
+		c.draw_rect(Rect2(board.position.x + 124.0, ry, 18.0, 5.0), Color(0.94, 0.30, 0.24) if late else Color(0.36, 0.86, 0.50))
 
 
 static func draw_overhead(m: Node2D, c: CanvasItem) -> void:
@@ -1281,22 +1307,6 @@ static func draw_overhead(m: Node2D, c: CanvasItem) -> void:
 	var ac := way.position + Vector2(22.0, 21.0)
 	c.draw_line(ac + Vector2(0.0, 12.0), ac + Vector2(0.0, -6.0), SIGN_INK, 5.0)
 	c.draw_colored_polygon(PackedVector2Array([ac + Vector2(-10.0, -3.0), ac + Vector2(10.0, -3.0), ac + Vector2(0.0, -15.0)]), SIGN_INK)
-	# the departures board over the west lane: rows of flights, one flashing
-	# through its last call
-	for by: float in [-470.0, -2250.0, -3560.0]:
-		var board := Rect2(392.0, by, 150.0, 74.0)
-		hanging_sign(m, c, board, Color(0.07, 0.08, 0.10))
-		c.draw_rect(Rect2(board.position.x + 4.0, board.position.y + 4.0, board.size.x - 8.0, 11.0), SIGN_YELLOW)
-		c.draw_string(font, Vector2(board.position.x + 8.0, board.position.y + 13.5), "SORTIDES", HORIZONTAL_ALIGNMENT_LEFT, 90.0, 10, SIGN_INK)
-		c.draw_string(font, Vector2(board.position.x + 78.0, board.position.y + 13.5), "Departures", HORIZONTAL_ALIGNMENT_LEFT, 70.0, 9, SIGN_INK)
-		for row in range(5):
-			var ry := board.position.y + 21.0 + float(row) * 10.0
-			var seed := int(by) + row
-			c.draw_rect(Rect2(board.position.x + 7.0, ry, 22.0, 5.0), Color(0.98, 0.84, 0.30))
-			c.draw_rect(Rect2(board.position.x + 34.0, ry, 30.0 + h(seed) * 30.0, 5.0), Color(0.90, 0.90, 0.86))
-			c.draw_rect(Rect2(board.position.x + 104.0, ry, 14.0, 5.0), Color(0.90, 0.90, 0.86))
-			var late := h(seed * 3) < 0.3
-			c.draw_rect(Rect2(board.position.x + 124.0, ry, 18.0, 5.0), Color(0.94, 0.30, 0.24) if late else Color(0.36, 0.86, 0.50))
 	# the security arch you come in under
 	var arch := Rect2(WALL_L, SECURITY_Y - 14.0, WALL_R - WALL_L, 28.0)
 	c.draw_rect(Rect2(arch.position + Shade.light * 20.0, arch.size), Color(SHADOW, 0.12))

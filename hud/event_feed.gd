@@ -86,6 +86,7 @@ const Icons := preload("res://hud/ui_icons.gd")
 
 const BANNER_Y := 42.0
 const BANNER_PX := 17
+const BANNER_PX_MIN := 12
 const FLASH_S := 2.6
 const TOAST_S := 3.0
 const TOAST_W := 300.0
@@ -268,8 +269,15 @@ var _redraw_t := REDRAW_STEP
 var _had_cards := false
 
 
+# where the goal list was when this was last drawn: it opens and shuts by
+# itself, and the banner makes room for it
+var _goals_was := Rect2()
+
+
 func _process(delta: float) -> void:
-	var dirty := false
+	var goals := _goals_rect()
+	var dirty := goals != _goals_was
+	_goals_was = goals
 	var was_flash := flash_t > 0.0
 	flash_t = maxf(0.0, flash_t - delta)
 	var was_resting := _chore_resting()
@@ -346,8 +354,10 @@ func _draw() -> void:
 
 # The banner pill's rect for this text, in the feed's own coordinates.
 func _pill_rect(vs: Vector2, y: float, text: String) -> Rect2:
-	var tw := Kit.text_w(Kit.display(), text.to_upper(), BANNER_PX)
+	var tw := Kit.text_w(Kit.display(), text.to_upper(), pill_px(text, vs))
 	var r := Rect2(vs.x * 0.5 - tw * 0.5 - 30.0, y - 22.0, tw + 50.0, 32.0)
+	if _pill_below(text, vs):
+		return Rect2(main.panel.position.x, main.panel.position.y + main.panel.CARD_H + 8.0, r.size.x, r.size.y)
 	# on a narrow screen (a small window, or a phone's enlarged interface) the
 	# open goal list can reach the middle: the pill moves into the gap between
 	# the vitals card and the list instead of running under it
@@ -371,9 +381,31 @@ func _pill(vs: Vector2, y: float, text: String, col: Color) -> void:
 	var r := _pill_rect(vs, y, text)
 	draw_rect(Rect2(r.position + Vector2(0, 3), r.size), Color(0, 0, 0, 0.25 * col.a))
 	draw_rect(r, Color(Kit.NAVY, 0.82 * col.a))
+	y = r.position.y + 22.0
 	draw_circle(Vector2(r.position.x + 16.0, y - 6.0), 5.0, Color(col.r, col.g, col.b, col.a))
-	draw_string(f, Vector2(r.position.x + 30.0, y), up, HORIZONTAL_ALIGNMENT_LEFT, -1, BANNER_PX,
+	draw_string(f, Vector2(r.position.x + 30.0, y), up, HORIZONTAL_ALIGNMENT_LEFT, -1, pill_px(text, vs),
 		Color(col.r, col.g, col.b, col.a))
+
+
+# Whether the gap between the vitals card and an open goal list is too narrow
+# for this banner (large text on a phone): it goes under the vitals instead.
+func _pill_below(text: String, vs: Vector2) -> bool:
+	if main == null or main.panel == null or not _goals_rect().has_area():
+		return false
+	var gap := _corner_gap(vs)
+	return Kit.text_w(Kit.display(), text.to_upper(), BANNER_PX) + 50.0 > gap.y - gap.x - 12.0
+
+
+# The banner's letters: smaller only when it stands under the vitals and would
+# still reach the list.
+func pill_px(text: String, vs: Vector2) -> int:
+	if not _pill_below(text, vs):
+		return BANNER_PX
+	var px := BANNER_PX
+	var room: float = _goals_rect().position.x - main.panel.position.x - 8.0 - 50.0
+	while px > BANNER_PX_MIN and Kit.text_w(Kit.display(), text.to_upper(), px) > room:
+		px -= 1
+	return px
 
 
 # The pill's left edge: centred, unless that would meet the goal list, then
@@ -430,7 +462,9 @@ func _draw_toasts(vs: Vector2) -> void:
 			y = gr.end.y + 8.0 + dy
 		else:
 			x = 16.0 - (1.0 - slide) * 60.0
-			y = 112.0 + dy
+			# clear of the vitals at their tallest, with nature calling and a
+			# mood both on the card: it lay over those very rows
+			y = main.panel.position.y + main.panel.TALLEST + TOAST_GAP + dy if main != null and main.panel != null else 112.0 + dy
 		# as wide as its text needs, within reason, so a long goal is not cut
 		var tw: float = clampf(maxf(Kit.text_w(Kit.display(), String(tst.title), 15) + 40.0,
 			maxf(Kit.text_w(Kit.body(), String(tst.text), 14), Kit.text_w(Kit.body(), cause, 13)) + 32.0), 220.0, 460.0)
@@ -455,7 +489,13 @@ func _draw_toasts(vs: Vector2) -> void:
 			HORIZONTAL_ALIGNMENT_LEFT, tw - 28.0, 14, Color(Kit.INK, a))
 
 
+# where a lesson's and a dare's cards were last drawn, on screen: speech keeps
+# clear of them (world/pops_layer.gd)
+var card_rects: Array[Rect2] = []
+
+
 func _draw_cards(vs: Vector2) -> void:
+	card_rects.clear()
 	# a tutorial lesson and a dare, as cards under the banner. The Labels on
 	# main keep the text and whether each is up; they are never drawn.
 	if main == null:
@@ -465,13 +505,20 @@ func _draw_cards(vs: Vector2) -> void:
 		var title := String(main.tut_label.text)
 		var hint := String(main.tut_hint.text)
 		var w := clampf(maxf(Kit.text_w(Kit.display(), title, 22), Kit.text_w(Kit.body(), hint, 16)) + 60.0, 360.0, vs.x - 80.0)
-		var r := Rect2(vs.x * 0.5 - w * 0.5, y, w, 70.0)
+		# never over the vitals: into the room beside them, and onto a second
+		# line where that is narrower than the sentence (large text on a phone)
+		var gap := _corner_gap(vs)
+		w = minf(w, gap.y - gap.x - 28.0)
+		var hint_ls := _wrap(hint, w - 40.0, 16)
+		var r := Rect2(maxf(vs.x * 0.5 - w * 0.5, gap.x + 14.0), y, w, 70.0 + 20.0 * float(maxi(hint_ls.size() - 1, 0)))
+		card_rects.append(get_global_transform() * r)
 		var glow: Color = main.tut_label.modulate
 		Kit.card(self, r, Kit.TURQUOISE.lerp(Kit.LEAF, 1.0 - glow.b), 12)
 		Kit.heading(self, Vector2(r.position.x, r.position.y + 32.0), title, 22, Kit.INK, HORIZONTAL_ALIGNMENT_CENTER, w)
-		draw_string(Kit.body(), Vector2(r.position.x, r.position.y + 56.0), hint, HORIZONTAL_ALIGNMENT_CENTER, w, 16,
-			Kit.INK_SOFT)
-		y += 80.0
+		for li in range(hint_ls.size()):
+			draw_string(Kit.body(), Vector2(r.position.x, r.position.y + 56.0 + 20.0 * float(li)), hint_ls[li],
+				HORIZONTAL_ALIGNMENT_CENTER, w, 16, Kit.INK_SOFT)
+		y += r.size.y + 10.0
 		# moving on is a button, so it goes in the prompt bar, as on every
 		# menu screen, and never into the lesson's sentence
 		# a question over the walk (THAT'S THE BASICS) has the bar to itself,
@@ -545,6 +592,7 @@ func _dare_card(vs: Vector2, y: float) -> void:
 			r.position.x = (gap.x + gap.y) * 0.5 - w * 0.5
 		else:
 			r.position.y = goals.end.y + 8.0
+	card_rects.append(get_global_transform() * r)
 	Kit.card(self, r, col, 12)
 	Kit.heading(self, Vector2(r.position.x + 18.0, r.position.y + 28.0), title, 18, col)
 	if String(ch.phase) == "live":

@@ -290,6 +290,7 @@ const UiScale := preload("res://hud/ui_scale.gd")
 const LevelBuild := preload("res://world/level_build.gd")
 const WorldSign := preload("res://world/world_sign.gd")
 const PopsLayer := preload("res://world/pops_layer.gd")
+const Roofs := preload("res://systems/roofs.gd")
 const Rambla := preload("res://world/rambla.gd")
 const Guitarrista := preload("res://systems/guitarrista.gd")
 const Carmel := preload("res://systems/carmel.gd")
@@ -404,7 +405,7 @@ var lvl := "street":
 # on_bark and draw_live. El Diluvi's arcade pillars
 # are draw_column, its panots draw_over_walkway, and El Porxo is
 # draw_freedom_beyond and draw_freedom_ground.
-# El Mercat's hall is draw_live, its arches draw_overhead, its cast-iron
+# El Mercat's hall is draw_live, its arches covers, its cast-iron
 # columns draw_column, and its greengrocer's van draw_van. La Castanyada's
 # street is draw_live, its lights draw_overhead and its festival yard on the
 # plaça draw_yard. El Gòtic's module is the El Somni detour, which forwards
@@ -610,6 +611,7 @@ var swam := false
 var night_cm: CanvasModulate
 # the weather's and the hour's changes to the grade (systems/sky.gd)
 var sky_mod: Dictionary = SkyLook.NONE
+var roof_u := -1.0               # how far in under a roof the pair is (systems/roofs.gd)
 # the walk has three legs: out to the destination, an off-leash FREEDOM
 # romp there, then the walk HOME. Reaching the gate is halfway, not the end.
 var phase := "out"  # "out" | "freedom" | "home"
@@ -3065,6 +3067,21 @@ func _draw_tree_ground_only(c: Object, p: Vector2, i: int, kind: int) -> void:
 			_broadleaf_ground(c, p, 0.72)
 
 
+# What a walk lays over the way itself (its `covers`: Rect2s, and a
+# Vector3(x, y, radius) for a crown). True where something as big as `reach`
+# would lie under one: nothing to be found may.
+func under_cover(at: Vector2, reach: float) -> bool:
+	if walk_mod == null or not walk_mod.has_method("covers"):
+		return false
+	for c: Variant in walk_mod.covers(self):
+		if c is Rect2:
+			if (c as Rect2).grow(reach).has_point(at):
+				return true
+		elif at.distance_to(Vector2(c.x, c.y)) < c.z + reach:
+			return true
+	return false
+
+
 # The crowns in view, for the canopy layer: the walk's tree posts and the
 # off-leash grove. {"p", "kind", "i", "r" (the crown's radius), "id"}
 var _canopy: Array[Dictionary] = []
@@ -3143,7 +3160,7 @@ func draw_tree_crown(b: ShapeBatch, t: Dictionary) -> void:
 # r of p) or "rect" (under inside it); "solid" if it never fades: a lamp head
 # is too small to hide her, and she is always by a lamppost}
 enum Over { PARASOL, PERGOLA, AWNING, ARCADE, LAUNDRY, WALL_LAMP, BOARD, BANDSTAND, LAMP,
-	ICECREAM, BROLLY, BEACH_PARASOL, SHOP_AWNING }
+	ICECREAM, BROLLY, BEACH_PARASOL, SHOP_AWNING, COVER }
 # clear of the tree ids (pole index, and 100000 + grove index)
 const OVER_ID := 200000
 const PARASOL_R := 40.0
@@ -3155,6 +3172,7 @@ const BROLLY_COLS: Array[Color] = [Color(0.75, 0.2, 0.25), Color(0.2, 0.35, 0.6)
 const BEACH_PARASOL_COLS: Array[Color] = [Color(0.85, 0.45, 0.35, 0.85), Color(0.4, 0.6, 0.75, 0.85), Color(0.9, 0.8, 0.4, 0.85)]
 var _over_all: Array[Dictionary] = []
 var _over_built := false
+var covers_move := false   # the walk's covers stir (its COVERS_MOVE), so they are redrawn
 var _over: Array[Dictionary] = []
 
 
@@ -3213,6 +3231,17 @@ func _build_overhead() -> void:
 		var spots := beach_parasol_spots()
 		for i in range(spots.size()):
 			_add_over(Over.BEACH_PARASOL, i, spots[i], BEACH_PARASOL_R)
+	# what a walk draws for itself that is big enough to hide somebody: a Rect2
+	# across the way (a bridge's deck, a gate's arch) or a Vector3(x, y, radius)
+	# (a palm's crown). It fades over them like the rest
+	if walk_mod != null and walk_mod.has_method("covers"):
+		covers_move = (walk_mod as Script).get_script_constant_map().get("COVERS_MOVE", false) == true
+		var cv: Array = walk_mod.covers(self)
+		for i in range(cv.size()):
+			if cv[i] is Rect2:
+				_add_over(Over.COVER, i, (cv[i] as Rect2).get_center(), 0.0, cv[i])
+			else:
+				_add_over(Over.COVER, i, Vector2(cv[i].x, cv[i].y), cv[i].z)
 
 
 # what is overhead in view, for the canopy layer; a reused array
@@ -3526,6 +3555,8 @@ func draw_overhead_piece(b: ShapeBatch, t: Dictionary, _faded := false) -> void:
 				b.circle(p + Vector2(3, -28), 3.0, pc.darkened(0.25))
 		Over.SHOP_AWNING:
 			Mercat.draw_awning(self, b, i)
+		Over.COVER:
+			walk_mod.draw_cover(self, b, i)
 
 
 func _draw_tree_pit(p: Vector2) -> void:
@@ -3718,8 +3749,8 @@ static func _draw_autumn_leaves(b: ShapeBatch, at: Vector2, seed: float) -> void
 		b.circle(lp, 1.0, col.darkened(0.2))
 
 
-# the overhead layer's picture: El Gotic's bridge, carved stone, a
-# pointed-arch window in its side, over the alley at GOTIC_BRIDGE_Y
+# the overhead layer's picture: what a walk hangs over everyone. Anything big
+# enough to hide somebody is one of its `covers` instead, which fade
 func draw_overhead_onto(c: CanvasItem) -> void:
 	Arrival.draw_overhead(self, c)
 	if walk_mod != null and walk_mod.has_method("draw_overhead"):
@@ -3758,7 +3789,7 @@ func sheltered(p: Vector2) -> bool:
 	for r: Rect2 in shelters:
 		if r.has_point(p):
 			return true
-	return false
+	return Roofs.over(lvl, p)
 
 
 # El Besòs: the flood's shallow edge, crossed at speed, is the same trick as
@@ -4915,8 +4946,19 @@ static func walk_cam_x(dog_x: float, human_x: float, hw: float) -> float:
 	return 640.0 + clampf(east - west, -CAM_LEAN, CAM_LEAN)
 
 
+# what a walk has standing on its beach, over the wave game's water: a wave
+# ran up over La Cremada's float (world/games_layer.gd)
+func draw_in_surf(b: ShapeBatch) -> void:
+	if walk_mod != null and walk_mod.has_method("draw_in_surf"):
+		walk_mod.draw_in_surf(self, b)
+
+
 func _freedom_rect() -> Rect2:
 	return Rect2(70.0, freedom_lo, 1110.0, GATE_Y - 30.0 - freedom_lo)
+
+
+# the trees behind a dog park in a park
+const PARK_WOOD := [Woods.K.TOWN, Woods.K.CHESTNUT, Woods.K.TOWN, Woods.K.HOLM, Woods.K.PLANE]
 
 
 # PAST THE FAR FENCE. The off-leash space used to stop in a ruled line onto
@@ -4951,18 +4993,14 @@ func _draw_freedom_beyond(c: Object) -> void:
 				while tx < 1700.0:
 					var rr := (26.0 if built else 34.0) + 22.0 * fmod(absf(sin(float(k) * 12.99) * 43758.5), 1.0)
 					var tp := Vector2(tx, top - 82.0 - float(row) * 92.0 + 22.0 * sin(float(k) * 2.3))
-					b.circle(tp + Shade.light * rr * 0.4, rr, Color(SHADOW_COL.r, SHADOW_COL.g, SHADOW_COL.b, 0.24))
-					b.circle(tp, rr, Color(0.20, 0.35, 0.20).lightened(0.05 * float(k % 3)))
-					for q in range(6):
-						b.circle(tp + Vector2.from_angle(float(q) * TAU / 6.0 + float(k)) * rr * 0.55, rr * 0.48, Color(0.25, 0.42, 0.24).lightened(0.04 * float((q + k) % 4)))
-					b.circle(tp - Shade.light * rr * 0.34, rr * 0.36, Color(0.38, 0.55, 0.32))
+					# a street's planes, or the park's own trees going on
+					Woods.crown(b, Woods.K.PLANE if built else int(PARK_WOOD[k % PARK_WOOD.size()]), tp, rr * 1.12, k, not built and row > 1)
 					tx += (150.0 if built else 92.0) + 36.0 * fmod(absf(sin(float(k) * 78.2) * 9631.7), 1.0)
 					k += 1
 			b.rect(Rect2(-400.0, top - 34.0, 2100.0, 30.0), Color(0.18, 0.30, 0.18))
 			var hx := -380.0
 			while hx < 1700.0:
-				b.circle(Vector2(hx, top - 19.0), 17.0, Color(0.24, 0.40, 0.23))
-				b.circle(Vector2(hx - 5.0, top - 24.0), 8.0, Color(0.34, 0.51, 0.30))
+				Woods.crown(b, Woods.K.SHRUB, Vector2(hx, top - 19.0), 19.0, absi(int(hx / 24.0)), true)
 				hx += 24.0
 		"lot":
 			# a block wall along the fence, and the backs of sheds behind it
@@ -5460,7 +5498,11 @@ func _draw_clearing(c: Object) -> void:
 	# tree. They are placed as real trees at build time now, so they have
 	# collision, the rope wraps them, and the grove draws them.
 	_draw_freedom_benches(c, r, Color(0.42, 0.33, 0.22))
-	_freedom_sign(c, r, I18n.t("w_the_clearing_off_leash"))
+	var gloss := "w_the_clearing_off_leash"
+	match lvl:
+		"montserrat": gloss = "w_below_the_monastery_off_leash"
+		"molina": gloss = "w_the_snow_by_the_chalet_off_leash"
+	_freedom_sign(c, r, I18n.t(gloss))
 
 
 func _draw_dog_beach(c: Object) -> void:
@@ -6467,6 +6509,7 @@ func apply_sky() -> void:
 		weather_fx.set_sky(Game.weather, Game.rain_amount(), Game.wind_amount(), Game.dust_amount())
 		weather_fx.night = Game.night
 	SnowCover.lay(self, [edge_layer, ground_layer, verge_layer, freedomlayer])
+	Roofs.tick(self, true)
 
 
 func _apply_menu_step() -> void:
@@ -6884,13 +6927,18 @@ func _physics_process(delta: float) -> void:
 			_tick_shallows(delta)
 	if lvl == "rain":
 		_tick_wet(delta)
-	dog.ice = Game.weather == "snow"
-	human.ice = Game.weather == "snow"
+	var dog_in := Roofs.indoors(self, dog.global_position)
+	var human_in := Roofs.indoors(self, human.global_position)
+	dog.ice = Game.weather == "snow" and not dog_in
+	human.ice = Game.weather == "snow" and not human_in
 	if Game.weather == "wind":
-		dog.velocity += Vector2(46.0, 0) * delta
-		human.velocity += Vector2(70.0, 0) * delta
+		if not dog_in:
+			dog.velocity += Vector2(46.0, 0) * delta
+		if not human_in:
+			human.velocity += Vector2(70.0, 0) * delta
 	# a windy sky comes in telegraphed gusts that shove the pair downwind
 	Gusts.tick(self, delta)
+	Roofs.tick(self)
 	if weather_fx != null:
 		weather_fx.push = Gusts.push(self)
 		weather_fx.wind_sign = 1.0 if wind_dir.x >= 0.0 else -1.0
@@ -10645,7 +10693,7 @@ const DENT_MAX := 240
 
 
 func _takes_prints(p: Vector2) -> bool:
-	if Game.weather == "snow" and p.y > GATE_Y:
+	if Game.weather == "snow" and p.y > GATE_Y and not Roofs.indoors(self, p):
 		return true
 	if walk_mod != null and walk_mod.has_method("takes_prints"):
 		return walk_mod.takes_prints(self, p)
@@ -13314,6 +13362,53 @@ func _draw_section(sec: String, key: Array, vt: float, vb: float, draw: Callable
 	sc.rec.append_to(_wc)
 
 
+# Everything there is to pick up: snacks, sweets, letters, the ham, the prize,
+# and the parcel with its drop-off. After the furniture and whatever lies on
+# the ground: El Poble Espanyol's porró was under its table, Les Obres' prize
+# and S under the wet slab, its ham under the zebra crossing.
+func _draw_pickups(vt: float, vb: float) -> void:
+	# the dropped snack: half a dürüm, unmistakably Barcelona pavement and
+	# unmistakably worth eating off it, unless the walk has a snack of its own
+	for k in kebabs:
+		if k.eaten or k.pos.y < vt - 30.0 or k.pos.y > vb + 30.0:
+			continue
+		var kp: Vector2 = k.pos
+		if walk_mod != null and walk_mod.has_method("draw_snack"):
+			walk_mod.draw_snack(self, _wc, kp)
+			continue
+		JunkArt.snack(self, _wc, kp, "durum")
+	# candy: shiny wrapped sweets - tempting, forbidden, faintly glinting
+	for ci in range(candy.size()):
+		var c: Dictionary = candy[ci]
+		if c.eaten or c.pos.y < vt - 20.0 or c.pos.y > vb + 20.0:
+			continue
+		contact_shadow(_wc, c.pos, 8.0, 3.0, 0.20)
+		JunkArt.draw(_wc, ["sweet_red", "sweet_blue", "sweet_violet"][ci % 3], c.pos, Vector2.from_angle(float(ci) * 1.7))
+		_wc.draw_circle(c.pos + Vector2(-2, -2), 1.8, Color(1, 1, 1, 0.24 + 0.24 * sin(prize_glow + ci)))
+	TonyHawk.draw_world(self, _wc, font, vt, vb)
+	# the hazardous prize: a glinting collectible with a beckoning ring
+	if not prize_taken and prize_pos.x < INF and prize_pos.y > vt - 40.0 and prize_pos.y < vb + 40.0:
+		var pg := 0.5 + 0.5 * sin(prize_glow)
+		_wc.draw_arc(prize_pos, 16.0 + pg * 5.0, 0, TAU, 20, Color(1.0, 0.85, 0.3, 0.35 + pg * 0.3), 2.0)
+		_wc.draw_circle(prize_pos, 7.0, Color(0.95, 0.8, 0.35))
+		_wc.draw_circle(prize_pos + Vector2(-2, -2), 2.5, Color(1, 0.97, 0.85))
+		world_text(_wc, font, prize_pos, Vector2(-30, -22), "!", 60, 18, Color(1, 0.9, 0.5))
+	# carry mission: the parcel where it waits, the drop-off marker, and
+	# the parcel riding in Millie's mouth while she totes it
+	if carry_pickup.x < INF and carry_state < 2:
+		if carry_state == 0:
+			contact_shadow(_wc, carry_pickup, 9.0, 4.0, 0.22)
+			JunkArt.draw(_wc, "parcel", carry_pickup, Vector2.from_angle(-0.25))
+		# the drop-off: a doormat with a downward chevron
+		var dp := 0.5 + 0.5 * sin(prize_glow)
+		_wc.draw_rect(Rect2(carry_drop.x - 16.0, carry_drop.y - 10.0, 32.0, 20.0), Color(0.35, 0.4, 0.5, 0.4 + dp * 0.25))
+		_wc.draw_rect(Rect2(carry_drop.x - 16.0, carry_drop.y - 10.0, 32.0, 20.0), Color(0.7, 0.8, 0.95, 0.5), false, 2.0)
+		world_text(_wc, font, carry_drop, Vector2(-40, -16), I18n.t("w_drop_here"), 80, 13, Color(0.8, 0.9, 1.0, 0.8))
+	if carry_state == 1:
+		var mp: Vector2 = dog.global_position + dog.facing * 20.0
+		JunkArt.draw(_wc, "parcel", mp, dog.facing.orthogonal())
+
+
 # the furniture: posts and trees' ground, bins, tables, benches, chairs,
 # fountains and stalls (the world pass, through _draw_section)
 func _draw_furniture(vt: float, vb: float) -> void:
@@ -13912,47 +14007,7 @@ func _draw_world() -> void:
 		_draw_pilona(_wc, hp, h.done)
 		if not h.done and h.progress > 0.0:
 			_wc.draw_arc(hp, 17.0, -PI / 2.0, -PI / 2.0 + TAU * h.progress / 0.8, 20, Color(1, 0.95, 0.7), 3.0)
-	# the dropped snack: half a dürüm, unmistakably Barcelona pavement and
-	# unmistakably worth eating off it, unless the walk has a snack of its own
-	for k in kebabs:
-		if k.eaten or k.pos.y < vt - 30.0 or k.pos.y > vb + 30.0:
-			continue
-		var kp: Vector2 = k.pos
-		if walk_mod != null and walk_mod.has_method("draw_snack"):
-			walk_mod.draw_snack(self, _wc, kp)
-			continue
-		JunkArt.snack(self, _wc, kp, "durum")
-	# candy: shiny wrapped sweets - tempting, forbidden, faintly glinting
-	for ci in range(candy.size()):
-		var c: Dictionary = candy[ci]
-		if c.eaten or c.pos.y < vt - 20.0 or c.pos.y > vb + 20.0:
-			continue
-		contact_shadow(_wc, c.pos, 8.0, 3.0, 0.20)
-		JunkArt.draw(_wc, ["sweet_red", "sweet_blue", "sweet_violet"][ci % 3], c.pos, Vector2.from_angle(float(ci) * 1.7))
-		_wc.draw_circle(c.pos + Vector2(-2, -2), 1.8, Color(1, 1, 1, 0.24 + 0.24 * sin(prize_glow + ci)))
-	# the hazardous prize: a glinting collectible with a beckoning ring
-	if not prize_taken and prize_pos.x < INF and prize_pos.y > vt - 40.0 and prize_pos.y < vb + 40.0:
-		var pg := 0.5 + 0.5 * sin(prize_glow)
-		_wc.draw_arc(prize_pos, 16.0 + pg * 5.0, 0, TAU, 20, Color(1.0, 0.85, 0.3, 0.35 + pg * 0.3), 2.0)
-		_wc.draw_circle(prize_pos, 7.0, Color(0.95, 0.8, 0.35))
-		_wc.draw_circle(prize_pos + Vector2(-2, -2), 2.5, Color(1, 0.97, 0.85))
-		world_text(_wc, font, prize_pos, Vector2(-30, -22), "!", 60, 18, Color(1, 0.9, 0.5))
-	TonyHawk.draw_world(self, _wc, font, vt, vb)
-	# carry mission: the parcel where it waits, the drop-off marker, and
-	# the parcel riding in Millie's mouth while she totes it
-	if carry_pickup.x < INF and carry_state < 2:
-		if carry_state == 0:
-			contact_shadow(_wc, carry_pickup, 9.0, 4.0, 0.22)
-			JunkArt.draw(_wc, "parcel", carry_pickup, Vector2.from_angle(-0.25))
-		# the drop-off: a doormat with a downward chevron
-		var dp := 0.5 + 0.5 * sin(prize_glow)
-		_wc.draw_rect(Rect2(carry_drop.x - 16.0, carry_drop.y - 10.0, 32.0, 20.0), Color(0.35, 0.4, 0.5, 0.4 + dp * 0.25))
-		_wc.draw_rect(Rect2(carry_drop.x - 16.0, carry_drop.y - 10.0, 32.0, 20.0), Color(0.7, 0.8, 0.95, 0.5), false, 2.0)
-		world_text(_wc, font, carry_drop, Vector2(-40, -16), I18n.t("w_drop_here"), 80, 13, Color(0.8, 0.9, 1.0, 0.8))
-	if carry_state == 1:
-		var mp: Vector2 = dog.global_position + dog.facing * 20.0
-		JunkArt.draw(_wc, "parcel", mp, dog.facing.orthogonal())
-	_dprof("lanes to pickups")
+	_dprof("lanes to hydrants")
 	# the chairs by Dia de Partit's terrace jump when it is kicked
 	var kick := terrace_kick if lvl == "partit" else 0.0
 	_draw_section("furniture", [kick], vt, vb, _draw_furniture)
@@ -14197,6 +14252,8 @@ func _draw_world() -> void:
 				_wc.draw_line(Vector2(c.position.x + 5.0, ty), Vector2(c.end.x - 5.0, ty), Color(0.40, 0.41, 0.44), 1.2)
 			continue
 		_draw_cellar(c)
+	_draw_pickups(vt, vb)
+	_dprof("pickups")
 	_draw_skids(vt, vb)
 	# marked spots, stray puddles and, discreetly, the business
 	var pud := Color(0.93, 0.85, 0.4, 0.4)

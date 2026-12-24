@@ -9,7 +9,8 @@ extends SceneTree
 #     the beach terraces' canopies, El Diluvi's awnings and arcade roof, the
 #     washing lines, the departures board, the bandstand roof, lamp heads,
 #     the ice cream umbrella, the performers' umbrellas in the rain, the dog
-#     beach's parasols and El Mercat's shop awnings
+#     beach's parasols, El Mercat's shop awnings, and what a walk lays over
+#     the way itself (its `covers`: arches, decks, its own palms)
 #  4. a piece fades while she is under it and is solid when she is not; a
 #     lamp head never fades
 #  5. nothing else on the walk draws above the canopy layer but the layers
@@ -154,6 +155,8 @@ func _run() -> void:
 		"market": [ov.SHOP_AWNING],
 		"park": [ov.BANDSTAND],
 		"scrap": [ov.LAMP],
+		"cremada": [ov.COVER],
+		"montserrat": [ov.COVER],
 	}
 	for lv: String in want:
 		var w: Node2D = await _load(lv)
@@ -166,12 +169,44 @@ func _run() -> void:
 			var shown: Array = w.overhead_pieces().map(func(t): return int(t["over"]))
 			_check(game.weather != "rain" or shown.has(ov.BROLLY),
 				"a performer in the rain has an umbrella overhead")
+		_covers_fade(w, lv, ov)
 		if lv == "beach":
 			_check(_layer(w, OVERHEAD) != null, "the seafront has its overhead layer (the lifeguard cabins)")
 		w.free()
 		await process_frame
 
+	# 6) a crown is a cover on every walk: drawn in the overhead layer, it hid
+	#    whoever stood under it and never faded
+	var mods: Dictionary = load("res://main.gd").get_script_constant_map()["WALK_MODULES"]
+	for lv: String in mods:
+		var mod: Script = mods[lv]
+		var names := mod.get_script_method_list().map(func(d: Dictionary) -> String: return d["name"])
+		_check(names.has("covers") == names.has("draw_cover"), "%s draws the covers it lists" % lv)
+		var src := mod.source_code
+		var at := src.find("static func draw_overhead(")
+		if at < 0:
+			continue
+		var body := src.substr(at, maxi(src.find("\n\n\n", at), at) - at)
+		for crown: String in ["Woods.crown(", "Woods.palm(", "_palm_crown(", "_pine_crown(", "fir_top("]:
+			_check(not body.contains(crown), "%s's %s) is one of its covers, not in draw_overhead" % [lv, crown])
+
 	_finish(null)
+
+
+# whoever stands in the middle of a walk's own arch or crown sees it fade
+func _covers_fade(w: Node2D, lv: String, ov: Dictionary) -> void:
+	var canopy: Node2D = _layer(w, CANOPY)
+	for t: Dictionary in w._over_all.filter(func(c: Dictionary) -> bool: return int(c["over"]) == ov.COVER):
+		var at: Vector2 = t["p"]
+		w.cam.position = at
+		w.dog.global_position = at + Vector2(0.0, 900.0)
+		for who: Node2D in [w.human, w.dog]:
+			who.global_position = at
+			canopy._collect()
+			_check(_ids(canopy._faded).has(int(t["id"])), "%s's cover %d fades over whoever is under it" % [lv, int(t["i"])])
+			who.global_position = at + Vector2(0.0, 900.0)
+		canopy._collect()
+		_check(_ids(canopy._solid).has(int(t["id"])), "%s's cover %d is whole when nobody is" % [lv, int(t["i"])])
 
 
 func _ids(arr: Array) -> Array:

@@ -1,0 +1,2 @@
+# each gallery is walked straight into; what its banner says fits; nobody outside is heard (25 December)
+--headless --fixed-fps 60 --path . --script res://tests/test_gallery_doors.gd

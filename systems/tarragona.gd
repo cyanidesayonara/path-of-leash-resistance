@@ -17,6 +17,7 @@ const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_
 const Woods := preload("res://world/woods.gd")
 const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
+const CityRoofs := preload("res://world/city_roofs.gd")
 const Surfaces := preload("res://world/surfaces.gd")
 const Panot := preload("res://world/panot.gd")
 const NightFronts := preload("res://world/night_fronts.gd")
@@ -1974,6 +1975,8 @@ static func draw_freedom(m: Node2D, c: Object) -> void:
 	var b := ShapeBatch.new()
 	b.lod = true
 	b.rect(Rect2(r.position.x - 400.0, r.position.y - 400.0, r.size.x + 800.0, r.size.y + 400.0), Color(0.36, 0.32, 0.28))
+	# the old town's roofs either side of the cathedral
+	CityRoofs.quarter(b, Rect2(-440.0, r.position.y - 700.0, 2160.0, 692.0), 67)
 	b.rect(r, SEU_STONE)
 	var y := r.position.y
 	var row := 0

@@ -27,7 +27,7 @@ extends RefCounted
 # space (systems/aeroport_cabin.gd). The picture is systems/aeroport_art.gd.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bench", "draw_bin", "draw_bollard", "draw_column", "draw_conveyor", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_gate", "draw_live", "draw_overhead", "draw_park_prop", "draw_scenery", "is_lamp", "on_bark", "stands", "surface", "tick"]
+const HOOKS := ["covers", "draw_cover", "draw_bench", "draw_bin", "draw_bollard", "draw_column", "draw_conveyor", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_gate", "draw_live", "draw_overhead", "draw_park_prop", "draw_scenery", "is_lamp", "on_bark", "stands", "surface", "tick"]
 
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -515,6 +515,14 @@ static func _draw_gate_rush_live(m: Node2D, b: ShapeBatch, vt: float, vb: float)
 		var px: float = lerpf(390.0, 870.0, p)
 		var py: float = GATE_RUSH_Y + float((k % 2) * 2 - 1) * 16.0 + sin(t * 15.0 + float(k)) * 1.5
 		AeroportArt.runner(b, Vector2(px, py), 0.0, k, t)
+
+
+static func covers(_m: Node2D) -> Array:
+	return range(AeroportArt.BOARD_YS.size()).map(func(i: int) -> Rect2: return AeroportArt.board_rect(i))
+
+
+static func draw_cover(m: Node2D, b: ShapeBatch, i: int) -> void:
+	AeroportArt.draw_board(m, b, i)
 
 
 static func draw_overhead(m: Node2D, c: CanvasItem) -> void:

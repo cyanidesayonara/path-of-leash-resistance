@@ -13,6 +13,9 @@ const WORD := "LEASH"
 const Kit := preload("res://hud/ui_kit.gd")
 # a letter on the ground: the coin's radius and the letter's size on it
 const LETTER_R := 15.0
+const APART := 38.0            # between any two things to be found, and litter
+const POST_R := 13.0           # a lamp post's foot, as drawn
+const COLUMN_R := 27.0         # a hall's column, as drawn (Mosaic.draw_column)
 const LETTER_PX := 20
 
 const CLOCK_TARGETS := {
@@ -172,18 +175,45 @@ static func _is_clear(m: Node2D, cand: Vector2) -> bool:
 	for r: Rect2 in m.solid_rects:
 		if r.grow(16.0).has_point(cand):
 			return false
+	# nor under a post: a letter lay half beneath a lamp's foot, and at Park
+	# Güell's hall half beneath a column, which is twice as wide
+	var post := POST_R
+	if m.walk_mod != null and m.walk_mod.has_method("draw_column"):
+		post = COLUMN_R
 	for p: Vector2 in m.poles:
-		if cand.distance_to(p) < 22.0:
+		if cand.distance_to(p) < post + LETTER_R:
 			return false
 	# nor under a crown: a letter showed half its face from under a plane tree
 	for i in range(m.deco_pole_count):
 		var kind: int = m.pole_tree(i)
 		if kind != m.TREE_NONE and cand.distance_to(m.poles[i]) < m._crown_r(kind, i) + LETTER_R:
 			return false
+	# nor under what the walk lays over the way: Festa de Gràcia's E was behind
+	# a paper garland
+	if m.under_cover(cand, LETTER_R):
+		return false
 	for w: Rect2 in m.water:
 		if m.water_has_point(w, cand):
 			return false
+	# nor on anything else to be found: Vic's ham lay under its prize
+	return _apart(m, cand)
+
+
+# clear of the prize, the ham, the parcel and where it goes
+static func _apart(m: Node2D, at: Vector2) -> bool:
+	for p: Vector2 in [m.prize_pos, m.jamon_pos, m.carry_pickup, m.carry_drop]:
+		if p.x < INF and at.distance_to(p) < APART:
+			return false
 	return true
+
+
+# Whether litter may lie here: not over a letter, the ham or a prize, which it
+# is drawn on top of. A bin bag hid the E on La Rambla in the rain.
+static func litter_clear(m: Node2D, at: Vector2) -> bool:
+	for l: Dictionary in m.word_letters:
+		if at.distance_to(l.pos) < APART:
+			return false
+	return _apart(m, at)
 
 
 # nor on anybody: PortAventura's E was the balloon seller's face
@@ -239,6 +269,7 @@ static func setup_walk(m: Node2D) -> void:
 	m.spell_word = WORD
 	m.clock_target = clock_target_for(m.lvl)
 	m.jamon_found = false
+	m.jamon_pos = Vector2(INF, INF)
 	m.word_letters_collected = 0
 	m.word_letters.clear()
 

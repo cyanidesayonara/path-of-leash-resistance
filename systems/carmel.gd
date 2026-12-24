@@ -22,7 +22,7 @@ extends RefCounted
 # - Live event: El Guitarrista del Carmel (systems/guitarrista.gd) playing sunset rumba.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["edge_lamp", "draw_bin", "draw_bollard", "draw_column", "draw_conveyor", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "on_bark", "surface", "takes_prints", "tick", "laid_in_yard"]
+const HOOKS := ["covers", "draw_cover", "edge_lamp", "draw_bin", "draw_bollard", "draw_column", "draw_conveyor", "draw_cross_section", "draw_edge_layer", "draw_fountain", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "on_bark", "surface", "takes_prints", "tick", "laid_in_yard"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -126,6 +126,7 @@ const FENCE_STEP := 160.0
 const FENCE_IN := 6.0
 
 # Aleppo pines along the mountain edges
+const PINE_R := 41.0
 const PINES: Array[Vector2] = [
 	Vector2(424.0, -620.0), Vector2(850.0, -1180.0),
 	Vector2(426.0, -1640.0), Vector2(862.0, -2150.0),
@@ -971,15 +972,17 @@ static func _draw_picnic_prize(wc: ShapeBatch, p: Vector2) -> void:
 	wc.circle(p + Vector2(11.0, 5.0), 3.2, Color(0.92, 0.72, 0.28))
 
 
-static func _draw_overhead_into(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
-	# Aleppo pine umbrella canopies along the switchback margins
-	for i in range(PINES.size()):
-		var p: Vector2 = PINES[i]
-		if p.y < vt - 60.0 or p.y > vb + 60.0:
-			continue
-		var r := 38.0
-		Woods.crown(b, Woods.K.ALEPPO, p, r * 1.08, i)
+# The Aleppo pines along the switchback margins, which fade over whoever is
+# under them (world/canopylayer.gd)
+static func covers(_m: Node2D) -> Array:
+	return PINES.map(func(p: Vector2) -> Vector3: return Vector3(p.x, p.y, PINE_R))
 
+
+static func draw_cover(_m: Node2D, b: ShapeBatch, i: int) -> void:
+	Woods.crown(b, Woods.K.ALEPPO, PINES[i], PINE_R, i)
+
+
+static func _draw_overhead_into(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 	# Warm festival string lights over the sunset mirador summit
 	var my := MIRADOR_Y
 	if my >= vt - 80.0 and my <= vb + 80.0:

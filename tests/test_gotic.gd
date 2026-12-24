@@ -35,8 +35,10 @@ func _run() -> void:
 	_check(absf((west.x + west.y) - (east.x + east.y)) > 300.0, "the alley jinks from one side to the other")
 	var pl: Vector2 = m.walk_edges(LevelBuild.GOTIC_PLACA.y)
 	_check(pl.y - pl.x > (west.y - west.x) + 150.0, "and opens out into the plaça")
-	var over: Array = m.get_children().filter(func(c: Node) -> bool: return c.get_script() == load("res://world/overheadlayer.gd"))
-	_check(over.size() == 1 and (over[0] as Node2D).z_index > m.dog.z_index, "the bridge is drawn above the dog")
+	var over: Array = m.get_children().filter(func(c: Node) -> bool: return c.get_script() == load("res://world/canopylayer.gd"))
+	m.overhead_pieces()
+	var covers: Array = m._over_all.filter(func(t: Dictionary) -> bool: return int(t["over"]) == m.Over.COVER)
+	_check(over.size() == 1 and (over[0] as Node2D).z_index > m.dog.z_index and covers.size() == 1, "the bridge is drawn above the dog")
 	# the fountain: solid, walked round by the owner, drunk from at the rim
 	var dog: CharacterBody2D = m.dog
 	dog.collision_mask = 1

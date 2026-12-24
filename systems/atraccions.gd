@@ -21,7 +21,7 @@ const Things := preload("res://entities/things.gd")
 # side, or plant there, for a dodge; caught, they soak.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain",
+const HOOKS := ["covers", "draw_cover", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_fountain",
 	"draw_freedom_ground", "draw_live", "draw_overhead", "draw_snack", "idle_status", "is_lamp",
 	"name_place", "night_fronts", "night_lights", "on_bark", "stands", "surface", "tick", "tree_kind"]
 
@@ -2806,6 +2806,37 @@ static func _arch_letters() -> Array:
 	return _arch_cache
 
 
+# The entrance arch and every crown the park draws for itself: they fade over
+# whoever is under them (world/canopylayer.gd)
+const COVERS_MOVE := true      # the arch's bulbs chase after dark
+
+static func covers(_m: Node2D) -> Array:
+	var out: Array = [Rect2(PATH_L - 2.0, ARCH.y - 82.0, PATH_R - PATH_L + 4.0, 106.0)]
+	for p: Vector2 in PALMS:
+		out.append(Vector3(p.x, p.y - 14.0, 40.0))
+	for p: Vector2 in JUNGLE_TREES:
+		out.append(Vector3(p.x, p.y - 12.0, 44.0))
+	for p: Vector2 in SHADE_TREES:
+		out.append(Vector3(p.x, p.y, 62.0))
+	return out
+
+
+static func draw_cover(m: Node2D, b: ShapeBatch, i: int) -> void:
+	if i == 0:
+		_lintel(m, b, float(AnimClock.msec()))
+		return
+	var k := i - 1
+	if k < PALMS.size():
+		_palm_crown(b, PALMS[k] + Vector2(0.0, -14.0), 40.0, float(k))
+		return
+	k -= PALMS.size()
+	if k < JUNGLE_TREES.size():
+		_jungle_crown(b, JUNGLE_TREES[k] + Vector2(0.0, -12.0), 44.0, float(k))
+		return
+	k -= JUNGLE_TREES.size()
+	_shade_crown(b, SHADE_TREES[k], float(k))
+
+
 static func draw_overhead(m: Node2D, ci: Object) -> void:
 	if m.lvl != "atraccions":
 		return
@@ -2815,21 +2846,10 @@ static func draw_overhead(m: Node2D, ci: Object) -> void:
 	var cy: float = m.cam.position.y if m.get("cam") != null else 0.0
 	var vt := cy - 700.0
 	var vb := cy + 700.0
-	for i in range(PALMS.size()):
-		if PALMS[i].y > vt and PALMS[i].y < vb:
-			_palm_crown(b, PALMS[i] + Vector2(0.0, -14.0), 40.0, float(i))
-	for i in range(JUNGLE_TREES.size()):
-		if JUNGLE_TREES[i].y > vt and JUNGLE_TREES[i].y < vb:
-			_jungle_crown(b, JUNGLE_TREES[i] + Vector2(0.0, -12.0), 44.0, float(i))
-	for i in range(SHADE_TREES.size()):
-		if SHADE_TREES[i].y > vt - 100.0 and SHADE_TREES[i].y < vb + 100.0:
-			_shade_crown(b, SHADE_TREES[i], float(i))
 	if vb > CANYON_Y1 - 200.0 and vt < CANYON_Y0 + 400.0:
 		_draw_mine_train(b, t_ms)
 	if vb > LOOP_Y1 - 200.0 and vt < LOOP_Y0 + 200.0:
 		_draw_coaster(b, t_ms)
-	if ARCH.y > vt - 200.0 and ARCH.y < vb + 200.0:
-		_lintel(m, b, t_ms)
 	_festoons(m, b, vt, vb, t_ms)
 	b.flush(ci)
 

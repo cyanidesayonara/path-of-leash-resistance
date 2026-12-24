@@ -33,6 +33,7 @@ const NONE := {
 	"k_sat": 1.0, "k_con": 1.0, "k_exp": 1.0, "add_vig": 0.0, "add_lift": 0.0,
 	"k_tint": Vector3.ONE, "k_cool": Vector3.ONE, "k_warm": Vector3.ONE, "wet": 0.0, "bloom": 0.0,
 	"sun": Vector3.ZERO, "shade": Vector3.ZERO, "sun_dir": Vector2.ZERO, "mist": 0.0, "haze": Vector3.ZERO,
+	"dark": 0.0,   # how much of the light this sky has taken already, 0 to 1
 }
 # overcast: colour drains, the ground darkens and shines, the light goes grey-blue
 const GRADE_RAIN := {
@@ -85,6 +86,10 @@ const GRADE_DUSK := {
 # over the kind's at the sky's strength.
 const FOG := Color(0.93, 0.94, 0.96)
 const STORM := Color(0.86, 0.88, 0.94)
+# After dark there is no sun left for a cloud to hide, so rain and storm take
+# only this much of what they take by day: all of it, a black dog and her leash
+# were lost against the paving.
+const CLOUD_AT_NIGHT := 0.5
 # The blue hour: the sun gone, the sky still lit, deeper and bluer than dusk
 # and brighter than night, the lamps already on. Morning: a low, clean sun
 # from the east side of the screen, warm but not gold, the mist burned off.
@@ -181,12 +186,13 @@ static func tint(lvl: String, weather: String, hour: Variant) -> Color:
 		"dusk": c = DUSK
 	var sk := _sky(weather)
 	var k := _kind_k(sk)
+	var left := CLOUD_AT_NIGHT if _dark(lvl, hour) else 1.0
 	match String(sk.kind):
-		"rain": c = c * Color.WHITE.lerp(RAIN, k)
+		"rain": c = c * Color.WHITE.lerp(RAIN, k * left)
 		"wind": c = c * Color.WHITE.lerp(WIND, k)
 		"snow": c = c * SNOW
 	if weather == "storm":
-		c = c * STORM
+		c = c * Color.WHITE.lerp(STORM, left)
 	if float(sk.fog) > 0.0:
 		c = c * Color.WHITE.lerp(FOG, float(sk.fog))
 	var dust := float(sk.get("dust", 0.0))
@@ -216,7 +222,7 @@ static func grade_mod(lvl: String, weather: String, hour: Variant) -> Dictionary
 		"wind": out = _stack(out, _scaled(GRADE_WIND, k))
 		"snow": out = _stack(out, GRADE_SNOW)
 	if weather == "storm":
-		out = _stack(out, GRADE_STORM)
+		out = _stack(out, _scaled(GRADE_STORM, CLOUD_AT_NIGHT if _dark(lvl, hour) else 1.0))
 	var fog := float(sk.fog)
 	if fog > 0.0:
 		out = _stack(out, _scaled(GRADE_FOG, fog))
@@ -235,6 +241,8 @@ static func grade_mod(lvl: String, weather: String, hour: Variant) -> Dictionary
 		var keep := lerpf(1.0, 0.3, cloud)
 		out["sun"] = (out["sun"] as Vector3) * keep
 		out["shade"] = (out["shade"] as Vector3) * keep
+	var left := tint(lvl, weather, hour).get_luminance() * float(out["k_exp"])
+	out["dark"] = clampf((1.0 - left) / DARK_AT, 0.0, 1.0)
 	return out
 
 
@@ -249,15 +257,41 @@ static func _stack(a: Dictionary, b: Dictionary) -> Dictionary:
 			o[k] = (av as Vector3) + (bv as Vector3)
 		elif k == "sun_dir":
 			o[k] = bv if (bv as Vector2) != Vector2.ZERO else av
-		elif k == "wet" or k == "mist" or k == "bloom":
+		elif k == "wet" or k == "mist" or k == "bloom" or k == "dark":
 			o[k] = maxf(float(av), float(bv))
 		else:
 			o[k] = av * bv
 	return o
 
 
+# A sky that has taken this much of the light counts as dark; there a mood
+# takes only this share of what it would in daylight. Fright dims the street
+# and closes it in, and on a night or a storm it did so twice: the lamps, the
+# letters and your human went black, for as long as the chase lasted.
+const DARK_AT := 0.5
+const IN_THE_DARK := 0.35
+# what a mood that dims nothing has (mood.gd's M.HAPPY)
+const PLAIN := {"con": 1.05, "vig": 0.26, "tight": 1.6, "exp": 1.0, "lift": 0.055}
+
+
+static func eased(g: Dictionary, dark: float) -> Dictionary:
+	if dark <= 0.0:
+		return g
+	var o := g.duplicate()
+	var keep := lerpf(1.0, IN_THE_DARK, dark)
+	for k: String in PLAIN:
+		var plain := float(PLAIN[k])
+		var was := float(g[k])
+		# only what darkens: less exposure or lift, more vignette or contrast
+		var darkens := was < plain if k == "exp" or k == "lift" else was > plain
+		if darkens:
+			o[k] = lerpf(plain, was, keep)
+	return o
+
+
 # the mood's grade (mood.gd's keys) with the sky's changes laid over it
-static func compose(g: Dictionary, s: Dictionary) -> Dictionary:
+static func compose(mood_g: Dictionary, s: Dictionary) -> Dictionary:
+	var g := eased(mood_g, float(s.get("dark", 0.0)))
 	return {
 		"sat": float(g["sat"]) * float(s["k_sat"]),
 		"con": float(g["con"]) * float(s["k_con"]),

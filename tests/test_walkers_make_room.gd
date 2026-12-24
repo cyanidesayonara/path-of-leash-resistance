@@ -40,11 +40,35 @@ func _clear_pairs(m: Node2D) -> void:
 	m.pair_spawn_t = 1000.0
 
 
+# La Rambla's crowd keeps to the promenade: they walked through the gate and
+# across the dog park, and stood in a row against its back fence
+func _tourists_turn_back() -> void:
+	var m := await _open("street")
+	m.human.global_position = m.gate_bench
+	m.dog.global_position = m.gate_bench + Vector2(60.0, -40.0)
+	m._enter_freedom()
+	var out: Array[Node2D] = []
+	for i in range(6):
+		var t: Node2D = m._spawn_tourist(Vector2(m.walk_cx - 150.0 + 60.0 * float(i), m.GATE_Y + 160.0), -1.0)
+		t.speed = 58.0
+		out.append(t)
+	var over := 0
+	for k in range(900):
+		await physics_frame
+		for t: Node2D in out:
+			if is_instance_valid(t) and t.global_position.y < float(m.GATE_Y):
+				over += 1
+	_check(over == 0, "no tourist walks into the dog park (%d frames past the gate)" % over)
+	m.queue_free()
+	await process_frame
+
+
 func _run() -> void:
 	var game: Node = root.get_node("Game")
 	game.persist = false
 	game.quick_start = true
 	root.get_node("Sfx").muted = true
+	await _tourists_turn_back()
 	for lv: String in ["girona", "eixample"]:
 		var m := await _open(lv)
 		_clear_pairs(m)
@@ -77,12 +101,15 @@ func _run() -> void:
 		var c: Node2D = m._make_pair(m.human.global_position + Vector2(3.0, -120.0), Vector2.DOWN)
 		_check(c != null, "%s: a pair to meet your human" % lv)
 		var near := INF
+		var dog_near := INF
 		for f in range(240):
 			if c == null or not is_instance_valid(c):
 				break
 			await physics_frame
 			near = minf(near, c.npc_owner.global_position.distance_to(m.human.global_position))
+			dog_near = minf(dog_near, c.npc_dog.global_position.distance_to(m.human.global_position))
 		_check(near >= CLEAR, "%s: nobody walks through your human (%.0f px)" % [lv, near])
+		_check(dog_near >= CLEAR, "%s: nor does their dog (%.0f px)" % [lv, dog_near])
 		m.free()
 		await process_frame
 	for lv: String in ["eixample", "diagonal", "trail", "street", "atraccions"]:
@@ -96,6 +123,29 @@ func _run() -> void:
 						"%s: %s is out from under the trees" % [lv, l.letter])
 		m.free()
 		await process_frame
+	# a tourist gives way as well, walking or stopped for a photograph
+	var rambla := await _open("barri")
+	for t: Node in get_nodes_in_group("tourists"):
+		t.free()
+	rambla.human.global_position.y = -900.0
+	rambla.dog.global_position.y = -960.0
+	rambla.cam.global_position.y = -900.0
+	for photo: float in [0.0, 60.0]:
+		var at: Vector2 = rambla.human.global_position
+		var t: Node2D = rambla._spawn_tourist(at + Vector2(3.0, -110.0), 1.0)
+		t.photo_t = photo
+		var least := INF
+		for f in range(240):
+			await physics_frame
+			if not is_instance_valid(t):
+				break
+			least = minf(least, t.global_position.distance_to(rambla.human.global_position))
+		_check(least >= CLEAR and least < 200.0, "a tourist %s lets your human by (%.0f px)" % [
+			"taking a photo" if photo > 0.0 else "walking", least])
+		if is_instance_valid(t):
+			t.free()
+	rambla.free()
+	await process_frame
 	# lunch on the grass has people round it, and cannot be stood in
 	var park := await _open("park")
 	var lunches := 0

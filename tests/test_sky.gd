@@ -70,6 +70,24 @@ func _run() -> void:
 	_check((gday["sun"] as Vector3) == Vector3.ZERO and float(gday["mist"]) == 0.0, "a day has no low sun and no mist")
 	_check(SkyLook.tint("park", "snow", false).b > 1.0, "snow light runs cold")
 
+	# fright dims the street, and a dark sky had dimmed it already: the two
+	# together left El Besòs black for the whole of its flood
+	var fright: Dictionary = load("res://systems/mood.gd").GRADE[1]
+	var noon: Dictionary = SkyLook.compose(fright, SkyLook.grade_mod("barri", "clear", "day"))
+	_check(is_equal_approx(float(noon["exp"]), float(fright["exp"])) and is_equal_approx(float(noon["vig"]), float(fright["vig"])),
+		"by day fright is as dark as it was drawn")
+	for sk: String in ["clear", "rain", "storm", "fog"]:
+		for hr: String in ["day", "dusk", "evening", "night"]:
+			var sm: Dictionary = SkyLook.grade_mod("besos", sk, hr)
+			var calm: Dictionary = SkyLook.compose(happy, sm)
+			var scared: Dictionary = SkyLook.compose(fright, sm)
+			var lum := SkyLook.tint("besos", sk, hr).get_luminance()
+			_check(is_equal_approx(float(calm["exp"]), float(sm["k_exp"])), "%s %s: a calm dog's picture is untouched" % [sk, hr])
+			_check(float(scared["exp"]) < float(calm["exp"]) and float(scared["vig"]) > float(calm["vig"]),
+				"%s %s: fright still dims it and closes it in" % [sk, hr])
+			_check(float(scared["exp"]) * lum >= minf(0.5, float(calm["exp"]) * lum * 0.8),
+				"%s %s: and never to black (%.2f of the light)" % [sk, hr, float(scared["exp"]) * lum])
+
 	print("\n%d checks, %d failures" % [checks, failures.size()])
 	if failures.is_empty():
 		print("test_sky: OK")
