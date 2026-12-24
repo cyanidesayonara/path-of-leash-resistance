@@ -2282,9 +2282,10 @@ static func build_level_data(m: Node2D) -> void:
 			# someone's bocadillo, dropped in its foil
 			keb_list = [Vector2(620, -1900), Vector2(700, -4200)]
 		"oldtown":
-			# flowerpots at the doors: geraniums in terracotta
+			# flowerpots at the doors: geraniums in terracotta. None by El Somni's
+			# (y -2150): one stood in its doorway, hidden under the carpet
 			hyd_list = [gotic_wall(m, -600.0, false, 16.0), gotic_wall(m, -1550.0, true, 16.0),
-				gotic_wall(m, -2150.0, false, 16.0), gotic_wall(m, -3550.0, true, 16.0),
+				gotic_wall(m, -2010.0, false, 16.0), gotic_wall(m, -3550.0, true, 16.0),
 				gotic_wall(m, -4450.0, false, 16.0)]
 			keb_list = [gotic_wall(m, -1250.0, true, 70.0), gotic_wall(m, -3900.0, false, 70.0)]
 		"scrap":

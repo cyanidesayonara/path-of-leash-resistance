@@ -42,3 +42,10 @@
 - The tourists on La Rambla and El Mosaic turn round at the gate. They walked
   on through the dog park and stood in a row against its back fence.
 - Plaça de la Seu has the old town's roofs beside the cathedral.
+- A flowerpot stood in El Somni's doorway, hidden under the carpet, for her to
+  snag on. It has moved down the wall.
+- The galleries' banners and pavement boards are wide enough for their words
+  ("ENTRADA LLIURE" was cut off after "ENTRA"), whoever greets her at the door
+  is a person and not a few squares, and the velvet rope runs beside the
+  carpet, not across it.
+- A dare-giver out in the street is no longer heard inside a gallery.

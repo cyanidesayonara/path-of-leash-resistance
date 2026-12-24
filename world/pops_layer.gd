@@ -262,22 +262,10 @@ func _draw() -> void:
 # already placed moves up above it.
 func _draw_speech() -> Array[Rect2]:
 	var placed: Array[Rect2] = []
-	var items: Array[Dictionary] = []
-	for h: Dictionary in _held.values():
-		var d: Dictionary = h.d
-		items.append({"tip": d.tip, "text": h.text, "split": String(d.get("split", "")),
-			"paper": d.get("paper", Bubble.PAPER), "t": float(h.t), "a": 1.0})
-	for p: Dictionary in pops:
-		if int(p.kind) != Kind.SAY:
-			continue
-		var life: float = LIFE[Kind.SAY]
-		items.append({"tip": p.pos, "text": String(p.text), "split": "", "paper": Bubble.PAPER, "by": p.has("by"),
-			"t": float(p.t), "a": clampf((life - float(p.t)) / (life * 0.35), 0.0, 1.0)})
+	var vis := get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()
+	var items := _heard(vis)
 	if items.is_empty():
 		return placed
-	var vis := get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()
-	# a line whose speaker has left the screen goes with them, not to its edge
-	items = items.filter(func(it: Dictionary) -> bool: return not it.get("by", false) or vis.has_point(it.tip))
 	var cards := _hud_cards()
 	var banner := _banner_rect()
 	for it: Dictionary in items:
@@ -320,6 +308,28 @@ func _draw_speech() -> Array[Rect2]:
 	return placed
 
 
+# What is being said within earshot of the screen (`vis`), held lines first.
+func _heard(vis: Rect2) -> Array[Dictionary]:
+	var items: Array[Dictionary] = []
+	for h: Dictionary in _held.values():
+		var d: Dictionary = h.d
+		items.append({"tip": d.tip, "text": h.text, "split": String(d.get("split", "")),
+			"paper": d.get("paper", Bubble.PAPER), "t": float(h.t), "a": 1.0})
+	for p: Dictionary in pops:
+		if int(p.kind) != Kind.SAY:
+			continue
+		var life: float = LIFE[Kind.SAY]
+		items.append({"tip": p.pos, "text": String(p.text), "split": "", "paper": Bubble.PAPER, "by": p.has("by"),
+			"t": float(p.t), "a": clampf((life - float(p.t)) / (life * 0.35), 0.0, 1.0)})
+	# somebody nowhere near (a dare-giver out in the street, while she is in a
+	# gallery) is not heard at all: held at the screen's side, their line hung
+	# on the gallery's wall. And a passing line whose speaker has left the
+	# screen goes with them, not to its edge.
+	var earshot := vis.grow(EARSHOT)
+	return items.filter(func(it: Dictionary) -> bool:
+		return vis.has_point(it.tip) if it.get("by", false) else earshot.has_point(it.tip))
+
+
 # A chip or a sound that would print over a bubble goes up above it, and stays
 # there (its place moves, so it does not fall back as the bubble goes).
 static func _clear_of_speech(p: Dictionary, said: Array[Rect2]) -> void:
@@ -352,6 +362,7 @@ static func _rect_of(p: Dictionary) -> Rect2:
 # layer's (world) coordinates. Both live on the HUD layer, which draws over
 # the world unscaled by the camera.
 # A bubble stands this far off a HUD card or the banner, never touching it.
+const EARSHOT := 500.0         # a speaker this far past the screen is not heard
 const CARD_GAP := 12.0
 
 
