@@ -1,0 +1,2 @@
+# a statue boss is over what lies on the ground, and nobody stands on him (24 December)
+--headless --path . --script res://tests/test_boss_layer.gd

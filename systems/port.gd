@@ -8,7 +8,7 @@ extends RefCounted
 # and moored fishing boats rocking gently in the Mediterranean harbor basin.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["edge_lamp", "cam_lean", "draw_bollard", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "hush_banner", "idle_status", "on_bark", "surface", "tick", "urgent_status"]
+const HOOKS := ["edge_lamp", "cam_lean", "draw_bollard", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "hush_banner", "idle_status", "on_bark", "surface", "tick", "urgent_status", "draw_boss"]
 
 
 const CritterArt := preload("res://entities/critter_art.gd")
@@ -657,6 +657,12 @@ static func draw_overhead(m: Node2D, ci: CanvasItem) -> void:
 		if m != null and absf(p.y - m.cam.position.y) < 560.0:
 			m._palm_crown(c, p)
 	c.flush(ci)
+
+
+# The lions themselves, on the bosses' own layer (world/boss_layer.gd)
+static func draw_boss(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
+	if m.lleons != null:
+		m.lleons.draw_body(b, vt, vb)
 
 
 static func draw_live(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:

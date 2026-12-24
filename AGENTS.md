@@ -228,7 +228,9 @@ explain every changed snapshot line; this does not relax the refactor rule.
   gets onto a roof, out of the world, or cannot reach what she is sent to.
   `tools/clip_audit.gd` and
   `tools/walk_bot.gd --clip` report who is inside what. Test:
-  `tests/test_solids.gd`.
+  `tests/test_solids.gd`. The rope keeps to the street as well: how far it may
+  lie to each side is read off the walls (`LevelBuild.rope_walls`), eased back
+  a little each pass, never off a post. Test: `tests/test_leash_walls.gd`.
 - **Scenery is drawn once** (`world/still_pages.gd`): the edge, ground and
   verge layers are cut into pages down the walk, each drawn once and kept; the
   world's sections are recorded whole and a long recording is frozen into a
@@ -322,11 +324,18 @@ explain every changed snapshot line; this does not relax the refactor rule.
   _apply_leash, leash.tick explicitly. Do not move entity logic into
   _physics_process on the entities themselves (except bikes, which are
   self-managing and order-independent).
+- **Bosses are drawn on their own layer** (`world/boss_layer.gd`, z 3): over
+  the litter, the verge and the lamplight on the ground, under the leash and
+  everyone who walks. A boss walk answers `draw_boss(m, b, vt, vb)`; never
+  draw one from the walk's own ground or verge hooks. Test:
+  `tests/test_boss_layer.gd`.
 - **The street after dark** (`world/night_fronts.gd`): every doorway on a
   built-up walk is one kind of front by a hash of its module (dark, a door
   ajar, a shopfront, a bar, a television), and the lit ones spill a soft fan
   of light across the paving with a lit window on the roof behind, drawn by
-  `world/light_layer.gd` in its one batch and scaled by `Game.lamp_glow()`.
+  `world/light_layer.gd` and scaled by `Game.lamp_glow()`. That layer is two:
+  the light on the paving under everyone, and a faint wash of it with the
+  lanterns over them (all of it over them made ghosts of a black dog).
   A walk that draws its own edges lists its fronts in a `night_fronts(m)`
   hook (`NightFronts.along_edges`). Never the RNG. Test:
   `tests/test_night_fronts.gd`.
@@ -634,7 +643,7 @@ played as she first passes El Gat's plinth): `--script res://tools/intro_render.
 The lost walk's film (`intro/film_loss.gd`, one script for every cause, set
 by `FilmLoss.for_cause`) plays from `main._death` before the loss card, under
 the same rules (`Losses.film_plays`); render one as `loss_phone`,
-`loss_manhole`, `loss_cellar`, `loss_dog_hole`, `loss_edge` or `loss_chase`.
+`loss_manhole`, `loss_cellar`, `loss_trench`, `loss_dog_hole`, `loss_edge` or `loss_chase`.
 Two more arguments pick the dog (`millie`, `pipa`, `mochi`, `bruna`, `tito`, `perla`, `duna`)
 and your human (`him`, `her`, or a number for a NEW LOOK), so a film can be
 checked with every pair: `-- vet OUTDIR 10 480 tito 7`.

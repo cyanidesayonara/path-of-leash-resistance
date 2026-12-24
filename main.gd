@@ -3727,6 +3727,13 @@ func draw_overhead_onto(c: CanvasItem) -> void:
 		return
 
 
+# the boss layer's picture (world/boss_layer.gd): a statue boss himself
+func draw_boss_onto(b: ShapeBatch) -> void:
+	var vt := view_lo(440.0)
+	var vb := view_hi(440.0)
+	walk_mod.draw_boss(self, b, vt, vb)
+
+
 # what stands on this walk and stops her, beyond its poles, props and buildings:
 # Rect2s, and Vector3(x, y, radius) for a round thing
 func walk_stands() -> Array:
@@ -7525,21 +7532,23 @@ func _part_bodies() -> void:
 # she ran straight through them all the same. The same soft push: hers alone
 # for an event's people, because your human walking into them is the event. Well inside a boop's reach.
 const PERSON_REACH := 20.0
+const STANDER_REACH := 28.0      # your human and someone standing there
 
 func _part_from_people() -> void:
 	if detour_active:
 		return
-	# and your human eases past whoever simply stands about on the walk
-	if walk_mod != null and walk_mod.has_method("people_about") and not human.is_whirling():
-		for p: Vector2 in walk_mod.people_about(self):
+	# and your human eases past whoever simply stands about on the walk: they
+	# stood on top of whoever had a dare for her
+	if not human.is_whirling():
+		for p: Vector2 in standing_people():
 			var gap: Vector2 = human.global_position - p
 			var dist := gap.length()
-			if dist < PERSON_REACH and dist > 0.01:
+			if dist < STANDER_REACH and dist > 0.01:
 				var n := gap / dist
 				var side := n.orthogonal()
 				if side.dot(human.walk_intent) < 0.0:
 					side = -side
-				_nudge(human, (n + side) * (PERSON_REACH - dist) * BODY_PART_RATE)
+				_nudge(human, (n + side) * (STANDER_REACH - dist) * BODY_PART_RATE)
 	if dog.planted:
 		return
 	var at: Vector2 = dog.global_position
@@ -7549,6 +7558,17 @@ func _part_from_people() -> void:
 		if dist < PERSON_REACH:
 			var n := gap / dist if dist > 0.01 else Vector2.DOWN
 			_nudge(dog, n * (PERSON_REACH - dist) * BODY_PART_RATE)
+
+
+# whoever keeps to one spot on the walk: the dare-givers, and those a walk
+# module says stand about
+func standing_people() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for g: Node in get_tree().get_nodes_in_group("challengers"):
+		out.append((g as Node2D).global_position)
+	if walk_mod != null and walk_mod.has_method("people_about"):
+		out.append_array(walk_mod.people_about(self))
+	return out
 
 
 # where this walk's event people are, while they are there to be seen
@@ -8827,6 +8847,7 @@ func _leash_tug(delta: float) -> void:
 		return
 	if shore_poles != Vector2i.ZERO:
 		Parc.tick_shore(self)
+	leash.walls_off = detour_active
 	leash.tick(delta)
 	# The whirl manages its own release (aimed at the dog); no early exit, or
 	# the launch direction would be random. `whirling` means the owner's
@@ -9552,6 +9573,9 @@ func _make_pair(start: Vector2, direction: Vector2, activate := true) -> Node2D:
 	pair.leash.roaming = rope_roaming
 	pair.leash.furniture_poles = _furniture_wrap_poles()
 	pair.leash.rope_rects = rope_rects
+	pair.leash.wall_top = leash.wall_top
+	pair.leash.wall_lo = leash.wall_lo
+	pair.leash.wall_hi = leash.wall_hi
 	if not pair.configure_route(
 		start.x,
 		walk_cx - walk_half + 30.0,
@@ -11421,10 +11445,13 @@ func _hazards(delta: float) -> void:
 			continue
 		if c.has_point(human.global_position) and not human.is_fallen():
 			if lvl == "site" or not _trip_in_hole(c.get_center(), maxf(c.size.x, c.size.y) * 0.5 + 24.0):
-				_death(I18n.t("death_human_cellar"), "cellar")
+				if lvl == "site":
+					_death(I18n.t("death_human_trench"), "trench")
+				else:
+					_death(I18n.t("death_human_cellar"), "cellar")
 			return
 		if c.grow(6.0).has_point(dog.global_position):
-			_start_teeter("hole", c.get_center(), I18n.t("death_dog_cellar") % Game.dog_name().to_upper())
+			_start_teeter("hole", c.get_center(), I18n.t("death_dog_trench" if lvl == "site" else "death_dog_cellar") % Game.dog_name().to_upper())
 			return
 
 
@@ -12372,9 +12399,8 @@ func _spawn_challenger() -> void:
 		Vector2(170.0, 100.0), Vector2(-170.0, 100.0),
 	]:
 		var p := base + offset
-		if lvl == "oldtown":
-			var e := walk_edges(p.y)
-			p.x = clampf(p.x, e.x + 22.0, e.y - 22.0)
+		var e := walk_edges(p.y)
+		p.x = clampf(p.x, e.x + 22.0, e.y - 22.0)
 		giver.position = p
 		if _challenger_clear_of_trees(giver.position):
 			break
@@ -12386,6 +12412,13 @@ func _spawn_challenger() -> void:
 
 func _challenger_clear_of_trees(at: Vector2) -> bool:
 	const PERSON_R := 24.0
+	# nor in a lamppost, a bin or a bench: the drummer stood in one of Gràcia's
+	for p: Vector2 in bins + benches:
+		if at.distance_to(p) < PERSON_R + 22.0:
+			return false
+	for i in range(body_pole_count):
+		if at.distance_to(poles[i]) < PERSON_R + POLE_RADIUS:
+			return false
 	for i in range(deco_pole_count):
 		var kind := pole_tree(i)
 		if kind != TREE_NONE and at.distance_to(poles[i]) < _crown_r(kind, i) + PERSON_R:

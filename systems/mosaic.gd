@@ -7,7 +7,7 @@ extends RefCounted
 # off-leash space, the gate queue and the posers at the salamander.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["edge_lamp", "cam_lean", "draw_bollard", "draw_clearing", "draw_column", "draw_live", "draw_path_edges", "draw_threshold", "hush_banner", "idle_status", "keep_out", "on_bark", "stands", "surface", "tick", "tick_crowd", "urgent_status"]
+const HOOKS := ["edge_lamp", "cam_lean", "draw_bollard", "draw_clearing", "draw_column", "draw_live", "draw_path_edges", "draw_threshold", "hush_banner", "idle_status", "keep_out", "on_bark", "stands", "surface", "tick", "tick_crowd", "urgent_status", "draw_boss"]
 
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -161,25 +161,33 @@ static func draw_live(m: Node2D, _wc: ShapeBatch, vt: float, vb: float) -> void:
 		if m.drac.awake_for_draw():
 			m.drac.draw_ground(m._wc, vt, vb)
 			m.drac.draw_warnings(m._wc, t)
-			if m.drac.pos.y > vt - 240.0 and m.drac.pos.y < vb + 240.0:
-				m.drac.draw_drac(m._wc, t)
-			m.drac.draw_spout_jets(m._wc, t)
-			m.drac.draw_rings(m._wc, t)
-			m.drac.draw_health_bar(m._wc)
-		else:
-			# asleep on his stair, or content where the fight left him: the
-			# same salamander the fight draws, so waking him changes nothing
-			# but his eyes
-			var beaten: bool = m.drac.beaten()
-			var at: Vector2 = m.drac.pos if beaten else LevelBuild.MOSAIC_SALAMANDER
-			if at.y > vt - 240.0 and at.y < vb + 240.0:
-				BossDrac.draw_asleep(m._wc, at, m.drac.face_dir if beaten else Vector2.DOWN, t, beaten)
-				if not beaten:
-					# the water from his mouth into the basin
-					var basin: Vector2 = at + Vector2(0.0, LevelBuild.MOSAIC_SALAMANDER_SIZE.y * 0.5 + 16.0)
-					m._wc.line(at + Vector2(0.0, 80.0), basin + Vector2(0.0, -6.0), Color(0.62, 0.78, 0.86, 0.8), 4.0)
-			if m.drac.fountain_t >= 0.0 and m.drac.fountain_t < 8.0:
-				m.drac.draw_rings(m._wc, t)
+
+
+# El Drac himself, on the bosses' own layer (world/boss_layer.gd)
+static func draw_boss(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
+	if m.drac == null:
+		return
+	var t: float = AnimClock.msec() / 1000.0
+	if m.drac.awake_for_draw():
+		if m.drac.pos.y > vt - 240.0 and m.drac.pos.y < vb + 240.0:
+			m.drac.draw_drac(b, t)
+		m.drac.draw_spout_jets(b, t)
+		m.drac.draw_rings(b, t)
+		m.drac.draw_health_bar(b)
+		return
+	# asleep on his stair, or content where the fight left him: the
+	# same salamander the fight draws, so waking him changes nothing
+	# but his eyes
+	var beaten: bool = m.drac.beaten()
+	var at: Vector2 = m.drac.pos if beaten else LevelBuild.MOSAIC_SALAMANDER
+	if at.y > vt - 240.0 and at.y < vb + 240.0:
+		BossDrac.draw_asleep(b, at, m.drac.face_dir if beaten else Vector2.DOWN, t, beaten)
+		if not beaten:
+			# the water from his mouth into the basin
+			var basin: Vector2 = at + Vector2(0.0, LevelBuild.MOSAIC_SALAMANDER_SIZE.y * 0.5 + 16.0)
+			b.line(at + Vector2(0.0, 80.0), basin + Vector2(0.0, -6.0), Color(0.62, 0.78, 0.86, 0.8), 4.0)
+	if m.drac.fountain_t >= 0.0 and m.drac.fountain_t < 8.0:
+		m.drac.draw_rings(b, t)
 
 
 static func _draw_scenery(m: Node2D, vt: float, vb: float) -> void:

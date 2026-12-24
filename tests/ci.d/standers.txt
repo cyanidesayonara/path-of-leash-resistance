@@ -1,0 +1,2 @@
+# your human walks round whoever stands there; the trench has its own card (24 December)
+--headless --path . --script res://tests/test_standers.gd

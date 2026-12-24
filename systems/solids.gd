@@ -23,7 +23,7 @@ static func _refresh(m: Node) -> void:
 		_dirty = true
 		# anywhere under main, not only its own children: a body inside another
 		# node was missed, one on every walk, and people walked through it
-		if not m.get_tree().node_added.is_connected(_on_node):
+		if m.is_inside_tree() and not m.get_tree().node_added.is_connected(_on_node):
 			m.get_tree().node_added.connect(_on_node)
 			m.get_tree().node_removed.connect(_on_node)
 	if not _dirty:

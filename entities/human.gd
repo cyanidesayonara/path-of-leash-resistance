@@ -189,6 +189,9 @@ var tut_hold_x := INF
 var tut_mind := false
 # waiting at a lesson, they hold their ground: dragged further than this past
 # their spot, they walk back to it (main.gd braces them against the pull)
+const HOLD_ROUND := 1.5          # between tries at a way round to where they are held
+const HOLD_NEAR := 60.0          # and how far below the line they start one
+var hold_round_t := 0.0
 const TUT_HOLD_SLACK := 30.0
 var parked := false
 var park_target := Vector2.ZERO
@@ -852,6 +855,8 @@ func tut_holding() -> bool:
 func _walk(delta: float) -> void:
 	# the tutorial's owner waits at a lesson (main.TUT_HOLD_BACK): stood still
 	# on the phone until it is done, shuffling over to the lesson's spot first
+	if _held_off(delta):
+		return
 	if global_position.y <= tut_hold_y and not homeward:
 		var want := Vector2.ZERO
 		if tut_hold_x < INF and absf(global_position.x - tut_hold_x) > 6.0:
@@ -1059,9 +1064,31 @@ func _walk(delta: float) -> void:
 	_check_stuck(delta, dir, cx)
 
 
-# The shortest way past what stands in front of them, as points to walk
-# through; empty if there is none they fit. A flood over a small grid, once.
-func way_round() -> PackedVector2Array:
+# On the way over to where a boss's last stand holds them, with something
+# solid between (a palm or the kiosk beside El Gat): the way round it, once
+# every HOLD_ROUND. Stood against it for good, they held the leash short of
+# going round him, and he could not be tied from that side.
+func _held_off(delta: float) -> bool:
+	hold_round_t = maxf(0.0, hold_round_t - delta)
+	if tut_hold_x == INF or homeward or global_position.y > tut_hold_y + HOLD_NEAR:
+		return false
+	if round_way.is_empty() and hold_round_t <= 0.0 and absf(global_position.x - tut_hold_x) > 6.0:
+		var goal := Vector2(tut_hold_x, tut_hold_y)
+		var to := (goal - global_position).normalized()
+		for i in range(get_slide_collision_count()):
+			if get_slide_collision(i).get_normal().dot(to) < -0.4:
+				hold_round_t = HOLD_ROUND
+				go_round(way_round(goal))
+				break
+	if round_way.is_empty():
+		return false
+	_walk_round(delta)
+	return true
+
+
+# The shortest way past what stands in front of them (or to `goal`), as points
+# to walk through; empty if there is none they fit. A flood over a small grid, once.
+func way_round(goal := Vector2.INF) -> PackedVector2Array:
 	var fwd := 1.0 if homeward else -1.0
 	var here := global_position
 	var from := {Vector2i.ZERO: Vector2i.ZERO}
@@ -1070,7 +1097,10 @@ func way_round() -> PackedVector2Array:
 	while at < queue.size():
 		var c := queue[at]
 		at += 1
-		if float(c.y) * ROUND_CELL >= ROUND_PAST:
+		var there := float(c.y) * ROUND_CELL >= ROUND_PAST
+		if goal != Vector2.INF:
+			there = (here + Vector2(float(c.x), float(c.y) * fwd) * ROUND_CELL).distance_to(goal) < ROUND_CELL
+		if there:
 			var out := PackedVector2Array()
 			while c != Vector2i.ZERO:
 				out.append(here + Vector2(float(c.x), float(c.y) * fwd) * ROUND_CELL)

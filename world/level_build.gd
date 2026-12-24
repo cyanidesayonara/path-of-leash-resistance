@@ -188,6 +188,62 @@ static func rope_from_solids(m: Node2D) -> void:
 				add_rope_point(m, r.get_center(), r.size.x * 0.5 + 2.0)
 
 
+# How far out to either side the leash may lie down the walk, read off the
+# walls themselves: the nearest upright piece of a solid line at or past the
+# walk's edge, or the view's own edge where a side street or open ground runs
+# on. The steps between two houses are smoothed, so the rope slides by them.
+const ROPE_WALL_IN := 3.0       # it rests this far inside the wall's line
+
+static func rope_walls(m: Node2D) -> void:
+	var step: float = m.leash.WALL_STEP
+	var top: float = m.GATE_Y
+	var n := int((float(m.START_Y) + 130.0 - top) / step)
+	var lo := PackedFloat32Array()
+	var hi := PackedFloat32Array()
+	lo.resize(n)
+	hi.resize(n)
+	lo.fill(VIEW_L)
+	hi.fill(VIEW_R)
+	for b: Node in m.get_children():
+		if not (b is StaticBody2D) or (b as StaticBody2D).collision_layer & 1 == 0:
+			continue
+		for cs: Node in b.get_children():
+			if not (cs is CollisionShape2D) or cs.disabled or not (cs.shape is SegmentShape2D):
+				continue
+			var xf: Transform2D = (b as Node2D).transform * (cs as Node2D).transform
+			var p: Vector2 = xf * (cs.shape as SegmentShape2D).a
+			var q: Vector2 = xf * (cs.shape as SegmentShape2D).b
+			if p.y > q.y:
+				var t := p
+				p = q
+				q = t
+			if q.y - p.y < step * 0.5:
+				continue
+			for k in range(maxi(0, int(floorf((p.y - top) / step))), mini(n, int(ceilf((q.y - top) / step)) + 1)):
+				var y := clampf(top + (float(k) + 0.5) * step, p.y, q.y)
+				var x := lerpf(p.x, q.x, (y - p.y) / (q.y - p.y))
+				var e: Vector2 = m.walk_edges(y)
+				if x <= e.x + 24.0:
+					lo[k] = maxf(lo[k], x + ROPE_WALL_IN)
+				elif x >= e.y - 24.0:
+					hi[k] = minf(hi[k], x - ROPE_WALL_IN)
+	m.leash.wall_top = top
+	m.leash.wall_lo = _soften(lo)
+	m.leash.wall_hi = _soften(hi)
+
+
+static func _soften(line: PackedFloat32Array) -> PackedFloat32Array:
+	var out := line.duplicate()
+	for k in range(line.size()):
+		var sum := 0.0
+		var c := 0
+		for j in range(maxi(0, k - 2), mini(line.size(), k + 3)):
+			sum += line[j]
+			c += 1
+		out[k] = sum / float(c)
+	return out
+
+
 # A post 40 px in from the side of a walk leaves a gap exactly as wide as your
 # human, and pulled into it they jammed there like a cork, their sidestep with
 # no side to go. A round post that leaves such a gap gives up the couple of
@@ -5363,6 +5419,7 @@ static func build_entities(m: Node2D) -> void:
 	m.leash.hero = true  # the player's rope draws every frame; NPC ropes at 30fps
 	m.leash.furniture_poles = m._furniture_wrap_poles()
 	m.leash.rope_rects = m.rope_rects
+	rope_walls(m)
 
 	m.edge_layer = Node2D.new()
 	m.edge_layer.set_script(load("res://world/edgelayer.gd"))
@@ -5377,12 +5434,20 @@ static func build_entities(m: Node2D) -> void:
 		ov.z_index = 14
 		m.add_child(ov)
 		ov.setup(m)
-	# the lamps' light at night: over everyone on the ground, under the crowns
-	var lights := Node2D.new()
-	lights.set_script(load("res://world/light_layer.gd"))
-	lights.z_index = 12
-	m.add_child(lights)
-	lights.setup(m)
+	if m.walk_mod != null and m.walk_mod.has_method("draw_boss"):
+		var boss_layer := Node2D.new()
+		boss_layer.set_script(load("res://world/boss_layer.gd"))
+		m.add_child(boss_layer)
+		boss_layer.setup(m)
+	# the lamps' light at night: on the ground under everyone, and a wash of it
+	# with the lanterns over them, under the crowns
+	for on_ground: bool in [true, false]:
+		var lights := Node2D.new()
+		lights.set_script(load("res://world/light_layer.gd"))
+		lights.under = on_ground
+		lights.z_index = lights.Z_UNDER if on_ground else lights.Z_OVER
+		m.add_child(lights)
+		lights.setup(m)
 	# tree crowns, above everyone on the ground and under what hangs overhead
 	var canopy := Node2D.new()
 	canopy.set_script(load("res://world/canopylayer.gd"))

@@ -5,7 +5,6 @@ extends SceneTree
 # to a disposable save.
 
 const GameScript := preload("res://autoload/game.gd")
-const ChallengerScript := preload("res://entities/challenger.gd")
 const POPULATED_SAVE := "user://v153_tutorial_populated.cfg"
 const MISSING_SAVE := "user://v153_tutorial_missing.cfg"
 
@@ -186,7 +185,7 @@ func _run() -> void:
 	# and nothing offered before the dare lesson
 	var kids: Array = []
 	for child in main.get_children():
-		if child.get_script() == ChallengerScript:
+		if child.get_script() != null and child.get_script().resource_path == "res://entities/challenger.gd":
 			kids.append(child)
 	var TUT: GDScript = load("res://systems/tutorial.gd")
 	_check(kids.size() == 1 and (kids[0] as Node2D).position.is_equal_approx(TUT.yard_kid(main)),

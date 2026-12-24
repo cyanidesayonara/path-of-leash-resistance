@@ -12,8 +12,8 @@ extends RefCounted
 # spills. A walk that draws its own edges (draw_edge_layer) lists its fronts
 # through a `night_fronts(m)` hook instead, as the same dictionaries.
 #
-# Drawn by world/light_layer.gd in its one batch, over the dog and your human
-# (who are lit as they pass a doorway) and under the tree crowns, scaled by
+# Drawn by world/light_layer.gd's ground layer in its one batch, on the paving
+# under the dog and your human, scaled by
 # Game.lamp_glow(): full at night, fainter at dusk and dawn, nothing by day.
 # Static: the layer only redraws as the camera moves on.
 

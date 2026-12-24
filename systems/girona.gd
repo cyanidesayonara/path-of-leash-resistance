@@ -23,7 +23,7 @@ extends RefCounted
 const OVERHEAD_FOLLOWS_CAMERA := true
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["edge_lamp", "cam_lean", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "hush_banner", "idle_status", "is_lamp", "keep_out", "night_fronts", "night_lights", "on_bark", "surface", "tick", "tree_kind", "urgent_status", "stands", "people_about"]
+const HOOKS := ["edge_lamp", "cam_lean", "draw_bollard", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_snack", "hush_banner", "idle_status", "is_lamp", "keep_out", "night_fronts", "night_lights", "on_bark", "surface", "tick", "tree_kind", "urgent_status", "stands", "people_about", "draw_boss"]
 
 const JunkArt := preload("res://entities/junk_art.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -777,6 +777,12 @@ static func _draw_wet_sheen(_m: Node2D, wc: ShapeBatch, lo: float, hi: float) ->
 
 
 # --- live pass: Onyar water glints, steps cascade, lioness glint, bakery xuixo
+
+# La Lleona herself, on the bosses' own layer (world/boss_layer.gd)
+static func draw_boss(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
+	if m.lleona != null and LLEONA_COL.y > vt - 760.0 and LLEONA_COL.y < vb + 760.0:
+		m.lleona.draw_body(b, vt, vb, float(AnimClock.msec()) * 0.001)
+
 
 static func draw_live(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 	_rec_valid()

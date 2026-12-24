@@ -150,7 +150,11 @@ const SKETCHER_SPOTS: Array[Dictionary] = [
 const TOUR_CROSS_Y := -3410.0
 const TOUR_TRIGGER_Y := -3050.0
 const TOUR_START_X := 295.0
-const TOUR_END_X := 1020.0
+const TOUR_END_X := 1290.0      # the last of them away down the lane
+# the way they come and go: a lane between the side pavilions and a gap in the
+# campus wall on either hand. They came in over a roof and through the wall
+const TOUR_LANE := Vector2(-3450.0, -3370.0)
+const TOUR_LANE_PIERS: Array[float] = [-3456.0, -3364.0]
 const TOUR_SPEED := 96.0
 const TOUR_WARN := 1.0           # >= 0.8 s warning telegraph before stepping onto axis
 const TOUR_COUNT := 8            # schoolkids behind the guide
@@ -685,18 +689,51 @@ static func _draw_outer_grounds(b: ShapeBatch, lo: float, hi: float) -> void:
 		var x0 := (wx - 18.0) if side < 0.0 else wx
 		b.rect(Rect2(x0, lo, 18.0, hi - lo), BRICK_DARK)
 		b.rect(Rect2(x0 + 4.0, lo, 10.0, hi - lo), ROOF_CLAY)
+		_draw_tour_lane(b, side, x0, lo, hi)
 		# Outer side-pavilion terracotta roof blocks outside the perimeter
 		var ry := floorf(lo / 320.0) * 320.0
 		var k := posmod(int(ry / 320.0), 2)
 		while ry < hi:
 			var bx := (wx - 240.0) if side < 0.0 else (wx + 36.0)
 			var br := Rect2(bx, ry + 24.0, 204.0, 250.0)
+			if br.position.y < TOUR_LANE.y and br.end.y > TOUR_LANE.x:
+				# the lane runs past this one's front: a shorter house
+				br = Rect2(bx, TOUR_LANE.y + 14.0, 204.0, br.end.y - TOUR_LANE.y - 14.0)
 			b.rect(Rect2(br.position + SUN * 10.0, br.size), SHADOW)
 			b.rect(br, ROOF_CLAY if k % 2 == 0 else BRICK)
 			b.rect(br.grow(-16.0), ROOF_CLAY_LIT)
 			b.line(Vector2(br.get_center().x, br.position.y + 12.0), Vector2(br.get_center().x, br.end.y - 12.0), TILE_SAFFRON, 4.0)
 			ry += 320.0
 			k += 1
+
+
+# The lane the school tour uses, paved through to the walk, with stone piers
+# where the wall opens and a grating across it that no paw will cross.
+static func _draw_tour_lane(b: ShapeBatch, side: float, x0: float, lo: float, hi: float) -> void:
+	var y0 := maxf(lo, TOUR_LANE.x)
+	var y1 := minf(hi, TOUR_LANE.y)
+	if y1 <= y0:
+		return
+	var out_x := x0 - 420.0 if side < 0.0 else x0
+	b.rect(Rect2(out_x, y0, 438.0, y1 - y0), STONE_PAVE)
+	for ky: float in [TOUR_LANE.x, TOUR_LANE.y - 5.0]:
+		if ky >= lo and ky < hi:
+			b.rect(Rect2(out_x, ky, 438.0, 5.0), KERB_STONE)
+	var jx := x0 + (-36.0 if side < 0.0 else 54.0)
+	while absf(jx - x0) < 420.0:
+		b.line(Vector2(jx, y0 + 5.0), Vector2(jx, y1 - 5.0), STONE_JOINT, 1.4)
+		jx += side * 72.0
+	b.rect(Rect2(x0, y0, 18.0, y1 - y0), IRON)
+	var gy := TOUR_LANE.x + 9.0
+	while gy < TOUR_LANE.y - 6.0:
+		if gy > lo and gy < hi:
+			b.line(Vector2(x0 + 2.0, gy), Vector2(x0 + 16.0, gy), KERB_STONE, 2.2)
+		gy += 7.0
+	for py: float in TOUR_LANE_PIERS:
+		if py > lo and py < hi:
+			b.rect(Rect2(x0 - 5.0, py - 9.0, 28.0, 18.0).grow(1.5), BRICK_DARK)
+			b.rect(Rect2(x0 - 5.0, py - 9.0, 28.0, 18.0), LIMESTONE)
+			b.rect(Rect2(x0 + 3.0, py - 4.0, 12.0, 8.0), TILE_SAFFRON)
 
 
 # --- static overhead architecture: pavilion roofs, glazed domes, turrets, clock tower ---

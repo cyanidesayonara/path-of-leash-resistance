@@ -108,11 +108,21 @@ func _run() -> void:
 
 	# 5. Only when the lamps are lit
 	m = await _walk("raval")
-	var layer: Node2D = null
+	var ground: Node2D = null
+	var over: Node2D = null
 	for ch in m.get_children():
 		if ch.get_script() != null and String(ch.get_script().resource_path).ends_with("light_layer.gd"):
-			layer = ch
-	_check(layer != null, "the light layer is there")
+			if ch.under:
+				ground = ch
+			else:
+				over = ch
+	_check(ground != null and over != null, "the light has its two layers")
+	# the pools over everyone turned whoever stood under a lamp into a ghost
+	if ground != null and over != null:
+		_check(ground.z_index < m.leash.z_index and ground.z_index < m.human.z_index and ground.z_index < m.dog.z_index,
+			"the light on the paving is under the pair and their leash")
+		_check(over.z_index > m.dog.z_index, "the lanterns and a wash of it are over them")
+		_check(over.OVER_K <= 0.4, "and the wash is faint")
 	_check(game.lamp_glow() > 0.0, "Raval's campaign sky is night: lamps lit")
 	m.queue_free()
 	await process_frame

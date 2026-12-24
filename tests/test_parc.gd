@@ -126,7 +126,8 @@ func _run() -> void:
 	_check(m.surface_at(Vector2(640.0, m.GATE_Y + 200.0)) == m.Surfaces.S.PAVEMENT, "the path below the gate handles as gravel")
 
 	# after dark the park's own lamps give the light, and nothing else does
-	var lights: Array[Vector3] = m.night_lights()
+	# (the dog park past the gate has its own, test_freedom_lamps)
+	var lights: Array[Vector3] = m.night_lights().filter(func(l: Vector3) -> bool: return l.y > m.GATE_Y)
 	_check(lights.size() == LevelBuild.PARK_LAMPS.size(), "one light per park lamp (%d)" % lights.size())
 	var at_lamps := true
 	for l: Vector3 in lights:
