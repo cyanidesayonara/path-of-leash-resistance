@@ -18,6 +18,7 @@ const HUMAN_R := 15.0
 const TIGHT := 40.0      # a gap narrower than this, and they catch in it
 const SHUT := 14.0       # ...unless it is plainly no gap at all
 
+var LevelBuild: GDScript
 var _seed := 0
 var checks := 0
 var fails := 0
@@ -44,6 +45,7 @@ func _run() -> void:
 			only = a.substr(7)
 		elif a.begins_with("--seed="):
 			_seed = int(a.substr(7))
+	LevelBuild = load("res://world/level_build.gd")
 	var game: Node = root.get_node("Game")
 	game.persist = false
 	root.get_node("Sfx").muted = true
@@ -123,6 +125,7 @@ func _walk(id: String, m: Node2D) -> void:
 			continue
 		_check(_near(seen, t[1], t[2]), "%s: she can get to %s at %s" % [id, t[0], (t[1] as Vector2).round()])
 	_gaps(id, m)
+	_posts(id, m)
 	_yard(id, m)
 	_all_known(id, m)
 	for st: Variant in m.walk_stands():
@@ -218,6 +221,31 @@ func _yard(id: String, m: Node2D) -> void:
 	for t: Vector2 in m.trees:
 		for r: Rect2 in laid:
 			_check(not r.has_point(t), "%s: no tree on what is laid at %s (%s)" % [id, r, t])
+
+
+# What the leash can wind round is there to be seen: every post of it on the
+# path stands on something solid. El Parc's lake had 36 with nothing there, and
+# held her fast in open water; they let go of her now (Parc.tick_shore). The
+# ends of El Bosc's fallen trunks are low enough to walk over.
+func _posts(id: String, m: Node2D) -> void:
+	var kinds: PackedInt32Array = m.leash.kinds()
+	var space := m.get_world_2d().direct_space_state
+	var c := CircleShape2D.new()
+	c.radius = 14.0
+	var q := PhysicsShapeQueryParameters2D.new()
+	q.shape = c
+	q.collision_mask = 1
+	q.exclude = [m.dog.get_rid(), m.human.get_rid()]
+	for i in range(m.leash.poles.size()):
+		var p: Vector2 = m.leash.poles[i]
+		var e: Vector2 = m.walk_edges(p.y)
+		if kinds[i] != m.leash.K_POLE or (i >= m.shore_poles.x and i < m.shore_poles.y) \
+				or p.x < e.x - 10.0 or p.x > e.y + 10.0:
+			continue
+		if id == "trail" and LevelBuild.TRAIL_LOGS.any(func(l: Array) -> bool: return absf(p.y - float(l[0])) < 20.0):
+			continue
+		q.transform = Transform2D(0.0, p)
+		_check(not space.intersect_shape(q, 1).is_empty(), "%s: the leash's post at %s is something" % [id, p])
 
 
 func _gaps(id: String, m: Node2D) -> void:
