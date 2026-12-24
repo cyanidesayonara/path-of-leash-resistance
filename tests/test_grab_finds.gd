@@ -93,6 +93,29 @@ func _press(m: Node2D, action: String) -> void:
 	GrabFinds.act(m, action == "pickup", action == "bark")
 
 
+# forty other layouts of the same walk: never in shallow water, nor on top of a
+# letter of LEASH, the prize, a buried find or a manhole's cover
+func _layouts(lv: String, m: Node2D) -> void:
+	var water: int = load("res://world/surfaces.gd").S.WATER
+	var taken: Array[Vector2] = [m.prize_pos]
+	for l: Dictionary in m.word_letters + m.finds:
+		taken.append(l.pos)
+	taken.append_array(m.manholes)
+	var bad := ""
+	for k in range(40):
+		m.run_seed = k * 7919 + 13
+		var at: Array = GrabFinds.spots(m)
+		if at.size() != GrabFinds.COUNT:
+			bad = "only %d laid with seed %d" % [at.size(), m.run_seed]
+		for p: Vector2 in at:
+			if int(m.surface_at(p)) == water:
+				bad = "%s in the water" % p
+			for t: Vector2 in taken:
+				if p.distance_to(t) < 40.0:
+					bad = "%s on what lies at %s" % [p, t]
+	_check(bad == "", "%s: every layout keeps them clear of the rest %s" % [lv, bad])
+
+
 func _run() -> void:
 	var game = root.get_node("Game")
 	var keep_persist: bool = game.persist
@@ -114,6 +137,7 @@ func _run() -> void:
 				ok = false
 		_check(ok, "%s: every find lies on ground she can reach" % lv)
 		_check(GrabFinds.spots(m) == GrabFinds.spots(m), "%s: the same seed lays them in the same places" % lv)
+		_layouts(lv, m)
 
 	var m := await _load_level("barri")
 	GrabFinds.build(m)

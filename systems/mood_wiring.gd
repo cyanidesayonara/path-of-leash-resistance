@@ -82,6 +82,7 @@ static func _ambient(m: Node2D, delta: float) -> void:
 	# photographed and tuned without having to provoke it in play. Barky in
 	# particular needs a cat and a chase to arrive honestly.
 	if m.mood_forced >= 0:
+		m.mood.wild_t = 0.0
 		m.mood.bump(m.mood_forced, delta * 3.0)
 	var spd: float = m.dog.velocity.length()
 	# Running yourself empty makes the legs go heavy - but as a one-off

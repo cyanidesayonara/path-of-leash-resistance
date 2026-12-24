@@ -19,6 +19,7 @@ const Things := preload("res://entities/things.gd")
 const WALK_MIN := 34.0
 const WALK_MAX := 58.0
 const GIVE_WAY_R := 34.0       # step aside from anything this close
+const SHOULDERS := 26.0        # and never nearer your human than this
 const PHOTO_T := 2.2
 const BODY_R := 12.0           # kept this far outside any solid body
 const BODY_GAP := 8.0          # and an ambler aims this much further out
@@ -112,6 +113,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if photo_t > 0.0:
 		photo_t -= delta
+		# stopped for the picture, not blind: your human walked through them
+		global_position.x += _give_way() * delta
+		_settle()
 		return
 	next_photo -= delta
 	if next_photo <= 0.0:
@@ -124,11 +128,29 @@ func _physics_process(delta: float) -> void:
 	# drift back to their line (or round the body in it), and give way to
 	# whatever is in the road
 	step.x = (_clear_x(lane_x) - global_position.x) * 1.5
+	step.x += _give_way()
+	global_position += step * delta
+	_settle()
+
+
+# how fast, and which way across, they step out of the road of the pair
+func _give_way() -> float:
+	var side := 0.0
 	for other: Node2D in [main.dog, main.human]:
 		var away: Vector2 = global_position - other.global_position
 		if away.length() < GIVE_WAY_R + 14.0:
-			step.x += signf(away.x + 0.01) * 90.0
-	global_position += step * delta
+			side += signf(away.x + 0.01) * 90.0
+	return side
+
+
+# Where they end up: shoulder to shoulder with your human at the closest, on
+# the walk, and out of anything solid.
+func _settle() -> void:
+	var e: Vector2 = main.walk_edges(global_position.y)
+	var at: Vector2 = main.human.global_position
+	var away := global_position - at
+	if away.length() < SHOULDERS:
+		global_position = at + (away.normalized() if away.length() > 0.5 else Vector2.RIGHT) * SHOULDERS
 	global_position.x = clampf(global_position.x, e.x + 16.0, e.y - 16.0)
 	global_position = _out_of_bodies(global_position)
 

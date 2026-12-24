@@ -430,7 +430,9 @@ func _draw_toasts(vs: Vector2) -> void:
 			y = gr.end.y + 8.0 + dy
 		else:
 			x = 16.0 - (1.0 - slide) * 60.0
-			y = 112.0 + dy
+			# clear of the vitals at their tallest, with nature calling and a
+			# mood both on the card: it lay over those very rows
+			y = main.panel.position.y + main.panel.TALLEST + TOAST_GAP + dy if main != null and main.panel != null else 112.0 + dy
 		# as wide as its text needs, within reason, so a long goal is not cut
 		var tw: float = clampf(maxf(Kit.text_w(Kit.display(), String(tst.title), 15) + 40.0,
 			maxf(Kit.text_w(Kit.body(), String(tst.text), 14), Kit.text_w(Kit.body(), cause, 13)) + 32.0), 220.0, 460.0)

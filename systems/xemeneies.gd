@@ -90,7 +90,7 @@ const MURAL_PAL: Array[Color] = [
 
 # --- landmarks & props --------------------------------------------------------
 const DARE_POS := Vector2(690.0, -1620.0)
-const PRIZE := Vector2(506.0, -2180.0)
+const PRIZE := Vector2(544.0, -2172.0)       # at the muralist's feet, not on their back
 const PRIZE_TEXT := "nab the muralist's rattle can"
 
 const MURAL_WALLS: Array[Rect2] = [

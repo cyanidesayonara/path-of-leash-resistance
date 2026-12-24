@@ -11,7 +11,7 @@ extends RefCounted
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
 const CityRoofs := preload("res://world/city_roofs.gd")
-const HOOKS := ["build_layer", "draw_edge_layer", "draw_live", "draw_overhead", "night_fronts", "night_lights", "stands", "surface", "tick"]
+const HOOKS := ["build_layer", "crowns", "draw_edge_layer", "draw_live", "draw_overhead", "night_fronts", "night_lights", "stands", "surface", "tick"]
 
 
 const NightFronts := preload("res://world/night_fronts.gd")
@@ -74,6 +74,7 @@ const FOUNTAIN_RADIUS := 44.0
 const FOUNTAIN_DRINK_R := 68.0
 const DRINK_CREDIT := 0.5
 
+const FROND_R := 70.0          # how far a palm's fronds reach
 # Washingtonia royal palm trees framing the central square
 const PALMS: Array[Vector2] = [
 	Vector2(460.0, -950.0),
@@ -560,7 +561,7 @@ static func draw_overhead(m: Node2D, ci: CanvasItem) -> void:
 			var n := 11 if layer == 0 else 8
 			for i in range(n):
 				var a := float(i) * (TAU / float(n)) + sin(t * 1.5 + p.y * 0.01 + float(i)) * 0.04 + p.x * 0.1 + float(layer) * 0.3
-				var ln := (62.0 if layer == 0 else 42.0) + sin(float(i) * 2.4) * 8.0
+				var ln := (FROND_R - 8.0 if layer == 0 else 42.0) + sin(float(i) * 2.4) * 8.0
 				var d := Vector2.from_angle(a)
 				var o := d.orthogonal()
 				var col := PALM_LEAF if layer == 0 else PALM_LEAF_LIGHT
@@ -797,6 +798,14 @@ static func night_lights(_m: Node2D) -> Array[Vector3]:
 	if Outdoors.busking(Game.weather, Game.hour):
 		out.append(Vector3(BUSKER_POS.x, BUSKER_POS.y, 190.0))
 		out.append(Vector3(BUSKER2_POS.x, BUSKER2_POS.y, 190.0))
+	return out
+
+
+# the palms' crowns, for whatever must not lie under one
+static func crowns(_m: Node2D) -> Array:
+	var out: Array = []
+	for p: Vector2 in PALMS:
+		out.append(Vector3(p.x, p.y, FROND_R))
 	return out
 
 

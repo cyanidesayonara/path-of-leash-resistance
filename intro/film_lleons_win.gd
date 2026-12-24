@@ -246,8 +246,13 @@ static func _gull(c: CanvasItem, t: float, lion_pos: Vector2) -> void:
 	if flying:
 		var flap := sin(t * 26.0)
 		for sd: float in [-1.0, 1.0]:
-			c.draw_colored_polygon(PackedVector2Array([at + Vector2(-6.0, -4.0), at + Vector2(sd * 12.0 + 6.0, -30.0 * flap - 8.0),
-				at + Vector2(sd * 8.0 + 22.0, -18.0 * flap), at + Vector2(12.0, 0.0)]), INK if sd < 0.0 else grey)
+			# two triangles: the wing folds through its own edge as it beats,
+			# and no polygon can
+			var root := at + Vector2(-6.0, -4.0)
+			var tip := at + Vector2(sd * 8.0 + 22.0, -18.0 * flap)
+			var ink: Color = INK if sd < 0.0 else grey
+			for third: Vector2 in [at + Vector2(sd * 12.0 + 6.0, -30.0 * flap - 8.0), at + Vector2(12.0, 0.0)]:
+				c.draw_primitive(PackedVector2Array([root, third, tip]), PackedColorArray([ink, ink, ink]), PackedVector2Array())
 	else:
 		c.draw_line(at + Vector2(-4.0, 10.0), at + Vector2(-4.0, 20.0), Color(0.95, 0.62, 0.24), 3.0)
 		c.draw_line(at + Vector2(4.0, 10.0), at + Vector2(4.0, 20.0), Color(0.95, 0.62, 0.24), 3.0)

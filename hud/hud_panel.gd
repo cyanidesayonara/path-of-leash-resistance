@@ -113,6 +113,7 @@ func extra_rows() -> Array[String]:
 # the extra rows end lower than the card's corner radius allows, so the card
 # grows a little more than the rows themselves while it shows any
 const EXTRA_PAD := 5.0
+const TALLEST := CARD_H + ROW_H * 2.0 + EXTRA_PAD
 
 
 func card_h() -> float:

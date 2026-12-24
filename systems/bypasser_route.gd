@@ -212,6 +212,33 @@ func enters_body(position: Vector2, to: Vector2) -> bool:
 	return false
 
 
+# What is dead ahead of a walker going straight on (`direction` 1 down the
+# screen, -1 up): how far off its bare body is, and the lines either side that
+# clear it. Empty when nothing is within `reach`.
+func dead_ahead(position: Vector2, direction: int, reach: float) -> Dictionary:
+	var best := {}
+	var nearest := reach
+	for blocker: Dictionary in _blockers:
+		var grow := WALKER_BODY_R - clearance
+		var left := float(blocker.left) - grow
+		var right := float(blocker.right) + grow
+		if position.x <= left or position.x >= right:
+			continue
+		var near := position.y - (float(blocker.bottom) + grow) if direction < 0 else float(blocker.top) - grow - position.y
+		var far := position.y - (float(blocker.top) - grow) if direction < 0 else float(blocker.bottom) + grow - position.y
+		if blocker.kind == "circle":
+			var c: Vector2 = blocker.center
+			var r := float(blocker.radius) + grow
+			var half := sqrt(maxf(r * r - (position.x - c.x) * (position.x - c.x), 0.0))
+			near = (c.y - position.y) * direction - half
+			far = near + half * 2.0
+		if far <= 0.0 or near >= nearest:
+			continue
+		nearest = maxf(near, 0.0)
+		best = {"room": nearest, "left": left, "right": right, "inside": near < 0.0}
+	return best
+
+
 # Whether a point is inside any blocker's bare body.
 func in_body(p: Vector2) -> bool:
 	for blocker: Dictionary in _blockers:

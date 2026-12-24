@@ -19,6 +19,7 @@ const Surfaces := preload("res://world/surfaces.gd")
 const TUT := preload("res://systems/tutorial.gd")
 const Detour := preload("res://systems/detour.gd")
 const Hop := preload("res://systems/hop.gd")
+const TonyHawk := preload("res://systems/tony_hawk.gd")
 const Boars := preload("res://systems/boars.gd")
 const Gracia := preload("res://systems/gracia.gd")
 const BossGat := preload("res://systems/boss_gat.gd")
@@ -3215,7 +3216,7 @@ static func build_level_data(m: Node2D) -> void:
 	match m.lvl:
 		"street":
 			m.carry_pickup = Vector2(360.0, -1150.0)
-			m.carry_drop = Vector2(905.0, -2850.0)
+			m.carry_drop = Vector2(905.0, -2780.0)   # past the shop's board, not under it
 			m.carry_item = "the newspaper"
 			m.carry_text = "deliver the newspaper to the stoop"
 		"market":
@@ -3228,7 +3229,7 @@ static func build_level_data(m: Node2D) -> void:
 			m.carry_pickup = Encants.SOCK_PICKUP
 			m.carry_drop = Encants.SOCK_DROP
 			m.carry_item = "the sock"
-			m.carry_text = "steal a sock off a stall and bring it to your human"
+			m.carry_text = "steal a sock off a stall and put it up for auction"
 		_:
 			pass
 
@@ -5753,7 +5754,7 @@ static func junk_spot_clear(m: Node2D, p: Vector2) -> bool:
 	for bl: Dictionary in m.blankets:
 		if Rect2(bl["rect"]).grow(10.0).has_point(p):
 			return false
-	return true
+	return TonyHawk.litter_clear(m, p)
 
 
 static func spawn_junk(m: Node2D, at: Vector2, kind: String) -> void:

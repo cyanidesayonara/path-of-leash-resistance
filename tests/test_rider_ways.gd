@@ -28,6 +28,7 @@ class FakeMain:
 	var said: Array[String] = []
 	const POP_SAY := 0
 	var START_Y := 1.0e6   # far down the walk, so nothing here is leaving it
+	var GATE_Y := -1.0e6
 
 	func walk_edges(_y: float) -> Vector2:
 		return Vector2(-2000.0, 2000.0)

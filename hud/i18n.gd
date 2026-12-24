@@ -707,7 +707,7 @@ const T := {
 	"carry_default": {"en": "make the delivery", "ca": "fes l'entrega", "es": "haz la entrega"},
 	"carry_street": {"en": "deliver the newspaper to the stoop", "ca": "porta el diari fins a l'entrada", "es": "lleva el periódico hasta el portal"},
 	"carry_market": {"en": "run the oranges to the far stall", "ca": "porta les taronges a la parada del fons", "es": "lleva las naranjas al puesto del fondo"},
-	"carry_encants": {"en": "steal a sock off a stall and bring it to your human", "ca": "pispa un mitjó i porta'l al teu humà", "es": "birla un calcetín y llévaselo a tu humano"},
+	"carry_encants": {"en": "steal a sock off a stall and put it up for auction", "ca": "pispa un mitjó i posa'l a subhasta", "es": "birla un calcetín y ponlo a subasta"},
 	"carry_item_default": {"en": "the parcel", "ca": "el paquet", "es": "el paquete"},
 	"carry_item_street": {"en": "the newspaper", "ca": "el diari", "es": "el periódico"},
 	"carry_item_market": {"en": "the crate of oranges", "ca": "la caja de taronges", "es": "la caja de naranjas"},

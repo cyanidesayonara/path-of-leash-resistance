@@ -3065,6 +3065,12 @@ func _draw_tree_ground_only(c: Object, p: Vector2, i: int, kind: int) -> void:
 			_broadleaf_ground(c, p, 0.72)
 
 
+# The crowns a walk draws for itself, over everybody, as (x, y, radius):
+# nothing to be found may lie under one.
+func own_crowns() -> Array:
+	return walk_mod.crowns(self) if walk_mod != null and walk_mod.has_method("crowns") else []
+
+
 # The crowns in view, for the canopy layer: the walk's tree posts and the
 # off-leash grove. {"p", "kind", "i", "r" (the crown's radius), "id"}
 var _canopy: Array[Dictionary] = []
@@ -13314,6 +13320,53 @@ func _draw_section(sec: String, key: Array, vt: float, vb: float, draw: Callable
 	sc.rec.append_to(_wc)
 
 
+# Everything there is to pick up: snacks, sweets, letters, the ham, the prize,
+# and the parcel with its drop-off. After the furniture and whatever lies on
+# the ground: El Poble Espanyol's porró was under its table, Les Obres' prize
+# and S under the wet slab, its ham under the zebra crossing.
+func _draw_pickups(vt: float, vb: float) -> void:
+	# the dropped snack: half a dürüm, unmistakably Barcelona pavement and
+	# unmistakably worth eating off it, unless the walk has a snack of its own
+	for k in kebabs:
+		if k.eaten or k.pos.y < vt - 30.0 or k.pos.y > vb + 30.0:
+			continue
+		var kp: Vector2 = k.pos
+		if walk_mod != null and walk_mod.has_method("draw_snack"):
+			walk_mod.draw_snack(self, _wc, kp)
+			continue
+		JunkArt.snack(self, _wc, kp, "durum")
+	# candy: shiny wrapped sweets - tempting, forbidden, faintly glinting
+	for ci in range(candy.size()):
+		var c: Dictionary = candy[ci]
+		if c.eaten or c.pos.y < vt - 20.0 or c.pos.y > vb + 20.0:
+			continue
+		contact_shadow(_wc, c.pos, 8.0, 3.0, 0.20)
+		JunkArt.draw(_wc, ["sweet_red", "sweet_blue", "sweet_violet"][ci % 3], c.pos, Vector2.from_angle(float(ci) * 1.7))
+		_wc.draw_circle(c.pos + Vector2(-2, -2), 1.8, Color(1, 1, 1, 0.24 + 0.24 * sin(prize_glow + ci)))
+	TonyHawk.draw_world(self, _wc, font, vt, vb)
+	# the hazardous prize: a glinting collectible with a beckoning ring
+	if not prize_taken and prize_pos.x < INF and prize_pos.y > vt - 40.0 and prize_pos.y < vb + 40.0:
+		var pg := 0.5 + 0.5 * sin(prize_glow)
+		_wc.draw_arc(prize_pos, 16.0 + pg * 5.0, 0, TAU, 20, Color(1.0, 0.85, 0.3, 0.35 + pg * 0.3), 2.0)
+		_wc.draw_circle(prize_pos, 7.0, Color(0.95, 0.8, 0.35))
+		_wc.draw_circle(prize_pos + Vector2(-2, -2), 2.5, Color(1, 0.97, 0.85))
+		world_text(_wc, font, prize_pos, Vector2(-30, -22), "!", 60, 18, Color(1, 0.9, 0.5))
+	# carry mission: the parcel where it waits, the drop-off marker, and
+	# the parcel riding in Millie's mouth while she totes it
+	if carry_pickup.x < INF and carry_state < 2:
+		if carry_state == 0:
+			contact_shadow(_wc, carry_pickup, 9.0, 4.0, 0.22)
+			JunkArt.draw(_wc, "parcel", carry_pickup, Vector2.from_angle(-0.25))
+		# the drop-off: a doormat with a downward chevron
+		var dp := 0.5 + 0.5 * sin(prize_glow)
+		_wc.draw_rect(Rect2(carry_drop.x - 16.0, carry_drop.y - 10.0, 32.0, 20.0), Color(0.35, 0.4, 0.5, 0.4 + dp * 0.25))
+		_wc.draw_rect(Rect2(carry_drop.x - 16.0, carry_drop.y - 10.0, 32.0, 20.0), Color(0.7, 0.8, 0.95, 0.5), false, 2.0)
+		world_text(_wc, font, carry_drop, Vector2(-40, -16), I18n.t("w_drop_here"), 80, 13, Color(0.8, 0.9, 1.0, 0.8))
+	if carry_state == 1:
+		var mp: Vector2 = dog.global_position + dog.facing * 20.0
+		JunkArt.draw(_wc, "parcel", mp, dog.facing.orthogonal())
+
+
 # the furniture: posts and trees' ground, bins, tables, benches, chairs,
 # fountains and stalls (the world pass, through _draw_section)
 func _draw_furniture(vt: float, vb: float) -> void:
@@ -13912,47 +13965,7 @@ func _draw_world() -> void:
 		_draw_pilona(_wc, hp, h.done)
 		if not h.done and h.progress > 0.0:
 			_wc.draw_arc(hp, 17.0, -PI / 2.0, -PI / 2.0 + TAU * h.progress / 0.8, 20, Color(1, 0.95, 0.7), 3.0)
-	# the dropped snack: half a dürüm, unmistakably Barcelona pavement and
-	# unmistakably worth eating off it, unless the walk has a snack of its own
-	for k in kebabs:
-		if k.eaten or k.pos.y < vt - 30.0 or k.pos.y > vb + 30.0:
-			continue
-		var kp: Vector2 = k.pos
-		if walk_mod != null and walk_mod.has_method("draw_snack"):
-			walk_mod.draw_snack(self, _wc, kp)
-			continue
-		JunkArt.snack(self, _wc, kp, "durum")
-	# candy: shiny wrapped sweets - tempting, forbidden, faintly glinting
-	for ci in range(candy.size()):
-		var c: Dictionary = candy[ci]
-		if c.eaten or c.pos.y < vt - 20.0 or c.pos.y > vb + 20.0:
-			continue
-		contact_shadow(_wc, c.pos, 8.0, 3.0, 0.20)
-		JunkArt.draw(_wc, ["sweet_red", "sweet_blue", "sweet_violet"][ci % 3], c.pos, Vector2.from_angle(float(ci) * 1.7))
-		_wc.draw_circle(c.pos + Vector2(-2, -2), 1.8, Color(1, 1, 1, 0.24 + 0.24 * sin(prize_glow + ci)))
-	# the hazardous prize: a glinting collectible with a beckoning ring
-	if not prize_taken and prize_pos.x < INF and prize_pos.y > vt - 40.0 and prize_pos.y < vb + 40.0:
-		var pg := 0.5 + 0.5 * sin(prize_glow)
-		_wc.draw_arc(prize_pos, 16.0 + pg * 5.0, 0, TAU, 20, Color(1.0, 0.85, 0.3, 0.35 + pg * 0.3), 2.0)
-		_wc.draw_circle(prize_pos, 7.0, Color(0.95, 0.8, 0.35))
-		_wc.draw_circle(prize_pos + Vector2(-2, -2), 2.5, Color(1, 0.97, 0.85))
-		world_text(_wc, font, prize_pos, Vector2(-30, -22), "!", 60, 18, Color(1, 0.9, 0.5))
-	TonyHawk.draw_world(self, _wc, font, vt, vb)
-	# carry mission: the parcel where it waits, the drop-off marker, and
-	# the parcel riding in Millie's mouth while she totes it
-	if carry_pickup.x < INF and carry_state < 2:
-		if carry_state == 0:
-			contact_shadow(_wc, carry_pickup, 9.0, 4.0, 0.22)
-			JunkArt.draw(_wc, "parcel", carry_pickup, Vector2.from_angle(-0.25))
-		# the drop-off: a doormat with a downward chevron
-		var dp := 0.5 + 0.5 * sin(prize_glow)
-		_wc.draw_rect(Rect2(carry_drop.x - 16.0, carry_drop.y - 10.0, 32.0, 20.0), Color(0.35, 0.4, 0.5, 0.4 + dp * 0.25))
-		_wc.draw_rect(Rect2(carry_drop.x - 16.0, carry_drop.y - 10.0, 32.0, 20.0), Color(0.7, 0.8, 0.95, 0.5), false, 2.0)
-		world_text(_wc, font, carry_drop, Vector2(-40, -16), I18n.t("w_drop_here"), 80, 13, Color(0.8, 0.9, 1.0, 0.8))
-	if carry_state == 1:
-		var mp: Vector2 = dog.global_position + dog.facing * 20.0
-		JunkArt.draw(_wc, "parcel", mp, dog.facing.orthogonal())
-	_dprof("lanes to pickups")
+	_dprof("lanes to hydrants")
 	# the chairs by Dia de Partit's terrace jump when it is kicked
 	var kick := terrace_kick if lvl == "partit" else 0.0
 	_draw_section("furniture", [kick], vt, vb, _draw_furniture)
@@ -14197,6 +14210,8 @@ func _draw_world() -> void:
 				_wc.draw_line(Vector2(c.position.x + 5.0, ty), Vector2(c.end.x - 5.0, ty), Color(0.40, 0.41, 0.44), 1.2)
 			continue
 		_draw_cellar(c)
+	_draw_pickups(vt, vb)
+	_dprof("pickups")
 	_draw_skids(vt, vb)
 	# marked spots, stray puddles and, discreetly, the business
 	var pud := Color(0.93, 0.85, 0.4, 0.4)

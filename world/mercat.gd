@@ -1148,10 +1148,12 @@ static func _draw_floor_and_stalls(m: Node2D, vt: float, vb: float) -> void:
 		b = ShapeBatch.new()
 		for side in [-1.0, 1.0]:
 			var trade := (bi * 2 + (0 if side < 0.0 else 1)) % 8
-			var sx: float = mid + side * 50.0
-			m._wc.draw_rect(Rect2(sx - 38.0, blk.position.y - 4.0, 76.0, 16.0), Color(0.12, 0.26, 0.20))
-			m._wc.draw_string(m.font, Vector2(sx - 38.0, blk.position.y + 8.0), String(signs[trade]),
-				HORIZONTAL_ALIGNMENT_CENTER, 76.0, 11, Color(0.96, 0.90, 0.72))
+			# hung between the corner column and the back wall: the column
+			# stood on the first letters (ARCUTERIA, ERDURES)
+			var board := Rect2(mid + 3.0 if side > 0.0 else mid - 72.0, blk.position.y - 4.0, 69.0, 16.0)
+			m._wc.draw_rect(board, Color(0.12, 0.26, 0.20))
+			m._wc.draw_string(m.font, Vector2(board.position.x, blk.position.y + 8.0), String(signs[trade]),
+				HORIZONTAL_ALIGNMENT_CENTER, board.size.x, 10, Color(0.96, 0.90, 0.72))
 	# the floor drain in the middle aisle
 	var dr: Vector2 = LevelBuild.MERCAT_DRAIN
 	if dr.y > vt - 60.0 and dr.y < vb + 60.0:
