@@ -59,6 +59,10 @@ func _crowded(m: Node2D, band: Rect2) -> bool:
 	for g: Dictionary in m.gotic_pilones:
 		if band.grow(40.0).intersects(load("res://systems/pilones_retractils.gd").van_rect(g)):
 			return true
+	# a gallery's door is a way in, not a wall: she walks through it
+	var detour: GDScript = load("res://systems/detour.gd")
+	if detour.is_on(m) and band.grow(float(detour.DOOR_TRIGGER_R)).has_point(m.detour_door_pos):
+		return true
 	for ly: float in m.lane_ys:
 		if absf(band.get_center().y - ly) < float(m.LANE_HALF) + 80.0:
 			return true
@@ -109,6 +113,7 @@ func _run() -> void:
 				_check(gap <= 26.0, "%s: she reaches the %s building line at y=%.0f (stops %.0f px short)" % [
 					lv, "west" if side < 0.0 else "east", y, gap])
 			y -= 130.0
+		_check(not m.detour_active, "%s: no probe wandered into a gallery" % lv)
 		_check(probes >= 12, "%s: enough clear wall to probe (%d)" % [lv, probes])
 		m.queue_free()
 		await process_frame
