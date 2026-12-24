@@ -2766,7 +2766,9 @@ static func build_level_data(m: Node2D) -> void:
 	if m.lvl == "park":
 		# (the flowerbeds' edging is grindable: systems/rails.gd)
 		# the lake is the biggest pole on the walk: wrap points round its shore
+		# (Parc.tick_shore lets go of a leash that lies across the water)
 		var lc: Vector2 = PARK_LAKE.get_center()
+		m.shore_poles = Vector2i(m.poles.size(), m.poles.size() + 36)
 		for i in range(36):
 			var a := TAU * float(i) / 36.0
 			m.poles.append(lc + Vector2(cos(a) * PARK_LAKE.size.x * 0.49, sin(a) * PARK_LAKE.size.y * 0.49))

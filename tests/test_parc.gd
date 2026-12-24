@@ -59,6 +59,39 @@ func _run() -> void:
 			break
 	_check(human.global_position.x > lake.end.x, "walking up to the lake, the owner has crossed to the east shore by the water (x %.0f)" % human.global_position.x)
 
+	# the lake's shore holds a leash that goes round it, and lets go of one
+	# that lies across the water, till none of it does
+	var shore: Vector2i = m.shore_poles
+	var c: Vector2 = lake.get_center()
+	var on_ring := shore.y - shore.x == 36
+	for i in range(shore.x, shore.y):
+		on_ring = on_ring and absf(((m.poles[i] - c) / (lake.size * 0.49)).length() - 1.0) < 0.01
+	_check(on_ring, "the shore's points are where main says")
+	var P: GDScript = load("res://systems/parc.gd")
+	var south := Vector2(c.x, lake.end.y + 60.0)
+	human.global_position = south + Vector2(60.0, 0.0)
+	m.dog.global_position = south
+	m.leash.setup(m.dog, human, m.poles, m.LEASH_LENGTH)
+	P.tick_shore(m)
+	_check(m.leash.let_go == Vector2i.ZERO, "both on the shore, it holds")
+	m.dog.global_position = Vector2(c.x, lake.end.y - 60.0)
+	m.leash.resnap()
+	P.tick_shore(m)
+	_check(m.leash.let_go == shore, "she swims, and it lets go")
+	for i in range(30):
+		m.leash.tick(1.0 / 60.0)
+	_check(m.leash.pole_contacts == 0, "nothing in the water catches the leash (%d)" % m.leash.pole_contacts)
+	m.dog.global_position = Vector2(lake.position.x - 40.0, c.y)
+	human.global_position = Vector2(lake.end.x + 40.0, c.y)
+	m.leash.resnap()
+	P.tick_shore(m)
+	_check(m.leash.let_go == shore, "both out but the leash across, it stays let go")
+	m.dog.global_position = south
+	human.global_position = south + Vector2(60.0, 0.0)
+	m.leash.resnap()
+	P.tick_shore(m)
+	_check(m.leash.let_go == Vector2i.ZERO, "and holds again once it is clear")
+
 	# grindables: each flowerbed's clipped hedge edging, both long sides
 	_check(m.rails.size() == LevelBuild.PARK_BEDS.size() * 2, "every flowerbed's edging is grindable")
 	var hedges := true

@@ -360,6 +360,8 @@ var rope_soft: Array[Vector2] = []
 # Solid outlines the strap must go around: stalls, vans, benches, the train.
 var rope_rects: Array[Rect2] = []
 var manholes: Array[Vector2] = []
+# where in `poles` El Parc's lake shore is, [from, to) (Parc.tick_shore)
+var shore_poles := Vector2i.ZERO
 var hydrants: Array = []
 var kebabs: Array = []
 var tufts: Array[Vector2] = []
@@ -8755,6 +8757,8 @@ func _leash_tug(delta: float) -> void:
 		# vault for as long as it stood.
 		_disarm_whirl()
 		return
+	if shore_poles != Vector2i.ZERO:
+		Parc.tick_shore(self)
 	leash.tick(delta)
 	# The whirl manages its own release (aimed at the dog); no early exit, or
 	# the launch direction would be random. `whirling` means the owner's
@@ -9876,24 +9880,25 @@ func _draw_sand_drift(pt: Dictionary) -> void:
 	# thickest on the side it blew in from, and has no edge at all: it dissolves
 	# into the concrete.
 	#
-	# So: no rim and no outline. The body is several translucent passes, each
-	# smaller and pushed back toward the beach, so density builds seaward and
-	# thins inland instead of filling evenly. Then loose grains scattered past
-	# the body, reaching furthest INLAND because that is the direction the drift
-	# is creeping. All of it deterministic - no RNG anywhere near the autowalk.
+	# So: no rim and no outline. The body is one mesh of rings on the patch's own
+	# outline (the one it handles by), feathered to nothing just past it, with
+	# the thick of it pushed back toward the beach. Stacked flat polygons were
+	# here before: straight-sided steps, which read as spilt glue. Then ripples,
+	# where the wind has combed it, and loose grains scattered past the body,
+	# reaching furthest INLAND because that is the direction the drift is
+	# creeping. All of it deterministic - no RNG anywhere near the autowalk.
 	var mid := patch_centre(pt)
 	var rx := float(pt["rx"])
 	var ry := float(pt["ry"])
-	var sd := float(pt["seed"])
 	var col := Color(0.87, 0.79, 0.59)
-	for i in range(4):
-		var g: float = 1.0 - float(i) * 0.21
-		# each pass sits a little further toward the sand it came from
-		var off := Vector2(-rx * 0.09 * float(i), 0.0)
-		# dense enough to be READ. This is a real surface - heavy going, poor
-		# grip, marks her paws - so a drift you cannot see is a slow patch that
-		# punishes you for nothing. Soft-edged, not faint.
-		_draw_pinned_patch(pt, mid + off, Color(col.r, col.g, col.b, 0.34), g)
+	if not pt.has("body"):
+		pt["body"] = _seed_drift_body(pt)
+	# dense enough to be READ. This is a real surface - heavy going, poor
+	# grip, marks her paws - so a drift you cannot see is a slow patch that
+	# punishes you for nothing. Soft-edged, not faint.
+	_wc.band(pt["body"], DRIFT_SPOKES + 1, col, DRIFT_ALPHA)
+	for rl: PackedVector2Array in _drift_ripples(pt):
+		_wc.band(rl, DRIFT_RIPPLE_N, Color(0.66, 0.56, 0.38), PackedFloat32Array([0.0, 0.34, 0.0]), DRIFT_RIPPLE_FADE)
 	# The dissolve: individual grains, thinning outward and carried further on
 	# the inland side so the drift reads as a tongue rather than a blot.
 	#
@@ -9909,6 +9914,52 @@ func _draw_sand_drift(pt: Dictionary) -> void:
 	for gv: Vector3 in grains:
 		_wc.draw_circle(mid + Vector2(gv.x, gv.y) * Vector2(rx, ry), 1.5 + gv.z * 1.5,
 			Color(col.r, col.g, col.b, (1.0 - gv.z) * 0.55 + 0.12))
+
+
+# the drift's rings, out from its middle, and how thick the sand lies on each
+const DRIFT_SPOKES := 48
+const DRIFT_RINGS: Array[float] = [0.02, 0.42, 0.72, 0.93, 1.09]
+var DRIFT_ALPHA := PackedFloat32Array([0.84, 0.80, 0.62, 0.42, 0.0])
+const DRIFT_RIPPLE_N := 9
+var DRIFT_RIPPLE_FADE := PackedFloat32Array([0.0, 0.5, 0.85, 1.0, 1.0, 1.0, 0.85, 0.5, 0.0])
+
+
+func _seed_drift_body(pt: Dictionary) -> PackedVector2Array:
+	var mid := patch_centre(pt)
+	var rx := float(pt["rx"])
+	var ry := float(pt["ry"])
+	var out := PackedVector2Array()
+	for g: float in DRIFT_RINGS:
+		for i in range(DRIFT_SPOKES + 1):
+			var a := TAU * float(i % DRIFT_SPOKES) / float(DRIFT_SPOKES)
+			var r := _patch_wobble(pt, a) * g
+			out.append(mid + Vector2(cos(a) * rx * r - rx * 0.2 * maxf(0.0, 1.0 - g), sin(a) * ry * r))
+	return out
+
+
+# Ripples across the wind, which blows in from the sea: short bowed lines, each
+# a strip of three rows that is dark along its middle.
+func _drift_ripples(pt: Dictionary) -> Array:
+	if pt.has("ripples"):
+		return pt["ripples"]
+	var mid := patch_centre(pt)
+	var rx := float(pt["rx"])
+	var ry := float(pt["ry"])
+	var sd := float(pt["seed"])
+	var out: Array = []
+	for k in range(6):
+		var u := -0.62 + float(k) * 0.24 + 0.05 * sin(sd + float(k) * 2.1)
+		var reach := sqrt(maxf(0.0, 1.0 - u * u)) * (0.52 + 0.12 * sin(sd * 1.3 + float(k) * 1.7))
+		var at := 0.16 * sin(sd * 0.7 + float(k) * 2.9)
+		var strip := PackedVector2Array()
+		for w: float in [-2.2, 0.0, 2.2]:
+			for i in range(DRIFT_RIPPLE_N):
+				var v := float(i) / float(DRIFT_RIPPLE_N - 1) * 2.0 - 1.0
+				strip.append(mid + Vector2(u * rx + (1.0 - v * v) * 9.0 + 2.0 * sin(v * 5.0 + sd + float(k)) + w,
+					(at + v * reach) * ry))
+		out.append(strip)
+	pt["ripples"] = out
+	return out
 
 
 func _seed_drift_grains(pt: Dictionary) -> PackedVector3Array:
