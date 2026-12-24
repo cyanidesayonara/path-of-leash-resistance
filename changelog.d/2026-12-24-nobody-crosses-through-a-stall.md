@@ -18,7 +18,7 @@
 - Litter no longer lies in the water: a bin bag sat in L'Eixample's pool.
 - El Mosaic and L'Estació have no loose line across the floor where the walls
   step out.
-- La Ferralla's kennels, Les Obres' wheelbarrows, the suitcases in L'Estació
+- La Ferralla's kennels, Les Obres' wheelbarrows, the suitcases and the café's stools in L'Estació
   and the terrace in La Superilla are solid, and no bin bag sits on
   Montjuïc's road.
 - No wall lamp hangs over Tarragona's arena or Vic's meadow.

@@ -686,7 +686,8 @@ static func _draw_pingpong_table(b: ShapeBatch, r: Rect2) -> void:
 const DECK := Rect2(708.0, -4584.0, 168.0, 128.0)
 const DECK_TROUGHS: Array[Rect2] = [Rect2(712.0, -4580.0, 42.0, 14.0), Rect2(712.0, -4474.0, 42.0, 14.0)]
 const DECK_CHAIRS: Array[Vector2] = [
-	PRIZE + Vector2(-24.0, -6.0), PRIZE + Vector2(24.0, 6.0), PRIZE + Vector2(0.0, 24.0),
+	# the prize's table keeps two sides open, for her to reach the glass
+	PRIZE + Vector2(24.0, 6.0), PRIZE + Vector2(6.0, 25.0),
 	Vector2(826.0, -4514.0), Vector2(826.0, -4462.0), Vector2(800.0, -4488.0),
 ]
 
@@ -1033,10 +1034,8 @@ static func night_fronts(m: Node2D) -> Array[Dictionary]:
 static func stands(m: Node2D) -> Array:
 	# the old mill's chimney on its pedestal
 	var out: Array = [Rect2(612.0, float(m._freedom_rect().position.y) + 212.0, 56.0, 56.0)]
-	# the orxateria's terrace: its tables, chairs and troughs
+	# the orxateria's terrace: its chairs and troughs (the tables are poles)
 	out.append_array(DECK_TROUGHS)
-	for tb: Vector2 in [PRIZE, DECK_TABLE]:
-		out.append(Vector3(tb.x, tb.y, 16.0))
 	for ch: Vector2 in DECK_CHAIRS:
 		out.append(Vector3(ch.x, ch.y, 7.0))
 	return out

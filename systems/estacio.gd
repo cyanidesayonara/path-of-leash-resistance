@@ -713,6 +713,9 @@ static func stands(m: Node2D) -> Array:
 	# the suitcases left standing about the concourse
 	for lp: Vector2 in m.LevelBuild.ESTACIO_LUGGAGE:
 		out.append(Rect2(lp - Vector2(10.0, 14.0), Vector2(20.0, 28.0)))
+	# the café's stools, one row along its counter
+	var cr: Rect2 = m.LevelBuild.ESTACIO_CAFE_RECT
+	out.append(Rect2(cr.position.x - 23.0, cr.position.y + 17.0, 23.0, 122.0))
 	return out
 
 
