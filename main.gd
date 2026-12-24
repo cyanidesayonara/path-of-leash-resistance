@@ -360,6 +360,8 @@ var rope_soft: Array[Vector2] = []
 # Solid outlines the strap must go around: stalls, vans, benches, the train.
 var rope_rects: Array[Rect2] = []
 var manholes: Array[Vector2] = []
+# where in `poles` El Parc's lake shore is, [from, to) (Parc.tick_shore)
+var shore_poles := Vector2i.ZERO
 var hydrants: Array = []
 var kebabs: Array = []
 var tufts: Array[Vector2] = []
@@ -8755,6 +8757,8 @@ func _leash_tug(delta: float) -> void:
 		# vault for as long as it stood.
 		_disarm_whirl()
 		return
+	if shore_poles != Vector2i.ZERO:
+		Parc.tick_shore(self)
 	leash.tick(delta)
 	# The whirl manages its own release (aimed at the dog); no early exit, or
 	# the launch direction would be random. `whirling` means the owner's

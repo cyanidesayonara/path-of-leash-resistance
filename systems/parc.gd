@@ -1307,5 +1307,23 @@ static func _lawn_people(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void
 
 # What stands here and stops her, that no list of `solids` had: she walked
 # through it. Rect2s, and Vector3(x, y, radius) for a round thing.
+# The shore holds the leash while it goes round the lake. Swum across, or with
+# either of them in the water, the leash lies over it, and the shore's points
+# caught it on nothing she could see: from then on it lets go, until no part
+# of the leash is over the water.
+static func tick_shore(m: Node2D) -> void:
+	var on: Vector2i = m.shore_poles
+	var c: Vector2 = LevelBuild.PARK_LAKE.get_center()
+	var held: bool = m.leash.let_go == Vector2i.ZERO
+	# held, only an end in the water lets go: a leash round the shore may cut
+	# a corner between two points
+	var ends: Array = [m.dog.global_position, m.human.global_position]
+	var over := false
+	for p: Vector2 in (ends if held else ends + m.leash.pts):
+		var d := (p - c) / (LevelBuild.PARK_LAKE.size * (0.47 if held else 0.5))
+		over = over or d.length_squared() < 1.0
+	m.leash.let_go = on if over else Vector2i.ZERO
+
+
 static func stands(_m: Node2D) -> Array:
 	return playground_stands(LevelBuild.PARK_PLAYGROUND)

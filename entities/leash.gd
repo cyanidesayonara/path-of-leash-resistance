@@ -122,6 +122,9 @@ var pole_radii := PackedFloat32Array()
 # authored furniture wrap centres (tables/chairs/parasols/bins). Same
 # collision as poles, but typed so slip and contact metadata can differ.
 var furniture_poles: Array[Vector2] = []
+# A run of `poles` the rope passes over for now, [from, to): a lake's shore
+# holds a rope that goes round it, not one that lies across the water.
+var let_go := Vector2i.ZERO
 # Solid rects the strap must not cross (stalls, vans, benches, the train).
 # The circle samples still provide the grip; these stop the strap resting in
 # the hollow those circles leave inside the body.
@@ -525,6 +528,8 @@ func tick(delta: float) -> void:
 	_bend_near.clear()
 	for pi in _poles_between(rt - BEND_BERTH, rb + BEND_BERTH):
 		if lifted and (over_head or pole_kinds[pi] == K_FURNITURE):
+			continue
+		if pi >= let_go.x and pi < let_go.y:
 			continue
 		var npl: Vector2 = poles[pi]
 		var nrad := pole_radii[pi] if pole_radii.size() == poles.size() else POLE_PAD
