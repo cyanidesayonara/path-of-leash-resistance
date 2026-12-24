@@ -423,6 +423,9 @@ standard as the rest of the game.
 
 ## Next: finish and ship
 
+2. **v1.88:** notes written 2026-12-25 (Store in three languages,
+   certification, itch) and the changelog folded. Left: Santtu plays it on a
+   phone, the full CI by hand on `main`, and the tag when he says.
 2. **v1.87 (2026-12-22):** Tagged on `7f9fc95e`; the full run passed first
    time. On itch (both channels), submitted to the Store the same day (in
    certification, publishes on pass), CrazyGames files handed to Santtu with

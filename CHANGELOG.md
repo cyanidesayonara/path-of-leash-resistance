@@ -2,6 +2,491 @@
 
 Append-only session history, newest first.
 
+## 2026-12-25 - The first walks, played with fingers
+
+- The First Walk, El Barri, La Rambla and El Parc are played from start to
+  finish on the touch screen's own stick and buttons
+  (`tools/walk_bot.gd --touch`, `tools/tutorial_play.gd --touch`, which log any
+  button they wanted that was not there).
+- GRAB is there for everything her jaws can take: the things lying about on a
+  walk, putting one down again, the tug rope and Vic's sausages. It came up
+  for a stick, a ball and a frisbee and nothing else.
+- On a touch screen the prompt bar's keys can be tapped. The walk select
+  offered GRAB and the map, and YOUR WALKS the postcards, with nothing to
+  press for any of them.
+- In a menu only the buttons that do something there are on the screen. THIS
+  WALK had five lying on its goals.
+- The settings, YOUR WALKS, the wardrobe and THIS WALK stand beside BARK and
+  DIG rather than under them, and THIS WALK's long goals fit whole.
+- RUN, HOP and BARK work over the open goal list. They closed it.
+- MENU and SKIP are written inside their circles, and the banner and a
+  lesson's card keep off the buttons.
+- "Opens at 1 stars" is one star, and the hop lesson has curbs, not kerbs.
+
+## 2026-12-25 - Notes for 1.88
+
+- The Store's What's new in three languages, its certification notes and the
+  itch page describe 1.88. 1.87's moved to the past notes.
+
+## 2026-12-25 - Vic, the chases and the bosses, played with fingers
+
+- A lamppost a chase runs over goes dark and comes down at once. Its head
+  stayed up over the sweeper until the camera had moved on, and its pool of
+  light stayed on the street for good. Seen by Santtu.
+- The sweeper, the Dimoni's float and the snowcat no longer start with a post
+  standing up through the cab.
+- On a touch screen a shout stops short of HOP and RUN. "STREET SWEEPER! RUN!"
+  ran under HOP.
+- MENU steps aside while a boss's name is up.
+- The films' and the epilogue's "skip" is said in Catalan and Spanish.
+- `tools/walk_bot.gd --route=grab` goes out of its way for whatever her jaws
+  can take. Vic, the ten chases and the five bosses were played with it by
+  touch, and no button was missing.
+- A first-time tip waits until a boss's name has gone by. It sat right across
+  EL DRAC.
+- On a touch screen a hint no longer says its button twice ("DIG DIG IN",
+  "BARK BARK AT IT").
+- The tutorial's hop lesson is in Catalan and Spanish again, and says "curbs".
+
+## 2026-12-24 - Every off-leash area gone over
+
+- Plaça de la Virreina (Festa de Gràcia) and Plaça d'Espanya are paved squares
+  with their plane trees, fountain and pigeons. They were both a plain lawn
+  called "the off-leash dog park".
+- No square, yard or dog park is pitch dark at night any more: where a walk had
+  no lamps past its gate, there are lamps on the walls and fences.
+- The name over the gate reads on El Laberint, Montserrat, El Parc, El
+  Veterinari, El Gòtic, Poblenou, La Superilla, L'Estació, Santa Coloma and Les
+  Xemeneies: it lay green on green or tan on tan, and lies on a tile panel now.
+- Les Atraccions' picnic lawn: she and everybody else go round the barbecue
+  instead of through it, it no longer stands on a picnic table, and the trees
+  are drawn like every other walk's, with snow on them when it snows.
+- The dog beach's parasol no longer covers the beach's name, and no palm grows
+  through one.
+
+## 2026-12-24 - Walkers make room, letters read the right way up
+
+- Dog walkers keep off one another and off your human. They walked straight
+  through each other the length of a bridge, and through your human while
+  saying "Excuse me, go ahead". Now they keep half a body to their own side
+  until they are past, one drops back behind the other where there is no room,
+  and nobody can be left standing inside your human.
+- The letters of LEASH read the right way up on La Diagonal, whose street runs
+  across the screen: its L was a "<". On every walk they lie clear of the
+  trees' crowns and of anybody standing there: PortAventura's E was over the
+  balloon seller's face.
+- Your human waits out El Drac a step off him, not leaning on his foot.
+- Three bosses' banners are two sentences with a period, not a long dash.
+- The groomer at the van takes the dare back when you walk off and offers it
+  again when you come back. The card stayed up for the rest of the walk, and
+  the walk's own dare-giver never got a word in.
+- The Fòrum's solar pergola is thin enough to see through while you are under
+  it.
+- Your human no longer stands in the middle of a picnic at El Parc.
+- La Ronda's pine needles come in from the sides under the first trees. They
+  began in one straight cut, two green boxes.
+- Marks and snacks out of things they were sunk in: Montserrat's cairn was in
+  the cheese stall's awning, one of El Carmel's in the bunker, one of Plaça
+  Reial's in a terrace, and a snack at Sitges was under a café table.
+
+## 2026-12-24 - Every walk in a storm and in fog
+
+- What stood behind the houses as bare ground is a place now: Tarragona's old
+  town goes on behind its first row, La Ferralla has rows of wrecks behind its
+  sheds, and L'Estació has its tracks, wires and sidings outside the hall.
+- The pines above La Carretera de les Aigües and in El Mosaic's garden are
+  whole trees, drawn like the rest of the hills': they were flat discs cut in
+  half by the next strip of ground. Two trees at El Fòrum no longer stick out
+  from under the amphitheatre's steps.
+- Els Búnquers has pines up the hill beside the path, not bare flat green.
+- Vic's ploughed field reads as a field: its ruled furrows looked like a roof
+  and ran on past its edge.
+- Nobody plays volleyball on La Platja in the rain, the snow or after dark.
+- Whoever gives the dare only speaks of the weather and the hour it is: no
+  golden hour in a storm, no choppy sea on a calm day.
+- A phone call sounds like one: your human chats a line at a time and says
+  goodbye two seconds before walking on. "Hello? ...Oh, hi!" stood over their
+  head for the whole call.
+
+## 2026-12-24 - Snow that lies, and lamps with something to hang on
+
+- Snow lies on the whole town now: roofs, lawns, squares, the sand and the
+  off-leash areas are white in drifts, and the roads are trodden to slush. It
+  used to lie on the path and the tree crowns only, between green lawns and red
+  roofs. (`world/snow_cover.gd`, a shader on layers that were already drawn.)
+- After dark no lamp hangs in the air: where a walk is lined by a hedge, a
+  kerb, a quay or a fence (Ciutadella, La Diagonal, El Fòrum, La Molina, the
+  Camí de Ronda and more), its edge lamps stand on posts of their own. The
+  mountain track at Les Aigües has none.
+- No lamp and no lit door in the mouth of a cross street on La Rambla, or on
+  the lawn below the gate of El Poble Espanyol.
+- Girona's lamps by the doors she sniffs are on the houses, not out in the
+  street, and the maze at Horta goes on to the edge of the view.
+- The shore below Montjuïc runs in one line instead of coming down in stairs,
+  and no dark wedge shows between the roofs where the Rambla del Poblenou,
+  Santa Coloma, the Fira de Santa Llúcia and Les Tres Xemeneies narrow. A wall
+  on a slant has no lit door standing square in it.
+- The Camí de Ronda has pine wood running inland, where there was bare flat
+  ground with a ruled line across it, and La Punta at Sitges stands on boulders
+  rather than a sawtooth.
+
+## 2026-12-24 - Off leash to the fence
+
+- Every off-leash area is hers from fence to fence. Unseen walls stood well
+  inside the fences on all 55 walks, so she ran into nothing.
+- The area's floor is drawn over the ends of the street. Roofs she could run
+  about on covered part of Jardins de Sant Pau and Sarrià's square, and
+  paving or blocks hid posts, benches and hedges at the Fòrum, on the Diagonal
+  and in the Jardí del Pícnic.
+- What looks solid there is: the orange trees and fountains at Sant Pau and
+  Els Àngels, Girona's ruined walls, the poplars at Vic, the
+  Encants' lamps, the boat on the Cala del Pinar, the scooters by the stadium,
+  the galleys on the plane, the kite flyers on Montjuïc and the people on
+  Tarragona's cathedral steps.
+- Montjuïc's kite flyers are drawn as people, like everybody else.
+- Logs, rocks, planters, posts and a dig spot no longer stand inside trees,
+  columns and lamps at La Molina, El Porxo, the Encants and Els Àngels, and
+  the beaches' third parasol is off the gate post.
+- The square lamps at Sarrià, Tibidabo, La Castanyada and La Neteja
+  hang on the house fronts instead of in the air.
+
+## 2026-12-24 - Nobody crosses through a stall
+
+- The people and animals who cross a walk for its event no longer go through
+  what stands in their way: the florist through their own stall and a parked
+  van, the gardener's wheelbarrow through the dare-giver on Park Güell, the
+  unicyclist, the giant, the mushroom picker and the boars. Those who started
+  or ended inside a wall (the forklift, the street sweeper, the waiter, the
+  dog in the cone, the birdwatcher) start and end on the walk.
+- The square at the end of the Rambla del Poblenou is glossed in words.
+- The airport's boarding queue, El Besòs' flood panel and the stacked chairs
+  in La Ciutadella are solid. The chairs stop being so when El Mamut sends
+  them flying.
+- Wall lamps no longer hang in mid-air where there is no wall: the seafront's
+  palms are lit instead, and the woods and the parks keep to their own posts.
+- La Cremada's churro cart, Els Encants' tower of chairs and its seller,
+  El Laberint d'Horta's barrow and the people sitting on a picnic blanket in
+  El Parc and El Barri are solid too.
+- Litter no longer lies in the water: a bin bag sat in L'Eixample's pool.
+- El Mosaic and L'Estació have no loose line across the floor where the walls
+  step out.
+- La Ferralla's kennels, Les Obres' wheelbarrows, the suitcases and the café's stools in L'Estació
+  and the terrace in La Superilla are solid, and no bin bag sits on
+  Montjuïc's road.
+- No wall lamp hangs over Tarragona's arena or Vic's meadow.
+- She can stand on the vet's scale: what she marks is its readout, not the
+  middle of the mat.
+- Riders heading back down a walk leave at the start line. They rode on over
+  the roofs of the houses behind it, and through L'Aigües' fence.
+
+## 2026-12-24 - The leash stays in the street, and lamps light the paving
+
+- A slack leash no longer lies out over the rooftops where a street bends. The
+  rope knew posts and furniture but not the buildings: it keeps inside the
+  walls now, on every walk, for her leash and everyone else's.
+- Whoever stands under a street lamp keeps their colors. The lamplight was
+  drawn over people and dogs and turned them into pale ghosts, Millie most of
+  all. It lies on the paving under them now, with only a faint wash over them.
+- El Gat can be tied from either side again. Off to one side of his square your
+  human walked into a palm or the kiosk on the way to their place and stood
+  against it, holding the leash too short to go round him. They walk round it
+  now, at every statue boss.
+- Nothing lies on the statue bosses any more. Litter, benches and pools of
+  lamplight were drawn over El Gat's back, and your human could stand on it.
+- Sant Pau's school tour comes in by a lane through the hospital wall and out
+  the other side. It walked over a pavilion roof and through the bricks.
+- Your human walks round whoever has a dare for her, instead of standing on
+  top of them.
+- Falling in Les Obres' trench has its own card and film. It blamed a shop's
+  cellar door.
+- The home squad on the Tibidabo picnic lawn no longer climbs over the grill,
+  which stood in the middle of their way, and nobody's picnic is pitched a
+  step from the fire.
+- Nobody with a dare stands in the scenery: the hiker had a shoulder in
+  Carretera de les Aigües' cliff, the surfer stood in a bin and Gràcia's
+  drummer in a lamppost. A bin stood in the Canyon's queue too.
+
+## 2026-12-24 - Nobody disappears under a bridge
+
+- Every walk was played with real input and photographed over its second half
+  and the way home, and what showed was put right.
+- Bridges, arches and the palms a walk draws for itself fade over whoever is
+  under them, as parasols and trees always have. The railway on La Cremada hid
+  your human in the middle of telling you off, and the arch at Ciutadella,
+  the gate of the Poble Espanyol, El Mercat's arches, L'Estació's platform
+  boards, Montserrat's needles and La Molina's firs hid whoever stopped there.
+- Bikes, scooters and mopeds steer round what stands in their way and wait
+  behind each other, instead of freezing in front of it or piling up. They
+  fade out before the gate, not in it.
+- Letters, the hidden pernil, prizes and parcels lie apart from each other and
+  out from under lampposts, palms, arches and litter. Festa de Gràcia's E was
+  behind a paper garland and Vic's ham was under its prize.
+- Tourists let your human by, stopped for a photo or not, and a stranger's dog
+  no longer stands on your human's feet.
+- Frightened after dark, the edges of the walk still dim, but no longer to
+  black: El Besòs, Girona, El Raval and La Cremada went out like a light.
+- WILD! wears off after fifteen seconds at most. Running fed it, and a dog is
+  always running, so she was hard to steer all the way home.
+- The note about her mood sits under the vitals instead of on top of them.
+- El Partit: PARTIT and LLIGA sit in the middle of the gate's board, L'ESTADI
+  has its L back, and PORTES is painted on the ground and not on the curb.
+- The harbor lions' victory film: the gull has both wings on every frame.
+- Your human goes round a tree to bag her business. They used to walk into the
+  trunk, say "Forget it" and lose her the goal.
+- They give the tree room as well. The way round was planned for somebody
+  thinner, so they leaned on the trunk and sometimes said "Forget it" there.
+- The trees and the hedge behind every dog park are drawn like the rest of the
+  game's, leaves, blossom, snow and all. They were flat green discs.
+- Interior d'Illa has the city's real roofs behind it, and the water tower's
+  shadow falls over the wall. Every post's shadow is one even tone; they were
+  darker at the foot and the tip.
+- The waves on Platja del Dimoni run under the Dimoni's float, not over it.
+- One pigeon is one pigeon: it said "WHOOSH! 1 PIGEONS".
+- Banys del Fòrum is by the sea on every side it should be. It was backed by a
+  lawn with waves on it. There are trees outside the wall at Girona's gardens,
+  whose sign now says what they are, and real scrub on Güell's hilltop.
+- Montserrat's and La Molina's gate signs say what the place is; both said
+  "The clearing".
+- El Poble's olive terrace looks over a wooded slope and real roofs, and the
+  spray caps that spell Jardí de les Xemeneies are bright enough to read.
+- The tourists on La Rambla and El Mosaic turn round at the gate. They walked
+  on through the dog park and stood in a row against its back fence.
+- Plaça de la Seu has the old town's roofs beside the cathedral.
+- A flowerpot stood in El Somni's doorway, hidden under the carpet, for her to
+  snag on. It has moved down the wall.
+- The galleries' banners and pavement boards are wide enough for their words
+  ("ENTRADA LLIURE" was cut off after "ENTRA"), whoever greets her at the door
+  is a person and not a few squares, and the velvet rope runs beside the
+  carpet, not across it.
+- A dare-giver out in the street is no longer heard inside a gallery.
+- It no longer rains, snows or blows inside the walks with a roof: the vet's
+  corridor, L'Estació, L'Aeroport and the market hall are dry, lit as on a clear
+  day and not icy underfoot. No gust reaches her in there, nor in El Metro or
+  under Els Encants' canopy.
+- A storm after dark leaves enough light to see her and the leash by.
+- Girona's rain comes down the old steps as water, breaking white on every
+  tread. It was a flat blue oblong.
+- Speech keeps clear of a dare's card and of the letters of LEASH, and the
+  banner makes room when the goal list opens by itself.
+- On a phone the prompt bar stops covering the main menu's corner, the results
+  and THIS WALK. With large text the menu's last row is back on the screen, the
+  lesson card stands beside the vitals and the banner beside the goal list.
+- The wardrobe says all of what training costs; the end of the line was cut.
+- Lessons on a phone or a controller name the stick in Catalan and Spanish.
+- The map and the controls screen name the stick once, the D-pad's directions
+  are translated, and Perla and Duna are in the credits.
+
+## 2026-12-24 - Sand blows in soft
+
+- The drifts of sand on Passeig Marítim's and Platja de Llevant's paving fade
+  out at the edges and show ripples from the wind. They were stacked flat
+  shapes with straight sides, which read as spilt glue.
+- El Parc's lake no longer catches the leash on open water. Its shore holds a
+  leash that goes round the lake, and lets go of one she swims across with.
+
+## 2026-12-24 - The banner says it once
+
+- "HEAD HOME", "BURSTING! GO MARK A SPOT" and the other standing chores show for
+  seven seconds, then step out of the picture and come back for four now and
+  then. They stood at the top of the screen for up to a minute and a quarter.
+  A chase, a boss, a countdown or a good spot under her keeps its line up.
+
+## 2026-12-23 - Off the roofs, and through nothing
+
+- Every walk was flooded with her own circle to see where she can get to. She
+  could step round the end of the house fronts by the gate on about twenty
+  walks and walk the roofs back to the start, swim out of the world on the
+  three beaches, and slip out at a step in the wall on El Mosaic and La
+  Ferralla, up El Diluvi's side streets and off the brow of Montjuïc. All shut.
+- Solid at last: the playgrounds (their fence, slide, swings and riders),
+  Badalona's bus stop, board rack, climbing frame and restaurant tables, the
+  lifeguard towers, the fair's turnstiles and picnic tables, the snowman, the
+  Christmas tree, the L'Estel gateway, the calvary, the arcade by Plaça
+  Reial's start, and off leash the cloister's columns and fountain, El Porxo's
+  columns, the olive trees, the mill's chimney, the Encants' stalls,
+  Tarragona's stones and the old siding's buffer stop. El Mosaic's stair
+  benches are seats she hops up on.
+- The frisbee is off the roof on La Neteja and El Mosaic, Vet and Port's
+  prizes are where she can reach them, and buried finds no longer lie behind
+  the house fronts.
+- Nobody walks over the roofs south of the start on Dia de Partit and El
+  Diluvi. You come out under the station's canopy, not over it.
+- The pigeons off leash land on dry, open ground, not in the sea.
+- Vic's backwater moved to the far end of its meadow: the bench, the trough
+  and the name of the place stood in the water.
+- The sign at the end of Passeig Marítim is the real one: Port Badalona's blue
+  letters on their long pale plinth.
+- Test: `tests/test_reach.gd`, on every walk.
+
+## 2026-12-23 - The website shows 1.87
+
+- Every walk's screenshots, the chase films, the three gameplay clips and the
+  dogs' portraits on the website are drawn again from the game as it is now.
+  The deploy after 1.87 should have done it, and published the old pictures
+  instead: `tools/site_media.sh` gave each shot two minutes, a shot on
+  GitHub's machine went past that, and one lost shot throws away the lot.
+- A shot now has seven minutes (`SHOT_TIMEOUT`), and `STAGE=DIR` keeps what is
+  finished, so a run that fails picks up where it stopped. The deploy may take
+  100 minutes, 75 of them drawing.
+- The save clip starts nearer the bike lane. With 1.87's leash she caught her
+  human before he was in the bike's way, which is not a save.
+- El Gat's second picture stands the pair clear of him, at dusk, as the
+  Store's does.
+
+## 2026-12-23 - The fair's turnstiles let your human through
+
+- The turnstiles on Atraccions, solid since the last change, had lanes 30 px
+  wide and your human is 30 px round: they jammed there. There is now one
+  cabinet between each lane and the next, and each lane is 66 px.
+- `tests/test_reach.gd` checks that your human has a way to every gate, and
+  that no two things a walk stands on the path leave a gap too tight for them.
+
+## 2026-12-23 - Tugs you can win, litter that stays on the street, honest dare rings
+
+- The tug of war can be won: how hard she pulls no longer depends on how fast
+  her legs go on that ground, a straight pull away wins it and time running
+  out goes to whoever is ahead. The zoomies key does nothing in a tug, so
+  hammering it does not bring up Windows' Sticky Keys.
+- Montjuïc's telefèric huts are solid, arrows mark the one to go to, and the
+  banner says what to do with a ticket. Your human only has to be on the leash
+  nearby, not hauled into the hut.
+- Kicked bottles, cans, balls and cones, and the fruit, tickets and caps the
+  walks' names are laid out in, bounce off the building fronts and whatever
+  else is solid instead of sliding up onto the roofs.
+- El Diluvi's shoppers and Dia de Partit's fans see the pair coming and walk
+  round them. They used to walk into your human's back and stay there, and a
+  slack leash set them down 14 px on every frame, which was the jittering
+  umbrella. The shoppers turn back at the gate instead of walking on over the
+  yard and its roofs.
+- A dare rings only posts she can run all the way round. El Mercat's columns
+  are part of the stalls, so they no longer light up, and the card there says
+  what else counts. The lamps of El Besòs, La Gràcia and El Blai and the trees
+  of Aigües, Horta and El Carmel stand far enough off the wall to swing round.
+- The far fence of every off-leash space stops her where it is drawn, 30 px
+  sooner, and the name board hangs clear of her nose.
+- El Besòs's off-leash space is the Parc Fluvial, which is what the park there
+  is called. El Prat is a town on the city's other river.
+- Forest trees no longer have straight brown sticks poking out from under them
+  on open grass. They were roots, which now grow only along a trail's edge,
+  bent and tapering.
+
+## 2026-12-23 - What is solid is what you see
+
+- El Blai's drinkers and Sant Pau's sketchers are drawn across the whole
+  screen. They were drawn only within 60 px of its middle, but solid all the
+  time, so she walked into people nobody could see until they appeared.
+- Les Atraccions' fountain is solid to its rim, your human goes round it
+  rather than through the water, and the street drinking tap drawn on top of
+  it is gone.
+- Things that stopped her with nothing there are gone: El Bosc's fountain by
+  the footbridge (she drinks from the stream), the far end of El Barri's
+  allotment, and the marking spots on a cabinet, a terrace and El Mamut's
+  plinth, which each had a post of their own.
+- El Metro's vending machine is drawn. It was solid and invisible.
+- L'Estació's platform benches and Superilla's terrace tables are solid.
+- Two benches stood inside La Cremada's palms, a bin inside a stall at Els
+  Encants, and L'Aeroport had a bin on a gate desk, one under the departures
+  board and a fountain on a painted sign. All moved clear.
+
+## 2026-12-23 - Round people, not through them
+
+- She walked straight through people on about half the walks: the queues,
+  families and picnics at Les Atraccions, the bidders and browsers at Els
+  Encants, the skaters sitting at the MACBA,
+  the waiters on the Rambla del Poblenou and more. Whoever stands in one
+  place is solid now, and your human and the passers-by go round them.
+- Live event people (the florist, the bird watcher, the waiter and the rest)
+  push her aside gently instead of letting her through, as do the customers in
+  Vic's market, La Rambla's sellers and the metro's passengers. A boop still
+  reaches.
+- Strollers who walked through her and your human step aside for them, and go
+  round kiosks, columns and people instead of through (eight walks).
+- The dare-giver was missing from the list of solid things every passer-by
+  steers by, on all 53 walks that have one, so people walked through them.
+  Any solid added anywhere on a walk now counts.
+- The off-leash areas were gone over one by one: benches, posts, planters and
+  trees no longer stand in the water, in each other, on the rails or in the
+  fountains, and the benches are solid seats she can hop up on.
+- The worn patches in the middle of the off-leash areas are a soft fade on
+  every walk; many were a flat disc.
+- The signs in the off-leash areas say the same name as the gate.
+- Vic's fog no longer lies over the meadow as a pale strip with hard edges.
+- "Forget it." goes away after a few seconds; it could stay over your human's
+  head for two minutes.
+- Poble Espanyol's furnace, potter's wheel and leather bench are solid, and
+  three marking stones that stood inside things moved clear.
+- No two trees past the gate stand so close that she cannot get between them;
+  one could seal off a tree by the fence that she needed to mark.
+
+## 2026-12-23 - The queue is where it looks
+
+- At the fair and at Plaça d'Espanya the posts were solid up to 60 px from
+  where they were drawn: a ride's queue belts hung on nothing while grey dots
+  beside them caught the leash and held your human for up to 24 seconds,
+  palms grew next to their trunks, and flags flew free of their masts. All of
+  it stands where it is drawn now, and the queue posts fall over when run into.
+- Three of the fair's lamps no longer stand inside a tree or a picnic table.
+
+## 2026-12-23 - Out of the nook
+
+- Your human no longer stays wedged between two things too close to pass
+  between, such as the bench and the fountain beside it at Els Encants. The
+  way round they chose ran back into one or the other; now they go along the
+  face of whichever lets them out and hold to that side for a moment. A step aside
+  that gets nowhere is given up at once, not pushed at for two seconds.
+- The hidden pernil is hidden: on half the walks it lay in the middle of the
+  path, found without looking. It lies along the edge now.
+- The walk bot lists the goals it ticked and what stayed on screen longest,
+  and `tools/crook_walk.gd` tries your human against every nook on a walk.
+
+## 2026-12-23 - Over the chairs
+
+- Your human no longer stands stuck in front of cafe chairs, or a ride's
+  posts at the fair, because the leash went through a gap between them and
+  the dog kept pulling. After two seconds they lift the leash over and walk
+  round. A leash wound round a post still holds, and so does a dog who digs in.
+
+## 2026-12-23 - Dog walkers get through
+
+- Other people walking their dogs no longer stop for good where there is no
+  room for two abreast. Every pair leaving Montjuïc's off-leash space stood
+  at the top of the escalators; the same happened on 28 walks, at benches,
+  kiosks, L'Estació's ticket barrier and the park pond. After a moment they
+  now find the nearest way through and go in single file, the dog behind,
+  and pass an escalator or moving walkway on the steps beside it.
+- At the bottom of the walk they go in at the door. They used to shuffle up
+  and down along the wall there.
+- `tools/pair_audit.gd` sends pairs both ways down every walk and reports
+  any that stops; `tests/test_pair_threads.gd` holds Montjuïc's escalators
+  and the door.
+
+## 2026-12-23 - Three bugs from Santtu's 1.87 walk: the arrows, the bag and the stick
+
+- The four arrows under her that mark a good spot for her business stayed on
+  her for the rest of the walk once she had used one: finishing cleared them,
+  and the next line of the same frame put them back. They now show only while
+  nature calls.
+- Off the leash, your human gets up from the bench to bag her business, takes
+  the bag back and bins it on the way home. They used to stay sat.
+- "Get your business bagged" is ticked by the bagging. Your human giving up on
+  it ticked it too.
+- What she picks up on a walk (a stick, driftwood, a pine cone, a ball, a sock,
+  a newspaper) is held in her jaws, under her muzzle, as the off-leash toys
+  are. It was drawn over her nose.
+
+## 2026-12-22 - El Gat in the Store's pictures
+
+- The Raval screenshot shows El Gat awake and facing her at dusk. The old framing put the pair on top of him, in the dark.
+
+## 2026-12-22 - The simple Millie
+
+- The opening picture, the icon, the covers and the Store's and website's art go back to the smooth black Millie with two folded ears and a grey muzzle. The paler, spiky one read as a grey dog. The red collar and its yellow tag stay.
+
+## 2026-12-22 - 1.87 shipped
+
+- v1.87 tagged and published to itch, submitted to the Store, and handed over for CrazyGames.
+- AGENTS.md names v1.87 as the last tag and v1.88 as the next.
+
 ## 2026-12-22 - Your human stays put at a lesson
 
 - In the tutorial, a dog pulling ahead flat out no longer tows her human

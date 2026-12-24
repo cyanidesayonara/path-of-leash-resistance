@@ -101,24 +101,23 @@ dog walking
 ### What's new in this version
 
 ```
-- Every sound effect is new. The dogs bark like dogs, each in her own voice, and the shrill bangs are gone.
-- All seven dogs, Tofu the cat and everybody out on the walks are redrawn, and each dog has her own coat.
-- So are the five statue bosses, everything that chases you home, the small animals, the litter, and every tree and lamp, which now stand out of the way.
-- Smoother walks: the stutter at the start is gone, and the busiest walks run much lighter.
-- People and dogs walk round things instead of through them, and the leash catches on what you see, El Gòtic's fountain included.
-- Losing a walk plays a short film: the phone flying, a manhole, the sea wall or the chase catching up.
-- The films have streets with depth and light, she squares up to every statue, and the Raval finale crowns her LA REINA!
-- Your human strides, stumbles and falls flat, then gets up.
-- Her moods show as a small picture and one sign for where to go.
-- El Port's two lions can be beaten, and your human no longer jams beside posts at a walk's edge.
-- A new player's first walks bring in moods and dares one at a time.
-- You both stay in view at the sides of a walk, and slack in the leash lies in round loops.
+- What looks solid is solid, and nothing invisible gets in your way. Playgrounds, stalls, picnic tables and people standing about are walked round, not through.
+- Your human gets unstuck: out of the nook between a bench and a fountain, and when the leash goes through a gap in the café chairs they lift it over and walk round.
+- The off-leash areas are yours from fence to fence, with squares that look like squares and lamps after dark.
+- The tug of war can be won: a straight pull away does it.
+- Bridges, arches and palms fade when you or your human are under them.
+- The leash stays in the street instead of lying over the rooftops.
+- Snow lies on the whole town, lamps light the paving and not the dog, and it no longer rains indoors.
+- Dog walkers make room for each other and for your human, and riders steer round what is in front of them.
+- A lamppost knocked down in a chase goes dark.
+- Reminders at the top of the screen show for a few seconds, then step aside.
+- On a touch screen, GRAB comes up for everything you can pick up, the menus can be tapped, and the buttons no longer lie on what you are reading.
 ```
 
 ### Notes for certification
 
 ```
-Update 1.87: polish only: all sound effects are new, the dogs and people are redrawn, walks run smoother, people no longer walk through solid things, a short film plays when a walk is lost, a new player's first walks introduce moods and dares one at a time, the El Port boss fight can be won, and your human no longer gets stuck beside posts; no new walks (55 total). Update 1.86: polish only: the player can no longer run off the sides of the screen, spots where your human got stuck are fixed, and the five boss fights no longer let the dog or the human stand inside a boss or leave a boss stuck; no new walks (55 total). Update 1.85: cafe chairs that topple when the leash catches them, one off-leash visit per walk, and button prompts over what the dog can grab (can be turned off in the options); no new walks (55 total). Update 1.84: solid grindable ledges, a hop input buffer, a First Walk hop lesson and faster recovery of the human's patience; no new walks (55 total). No change to capabilities, network use or data handling since 1.55.
+Update 1.88: polish and bug fixes only: what looks solid is solid and nothing invisible blocks the way, spots where your human got stuck are fixed, the off-leash areas reach their fences, the tug of war can be won, weather stays outdoors, and the touch controls and menus are tidied; no new walks (55 total). Update 1.87: polish only: all sound effects are new, the dogs and people are redrawn, walks run smoother, people no longer walk through solid things, a short film plays when a walk is lost, a new player's first walks introduce moods and dares one at a time, the El Port boss fight can be won, and your human no longer gets stuck beside posts; no new walks (55 total). Update 1.86: polish only: the player can no longer run off the sides of the screen, spots where your human got stuck are fixed, and the five boss fights no longer let the dog or the human stand inside a boss or leave a boss stuck; no new walks (55 total). No change to capabilities, network use or data handling since 1.55.
 
 Path of Leash Resistance is a single-player Win32 desktop game built with the Godot engine (4.7), packaged as MSIX.
 
@@ -213,18 +212,17 @@ passejar gossos
 ### What's new in this version
 
 ```
-- Tots els sons són nous. Els gossos borden com gossos, cadascun amb la seva veu, i s'han acabat els cops estridents.
-- Els set gossos, el gat Tofu i tothom que passeja estan redibuixats, i cada gos té el seu pelatge.
-- També la gent dels reptes, les persecucions, els animalons, les deixalles i tots els arbres i fanals, que ara ja no fan nosa.
-- Passejos més fluids: ja no hi ha estrebades en començar, i els més plens van molt més lleugers.
-- La gent i els gossos esquiven les coses en lloc de travessar-les, i la corretja s'enganxa al que veus, també a la font d'El Gòtic.
-- Perdre un passeig té la seva pel·lícula: el mòbil volant, una claveguera, el mur del mar o la persecució que t'atrapa.
-- Les pel·lícules tenen carrers amb fondària i llum, ella planta cara a cada estàtua i el final del Raval la corona LA REINA!
-- El teu humà camina, ensopega i cau ben pla, i després agafa el mòbil i s'aixeca.
-- Els humors es veuen amb un dibuix i un sol senyal que diu on anar.
-- Els dos lleons d'El Port ja es poden vèncer, i el teu humà ja no s'encalla als pals de les vores.
-- Els primers passejos d'un jugador nou porten els humors i els reptes d'un en un.
-- Tots dos us veieu sempre a les vores del passeig, i la corretja fluixa fa corbes rodones.
+- El que sembla sòlid ho és, i res d'invisible et barra el pas. Els parcs infantils, les parades, les taules de pícnic i la gent aturada s'esquiven, no es travessen.
+- El teu humà es desencalla: surt del racó entre un banc i una font, i quan la corretja passa entre les cadires d'un cafè l'aixeca i fa la volta.
+- Les zones sense corretja són teves de tanca a tanca, amb places que semblen places i fanals quan es fa fosc.
+- El joc d'estirar la corda es pot guanyar: estira recte i enrere.
+- Els ponts, els arcs i les palmeres s'esvaeixen quan tu o el teu humà hi sou a sota.
+- La corretja es queda al carrer en lloc d'estirar-se per les teulades.
+- La neu cobreix tota la ciutat, els fanals il·luminen el terra i no el gos, i ja no plou a cobert.
+- Els qui passegen gossos es fan lloc entre ells i en fan al teu humà, i els ciclistes esquiven el que tenen al davant.
+- Un fanal que cau en una persecució s'apaga.
+- Els recordatoris de dalt de la pantalla surten uns segons i després s'aparten.
+- A la pantalla tàctil, el botó d'agafar surt per a tot el que pots agafar, els menús es poden tocar i els botons ja no tapen el que llegeixes.
 ```
 
 ## Current listing (es-ES)
@@ -309,18 +307,17 @@ pasear perros
 ### What's new in this version
 
 ```
-- Todos los sonidos son nuevos. Los perros ladran como perros, cada uno con su voz, y se acabaron los golpes estridentes.
-- Los siete perros, el gato Tofu y toda la gente de los paseos están redibujados, y cada perro tiene su pelaje.
-- También la gente de los retos, las persecuciones, los animalitos, la basura y todos los árboles y farolas, que ya no estorban.
-- Paseos más fluidos: ya no hay tirones al empezar, y los más llenos van mucho más ligeros.
-- La gente y los perros esquivan las cosas en vez de atravesarlas, y la correa se engancha en lo que ves, también en la fuente de El Gòtic.
-- Perder un paseo tiene su película: el móvil volando, una alcantarilla, el muro del mar o la persecución que te alcanza.
-- Las películas tienen calles con profundidad y luz, ella planta cara a cada estatua y el final del Raval la corona LA REINA!
-- Tu humano camina, tropieza y cae de plano, y luego agarra el móvil y se levanta.
-- Los humores se ven con un dibujo y una sola señal que dice adónde ir.
-- Ya se puede vencer a los dos leones de El Port, y tu humano ya no se atasca en los postes de los bordes.
-- Los primeros paseos de un jugador nuevo traen los humores y los retos de uno en uno.
-- Los dos os veis siempre en los bordes del paseo, y la correa floja hace curvas redondas.
+- Lo que parece sólido lo es, y nada invisible te corta el paso. Los parques infantiles, los puestos, las mesas de pícnic y la gente parada se esquivan, no se atraviesan.
+- Tu humano se desatasca: sale del rincón entre un banco y una fuente, y cuando la correa pasa entre las sillas de un café la levanta y da la vuelta.
+- Las zonas sin correa son tuyas de valla a valla, con plazas que parecen plazas y farolas al anochecer.
+- El juego de tirar de la cuerda se puede ganar: tira recto y hacia atrás.
+- Los puentes, los arcos y las palmeras se desvanecen cuando tú o tu humano estáis debajo.
+- La correa se queda en la calle en vez de tenderse por los tejados.
+- La nieve cubre toda la ciudad, las farolas iluminan el suelo y no al perro, y ya no llueve bajo techo.
+- Quienes pasean perros se hacen sitio entre ellos y se lo hacen a tu humano, y los ciclistas esquivan lo que tienen delante.
+- Una farola que cae en una persecución se apaga.
+- Los recordatorios de arriba de la pantalla salen unos segundos y luego se apartan.
+- En la pantalla táctil, el botón de agarrar sale para todo lo que puedes coger, los menús se pueden tocar y los botones ya no tapan lo que lees.
 ```
 
 ## Properties
@@ -439,6 +436,23 @@ changed since the icon was last generated, so the icon is as it was.
 ## Past What's new
 
 As submitted, newest first. The current one is in "Current listing".
+
+### What's new in 1.87 (tagged 2026-12-22, submitted the same day)
+
+```
+- Every sound effect is new. The dogs bark like dogs, each in her own voice, and the shrill bangs are gone.
+- All seven dogs, Tofu the cat and everybody out on the walks are redrawn, and each dog has her own coat.
+- So are the five statue bosses, everything that chases you home, the small animals, the litter, and every tree and lamp, which now stand out of the way.
+- Smoother walks: the stutter at the start is gone, and the busiest walks run much lighter.
+- People and dogs walk round things instead of through them, and the leash catches on what you see, El Gòtic's fountain included.
+- Losing a walk plays a short film: the phone flying, a manhole, the sea wall or the chase catching up.
+- The films have streets with depth and light, she squares up to every statue, and the Raval finale crowns her LA REINA!
+- Your human strides, stumbles and falls flat, then gets up.
+- Her moods show as a small picture and one sign for where to go.
+- El Port's two lions can be beaten, and your human no longer jams beside posts at a walk's edge.
+- A new player's first walks bring in moods and dares one at a time.
+- You both stay in view at the sides of a walk, and slack in the leash lies in round loops.
+```
 
 ### What's new in 1.86 (tagged 2026-12-16, live by 2026-12-16)
 
