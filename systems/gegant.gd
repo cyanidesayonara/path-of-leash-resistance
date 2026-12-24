@@ -34,7 +34,7 @@ const Things := preload("res://entities/things.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 
 const START_POS := Vector2(445.0, -2080.0)
-const END_POS := Vector2(835.0, -2080.0)
+const END_POS := Vector2(806.0, -2080.0)
 const CROSSING_Y := -2080.0
 const TRIGGER_Y := -1720.0
 

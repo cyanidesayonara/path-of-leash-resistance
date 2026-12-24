@@ -8,7 +8,7 @@ const NpcFigure := preload("res://entities/npc_figure.gd")
 # A Barcelona municipal street sweeper ("l'escombriaire de carrer") in high-visibility
 # fluorescent yellow overalls with reflective silver safety bands and an orange work cap
 # pushes a lime-green BCN NETA wheeled bin cart across the dawn alleyway from the east kerb
-# to the west kerb at y = -1600.0, clearing the wet setts with a stiff push-broom.
+# to the west kerb at y = -1664.0, clearing the wet setts with a stiff push-broom.
 #
 # Design contract:
 # - 0.8 s warning telegraph: approaches on outward walk (y < -1300.0), calls out
@@ -34,10 +34,10 @@ enum State {
 	SETTLED,
 }
 
-const START_POS := Vector2(810.0, -1600.0)
-const END_POS := Vector2(460.0, -1600.0)
-const CROSSING_Y := -1600.0
-const TRIGGER_Y := -1300.0
+const START_POS := Vector2(780.0, -1664.0)
+const END_POS := Vector2(482.0, -1664.0)
+const CROSSING_Y := -1664.0
+const TRIGGER_Y := -1364.0
 const DROP_X := 640.0
 const WALK_SPEED := 190.0
 const WARN_DURATION := 0.8

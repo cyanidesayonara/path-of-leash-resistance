@@ -5,7 +5,7 @@ extends RefCounted
 #
 # A Barcelona florist in a dark-green apron and straw sunhat carrying a wooden
 # tray of fresh red roses ("les roses de la Rambla") crosses the central
-# promenade at y = -2980.0 between flower kiosks.
+# promenade at y = -2930.0 between flower kiosks.
 #
 # Design contract:
 # - 0.8 s warning telegraph: approaches on outward walk (y < -2660.0), calls out
@@ -30,10 +30,10 @@ enum State {
 	SETTLED,
 }
 
-const START_POS := Vector2(380.0, -2980.0)
-const END_POS := Vector2(890.0, -2980.0)
-const CROSSING_Y := -2980.0
-const TRIGGER_Y := -2660.0
+const START_POS := Vector2(436.0, -2930.0)
+const END_POS := Vector2(890.0, -2930.0)
+const CROSSING_Y := -2930.0
+const TRIGGER_Y := -2610.0
 const DROP_X := 630.0
 const WALK_SPEED := 210.0
 const WARN_DURATION := 0.8

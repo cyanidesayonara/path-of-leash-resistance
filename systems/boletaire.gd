@@ -4,13 +4,13 @@ extends RefCounted
 # WALK 8: EL BOSC - MUSHROOM FORAGER ("EL BOLETAIRE") LIVE EVENT
 # Signature telegraphed live event for El Bosc (Collserola pine woodland trail):
 # A traditional Catalan mushroom hunter ("el boletaire") in a corduroy flat cap,
-# flannel shirt, and hiking boots steps out from the pine grove at y = -1650.0 with
+# flannel shirt, and hiking boots steps out from the pine grove at y = -1664.0 with
 # a hazel walking stick, carrying a flat woven wicker basket full of freshly picked
 # saffron milk cap mushrooms ("rovellons de pi") across the needle-strewn trail.
 #
 # Gameplay contract:
-# - 0.8 s warning telegraph: When the pair reaches y = -1320.0, the forager calls
-#   out from the western pine grove threshold at x = 380.0, y = -1650.0:
+# - 0.8 s warning telegraph: When the pair reaches y = -1664.0, the forager calls
+#   out from the western pine grove threshold at x = 380.0, y = -1664.0:
 #   "Mushroom picker crossing!" with a telegraphed speech bubble and brush rustle.
 # - Soft failure / hazard: Distracted human wandering into the forager's path
 #   gets bumped (-8 patience drop, "Oops, not the mushrooms!",
@@ -33,9 +33,9 @@ extends RefCounted
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const NpcFigure := preload("res://entities/npc_figure.gd")
 
-const START_POS := Vector2(380.0, -1650.0)
-const END_POS := Vector2(920.0, -1650.0)
-const CROSSING_Y := -1650.0
+const START_POS := Vector2(436.0, -1664.0)
+const END_POS := Vector2(858.0, -1664.0)
+const CROSSING_Y := -1664.0
 const TRIGGER_Y := -1320.0
 
 const WARN_DURATION := 0.8

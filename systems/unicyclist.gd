@@ -31,10 +31,10 @@ const Things := preload("res://entities/things.gd")
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 
-const START_POS := Vector2(390.0, -2100.0)
-const END_POS := Vector2(840.0, -2100.0)
-const CROSSING_Y := -2100.0
-const TRIGGER_Y := -1920.0
+const START_POS := Vector2(392.0, -2070.0)
+const END_POS := Vector2(828.0, -2070.0)
+const CROSSING_Y := -2070.0
+const TRIGGER_Y := -1890.0
 
 const WARN_DURATION := 0.8
 const RIDE_SPEED := 155.0
