@@ -1,7 +1,9 @@
 extends Node2D
 
-# What hangs over the walk (El Gotic's bridge between two buildings): drawn
-# above the dog and the owner, so they pass under it. Drawn once: a module
+# What hangs over the walk (lantern strings, bunting, wires): drawn above the
+# dog and the owner, so they pass under it. What is big enough to hide them (a
+# bridge, an arch, a palm's crown) is one of the walk's `covers`, which the
+# canopy layer fades over them. Drawn once: a module
 # that draws its whole walk's overhead needs nothing more. A module that culls
 # its overhead to the camera, animates it or fades it over the pair declares
 # `const OVERHEAD_FOLLOWS_CAMERA := true` and is redrawn at 30 fps.

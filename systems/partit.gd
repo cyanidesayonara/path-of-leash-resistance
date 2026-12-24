@@ -449,7 +449,7 @@ static func _draw_markings(m: Node2D, c: ShapeBatch, top: float, bot: float) -> 
 		c.line(st_pos + Vector2(4.0, -15.0), st_pos + Vector2(0, -19.0), LINE_WHITE.darkened(0.08), 2.0)
 	if -3380.0 > top - 30.0 and -3380.0 < bot + 30.0:
 		var ec: Vector2 = m.walk_edges(-3380.0)
-		var st_pos2 := Vector2(ec.y - 120.0, -3380.0)
+		var st_pos2 := Vector2(ec.y - 176.0, -3380.0)
 		c.rect(Rect2(st_pos2 - Vector2(42.0, 8.0), Vector2(84.0, 16.0)), Color(0, 0, 0, 0.08))
 		letters(c, "PORTES 7-12", st_pos2, 8.0, Color(0.88, 0.78, 0.22, 0.85), 1.8, 80.0)
 		c.line(st_pos2 + Vector2(46.0, 0.0), st_pos2 + Vector2(56.0, 0.0), Color(0.88, 0.78, 0.22, 0.85), 2.0)
@@ -1146,13 +1146,13 @@ static func _draw_stadium_side(m: Node2D, c: ShapeBatch, top: float, bot: float)
 			c.rect(Rect2(disp.position + Shade.light * 6.0, disp.size), Color(0, 0, 0, 0.20))
 			c.polygon(_rr(disp, 4.0), Color(0.14, 0.14, 0.16))
 			c.polygon(_rr(disp.grow(-2.5), 2.5), Color(0.06, 0.06, 0.08))
-			letters(c, "PARTIT", disp.position + Vector2(12.0, 14.0), 10.0, Color(0.98, 0.72, 0.18), 2.0, 56.0)
-			letters(c, "LLIGA", disp.position + Vector2(16.0, 28.0), 10.0, Color(0.98, 0.50, 0.16), 2.0, 48.0)
+			letters(c, "PARTIT", disp.position + Vector2(40.0, 17.0), 10.0, Color(0.98, 0.72, 0.18), 2.0, 56.0)
+			letters(c, "LLIGA", disp.position + Vector2(40.0, 32.0), 10.0, Color(0.98, 0.50, 0.16), 2.0, 48.0)
 			c.circle(disp.position + Vector2(6.0, 6.0), 1.8, SCANNER_GREEN)
 			c.circle(disp.end - Vector2(6.0, 6.0), 1.8, LED_RED)
 	var ly := -3960.0
 	if ly > top - 60.0 and ly < bot + 60.0:
-		var lx: float = m.walk_edges(ly).y + 180.0
+		var lx: float = m.walk_edges(ly).y + 240.0   # clear of the lit window at the edge (NightFronts)
 		letters(c, "L'ESTADI", Vector2(lx, ly + 20.0), 40.0, Color(0.36, 0.36, 0.40), 6.0, 170.0)
 
 

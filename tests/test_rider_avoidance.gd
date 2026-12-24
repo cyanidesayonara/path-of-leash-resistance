@@ -13,6 +13,7 @@ class FakeMain:
 	# game time, which entities use for anything that affects play
 	var elapsed := 0.0
 	const START_Y := 260.0
+	const GATE_Y := -5000.0
 
 	# mirrors main.gd's shared light: the entities call this while drawing
 	func contact_shadow(_c: Object, _at: Vector2, _r: float, _h: float, _a := 0.24) -> void:
@@ -37,8 +38,10 @@ class FakeMain:
 	func close_call(_position: Vector2) -> void:
 		pass
 
+	var edges := Vector2(-2000.0, 2000.0)
+
 	func walk_edges(_y: float) -> Vector2:
-		return Vector2(-2000.0, 2000.0)
+		return edges
 
 
 class FakeDog:
@@ -259,10 +262,30 @@ func _test_blocked_corridor_holds_forward_travel(world: Dictionary) -> void:
 	var bike := _make_rider(world, Vector2(100, 240), Vector2(0, -400))
 	if not _require_route(bike, 100.0, 20.0, 150.0, blockers, "blocked bike"):
 		return
-	var before := bike.position
-	bike._physics_process(DT)
-	_check(is_equal_approx(bike.position.y, before.y), "blocked route holds forward position")
-	_check(is_zero_approx(bike.vel.y), "blocked route reports zero actual forward velocity")
+	# wall to wall, so there is no way round at all
+	(world.main as FakeMain).edges = Vector2(0.0, 200.0)
+	bike.route.configure_blockers([_rect("wall_to_wall", Rect2(-20, 20, 240, 80))] as Array[Dictionary])
+	# it brakes to a stand in front of it: it used to stop dead from full
+	# speed well short, and stay there
+	var top: float = bike.speed
+	var hardest := 0.0
+	for i in range(240):
+		var was: float = bike.speed
+		bike._physics_process(DT)
+		hardest = maxf(hardest, was - float(bike.speed))
+		_check(not bike.route.in_body(bike.position), "a blocked rider is never in what blocks it")
+	_check(bike.position.y > 100.0, "a blocked route is not ridden through (%.0f)" % bike.position.y)
+	_check(absf(bike.vel.y) < 1.0, "it comes to a stand (%.1f)" % bike.vel.y)
+	_check(hardest < top * 0.5, "by braking, not all at once (%.0f px/s in a frame)" % hardest)
+	(world.main as FakeMain).edges = Vector2(-2000.0, 2000.0)
+	# with the walk open beside it, it leaves its lane and goes round
+	var round_it := _make_rider(world, Vector2(100, 240), Vector2(0, -400))
+	if not _require_route(round_it, 100.0, 20.0, 150.0, blockers, "a way round"):
+		return
+	for i in range(240):
+		round_it._physics_process(DT)
+		_check(not round_it.route.in_body(round_it.position), "nor goes through it on the way round")
+	_check(round_it.position.y < -200.0, "with room beside it, it goes round (%.0f)" % round_it.position.y)
 
 
 func _test_spawn_selection_and_rejection(world: Dictionary) -> void:

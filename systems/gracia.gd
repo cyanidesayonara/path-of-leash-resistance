@@ -9,7 +9,7 @@ extends RefCounted
 # (home_chase.GRACIA_BANDS).
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_live", "draw_overhead", "draw_scenery", "on_bark", "tick"]
+const HOOKS := ["covers", "draw_cover", "draw_live", "draw_overhead", "draw_scenery", "on_bark", "tick"]
 
 
 const ShapeBatch := preload("res://systems/shape_batch.gd")
@@ -307,9 +307,19 @@ static func draw_overhead(m: Node2D, ci: CanvasItem) -> void:
 		if not near_arch:
 			_draw_bunting(b, y, int(absf(y) / BUNTING_STEP))
 		y -= BUNTING_STEP
-	for i in range(ARCHES.size()):
-		_draw_arch(b, ARCHES[i], ARCH_COLS[i], i)
 	b.flush()
+
+
+# the papier-mâché arches: they fade over whoever is under one
+# (world/canopylayer.gd)
+static func covers(m: Node2D) -> Array:
+	if m.lvl != "gracia":
+		return []
+	return ARCHES.map(func(y: float) -> Rect2: return Rect2(WALL_L - 4.0, y - 18.0, WALL_R - WALL_L + 8.0, 36.0))
+
+
+static func draw_cover(_m: Node2D, b: ShapeBatch, i: int) -> void:
+	_draw_arch(b, ARCHES[i], ARCH_COLS[i], i)
 
 
 static func _draw_bunting(b: ShapeBatch, y: float, k: int) -> void:

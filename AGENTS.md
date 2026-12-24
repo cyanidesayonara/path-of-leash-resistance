@@ -265,6 +265,14 @@ explain every changed snapshot line; this does not relax the refactor rule.
   and posts stand is held by `tests/test_post_places.gd` (`tools/post_audit.gd`:
   not in a road, a bike lane, water, a doorway or each other), and
   `tools/post_sheet.gd` photographs every one on a walk.
+- **What hangs over the way fades** (`world/canopylayer.gd`): anything a walk
+  draws overhead that is big enough to hide somebody (a bridge, an arch, its
+  own palms) is in its module's `covers` hook (Rect2s, or Vector3(x, y, radius)
+  for a crown) and drawn by `draw_cover`; `draw_overhead` is for wires, bunting
+  and lantern strings, and never fades. `COVERS_MOVE := true` redraws them each
+  frame. Letters and the ham keep out from under them. `tools/cover_audit.gd`
+  stands someone under everything on a walk and measures what still hides
+  them. Test: `tests/test_zorder_overhead.gd`.
 - **What is parked** (`entities/parked.gd`): bikes, Bicing's bikes, mopeds,
   cars, taxis and vans are one set for every walk (`Parked.bike`, `bicing`,
   `moped`, `car`, `van`), each cached by `ShapeBatch.rigid`. A walk adds its

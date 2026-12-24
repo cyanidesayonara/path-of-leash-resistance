@@ -2,7 +2,7 @@ extends SceneTree
 
 # What there is to find can be seen: on every walk the letters, the ham, the
 # prize and the parcel lie apart from each other, clear of posts, columns and
-# palm crowns, and with no litter on them. Vic's ham lay under its prize, a bin
+# palm crowns and arches, and with no litter on them. Vic's ham lay under its prize, a bin
 # bag hid the E on La Rambla in the rain, and Reial's H was under a palm.
 #
 #   godot --headless --path . --script res://tests/test_finds_show.gd
@@ -61,10 +61,7 @@ func _look(id: String, m: Node2D) -> void:
 		for q: Vector2 in m.poles:
 			post = minf(post, p.distance_to(q))
 		_check(post >= POST, "%s: the %s is not under a post (%.0f px)" % [id, k, post])
-		var crown := INF
-		for c: Vector3 in m.own_crowns():
-			crown = minf(crown, p.distance_to(Vector2(c.x, c.y)) - c.z)
-		_check(crown >= TonyHawk.LETTER_R, "%s: the %s is not under a crown (%.0f px)" % [id, k, crown])
+		_check(not m.under_cover(p, TonyHawk.LETTER_R - 1.0), "%s: the %s is not under a crown or an arch" % [id, k])
 	at["prize"] = m.prize_pos
 	for n: Node in m.get_children():
 		var kind: Variant = n.get("kind")

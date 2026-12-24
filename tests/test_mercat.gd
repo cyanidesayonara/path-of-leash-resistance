@@ -106,8 +106,10 @@ func _run() -> void:
 		if String(pt["kind"]) == "puddle" or String(pt["kind"]) == "fish":
 			melt += 1
 	_check(melt >= 4, "meltwater and scales in front of the fish counters (%d)" % melt)
-	var over: Array = m.get_children().filter(func(c: Node) -> bool: return c.get_script() == load("res://world/overheadlayer.gd"))
-	_check(over.size() == 1 and (over[0] as Node2D).z_index > m.dog.z_index, "the arches are drawn over everyone")
+	var over: Array = m.get_children().filter(func(c: Node) -> bool: return c.get_script() == load("res://world/canopylayer.gd"))
+	m.overhead_pieces()
+	var covers: Array = m._over_all.filter(func(t: Dictionary) -> bool: return int(t["over"]) == m.Over.COVER)
+	_check(over.size() == 1 and (over[0] as Node2D).z_index > m.dog.z_index and covers.size() == 2, "the arches are drawn over everyone")
 	# a rider held up at the terrace door squeezes past inside the walls
 	var rider := Node2D.new()
 	rider.set_script(load("res://entities/bike.gd"))

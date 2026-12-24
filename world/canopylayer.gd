@@ -43,6 +43,8 @@ func _has_animated(items: Array[Dictionary]) -> bool:
 	for t: Dictionary in items:
 		if t.has("over"):
 			var ov := int(t["over"])
+			if ov == main.Over.COVER and main.covers_move:
+				return true
 			if ov == main.Over.LAUNDRY or ov == main.Over.WALL_LAMP or ov == main.Over.BOARD:
 				return true
 		elif int(t.get("kind", -1)) == main.TREE_PALM:

@@ -10,8 +10,8 @@ extends RefCounted
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
 const HOOKS := [
-	"draw_column", "draw_edge_layer", "draw_freedom_beyond", "draw_live",
-	"draw_over_walkway", "draw_overhead", "draw_stall", "draw_threshold", "draw_van", "draw_yard", "surface",
+	"covers", "draw_cover", "draw_column", "draw_edge_layer", "draw_freedom_beyond", "draw_live",
+	"draw_over_walkway", "draw_stall", "draw_threshold", "draw_van", "draw_yard", "surface",
 ]
 
 
@@ -1041,9 +1041,20 @@ static func draw_yard(m: Node2D, c: Object, r: Rect2) -> void:
 
 # the hall's arches over the walk: MERCAT at the street end, PLAÇA at the
 # square end
-static func draw_overhead(m: Node2D, c: CanvasItem) -> void:
-	_arch(m, c, LevelBuild.MERCAT_ARCH_Y, "MERCAT")
-	_arch(m, c, LevelBuild.MERCAT_DOOR_Y, "PLAÇA")
+static func covers(m: Node2D) -> Array:
+	return [_arch_rect(m, LevelBuild.MERCAT_ARCH_Y), _arch_rect(m, LevelBuild.MERCAT_DOOR_Y)]
+
+
+static func draw_cover(m: Node2D, b: ShapeBatch, i: int) -> void:
+	if i == 0:
+		_arch(m, b, LevelBuild.MERCAT_ARCH_Y, "MERCAT")
+	else:
+		_arch(m, b, LevelBuild.MERCAT_DOOR_Y, "PLAÇA")
+
+
+static func _arch_rect(m: Node2D, y: float) -> Rect2:
+	var e: Vector2 = m.walk_edges(y)
+	return Rect2(e.x - 40.0, y - 26.0, e.y - e.x + 80.0, 52.0)
 
 
 # the hall's floor, its stall blocks and what stands along its walls, up to
@@ -1063,10 +1074,8 @@ static func draw_column(m: Node2D, wc: ShapeBatch, p: Vector2) -> void:
 
 # El Mercat's arches, drawn over everyone: an iron span across the street
 # with a fan of stained glass in it and the name in iron letters
-static func _arch(m: Node2D, c: CanvasItem, y: float, sign: String) -> void:
-	var e: Vector2 = m.walk_edges(y)
-	var b := ShapeBatch.new(c)
-	var r := Rect2(e.x - 40.0, y - 26.0, e.y - e.x + 80.0, 52.0)
+static func _arch(m: Node2D, b: ShapeBatch, y: float, sign: String) -> void:
+	var r := _arch_rect(m, y)
 	b.rect(Rect2(r.position + Vector2(0, 60.0), r.size), Color(m.SHADOW_COL.r, m.SHADOW_COL.g, m.SHADOW_COL.b, 0.18))
 	b.rect(r, Color(0.46, 0.16, 0.13))
 	var glass := [Color(0.86, 0.30, 0.22), Color(0.96, 0.78, 0.26), Color(0.26, 0.52, 0.72), Color(0.34, 0.62, 0.32)]
@@ -1082,8 +1091,7 @@ static func _arch(m: Node2D, c: CanvasItem, y: float, sign: String) -> void:
 	# the name board in the middle of the span
 	var nb := Rect2(r.get_center().x - 90.0, y - 16.0, 180.0, 32.0)
 	b.rect(nb, Color(0.12, 0.10, 0.10))
-	b.flush()
-	c.draw_string(m.font, Vector2(nb.position.x, y + 8.0), sign, HORIZONTAL_ALIGNMENT_CENTER, nb.size.x, 22,
+	b.draw_string(m.font, Vector2(nb.position.x, y + 8.0), sign, HORIZONTAL_ALIGNMENT_CENTER, nb.size.x, 22,
 		Color(0.96, 0.86, 0.56))
 
 

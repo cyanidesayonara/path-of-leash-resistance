@@ -34,7 +34,7 @@ extends RefCounted
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
 const NpcFigure := preload("res://entities/npc_figure.gd")
 const CityRoofs := preload("res://world/city_roofs.gd")
-const HOOKS := ["edge_lamp", "cam_lean", "draw_edge_layer", "draw_live", "draw_overhead", "hush_banner", "idle_status", "keep_out", "night_fronts", "night_lights", "on_bark", "surface", "tick", "urgent_status", "draw_boss"]
+const HOOKS := ["covers", "draw_cover", "edge_lamp", "cam_lean", "draw_edge_layer", "draw_live", "draw_overhead", "hush_banner", "idle_status", "keep_out", "night_fronts", "night_lights", "on_bark", "surface", "tick", "urgent_status", "draw_boss"]
 
 
 const NightFronts := preload("res://world/night_fronts.gd")
@@ -311,6 +311,7 @@ const FIRE_COLS: Array[Color] = [
 
 # --- Authoring Data ----------------------------------------------------------
 # the first pair stands down by the start, clear of the walk's name
+const PALM_R := 64.0          # their crowns
 const PALMS: Array[Vector2] = [
 	Vector2(400.0, 220.0), Vector2(880.0, 220.0),
 	Vector2(400.0, -300.0), Vector2(880.0, -300.0),
@@ -2059,26 +2060,35 @@ static func draw_edge_layer(m: Node2D, b: ShapeBatch, vt: float = 0.0, vb: float
 	b.rect(KIOSK.grow(-4.0), Color(0.85, 0.40, 0.30))
 
 
+# The Rambla's palms: a crown fades over whoever is under it
+# (world/canopylayer.gd)
+static func covers(m: Node2D) -> Array:
+	return PALMS.map(func(p: Vector2) -> Vector3: return Vector3(p.x, p.y, PALM_R)) if m.lvl == "raval" else []
+
+
+static func draw_cover(_m: Node2D, b: ShapeBatch, which: int) -> void:
+	var p: Vector2 = PALMS[which]
+	var spin := _palm_spin(p)
+	for i in range(9):
+		var a := float(i) * (TAU / 9.0) + spin
+		_frond(b, p, a, 60.0 + sin(float(i) * 2.3) * 8.0, 13.0, PALM_LEAF)
+	for i in range(7):
+		var a := float(i) * (TAU / 7.0) + spin + 0.35
+		_frond(b, p, a, 40.0 + cos(float(i) * 1.7) * 6.0, 10.0, PALM_LEAF_LIGHT)
+	for i in range(9):
+		var a := float(i) * (TAU / 9.0) + spin
+		var dir := Vector2(cos(a), sin(a))
+		b.line(p + dir * 8.0, p + dir * (52.0 + sin(float(i) * 2.3) * 8.0), PALM_LEAF.darkened(0.25), 1.5)
+	b.circle(p, 9.0, PALM_BARK)
+	b.circle(p + Vector2(-2.0, -2.0), 5.0, PALM_TRUNK)
+
+
 # The overhead layer draws once and is never redrawn, so this covers the whole
 # walk and stays still.
 static func draw_overhead(m: Node2D, ci: CanvasItem) -> void:
 	if m.lvl != "raval":
 		return
 	var b := ShapeBatch.new(ci)
-	for p: Vector2 in PALMS:
-		var spin := _palm_spin(p)
-		for i in range(9):
-			var a := float(i) * (TAU / 9.0) + spin
-			_frond(b, p, a, 60.0 + sin(float(i) * 2.3) * 8.0, 13.0, PALM_LEAF)
-		for i in range(7):
-			var a := float(i) * (TAU / 7.0) + spin + 0.35
-			_frond(b, p, a, 40.0 + cos(float(i) * 1.7) * 6.0, 10.0, PALM_LEAF_LIGHT)
-		for i in range(9):
-			var a := float(i) * (TAU / 9.0) + spin
-			var dir := Vector2(cos(a), sin(a))
-			b.line(p + dir * 8.0, p + dir * (52.0 + sin(float(i) * 2.3) * 8.0), PALM_LEAF.darkened(0.25), 1.5)
-		b.circle(p, 9.0, PALM_BARK)
-		b.circle(p + Vector2(-2.0, -2.0), 5.0, PALM_TRUNK)
 	# a lamp on a wire between every pair of palms
 	for y: float in _strung():
 		var sag := PackedVector2Array()

@@ -21,7 +21,7 @@ extends RefCounted
 
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["edge_lamp", "cam_lean", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_live", "draw_overhead", "draw_threshold", "grass_blocked", "hush_banner", "idle_status", "is_lamp", "keep_out", "on_bark", "surface", "tick", "tree_kind", "urgent_status", "draw_boss"]
+const HOOKS := ["covers", "draw_cover", "edge_lamp", "cam_lean", "draw_column", "draw_cross_section", "draw_edge_layer", "draw_live", "draw_threshold", "grass_blocked", "hush_banner", "idle_status", "is_lamp", "keep_out", "on_bark", "surface", "tick", "tree_kind", "urgent_status", "draw_boss"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -30,7 +30,6 @@ const Surfaces := preload("res://world/surfaces.gd")
 const BossMamut := preload("res://systems/boss_mamut.gd")
 const EventFeed := preload("res://hud/event_feed.gd")
 
-const OVERHEAD_FOLLOWS_CAMERA := true
 const HALF := 300.0
 const SHADOW := Color(0.04, 0.05, 0.08, 0.24)
 
@@ -43,6 +42,7 @@ const CASCADA_TOP := -3990.0
 
 # the Arc de Triomf: its two piers stand in the promenade's edges
 const ARC_Y := -80.0
+const ARC_SPAN := Rect2(296.0, ARC_Y - 70.0, 688.0, 90.0)
 const ARC_PIERS: Array[Rect2] = [Rect2(296.0, -150.0, 96.0, 140.0), Rect2(888.0, -150.0, 96.0, 140.0)]
 # the Passeig's bench-lamps, both rows
 const LAMPS: Array[Vector2] = [
@@ -1128,13 +1128,13 @@ static func _draw_birds(m: Node2D, b: ShapeBatch, vt: float, vb: float, t: float
 
 # --- Overhead: the Arc de Triomf's span ---------------------------------------
 
-static func draw_overhead(m: Node2D, wc: Object) -> void:
-	var vt: float = m.view_lo(320.0)
-	var vb: float = m.view_hi(320.0)
-	if ARC_Y + 120.0 < vt or ARC_Y - 120.0 > vb:
-		return
-	var b := ShapeBatch.new()
-	var r := Rect2(296.0, ARC_Y - 70.0, 688.0, 90.0)
+# It fades over whoever is under it (world/canopylayer.gd)
+static func covers(_m: Node2D) -> Array:
+	return [ARC_SPAN]
+
+
+static func draw_cover(_m: Node2D, b: ShapeBatch, _i: int) -> void:
+	var r := ARC_SPAN
 	b.rect(Rect2(r.position + Shade.light * 20.0, r.size), Color(0.04, 0.03, 0.07, 0.26))
 	b.rect(r, Color(0.62, 0.28, 0.19))
 	b.rect(r.grow(-8.0), Color(0.72, 0.36, 0.24))
@@ -1145,7 +1145,6 @@ static func draw_overhead(m: Node2D, wc: Object) -> void:
 		b.rect(Rect2(x, r.position.y + 10.0, 12.0, 18.0), Color(0.80, 0.42, 0.28))
 		x += 30.0
 	_draw_arc_crown(b, Vector2(r.get_center().x, r.position.y + 36.0))
-	b.flush(wc)
 
 
 # Barcelona's arms on the Arc: a pointed shield quartered, Sant Jordi's red

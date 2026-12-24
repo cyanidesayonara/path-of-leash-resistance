@@ -17,7 +17,7 @@ extends RefCounted
 # arch: the two respites.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_live", "draw_overhead", "draw_scenery", "on_bark", "stands", "tick"]
+const HOOKS := ["covers", "draw_cover", "draw_live", "draw_overhead", "draw_scenery", "on_bark", "stands", "tick"]
 
 
 const Woods := preload("res://world/woods.gd")
@@ -42,6 +42,7 @@ const UNDERPASS_PIERS: Array[Rect2] = [
 # the respites (home_chase.CREMADA_BANDS): the float jams on the near side of
 # the underpass, then on the fiesta arch
 const UNDERPASS_JAM_Y := -3400.0
+const PALM_R := 54.0
 const ARCH_JAM_Y := -1900.0
 const ARCH_FEET: Array[Rect2] = [
 	Rect2(WALL_L, -1930.0, 30.0, 30.0), Rect2(WALL_R - 30.0, -1930.0, 30.0, 30.0)]
@@ -372,8 +373,32 @@ static func draw_live(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 		wc.glow(Vector2(px, TRACA_Y), 60.0, Color(1.0, 0.7, 0.3, 0.5), 0.2)
 
 
-# The pennant strings, the fiesta arch, the railway deck over the underpass
-# and the traca's paper string, over everyone. Drawn once, it holds still.
+# The railway deck, the fiesta arch and the palms' crowns, which fade over
+# whoever is under them (world/canopylayer.gd)
+static func covers(_m: Node2D) -> Array:
+	var out: Array = [_deck_rect(), _arch_rect()]
+	for p: Vector2 in PALMS:
+		out.append(Vector3(p.x, p.y, PALM_R))
+	return out
+
+
+static func draw_cover(_m: Node2D, b: ShapeBatch, i: int) -> void:
+	match i:
+		0: _rail_deck(b)
+		1: _arch(b)
+		_: _palm_crown(b, PALMS[i - 2])
+
+
+static func _deck_rect() -> Rect2:
+	return Rect2(WALL_L - 120.0, UNDERPASS.position.y, WALL_R - WALL_L + 240.0, UNDERPASS.size.y)
+
+
+static func _arch_rect() -> Rect2:
+	return Rect2(WALL_L - 4.0, ARCH_JAM_Y - 29.0, WALL_R - WALL_L + 8.0, 28.0)
+
+
+# The pennant strings and the traca's paper string, over everyone. Drawn once,
+# it holds still.
 static func draw_overhead(m: Node2D, ci: CanvasItem) -> void:
 	if m.lvl != "cremada":
 		return
@@ -385,10 +410,6 @@ static func draw_overhead(m: Node2D, ci: CanvasItem) -> void:
 			_pennants(b, y, k)
 		y -= PENNANT_STEP
 		k += 1
-	_arch(b)
-	_rail_deck(b)
-	for p: Vector2 in PALMS:
-		_palm_crown(b, p)
 	# the traca's paper string, hung in a sag from balcony to balcony
 	if not Outdoors.fireworks(Game.weather, Game.hour):
 		b.flush()
@@ -425,7 +446,7 @@ static func _pennants(b: ShapeBatch, y: float, k: int) -> void:
 # painted up its edges and a devil's head in the middle
 static func _arch(b: ShapeBatch) -> void:
 	var ay := ARCH_JAM_Y - 15.0
-	var deck := Rect2(WALL_L - 4.0, ay - 14.0, WALL_R - WALL_L + 8.0, 28.0)
+	var deck := _arch_rect()
 	b.rect(Rect2(deck.position + Vector2(8, 14), deck.size), Color(0.04, 0.05, 0.08, 0.2))
 	b.rect(deck, ARCH_BODY.darkened(0.3))
 	b.rect(deck.grow(-3.0), ARCH_BODY)
@@ -448,7 +469,7 @@ static func _arch(b: ShapeBatch) -> void:
 
 # the railway over the underpass: the concrete deck, ballast, two tracks
 static func _rail_deck(b: ShapeBatch) -> void:
-	var r := Rect2(WALL_L - 120.0, UNDERPASS.position.y, WALL_R - WALL_L + 240.0, UNDERPASS.size.y)
+	var r := _deck_rect()
 	b.rect(Rect2(r.position + Vector2(10, 18), r.size), Color(0.02, 0.02, 0.05, 0.3))
 	b.rect(r, RAIL_DECK.darkened(0.2))
 	b.rect(r.grow_individual(0.0, -8.0, 0.0, -8.0), Color(0.42, 0.38, 0.34))
@@ -466,7 +487,7 @@ static func _rail_deck(b: ShapeBatch) -> void:
 # a palm's crown from above: fronds fanned out round the top, darker ribs
 static func _palm_crown(b: ShapeBatch, p: Vector2) -> void:
 	b.circle(p + Vector2(10.0, 16.0), 46.0, Color(0.02, 0.03, 0.05, 0.22))
-	Woods.palm(b, p, 54.0, p.y * 0.01)
+	Woods.palm(b, p, PALM_R, p.y * 0.01)
 
 
 # What stands here and stops her, that no list of `solids` had: she walked

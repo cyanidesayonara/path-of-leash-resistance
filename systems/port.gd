@@ -8,7 +8,7 @@ extends RefCounted
 # and moored fishing boats rocking gently in the Mediterranean harbor basin.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["edge_lamp", "cam_lean", "draw_bollard", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "hush_banner", "idle_status", "on_bark", "surface", "tick", "urgent_status", "draw_boss"]
+const HOOKS := ["covers", "draw_cover", "edge_lamp", "cam_lean", "draw_bollard", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "hush_banner", "idle_status", "on_bark", "surface", "tick", "urgent_status", "draw_boss"]
 
 
 const CritterArt := preload("res://entities/critter_art.gd")
@@ -653,10 +653,19 @@ static func draw_overhead(m: Node2D, ci: CanvasItem) -> void:
 		c.line(mast_top, Vector2(b.position.x + b.size.x * 0.5, b.position.y + b.size.y - 10.0), Color(0.70, 0.72, 0.75, 0.45), 1.0)
 		var flag_tip := mast_top + Vector2(16.0 + sin(t * 3.0) * 3.0, -2.0)
 		c.line(mast_top, flag_tip, BOAT_RED, 2.5)
-	for p: Vector2 in PALMS:
-		if m != null and absf(p.y - m.cam.position.y) < 560.0:
-			m._palm_crown(c, p)
 	c.flush(ci)
+
+
+# the quay's palms, which fade over whoever is under them and stir in the wind
+# (world/canopylayer.gd)
+const COVERS_MOVE := true
+
+static func covers(_m: Node2D) -> Array:
+	return PALMS.map(func(p: Vector2) -> Vector3: return Vector3(p.x, p.y, 40.0))
+
+
+static func draw_cover(m: Node2D, b: ShapeBatch, i: int) -> void:
+	m._palm_crown(b, PALMS[i])
 
 
 # The lions themselves, on the bosses' own layer (world/boss_layer.gd)

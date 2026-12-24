@@ -216,5 +216,23 @@ func _initialize() -> void:
 	_check(int(w.human.bumps) == 0 and not (w.human as Node2D).has_meta("falls"), "and bumps nobody going")
 	(w.main as Node2D).queue_free()
 
+	# 10. and one riding up to the off-leash ground is gone before its fence:
+	# every lane rode on across the grass past it
+	w = _world()
+	w.main.GATE_Y = -1000.0
+	b = _rider(w, Vector2(0, -700), Vector2(0, -300))
+	b.configure_route(0.0, -20.0, 20.0, [] as Array[Dictionary])
+	(w.main as FakeMain).cam.position = Vector2(0, -900)
+	var highest := 0.0
+	for i in range(240):
+		if b.is_queued_for_deletion():
+			break
+		b._physics_process(DT)
+		if b.modulate.a > 0.0:
+			highest = minf(highest, b.global_position.y)
+	_check(b.is_queued_for_deletion(), "a rider at the gate leaves")
+	_check(highest < -800.0 and highest > -1000.0, "and is not seen past it (%.0f)" % highest)
+	(w.main as Node2D).queue_free()
+
 	print("test_rider_ways: %d checks, %s" % [checks, "OK" if failures == 0 else "%d FAILED" % failures])
 	quit(1 if failures > 0 else 0)

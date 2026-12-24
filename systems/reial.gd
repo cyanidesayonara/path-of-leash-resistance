@@ -11,7 +11,7 @@ extends RefCounted
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
 const CityRoofs := preload("res://world/city_roofs.gd")
-const HOOKS := ["build_layer", "crowns", "draw_edge_layer", "draw_live", "draw_overhead", "night_fronts", "night_lights", "stands", "surface", "tick"]
+const HOOKS := ["build_layer", "covers", "draw_cover", "draw_edge_layer", "draw_live", "draw_overhead", "night_fronts", "night_lights", "stands", "surface", "tick"]
 
 
 const NightFronts := preload("res://world/night_fronts.gd")
@@ -554,21 +554,6 @@ static func draw_overhead(m: Node2D, ci: CanvasItem) -> void:
 			for q in range(3):
 				b.circle(ch + Vector2(0.0, -7.0 + 7.0 * float(q)), 2.4, Color(0.14, 0.10, 0.10))
 			wy += 200.0
-
-	# Towering palm fronds overhead
-	for p: Vector2 in PALMS:
-		for layer in range(2):
-			var n := 11 if layer == 0 else 8
-			for i in range(n):
-				var a := float(i) * (TAU / float(n)) + sin(t * 1.5 + p.y * 0.01 + float(i)) * 0.04 + p.x * 0.1 + float(layer) * 0.3
-				var ln := (FROND_R - 8.0 if layer == 0 else 42.0) + sin(float(i) * 2.4) * 8.0
-				var d := Vector2.from_angle(a)
-				var o := d.orthogonal()
-				var col := PALM_LEAF if layer == 0 else PALM_LEAF_LIGHT
-				b.polygon(PackedVector2Array([p, p + d * ln * 0.35 + o * 7.5, p + d * ln * 0.75 + o * 4.5, p + d * ln, p + d * ln * 0.75 - o * 4.5, p + d * ln * 0.35 - o * 7.5]), col)
-				b.line(p, p + d * ln * 0.9, col.darkened(0.28), 1.4)
-		b.circle(p, 8.0, PALM_TRUNK)
-		b.circle(p - Vector2(1.5, 1.5), 4.6, PALM_BARK)
 	b.flush()
 
 
@@ -801,12 +786,26 @@ static func night_lights(_m: Node2D) -> Array[Vector3]:
 	return out
 
 
-# the palms' crowns, for whatever must not lie under one
-static func crowns(_m: Node2D) -> Array:
-	var out: Array = []
-	for p: Vector2 in PALMS:
-		out.append(Vector3(p.x, p.y, FROND_R))
-	return out
+# the palms' crowns: they fade over whoever is under them
+# (world/canopylayer.gd)
+static func covers(_m: Node2D) -> Array:
+	return PALMS.map(func(p: Vector2) -> Vector3: return Vector3(p.x, p.y, FROND_R))
+
+
+static func draw_cover(_m: Node2D, b: ShapeBatch, i: int) -> void:
+	var p: Vector2 = PALMS[i]
+	for layer in range(2):
+		var n := 11 if layer == 0 else 8
+		for k in range(n):
+			var a := float(k) * (TAU / float(n)) + sin(p.y * 0.01 + float(k)) * 0.04 + p.x * 0.1 + float(layer) * 0.3
+			var ln := (FROND_R - 8.0 if layer == 0 else 42.0) + sin(float(k) * 2.4) * 8.0
+			var d := Vector2.from_angle(a)
+			var o := d.orthogonal()
+			var col := PALM_LEAF if layer == 0 else PALM_LEAF_LIGHT
+			b.polygon(PackedVector2Array([p, p + d * ln * 0.35 + o * 7.5, p + d * ln * 0.75 + o * 4.5, p + d * ln, p + d * ln * 0.75 - o * 4.5, p + d * ln * 0.35 - o * 7.5]), col)
+			b.line(p, p + d * ln * 0.9, col.darkened(0.28), 1.4)
+	b.circle(p, 8.0, PALM_TRUNK)
+	b.circle(p - Vector2(1.5, 1.5), 4.6, PALM_BARK)
 
 
 # What stands here and stops her, that no list of `solids` had: she walked

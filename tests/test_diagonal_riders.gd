@@ -24,6 +24,7 @@ class FakeMain:
 	var walk_mod: GDScript = null
 	const POP_SAY := 0
 	const START_Y := 260.0
+	const GATE_Y := -5000.0
 
 	func walk_edges(_y: float) -> Vector2:
 		return Vector2(-2000.0, 2000.0)

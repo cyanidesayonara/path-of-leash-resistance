@@ -3065,10 +3065,19 @@ func _draw_tree_ground_only(c: Object, p: Vector2, i: int, kind: int) -> void:
 			_broadleaf_ground(c, p, 0.72)
 
 
-# The crowns a walk draws for itself, over everybody, as (x, y, radius):
-# nothing to be found may lie under one.
-func own_crowns() -> Array:
-	return walk_mod.crowns(self) if walk_mod != null and walk_mod.has_method("crowns") else []
+# What a walk lays over the way itself (its `covers`: Rect2s, and a
+# Vector3(x, y, radius) for a crown). True where something as big as `reach`
+# would lie under one: nothing to be found may.
+func under_cover(at: Vector2, reach: float) -> bool:
+	if walk_mod == null or not walk_mod.has_method("covers"):
+		return false
+	for c: Variant in walk_mod.covers(self):
+		if c is Rect2:
+			if (c as Rect2).grow(reach).has_point(at):
+				return true
+		elif at.distance_to(Vector2(c.x, c.y)) < c.z + reach:
+			return true
+	return false
 
 
 # The crowns in view, for the canopy layer: the walk's tree posts and the
@@ -3149,7 +3158,7 @@ func draw_tree_crown(b: ShapeBatch, t: Dictionary) -> void:
 # r of p) or "rect" (under inside it); "solid" if it never fades: a lamp head
 # is too small to hide her, and she is always by a lamppost}
 enum Over { PARASOL, PERGOLA, AWNING, ARCADE, LAUNDRY, WALL_LAMP, BOARD, BANDSTAND, LAMP,
-	ICECREAM, BROLLY, BEACH_PARASOL, SHOP_AWNING }
+	ICECREAM, BROLLY, BEACH_PARASOL, SHOP_AWNING, COVER }
 # clear of the tree ids (pole index, and 100000 + grove index)
 const OVER_ID := 200000
 const PARASOL_R := 40.0
@@ -3161,6 +3170,7 @@ const BROLLY_COLS: Array[Color] = [Color(0.75, 0.2, 0.25), Color(0.2, 0.35, 0.6)
 const BEACH_PARASOL_COLS: Array[Color] = [Color(0.85, 0.45, 0.35, 0.85), Color(0.4, 0.6, 0.75, 0.85), Color(0.9, 0.8, 0.4, 0.85)]
 var _over_all: Array[Dictionary] = []
 var _over_built := false
+var covers_move := false   # the walk's covers stir (its COVERS_MOVE), so they are redrawn
 var _over: Array[Dictionary] = []
 
 
@@ -3219,6 +3229,17 @@ func _build_overhead() -> void:
 		var spots := beach_parasol_spots()
 		for i in range(spots.size()):
 			_add_over(Over.BEACH_PARASOL, i, spots[i], BEACH_PARASOL_R)
+	# what a walk draws for itself that is big enough to hide somebody: a Rect2
+	# across the way (a bridge's deck, a gate's arch) or a Vector3(x, y, radius)
+	# (a palm's crown). It fades over them like the rest
+	if walk_mod != null and walk_mod.has_method("covers"):
+		covers_move = (walk_mod as Script).get_script_constant_map().get("COVERS_MOVE", false) == true
+		var cv: Array = walk_mod.covers(self)
+		for i in range(cv.size()):
+			if cv[i] is Rect2:
+				_add_over(Over.COVER, i, (cv[i] as Rect2).get_center(), 0.0, cv[i])
+			else:
+				_add_over(Over.COVER, i, Vector2(cv[i].x, cv[i].y), cv[i].z)
 
 
 # what is overhead in view, for the canopy layer; a reused array
@@ -3532,6 +3553,8 @@ func draw_overhead_piece(b: ShapeBatch, t: Dictionary, _faded := false) -> void:
 				b.circle(p + Vector2(3, -28), 3.0, pc.darkened(0.25))
 		Over.SHOP_AWNING:
 			Mercat.draw_awning(self, b, i)
+		Over.COVER:
+			walk_mod.draw_cover(self, b, i)
 
 
 func _draw_tree_pit(p: Vector2) -> void:
@@ -3724,8 +3747,8 @@ static func _draw_autumn_leaves(b: ShapeBatch, at: Vector2, seed: float) -> void
 		b.circle(lp, 1.0, col.darkened(0.2))
 
 
-# the overhead layer's picture: El Gotic's bridge, carved stone, a
-# pointed-arch window in its side, over the alley at GOTIC_BRIDGE_Y
+# the overhead layer's picture: what a walk hangs over everyone. Anything big
+# enough to hide somebody is one of its `covers` instead, which fade
 func draw_overhead_onto(c: CanvasItem) -> void:
 	Arrival.draw_overhead(self, c)
 	if walk_mod != null and walk_mod.has_method("draw_overhead"):

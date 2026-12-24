@@ -1,0 +1,25 @@
+## 2026-12-24 - Nobody disappears under a bridge
+
+- Every walk was played with real input and photographed over its second half
+  and the way home, and what showed was put right.
+- Bridges, arches and the palms a walk draws for itself fade over whoever is
+  under them, as parasols and trees always have. The railway on La Cremada hid
+  your human in the middle of telling you off, and the arch at Ciutadella,
+  the gate of the Poble Espanyol, El Mercat's arches, L'Estació's platform
+  boards, Montserrat's needles and La Molina's firs hid whoever stopped there.
+- Bikes, scooters and mopeds steer round what stands in their way and wait
+  behind each other, instead of freezing in front of it or piling up. They
+  fade out before the gate, not in it.
+- Letters, the hidden pernil, prizes and parcels lie apart from each other and
+  out from under lampposts, palms, arches and litter. Festa de Gràcia's E was
+  behind a paper garland and Vic's ham was under its prize.
+- Tourists let your human by, stopped for a photo or not, and a stranger's dog
+  no longer stands on your human's feet.
+- Frightened after dark, the edges of the walk still dim, but no longer to
+  black: El Besòs, Girona, El Raval and La Cremada went out like a light.
+- WILD! wears off after fifteen seconds at most. Running fed it, and a dog is
+  always running, so she was hard to steer all the way home.
+- The note about her mood sits under the vitals instead of on top of them.
+- El Partit: PARTIT and LLIGA sit in the middle of the gate's board, L'ESTADI
+  has its L back, and PORTES is painted on the ground and not on the curb.
+- The harbor lions' victory film: the gull has both wings on every frame.

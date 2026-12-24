@@ -188,9 +188,10 @@ static func _is_clear(m: Node2D, cand: Vector2) -> bool:
 		var kind: int = m.pole_tree(i)
 		if kind != m.TREE_NONE and cand.distance_to(m.poles[i]) < m._crown_r(kind, i) + LETTER_R:
 			return false
-	for c: Vector3 in m.own_crowns():
-		if cand.distance_to(Vector2(c.x, c.y)) < c.z + LETTER_R:
-			return false
+	# nor under what the walk lays over the way: Festa de Gràcia's E was behind
+	# a paper garland
+	if m.under_cover(cand, LETTER_R):
+		return false
 	for w: Rect2 in m.water:
 		if m.water_has_point(w, cand):
 			return false
