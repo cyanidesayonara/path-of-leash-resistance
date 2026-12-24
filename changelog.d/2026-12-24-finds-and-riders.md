@@ -63,3 +63,5 @@
   lesson card stands beside the vitals and the banner beside the goal list.
 - The wardrobe says all of what training costs; the end of the line was cut.
 - Lessons on a phone or a controller name the stick in Catalan and Spanish.
+- The map and the controls screen name the stick once, the D-pad's directions
+  are translated, and Perla and Duna are in the credits.

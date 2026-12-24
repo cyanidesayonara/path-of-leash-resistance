@@ -233,7 +233,7 @@ const T := {
 	"credits_made_by": {"en": "Made by Santtu Nykänen", "ca": "Fet per Santtu Nykänen", "es": "Hecho por Santtu Nykänen"},
 	"credits_made_in": {"en": "Made in Barcelona", "ca": "Fet a Barcelona", "es": "Hecho en Barcelona"},
 	"credits_dogs_heading": {"en": "THE DOGS", "ca": "ELS GOSSOS", "es": "LOS PERROS"},
-	"credits_dogs_list": {"en": "Millie, Pipa, Mochi, Bruna, Tito (and Tofu)", "ca": "Millie, Pipa, Mochi, Bruna, Tito (i en Tofu)", "es": "Millie, Pipa, Mochi, Bruna, Tito (y Tofu)"},
+	"credits_dogs_list": {"en": "Millie, Pipa, Mochi, Bruna, Tito, Perla, Duna (and Tofu)", "ca": "Millie, Pipa, Mochi, Bruna, Tito, Perla, Duna (i la Tofu)", "es": "Millie, Pipa, Mochi, Bruna, Tito, Perla, Duna (y Tofu)"},
 	"credits_fonts_heading": {"en": "FONTS", "ca": "TIPOGRAFIES", "es": "TIPOGRAFÍAS"},
 	"credits_fonts_bricolage": {"en": "Bricolage Grotesque - Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)", "ca": "Bricolage Grotesque - Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)", "es": "Bricolage Grotesque - Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)"},
 	"credits_fonts_inter": {"en": "Inter - Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)", "ca": "Inter - Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)", "es": "Inter - Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)"},

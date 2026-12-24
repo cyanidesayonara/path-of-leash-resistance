@@ -339,10 +339,10 @@ static func pad_label(btn: int) -> String:
 		JOY_BUTTON_RIGHT_SHOULDER: return "R1" if ps else "RB"
 		JOY_BUTTON_LEFT_STICK: return "L3"
 		JOY_BUTTON_RIGHT_STICK: return "R3"
-		JOY_BUTTON_DPAD_UP: return "up"
-		JOY_BUTTON_DPAD_DOWN: return "down"
-		JOY_BUTTON_DPAD_LEFT: return "left"
-		JOY_BUTTON_DPAD_RIGHT: return "right"
+		JOY_BUTTON_DPAD_UP: return _word("up")
+		JOY_BUTTON_DPAD_DOWN: return _word("down")
+		JOY_BUTTON_DPAD_LEFT: return _word("left")
+		JOY_BUTTON_DPAD_RIGHT: return _word("right")
 		JOY_BUTTON_START: return "Options" if ps else "Start"
 		JOY_BUTTON_BACK: return "Share" if ps else "Back"
 	return "B%d" % btn

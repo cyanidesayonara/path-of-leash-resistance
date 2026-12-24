@@ -82,6 +82,17 @@ func _run() -> void:
 		m.goals_card.position.x = goals_x
 		_check(not i18n.t(load("res://hud/prompts.gd").WORDS["the stick"]).begins_with("ctl_"), "%s: the stick has a name" % lang)
 
+		# one thing said once, and every dog in the credits
+		var prompts: Script = load("res://hud/prompts.gd")
+		var was: int = prompts.device
+		prompts.device = prompts.TOUCH
+		_check(kit._distinct(flow.prompts(m, "city_map")).size() == flow.prompts(m, "city_map").size() - 1, "%s: the map names the stick once" % lang)
+		prompts.device = prompts.KEYS
+		_check(kit._distinct(flow.prompts(m, "city_map")).size() == flow.prompts(m, "city_map").size(), "%s: and a keyboard's two pairs of keys both" % lang)
+		prompts.device = was
+		for d: String in game.DOGS:
+			_check(i18n.t("credits_dogs_list").contains(String(game.DOGS[d].name)), "%s: %s is in the credits" % [lang, d])
+
 		for dog: String in game.OWN_COATS:
 			game.dog = dog
 			var note: String = i18n.t("shop_train_short_note") % [3, game.dog_name()]

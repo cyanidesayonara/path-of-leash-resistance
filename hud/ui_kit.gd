@@ -350,7 +350,21 @@ static func bar_width(items: Array) -> float:
 	return w
 
 
-static func _prompt_rows(avail_w: float, items: Array) -> Dictionary:
+# Two ways to do one thing are one item where the device has one name for both
+# (the stick browses the map up and down and left and right).
+static func _distinct(items: Array) -> Array:
+	var out: Array = []
+	var seen := {}
+	for it: Array in items:
+		var says := [Prompts.key(String(it[0])), String(it[1])]
+		if not seen.has(says):
+			seen[says] = true
+			out.append(it)
+	return out
+
+
+static func _prompt_rows(avail_w: float, all_items: Array) -> Dictionary:
+	var items := _distinct(all_items)
 	var gap := BAR_GAP
 	var w := bar_width(items)
 	if w <= avail_w or items.size() <= 1:
