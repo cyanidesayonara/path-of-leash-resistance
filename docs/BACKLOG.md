@@ -57,9 +57,9 @@ limit like every player-facing change.
    25 December). Then Vic, the ten chases and the five bosses, grabbing
    whatever was there to grab (`--touch --route=grab --beat-boss`, 25
    December). Then the dares and the four galleries at a phone's
-   size (25 December). Next: the off-leash games by touch at that size (the
-   tug, fetch, the frisbee, the squirrel), then the results and the lost-walk
-   cards.
+   size (25 December). Then the off-leash games by
+   touch (`tests/test_freedom_by_touch.gd`, 25 December). Next: the results
+   and the lost-walk cards by touch at that size.
 1. **A film when a walk is lost:** Done (PR for 2026-12-20,
    `intro/film_loss.gd`, `test_loss_film.gd`). Every loss cause plays a
    3.9 s side-on sting telling its card's joke before the card, an iris

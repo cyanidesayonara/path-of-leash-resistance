@@ -25,6 +25,7 @@ const AIR_BONES := 4
 const GROUND_BONES := 1
 const CARRY_S := 3.0          # how long she parades a won rope before dropping it
 const ROPE_BACK_S := 10.0     # before the other dog goes to fetch it back
+const NEAR_IN_FETCH := 140.0  # another game's banner shows during fetch from here
 const GRAB_R := 24.0          # her mouth to the rope's free end
 
 
@@ -450,13 +451,17 @@ static func banner(m: Node2D) -> String:
 		return I18n.t("fg_frisbee_left") % m.frisbee.throws_left
 	if m.rope_carry_t > 0.0:
 		return I18n.t("fg_show")
-	if m.wave_game != null and not m.wave_game.done \
+	# while the fetch round is on, the banner is the round's unless she is right
+	# at another game: on Llevant it talked of waves the whole time
+	var fetching: bool = not m.romp_done
+	if not fetching and m.wave_game != null and not m.wave_game.done \
 			and m.dog.global_position.x - m.beach_shore_x(m.dog.global_position.y) < 320.0:
 		return I18n.t("fg_wave")
 	if m.pigeon_game != null and m.pigeon_game.active() \
-			and m.dog.global_position.distance_to(m.pigeon_game.at) < 360.0:
+			and m.dog.global_position.distance_to(m.pigeon_game.at) < (NEAR_IN_FETCH if fetching else 360.0):
 		return Prompts.fill(I18n.t("fg_pigeons"))
-	if m.squirrel_game != null and m.squirrel_game.banner(m) != "":
+	if m.squirrel_game != null and m.squirrel_game.banner(m) != "" \
+			and (not fetching or m.dog.global_position.distance_to(m.squirrel_game.pos) < NEAR_IN_FETCH):
 		return m.squirrel_game.banner(m)
 	var fd: Node2D = m.tug_dog
 	if is_instance_valid(fd) and fd.rope and fd.state == fd.S.OFFER \

@@ -13,6 +13,7 @@ extends Node2D
 
 const Form := preload("res://entities/form.gd")
 const Things := preload("res://entities/things.gd")
+const Solids := preload("res://systems/solids.gd")
 const DISC := Color(0.16, 0.66, 0.68)
 
 enum State { WAIT, FLYING, LANDED, CARRIED, DONE }
@@ -26,6 +27,8 @@ const LEAP_R := 34.0
 const CATCH_R := 26.0
 const PICK_R := 22.0
 const RETURN_R := 42.0
+const CLEAR_R := 16.0         # it comes down this clear of anything solid
+const AIMS := 16              # tries at that before it is nudged off instead
 
 var main: Node2D
 var dog: Node2D
@@ -68,14 +71,15 @@ func _get_ready() -> void:
 
 func _throw() -> void:
 	from = global_position
-	# long, and out into the space (up the screen, away from the gate)
-	var ang := rng.randf_range(-PI * 0.85, -PI * 0.15)
 	# a streak earns a harder throw: longer, and bending more
 	var hard := clampf(float(streak) / 3.0, 0.0, 1.0)
-	var dist := rng.randf_range(260.0 + 60.0 * hard, 400.0 + 80.0 * hard)
-	to = from + Vector2.from_angle(ang) * dist
-	to.x = clampf(to.x, area.position.x + 40.0, area.end.x - 40.0)
-	to.y = clampf(to.y, area.position.y + 40.0, area.end.y - 60.0)
+	# where she can pick it up: a third of them came down on the hotel at the
+	# end of La Platja, and the game waited there for good
+	for _try in range(AIMS):
+		to = _aim(hard)
+		if not Solids.blocked(main, to, CLEAR_R):
+			break
+	to = Solids.push_out(main, to, CLEAR_R)
 	fly_len = maxf(from.distance_to(to) / SPEED, 0.6)
 	top_h = 44.0 + from.distance_to(to) * 0.05
 	bow = rng.randf_range(-70.0, 70.0) * (1.0 + 0.8 * hard)
@@ -84,6 +88,16 @@ func _throw() -> void:
 	if thrower == main.human:
 		main.human.throw_pose()
 	Sfx.play("fling", 1.3, -10.0)
+
+
+# long, and out into the space (up the screen, away from the gate)
+func _aim(hard: float) -> Vector2:
+	var ang := rng.randf_range(-PI * 0.85, -PI * 0.15)
+	var dist := rng.randf_range(260.0 + 60.0 * hard, 400.0 + 80.0 * hard)
+	var p := from + Vector2.from_angle(ang) * dist
+	p.x = clampf(p.x, area.position.x + 40.0, area.end.x - 40.0)
+	p.y = clampf(p.y, area.position.y + 40.0, area.end.y - 60.0)
+	return p
 
 
 func is_carried() -> bool:
