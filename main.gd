@@ -1466,6 +1466,7 @@ var mood: Node
 # the one channel for announcements about the state of the walk
 var feed: Control
 var word_strip: Control
+var touch_ui: Control              # the round buttons (hud/touch_controls.gd)
 # latch for the run-yourself-empty trigger, so hitting empty is a moment
 # rather than a condition (see systems/mood_wiring.gd)
 var mood_worn := false

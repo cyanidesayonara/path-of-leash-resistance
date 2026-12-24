@@ -387,13 +387,23 @@ func _pill(vs: Vector2, y: float, text: String, col: Color) -> void:
 		Color(col.r, col.g, col.b, col.a))
 
 
+# Where the top row is free from: the vitals card, or on a touch screen the
+# MENU button beside it (and SKIP, in a lesson).
+func _pill_left() -> float:
+	if main == null or main.panel == null:
+		return 0.0
+	var left: float = main.panel.position.x + main.panel.CARD_W
+	if main.touch_ui != null and main.touch_ui.visible:
+		left = maxf(left, main.touch_ui.top_row_end())
+	return left
+
+
 # Whether the gap between the vitals card and an open goal list is too narrow
 # for this banner (large text on a phone): it goes under the vitals instead.
 func _pill_below(text: String, vs: Vector2) -> bool:
 	if main == null or main.panel == null or not _goals_rect().has_area():
 		return false
-	var gap := _corner_gap(vs)
-	return Kit.text_w(Kit.display(), text.to_upper(), BANNER_PX) + 50.0 > gap.y - gap.x - 12.0
+	return Kit.text_w(Kit.display(), text.to_upper(), BANNER_PX) + 50.0 > _corner_gap(vs).y - _pill_left() - 12.0
 
 
 # The banner's letters: smaller only when it stands under the vitals and would
@@ -411,12 +421,13 @@ func pill_px(text: String, vs: Vector2) -> int:
 # The pill's left edge: centred, unless that would meet the goal list, then
 # centred in the gap between the vitals card and the list.
 func pill_x(r: Rect2, vs: Vector2) -> float:
+	var left := _pill_left()
 	if main == null or main.goals_card == null or not main.goals_card.visible:
-		return r.position.x
+		return maxf(r.position.x, left + 6.0)
 	var card: Rect2 = main.goals_card.get_rect()
+	r.position.x = maxf(r.position.x, left + 6.0)
 	if not card.intersects(r.grow(6.0)):
 		return r.position.x
-	var left: float = main.panel.position.x + main.panel.CARD_W if main.panel != null else 0.0
 	var gap_mid := (left + card.position.x) * 0.5
 	return clampf(gap_mid - r.size.x * 0.5, left + 6.0, maxf(left + 6.0, card.position.x - 6.0 - r.size.x))
 
@@ -508,9 +519,12 @@ func _draw_cards(vs: Vector2) -> void:
 		# never over the vitals: into the room beside them, and onto a second
 		# line where that is narrower than the sentence (large text on a phone)
 		var gap := _corner_gap(vs)
-		w = minf(w, gap.y - gap.x - 28.0)
+		var right := gap.y
+		if main.touch_ui != null and main.touch_ui.visible:
+			right = minf(right, main.touch_ui.column_x())
+		w = minf(w, right - gap.x - 28.0)
 		var hint_ls := _wrap(hint, w - 40.0, 16)
-		var r := Rect2(maxf(vs.x * 0.5 - w * 0.5, gap.x + 14.0), y, w, 70.0 + 20.0 * float(maxi(hint_ls.size() - 1, 0)))
+		var r := Rect2(clampf(vs.x * 0.5 - w * 0.5, gap.x + 14.0, maxf(gap.x + 14.0, right - 14.0 - w)), y, w, 70.0 + 20.0 * float(maxi(hint_ls.size() - 1, 0)))
 		card_rects.append(get_global_transform() * r)
 		var glow: Color = main.tut_label.modulate
 		Kit.card(self, r, Kit.TURQUOISE.lerp(Kit.LEAF, 1.0 - glow.b), 12)

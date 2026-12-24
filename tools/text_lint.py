@@ -27,7 +27,7 @@ ENTRY = re.compile(r'^\t"([A-Za-z0-9_]+)": \{"en": "((?:[^"\\]|\\.)*)", "ca": "(
 SUB = re.compile(r'^\t"([a-z]+)": "((?:[^"\\]|\\.)*)",')
 BRITISH = re.compile(r"\b(colou?r(?<!color)|colours?|coloured|favou?rite(?<!favorite)|favour|harbour|neighbour\w*|"
                      r"centre|metres?|theatre|grey|organis\w+|realis\w+|recognis\w+|apologis\w+|travell\w+|"
-                     r"cancell\w+|programme|kerb|tyre|defence|offence|mum|whilst|learnt|spelt|aeroplane)\b", re.I)
+                     r"cancell\w+|programmes?|kerbs?|tyres?|defence|offence|mum|whilst|learnt|spelt|aeroplane)\b", re.I)
 LEAD = re.compile(r"\blead\b(?! (?:the|her|him|them|your|you|it|a|us|to|in|out|off|the way))", re.I)
 SCORE = re.compile(r"[+-](?:\d+|%d)s?$")
 CONJ = {"en": r"(?:and|or)", "ca": r"(?:i|o)", "es": r"(?:y|e|o|u)"}

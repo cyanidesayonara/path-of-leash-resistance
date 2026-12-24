@@ -60,8 +60,11 @@ func _layout(vs: Vector2) -> Dictionary:
 	var w := minf(900.0, avail_w) if two_col else minf(W, avail_w)
 	var x0 := clampf(ins.x + (vs.x - ins.x - ins.z - w) * 0.5, ins.x + 8.0, maxf(ins.x + 8.0, vs.x - ins.z - w - 8.0))
 	var y0 := clampf(top_limit + (avail_h - h) * 0.5, top_limit, maxf(top_limit, bottom_limit - h))
+	var rect := Rect2(x0, y0, w, h)
+	if main != null and main.touch_ui != null:
+		rect = main.touch_ui.beside(rect)
 	return {
-		"rect": Rect2(x0, y0, w, h),
+		"rect": rect,
 		"two_col": two_col,
 		"cols": cols,
 		"per_col": per_col,

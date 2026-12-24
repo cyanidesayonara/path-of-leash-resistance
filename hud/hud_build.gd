@@ -106,6 +106,7 @@ static func build(m: Node2D) -> void:
 	var touch := Control.new()
 	touch.set_script(load("res://hud/touch_controls.gd"))
 	touch.main = m
+	m.touch_ui = touch
 	# pause and end-state controls sit over the dim, beside the card that asks
 	# for them; dead gameplay buttons hide while a result/death card is up
 	touch.z_index = 20

@@ -10,6 +10,8 @@ extends SceneTree
 #
 # --only=ID stops after that lesson. --give=S is how long a lesson is tried
 # before the bot skips it (default 45). Headless it plays and logs only.
+# --touch plays it with fingers on the touch screen's stick and buttons, and
+# logs any button it wanted that was not there.
 
 
 var m: Node2D
@@ -45,13 +47,22 @@ func _shot(tag: String) -> void:
 	root.get_viewport().get_texture().get_image().save_png(path)
 
 
+var fingers: RefCounted = load("res://tools/fingers.gd").new()
+var touching := "--touch" in OS.get_cmdline_user_args()
+
+
 func _release() -> void:
+	if touching:
+		fingers.press(m.touch_ui, [])
 	for a in held:
 		Input.action_release(a)
 	held.clear()
 
 
 func _hold(actions: Array) -> void:
+	if touching:
+		fingers.press(m.touch_ui, actions)
+		return
 	for a in held.duplicate():
 		if not a in actions:
 			Input.action_release(a)
@@ -63,6 +74,11 @@ func _hold(actions: Array) -> void:
 
 
 func _tap(action: String) -> void:
+	if touching:
+		fingers.press(m.touch_ui, [action])
+		await physics_frame
+		fingers.press(m.touch_ui, [])
+		return
 	Input.action_press(action)
 	await physics_frame
 	Input.action_release(action)
@@ -334,4 +350,6 @@ func _run() -> void:
 		_hold(_policy(id))
 	_release()
 	print("TUT REPORT (%.0f s)\n  %s" % [total, "\n  ".join(report)])
+	if touching:
+		print("TUT buttons that were not there: %s" % [fingers.missing])
 	quit()
