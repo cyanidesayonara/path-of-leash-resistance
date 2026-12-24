@@ -24,7 +24,7 @@ extends RefCounted
 # Static functions over main's state, like the other systems.
 
 # the hooks main calls on this walk, held to it by tests/test_walk_hooks.gd
-const HOOKS := ["draw_bollard", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_van", "night_fronts"]
+const HOOKS := ["draw_bollard", "draw_edge_layer", "draw_freedom", "draw_live", "draw_overhead", "draw_van", "night_fronts", "stands"]
 
 
 const Parked := preload("res://entities/parked.gd")
@@ -202,8 +202,12 @@ static func scooter_row(yard: Rect2) -> Rect2:
 	return Rect2(yard.end.x - 38.0, yard.position.y + 82.0, 34.0, 10.0 * 34.0 + 16.0)
 
 
-static func solids(m: Node2D) -> Array[Rect2]:
-	var out: Array[Rect2] = [SCARF_STALL, CART, SAUSAGE, OFFICERS, GRANDAD, REGULARS, CART_SELLER, TAQUILLES, DRUM_STAND, scooter_row(m._freedom_rect())]
+static func stands(m: Node2D) -> Array:
+	return [scooter_row(m._freedom_rect())]
+
+
+static func solids(_m: Node2D) -> Array[Rect2]:
+	var out: Array[Rect2] = [SCARF_STALL, CART, SAUSAGE, OFFICERS, GRANDAD, REGULARS, CART_SELLER, TAQUILLES, DRUM_STAND]
 	for c: Rect2 in CARS:
 		out.append(c)
 	for s: Rect2 in STUBS:
