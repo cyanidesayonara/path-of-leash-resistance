@@ -99,7 +99,13 @@ func _names_and_fill() -> void:
 	_check(Prompts.key("plant") == "DIG" and Prompts.key("pee") == "PEE", "touch names are the touch buttons' labels")
 	_check(Prompts.key("turbo") == "RUN" and Prompts.key("pause") == "MENU", "the touch buttons for turbo and the menu (#62)")
 	_check(Prompts.key("share") == "SHARE" and Prompts.key("skip") == "SKIP", "touch names distinguish sharing from tutorial skipping")
+	var once := Prompts.fill("HOLD ON! {plant} DIG IN")
+	_check(once == "HOLD ON! DIG IN", "a touch button is not said twice (%s)" % once)
+	once = Prompts.fill("UNDER THE TREE: {bark} BARK AT IT")
+	_check(once == "UNDER THE TREE: BARK AT IT", "nor is BARK (%s)" % once)
 	Prompts.device = Prompts.KEYS
+	once = Prompts.fill("HOLD ON! {plant} DIG IN")
+	_check(once == "HOLD ON! SPACE DIG IN", "a key keeps its word (%s)" % once)
 	var t := Prompts.fill("{plant}  resume     {restart}  restart")
 	_check(t == "SPACE  resume     R  restart", "fill replaces every token (%s)" % t)
 	_check(Prompts.fill("no prompts here") == "no prompts here", "fill leaves plain text alone")

@@ -60,7 +60,9 @@ func _physics_process(_delta: float) -> void:
 	var key := ""
 	for t: Dictionary in _faded:
 		key += "%d," % int(t["id"])
-	var sky := [Game.weather, Game.hour, main.detour_active]
+	# a lamp or a tree a chase has run over goes at once: its head stayed up,
+	# over the machine, until the camera had moved on
+	var sky := [Game.weather, Game.hour, main.detour_active, main.wrecked.size()]
 	var cy: float = main.cam.position.y if main.cam != null else 0.0
 	var changed := key != _fade_key or sky != _sky_key
 	var tick30 := Engine.get_physics_frames() % 2 == 0

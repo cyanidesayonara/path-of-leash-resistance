@@ -92,7 +92,7 @@ func _draw() -> void:
 		var vs := get_viewport_rect().size
 		var a := clampf((t - 0.4) / 0.4, 0.0, 1.0) * clampf((2.2 - t) / 0.4, 0.0, 1.0)
 		var label := Prompts.key("intro_skip")
-		var word := "skip"
+		var word := I18n.t("verb_skip")
 		var px := 15
 		var cap_w := Kit.keycap_w(label, px)
 		var word_w := Kit.text_w(Kit.display(), word, px)

@@ -177,10 +177,14 @@ func _swerve(delta: float, aim: float) -> void:
 
 
 # a post, a hydrant, a bench under its body: straight over it, BONK
+func body_rect() -> Rect2:
+	return Rect2(cx + sway - BODY_HALF, front_y + BODY_Y - BODY_HALF_LEN, BODY_HALF * 2.0, BODY_HALF_LEN * 2.0)
+
+
 func _run_over(delta: float) -> void:
 	if main == null:
 		return
-	var body := Rect2(cx + sway - BODY_HALF, front_y + BODY_Y - BODY_HALF_LEN, BODY_HALF * 2.0, BODY_HALF_LEN * 2.0)
+	var body := body_rect()
 	var side: float = drive.slam(main, body, cx)
 	if side != 0.0 and jam_t <= 0.0:
 		# nowhere to swerve: it hits it, stalls, and then smashes on through

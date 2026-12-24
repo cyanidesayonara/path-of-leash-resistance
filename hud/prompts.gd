@@ -172,7 +172,12 @@ static func fill(template: String) -> String:
 	for action: String in NAMES.keys():
 		var token := "{%s}" % action
 		if out.contains(token):
-			out = out.replace(token, key(action))
+			var k := key(action)
+			# a touch button is called what it does: "{plant} DIG IN" is
+			# "DIG IN" there, not "DIG DIG IN"
+			if k != "":
+				out = out.replace("%s %s " % [token, k], "%s " % token)
+			out = out.replace(token, k)
 	return out
 
 

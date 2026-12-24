@@ -484,6 +484,8 @@ static func begin(m: Node2D, profile: Dictionary = {}) -> void:
 	# it went unlooked-at long enough to end up as a wall of rectangles.
 	var gap: float = 250.0 if "--shot-sweeper" in OS.get_cmdline_user_args() else CHASE_START_GAP
 	sweeper.setup(m, m.dog.global_position.y - gap, m.walk_cx, m.walk_half, spd)
+	if sweeper.has_method("body_rect"):
+		sweeper.drive.clear_under(m, sweeper.body_rect())
 	# only the dumpsters still ahead of it: a chase forced on from further
 	# down the street must not start stuck on one it never reached
 	for j: Vector2 in m.chase_jams:

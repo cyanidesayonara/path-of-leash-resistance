@@ -239,7 +239,8 @@ func _offered(action: String) -> bool:
 
 
 func _menu_button() -> bool:
-	return main != null and (_walking() or Flow.screen(main) == "pause")
+	# not over the band a boss's name comes up on
+	return main != null and ((_walking() and float(main.letterbox_amt) < 0.3) or Flow.screen(main) == "pause")
 
 
 func _shown(b: Dictionary) -> bool:
@@ -320,6 +321,18 @@ func top_row_end() -> float:
 		if String(b.action) in ["pause", "share"] and _shown(b):
 			end = maxf(end, float(b.center.x) + float(b.r))
 	return end
+
+
+# how far right something lying across y0..y1 can reach before a button
+func clear_to(y0: float, y1: float) -> float:
+	var x := get_viewport_rect().size.x
+	if not visible:
+		return x
+	for b: Dictionary in buttons:
+		var c: Vector2 = b.center
+		if c.x > split_x and _shown(b) and c.y + float(b.r) > y0 and c.y - float(b.r) < y1:
+			x = minf(x, c.x - float(b.r))
+	return x
 
 
 # A menu card moved left to stand beside the round buttons, as far as the

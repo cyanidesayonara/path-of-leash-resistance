@@ -45,7 +45,7 @@ func _process(_delta: float) -> void:
 	var lit: float = Game.lamp_glow()
 	if lit <= 0.0 and _drawn_lit <= 0.0:
 		return
-	var sky := "%s|%s|%s" % [Game.sky, Game.weather, Game.hour]
+	var sky := "%s|%s|%s|%d" % [Game.sky, Game.weather, Game.hour, main.wrecked.size()]
 	if not is_equal_approx(lit, _drawn_lit) or sky != _drawn_sky \
 		or main.cam.position.distance_to(_drawn_at) > REDRAW_STEP:
 		_drawn_lit = lit

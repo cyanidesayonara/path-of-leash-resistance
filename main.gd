@@ -3301,9 +3301,12 @@ const NIGHT_GAP := 300.0
 const NIGHT_WALL_STEP := 280.0
 var _night_lights: Array[Vector3] = []
 var _night_built := false
+var _night_wrecks := 0
 
 
 func night_lights() -> Array[Vector3]:
+	if _night_built and _night_wrecks != wrecked.size():
+		_drop_wrecked_lights()
 	if _night_built:
 		return _night_lights
 	_night_built = true
@@ -3313,7 +3316,19 @@ func night_lights() -> Array[Vector3]:
 	else:
 		_night_lights.append_array(street_night_lights())
 	_night_lights.append_array(_yard_lamps_wanted())
+	_drop_wrecked_lights()
 	return _night_lights
+
+
+# A lamppost a chase has run over is out: its pool of light went on shining
+# with no post in it. The rest stay as they were built, so no wall lamp comes
+# up where the post was.
+func _drop_wrecked_lights() -> void:
+	_night_wrecks = wrecked.size()
+	for i in range(deco_pole_count):
+		if wrecked.has("pole_%d" % i) and is_lamppost(i):
+			_night_lights = _night_lights.filter(func(l: Vector3) -> bool:
+				return Vector2(l.x, l.y).distance_to(poles[i]) > LAMP_HEAD_R)
 
 
 # A square, a yard or a dog park whose walk hangs no lamp in it gets a pair on
@@ -3356,8 +3371,6 @@ func freedom_side_lamps(fracs: Array[float], inset: float, reach: float) -> Arra
 func street_night_lights() -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for i in range(deco_pole_count):
-		if wrecked.has("pole_%d" % i):
-			continue
 		if is_lamppost(i):
 			out.append(Vector3(poles[i].x, poles[i].y + 16.0, NIGHT_LAMP_R))
 	if not built:
@@ -6699,7 +6712,7 @@ func _update_hud() -> void:
 		hud_status = I18n.t("hud_fulltime")
 	if feed != null:
 		# a first-time tip takes the banner while it is up
-		if tip_t > 0.0 and tip_text != "":
+		if tip_t > 0.0 and tip_text != "" and not Tips.hushed(self):
 			hud_status = tip_text
 		# the tutorial teaches one thing at a time: the lesson card is the only instruction
 		feed.set_banner(hud_status if started and not tutorial_mode else "", hud_status in _chore_lines())

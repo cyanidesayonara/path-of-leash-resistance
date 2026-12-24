@@ -184,11 +184,15 @@ func advance(delta: float, gap := -1.0, aim := 0.0) -> void:
 
 
 # under its wheels: light things it rolls over, heavy ones stop it dead
+func body_rect() -> Rect2:
+	var w := half * CATCH_SPAN
+	return Rect2(cx + sway - w, front_y - FLOAT_DEPTH, w * 2.0, FLOAT_DEPTH)
+
+
 func _run_over(delta: float) -> void:
 	if main == null:
 		return
-	var w := half * CATCH_SPAN
-	var body := Rect2(cx + sway - w, front_y - FLOAT_DEPTH, w * 2.0, FLOAT_DEPTH)
+	var body := body_rect()
 	var sfx := main.get_node_or_null("/root/Sfx")
 	var side: float = drive.slam(main, body, cx)
 	if side != 0.0 and jam_t <= 0.0:
