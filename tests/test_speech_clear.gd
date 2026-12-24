@@ -37,6 +37,15 @@ func _run() -> void:
 		_check(vis.encloses(box), "and on the screen (%s)" % box)
 		_check(Vector2(box.get_center().x, box.end.y).distance_to(tip) < pops.STRAY, "and near them (%s)" % box)
 
+	# right under a card there is no room over their head: the line is at their
+	# shoulder, not up over the card or out at the screen's side
+	var close := Vector2(640.0, 160.0)
+	var line := Rect2(close.x - 42.0, close.y - 36.0, 84.0, 27.0)
+	var put: Rect2 = pops._clear_of_overlays(line, close, [card] as Array[Rect2], vis)
+	_check(put.position.y > card.end.y, "said from right under a card, it stays under the card (%s)" % put)
+	_check(minf(absf(put.position.x - close.x), absf(close.x - put.end.x)) < 40.0, "beside whoever says it (%s)" % put)
+	_check(put.position.x > close.x or put.end.x < close.x, "and not over their face (%s)" % put)
+
 	var game: Node = root.get_node("Game")
 	game.persist = false
 	game.quick_start = true
@@ -52,6 +61,18 @@ func _run() -> void:
 	m.word_strip.collect(0, m.dog.global_position)
 	_check(m.word_strip.strip_rect().size.x > 200.0, "the word she is spelling says where it is")
 	_check(m._pops_layer()._overlays().size() >= 1, "and speech is told")
+
+	# speech keeps clear of the banner and of a shout where they are drawn
+	var view: Vector2 = m.feed.get_viewport_rect().size
+	m.feed.flash("LOOK HERE")
+	var drawn_at: Rect2 = m.feed.get_global_transform() * m.feed._pill_rect(view, m.feed.BANNER_Y, m.feed.banner_shown())
+	_check(m.feed.banner_rect().is_equal_approx(drawn_at), "the banner says where it is drawn (%s, %s)" % [m.feed.banner_rect(), drawn_at])
+	_check(absf(m.feed.banner_rect().get_center().x - view.x * 0.5) < 40.0, "which is the middle of the top (%s)" % m.feed.banner_rect())
+	var before: int = m._pops_layer()._overlays().size()
+	m.feed.lines.clear()
+	m.feed.say("GO! 4 TRICKS!", 0)
+	_check(m.feed.shout_rects().size() == 1 and m._pops_layer()._overlays().size() > before - 1, "and a shout says where it is")
+	_check(m.feed.shout_rects()[0].position.y > view.y * 0.4, "under the middle, and not the banner")
 
 	# the goal list opens under a banner that has not changed
 	m.set_physics_process(false)

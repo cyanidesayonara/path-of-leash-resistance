@@ -355,7 +355,7 @@ static func tick(m: Node2D, delta: float) -> void:
 			Ach.on_gallery_bone(m, "drac")
 
 		# 3. Check exit portal
-		if at_exit(o, dp):
+		if at_exit(o, dp) or at_way_in(o, dp):
 			exit(m)
 	elif is_colom:
 		# El Colom gallery tick
@@ -451,6 +451,16 @@ const INDOOR_TINT := Color(1.0, 0.97, 0.90)
 # The way out is the gap in the north wall, not just a circle in front of it:
 # she used to be able to walk up the gap's sides past the circle and stand in
 # the doorway, or on through it into nothing.
+# El Drac's has the door she came in by as well, drawn open in the south wall:
+# she stood in it and nothing happened.
+const DRAC_WAY_IN_HALF := 46.0
+const DRAC_WAY_IN_DEPTH := 26.0
+
+
+static func at_way_in(o: Vector2, dp: Vector2) -> bool:
+	return dp.y > o.y + ROOM_H - DRAC_WAY_IN_DEPTH and absf(dp.x - o.x - ROOM_W * 0.5) < DRAC_WAY_IN_HALF
+
+
 static func at_exit(o: Vector2, dp: Vector2) -> bool:
 	if dp.distance_to(o + ROOM_EXIT) < EXIT_TRIGGER_R:
 		return true

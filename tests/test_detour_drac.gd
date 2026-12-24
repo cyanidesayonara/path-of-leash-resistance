@@ -152,6 +152,22 @@ func _run() -> void:
 	_check("drac" in G.LEVEL_GOAL_IDS["street"], "drac goal is part of street goal roster")
 	_check(G.LEVEL_GOAL_IDS["street"].size() == 15, "street maintains exact 15-goal roster invariant")
 
+	# the door she came in by is drawn open, so it lets her out as well; the
+	# wall either side of it and where she arrives do not
+	var o: Vector2 = Detour.DRAC_ORIGIN
+	_check(not Detour.at_way_in(o, o + Detour.ROOM_ENTRY), "arriving is not leaving")
+	_check(not Detour.at_way_in(o, o + Vector2(150.0, Detour.ROOM_H - 12.0)), "nor is walking along the south wall")
+	_place(m, o + Vector2(Detour.ROOM_W * 0.5, Detour.ROOM_H - 60.0))
+	for _i in range(60):
+		m.dog.velocity = Vector2(0.0, 240.0)
+		m.dog.move_and_slide()
+		await physics_frame
+		if not m.detour_active:
+			break
+	_check(not m.detour_active, "walking out of the south door takes her back to the street")
+	Detour.enter(m)
+	await physics_frame
+
 	# 7. Exit Portal & Return to La Rambla
 	var exit_p: Vector2 = Detour.DRAC_ORIGIN + Detour.ROOM_EXIT
 	_place(m, exit_p)

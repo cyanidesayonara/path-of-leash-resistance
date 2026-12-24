@@ -71,6 +71,12 @@ static func draw(ci: CanvasItem, box: Rect2, tip: Vector2, ls: Array[String], t:
 	var s := lerpf(0.7, 1.06, k) if k < 0.7 else lerpf(1.06, 1.0, (k - 0.7) / 0.3)
 	var root := Vector2(clampf(tip.x, box.position.x + RADIUS + TAIL_W * 0.5, box.end.x - RADIUS - TAIL_W * 0.5),
 		box.end.y)
+	# beside the speaker, not over them: the tail comes out of that side
+	var dir := 1.0 if tip.x > box.end.x else (-1.0 if tip.x < box.position.x else 0.0)
+	var side := dir != 0.0 and tip.y < box.end.y
+	if side:
+		root = Vector2(box.end.x if dir > 0.0 else box.position.x,
+			clampf(tip.y, box.position.y + RADIUS + TAIL_W * 0.5, maxf(box.position.y + RADIUS + TAIL_W * 0.5, box.end.y - RADIUS - TAIL_W * 0.5)))
 	ci.draw_set_transform(root * (1.0 - s), 0.0, Vector2(s, s))
 	var fill := Color(paper.r, paper.g, paper.b, paper.a * a)
 	_sb.bg_color = fill
@@ -79,12 +85,18 @@ static func draw(ci: CanvasItem, box: Rect2, tip: Vector2, ls: Array[String], t:
 	# the tail first, so the body hides its root; it bends to the speaker
 	# wherever the layout put the bubble
 	var tail := PackedVector2Array([root + Vector2(-TAIL_W * 0.5, -2.0), root + Vector2(TAIL_W * 0.5, -2.0), tip])
+	if side:
+		tail = PackedVector2Array([root + Vector2(-2.0 * dir, -TAIL_W * 0.5), root + Vector2(-2.0 * dir, TAIL_W * 0.5), tip])
 	ci.draw_colored_polygon(tail, fill)
-	ci.draw_polyline(PackedVector2Array([tail[0] + Vector2(0.0, 2.0), tip, tail[1] + Vector2(0.0, 2.0)]),
+	var out := Vector2(2.0 * dir, 0.0) if side else Vector2(0.0, 2.0)
+	ci.draw_polyline(PackedVector2Array([tail[0] + out, tip, tail[1] + out]),
 		_sb.border_color, 1.0, true)
 	ci.draw_style_box(_sb, box)
 	# cover the border where the tail joins
-	ci.draw_rect(Rect2(root.x - TAIL_W * 0.5 + 1.0, box.end.y - 2.0, TAIL_W - 2.0, 2.0), fill)
+	if side:
+		ci.draw_rect(Rect2(root.x - (2.0 if dir > 0.0 else 0.0), root.y - TAIL_W * 0.5 + 1.0, 2.0, TAIL_W - 2.0), fill)
+	else:
+		ci.draw_rect(Rect2(root.x - TAIL_W * 0.5 + 1.0, box.end.y - 2.0, TAIL_W - 2.0, 2.0), fill)
 	# the words pop with the bubble from its first frame: held back until the
 	# pop was half done, a bubble caught early read as an empty one
 	var f := Kit.body()

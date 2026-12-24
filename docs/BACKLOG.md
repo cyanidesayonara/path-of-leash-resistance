@@ -56,8 +56,10 @@ limit like every player-facing change.
    menu by finger (`tools/walk_bot.gd --touch`, `tests/test_touch_screens.gd`,
    25 December). Then Vic, the ten chases and the five bosses, grabbing
    whatever was there to grab (`--touch --route=grab --beat-boss`, 25
-   December). Next: the dares and the four galleries by touch, at a phone's
-   size, with an eye on what the round buttons cover.
+   December). Then the dares and the four galleries at a phone's
+   size (25 December). Next: the off-leash games by touch at that size (the
+   tug, fetch, the frisbee, the squirrel), then the results and the lost-walk
+   cards.
 1. **A film when a walk is lost:** Done (PR for 2026-12-20,
    `intro/film_loss.gd`, `test_loss_film.gd`). Every loss cause plays a
    3.9 s side-on sting telling its card's joke before the card, an iris
@@ -423,9 +425,15 @@ standard as the rest of the game.
 
 ## Next: finish and ship
 
-2. **v1.88:** notes written 2026-12-25 (Store in three languages,
-   certification, itch) and the changelog folded. Left: Santtu plays it on a
-   phone, the full CI by hand on `main`, and the tag when he says.
+1. **The Store's two chase pictures show no chaser** (`tools/store_images.py`,
+   La Neteja's and Gràcia's): both are taken during the head start. Take them
+   once the sweeper and the devils are in the picture, before the next
+   submission.
+2. **v1.88 (2026-12-24):** Tagged on `3b08a9e5`; the full run passed first
+   time. On itch (both channels) and submitted to the Store the same day (in
+   certification, publishes on pass). When it is live, move its What's new to
+   "Past What's new" in `store/listing.md`. The CrazyGames zip is on the
+   GitHub release for Santtu to upload.
 2. **v1.87 (2026-12-22):** Tagged on `7f9fc95e`; the full run passed first
    time. On itch (both channels), submitted to the Store the same day (in
    certification, publishes on pass), CrazyGames files handed to Santtu with

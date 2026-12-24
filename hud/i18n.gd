@@ -493,7 +493,7 @@ const T := {
 	"dare_last": {"en": "That was the last of %s's dares.", "ca": "Era l'últim repte %s.", "es": "Era el último reto %s."},
 	"dare_lost_title": {"en": "DARE LOST", "ca": "REPTE PERDUT", "es": "RETO PERDIDO"},
 	"dare_lost_line": {"en": "You landed %d of %d tricks.", "ca": "Has fet %d de %d trucs.", "es": "Has hecho %d de %d trucos."},
-	"dare_try_again": {"en": "Stay near %s or come back later to try again.", "ca": "Queda't a prop de %s, o torna més tard, per tornar-ho a provar.", "es": "Quédate cerca de %s, o vuelve luego, para intentarlo otra vez."},
+	"dare_try_again": {"en": "Stay near %s or come back later to try again.", "ca": "Queda't a prop %s, o torna més tard, per tornar-ho a provar.", "es": "Quédate cerca %s, o vuelve luego, para intentarlo otra vez."},
 	"dare_on": {"en": "DARE ON!", "ca": "REPTE ACCEPTAT!", "es": "¡RETO ACEPTADO!"},
 
 	# --- goals: "goal_" + its id in systems/goals.gd (the English there too) ---
@@ -1694,7 +1694,7 @@ const T := {
 	"w_the_builder": {"en": "the builder", "ca": "del paleta", "es": "del albañil"},
 	"w_the_skater": {"en": "the skater", "ca": "de la patinadora", "es": "de la patinadora"},
 	"w_the_busker": {"en": "the busker", "ca": "del músic", "es": "del músico"},
-	"w_the_avia": {"en": "the àvia", "ca": "de l'àvia", "es": "de la àvia"},
+	"w_the_avia": {"en": "the àvia", "ca": "de l'àvia", "es": "de la abuela"},
 	"w_the_runner": {"en": "the runner", "ca": "del corredor", "es": "del corredor"},
 	"w_the_painter": {"en": "the painter", "ca": "del pintor", "es": "del pintor"},
 	"w_the_fan": {"en": "the fan", "ca": "de l'aficionat", "es": "del aficionado"},
