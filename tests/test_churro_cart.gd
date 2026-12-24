@@ -125,7 +125,9 @@ func _run() -> void:
 	c_dodge.sky_ok = true
 	c_dodge.state = ChurroCart.State.ACTIVE
 	# Step into close threat zone without hitting
-	r = c_dodge.tick(DT, Vector2(640.0, -4180.0), ChurroCart.CART_POS + Vector2(-38.0, 0.0), true)
+	var brush := (ChurroCart.HIT_R + ChurroCart.THREAT_R) * 0.5
+	r = c_dodge.tick(DT, Vector2(640.0, -4180.0), ChurroCart.CART_POS + Vector2(-brush, 0.0), true)
+	_check(not c_dodge.human_hit, "passing close is not a hit")
 	_check(c_dodge.threatened, "human threatened when close to cart")
 	_check(not bool(r["dodge"]), "no dodge while still close")
 
