@@ -446,17 +446,16 @@ standard as the rest of the game.
 
 1. **v1.89 (2026-12-25):** Tagged on `5701687`; the full run passed first
    time. Published to itch (both channels), GitHub Releases and the website
-   (`/play`), and submitted to the Microsoft Store (1.89.0.0 MSIX + updated
-   chase screenshots and listing in en-US, ca-ES and es-ES, in certification).
-   The CrazyGames zip (47.17 MB initial load, all SDK v3 checks green) is on
-   the GitHub release for Santtu to upload.
+   (`/play`), live on the Microsoft Store (1.89.0.0 MSIX + updated chase
+   screenshots and listing in en-US, ca-ES and es-ES) and uploaded to
+   CrazyGames by Santtu (47.17 MB initial load, all SDK v3 checks green).
+   Out everywhere; next is what the reviews say.
 2. **The Store's two chase pictures show no chaser:** Done 2026-12-25
    (`store/screenshots.txt` points the camera between the pair and the
    chaser). Submitted with v1.89.
 3. **v1.88 (2026-12-24):** Tagged on `3b08a9e5`; the full run passed first
    time. On itch (both channels), and on the Store by 2026-12-25, a few hours
-   after it was submitted. The CrazyGames zip is on the
-   GitHub release for Santtu to upload.
+   after it was submitted. On CrazyGames, 1.89 has taken its place.
 2. **v1.87 (2026-12-22):** Tagged on `7f9fc95e`; the full run passed first
    time. On itch (both channels), submitted to the Store the same day (in
    certification, publishes on pass), CrazyGames files handed to Santtu with

@@ -433,6 +433,20 @@ changed since the icon was last generated, so the icon is as it was.
 
 As submitted, newest first. The current one is in "Current listing".
 
+### What's new in 1.89 (tagged 2026-12-25, live the same day)
+
+```
+- Starts in under half the time once downloaded, with a lighter web download and a loading leash that keeps paying out.
+- Smoother walks with far fewer hitches: La Rambla's crowd, the dog, Montjuïc's hill, El Parc's lake, Les Atraccions' tracks, Camí de Ronda's pines, Els Encants' canopy and ground names all cost much less to draw, and chases, boss films and the sofa ending start without a freeze.
+- Walks let go of their cached scenery when you move to the next one, cutting memory use by over 80 MB across a session.
+- Flinging your human off a post no longer bounces the dog back and forth behind them: she trails in one clean line, and the leash runs lighter among rows of posts.
+- Saves now write safely beside the old file with a backup, so closing or losing power halfway through no longer wipes your progress.
+- Off-leash games: frisbees land where you can reach them, balls bounce off trees and stalls, Llevant's beach banner announces fetch properly and arrows point toward an off-screen human waiting for what you carry.
+- El Drac's gallery door lets you walk back out, and the leash hangs neatly on its hook on the sofa.
+- Touch and phone polish: the thumbstick shows before your first touch, lesson buttons light up, iPads start on touch, speech and shouts stay clear of buttons and banners, and the lost-walk card fits cleanly on small screens.
+- Catalan and Spanish polish for zoomies, wild mood and dare text.
+```
+
 ### What's new in 1.88 (tagged 2026-12-24, live by 2026-12-25)
 
 ```
