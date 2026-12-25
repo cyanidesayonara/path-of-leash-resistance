@@ -8,3 +8,7 @@
   it was told to walk with WASD.
 - Your human's phone behaves for the first three lessons. "LOST SIGNAL! THIS
   WILL TAKE A WHILE" could come up beside the very first instruction.
+- The game starts in a little over half the time once it has downloaded. It
+  used to read the code of all 55 walks and five bosses before drawing one;
+  now a walk's code is read when the walk is picked. On a slow phone that was
+  most of the wait behind a progress bar that was already full.

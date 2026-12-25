@@ -177,7 +177,7 @@ static func aperture(m: Node2D) -> Rect2:
 static func walk_to(m: Node2D) -> Vector2:
 	var c := aperture(m).get_center()
 	if m.lvl == "tibidabo":
-		return Vector2(Tibidabo.TRACK_X - Tibidabo.CAR_W * 0.5 - 6.0, c.y)
+		return Vector2(Walks.of("tibidabo").TRACK_X - Walks.of("tibidabo").CAR_W * 0.5 - 6.0, c.y)
 	return c
 
 

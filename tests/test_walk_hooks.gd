@@ -46,10 +46,9 @@ func _run() -> void:
 			"main calls %s with one argument count (%d and %d)" % [name, int(hooks.get(name, n)), n])
 		hooks[name] = n
 	_check(hooks.size() >= 20, "main's hooks are found (%d)" % hooks.size())
-	var main_script: GDScript = load("res://main.gd")
-	var mods: Dictionary = main_script.get_script_constant_map()["WALK_MODULES"]
+	var mods: Dictionary = load("res://systems/walks.gd").CODE
 	for walk: String in mods:
-		var mod: GDScript = mods[walk]
+		var mod: GDScript = load(mods[walk])
 		var consts := mod.get_script_constant_map()
 		_check(consts.has("HOOKS"), "%s's module declares its hooks (const HOOKS)" % walk)
 		var meant: Array = consts.get("HOOKS", [])

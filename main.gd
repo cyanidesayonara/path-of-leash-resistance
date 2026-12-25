@@ -146,7 +146,7 @@ var unicyclist: Unicyclist
 var trail_runner: TrailRunner
 var lost_tourist: LostTourist
 var surfer: Surfer
-var wild_boar: WildBoar
+var wild_boar: RefCounted = null    # a WildBoar, on ELS SENGLARS only
 var gegant: Gegant
 var castanyera: Castanyera
 var gardener: Gardener
@@ -281,30 +281,17 @@ const Hop := preload("res://systems/hop.gd")
 const LeashCaught := preload("res://systems/leash_caught.gd")
 const Saves := preload("res://systems/saves.gd")
 const CableCar := preload("res://systems/cable_car.gd")
-const Detour := preload("res://systems/detour.gd")
-const Gotic := preload("res://world/gotic.gd")
-const Neteja := preload("res://systems/neteja.gd")
-const Besos := preload("res://systems/besos.gd")
-const Parc := preload("res://systems/parc.gd")
 const UiScale := preload("res://hud/ui_scale.gd")
 const LevelBuild := preload("res://world/level_build.gd")
 const WorldSign := preload("res://world/world_sign.gd")
 const PopsLayer := preload("res://world/pops_layer.gd")
 const Roofs := preload("res://systems/roofs.gd")
-const Rambla := preload("res://world/rambla.gd")
 const Guitarrista := preload("res://systems/guitarrista.gd")
-const Carmel := preload("res://systems/carmel.gd")
-const Superilla := preload("res://systems/superilla.gd")
 const SuperillaCargo := preload("res://systems/superilla_cargo.gd")
-const Forum := preload("res://systems/forum.gd")
 const ForumSkater := preload("res://systems/forum_skater.gd")
-const Espanya := preload("res://systems/espanya.gd")
-const Eixample := preload("res://systems/eixample.gd")
 const EixampleTour := preload("res://systems/eixample_tour.gd")
 const EspanyaBubble := preload("res://systems/espanya_bubble.gd")
-const Angels := preload("res://systems/angels.gd")
 const AngelsSkate := preload("res://systems/angels_skate.gd")
-const Poble := preload("res://systems/poble.gd")
 const PobleBalcony := preload("res://systems/poble_balcony.gd")
 const FurgonetaMod := preload("res://systems/furgoneta.gd")
 # float_text(..., POP_SAY) draws a speech bubble rather than a sound or a score
@@ -387,7 +374,7 @@ var vspawn_t := 2.5
 var lvl := "street":
 	set(v):
 		lvl = v
-		walk_mod = WALK_MODULES.get(v)
+		walk_mod = Walks.of(v)
 		walk_surface = walk_mod != null and walk_mod.has_method("surface")
 # The walks laid out in their own module (systems/*.gd). Main calls their
 # hooks through walk_mod by what the module defines, not by the walk's name:
@@ -423,63 +410,7 @@ var lvl := "street":
 # The tutorial is laid out on El Barri (lvl "barri"), so El Barri's hooks run
 # in it too. tests/test_walk_hooks.gd holds each walk's declared hooks: a new
 # hook in a module, or a helper named like one, fails there until declared.
-const WALK_MODULES := {
-	"street": preload("res://world/rambla.gd"),
-	"montjuic": preload("res://systems/montjuic.gd"),
-	"guell": preload("res://systems/mosaic.gd"),
-	"scrap": preload("res://world/ferralla.gd"),
-	"trail": preload("res://systems/bosc.gd"),
-	"station": preload("res://systems/estacio.gd"),
-	"barri": preload("res://systems/barri.gd"),
-	"oldtown": preload("res://systems/detour.gd"),
-	"partit": preload("res://systems/partit.gd"),
-	"port": preload("res://systems/port.gd"),
-	"reial": preload("res://systems/reial.gd"),
-	"vet": preload("res://systems/vet.gd"),
-	"tibidabo": preload("res://systems/tibidabo.gd"),
-	"aigues": preload("res://systems/aigues.gd"),
-	"horta": preload("res://systems/horta.gd"),
-	"llevant": preload("res://systems/llevant.gd"),
-	"boars": preload("res://systems/boars.gd"),
-	"gracia": preload("res://systems/gracia.gd"),
-	"carmel": preload("res://systems/carmel.gd"),
-	"superilla": preload("res://systems/superilla.gd"),
-	"forum": preload("res://systems/forum.gd"),
-	"espanya": preload("res://systems/espanya.gd"),
-	"eixample": preload("res://systems/eixample.gd"),
-	"diagonal": preload("res://systems/diagonal.gd"),
-	"blai": preload("res://systems/blai.gd"),
-	"santpau": preload("res://systems/santpau.gd"),
-	"sitges": preload("res://systems/sitges.gd"),
-	"ronda": preload("res://systems/ronda.gd"),
-	"encants": preload("res://systems/encants.gd"),
-	"tarragona": preload("res://systems/tarragona.gd"),
-	"vic": preload("res://systems/vic.gd"),
-	"girona": preload("res://systems/girona.gd"),
-	"poblenou": preload("res://systems/poblenou.gd"),
-	"xemeneies": preload("res://systems/xemeneies.gd"),
-	"llucia": preload("res://systems/llucia.gd"),
-	"santacoloma": preload("res://systems/santacoloma.gd"),
-	"metro": preload("res://systems/metro.gd"),
-	"sarria": preload("res://systems/sarria.gd"),
-	"angels": preload("res://systems/angels.gd"),
-	"poble": preload("res://systems/poble.gd"),
-	"raval": preload("res://systems/boss_gat.gd"),
-	"ciutadella": preload("res://systems/ciutadella.gd"),
-	"cremada": preload("res://systems/cremada.gd"),
-	"aeroport": preload("res://systems/aeroport.gd"),
-	"montserrat": preload("res://systems/montserrat.gd"),
-	"molina": preload("res://systems/molina.gd"),
-	"atraccions": preload("res://systems/atraccions.gd"),
-	"beach": preload("res://systems/passeig.gd"),
-	"rain": preload("res://systems/diluvi.gd"),
-	"market": preload("res://world/mercat.gd"),
-	"site": preload("res://world/obres.gd"),
-	"besos": preload("res://systems/besos.gd"),
-	"park": preload("res://systems/parc.gd"),
-	"neteja": preload("res://systems/neteja.gd"),
-	"spook": preload("res://systems/castanyada.gd"),
-}
+const WALK_MODULES := Walks.CODE
 var walk_mod: GDScript = null
 var walk_surface := false
 var lane_ys: Array[float] = []
@@ -1558,6 +1489,12 @@ const MIDWALK_SCRIPTS := [
 	"res://entities/duckling.gd", "res://entities/boar.gd", "res://entities/tourist.gd",
 	"res://entities/pickpocket.gd",
 ]
+var midwalk_left: Array[String] = []
+
+
+func compile_ahead() -> void:
+	if not midwalk_left.is_empty():
+		load(midwalk_left.pop_front())
 
 
 func _ready() -> void:
@@ -1625,8 +1562,12 @@ func _ready() -> void:
 	# anyway: load() keeps them, so the later load() calls cost nothing.
 	# Compiling ball.gd, freedog.gd and rival.gd on the spot was a 36-49 ms
 	# hitch at the gate, and tofu.gd and the sweeper hitched the way home.
-	for path in MIDWALK_SCRIPTS:
-		load(path)
+	# The First Walk needs none of them for nine lessons, and a new player is
+	# waiting to see it, so it compiles them on the way (compile_ahead).
+	midwalk_left.assign(MIDWALK_SCRIPTS)
+	if not tutorial_mode:
+		while not midwalk_left.is_empty():
+			compile_ahead()
 	# day/night + weather: a canvas tint; HUD lives on a CanvasLayer,
 	# unaffected
 	night_cm = CanvasModulate.new()
@@ -1977,7 +1918,7 @@ func _draw_edges(c: Object, vt: float, vb: float) -> void:
 			sy += slice
 	_draw_yards(c, vt, vb)
 	if lvl == "oldtown" or lvl == "neteja":
-		Gotic.draw_roofs(self, c, vt, vb)
+		Walks.part("res://world/gotic.gd").draw_roofs(self, c, vt, vb)
 	# the roof sits BACK from the kerb by the depth of the wall face drawn
 	# above, otherwise the roof clutter would be painted over the wall
 	var inset := 27.0 if built else 0.0
@@ -2086,7 +2027,7 @@ func _draw_yards(c: Object, vt: float, vb: float) -> void:
 			if kind == "grass":
 				col = grass_col()
 			elif lvl == "site":
-				col = Obres.YARD     # past the fence is the works, not pavement
+				col = Walks.of("site").YARD     # past the fence is the works, not pavement
 			elif kind != "none":
 				col = STRIP_SIDEWALK
 			var pts := PackedVector2Array()
@@ -2174,7 +2115,7 @@ func _edge_base_color() -> Color:
 		"molina": return Color(0.80, 0.85, 0.94)             # La Molina's snowbanks
 		"besos": return Color(0.58, 0.56, 0.52)              # the concrete flood wall
 		"station": return Color(0.48, 0.48, 0.52)            # tiled interior
-		"site": return Obres.YARD                            # the works compound
+		"site": return Walks.of("site").YARD                            # the works compound
 		"scrap": return Color(0.26, 0.25, 0.24)              # yard beyond the fence
 		"market": return Color(0.44, 0.38, 0.34)
 		_: return Color(0.38, 0.35, 0.37)                    # city block
@@ -2216,7 +2157,7 @@ func _draw_doorway(c: Object, inner_x: float, side: float, y: float, wall: Color
 
 # La Neteja's open shops (systems/neteja.gd); tests ask main
 func _neteja_open_shop(y: float, side: float) -> bool:
-	return Neteja.open_shop(y, side)
+	return Walks.of("neteja").open_shop(y, side)
 
 
 func _draw_edge_module(c: Object, r: Rect2, side: float, k: int) -> void:
@@ -2239,14 +2180,14 @@ func _draw_edge_module(c: Object, r: Rect2, side: float, k: int) -> void:
 		style = "hall" if in_hall else "oldtown"
 	match style:
 		"besos":
-			Besos.draw_wall_module(self, c, r, k, inner_x)
+			Walks.of("besos").draw_wall_module(self, c, r, k, inner_x)
 		"neteja":
-			Neteja.draw_module(self, c, r, side, k, inner_x)
+			Walks.of("neteja").draw_module(self, c, r, side, k, inner_x)
 		"guell":
 			# beyond the terrace wall, the park's garden on the hillside: dry
 			# ground, stone pines and carobs, agaves, all of it out to the frame
 			var gx: float = r.position.x - 640.0 if side < 0.0 else r.end.x
-			c.draw_rect(Rect2(gx, r.position.y, 640.0, r.size.y), Mosaic.HILL_SCRUB)
+			c.draw_rect(Rect2(gx, r.position.y, 640.0, r.size.y), Walks.of("guell").HILL_SCRUB)
 			for gi in range(14):
 				var gh := fmod(absf(sin(float(k * 11 + gi) * 12.9898) * 43758.5453), 1.0)
 				var gp := Vector2(gx + 30.0 + fmod(float(gi) * 97.0 + gh * 60.0, 580.0), r.position.y + fmod(float(gi) * 61.0 + gh * 40.0, r.size.y))
@@ -2323,7 +2264,7 @@ func _draw_edge_module(c: Object, r: Rect2, side: float, k: int) -> void:
 		"station":
 			# a glazed platform canopy: steel frame, dusty glass panels, and
 			# the light that leaks through it onto the concourse
-			Estacio.draw_tracks(c, r, side)
+			Walks.of("station").draw_tracks(c, r, side)
 			var glass := Color(0.52, 0.58, 0.62).lightened(lit * 0.07)
 			c.draw_rect(r, glass)
 			var pane_y := r.position.y
@@ -2336,14 +2277,14 @@ func _draw_edge_module(c: Object, r: Rect2, side: float, k: int) -> void:
 			c.draw_line(Vector2(spine_x, r.position.y), Vector2(spine_x, r.end.y), Color(0.33, 0.35, 0.39), 6.0)
 		"site":
 			# the works compound behind the Heras fence (world/obres.gd)
-			Obres.draw_yard_module(self, c, r, side, k)
+			Walks.of("site").draw_yard_module(self, c, r, side, k)
 		"rain":
 			_city_module(c, inner_x, side, r)
 			_draw_edge_awning(c, r, side, k, inner_x)
 			_draw_doorway(c, inner_x, side, r.position.y + 168.0, Color(0.48, 0.30, 0.22))
 		"scrap":
 			# corrugated shed roofs, rusting, with junk heaps between them
-			Ferralla.draw_wreck_rows(c, r, side, k)
+			Walks.of("scrap").draw_wreck_rows(c, r, side, k)
 			var iron := Color(0.40, 0.38, 0.35).lightened(lit * 0.09)
 			c.draw_rect(r, iron)
 			var rib := r.position.x
@@ -2352,7 +2293,7 @@ func _draw_edge_module(c: Object, r: Rect2, side: float, k: int) -> void:
 				c.draw_line(Vector2(rib + 4.0, r.position.y), Vector2(rib + 4.0, r.end.y), iron.lightened(0.16), 1.5)
 				rib += 11.0
 			# rust streaking down from the ridge, every roof its own
-			Ferralla.draw_roof_rust(c, r, inner_x, side, k)
+			Walks.of("scrap").draw_roof_rust(c, r, inner_x, side, k)
 			# the fence line at the kerb, seen from above as posts and wire
 			var fx: float = inner_x + side * 5.0
 			c.draw_line(Vector2(fx, r.position.y), Vector2(fx, r.end.y), Color(0.55, 0.57, 0.58, 0.7), 2.0)
@@ -2402,7 +2343,7 @@ func draw_verge_onto(c: Object, vt: float, vb: float) -> void:
 	# Les Obres' Heras fence stands on the building line, so it goes on this
 	# canvas, above the sidewalk its feet and shadow lie on
 	if lvl == "site":
-		Obres.draw_fence(self, c, vt, vb)
+		Walks.of("site").draw_fence(self, c, vt, vb)
 	for it: Dictionary in verge_items:
 		var p: Vector2 = it["pos"]
 		if p.y < vt - 160.0 or p.y > vb + 160.0:
@@ -2438,7 +2379,7 @@ func _grass_blocked(p: Vector2) -> bool:
 	if walk_mod != null and walk_mod.has_method("grass_blocked") and walk_mod.grass_blocked(self, p):
 		return true
 	# the tutorial's lessons sit on El Barri's square, whatever walk is loaded
-	if tutorial_mode and Barri.grass_blocked(self, p):
+	if tutorial_mode and Walks.of("barri").grass_blocked(self, p):
 		return true
 	for r: Rect2 in solid_rects:
 		if r.grow(6.0).has_point(p):
@@ -3006,7 +2947,7 @@ func pole_tree(i: int) -> int:
 	if lvl == "trail":
 		return TREE_FOREST
 	if lvl == "partit":
-		return TREE_STREET if Partit.is_street_tree(p) else TREE_NONE
+		return TREE_STREET if Walks.of("partit").is_street_tree(p) else TREE_NONE
 	if lvl == "beach" or lvl == "llevant":
 		return TREE_PALM
 	if lvl == "oldtown":
@@ -3209,8 +3150,8 @@ func _build_overhead() -> void:
 			var wy := ly + 380.0
 			_add_over(Over.WALL_LAMP, i, Vector2(walk_edges(wy).x + 6.0, wy), 10.0)
 	if lvl == "market":
-		for i in range(Mercat.AWNINGS.size()):
-			var ar := Mercat.awning_rect(self, i)
+		for i in range(Walks.of("market").AWNINGS.size()):
+			var ar: Rect2 = Walks.of("market").awning_rect(self, i)
 			_add_over(Over.SHOP_AWNING, i, ar.get_center(), 0.0, ar)
 	if lvl == "station":
 		var bd: Vector2 = LevelBuild.ESTACIO_BOARD
@@ -3549,7 +3490,7 @@ func draw_overhead_piece(b: ShapeBatch, t: Dictionary, _faded := false) -> void:
 			var glow := 0.6 + 0.25 * sin(AnimClock.msec() / 1000.0 * 3.0 + i)
 			b.circle(p, 6.0, Color(1.0, 0.8, 0.4, glow))
 		Over.BOARD:
-			Estacio.departures_board(self, b, p)
+			Walks.of("station").departures_board(self, b, p)
 		Over.BANDSTAND:
 			_bandstand_roof(b, p)
 		Over.LAMP:
@@ -3568,7 +3509,7 @@ func draw_overhead_piece(b: ShapeBatch, t: Dictionary, _faded := false) -> void:
 				b.capsule(p + Vector2(1, -6), p + Vector2(3, -26), 5.0, pc)
 				b.circle(p + Vector2(3, -28), 3.0, pc.darkened(0.25))
 		Over.SHOP_AWNING:
-			Mercat.draw_awning(self, b, i)
+			Walks.of("market").draw_awning(self, b, i)
 		Over.COVER:
 			walk_mod.draw_cover(self, b, i)
 
@@ -3716,7 +3657,7 @@ func _draw_rail(r: Dictionary, vt: float, vb: float, col: Color, w: float) -> vo
 
 # El Mosaic (systems/mosaic.gd); tests and the grind rails ask main
 func on_mosaic_bench(y: float) -> bool:
-	return Mosaic.on_bench(self, y)
+	return Walks.of("guell").on_bench(self, y)
 
 
 # One carved festival pumpkin (carbassa de Tots Sants) with candle glow
@@ -4253,7 +4194,7 @@ func _fan_mark(cy: float) -> Node2D:
 	var e := walk_edges(cy)
 	_partit_mark = _spawn_tourist(Vector2(clampf(e.y - 120.0, e.x + 40.0, e.y - 40.0), cy + 80.0), -1.0)
 	_partit_mark.stand("pose", _partit_mark.global_position + Vector2(0.0, -40.0))
-	_partit_mark.col = Partit.HOME_BLUE
+	_partit_mark.col = Walks.of("partit").HOME_BLUE
 	return _partit_mark
 
 
@@ -4318,13 +4259,13 @@ func _seller_pos(r: Rect2) -> Vector2:
 
 
 func _draw_rambla_static(vt: float, vb: float) -> void:
-	Rambla.draw_pavement_waves(self, _wc, vt, vb)
-	Rambla.draw_tree_leaf_drifts(self, _wc, vt, vb)
+	Walks.of("street").draw_pavement_waves(self, _wc, vt, vb)
+	Walks.of("street").draw_tree_leaf_drifts(self, _wc, vt, vb)
 	# the round pavement mosaic in the square: Joan Miro's Pla de l'Os mosaic
 	var mc: Vector2 = LevelBuild.RAMBLA_MOSAIC
 	var mr: float = LevelBuild.RAMBLA_MOSAIC_R
 	if mc.y > vt - 100.0 and mc.y < vb + 100.0:
-		Rambla.draw_miro_mosaic(_wc, mc, mr)
+		Walks.of("street").draw_miro_mosaic(_wc, mc, mr)
 	# the dropped ice cream: the cone, upside down in its pink puddle
 	var ic: Vector2 = LevelBuild.RAMBLA_ICECREAM
 	if ic.y > vt - 40.0 and ic.y < vb + 40.0:
@@ -4419,7 +4360,7 @@ func _draw_rambla(vt: float, vb: float) -> void:
 		var box := Rect2(sp.x - 16.0, sp.y - 16.0, 32.0, 32.0)
 
 		var bow := float(statue_bow.get(i, 0.0))
-		Rambla.draw_statue_dressing(self, b, sp, i, paint, bow, t)
+		Walks.of("street").draw_statue_dressing(self, b, sp, i, paint, bow, t)
 		var lean := Vector2(0, 8.0 * sin(clampf(bow / 2.2, 0.0, 1.0) * PI)) if bow > 0.0 else Vector2.ZERO
 		# the figure, painted head to foot in one metal: shoulders, the arm
 		# held out frozen (it drops for the bow), the head under a hat, and
@@ -4447,7 +4388,7 @@ func _draw_rambla(vt: float, vb: float) -> void:
 # The Canaletes fountain: a cast-iron column with four taps and a lamp on
 # top, painted black, on a round step.
 func _draw_canaletes(f: Vector2) -> void:
-	Rambla.draw_canaletes(self, _wc, f)
+	Walks.of("street").draw_canaletes(self, _wc, f)
 
 
 # an open paper fan: its leaf in pleats round the pivot, `a` the way it opens
@@ -4656,7 +4597,7 @@ func _draw_rambla_stall(st: Vector2, kind: String, i: int) -> void:
 	if _wc != null:
 		b.lod = _wc.lod
 	var r := Rect2(st.x - 48.0, st.y - 28.0, 96.0, 56.0)
-	Rambla.draw_rambla_stall(self, b, st, kind, i)
+	Walks.of("street").draw_rambla_stall(self, b, st, kind, i)
 	if kind == "icecream" and not Outdoors.icecream_open(Game.weather, Game.hour):
 		# shut: a cover drawn over the cart and tied down, nobody queueing
 		var cv := Rect2(st.x - 32.0, st.y - 20.0, 64.0, 40.0)
@@ -4735,7 +4676,7 @@ func _soft_rect(b: ShapeBatch, r: Rect2, rad: float, col: Color) -> void:
 
 # El Parc's playground (systems/parc.gd); El Barri's square asks main
 func _playground(b: ShapeBatch, pg: Rect2) -> void:
-	Parc.playground(self, b, pg)
+	Walks.of("park").playground(self, b, pg)
 
 
 func _draw_palm(c: Object, p: Vector2) -> void:
@@ -4875,11 +4816,11 @@ func draw_freedom_onto(c: Object) -> void:
 	if lvl == "rain":
 		surround = Color(0.38, 0.35, 0.37)
 	if lvl == "montjuic":
-		surround = Montjuic.RAMPART.darkened(0.2)
+		surround = Walks.of("montjuic").RAMPART.darkened(0.2)
 	elif lvl == "guell":
-		surround = Mosaic.HILL_SCRUB
+		surround = Walks.of("guell").HILL_SCRUB
 	elif lvl == "carmel":
-		surround = Carmel.SCRUB_DARK
+		surround = Walks.of("carmel").SCRUB_DARK
 	# the edges run on up to the fence line, under this layer: stop there
 	# rather than paint a band over them
 	c.draw_rect(Rect2(-400.0, GATE_Y - 2400.0, 2100.0, 2370.0), surround)
@@ -4937,7 +4878,7 @@ func draw_freedom_props_onto(c: Object) -> void:
 # the view never shows past the space's walls.
 func _cam_x() -> float:
 	if detour_active:
-		return Detour.cam_x(self)
+		return Walks.of("oldtown").cam_x(self)
 	# off the leash, or on it again but still inside the space going home;
 	# never on the way out, where the path fits the view
 	var inside := dog.global_position.y < GATE_Y + 20.0
@@ -8637,16 +8578,16 @@ func _tick_corners(delta: float) -> void:
 	if phase == "out" and not _fan_pairs and dog.global_position.y < -1400.0:
 		_fan_pairs = true
 		_spawn_fan_pairs()
-	if not _tout_said and dog.global_position.distance_to(Partit.TOUT) < 130.0:
+	if not _tout_said and dog.global_position.distance_to(Walks.of("partit").TOUT) < 130.0:
 		_tout_said = true
-		float_text(Partit.TOUT + Vector2(0.0, -28.0), I18n.t("w_anyone_selling_tickets"), Color(0.96, 0.94, 0.88), POP_SAY)
+		float_text(Walks.of("partit").TOUT + Vector2(0.0, -28.0), I18n.t("w_anyone_selling_tickets"), Color(0.96, 0.94, 0.88), POP_SAY)
 
 
 # Fans on the way to the bar: home shirts, the other colour on the cap.
 func _spawn_fan_pairs() -> void:
 	var starts: Array[Vector2] = [Vector2(480.0, -2000.0), Vector2(760.0, -2120.0), Vector2(560.0, -1880.0)]
-	var shirts: Array[Color] = [Partit.HOME_BLUE, Partit.HOME_CLARET, Partit.HOME_BLUE]
-	var caps: Array[Color] = [Partit.HOME_CLARET, Partit.HOME_BLUE, Partit.HOME_CLARET]
+	var shirts: Array[Color] = [Walks.of("partit").HOME_BLUE, Walks.of("partit").HOME_CLARET, Walks.of("partit").HOME_BLUE]
+	var caps: Array[Color] = [Walks.of("partit").HOME_CLARET, Walks.of("partit").HOME_BLUE, Walks.of("partit").HOME_CLARET]
 	for i in starts.size():
 		var pair := _make_pair(starts[i], Vector2(0.0, 1.0))
 		if pair == null:
@@ -8798,7 +8739,7 @@ func _held_clear(at: Vector2) -> bool:
 	if absf(at.x - 330.0) < 42.0 or absf(at.x - 950.0) < 42.0:
 		return true
 	if absf(at.x - 640.0) < 36.0:
-		for y: float in Partit.MEDIAN_YS:
+		for y: float in Walks.of("partit").MEDIAN_YS:
 			if absf(at.y - y) < 52.0:
 				return true
 	return false
@@ -8815,7 +8756,7 @@ func _release_fan_dogs() -> void:
 
 func _on_match_roar(side: String) -> void:
 	var beside := dog.global_position.distance_to(human.global_position) <= MatchDay.BESIDE
-	var bowl := Vector2(980.0, Partit.STADIUM_Y0)
+	var bowl := Vector2(980.0, Walks.of("partit").STADIUM_Y0)
 	var hit := MatchDay.roar_mood(beside, dog.global_position.distance_to(bowl))
 	if hit.y > 0.0:
 		mood.bump(Mood.M.ZOOMIES, hit.y)
@@ -8829,7 +8770,7 @@ func _on_match_roar(side: String) -> void:
 
 func _terrace_erupts() -> void:
 	terrace_kick = 0.7
-	var c: Vector2 = Partit.DECK.get_center()
+	var c: Vector2 = Walks.of("partit").DECK.get_center()
 	for i in 4:
 		kebabs.append({
 			"pos": c + Vector2(48.0 + float(i) * 16.0, -24.0 + float(i) * 14.0),
@@ -8838,8 +8779,8 @@ func _terrace_erupts() -> void:
 
 
 func _arm_flare() -> void:
-	var edge: Vector2 = walk_edges(Partit.STADIUM_Y0 + 160.0)
-	_flare_at = Vector2(edge.y + 86.0, Partit.STADIUM_Y0 + 160.0)
+	var edge: Vector2 = walk_edges(Walks.of("partit").STADIUM_Y0 + 160.0)
+	_flare_at = Vector2(edge.y + 86.0, Walks.of("partit").STADIUM_Y0 + 160.0)
 	_flare_t = 0.8
 	Sfx.play("hiss", 1.0, -10.0)
 
@@ -8911,7 +8852,7 @@ func _leash_tug(delta: float) -> void:
 		_disarm_whirl()
 		return
 	if shore_poles != Vector2i.ZERO:
-		Parc.tick_shore(self)
+		Walks.of("park").tick_shore(self)
 	leash.walls_off = detour_active
 	leash.tick(delta)
 	# The whirl manages its own release (aimed at the dog); no early exit, or
@@ -10647,7 +10588,7 @@ func frontage(y: float) -> Vector2:
 
 func walk_edges(y: float) -> Vector2:
 	if detour_active:
-		return Detour.walk_edges(self, y)
+		return Walks.of("oldtown").walk_edges(self, y)
 	# (left_x, right_x) of the walkable path at this point down the level.
 	# The single source of truth for where the path IS - the pavement is drawn
 	# from it, the surface under her paws is decided by it, and props are
@@ -10951,14 +10892,14 @@ func _tick_vault(delta: float) -> void:
 	if wrapped and _is_boss_leg(pole):
 		wrapped = false
 	if wrapped and lvl == "port" and not port_bollard_wrapped:
-		if pole in Port.BOLLARDS:
+		if pole in Walks.of("port").BOLLARDS:
 			port_bollard_wrapped = true
 	if wrapped and lvl == "reial" and not reial_gaudi_wrapped:
-		if pole in Reial.GAUDI_POSTS:
+		if pole in Walks.of("reial").GAUDI_POSTS:
 			reial_gaudi_wrapped = true
 			feed.say(I18n.t("w_gaudi_slingshot"), EventFeed.Tone.GOOD)
 	if wrapped and lvl == "carmel" and not carmel_cannon_wrapped:
-		if pole in [Carmel.CANNON_1, Carmel.CANNON_2, Carmel.CANNON_3]:
+		if pole in [Walks.of("carmel").CANNON_1, Walks.of("carmel").CANNON_2, Walks.of("carmel").CANNON_3]:
 			carmel_cannon_wrapped = true
 			feed.say(I18n.t("w_cannon_battery_slingshot"), EventFeed.Tone.GOOD)
 	if vault_t > 0.0:
@@ -11724,7 +11665,7 @@ func _bodily(delta: float) -> void:
 		if wrecked.has("fountain_%d" % fi):
 			continue
 		var f := fountains[fi]
-		var reach := Reial.FOUNTAIN_DRINK_R if lvl == "reial" else LevelBuild.fountain_radius(self) + 22.0
+		var reach: float = Walks.of("reial").FOUNTAIN_DRINK_R if lvl == "reial" else LevelBuild.fountain_radius(self) + 22.0
 		if dog.global_position.distance_to(f) < reach and dog.velocity.length() < 40.0:
 			fountain_drinking = true
 			pee = minf(1.0, pee + 0.3 * delta)
@@ -12281,14 +12222,14 @@ func _enter_freedom() -> void:
 	_spawn_romp_ball()
 	# other dogs to romp and say hi to (on the sand or plaza, not out in the sea)
 	var fd_x0 := BEACH_SEA_R + 60.0 if (freedom_kind == "beach" or lvl == "beach") else 200.0
-	var fd_y0 := (Passeig.HOTEL_RECT.end.y + 40.0) if lvl == "beach" else (freedom_lo + 40.0)
+	var fd_y0: float = (Walks.of("beach").HOTEL_RECT.end.y + 40.0) if lvl == "beach" else (freedom_lo + 40.0)
 	for i in range(3):
 		var fd := Node2D.new()
 		fd.set_script(load("res://entities/freedog.gd"))
 		fd.position = Vector2(randf_range(fd_x0, 1080.0), randf_range(fd_y0, GATE_Y - 60.0))
 		fd.z_index = 9
 		add_child(fd)
-		var flo := (Passeig.HOTEL_RECT.end.y + 10.0) if lvl == "beach" else freedom_lo
+		var flo: float = (Walks.of("beach").HOTEL_RECT.end.y + 10.0) if lvl == "beach" else freedom_lo
 		fd.setup(self, dog, flo, GATE_Y - 30.0)
 	# BRUTUS, the park thief: he turns up on some walks to help himself to
 	# whatever you have just earned. Not in the tutorial - a first walk is no
@@ -12320,7 +12261,7 @@ func _spawn_romp_ball() -> void:
 		# into the surf or across the seafront plaza - window before the first throw
 		ball.setup(self, dog, human, freedom_lo, GATE_Y - 30.0, -90.0, BEACH_SEA_R + 240.0)
 		if lvl == "beach":
-			ball.lo = Passeig.HOTEL_RECT.end.y + 10.0
+			ball.lo = Walks.of("beach").HOTEL_RECT.end.y + 10.0
 	else:
 		ball.setup(self, dog, human, freedom_lo, GATE_Y - 30.0)
 
@@ -12567,11 +12508,11 @@ func freedom_games_tick(delta: float) -> void:
 
 # the slope under your human and the dog: 1.0 everywhere but Montjuic
 func slope_mult(y: float, fwd_y: float) -> float:
-	return Montjuic.slope_mult(self, y, fwd_y)
+	return Walks.of("montjuic").slope_mult(self, y, fwd_y) if lvl == "montjuic" else 1.0
 
 
 func dog_slope_mult(y: float, vel_y: float) -> float:
-	return Montjuic.dog_slope_mult(self, y, vel_y)
+	return Walks.of("montjuic").dog_slope_mult(self, y, vel_y) if lvl == "montjuic" else 1.0
 
 
 func on_frisbee_caught(air: bool) -> void:
@@ -13224,13 +13165,13 @@ func _draw() -> void:
 
 # El Besòs's waymarker posts (systems/besos.gd); tests ask main
 func _draw_besos_post(c: Object, h: Dictionary) -> void:
-	Besos.draw_post(self, c, h)
+	Walks.of("besos").draw_post(self, c, h)
 
 
 # El Besòs's river (systems/besos.gd); tests ask main
 func _draw_besos(vt: float, vb: float) -> void:
-	Besos.draw_river(self, vt, vb)
-	Besos.draw_moving_ground(self, _wc, vt, vb)
+	Walks.of("besos").draw_river(self, vt, vb)
+	Walks.of("besos").draw_moving_ground(self, _wc, vt, vb)
 
 
 # Sections of the world pass that do not move - the furniture, a hall's stalls,
@@ -13532,7 +13473,7 @@ func _draw_furniture(vt: float, vb: float) -> void:
 		if not chair_idx.is_empty() and wrecked.has("pole_%d" % int(chair_idx[chi])):
 			continue
 		var seat: Vector2 = ch
-		if terrace_kick > 0.0 and lvl == "partit" and ch.distance_to(Partit.DECK.get_center()) < 220.0:
+		if terrace_kick > 0.0 and lvl == "partit" and ch.distance_to(Walks.of("partit").DECK.get_center()) < 220.0:
 			seat += Vector2(-8.0 * sin(terrace_kick * 14.0), 0.0)
 		for lg in [Vector2(-5, -5), Vector2(5, -5), Vector2(-5, 5), Vector2(5, 5)]:
 			_wc.draw_circle(seat + lg, 1.5, Color(0.35, 0.27, 0.18))
@@ -13555,7 +13496,7 @@ func _draw_furniture(vt: float, vb: float) -> void:
 		if walk_mod != null and walk_mod.has_method("draw_fountain"):
 			walk_mod.draw_fountain(self, f)
 			continue
-		if lvl == "partit" and f.distance_to(Partit.BOWL) < 1.0:
+		if lvl == "partit" and f.distance_to(Walks.of("partit").BOWL) < 1.0:
 			_draw_water_bowl(f)
 			continue
 		# a drinking fountain: a stone bowl on a post, water in it, the
@@ -13618,7 +13559,7 @@ func _ground_cols() -> Array:
 	elif lvl == "neteja":
 		walkway = Color(0.52, 0.50, 0.50)   # a back street's grey setts, still wet
 	elif lvl == "station":
-		walkway = Estacio.TERRAZZO          # the concourse's polished terrazzo
+		walkway = Walks.of("station").TERRAZZO          # the concourse's polished terrazzo
 	elif lvl == "guell":
 		walkway = Color(0.80, 0.72, 0.56)   # sandy gravel, the park's own ground
 	elif lvl == "trail" or lvl == "boars":
@@ -13627,10 +13568,10 @@ func _ground_cols() -> Array:
 	elif lvl == "park" or lvl == "barri":
 		walkway = Color(0.74, 0.67, 0.53)   # sandy gravel, as the city's parks are
 	elif lvl == "scrap":
-		grass = Ferralla.GRAVEL             # oily gravel up to the fence
+		grass = Walks.of("scrap").GRAVEL             # oily gravel up to the fence
 	elif lvl == "montjuic":
-		grass = Montjuic.HILL
-		walkway = Montjuic.SAULO
+		grass = Walks.of("montjuic").HILL
+		walkway = Walks.of("montjuic").SAULO
 	elif lvl == "besos":
 		walkway = Color(0.72, 0.68, 0.60)   # the paved river path, warm concrete
 	return [grass, walkway]
@@ -13709,7 +13650,7 @@ func _draw_bike_lanes(vt: float, vb: float) -> void:
 		if ly + LANE_HALF + 50.0 < vt or ly - LANE_HALF - 50.0 > vb:
 			continue
 		if lvl == "street":
-			Rambla.draw_crossing(self, _wc, ly)
+			Walks.of("street").draw_crossing(self, _wc, ly)
 			continue
 		var top := ly - LANE_HALF
 		var bot := ly + LANE_HALF
@@ -13894,8 +13835,8 @@ func _draw_world() -> void:
 			march.draw(_wc)
 		if _match_flash > 0.0 and Game.flashes:
 			var haze := Color(1.0, 0.92, 0.72, 0.10 * clampf(_match_flash, 0.0, 1.0))
-			_wc.circle(Vector2(980.0, Partit.STADIUM_Y0 + 80.0), 70.0, haze)
-			_wc.circle(Vector2(1040.0, Partit.STADIUM_Y0 - 40.0), 46.0, haze)
+			_wc.circle(Vector2(980.0, Walks.of("partit").STADIUM_Y0 + 80.0), 70.0, haze)
+			_wc.circle(Vector2(1040.0, Walks.of("partit").STADIUM_Y0 - 40.0), 46.0, haze)
 		if _flare_t > 0.0:
 			var rise := (0.8 - _flare_t) / 0.8
 			var tip := _flare_at + Vector2(8.0, -36.0 - rise * 90.0)
@@ -13998,7 +13939,7 @@ func _draw_world() -> void:
 			if not h.done and h.progress > 0.0:
 				_wc.draw_arc(hp, 19.0, -PI / 2.0, -PI / 2.0 + TAU * h.progress / 0.8, 20, Color(1, 0.95, 0.7), 3.0)
 			continue
-		if lvl == "ciutadella" and hp.distance_to(BossMamut.PLINTH) < 140.0:
+		if lvl == "ciutadella" and hp.distance_to(Walks.part("res://systems/boss_mamut.gd").PLINTH) < 140.0:
 			# the corner of El Mamut's plinth is what gets marked there
 			if not h.done and h.progress > 0.0:
 				_wc.draw_arc(hp, 17.0, -PI / 2.0, -PI / 2.0 + TAU * h.progress / 0.8, 20, Color(1, 0.95, 0.7), 3.0)

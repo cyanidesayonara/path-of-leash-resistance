@@ -381,9 +381,14 @@ static func hold_point(m: Node2D, i: int) -> Vector2:
 
 static func tick(m: Node2D, delta: float) -> void:
 	m.tut_flash = maxf(0.0, float(m.tut_flash) - delta)
+	var was := floorf(float(m.tut_card_t))
 	m.tut_card_t = float(m.tut_card_t) + delta
 	var st := step(int(m.tut_step))
 	var id := String(st.id)
+	# what the way ahead needs is compiled now, one script a second, while she
+	# is busy standing still (main.midwalk_left)
+	if int(m.tut_step) >= index_of("poop") and floorf(float(m.tut_card_t)) > was:
+		m.compile_ahead()
 	# a lesson counts from when its card came up
 	if int(m.tut_base_step) != int(m.tut_step):
 		m.tut_base_step = int(m.tut_step)

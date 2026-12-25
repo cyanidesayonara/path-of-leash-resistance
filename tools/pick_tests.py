@@ -80,7 +80,7 @@ def walks() -> tuple:
     """The walks there are, and each walk's module."""
     levels = re.search(r"^const LEVELS: Array\[String\] = \[(.*)\]", read("autoload/game.gd"), re.M)
     names = re.findall(r'"(\w+)"', levels.group(1)) if levels else []
-    mods = dict(re.findall(r'"(\w+)": preload\("res://([\w/]+\.gd)"\)', read("main.gd")))
+    mods = dict(re.findall(r'"(\w+)": "res://([\w/]+\.gd)"', read("systems/walks.gd")))
     return names, {w: p for w, p in mods.items() if w in names}
 
 

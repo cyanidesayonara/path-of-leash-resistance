@@ -59,7 +59,7 @@ static func build(m: Node2D) -> void:
 				m.rails.append(rail(pts, "BENCH GRIND"))
 		"partit":
 			# the steel crowd barriers along the avenue's kerbs
-			for run: Array in Partit.BARRIERS:
+			for run: Array in Walks.of("partit").BARRIERS:
 				m.rails.append(line(Vector2(float(run[0]), float(run[1])), Vector2(float(run[0]), float(run[2])), "BARRIER RUN"))
 		"site":
 			# the scaffolding pipe handrails on either side of the trench bridge
@@ -72,22 +72,22 @@ static func build(m: Node2D) -> void:
 				m.rails.append(line(Vector2(hx, ty + th + 18.0), Vector2(hx, ty - 18.0), "SCAFFOLD RUN"))
 		"horta":
 			# the middle terrace's balustrade, along the east edge
-			var bx: float = m.walk_edges((Horta.BALUSTRADE_Y0 + Horta.BALUSTRADE_Y1) * 0.5).y - 8.0
-			m.rails.append(line(Vector2(bx, Horta.BALUSTRADE_Y0), Vector2(bx, Horta.BALUSTRADE_Y1), "BALUSTRADE RUN"))
+			var bx: float = m.walk_edges((Walks.of("horta").BALUSTRADE_Y0 + Walks.of("horta").BALUSTRADE_Y1) * 0.5).y - 8.0
+			m.rails.append(line(Vector2(bx, Walks.of("horta").BALUSTRADE_Y0), Vector2(bx, Walks.of("horta").BALUSTRADE_Y1), "BALUSTRADE RUN"))
 		"aigues":
 			# the culvert's stone parapets, both sides of the gully crossing
-			var ce: Vector2 = m.walk_edges(Aigues.CULVERT_Y)
-			var y0: float = Aigues.CULVERT_Y + Aigues.CULVERT_HALF_SPAN
-			var y1: float = Aigues.CULVERT_Y - Aigues.CULVERT_HALF_SPAN
+			var ce: Vector2 = m.walk_edges(Walks.of("aigues").CULVERT_Y)
+			var y0: float = Walks.of("aigues").CULVERT_Y + Walks.of("aigues").CULVERT_HALF_SPAN
+			var y1: float = Walks.of("aigues").CULVERT_Y - Walks.of("aigues").CULVERT_HALF_SPAN
 			for px: float in [ce.x + 7.0, ce.y - 7.0]:
 				m.rails.append(line(Vector2(px, y0), Vector2(px, y1), "PARAPET RUN"))
 		"montjuic":
 			# the terrace walls, path to rim on either side, and the
 			# escalators' outer handrails
-			for wy: float in Montjuic.terrace_ys(m):
+			for wy: float in Walks.of("montjuic").terrace_ys(m):
 				var e2: Vector2 = m.walk_edges(wy)
 				var cx := (e2.x + e2.y) * 0.5
-				var hh := Montjuic.hill_half(m, wy)
+				var hh: float = Walks.of("montjuic").hill_half(m, wy)
 				if e2.x - 12.0 - (cx - hh + 30.0) > 120.0:
 					m.rails.append(line(Vector2(cx - hh + 30.0, wy - 3.0), Vector2(e2.x - 12.0, wy - 3.0), "WALL WALK"))
 				if cx + hh - 30.0 - (e2.y + 12.0) > 120.0:
@@ -116,7 +116,7 @@ static func build(m: Node2D) -> void:
 			m.rails.append(line(Vector2(450.0, -1840.0), Vector2(450.0, -2100.0), "HANDRAIL"))
 			m.rails.append(line(Vector2(920.0, -1900.0), Vector2(920.0, -2420.0), "LEDGE GRIND"))
 		"xemeneies":
-			for lr: Rect2 in Xemeneies.SKATE_LEDGES:
+			for lr: Rect2 in Walks.of("xemeneies").SKATE_LEDGES:
 				var rx := lr.get_center().x
 				m.rails.append(line(Vector2(rx, lr.end.y), Vector2(rx, lr.position.y), "LEDGE RUN"))
 

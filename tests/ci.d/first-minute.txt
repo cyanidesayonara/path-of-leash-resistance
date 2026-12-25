@@ -1,2 +1,4 @@
 # a new player's first minute on a phone: the resting stick, the lesson's lit button, a quiet phone (25 December)
 --headless --fixed-fps 60 --path . --script res://tests/test_first_minute.gd
+# the start of the game compiles one walk, not all of them (25 December)
+--headless --path . --script res://tests/test_boot_load.gd
