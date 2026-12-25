@@ -184,6 +184,8 @@ var pond_bank_x := 0.0
 var homeward := false
 # the tutorial holds the owner here (north of it is where they stop); -INF off
 var tut_hold_y := -INF
+# the first lessons of the First Walk: no phone event of any kind
+var tut_quiet := false
 var tut_hold_x := INF
 # waiting at the patience lesson, they still keep score of the leash
 var tut_mind := false
@@ -1342,6 +1344,8 @@ func _events(delta: float) -> void:
 	# waiting at a First Walk lesson they keep still and let her practice; the
 	# phone gets them between stations, as it does on every walk
 	if tut_holding() and telegraph_t <= 0.0:
+		return
+	if tut_quiet:
 		return
 	if telegraph_t > 0.0:
 		telegraph_t -= delta

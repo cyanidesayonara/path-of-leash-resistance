@@ -1,0 +1,2 @@
+# a new player's first minute on a phone: the resting stick, the lesson's lit button, a quiet phone (25 December)
+--headless --fixed-fps 60 --path . --script res://tests/test_first_minute.gd

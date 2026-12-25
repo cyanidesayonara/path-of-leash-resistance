@@ -101,6 +101,10 @@ static func _initial() -> int:
 		return PAD
 	if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios"):
 		return TOUCH
+	# an iPad's browser says it is a Mac, and a tablet asking for desktop
+	# sites says it is a PC: go by whether the browser's pointer is a finger
+	if OS.has_feature("web") and bool(JavaScriptBridge.eval("matchMedia('(pointer: coarse)').matches", true)):
+		return TOUCH
 	return KEYS
 
 
