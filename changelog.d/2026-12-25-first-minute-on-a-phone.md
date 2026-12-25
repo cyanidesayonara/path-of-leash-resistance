@@ -14,3 +14,8 @@
   drawing one picture. Now a walk's code is read when the walk is picked.
 - The web download leaves out 0.6 MB nobody could see: design mock-ups, the
   Windows icon and the cover of the build exported before it.
+- The loading leash keeps paying out while the game starts. The download used
+  to fill it, and then it sat full for as long as the start took.
+- On a phone a card with the next walk's name covers the wait for it. The
+  First Walk used to end on a screen that stood still for seconds, as if the
+  tap had not landed.

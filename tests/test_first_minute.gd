@@ -25,6 +25,39 @@ func _finger(ui: Control, ev: InputEvent) -> void:
 	ui._input(ev)
 
 
+# On a phone a card with the next walk's name covers the wait for it. One tap
+# is one reload, and nothing of the card is left on the walk.
+func _on_the_way(game: Node) -> void:
+	var flow: Script = load("res://hud/menu_flow.gd")
+	var prompts: Script = load("res://hud/prompts.gd")
+	var was: int = prompts.device
+	for touch: bool in [true, false]:
+		prompts.device = prompts.TOUCH if touch else prompts.KEYS
+		game.level_id = "tutorial"
+		game.quick_start = true
+		change_scene_to_file("res://main.tscn")
+		while current_scene == null or not current_scene.is_node_ready():
+			await process_frame
+		var old: Node = current_scene
+		flow.to_first_walk(old)
+		var cards := _cards()
+		_check(cards.size() == (1 if touch else 0), "%s: %d card(s) over the wait" % ["touch" if touch else "keys", cards.size()])
+		if touch:
+			_check(cards[0].level == "barri", "it names the walk ahead")
+			flow.to_first_walk(old)
+			_check(_cards().size() == 1, "a second tap brings no second card")
+		for i in 90:
+			await process_frame
+		_check(is_instance_valid(current_scene) and current_scene.lvl == "barri" and not current_scene.tutorial_mode, "the walk is there")
+		_check(current_scene.started and not current_scene.frozen, "and under way")
+		_check(_cards().is_empty(), "with nothing over it")
+	prompts.device = was
+
+
+func _cards() -> Array:
+	return root.get_children().filter(func(c: Node) -> bool: return c is CanvasLayer and "gone" in c)
+
+
 func _run() -> void:
 	var game: Node = root.get_node("Game")
 	game.persist = false
@@ -109,5 +142,8 @@ func _run() -> void:
 		m.human.tut_hold_y = -INF
 		m.human._events(0.016)
 		_check((float(m.human.telegraph_t) > 0.0) == (i > 0), "lesson %d: %s" % [i, "the phone is back" if i > 0 else "no phone event"])
+	m.queue_free()
+	await process_frame
+	await _on_the_way(game)
 	print("test_first_minute: %d checks, %d failures" % [_checks, _failures])
 	quit(1 if _failures else 0)

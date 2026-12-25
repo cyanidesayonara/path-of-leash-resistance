@@ -10,7 +10,7 @@ awaits acceptance.
 Each item says what done looks like. "Checks" are machine checks that must
 pass; "Feel" is what Santtu plays to accept it.
 
-Last updated 2026-12-24.
+Last updated 2026-12-25.
 
 ## Now: the look, to the next level (while CrazyGames reviews)
 
@@ -60,8 +60,14 @@ limit like every player-facing change.
    size (25 December). Then the off-leash games by
    touch (`tests/test_freedom_by_touch.gd`, 25 December). Then the
    results and the lost-walk cards (`tests/test_end_cards.gd`, 25
-   December). Next: a new player's first minute on a phone in the portal
-   build, from the tap to the first lesson learned.
+   December). Then a new player's first minute on a phone in the portal
+   build (`tests/test_first_minute.gd`, `tests/test_boot_load.gd`, 25
+   December): from the end of the download to the first lesson took 22 s
+   in a browser slowed to a phone's speed, now 15. What is left of the wait
+   is the engine itself: 10 of the 19 MB a new player downloads, and three
+   of the 15 s. An export template built without what the game never uses
+   (3D, physics 3D, navigation) would cut it, but means building Godot in
+   CI: Santtu's to decide. Next: the same first minute on real phones.
 1. **A film when a walk is lost:** Done (PR for 2026-12-20,
    `intro/film_loss.gd`, `test_loss_film.gd`). Every loss cause plays a
    3.9 s side-on sting telling its card's joke before the card, an iris

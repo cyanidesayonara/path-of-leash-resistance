@@ -846,6 +846,12 @@ static func reload(m: Node2D) -> void:
 	if reload_hook.is_valid():
 		reload_hook.call()
 		return
+	# straight into a walk on a phone: a card says so while it loads
+	if Game.quick_start and Prompts.device == Prompts.TOUCH:
+		m.process_mode = Node.PROCESS_MODE_DISABLED
+		var tree := m.get_tree()
+		Walks.part("res://hud/on_the_way.gd").show_for(tree, Game.level_id, func() -> void: tree.reload_current_scene())
+		return
 	m.get_tree().reload_current_scene()
 
 

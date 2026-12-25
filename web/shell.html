@@ -90,6 +90,15 @@ body {
 	transform: scaleX(0);
 	transform-origin: left;
 	transition: transform 0.25s ease-out;
+	will-change: transform;
+}
+
+/* The download pays out the leash this far, and the rest runs out by itself
+   while the game starts: seconds on a phone, with the page too busy to move
+   anything but a transform. */
+#status-fill.starting {
+	transform: scaleX(0.97);
+	transition: transform 18s cubic-bezier(0.2, 0.35, 0.6, 1);
 }
 
 #status-shine {
@@ -150,6 +159,9 @@ const engine = new Engine(GODOT_CONFIG);
 	const statusProgress = document.getElementById('status-progress');
 	const statusFill = document.getElementById('status-fill');
 	const statusNotice = document.getElementById('status-notice');
+
+	// how much of the leash is the download's
+	const DOWNLOAD = 0.55;
 
 	let initializing = true;
 	let statusMode = '';
@@ -232,8 +244,11 @@ const engine = new Engine(GODOT_CONFIG);
 		setStatusMode('progress');
 		engine.startGame({
 			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusFill.style.transform = 'scaleX(' + Math.min(1, current / total) + ')';
+				if (current > 0 && total > 0 && current < total) {
+					statusFill.style.transform = 'scaleX(' + DOWNLOAD * current / total + ')';
+				} else if (current > 0 && total > 0) {
+					statusFill.style.transform = '';
+					statusFill.classList.add('starting');
 				}
 			},
 		}).then(() => {
