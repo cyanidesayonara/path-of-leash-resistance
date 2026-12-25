@@ -496,6 +496,9 @@ const DOG_KEYS: Array[String] = ["millie", "pipa", "mochi", "bruna", "tito", "pe
 const DEFAULT_DOG := "millie"
 
 const SAVE_PATH := "user://records.cfg"
+# the last section written: a save without it may have been cut short, which
+# still parses more often than not
+const SAVE_END := "end"
 # how long the title waits for CrazyGames' SDK to bring the saved records
 const PORTAL_DATA_WAIT_S := 10.0
 var _portal_data_wait := 0.0
@@ -1594,42 +1597,42 @@ func load_records() -> void:
 	var cf := ConfigFile.new()
 	if not _load_records_file(cf):
 		return
-	if int(cf.get_value("global", "save_version", 0)) < SAVE_VERSION:
+	if int(_saved(cf, "global", "save_version", 0)) < SAVE_VERSION:
 		_start_fresh(cf)
 	for lv in LEVELS:
 		var record := _default_level_record()
-		var gl: Array = cf.get_value(lv, "goals", [])
-		record.bones = int(cf.get_value(lv, "bones", 0))
-		record.time = float(cf.get_value(lv, "time", 0.0))
-		record.perfects = int(cf.get_value(lv, "perfects", 0))
-		record.stars = int(cf.get_value(lv, "stars", 0))
-		record.style = int(cf.get_value(lv, "style", 0))
+		var gl: Array = _saved(cf, lv, "goals", [])
+		record.bones = int(_saved(cf, lv, "bones", 0))
+		record.time = float(_saved(cf, lv, "time", 0.0))
+		record.perfects = int(_saved(cf, lv, "perfects", 0))
+		record.stars = int(_saved(cf, lv, "stars", 0))
+		record.style = int(_saved(cf, lv, "style", 0))
 		record.goals = gl
 		records[lv] = record
-	total_bones = int(cf.get_value("global", "total_bones", 0))
+	total_bones = int(_saved(cf, "global", "total_bones", 0))
 	owned = {}
-	for k in Array(cf.get_value("cosmetics", "owned", [])):
+	for k in Array(_saved(cf, "cosmetics", "owned", [])):
 		owned[String(k)] = true
 	# the freebies are always owned
 	owned[ownership_id("collar", "red")] = true
 	owned[ownership_id("bandana", "none")] = true
 	owned[ownership_id("coat", "millie")] = true
-	collar = cf.get_value("cosmetics", "collar", DEFAULT_COLLAR)
-	bandana = cf.get_value("cosmetics", "bandana", DEFAULT_BANDANA)
-	coat = cf.get_value("cosmetics", "coat", DEFAULT_COAT)
-	dog = String(cf.get_value("player", "dog", DEFAULT_DOG))
+	collar = _saved(cf, "cosmetics", "collar", DEFAULT_COLLAR)
+	bandana = _saved(cf, "cosmetics", "bandana", DEFAULT_BANDANA)
+	coat = _saved(cf, "cosmetics", "coat", DEFAULT_COAT)
+	dog = String(_saved(cf, "player", "dog", DEFAULT_DOG))
 	if not DOGS.has(dog):
 		dog = DEFAULT_DOG
-	dog_upgrades = Dictionary(cf.get_value("player", "dog_upgrades", {}))
-	training = Dictionary(cf.get_value("player", "training", {}))
-	finds_found = Dictionary(cf.get_value("player", "finds_found", {}))
-	skills_done = Dictionary(cf.get_value("player", "skills_done", {}))
+	dog_upgrades = Dictionary(_saved(cf, "player", "dog_upgrades", {}))
+	training = Dictionary(_saved(cf, "player", "training", {}))
+	finds_found = Dictionary(_saved(cf, "player", "finds_found", {}))
+	skills_done = Dictionary(_saved(cf, "player", "skills_done", {}))
 	human_look = valid_human(cf.get_value("player", "human", default_human("him")))
-	vol_master = clampf(float(cf.get_value("settings", "vol_master", DEFAULT_VOL_MASTER)), 0.0, 1.0)
-	vol_sfx = clampf(float(cf.get_value("settings", "vol_sfx", DEFAULT_VOL_SFX)), 0.0, 1.0)
-	vol_music = clampf(float(cf.get_value("settings", "vol_music", DEFAULT_VOL_MUSIC)), 0.0, 1.0)
-	fullscreen = bool(cf.get_value("settings", "fullscreen", false))
-	language = String(cf.get_value("settings", "language", "en"))
+	vol_master = clampf(float(_saved(cf, "settings", "vol_master", DEFAULT_VOL_MASTER)), 0.0, 1.0)
+	vol_sfx = clampf(float(_saved(cf, "settings", "vol_sfx", DEFAULT_VOL_SFX)), 0.0, 1.0)
+	vol_music = clampf(float(_saved(cf, "settings", "vol_music", DEFAULT_VOL_MUSIC)), 0.0, 1.0)
+	fullscreen = bool(_saved(cf, "settings", "fullscreen", false))
+	language = String(_saved(cf, "settings", "language", "en"))
 	if not language in LANGUAGES:
 		language = "en"
 	var kb: Variant = cf.get_value("settings", "key_binds", {})
@@ -1640,23 +1643,23 @@ func load_records() -> void:
 		for k in (pb as Dictionary).keys():
 			if String(k) in REBIND_ACTIONS and valid_pad_bind((pb as Dictionary)[k]):
 				pad_binds[String(k)] = (pb as Dictionary)[k]
-	goals_expanded = bool(cf.get_value("settings", "goals_expanded", false))
-	free_play = bool(cf.get_value("settings", "free_play", false))
-	screen_shake = bool(cf.get_value("settings", "screen_shake", true))
-	flashes = bool(cf.get_value("settings", "flashes", true))
-	button_prompts = bool(cf.get_value("settings", "button_prompts", true))
-	text_size = String(cf.get_value("settings", "text_size", "normal"))
+	goals_expanded = bool(_saved(cf, "settings", "goals_expanded", false))
+	free_play = bool(_saved(cf, "settings", "free_play", false))
+	screen_shake = bool(_saved(cf, "settings", "screen_shake", true))
+	flashes = bool(_saved(cf, "settings", "flashes", true))
+	button_prompts = bool(_saved(cf, "settings", "button_prompts", true))
+	text_size = String(_saved(cf, "settings", "text_size", "normal"))
 	if not text_size in TEXT_SIZES:
 		text_size = "normal"
-	ask_tutorial = bool(cf.get_value("settings", "ask_tutorial", true))
-	tutorial_done = bool(cf.get_value("global", "tutorial_done", false))
-	portal_landed = bool(cf.get_value("global", "portal_landed", false))
-	walks_lost = int(cf.get_value("global", "walks_lost", 0))
-	tips_seen.assign(Array(cf.get_value("tips", "seen", PackedStringArray())))
-	achievements.assign(Array(cf.get_value("achievements", "unlocked", PackedStringArray())))
-	dogs_walked.assign(Array(cf.get_value("achievements", "dogs_walked", PackedStringArray())))
-	gallery_bones.assign(Array(cf.get_value("achievements", "gallery_bones", PackedStringArray())))
-	agility_best = maxf(0.0, float(cf.get_value("freedom", "agility_best", 0.0)))
+	ask_tutorial = bool(_saved(cf, "settings", "ask_tutorial", true))
+	tutorial_done = bool(_saved(cf, "global", "tutorial_done", false))
+	portal_landed = bool(_saved(cf, "global", "portal_landed", false))
+	walks_lost = int(_saved(cf, "global", "walks_lost", 0))
+	tips_seen.assign(Array(_saved(cf, "tips", "seen", PackedStringArray())))
+	achievements.assign(Array(_saved(cf, "achievements", "unlocked", PackedStringArray())))
+	dogs_walked.assign(Array(_saved(cf, "achievements", "dogs_walked", PackedStringArray())))
+	gallery_bones.assign(Array(_saved(cf, "achievements", "gallery_bones", PackedStringArray())))
+	agility_best = maxf(0.0, float(_saved(cf, "freedom", "agility_best", 0.0)))
 	# a dog saved while only browsed (locked) is not the player's dog; checked
 	# last, once the stars that unlock dogs are loaded
 	if not is_dog_unlocked(dog):
@@ -1667,13 +1670,27 @@ func load_records() -> void:
 			dog_upgrades.erase(dk)
 			continue
 		for st in (ups as Dictionary).keys():
-			ups[st] = clampi(int(ups[st]), 0, MAX_STAT_POINTS - innate_stat(String(dk), String(st)))
+			var had: Variant = ups[st]
+			ups[st] = clampi(int(had) if had is int or had is float else 0, 0, MAX_STAT_POINTS - innate_stat(String(dk), String(st)))
 	apply_control_layout()
 	if is_inside_tree():
 		var tree := get_tree()
 		var cur := tree.current_scene if tree != null else null
 		if cur != null and cur.is_node_ready() and cur.has_method("_apply_ui_scale"):
 			cur._apply_ui_scale()
+
+
+# A saved value, if it is the kind of thing it should be: one bad value costs
+# itself, not everything read after it.
+func _saved(cf: ConfigFile, section: String, key: String, default: Variant) -> Variant:
+	var v: Variant = cf.get_value(section, key, default)
+	if default is bool or default is int or default is float:
+		return v if v is bool or v is int or v is float else default
+	if default is Array or default is PackedStringArray:
+		return v if v is Array or v is PackedStringArray else default
+	if default is String:
+		return v if v is String or v is StringName else default
+	return v if typeof(v) == typeof(default) else default
 
 
 # What is left of a save from before the campaign: the player's settings, and
@@ -1702,7 +1719,40 @@ func _load_records_file(cf: ConfigFile) -> bool:
 		var text := PortalSdk.data_get(PortalSdk.RECORDS_KEY)
 		if text != "" and cf.parse(text) == OK:
 			return true
-	return cf.load(save_path) == OK
+	if not FileAccess.file_exists(save_path):
+		# no save, unless the game was stopped between putting the old one
+		# away and the new one in its place
+		return _reads(cf, _beside("new"))
+	var reads := _reads(cf, save_path)
+	if reads and cf.has_section(SAVE_END):
+		return true
+	# cut short, unreadable, or from before saves had an end: the backup is
+	# better if there is a whole one
+	var backup := ConfigFile.new()
+	if _reads(backup, _beside("backup")) and backup.has_section(SAVE_END):
+		cf.clear()
+		return cf.parse(backup.encode_to_text()) == OK
+	return reads
+
+
+func _reads(cf: ConfigFile, path: String) -> bool:
+	cf.clear()
+	return FileAccess.file_exists(path) and cf.load(path) == OK and not cf.get_sections().is_empty()
+
+
+func _beside(what: String) -> String:
+	return save_path.get_basename() + "_" + what + "." + save_path.get_extension()
+
+
+# Written beside the save and then put in its place, the one before it kept: a
+# game stopped halfway (a closed tab, a flat battery) used to leave half a file,
+# which reads as no save at all.
+func _write_records_file(cf: ConfigFile) -> void:
+	if cf.save(_beside("new")) != OK:
+		return
+	if _reads(ConfigFile.new(), save_path):
+		DirAccess.copy_absolute(save_path, _beside("backup"))
+	DirAccess.rename_absolute(_beside("new"), save_path)
 
 
 func save_records() -> void:
@@ -1757,7 +1807,8 @@ func save_records() -> void:
 	cf.set_value("achievements", "gallery_bones", PackedStringArray(gallery_bones))
 	cf.set_value("freedom", "agility_best", agility_best)
 	cf.set_value("global", "save_version", SAVE_VERSION)
-	cf.save(save_path)
+	cf.set_value(SAVE_END, "whole", true)
+	_write_records_file(cf)
 	_saved_this_session = true
 	if PortalSdk.is_crazygames():
 		PortalSdk.data_set(PortalSdk.RECORDS_KEY, cf.encode_to_text())
