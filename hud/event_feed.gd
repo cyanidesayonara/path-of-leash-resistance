@@ -768,9 +768,10 @@ func _shout_room(vs: Vector2) -> Vector2:
 
 
 # how far a line may be over its size as it lands: a long one on a phone began
-# off the side of the screen
-func _on_screen(punch: float, cx: float, half: float, w: float) -> float:
-	return clampf((minf(cx, w - cx) - 2.0) / maxf(half, 1.0), 1.0, maxf(punch, 1.0))
+# off the side of the screen, and swelled over HOP where it stops short of it
+func _on_screen(punch: float, cx: float, half: float, at: Vector2, vs: Vector2) -> float:
+	var end := vs.x if at.x == vs.x * 0.5 else at.x
+	return clampf((minf(cx, end - cx) - 2.0) / maxf(half, 1.0), 1.0, maxf(punch, 1.0))
 
 
 # the middle of a line this wide: the screen's, or as near as the room lets it
@@ -802,7 +803,7 @@ func ink_rects(vs: Vector2) -> Array[Rect2]:
 		var fit := _fit(f, room.y, String(e["text"]).to_upper(), int(e["size"]), int(e["outline"]))
 		var half := float(fit[2]) * 0.5 + float(fit[1])
 		var cx := _shout_cx(room, vs, half)
-		var p := _on_screen(float(e["punch"]), cx, half, vs.x)
+		var p := _on_screen(float(e["punch"]), cx, half, room, vs)
 		var y := float(e["y"])
 		var half_w := (float(fit[2]) * 0.5 + int(fit[1]) * 0.5) * p
 		var top := y - ink_above(int(fit[0]), int(fit[1]), p)
@@ -824,7 +825,7 @@ func _line(f: Font, w: float, y: float, text: String, size: int, outline: int,
 	outline = fit[1]
 	var tw: float = fit[2]
 	var cx := _shout_cx(room, vs, tw * 0.5 + float(outline))
-	punch = _on_screen(punch, cx, tw * 0.5 + float(outline), w)
+	punch = _on_screen(punch, cx, tw * 0.5 + float(outline), room, vs)
 	var shade := Color(Kit.NAVY_DEEP, col.a)
 	if punch != 1.0:
 		# scaled about the middle of the line, so a punch grows outward from

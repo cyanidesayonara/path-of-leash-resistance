@@ -34,6 +34,13 @@ class Pick(unittest.TestCase):
     def test_a_changed_test_runs(self):
         self.assertIn("res://tests/test_reial.gd", pt.pick(["tests/test_reial.gd"]))
 
+    def test_what_is_drawn_over_the_walk_runs_the_touch_tests(self):
+        # with a script half the walks use beside it, as in #946
+        got = pt.pick(["hud/event_feed.gd", "entities/ball.gd", "systems/freedom_games.gd",
+                               "entities/dog.gd"], "+\tvar cx := _shout_cx(room, vs, half)")
+        self.assertIn("res://tests/test_touch_screens.gd", got)
+        self.assertIn("res://tests/test_phone_layout.gd", got)
+
     def test_a_wide_change_runs_widely(self):
         self.assertGreater(len(pt.pick(["main.gd"])), 40)
 

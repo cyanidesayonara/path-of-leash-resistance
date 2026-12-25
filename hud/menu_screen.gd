@@ -49,6 +49,7 @@ const WALKCARD_W := 620.0
 const CONFIRM_W := 460.0
 const FIRST_ROW_H := 50.0
 const NOTICE_W := 660.0
+const NOTICE_TOP := 14.0
 const CREDITS_W := 760.0
 const CREDITS_AUTO_SPEED := 18.0
 const CREDITS_MANUAL_SPEED := 240.0
@@ -181,9 +182,9 @@ var _bar_clear := 0.0            # how far in a card stands beside the prompt ba
 var _idle_t := IDLE_REDRAW
 
 
-func _card_pop(center: Vector2) -> void:
+func _card_pop(center: Vector2, k := 1.0) -> void:
 	var u := 1.0 - pow(1.0 - clampf(_open_t, 0.0, 1.0), 3.0)
-	var sc := lerpf(0.965, 1.0, u)
+	var sc := lerpf(0.965, 1.0, u) * k
 	draw_set_transform(center - center * sc, 0.0, Vector2(sc, sc))
 
 
@@ -1469,23 +1470,60 @@ func _confirm(vs: Vector2) -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-func _notice(vs: Vector2) -> void:
+# Where a lost walk's card goes: above the prompt bar and between the round
+# buttons on a touch screen, shrunk when its words need more room than that.
+func notice_layout(vs: Vector2) -> Dictionary:
 	var n := Flow.notice(main)
-	var acc: Color = Kit.GOLD if main.finished else Kit.accent("notice")
 	var w := minf(NOTICE_W, vs.x - 48.0)
-	var body := _wrap_lines(n.body, Kit.body(), 18, w - 64.0)
+	var body: Array[String] = []
+	for line: String in n.body:
+		body.append_array(_wrap_even(line, Kit.body(), 18, w - 64.0))
 	var h := 92.0 + float(body.size()) * 26.0 + 24.0
-	var r := Rect2(vs.x * 0.5 - w * 0.5, vs.y * 0.5 - h * 0.5 - 30.0, w, h)
-	_card_pop(r.get_center())
+	var bottom := Kit.prompt_bar_top(self, vs, Flow.prompts(main, "notice")) - 14.0
+	var side := Vector2(24.0, vs.x - 24.0)
+	if main.touch_ui != null:
+		side = main.touch_ui.between(side)
+	var k := minf(1.0, minf((side.y - side.x) / w, (bottom - NOTICE_TOP) / h))
+	var sz := Vector2(w, h) * k
+	var at := Vector2(clampf((vs.x - sz.x) * 0.5, side.x, side.y - sz.x),
+		clampf((vs.y - sz.y) * 0.5 - 30.0, NOTICE_TOP, bottom - sz.y))
+	return {"rect": Rect2(at, sz), "scale": k, "title": String(n.title), "body": body}
+
+
+func _notice(vs: Vector2) -> void:
+	var lay := notice_layout(vs)
+	var acc: Color = Kit.GOLD if main.finished else Kit.accent("notice")
+	var fit: Rect2 = lay.rect
+	var k: float = lay.scale
+	# drawn at its full size round the same centre, and scaled from there
+	var r := Rect2(fit.get_center() - fit.size * 0.5 / k, fit.size / k)
+	var w := r.size.x
+	_card_pop(r.get_center(), k)
 	Kit.card(self, r, acc, 16)
-	Kit.heading(self, Vector2(r.position.x, r.position.y + 56.0), String(n.title), 30, acc,
+	Kit.heading(self, Vector2(r.position.x, r.position.y + 56.0), String(lay.title), 30, acc,
 		HORIZONTAL_ALIGNMENT_CENTER, w)
 	var y := r.position.y + 96.0
-	for line: String in body:
+	for line: String in lay.body:
 		draw_string(Kit.body(), Vector2(r.position.x, y), line, HORIZONTAL_ALIGNMENT_CENTER, w, 18,
 			Kit.INK)
 		y += 26.0
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+# One sentence on as few lines as it needs, of about the same length: wrapped
+# at the full width, the last word is often left on a line by itself.
+func _wrap_even(line: String, f: Font, px: int, room: float) -> Array[String]:
+	var out := _wrap_lines([line], f, px, room)
+	if out.size() < 2:
+		return out
+	var r := room - 12.0
+	while r > room * 0.4:
+		var tighter := _wrap_lines([line], f, px, r)
+		if tighter.size() > out.size():
+			break
+		out = tighter
+		r -= 12.0
+	return out
 
 
 # break lines that would run past the card, on spaces, so a narrow window

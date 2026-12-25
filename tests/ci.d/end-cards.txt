@@ -1,0 +1,3 @@
+# the lost walk's card and the results at a phone's size, both text sizes, in three languages (25 December)
+# cost 12
+--headless --fixed-fps 60 --path . --script res://tests/test_end_cards.gd

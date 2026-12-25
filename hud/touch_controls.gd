@@ -368,6 +368,21 @@ func beside(r: Rect2) -> Rect2:
 	return r
 
 
+# The room across the screen (x from, x to) between the buttons that stand at
+# its two sides on an ended walk: R on the left, BARK (and DIG) on the right.
+func between(span: Vector2) -> Vector2:
+	if not visible:
+		return span
+	for b: Dictionary in buttons:
+		if not _shown(b):
+			continue
+		if String(b.action) == "restart":
+			span.x = maxf(span.x, float(b.center.x) + float(b.r) + 12.0)
+		elif String(b.action) in ["bark", "plant"]:
+			span.y = minf(span.y, float(b.center.x) - float(b.r) - 12.0)
+	return span
+
+
 # the left edge of the column BARK and DIG stand in
 func column_x() -> float:
 	var x := get_viewport_rect().size.x

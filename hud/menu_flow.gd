@@ -1205,8 +1205,10 @@ static func show_notice(m: Node2D, template: String) -> void:
 	m.frozen = true
 	m.dim.visible = true
 	m.msg_label.visible = true
-	# nothing shouted a moment ago is drawn across the card
+	# nothing shouted a moment ago is drawn across the card, nor the banner:
+	# the walk it was about is over
 	m.feed.clear()
+	m.feed.set_banner("")
 	Prompts.set_text(m.msg_label, template)
 
 
