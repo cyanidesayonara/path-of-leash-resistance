@@ -228,6 +228,9 @@ const PETALS: Array[Color] = [Color(0.92, 0.34, 0.46), Color(0.98, 0.78, 0.30), 
 
 func setup(m_ref: Node2D) -> void:
 	main = m_ref
+	# its films are compiled with the walk, not in the frame they start
+	for film: String in [FILM, FILM_WIN]:
+		load(film)
 	leg_poles.clear()
 	for k in range(LEG_OFFSETS.size()):
 		leg_poles.append(_leg_at(k))

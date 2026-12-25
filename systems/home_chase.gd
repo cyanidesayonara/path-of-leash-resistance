@@ -386,6 +386,16 @@ static func profile_for(level: String) -> Dictionary:
 	return {}
 
 
+# What a walk's chase compiles, for main to have ready before it begins.
+static func scripts_ahead(level: String) -> Array[String]:
+	var out: Array[String] = []
+	var p := profile_for(level)
+	for k: String in ["script", "film"]:
+		if p.get(k) is String and String(p[k]) != "":
+			out.append(String(p[k]))
+	return out
+
+
 # The profile a walk runs its chase by: its own, or for a chase forced onto a
 # walk that has none, the sweeper script with kind_behavior's numbers and copy.
 static func active_profile(m: Node2D) -> Dictionary:

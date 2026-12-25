@@ -1558,6 +1558,9 @@ func _ready() -> void:
 	# The First Walk needs none of them for nine lessons, and a new player is
 	# waiting to see it, so it compiles them on the way (compile_ahead).
 	midwalk_left.assign(MIDWALK_SCRIPTS)
+	# and this walk's own chase: its threat and its film were compiled in the
+	# very frame the chase began
+	midwalk_left.append_array(HomeChase.scripts_ahead(lvl))
 	if not tutorial_mode:
 		while not midwalk_left.is_empty():
 			compile_ahead()

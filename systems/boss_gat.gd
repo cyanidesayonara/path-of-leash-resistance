@@ -536,6 +536,9 @@ func is_leg_index(i: int) -> bool:
 
 func setup(m_ref: Node2D) -> void:
 	main = m_ref
+	# its films are compiled with the walk, not in the frame they start
+	for film: String in [FILM, FILM_PLINTH]:
+		load(film)
 	state = State.IDLE
 	state_t = 0.0
 	hp = MAX_HP
