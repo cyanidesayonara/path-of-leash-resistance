@@ -1560,6 +1560,12 @@ func _ready() -> void:
 	if not tutorial_mode:
 		while not midwalk_left.is_empty():
 			compile_ahead()
+		# what walkers and riders steer round, grouped: the first of each to
+		# come along stopped the walk for it (10-25 ms natively)
+		BypasserRoute.warm(route_blockers(), [
+			load("res://entities/otherpair.gd").PAIR_CLEARANCE,
+			load("res://entities/bike.gd").RIDER_CLEARANCE,
+		])
 	# day/night + weather: a canvas tint; HUD lives on a CanvasLayer,
 	# unaffected
 	night_cm = CanvasModulate.new()

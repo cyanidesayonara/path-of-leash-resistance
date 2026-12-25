@@ -662,6 +662,52 @@ func _test_shared_geometry() -> void:
 	_check(ahead.blocker_id != null, "an older planner still detours around its own blockers")
 
 
+func _test_groups_ruled_out_by_height() -> void:
+	# grouping skips a pair whose heights are apart (configure_blockers): the
+	# groups are what comparing every pair gives
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261225
+	for round_n in range(20):
+		var list: Array[Dictionary] = []
+		for i in range(40):
+			var at := Vector2(rng.randf_range(0.0, 400.0), rng.randf_range(-1500.0, 0.0))
+			if rng.randf() < 0.5:
+				list.append(_circle("c%d" % i, at, rng.randf_range(4.0, 40.0)))
+			else:
+				list.append(_rect("r%d" % i, Rect2(at, Vector2(rng.randf_range(5.0, 90.0), rng.randf_range(5.0, 160.0)))))
+		# two that only just touch, at the very edge of each other's height
+		list.append(_rect("edge_a", Rect2(500.0, -100.0, 20.0, 20.0)))
+		list.append(_rect("edge_b", Rect2(500.0, -80.0 + 40.0, 20.0, 20.0)))
+		var planner := _planner(100.0, 0.0, 200.0, 20.0)
+		if not _configure_planner(planner, list, "random blockers"):
+			return
+		var blockers: Array = planner.get("_blockers")
+		var group := {}
+		for cl: Dictionary in planner.get("_clusters"):
+			for member: Dictionary in cl.members:
+				group[member.id] = cl.id
+		var wrong := 0
+		# touching ones share a group, and no group is two that could be parted
+		for i in range(blockers.size()):
+			for j in range(i):
+				if planner.call("_blockers_touch", blockers[i], blockers[j]) and group[blockers[i].id] != group[blockers[j].id]:
+					wrong += 1
+		_check(wrong == 0, "blockers that touch are grouped, list %d (%d parted)" % [round_n, wrong])
+		_check(group["edge_a"] == group["edge_b"], "and so are two that meet edge to edge")
+
+
+func _test_warmed_ahead() -> void:
+	# a walk's lists are grouped while it loads: the first walker reuses them
+	var list: Array[Dictionary] = [_circle("w1", Vector2(100, 40), 10.0), _rect("w2", Rect2(20, -200, 30, 30))]
+	var route: GDScript = load("res://systems/bypasser_route.gd")
+	route.warm(list, [33.0, 34.0] as Array[float])
+	var made: Array = [route._shared_geometry[33.0].clusters, route._shared_geometry[34.0].clusters]
+	for i in range(2):
+		var planner := _planner(100.0, 0.0, 200.0, 33.0 + i)
+		_configure_planner(planner, list.duplicate(true), "warmed")
+		_check(is_same(planner.get("_clusters"), made[i]), "a walker finds the groups already made (%d)" % i)
+
+
 func _test_forward_sweep_spawn() -> void:
 	for direction in [-1, 1]:
 		var planner := _planner()
@@ -930,6 +976,8 @@ func _initialize() -> void:
 	_test_clear_return_checks_all_clusters_and_bounds()
 	_test_configured_cache_and_filtering()
 	_test_shared_geometry()
+	_test_groups_ruled_out_by_height()
+	_test_warmed_ahead()
 	_test_swept_candidate_rejection()
 	_test_circle_corner_precision()
 	_test_nearest_circle_uses_actual_corridor_contact()

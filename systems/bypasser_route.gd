@@ -57,6 +57,13 @@ func _init(
 	detour_target_x = preferred_x
 
 
+# Build a walk's geometry for these clearances ahead of the first walker or
+# rider to want it, while the walk loads.
+static func warm(descriptors: Array[Dictionary], clearances: Array[float]) -> void:
+	for c: float in clearances:
+		BypasserRoute.new(0.0, 0.0, 0.0, c, 0.0, 0.0, 0.0).configure_blockers(descriptors)
+
+
 func configure_blockers(descriptors: Array[Dictionary]) -> int:
 	normalization_passes += 1
 	# Every walker and rider on a level configures the same blocker list, and
@@ -407,12 +414,23 @@ func _normalize_blocker(descriptor: Dictionary) -> Dictionary:
 	return {}
 
 
+# to spare when ruling a pair out by height alone: _blockers_touch decides
+const TOUCH_MARGIN := 0.01
+
+
 func _build_clusters() -> void:
 	var clusters: Array[Dictionary] = []
 	_clusters = clusters
 	var assigned: Array[bool] = []
 	assigned.resize(_blockers.size())
 	assigned.fill(false)
+	# a walk is thousands of pixels long and a blocker touches only what is
+	# beside it: how far up and down each reaches, read once, rules the rest out
+	var tops := PackedFloat64Array()
+	var bottoms := PackedFloat64Array()
+	for bl: Dictionary in _blockers:
+		tops.append(float(bl.top) - TOUCH_MARGIN)
+		bottoms.append(float(bl.bottom) + TOUCH_MARGIN)
 	for start in range(_blockers.size()):
 		if assigned[start]:
 			continue
@@ -422,8 +440,10 @@ func _build_clusters() -> void:
 		while cursor < member_indices.size():
 			var current := member_indices[cursor]
 			cursor += 1
+			var top := tops[current]
+			var bottom := bottoms[current]
 			for candidate in range(_blockers.size()):
-				if assigned[candidate]:
+				if tops[candidate] > bottom or bottoms[candidate] < top or assigned[candidate]:
 					continue
 				if _blockers_touch(_blockers[current], _blockers[candidate]):
 					assigned[candidate] = true
