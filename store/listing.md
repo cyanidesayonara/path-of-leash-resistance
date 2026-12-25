@@ -101,23 +101,21 @@ dog walking
 ### What's new in this version
 
 ```
-- What looks solid is solid, and nothing invisible gets in your way. Playgrounds, stalls, picnic tables and people standing about are walked round, not through.
-- Your human gets unstuck: out of the nook between a bench and a fountain, and when the leash goes through a gap in the café chairs they lift it over and walk round.
-- The off-leash areas are yours from fence to fence, with squares that look like squares and lamps after dark.
-- The tug of war can be won: a straight pull away does it.
-- Bridges, arches and palms fade when you or your human are under them.
-- The leash stays in the street instead of lying over the rooftops.
-- Snow lies on the whole town, lamps light the paving and not the dog, and it no longer rains indoors.
-- Dog walkers make room for each other and for your human, and riders steer round what is in front of them.
-- A lamppost knocked down in a chase goes dark.
-- Reminders at the top of the screen show for a few seconds, then step aside.
-- On a touch screen, GRAB comes up for everything you can pick up, the menus can be tapped, and the buttons no longer lie on what you are reading.
+- Starts in under half the time once downloaded, with a lighter web download and a loading leash that keeps paying out.
+- Smoother walks with far fewer hitches: La Rambla's crowd, the dog, Montjuïc's hill, El Parc's lake, Les Atraccions' tracks, Camí de Ronda's pines, Els Encants' canopy and ground names all cost much less to draw, and chases, boss films and the sofa ending start without a freeze.
+- Walks let go of their cached scenery when you move to the next one, cutting memory use by over 80 MB across a session.
+- Flinging your human off a post no longer bounces the dog back and forth behind them: she trails in one clean line, and the leash runs lighter among rows of posts.
+- Saves now write safely beside the old file with a backup, so closing or losing power halfway through no longer wipes your progress.
+- Off-leash games: frisbees land where you can reach them, balls bounce off trees and stalls, Llevant's beach banner announces fetch properly and arrows point toward an off-screen human waiting for what you carry.
+- El Drac's gallery door lets you walk back out, and the leash hangs neatly on its hook on the sofa.
+- Touch and phone polish: the thumbstick shows before your first touch, lesson buttons light up, iPads start on touch, speech and shouts stay clear of buttons and banners, and the lost-walk card fits cleanly on small screens.
+- Catalan and Spanish polish for zoomies, wild mood and dare text.
 ```
 
 ### Notes for certification
 
 ```
-Update 1.88: polish and bug fixes only: what looks solid is solid and nothing invisible blocks the way, spots where your human got stuck are fixed, the off-leash areas reach their fences, the tug of war can be won, weather stays outdoors, and the touch controls and menus are tidied; no new walks (55 total). Update 1.87: polish only: all sound effects are new, the dogs and people are redrawn, walks run smoother, people no longer walk through solid things, a short film plays when a walk is lost, a new player's first walks introduce moods and dares one at a time, the El Port boss fight can be won, and your human no longer gets stuck beside posts; no new walks (55 total). Update 1.86: polish only: the player can no longer run off the sides of the screen, spots where your human got stuck are fixed, and the five boss fights no longer let the dog or the human stand inside a boss or leave a boss stuck; no new walks (55 total). No change to capabilities, network use or data handling since 1.55.
+Update 1.89: performance, stability and polish only: faster startup, lighter scenery drawing across busy walks, smoother chases and boss films, atomic save files with backup, fix for the dog bouncing after a pole fling, off-leash frisbee/ball fixes, El Drac gallery exit fix and touch-screen layout polish; no new walks (55 total). Update 1.88: polish and bug fixes only: what looks solid is solid and nothing invisible blocks the way, spots where your human got stuck are fixed, the off-leash areas reach their fences, the tug of war can be won, weather stays outdoors and the touch controls and menus are tidied; no new walks (55 total). No change to capabilities, network use or data handling since 1.55.
 
 Path of Leash Resistance is a single-player Win32 desktop game built with the Godot engine (4.7), packaged as MSIX.
 
@@ -212,17 +210,15 @@ passejar gossos
 ### What's new in this version
 
 ```
-- El que sembla sòlid ho és, i res d'invisible et barra el pas. Els parcs infantils, les parades, les taules de pícnic i la gent aturada s'esquiven, no es travessen.
-- El teu humà es desencalla: surt del racó entre un banc i una font, i quan la corretja passa entre les cadires d'un cafè l'aixeca i fa la volta.
-- Les zones sense corretja són teves de tanca a tanca, amb places que semblen places i fanals quan es fa fosc.
-- El joc d'estirar la corda es pot guanyar: estira recte i enrere.
-- Els ponts, els arcs i les palmeres s'esvaeixen quan tu o el teu humà hi sou a sota.
-- La corretja es queda al carrer en lloc d'estirar-se per les teulades.
-- La neu cobreix tota la ciutat, els fanals il·luminen el terra i no el gos, i ja no plou a cobert.
-- Els qui passegen gossos es fan lloc entre ells i en fan al teu humà, i els ciclistes esquiven el que tenen al davant.
-- Un fanal que cau en una persecució s'apaga.
-- Els recordatoris de dalt de la pantalla surten uns segons i després s'aparten.
-- A la pantalla tàctil, el botó d'agafar surt per a tot el que pots agafar, els menús es poden tocar i els botons ja no tapen el que llegeixes.
+- Arrenca en menys de la meitat del temps un cop descarregat, amb una descàrrega web més lleugera i la corretja de càrrega avançant sense aturar-se.
+- Passejos més fluids i sense estrebades: la gentada de La Rambla, el gos, Montjuïc, el llac d'El Parc, les vies de Les Atraccions, els pins del Camí de Ronda, la coberta d'Els Encants i els noms a terra costen molt menys de dibuixar, i les persecucions, els vídeos dels caps i el sofà comencen sense pauses.
+- Cada passeig allibera els escenaris en passar al següent, estalviant més de 80 MB de memòria.
+- Llançar el teu humà des d'un pal ja no fa rebotar el gos amunt i avall: el segueix en una línia neta, i la corretja va més lleugera entre fileres de pals.
+- Les partides es guarden amb còpia de seguretat perquè un tall de corrent no esborri el progrés.
+- Jocs sense corretja: el frisbi cau on hi arribes, la pilota rebota en arbres i parades, el cartell de Llevant avisa quan toca buscar i les fletxes assenyalen el teu humà fora de pantalla.
+- La porta de la galeria d'El Drac torna a deixar sortir, i la corretja penja bé del seu ganxo a casa.
+- Millores tàctils i en mòbil: la palanca es veu abans del primer toc, els botons de la lliçó s'il·luminen, l'iPad arrenca en mode tàctil i els diàlegs, avisos i targetes es mantenen nets.
+- Retocs en català i castellà per a la bogeria, l'estat salvatge i els reptes.
 ```
 
 ## Current listing (es-ES)
@@ -307,17 +303,15 @@ pasear perros
 ### What's new in this version
 
 ```
-- Lo que parece sólido lo es, y nada invisible te corta el paso. Los parques infantiles, los puestos, las mesas de pícnic y la gente parada se esquivan, no se atraviesan.
-- Tu humano se desatasca: sale del rincón entre un banco y una fuente, y cuando la correa pasa entre las sillas de un café la levanta y da la vuelta.
-- Las zonas sin correa son tuyas de valla a valla, con plazas que parecen plazas y farolas al anochecer.
-- El juego de tirar de la cuerda se puede ganar: tira recto y hacia atrás.
-- Los puentes, los arcos y las palmeras se desvanecen cuando tú o tu humano estáis debajo.
-- La correa se queda en la calle en vez de tenderse por los tejados.
-- La nieve cubre toda la ciudad, las farolas iluminan el suelo y no al perro, y ya no llueve bajo techo.
-- Quienes pasean perros se hacen sitio entre ellos y se lo hacen a tu humano, y los ciclistas esquivan lo que tienen delante.
-- Una farola que cae en una persecución se apaga.
-- Los recordatorios de arriba de la pantalla salen unos segundos y luego se apartan.
-- En la pantalla táctil, el botón de agarrar sale para todo lo que puedes coger, los menús se pueden tocar y los botones ya no tapan lo que lees.
+- Arranca en menos de la mitad de tiempo tras descargarse, con una descarga web más ligera y la correa de carga avanzando sin pararse.
+- Paseos más fluidos y sin tirones: el gentío de La Rambla, el perro, Montjuïc, el lago de El Parc, las vías de Les Atraccions, los pinos del Camí de Ronda, la cubierta de Els Encants y los nombres en el suelo cuestan mucho menos de dibujar, y las persecuciones, los vídeos de jefes y el sofá empiezan sin pausas.
+- Cada paseo libera su escenario al pasar al siguiente, ahorrando más de 80 MB de memoria.
+- Lanzar a tu humano desde un poste ya no hace rebotar al perro de un lado a otro: lo sigue en una línea limpia, y la correa corre más ligera entre filas de postes.
+- Las partidas se guardan con copia de seguridad para que un apagón a medias no borre tu progreso.
+- Juegos sin correa: el frisbi cae donde alcanzas, la pelota rebota en árboles y puestos, el cartel de Llevant avisa cuando toca buscar y las flechas señalan a tu humano fuera de pantalla.
+- La puerta de la galería de El Drac vuelve a dejar salir, y la correa cuelga bien en su gancho en casa.
+- Mejoras táctiles y en móvil: el joystick se ve antes del primer toque, los botones de la lección se iluminan, el iPad arranca en modo táctil y los diálogos, avisos y tarjetas se mantienen despejados.
+- Retoques en catalán y español para la locura, el modo salvaje y los retos.
 ```
 
 ## Properties

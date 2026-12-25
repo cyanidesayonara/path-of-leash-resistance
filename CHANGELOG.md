@@ -2,6 +2,239 @@
 
 Append-only session history, newest first.
 
+## 2026-12-25 - A walk lets go of its trees when you leave it
+
+- What a walk keeps of its own places (rows of trees, blocks of roofs, a
+  market's stalls) goes when a different walk begins
+  (`ShapeBatch.walk_kept`). El Parc's trees were 50 MB, held for the rest of
+  the session, and Girona's and Santa Coloma's streets over 20 MB each. After
+  the first six walks the game holds 85 MB less, which a phone's browser
+  needs. Another go at the same walk still finds everything drawn.
+
+## 2026-12-25 - Less to draw at El Parc and Les Atraccions
+
+- El Parc's lake, playground and sunbather are recorded, and only the boats
+  and the swings still move. Its scenery takes half the time it did.
+- The roller coaster's and the mine train's tracks are laid once. They were
+  laid tie by tie thirty times a second, for a train to run along.
+- An arm or a leg is one drawing for each length it reaches
+  (`entities/npc_figure.gd`, `entities/figure.gd`), so somebody holding a
+  hand out costs a quarter of what they did, on every walk.
+
+## 2026-12-25 - The hill at Montjuïc is drawn once
+
+- Its terraces, steps, road, cacti and pines are recorded once and moved
+  about after that, where they were laid anew for every redraw of the walk.
+  The water, the wind and the train's lamps still move.
+- The height posts above a hundred metres have their m back: "105m" was cut
+  to "105".
+
+## 2026-12-25 - The Store's chase pictures show the chase
+
+- The two chase pictures in the Store listing had the sweeper and the
+  correfoc cut off at the top edge and your human below the bottom one. Now
+  everybody is in the frame, your human saying it is time to head home. They
+  go up with the next release (`store/screenshots.txt`).
+
+## 2026-12-25 - The sofa and the opening film start at once
+
+- The leash in both was settled with 480 steps of simulation before the
+  first frame, and the doorway was cut out triangle by triangle: a tenth of
+  a second standing still at the end of every walk and at the very start of
+  the game. It settles in 160 now, to the same rest, and the opening's
+  title no longer hangs as it cuts to the street.
+
+## 2026-12-25 - A shaken screen moves nobody
+
+- The next dog walker stepped in a few pixels off if the screen happened to
+  be shaking, because their place was read off the shaken camera and the shake
+  runs on the wall clock. The same seeded Les Atraccions played out differently
+  every time. What the game decides by the camera now asks `steady_cam_y()`.
+
+## 2026-12-25 - A save outlives a flat battery
+
+- The save is written beside the old one and then put in its place, and the
+  one before it is kept (`Game._write_records_file`). It used to be written
+  straight over: a game stopped halfway left half a file, which read as a new
+  player, and the next save made that permanent.
+- One value of the wrong kind in a save costs itself. It used to stop the load
+  there, so everything after it was lost with it.
+- Test: `tests/test_save_whole.gd`.
+
+## 2026-12-25 - The Camí de Ronda runs lighter
+
+- The leaning pines worked out where every pine on the walk stands, once for
+  each pine, each time they swayed: 9 to 18 ms thirty times a second, on the
+  heaviest walk in the game. It is a fifth of a millisecond now.
+- El Encants' mirrored canopy keeps its facets instead of folding them again
+  thirty times a second (5 ms to under half of one).
+
+## 2026-12-25 - Nobody asks after a rider who has left
+
+- Bags, cones and pigeons went on asking after riders who had ridden off while
+  a scene played: the way in at home, a catch, the cable car. Each one threw
+  an error a frame and stood still until the scene was over. Main reads the
+  street's riders and walkers before it stops for a scene now.
+
+## 2026-12-25 - No hitch when a walk has drawn enough
+
+- La Rambla's paving, the woods of El Bosc and Els Senglars and four more
+  kept what they had drawn up to a limit, then threw it all away and drew
+  every row in sight again in one frame. Only the oldest goes now
+  (`ShapeBatch.keep`), which is the one furthest behind her.
+
+## 2026-12-25 - Off-leash games on a phone
+
+- The frisbee comes down where she can take it. A third of the throws on La
+  Platja landed on the hotel and as many on La Cremada's float, and the game
+  waited there for good.
+- The ball bounces off trees and stalls instead of stopping inside them.
+- On Llevant's dog beach the banner says to fetch while fetch is on. It talked
+  about waves the whole round.
+- Your human off the screen and waiting for what she carries: chevrons on the
+  ground point the way.
+- A long shout lands on the screen. It started past the side of a phone's.
+- In Spanish and Catalan the zoomies and being wild have a name each. The
+  vitals showed two bars called LOCURA.
+
+## 2026-12-25 - Kicking through a name costs less
+
+- A name written on the ground is redrawn while its pieces settle or somebody
+  walks through them. A leaf (El Barri) and a carnation (La Rambla) are each
+  one drawing now, put down at its own turn, and what lies under any name (a
+  bed, a tile panel, a newspaper) is recorded with it. El Barri's name takes a
+  quarter of the time.
+- Your human's arms at the phone are kept the same way everybody else's are,
+  and an ear, an arm or the bend in her back is kept in fewer poses: a busy
+  walk was drawing five new ones a frame that nobody could tell apart.
+- `tests/test_cable_car.gd` holds your human still while it tries the hut's
+  wall. On a slow run they strolled on and towed her round the corner.
+
+## 2026-12-25 - Names on the ground cost less to kick
+
+- A name laid in snowflakes, pine cones, sand or any of seventeen other
+  things draws each piece once and moves it as it is kicked, instead of
+  drawing the lot again every frame: about a third of the work for the
+  heaviest, and less for a name falling into place too.
+
+## 2026-12-25 - The crowd and the dog are lighter to draw
+
+- A tourist is drawn once for each way they face, map, camera, arms and all,
+  and moved about after that, as the other walkers are. La Rambla's crowd
+  cost 3 ms of every frame on a desktop and now under 1, a quarter of the
+  whole frame, and a phone pays several times that.
+- The dog's torso, tail and ears are kept the same way, a pose at a time
+  (`ShapeBatch.rigid`), and the sheet of triangles under every animal is laid
+  in two thirds of the time.
+- The queue for chestnuts at La Castanyada no longer holds out a selfie
+  stick each. They were meant to have empty hands.
+
+## 2026-12-25 - The leash hangs up properly
+
+- Home on the sofa, the leash she hangs up sprang over its hook and tied
+  itself in a bow for a second. It hangs from the hook and runs out down
+  the wall.
+- `tests/test_home_epilogue.gd` never drew the scenes it says it draws. It
+  does now.
+
+## 2026-12-25 - The wall test knows a door
+
+- `tests/test_building_walls.gd` pushed her into El Gòtic's gallery, whose door
+  has been clear since a hydrant moved out of it, and measured the rest of the
+  street from in there. It leaves the doorway alone now.
+
+## 2026-12-25 - Fling keeps the dog in line, and the leash runs lighter among posts
+
+- When your human was flung off a post with a big overrun on the leash, the
+  hard cap hauled the dog by the whole overrun in one frame, throwing her past
+  the post and bouncing her back and forth by hundreds of pixels on Tarragona,
+  Sant Pau and the Camí de Ronda. Capping each frame's hard-cap step to one
+  rope segment keeps her trailing in one clean line; ordinary tugging, whirls
+  and flings are unchanged.
+- The leash solver caches per-chunk obstacle lists across iterations, prefilters
+  wall rects against the rope's bounds and gathers bend obstacles only when a
+  joint actually bends: Vic, Tarragona and the Camí de Ronda spend less time in
+  the leash solve, with bit-identical movement across 33,000 compared steps.
+- Measured the mascots (`entities/mascot_threat.gd`) and El Gat's scenery
+  (`systems/boss_gat.gd`) and crossed them off the backlog.
+
+## 2026-12-25 - The first passer-by no longer stops the walk
+
+- What walkers and riders steer round is grouped while the walk loads. It was
+  done when the first of each came along, with the game stopped for it: 27 ms
+  on Els Encants on a desktop, 19 on Vic, several times that on a phone.
+- Grouping it is three to five times quicker too: two things a street apart
+  are no longer measured against each other.
+
+## 2026-12-25 - A new player's first minute on a phone
+
+- The stick is on the screen before a thumb is. The first lesson said "Head
+  up the path with the stick" to a screen with no stick on it. Until it has
+  been pulled once, its knob keeps showing the way up.
+- The button a lesson asks for is lit, so DIG is not one gray circle of six.
+- An iPad gets touch prompts from the start. Its browser says it is a Mac, so
+  it was told to walk with WASD.
+- Your human's phone behaves for the first three lessons. "LOST SIGNAL! THIS
+  WILL TAKE A WHILE" could come up beside the very first instruction.
+- The game starts in under half the time once it has downloaded (6.8 s to
+  2.8 s on the machine it was measured on; a phone takes several times that).
+  It used to read the code of all 55 walks, five bosses and every film before
+  drawing one picture. Now a walk's code is read when the walk is picked.
+- The web download leaves out 0.6 MB nobody could see: design mock-ups, the
+  Windows icon and the cover of the build exported before it.
+- The loading leash keeps paying out while the game starts. The download used
+  to fill it, and then it sat full for as long as the start took.
+- On a phone a card with the next walk's name covers the wait for it. The
+  First Walk used to end on a screen that stood still for seconds, as if the
+  tap had not landed.
+- A lesson's or a dare's sentence breaks into lines of about the same length,
+  and a lesson's card is no wider than its words. "Chalk ring." had a line to
+  itself.
+
+## 2026-12-25 - The lost walk's card keeps to itself
+
+- Losing a walk with a full tank left "BURSTING! GO MARK A SPOT" across the
+  card. The banner now goes with the walk it was about.
+- On a phone with large text the lost walk's card ran off the top, over the
+  prompt bar and under BARK. It now stands between the buttons and above the
+  bar, a little smaller when it has a lot to say.
+- A sentence that takes two lines on that card is split evenly, so "back."
+  no longer gets a line of its own.
+- `tests/test_end_cards.gd` holds every way to lose a walk to it, in three
+  languages and both text sizes, and taps R and BARK.
+- A long shout on a phone no longer swells over HOP as it lands. The test for
+  it had been failing on `main` since the off-leash games went in, because no
+  pull request picked it: a change to what is drawn over the walk now picks
+  the touch tests.
+
+## 2026-12-25 - Dares and galleries on a phone
+
+- Speech keeps clear of the banner where the banner is. It was told the wrong
+  place, so lines were read through it.
+- It keeps clear of the big shouts too: "GO! 4 TRICKS!" was printed over what
+  the dare-giver was saying.
+- Said right under a card, a line stands at the speaker's shoulder. It went up
+  over the card, or out to the side on a tail like a fishing line.
+- A round touch button clears while she, your human or a dare-giver stands
+  under it. HOP lay on the dare-giver.
+- The door she came in by at El Drac's gallery lets her out again. It was drawn
+  open and was a wall.
+- In Spanish and Catalan a lost dare no longer says "cerca de de la", and the
+  market's àvia is an abuela in Spanish.
+
+## 2026-12-25 - The chase starts without a freeze
+
+- The thing that chases you home, and the film that announces it, were read
+  and compiled in the very frame the chase began: up to a fifth of a second
+  standing still on a computer and longer on a phone. So were the bosses'
+  films. They are all ready with the walk now (`HomeChase.scripts_ahead`,
+  `tests/test_ready_ahead.gd`).
+
+## 2026-12-24 - 1.88 shipped
+
+- v1.88 tagged and published to itch, and live on the Store within hours.
+- AGENTS.md names v1.88 as the last tag and v1.89 as the next.
+
 ## 2026-12-25 - The first walks, played with fingers
 
 - The First Walk, El Barri, La Rambla and El Parc are played from start to

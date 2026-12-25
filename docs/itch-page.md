@@ -240,6 +240,25 @@ Cincuenta y cinco paseos por Barcelona y sus alrededores (El Barri, La Rambla, E
 Teclado, mando o táctil. Un jugador. Sin anuncios, sin compras, sin cuenta. Hecho con Godot por Santtu Nykänen.
 ```
 
+## What's new in 1.89
+
+For a devlog post or the top of the body. Everything since v1.88, from
+CHANGELOG.md. The Store's What's new is the short form of this. A performance,
+touch and stability release: much faster startup, smoother busy walks, safer
+saves and a cleaner pole fling.
+
+```
+- Starts in under half the time once downloaded: each walk, boss and film now compiles when you pick it instead of all 55 at launch. The web download is 0.6 MB lighter and the loading leash keeps paying out while the game starts.
+- Smoother walks across the board: La Rambla's crowd, the dog, Montjuïc's hill, El Parc's lake, Les Atraccions' coaster tracks, Camí de Ronda's leaning pines, Els Encants' mirrored canopy and the ground names all cost much less CPU to draw.
+- No more mid-walk freezes: the first passer-by, chase starts, boss films, the opening cut and the sofa ending all start smoothly, and walks free their cached trees and streets when you move on (saving over 80 MB across a session).
+- Flinging your human off a post no longer bounces the dog back and forth behind them (worst on Tarragona, Sant Pau and Camí de Ronda): she follows in one clean line, and the leash solver runs faster among dense rows of posts.
+- Safer saves: progress writes beside the old file with a backup so a sudden close or dead battery never wipes your save, and one bad value no longer drops the rest.
+- Off-leash games: frisbees land in reach instead of on the hotel or float, balls bounce off trees and stalls, Llevant's beach banner announces fetch during fetch and ground arrows point to an off-screen human waiting for what you carry.
+- El Drac's gallery door lets you walk back out, the leash hangs neatly on its hook on the sofa, La Castanyada's chestnut queue puts away its selfie sticks, Montjuïc's height posts keep their "m" past 100 m and riders who leave during a scene no longer freeze bags, cones or pigeons.
+- Touch and phone polish: the thumbstick appears before your first touch and points up, the active lesson button lights up, iPads start in touch mode, your human's phone behaves through the first three lessons, speech and shouts stay clear of buttons and banners and the lost-walk card fits cleanly on small screens.
+- Catalan and Spanish polish: distinct labels for zoomies and wild mood, no repeated preposition on a lost dare and the market's àvia is an abuela in Spanish.
+```
+
 ## What's new in 1.88
 
 For a devlog post or the top of the body. Everything since v1.87, from
