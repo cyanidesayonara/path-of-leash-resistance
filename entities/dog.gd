@@ -1050,7 +1050,7 @@ func _draw_shapes() -> void:
 	# it is one of a few hundred kept drawings, the pose to half a pixel.
 	var to_hip := hip - shoulder
 	var pose := [roundf(to_hip.dot(facing) * 2.0) * 0.5, roundf(to_hip.dot(side) * 2.0) * 0.5,
-		roundf(facing.angle_to(hip_dir) / TAU * 64.0) / 64.0 * TAU,
+		roundf(facing.angle_to(hip_dir) / TAU * 48.0) / 48.0 * TAU,
 		roundf(shoulder_r * 4.0) * 0.25, roundf(hip_r * 4.0) * 0.25, waist, 0.80 if is_frenchie or is_gos else 0.62]
 	var coat := [body_fur, flank, thigh, fur, fur_dark, grizzle, gz]
 	var kind := "mutt" if is_mutt else look
@@ -1338,7 +1338,7 @@ func _draw_shapes() -> void:
 # stands out from the head, how long (or how far back its tip hangs), its bend
 # (or how far out the tip is), the flutter at the tip].
 func _ear(head: Vector2, hf: Vector2, build: Callable, pose: Array, look: Array) -> void:
-	var p := [pose[0], roundf(float(pose[1]) / TAU * 96.0) / 96.0 * TAU, roundf(float(pose[2]) * 2.0) * 0.5, roundf(float(pose[3]) * 2.0) * 0.5, roundf(float(pose[4]) * 4.0) * 0.25]
+	var p := [pose[0], roundf(float(pose[1]) / TAU * 48.0) / 48.0 * TAU, roundf(float(pose[2]) * 2.0) * 0.5, roundf(float(pose[3]) * 2.0) * 0.5, roundf(float(pose[4]) * 2.0) * 0.5]
 	_b.rigid(hash([17, build.get_method(), p, look]), head, hf, build.bind(p, look), true, Form.THIN_TURNS)
 
 

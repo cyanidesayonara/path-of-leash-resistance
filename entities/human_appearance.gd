@@ -551,15 +551,16 @@ static func _draw_arm(b: ShapeBatch, shoulder: Vector2, elbow: Vector2, hand: Ve
 	Form.lump(b, hand, Vector2(w * 0.56, w * 0.50), fwd if fwd != Vector2.ZERO else Vector2.RIGHT, skin, skin.darkened(0.06), 0.12, 0.34)
 
 
-# The same arm, drawn once for each pose: put down by the hand, the shoulder and
-# the elbow kept to half a pixel in the frame of whoever faces `facing`.
+# The same arm, drawn once for each pose: put down by the hand, the elbow kept
+# to half a pixel and the shoulder, under the head, to one, in the frame of
+# whoever faces `facing`.
 static func _draw_arm_kept(b: ShapeBatch, facing: Vector2, shoulder: Vector2, elbow: Vector2, hand: Vector2, w: float,
 		sleeve: Color, skin: Color, sleeve_to := 0.12) -> void:
 	var side := facing.orthogonal()
 	var up := shoulder - hand
 	var mid := elbow - hand
-	var pose := [snappedf(up.dot(facing), 0.5), snappedf(up.dot(side), 0.5), snappedf(mid.dot(facing), 0.5), snappedf(mid.dot(side), 0.5)]
-	b.rigid(hash(["arm", pose, w, sleeve, skin, sleeve_to]), hand, facing, _build_arm.bind(pose, w, sleeve, skin, sleeve_to), true)
+	var pose := [roundf(up.dot(facing)), roundf(up.dot(side)), snappedf(mid.dot(facing), 0.5), snappedf(mid.dot(side), 0.5)]
+	b.rigid(hash(["arm", pose, w, sleeve, skin, sleeve_to]), hand, facing, _build_arm.bind(pose, w, sleeve, skin, sleeve_to), true, Form.THIN_TURNS)
 
 
 static func _build_arm(b: ShapeBatch, facing: Vector2, pose: Array, w: float, sleeve: Color, skin: Color, sleeve_to: float) -> void:

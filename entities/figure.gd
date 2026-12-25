@@ -80,7 +80,7 @@ func leg(hip: Vector2, foot: Vector2, col: Color, shoe_col: Color, w := 3.5) -> 
 	# put down by the foot; how long it is, to the pixel, so a stride is a
 	# handful of drawings (the hip is under the body)
 	var l := roundf(hip.distance_to(foot))
-	b.rigid(hash(["figure leg", l, col, w]), foot, to, _build_leg.bind(l, col, w), true)
+	b.rigid(hash(["figure leg", l, col, w]), foot, to, _build_leg.bind(l, col, w), true, Form.THIN_TURNS)
 
 
 static func _build_leg(on: ShapeBatch, to: Vector2, l: float, col: Color, w: float) -> void:
@@ -111,7 +111,7 @@ func arm(s: float, to: Vector2, bow := 3.0, w := ARM_W) -> void:
 	# put down by the hand, which may hold something, and kept by its length
 	var l := roundf(from.distance_to(to))
 	b.rigid(hash(["figure arm", l, bend, w, shirt, skin, cuff]), to, along if along != Vector2.ZERO else fd,
-		_build_arm.bind(l, bend, w, shirt, skin, cuff), true)
+		_build_arm.bind(l, bend, w, shirt, skin, cuff), true, Form.THIN_TURNS)
 
 
 static func _build_arm(on: ShapeBatch, along: Vector2, l: float, bend: float, w: float, sleeve: Color, hand: Color, to_cuff: float) -> void:

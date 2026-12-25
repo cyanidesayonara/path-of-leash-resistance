@@ -128,7 +128,7 @@ static func _figure(c: ShapeBatch, at: Vector2, f: Vector2, key: int, stride: fl
 		var up := shoulder - hand
 		var x := roundf(up.dot(f))
 		var y := roundf(up.dot(side))
-		c.rigid(hash(["person arm", x, y, s, size, top, skin]), hand, f, _build_arm.bind(Vector2(x, y), s, size, top, skin), true)
+		c.rigid(hash(["person arm", x, y, s, size, top, skin]), hand, f, _build_arm.bind(Vector2(x, y), s, size, top, skin), true, Form.THIN_TURNS)
 	HumanLook.draw_torso(c, at, f, Vector2(4.6 * size, sh_half), top, bool(o.get("coat", false)))
 	if o.has("stripes"):
 		# a team's shirt: bands from front to back over the shoulders
