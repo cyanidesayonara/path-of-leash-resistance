@@ -374,7 +374,6 @@ func ribbon(pts: PackedVector2Array, color: Color) -> void:
 # A part a few pixels wide, in many poses, can do with fewer `turns`.
 const TURNS := 32
 const RIGID_MAX := 400
-static var _miss := 0
 static var _rigid := {}
 # legs and other small parts, which come in many poses, kept apart so they do
 # not push the heads out
@@ -389,7 +388,6 @@ func rigid(key: int, at: Vector2, facing: Vector2, build: Callable, small := fal
 	var pool := _rigid_small if small else _rigid
 	var kept: Variant = pool.get(k)
 	if kept == null:
-		_miss += 1
 		var b := ShapeBatch.new()
 		b.lod = true
 		build.call(b, Vector2.from_angle(near))
@@ -503,7 +501,8 @@ func glow(pos: Vector2, radius: float, color: Color, core := 0.0) -> void:
 # Scales what was queued since `from` (a size() taken earlier) about `at`: a
 # drawing made at one size, used at another.
 func grow(from: int, at: Vector2, k: float) -> void:
-	_move(from, Transform2D(Vector2(k, 0.0), Vector2(0.0, k), at * (1.0 - k)))
+	if absf(k - 1.0) > 0.0001:
+		_move(from, Transform2D(Vector2(k, 0.0), Vector2(0.0, k), at * (1.0 - k)))
 
 
 # Turns what was queued since `from` by `angle` about the origin.

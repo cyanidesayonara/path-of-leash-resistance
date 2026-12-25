@@ -29,13 +29,17 @@ static func _draw_lawns(m: Node2D, vt: float, vb: float) -> void:
 	var top: float = m.GATE_Y - 30.0
 	m._draw_section("beds", [], vt, vb, func(lo: float, hi: float) -> void: _draw_beds(m, maxf(lo, top), hi))
 	var b := ShapeBatch.new()
-	# the playground: a soft red surface, a slide, a pair of swings
+	# the playground's swings, and the boats between the lake's bank and its reeds
 	var pg: Rect2 = LevelBuild.PARK_PLAYGROUND
 	if pg.end.y > vt - 40.0 and pg.position.y < vb + 40.0:
-		playground(m, b, pg)
+		_swings(b, pg)
 	var lk: Rect2 = LevelBuild.PARK_LAKE
 	if lk.end.y > vt - 80.0 and lk.position.y < vb + 80.0:
-		_lake_shore(m, b, lk)
+		_boats(m, b, lk)
+		b.flush(m._wc)
+		m._draw_section("lake side", [], vt, vb, func(lo: float, hi: float) -> void:
+			if lk.end.y > lo and lk.position.y < hi:
+				_lake_side(m, m._wc, lk))
 	if LevelBuild.PARK_SLACK_A.y > vt - 80.0 and LevelBuild.PARK_SLACK_B.y < vb + 80.0:
 		_slackline(m, b)
 	if m.sprinkler != null and Sprinkler.HEAD_POS.y > vt - 180.0 and Sprinkler.HEAD_POS.y < vb + 180.0:
@@ -63,6 +67,18 @@ static func _draw_lawns(m: Node2D, vt: float, vb: float) -> void:
 
 static func _draw_beds(m: Node2D, vt: float, vb: float) -> void:
 	var b := ShapeBatch.new()
+	_beds_and_statue(m, b, vt, vb)
+	# the playground: a soft red surface, a slide, a sandpit
+	var pg: Rect2 = LevelBuild.PARK_PLAYGROUND
+	if pg.end.y > vt - 40.0 and pg.position.y < vb + 40.0:
+		_playground_still(m, b, pg)
+	var lk: Rect2 = LevelBuild.PARK_LAKE
+	if lk.end.y > vt - 80.0 and lk.position.y < vb + 80.0:
+		_lake_shore(m, b, lk)
+	b.flush(m._wc)
+
+
+static func _beds_and_statue(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 	var flower_cols := [Color(0.86, 0.30, 0.34), Color(0.95, 0.78, 0.30), Color(0.62, 0.42, 0.78), Color(0.96, 0.95, 0.92)]
 	for bed: Rect2 in LevelBuild.PARK_BEDS:
 		if bed.end.y < vt - 40.0 or bed.position.y > vb + 40.0:
@@ -139,7 +155,6 @@ static func _draw_beds(m: Node2D, vt: float, vb: float) -> void:
 		for bp: Vector2 in m.park_posts:
 			b.circle(bp, 6.0, Color(0.16, 0.17, 0.19))
 			b.circle(bp + Vector2(-1.0, -1.0), 2.2, Color(0.44, 0.46, 0.50))
-	b.flush(m._wc)
 
 
 static func _draw_borders(m: Node2D, vt: float, vb: float) -> void:
@@ -295,14 +310,25 @@ static func _flowerbed(m: Node2D, b: ShapeBatch, bed: Rect2, cols: Array) -> voi
 # south side with two rowing boats tied up for hire, and ducks resting on the
 # bank. All drawn on the bank and the water: the path round the lake stays
 # clear for walking.
-static func _lake_shore(m: Node2D, b: ShapeBatch, lk: Rect2) -> void:
+# a place on the lake's bank: which way from its middle, and how far of the way
+static func _bank(m: Node2D, lk: Rect2) -> Callable:
 	var lc := lk.get_center()
 	var rx := lk.size.x * 0.5
 	var ry := lk.size.y * 0.5
 	var outline: Dictionary = m.pond_outline()
-	var at := func(a: float, f: float) -> Vector2:
+	return func(a: float, f: float) -> Vector2:
 		var wob: float = m._patch_wobble(outline, a)
 		return lc + Vector2(cos(a) * rx * wob * f, sin(a) * ry * wob * f)
+
+
+# the jetty: out from the south bank into the water
+static func _jetty(at: Callable) -> Rect2:
+	var jb: Vector2 = at.call(PI * 0.5, 1.0)
+	return Rect2(jb.x - 12.0, jb.y - 76.0, 24.0, 90.0)
+
+
+static func _lake_shore(m: Node2D, b: ShapeBatch, lk: Rect2) -> void:
+	var at := _bank(m, lk)
 	# feather the mud bank out into damp gravel and soften the water's inner edge
 	var outer_pts := PackedVector2Array()
 	var outer_rows := PackedFloat32Array()
@@ -326,9 +352,7 @@ static func _lake_shore(m: Node2D, b: ShapeBatch, lk: Rect2) -> void:
 		var pp: Vector2 = at.call(pa, 1.07 + _hash(float(pi), 7.4) * 0.08)
 		var pr := 2.0 + _hash(float(pi), 11.2) * 1.8
 		b.circle(pp, pr, Color(0.56, 0.52, 0.44, 0.65) if pi % 2 == 0 else Color(0.45, 0.41, 0.34, 0.60))
-	# the jetty: out from the south bank into the water
-	var jb: Vector2 = at.call(PI * 0.5, 1.0)
-	var jet := Rect2(jb.x - 12.0, jb.y - 76.0, 24.0, 90.0)
+	var jet := _jetty(at)
 	b.rect(Rect2(jet.position + Shade.light * 5.0, jet.size), Color(0, 0, 0, 0.2))
 	b.rect(jet, Color(0.50, 0.36, 0.22))
 	var py := jet.position.y + 3.0
@@ -338,7 +362,11 @@ static func _lake_shore(m: Node2D, b: ShapeBatch, lk: Rect2) -> void:
 	for px: float in [jet.position.x - 1.0, jet.end.x + 1.0]:
 		for pyy: float in [jet.position.y + 2.0, jet.position.y + 36.0]:
 			b.circle(Vector2(px, pyy), 3.2, Color(0.30, 0.20, 0.12))
-	# the boats tied alongside, nosing at their ropes
+
+
+# the boats tied alongside, nosing at their ropes
+static func _boats(m: Node2D, b: ShapeBatch, lk: Rect2) -> void:
+	var jet := _jetty(_bank(m, lk))
 	var bt := AnimClock.msec() / 1000.0
 	for side: float in [-1.0, 1.0]:
 		var bp := Vector2(jet.get_center().x + side * 28.0, jet.position.y + 22.0 + sin(bt * 1.3 + side) * 1.5)
@@ -352,6 +380,12 @@ static func _lake_shore(m: Node2D, b: ShapeBatch, lk: Rect2) -> void:
 		b.line(bp + Vector2(-7, 2), bp + Vector2(7, 2), Color(0.45, 0.33, 0.22), 2.0)
 		b.line(bp + Vector2(side * -10.0, -10.0), Vector2(jet.position.x if side < 0.0 else jet.end.x, jet.position.y + 4.0),
 			Color(0.82, 0.78, 0.66), 1.0)
+
+
+# what grows and rests round the water: over the boats
+static func _lake_side(m: Node2D, b: ShapeBatch, lk: Rect2) -> void:
+	var at := _bank(m, lk)
+	var jet := _jetty(at)
 	# reeds round the bank, in clumps, leaving the jetty clear
 	for i in range(9):
 		var a := PI * 0.5 + 0.55 + float(i) * (TAU - 1.1) / 8.0
@@ -412,11 +446,19 @@ static func playground_stands(pg: Rect2) -> Array:
 	return out
 
 
+const RUBBER := Color(0.64, 0.36, 0.30)   # the playground's floor
+
+
 static func playground(m: Node2D, b: ShapeBatch, pg: Rect2) -> void:
+	_playground_still(m, b, pg)
+	_swings(b, pg)
+
+
+static func _playground_still(m: Node2D, b: ShapeBatch, pg: Rect2) -> void:
 	if true:
 		# poured rubber, soft-cornered, with a darker kerb round it and a
 		# hopscotch let into it; a low fence with a gate on the path side
-		var rub := Color(0.64, 0.36, 0.30)
+		var rub := RUBBER
 		m._soft_rect(b, pg.grow(4.0), 14.0, rub.darkened(0.25))
 		m._soft_rect(b, pg, 12.0, rub)
 		for k in range(4):
@@ -492,26 +534,6 @@ static func playground(m: Node2D, b: ShapeBatch, pg: Rect2) -> void:
 		b.line(sl + Vector2(-1, 16), sl + Vector2(-1, 80), Color(1, 0.96, 0.78), 2.0)
 		for rs: float in [-1.0, 1.0]:
 			b.line(sl + Vector2(8.5 * rs, 12), sl + Vector2(11.5 * rs, 84), Color(0.78, 0.56, 0.16), 2.0)
-		# swings, seen from above: the top bar, the A-frame legs splayed out
-		# at each end, and the seats hanging under the bar, swinging to and
-		# fro across it over the hollows their kicking feet have worn
-		var st := AnimClock.msec() / 1000.0
-		var sw := pg.position + Vector2(118.0, 70.0)
-		var frame := Color(0.34, 0.36, 0.40)
-		b.line(sw + Vector2(-34, 0) + Shade.light * 12.0, sw + Vector2(34, 0) + Shade.light * 12.0, Color(0, 0, 0, 0.14), 5.0)
-		for si: float in [-14.0, 14.0]:
-			b.circle(sw + Vector2(si, 0.0), 9.0, rub.darkened(0.14))
-		for ex: float in [-32.0, 32.0]:
-			for ey: float in [-16.0, 16.0]:
-				b.line(sw + Vector2(ex, 0), sw + Vector2(ex * 1.1, ey), frame.darkened(0.15), 3.0)
-				b.circle(sw + Vector2(ex * 1.1, ey), 2.4, frame.darkened(0.35))
-		for si: float in [-14.0, 14.0]:
-			var seat := sw + Vector2(si, sin(st * 2.2 + si) * 11.0)
-			b.line(sw + Vector2(si - 6.0, 0), seat + Vector2(-6, 0), Color(0.62, 0.62, 0.66), 1.4)
-			b.line(sw + Vector2(si + 6.0, 0), seat + Vector2(6, 0), Color(0.62, 0.62, 0.66), 1.4)
-			b.rect(Rect2(seat.x - 7.0, seat.y - 3.0, 14.0, 6.0), Color(0.20, 0.22, 0.26))
-		b.line(sw + Vector2(-34, 0), sw + Vector2(34, 0), frame, 5.0)
-		b.line(sw + Vector2(-34, -1.5), sw + Vector2(34, -1.5), frame.lightened(0.3), 1.2)
 		# the sandpit's timber edge, its corner seats, a bucket and spade
 		# left in it (the sand itself is a patch)
 		var sp: Vector2 = pg.get_center() + Vector2(-28.0, 40.0)
@@ -524,6 +546,29 @@ static func playground(m: Node2D, b: ShapeBatch, pg: Rect2) -> void:
 		b.line(Vector2(sp.x + 13.0, sp.y + 6.0), Vector2(sp.x + 25.0, sp.y + 6.0), Color(0.18, 0.40, 0.66), 2.0)
 		b.line(Vector2(sp.x - 20.0, sp.y - 10.0), Vector2(sp.x - 6.0, sp.y + 2.0), Color(0.90, 0.30, 0.28), 2.0)
 		b.circle(Vector2(sp.x - 6.0, sp.y + 2.0), 3.0, Color(0.90, 0.30, 0.28))
+
+
+# swings, seen from above: the top bar, the A-frame legs splayed out
+# at each end, and the seats hanging under the bar, swinging to and
+# fro across it over the hollows their kicking feet have worn
+static func _swings(b: ShapeBatch, pg: Rect2) -> void:
+	var st := AnimClock.msec() / 1000.0
+	var sw := pg.position + Vector2(118.0, 70.0)
+	var frame := Color(0.34, 0.36, 0.40)
+	b.line(sw + Vector2(-34, 0) + Shade.light * 12.0, sw + Vector2(34, 0) + Shade.light * 12.0, Color(0, 0, 0, 0.14), 5.0)
+	for si: float in [-14.0, 14.0]:
+		b.circle(sw + Vector2(si, 0.0), 9.0, RUBBER.darkened(0.14))
+	for ex: float in [-32.0, 32.0]:
+		for ey: float in [-16.0, 16.0]:
+			b.line(sw + Vector2(ex, 0), sw + Vector2(ex * 1.1, ey), frame.darkened(0.15), 3.0)
+			b.circle(sw + Vector2(ex * 1.1, ey), 2.4, frame.darkened(0.35))
+	for si: float in [-14.0, 14.0]:
+		var seat := sw + Vector2(si, sin(st * 2.2 + si) * 11.0)
+		b.line(sw + Vector2(si - 6.0, 0), seat + Vector2(-6, 0), Color(0.62, 0.62, 0.66), 1.4)
+		b.line(sw + Vector2(si + 6.0, 0), seat + Vector2(6, 0), Color(0.62, 0.62, 0.66), 1.4)
+		b.rect(Rect2(seat.x - 7.0, seat.y - 3.0, 14.0, 6.0), Color(0.20, 0.22, 0.26))
+	b.line(sw + Vector2(-34, 0), sw + Vector2(34, 0), frame, 5.0)
+	b.line(sw + Vector2(-34, -1.5), sw + Vector2(34, -1.5), frame.lightened(0.3), 1.2)
 
 
 # --- main's walk hooks (main.WALK_MODULES) ---------------------------------------
@@ -994,10 +1039,12 @@ static func _sitter(b: ShapeBatch, p: Vector2, facing: float, shirt: Color, hair
 # a standing person seen from above
 static func _stander(b: ShapeBatch, p: Vector2, facing: float, arm: float, shirt: Color, hair: Color, skin: Color) -> void:
 	# `arm` is how far the throwing hand is up: over a half, it is let go
-	var f := Vector2.from_angle(facing)
-	var s := f.orthogonal()
-	NpcFigure.person(b, p, f, int(shirt.r * 97.0 + hair.g * 53.0), -1.0, {"top": shirt, "hair": hair, "skin": skin,
-		"hands": [p + s * 10.0 + f.rotated(-arm) * 13.0, Vector2.INF]})
+	b.rigid(hash(["park stander", arm, shirt, hair, skin]), p, Vector2.from_angle(facing), _build_stander.bind(arm, shirt, hair, skin))
+
+
+static func _build_stander(b: ShapeBatch, f: Vector2, arm: float, shirt: Color, hair: Color, skin: Color) -> void:
+	NpcFigure.person(b, Vector2.ZERO, f, int(shirt.r * 97.0 + hair.g * 53.0), -1.0, {"top": shirt, "hair": hair, "skin": skin,
+		"hands": [f.orthogonal() * 10.0 + f.rotated(-arm) * 13.0, Vector2.INF]})
 
 
 # the picnic on the west lawn: a checked blanket, two friends on it, the
@@ -1276,7 +1323,8 @@ static func _lawn_people(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void
 	var t := AnimClock.msec() / 1000.0
 	var sb: Vector2 = LevelBuild.PARK_SUNBATHER
 	if LevelBuild.park_lawn_out() and sb.y > vt - 60.0 and sb.y < vb + 60.0:
-		_lier(b, sb, Color(0.92, 0.74, 0.60), Color(0.90, 0.30, 0.44))
+		b.rigid(hash("park sunbather"), sb, Vector2.DOWN, func(on: ShapeBatch, _f: Vector2) -> void:
+			_lier(on, Vector2.ZERO, Color(0.92, 0.74, 0.60), Color(0.90, 0.30, 0.44)))
 		b.circle(sb + Vector2(26.0, -26.0), 4.0, Color(0.96, 0.62, 0.20))
 	var dw: Vector2 = LevelBuild.PARK_DOG_WALKER
 	if dw.y > vt - 80.0 and dw.y < vb + 80.0:
