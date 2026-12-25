@@ -169,6 +169,25 @@ func _run() -> void:
 		WorldSign.tick(lit, [[foot + Vector2(0, 400), Vector2.ZERO, 15.0]], [], 1.0 / 60.0, 1.0 + float(i) / 60.0)
 	_check(float(lit.cover[idx]) < 0.01, "and comes back on once she has moved on")
 	_check(not (lit.rings as Array).is_empty(), "with a flare as it does")
+	# a piece is drawn once and put down again as it is kicked about: moved and
+	# turned, it is the piece a fresh drawing would make
+	var batch: GDScript = load("res://systems/shape_batch.gd")
+	var kicked := WorldSign.build_name("HOTEL", Vector2(640, 0), 58.0, "pinecones", 4.0, 620.0)
+	WorldSign.draw(batch.new(), kicked, 0.0, Vector2(-0.6, -0.8))
+	for pc: Dictionary in kicked.pieces:
+		pc.p = (pc.p as Vector2) + Vector2(6.0, 3.0)
+		pc.rot = float(pc.rot) + 0.6
+	var kept: RefCounted = batch.new()
+	WorldSign.draw(kept, kicked, 0.0, Vector2(-0.6, -0.8))
+	for pc: Dictionary in kicked.pieces:
+		pc.erase(0)
+		pc.erase(1)
+	var fresh: RefCounted = batch.new()
+	WorldSign.draw(fresh, kicked, 0.0, Vector2(-0.6, -0.8))
+	var off := 0.0 if kept._points.size() == fresh._points.size() else INF
+	for i in range(mini(kept._points.size(), fresh._points.size())):
+		off = maxf(off, (kept._points[i] as Vector2).distance_to(fresh._points[i]))
+	_check(fresh._points.size() > 0 and off < 0.05, "a kicked piece is drawn where and how it lies (%.3f px off)" % off)
 	# a long name goes onto two lines rather than shrinking
 	var two := WorldSign.build_name("PASSEIG MARITIM", Vector2(640, 0), 58.0, "sand", 4.0, 300.0)
 	_check(float(two.h) > 44.0 and float(two.bottom) - float(two.top) > 58.0 * 2.0, "a long name breaks onto two lines")

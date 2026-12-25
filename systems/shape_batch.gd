@@ -569,6 +569,13 @@ func append_to(target: ShapeBatch) -> void:
 	_append_run(target, at, _points.size())
 
 
+# This recording's shapes, moved: for one with nothing but shapes in it.
+func place(target: ShapeBatch, xf: Transform2D) -> void:
+	assert(_ops.is_empty(), "ShapeBatch.place: a recording with canvas calls in it cannot be moved")
+	target._points.append_array(xf * _points)
+	target._colors.append_array(_colors)
+
+
 func _append_run(target: ShapeBatch, from: int, to: int) -> void:
 	if to <= from:
 		return
