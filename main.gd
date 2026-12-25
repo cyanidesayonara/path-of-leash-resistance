@@ -7729,7 +7729,8 @@ func _tick_awning_dump(delta: float) -> void:
 		return
 	var dc: Dictionary = awning_dump.tick(delta, dog.global_position, dog.velocity, human.global_position)
 	if bool(dc["warn"]):
-		float_text(Walks.part("res://systems/awning_dump.gd").SHOPKEEPER_POS + Vector2(0.0, -32.0), I18n.t("w_water_coming_down"), Color(0.96, 0.94, 0.88), POP_SAY)
+		var says_at: Vector2 = Walks.part("res://systems/awning_dump.gd").SHOPKEEPER_POS
+		float_text(says_at + Vector2(0.0, -32.0), I18n.t("w_water_coming_down"), Color(0.96, 0.94, 0.88), POP_SAY)
 		Sfx.play("intro_tap", 1.8, -4.0)
 	if bool(dc["dump"]):
 		Sfx.play("splash", 1.3, -2.0)
@@ -7761,7 +7762,8 @@ func _tick_jackhammer(delta: float) -> void:
 		return
 	var jc: Dictionary = jackhammer.tick(delta, dog.global_position, dog.velocity, human.global_position)
 	if bool(jc["warn"]):
-		float_text(Walks.part("res://systems/jackhammer.gd").WORKER_POS + Vector2(0.0, -32.0), I18n.t("w_jackhammer_starting"), Color(0.96, 0.94, 0.88), POP_SAY)
+		var says_at: Vector2 = Walks.part("res://systems/jackhammer.gd").WORKER_POS
+		float_text(says_at + Vector2(0.0, -32.0), I18n.t("w_jackhammer_starting"), Color(0.96, 0.94, 0.88), POP_SAY)
 		Sfx.play("intro_tap", 1.8, -4.0)
 	if bool(jc["drill"]):
 		Sfx.play("drill", 1.0, -6.0)
@@ -7792,7 +7794,8 @@ func _tick_fisherman(delta: float) -> void:
 		return
 	var fc: Dictionary = fisherman.tick(delta, dog.global_position, dog.velocity, human.global_position)
 	if bool(fc["warn"]):
-		float_text(Walks.part("res://systems/fisherman.gd").FISHERMAN_POS + Vector2(0.0, -32.0), I18n.t("w_mind_the_fishing_line"), Color(0.96, 0.94, 0.88), POP_SAY)
+		var says_at: Vector2 = Walks.part("res://systems/fisherman.gd").FISHERMAN_POS
+		float_text(says_at + Vector2(0.0, -32.0), I18n.t("w_mind_the_fishing_line"), Color(0.96, 0.94, 0.88), POP_SAY)
 		Sfx.play("intro_tap", 1.8, -4.0)
 	if bool(fc["reel"]):
 		Sfx.play("splash", 1.3, -2.0)
@@ -7806,7 +7809,8 @@ func _tick_fisherman(delta: float) -> void:
 		Sfx.play("star", 1.1, -4.0)
 		Sfx.play("splash", 1.4, -4.0)
 		float_text(dog.global_position + Vector2(0.0, -20.0), I18n.t("w_fish_snatch_2"), Color(0.70, 0.90, 1.0))
-		float_text(Walks.part("res://systems/fisherman.gd").FISHERMAN_POS + Vector2(0.0, -32.0), I18n.t("w_hey_my_fish"), Color(0.96, 0.94, 0.88), POP_SAY)
+		var says_at: Vector2 = Walks.part("res://systems/fisherman.gd").FISHERMAN_POS
+		float_text(says_at + Vector2(0.0, -32.0), I18n.t("w_hey_my_fish"), Color(0.96, 0.94, 0.88), POP_SAY)
 		_update_hud()
 	if bool(fc["dodge"]):
 		saves_done += 1
@@ -8485,7 +8489,8 @@ func _tick_cone_dog(delta: float) -> void:
 		Sfx.play("boop", 1.0, -5.0)
 		Sfx.play("star", 1.1, -6.0)
 		float_text(dog.global_position + Vector2(0.0, -20.0), I18n.t("w_treat_snatch_2"), Color(1.0, 0.78, 0.32))
-		float_text(Walks.part("res://systems/cone_dog.gd").DOOR + Vector2(0.0, -32.0), I18n.t("w_good_dog"), Color(0.96, 0.94, 0.88), POP_SAY)
+		var says_at: Vector2 = Walks.part("res://systems/cone_dog.gd").DOOR
+		float_text(says_at + Vector2(0.0, -32.0), I18n.t("w_good_dog"), Color(0.96, 0.94, 0.88), POP_SAY)
 		_update_hud()
 	if bool(cc["dodge"]):
 		saves_done += 1
@@ -8559,14 +8564,17 @@ func _tick_corners(delta: float) -> void:
 	var tumbling: bool = dog.is_tumbling()
 	var kc: Dictionary = kickabout.tick(delta, dog.global_position, face, tumbling, kickoff)
 	if bool(kc["yell"]):
-		float_text(Walks.part("res://systems/kickabout.gd").KIDS[1] + Vector2(0.0, -28.0), I18n.t("w_kick_it_back"), Color(0.96, 0.94, 0.88), POP_SAY)
+		var says_at: Vector2 = Walks.part("res://systems/kickabout.gd").KIDS[1]
+		float_text(says_at + Vector2(0.0, -28.0), I18n.t("w_kick_it_back"), Color(0.96, 0.94, 0.88), POP_SAY)
 	if bool(kc["gol"]):
 		bones += 5
 		Sfx.play("star", 1.1, -4.0)
-		float_text(Walks.part("res://systems/kickabout.gd").MOUTH + Vector2(0.0, -30.0), I18n.t("w_gol_5"), Color(1.0, 0.92, 0.45))
+		var says_at: Vector2 = Walks.part("res://systems/kickabout.gd").MOUTH
+		float_text(says_at + Vector2(0.0, -30.0), I18n.t("w_gol_5"), Color(1.0, 0.92, 0.45))
 		_update_hud()
 	if bool(kc["back"]):
-		float_text(Walks.part("res://systems/kickabout.gd").KIDS[1] + Vector2(0.0, -28.0), I18n.t("w_good_dog"), Color(0.96, 0.94, 0.88), POP_SAY)
+		var says_at: Vector2 = Walks.part("res://systems/kickabout.gd").KIDS[1]
+		float_text(says_at + Vector2(0.0, -28.0), I18n.t("w_good_dog"), Color(0.96, 0.94, 0.88), POP_SAY)
 	lost_scarf.wind = Game.weather == "wind"
 	var sc: Dictionary = lost_scarf.tick(delta, dog.global_position, face, tumbling, kickoff, Callable(self, "walk_edges"))
 	if bool(sc["scarf"]) and lost_scarf.waiting():
@@ -8582,7 +8590,8 @@ func _tick_corners(delta: float) -> void:
 		_spawn_fan_pairs()
 	if not _tout_said and dog.global_position.distance_to(Walks.of("partit").TOUT) < 130.0:
 		_tout_said = true
-		float_text(Walks.of("partit").TOUT + Vector2(0.0, -28.0), I18n.t("w_anyone_selling_tickets"), Color(0.96, 0.94, 0.88), POP_SAY)
+		var says_at: Vector2 = Walks.of("partit").TOUT
+		float_text(says_at + Vector2(0.0, -28.0), I18n.t("w_anyone_selling_tickets"), Color(0.96, 0.94, 0.88), POP_SAY)
 
 
 # Fans on the way to the bar: home shirts, the other colour on the cap.
