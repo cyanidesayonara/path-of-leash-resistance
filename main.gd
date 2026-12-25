@@ -6849,6 +6849,13 @@ func tip(id: String) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	# first, ahead of the scenes that stop the walk below (a catch, the way in
+	# at home, the cable car): riders and litter go on by themselves through
+	# those, and read these lists
+	riders_cache = get_tree().get_nodes_in_group("bikes")
+	pairs_cache = get_tree().get_nodes_in_group("pairs")
+	critters_cache = get_tree().get_nodes_in_group("squirrels")
+	birds_cache = get_tree().get_nodes_in_group("pigeons")
 	if arrival_at.x >= INF:
 		arrival_at = Arrival.fit(self)
 	if chase_catch_t > 0.0:
@@ -6868,10 +6875,6 @@ func _physics_process(delta: float) -> void:
 		CableCar.tick_ride(self, delta)
 		return
 	_prof("")
-	riders_cache = get_tree().get_nodes_in_group("bikes")
-	pairs_cache = get_tree().get_nodes_in_group("pairs")
-	critters_cache = get_tree().get_nodes_in_group("squirrels")
-	birds_cache = get_tree().get_nodes_in_group("pigeons")
 	# weather nudges: rain makes the pavement slick, wind shoves everyone
 	# gently downwind (the owner, dead weight, catches more of it)
 	dog.slick = Game.weather == "rain" and not sheltered(dog.global_position)
