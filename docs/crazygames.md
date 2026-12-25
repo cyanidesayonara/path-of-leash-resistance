@@ -58,6 +58,10 @@ Then `Ctrl+A` the files in `build/crazygames-release/files/` and drop them
 into the portal upload zone (with **Progress Save** on, **Mobile orientation**
 set to **Landscape**, and **Mute audio through SDK** checked).
 
+The form's **Update Notes** are read by CrazyGames' admins only, never by
+players: say plainly what changed since the last build uploaded there, and
+whether the SDK integration or the ads did.
+
 ## Exporting locally
 
 1. Bake the soundtrack first so web frame times stay smooth:
