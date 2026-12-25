@@ -139,12 +139,13 @@ limit like every player-facing change.
    - **Where players stop:** the game does not count which walk they lose or
      leave on. Decide what may be counted and how it is told to the player,
      then count it.
-   - **Drawing still heavy on the CPU:** the mascots (`mascot_threat.gd`)
-     and El Gat's scenery (`systems/boss_gat.gd`), by `--perf
-     --perf-scripts`. Done (25 December): the crowd on La Rambla, the dog's
-     torso, tail and ears, the hill at Montjuïc, El Parc's lake, Les
-     Atraccions' tracks, everybody's arms, the names on the ground and the
-     first passer-by's hitch.
+   - **Drawing still heavy on the CPU:** done (25 December): the crowd on La
+     Rambla, the dog's torso, tail and ears, the hill at Montjuïc, El Parc's
+     lake, Les Atraccions' tracks, everybody's arms, the names on the ground,
+     the first passer-by's hitch and the leash among posts (Vic, Tarragona
+     and Camí de Ronda). The mascots (`mascot_threat.gd`, already rigid-cached)
+     and El Gat's scenery (`systems/boss_gat.gd`, under 1 ms) were measured and
+     needed no change.
    - **Bug hunting by bot:** done on 25 December: random buttons through the
      menus and the walks, saves cut short halfway and memory from walk to
      walk. Not tried: the same on a real phone.

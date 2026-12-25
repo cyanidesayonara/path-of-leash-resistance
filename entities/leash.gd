@@ -152,11 +152,42 @@ var _obs_pos := PackedVector2Array()
 var _obs_kind := PackedInt32Array()
 var _obs_rad := PackedFloat32Array()
 var _obs_reach := PackedFloat32Array()    # its radius and a pixel, for the quick test
+var _obs_x0 := PackedFloat32Array()
+var _obs_x1 := PackedFloat32Array()
+var _obs_y0 := PackedFloat32Array()
+var _obs_y1 := PackedFloat32Array()
+const _CHUNK_SZ := 6
+const _CHUNK_N := 4              # ceil((N - 1) / _CHUNK_SZ) = ceil(23 / 6) = 4
+const _CHUNK_MARGIN := 24.0
+var _c_obs: Array[PackedInt32Array] = [PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array()]
+var _c_cnt := PackedInt32Array([0, 0, 0, 0])
+var _c_valid := PackedInt32Array([0, 0, 0, 0])
+var _c_mx0 := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
+var _c_mx1 := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
+var _c_my0 := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
+var _c_my1 := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
+var _band_out := PackedInt32Array()
+var _rect_x0 := PackedFloat32Array()
+var _rect_x1 := PackedFloat32Array()
+var _rect_y0 := PackedFloat32Array()
+var _rect_y1 := PackedFloat32Array()
+var _hit_rects := PackedInt32Array()
 var _obs_custom_radius := false
+var _max_pole_rad := POLE_PAD
+var _max_rad_n := -1
 # obstacles within BEND_BERTH of the rope's box, and how near each a joint may
-# be and still be bent (squared)
+# be and still be bent (squared); built lazily on the first bent joint of a tick
 var _bend_obs := PackedVector2Array()
 var _bend_near := PackedFloat32Array()
+var _bend_ready := false
+var _bend_rl := 0.0
+var _bend_rr := 0.0
+var _bend_rt := 0.0
+var _bend_rb := 0.0
+var _bend_lifted := false
+var _bend_on_pole := false
+var _bend_p0 := Vector2.ZERO
+var _bend_pn := Vector2.ZERO
 var _touch := PackedInt32Array()
 var _start: Array[Vector2] = []
 # points contributed by ANOTHER leash this frame: the rope drapes over
@@ -279,12 +310,12 @@ static var _bands := {}
 
 
 func _poles_between(y0: float, y1: float) -> PackedInt32Array:
-	var out := PackedInt32Array()
 	var n := poles.size()
 	if n < POLE_BANDS_FROM:
+		_band_out.resize(n)
 		for i in range(n):
-			out.append(i)
-		return out
+			_band_out[i] = i
+		return _band_out
 	if _band_n != n or not is_same(_band_poles, poles):
 		_band_poles = poles
 		_band_n = n
@@ -294,14 +325,19 @@ func _poles_between(y0: float, y1: float) -> PackedInt32Array:
 			var band: PackedInt32Array = _bands.get(k, PackedInt32Array())
 			band.append(i)
 			_bands[k] = band
-	for k in range(int(floorf(y0 / POLE_BAND)), int(floorf(y1 / POLE_BAND)) + 1):
+	var k0 := int(floorf(y0 / POLE_BAND))
+	var k1 := int(floorf(y1 / POLE_BAND))
+	if k0 == k1 and roaming.is_empty():
+		return _bands.get(k0, PackedInt32Array())
+	_band_out.clear()
+	for k in range(k0, k1 + 1):
 		if _bands.has(k):
-			out.append_array(_bands[k])
+			_band_out.append_array(_bands[k])
 	for i in roaming:
-		if i < n and not out.has(i):
-			out.append(i)
-	out.sort()
-	return out
+		if i < n and not _band_out.has(i):
+			_band_out.append(i)
+	_band_out.sort()
+	return _band_out
 
 
 func setup(d: Node2D, h: Node2D, pole_list: Array[Vector2], max_len: float, straight := false) -> void:
@@ -534,37 +570,48 @@ func tick(delta: float) -> void:
 	_ensure_pole_kinds()
 	# last step's: the counts are taken again after the solve
 	var on_pole := pole_contacts > 0
-	_bend_obs.clear()
-	_bend_near.clear()
-	for pi in _poles_between(rt - BEND_BERTH, rb + BEND_BERTH):
+	var radii_ok := pole_radii.size() == poles.size()
+	if radii_ok:
+		if _max_rad_n != pole_radii.size():
+			var mr := POLE_PAD
+			for rv in pole_radii:
+				if rv > mr:
+					mr = rv
+			_max_pole_rad = mr
+			_max_rad_n = pole_radii.size()
+	else:
+		_max_pole_rad = POLE_PAD
+		_max_rad_n = -1
+	_bend_ready = false
+	_bend_rl = rl
+	_bend_rr = rr
+	_bend_rt = rt
+	_bend_rb = rb
+	_bend_lifted = lifted
+	_bend_on_pole = on_pole
+	_bend_p0 = pts[0]
+	_bend_pn = pts[N - 1]
+	var obs_berth := _max_pole_rad + 27.0
+	for pi in _poles_between(rt - obs_berth, rb + obs_berth):
 		if lifted and (over_head or pole_kinds[pi] == K_FURNITURE):
 			continue
 		if pi >= let_go.x and pi < let_go.y:
 			continue
 		var npl: Vector2 = poles[pi]
-		var nrad := pole_radii[pi] if pole_radii.size() == poles.size() else POLE_PAD
-		if npl.x > rl - BEND_BERTH and npl.x < rr + BEND_BERTH and npl.y > rt - BEND_BERTH and npl.y < rb + BEND_BERTH:
-			_bend_obs.append(npl)
-			var keep := nrad + BEND_TOUCH
-			if pole_kinds[pi] == K_POLE and (on_pole or minf(npl.distance_squared_to(pts[0]), npl.distance_squared_to(pts[N - 1])) < BEND_NEAR * BEND_NEAR):
-				keep = BEND_NEAR
-			_bend_near.append(keep * keep)
-			var berth := nrad + 27.0
-			if npl.x > rl - berth and npl.x < rr + berth and npl.y > rt - berth and npl.y < rb + berth:
-				near_poles.append(npl)
-				_obs_pos.append(npl)
-				_obs_kind.append(pole_kinds[pi])
-				_obs_rad.append(nrad)
-				_obs_custom_radius = _obs_custom_radius or not is_equal_approx(nrad, POLE_PAD)
+		var nrad := pole_radii[pi] if radii_ok else POLE_PAD
+		var berth := nrad + 27.0
+		if npl.x > rl - berth and npl.x < rr + berth and npl.y > rt - berth and npl.y < rb + berth:
+			near_poles.append(npl)
+			_obs_pos.append(npl)
+			_obs_kind.append(pole_kinds[pi])
+			_obs_rad.append(nrad)
+			_obs_custom_radius = _obs_custom_radius or not is_equal_approx(nrad, POLE_PAD)
 	for dob in dynamic_obstacles:
-		if dob.x > rl - BEND_BERTH and dob.x < rr + BEND_BERTH and dob.y > rt - BEND_BERTH and dob.y < rb + BEND_BERTH:
-			_bend_obs.append(dob)
-			_bend_near.append((POLE_PAD + BEND_TOUCH) * (POLE_PAD + BEND_TOUCH))
-			if dob.x > rl - 40.0 and dob.x < rr + 40.0 and dob.y > rt - 40.0 and dob.y < rb + 40.0:
-				near_poles.append(dob)
-				_obs_pos.append(dob)
-				_obs_kind.append(K_DYNAMIC)
-				_obs_rad.append(POLE_PAD)
+		if dob.x > rl - 40.0 and dob.x < rr + 40.0 and dob.y > rt - 40.0 and dob.y < rb + 40.0:
+			near_poles.append(dob)
+			_obs_pos.append(dob)
+			_obs_kind.append(K_DYNAMIC)
+			_obs_rad.append(POLE_PAD)
 	# and the blocks: the solver asks about each of them for every segment,
 	# every pass, so only those the rope could reach this frame
 	_near_rects.clear()
@@ -572,10 +619,38 @@ func tick(delta: float) -> void:
 	for rc in rope_rects:
 		if reach_box.intersects(rc, true):
 			_near_rects.append(rc)
+	var rect_n := _near_rects.size()
+	if rect_n > 0:
+		_rect_x0.resize(rect_n)
+		_rect_x1.resize(rect_n)
+		_rect_y0.resize(rect_n)
+		_rect_y1.resize(rect_n)
+		for ri in range(rect_n):
+			var rc: Rect2 = _near_rects[ri]
+			_rect_x0[ri] = rc.position.x
+			_rect_x1[ri] = rc.end.x
+			_rect_y0[ri] = rc.position.y
+			_rect_y1[ri] = rc.end.y
 	var obs_n := _obs_pos.size()
 	_obs_reach.resize(obs_n)
-	for k in range(obs_n):
-		_obs_reach[k] = (_obs_rad[k] if _obs_custom_radius else POLE_PAD) + 1.0
+	if obs_n > 4:
+		_obs_x0.resize(obs_n)
+		_obs_x1.resize(obs_n)
+		_obs_y0.resize(obs_n)
+		_obs_y1.resize(obs_n)
+		for k in range(obs_n):
+			var reach := (_obs_rad[k] if _obs_custom_radius else POLE_PAD) + 1.0
+			var pl: Vector2 = _obs_pos[k]
+			_obs_reach[k] = reach
+			_obs_x0[k] = pl.x - reach
+			_obs_x1[k] = pl.x + reach
+			_obs_y0[k] = pl.y - reach
+			_obs_y1[k] = pl.y + reach
+		for c in range(_CHUNK_N):
+			_c_valid[c] = 0
+	else:
+		for k in range(obs_n):
+			_obs_reach[k] = (_obs_rad[k] if _obs_custom_radius else POLE_PAD) + 1.0
 	# which obstacle each rope point ended up against: -1 for none. An int per
 	# point, allocated once, replaces a Dictionary of Dictionaries per frame.
 	if _touch.size() != N:
@@ -735,13 +810,90 @@ func _keep_in() -> void:
 		prev[i] = Vector2(x, prev[i].y)
 
 
+func _ensure_bend_obs() -> void:
+	if _bend_ready:
+		return
+	_bend_ready = true
+	_bend_obs.clear()
+	_bend_near.clear()
+	var rl_b := _bend_rl - BEND_BERTH
+	var rr_b := _bend_rr + BEND_BERTH
+	var rt_b := _bend_rt - BEND_BERTH
+	var rb_b := _bend_rb + BEND_BERTH
+	var radii_ok := pole_radii.size() == poles.size()
+	var bend_near_sq := BEND_NEAR * BEND_NEAR
+	var n := poles.size()
+	if n < POLE_BANDS_FROM:
+		for pi in range(n):
+			if _bend_lifted and (over_head or pole_kinds[pi] == K_FURNITURE):
+				continue
+			if pi >= let_go.x and pi < let_go.y:
+				continue
+			var npl: Vector2 = poles[pi]
+			if npl.x > rl_b and npl.x < rr_b and npl.y > rt_b and npl.y < rb_b:
+				var nrad := pole_radii[pi] if radii_ok else POLE_PAD
+				_bend_obs.append(npl)
+				var keep := nrad + BEND_TOUCH
+				if pole_kinds[pi] == K_POLE and (_bend_on_pole or minf(npl.distance_squared_to(_bend_p0), npl.distance_squared_to(_bend_pn)) < bend_near_sq):
+					keep = BEND_NEAR
+				_bend_near.append(keep * keep)
+	else:
+		# order does not matter for _bend (logical OR), so walk bands directly
+		# without copying or sorting
+		if _band_n != n or not is_same(_band_poles, poles):
+			_band_poles = poles
+			_band_n = n
+			_bands.clear()
+			for i in range(n):
+				var bk := int(floorf(poles[i].y / POLE_BAND))
+				var band: PackedInt32Array = _bands.get(bk, PackedInt32Array())
+				band.append(i)
+				_bands[bk] = band
+		for bk in range(int(floorf(rt_b / POLE_BAND)), int(floorf(rb_b / POLE_BAND)) + 1):
+			if not _bands.has(bk):
+				continue
+			var band: PackedInt32Array = _bands[bk]
+			for pi in band:
+				if _bend_lifted and (over_head or pole_kinds[pi] == K_FURNITURE):
+					continue
+				if pi >= let_go.x and pi < let_go.y:
+					continue
+				var npl: Vector2 = poles[pi]
+				if npl.x > rl_b and npl.x < rr_b and npl.y > rt_b and npl.y < rb_b:
+					var nrad := pole_radii[pi] if radii_ok else POLE_PAD
+					_bend_obs.append(npl)
+					var keep := nrad + BEND_TOUCH
+					if pole_kinds[pi] == K_POLE and (_bend_on_pole or minf(npl.distance_squared_to(_bend_p0), npl.distance_squared_to(_bend_pn)) < bend_near_sq):
+						keep = BEND_NEAR
+					_bend_near.append(keep * keep)
+		for pi in roaming:
+			if pi >= n:
+				continue
+			if _bend_lifted and (over_head or pole_kinds[pi] == K_FURNITURE):
+				continue
+			if pi >= let_go.x and pi < let_go.y:
+				continue
+			var npl: Vector2 = poles[pi]
+			if npl.x > rl_b and npl.x < rr_b and npl.y > rt_b and npl.y < rb_b:
+				var nrad := pole_radii[pi] if radii_ok else POLE_PAD
+				_bend_obs.append(npl)
+				var keep := nrad + BEND_TOUCH
+				if pole_kinds[pi] == K_POLE and (_bend_on_pole or minf(npl.distance_squared_to(_bend_p0), npl.distance_squared_to(_bend_pn)) < bend_near_sq):
+					keep = BEND_NEAR
+				_bend_near.append(keep * keep)
+	for dob in dynamic_obstacles:
+		if dob.x > rl_b and dob.x < rr_b and dob.y > rt_b and dob.y < rb_b:
+			_bend_obs.append(dob)
+			_bend_near.append((POLE_PAD + BEND_TOUCH) * (POLE_PAD + BEND_TOUCH))
+
+
 # One pass of the bending constraint (see BEND_MIN), before the solve: it only
 # opens joints folded tighter than BEND_MIN allows, so a taut rope (every
 # joint near straight) is untouched.
 func _bend(seg: float) -> void:
 	var bend_min := seg * BEND_MIN
 	var bend_min_sq := bend_min * bend_min
-	var nob := _bend_obs.size()
+	var nob := _bend_obs.size() if _bend_ready else -1
 	for i in range(N - 2):
 		var a: Vector2 = pts[i]
 		var c: Vector2 = pts[i + 2]
@@ -749,6 +901,9 @@ func _bend(seg: float) -> void:
 		var dist_sq := d.length_squared()
 		if dist_sq >= bend_min_sq or dist_sq < 0.000001:
 			continue
+		if nob < 0:
+			_ensure_bend_obs()
+			nob = _bend_obs.size()
 		# a joint near an obstacle keeps the unbent solver's shape; the two
 		# points the correction moves count as well as the joint, or a long
 		# segment reaches from a joint out of range into a coil round a pole
@@ -773,40 +928,174 @@ func _bend(seg: float) -> void:
 
 func _collide_circles(obs_n: int) -> void:
 	# This is the solver's innermost loop: where posts stand in rows (the
-	# Ronda's rails, Tarragona's balcony) forty of them are asked about for
-	# every segment, every pass, and nearly all are nowhere near it. So the
-	# segment's bounds are worked out once, and again only when it is pushed.
-	for i in range(N - 1):
-		var sa: Vector2 = pts[i]
-		var sb: Vector2 = pts[i + 1]
-		var lo := sa.min(sb)
-		var hi := sa.max(sb)
-		for oi in range(obs_n):
-			var pl: Vector2 = _obs_pos[oi]
-			var reach := _obs_reach[oi]
-			if pl.x + reach < lo.x or pl.x - reach > hi.x or pl.y + reach < lo.y or pl.y - reach > hi.y:
-				continue
-			var radius := _obs_rad[oi] if _obs_custom_radius else POLE_PAD
-			# _closest_on_segment, inlined
-			var cp := sa
-			var ab := sb - sa
-			var l2 := ab.length_squared()
-			if l2 >= 0.0001:
-				cp = sa + ab * clampf((pl - sa).dot(ab) / l2, 0.0, 1.0)
-			var dp := cp - pl
-			var l := dp.length()
-			if l < radius and l > 0.001:
-				var push := dp / l * (radius - l)
-				if i > 0:
-					sa += push
-					pts[i] = sa
-					_touch[i] = oi
-				if i + 1 < N - 1:
-					sb += push
-					pts[i + 1] = sb
-					_touch[i + 1] = oi
-				lo = sa.min(sb)
-				hi = sa.max(sb)
+	# Ronda's rails, Tarragona's balcony, Vic's arcades) forty of them are
+	# asked about for every segment, every pass, and nearly all are nowhere
+	# near it. With more than a few obstacles, split the rope into 4 chunks of
+	# 6 segments and cache each chunk's overlapping obstacles in a margin box
+	# across solver iterations; if any point leaves that box, rebuild it, and
+	# if a push exits the box mid-chunk, finish the remaining obstacles in
+	# exact order so floating-point results stay identical.
+	if obs_n <= 4:
+		for i in range(N - 1):
+			var sa: Vector2 = pts[i]
+			var sb: Vector2 = pts[i + 1]
+			var lo := sa.min(sb)
+			var hi := sa.max(sb)
+			for oi in range(obs_n):
+				var pl: Vector2 = _obs_pos[oi]
+				var reach := _obs_reach[oi]
+				if pl.x + reach < lo.x or pl.x - reach > hi.x or pl.y + reach < lo.y or pl.y - reach > hi.y:
+					continue
+				var radius := _obs_rad[oi] if _obs_custom_radius else POLE_PAD
+				var cp := sa
+				var ab := sb - sa
+				var l2 := ab.length_squared()
+				if l2 >= 0.0001:
+					cp = sa + ab * clampf((pl - sa).dot(ab) / l2, 0.0, 1.0)
+				var dp := cp - pl
+				var l := dp.length()
+				if l < radius and l > 0.001:
+					var push := dp / l * (radius - l)
+					if i > 0:
+						sa += push
+						pts[i] = sa
+						_touch[i] = oi
+					if i + 1 < N - 1:
+						sb += push
+						pts[i + 1] = sb
+						_touch[i + 1] = oi
+					lo = sa.min(sb)
+					hi = sa.max(sb)
+		return
+	for c in range(_CHUNK_N):
+		var c0 := c * _CHUNK_SZ
+		var c1 := mini(c0 + _CHUNK_SZ, N - 1)
+		var mx0 := _c_mx0[c]
+		var mx1 := _c_mx1[c]
+		var my0 := _c_my0[c]
+		var my1 := _c_my1[c]
+		var ok := _c_valid[c] == 1
+		if ok:
+			for j in range(c0, c1 + 1):
+				var pj: Vector2 = pts[j]
+				if pj.x < mx0 or pj.x > mx1 or pj.y < my0 or pj.y > my1:
+					ok = false
+					break
+		var cobs: PackedInt32Array = _c_obs[c]
+		var cn := _c_cnt[c]
+		if not ok:
+			var clo: Vector2 = pts[c0]
+			var chi: Vector2 = clo
+			for j in range(c0 + 1, c1 + 1):
+				var pj: Vector2 = pts[j]
+				clo = clo.min(pj)
+				chi = chi.max(pj)
+			mx0 = clo.x - _CHUNK_MARGIN
+			mx1 = chi.x + _CHUNK_MARGIN
+			my0 = clo.y - _CHUNK_MARGIN
+			my1 = chi.y + _CHUNK_MARGIN
+			_c_mx0[c] = mx0
+			_c_mx1[c] = mx1
+			_c_my0[c] = my0
+			_c_my1[c] = my1
+			if cobs.size() < obs_n:
+				cobs.resize(obs_n)
+				_c_obs[c] = cobs
+			cn = 0
+			for oi in range(obs_n):
+				if _obs_x1[oi] < mx0 or _obs_x0[oi] > mx1 or _obs_y1[oi] < my0 or _obs_y0[oi] > my1:
+					continue
+				cobs[cn] = oi
+				cn += 1
+			_c_cnt[c] = cn
+			_c_valid[c] = 1
+		if cn == 0:
+			continue
+		var escaped := false
+		for i in range(c0, c1):
+			var sa: Vector2 = pts[i]
+			var sb: Vector2 = pts[i + 1]
+			var lo := sa.min(sb)
+			var hi := sa.max(sb)
+			if escaped:
+				for oi in range(obs_n):
+					if _obs_x1[oi] < lo.x or _obs_x0[oi] > hi.x or _obs_y1[oi] < lo.y or _obs_y0[oi] > hi.y:
+						continue
+					var pl: Vector2 = _obs_pos[oi]
+					var radius := _obs_rad[oi] if _obs_custom_radius else POLE_PAD
+					var cp := sa
+					var ab := sb - sa
+					var l2 := ab.length_squared()
+					if l2 >= 0.0001:
+						cp = sa + ab * clampf((pl - sa).dot(ab) / l2, 0.0, 1.0)
+					var dp := cp - pl
+					var l := dp.length()
+					if l < radius and l > 0.001:
+						var push := dp / l * (radius - l)
+						if i > 0:
+							sa += push
+							pts[i] = sa
+							_touch[i] = oi
+						if i + 1 < N - 1:
+							sb += push
+							pts[i + 1] = sb
+							_touch[i + 1] = oi
+						lo = sa.min(sb)
+						hi = sa.max(sb)
+			else:
+				for ci in range(cn):
+					var oi := cobs[ci]
+					if _obs_x1[oi] < lo.x or _obs_x0[oi] > hi.x or _obs_y1[oi] < lo.y or _obs_y0[oi] > hi.y:
+						continue
+					var pl: Vector2 = _obs_pos[oi]
+					var radius := _obs_rad[oi] if _obs_custom_radius else POLE_PAD
+					var cp := sa
+					var ab := sb - sa
+					var l2 := ab.length_squared()
+					if l2 >= 0.0001:
+						cp = sa + ab * clampf((pl - sa).dot(ab) / l2, 0.0, 1.0)
+					var dp := cp - pl
+					var l := dp.length()
+					if l < radius and l > 0.001:
+						var push := dp / l * (radius - l)
+						if i > 0:
+							sa += push
+							pts[i] = sa
+							_touch[i] = oi
+						if i + 1 < N - 1:
+							sb += push
+							pts[i + 1] = sb
+							_touch[i + 1] = oi
+						lo = sa.min(sb)
+						hi = sa.max(sb)
+						if lo.x < mx0 or hi.x > mx1 or lo.y < my0 or hi.y > my1:
+							escaped = true
+							_c_valid[c] = 0
+							for oi2 in range(oi + 1, obs_n):
+								if _obs_x1[oi2] < lo.x or _obs_x0[oi2] > hi.x or _obs_y1[oi2] < lo.y or _obs_y0[oi2] > hi.y:
+									continue
+								var pl2: Vector2 = _obs_pos[oi2]
+								var r2 := _obs_rad[oi2] if _obs_custom_radius else POLE_PAD
+								var cp2 := sa
+								var ab2 := sb - sa
+								var l2b := ab2.length_squared()
+								if l2b >= 0.0001:
+									cp2 = sa + ab2 * clampf((pl2 - sa).dot(ab2) / l2b, 0.0, 1.0)
+								var dp2 := cp2 - pl2
+								var lb := dp2.length()
+								if lb < r2 and lb > 0.001:
+									var push2 := dp2 / lb * (r2 - lb)
+									if i > 0:
+										sa += push2
+										pts[i] = sa
+										_touch[i] = oi2
+									if i + 1 < N - 1:
+										sb += push2
+										pts[i + 1] = sb
+										_touch[i + 1] = oi2
+									lo = sa.min(sb)
+									hi = sa.max(sb)
+							break
 
 
 # Move a free rope point onto the exit side of a rect. Endpoints stay pinned.
@@ -883,16 +1172,41 @@ func _expel_rects(kill_velocity: bool) -> bool:
 	var n := _near_rects.size()
 	if n == 0:
 		return false
+	# reject rects outside the rope's current AABB once per pass: on walks
+	# with cliff walls (Ronda) a dozen near rects sit outside the rope itself
+	var rlo: Vector2 = pts[0]
+	var rhi: Vector2 = rlo
+	for j in range(1, N):
+		var pj: Vector2 = pts[j]
+		rlo = rlo.min(pj)
+		rhi = rhi.max(pj)
+	if _hit_rects.size() < n:
+		_hit_rects.resize(n)
+	var hn := 0
+	for ri in range(n):
+		if _rect_x0[ri] > rhi.x or _rect_x1[ri] < rlo.x or _rect_y0[ri] > rhi.y or _rect_y1[ri] < rlo.y:
+			continue
+		_hit_rects[hn] = ri
+		hn += 1
+	if hn == 0:
+		return false
 	var moved := false
 	for i in range(N - 1):
 		var a: Vector2 = pts[i]
 		var b: Vector2 = pts[i + 1]
-		for ri in range(n):
+		var lo := a.min(b)
+		var hi := a.max(b)
+		var use_full := moved
+		var k := 0
+		var cnt := n if use_full else hn
+		while k < cnt:
+			var ri := k if use_full else _hit_rects[k]
+			k += 1
+			# _segment_hits_rect tests the exact rect (not grown by RECT_CLEAR),
+			# so segments resting at RECT_CLEAR outside a wall reject immediately
+			if _rect_x0[ri] > hi.x or _rect_x1[ri] < lo.x or _rect_y0[ri] > hi.y or _rect_y1[ri] < lo.y:
+				continue
 			var rect: Rect2 = _near_rects[ri]
-			if rect.position.x > maxf(a.x, b.x) + RECT_CLEAR or rect.end.x < minf(a.x, b.x) - RECT_CLEAR:
-				continue
-			if rect.position.y > maxf(a.y, b.y) + RECT_CLEAR or rect.end.y < minf(a.y, b.y) - RECT_CLEAR:
-				continue
 			if not _segment_hits_rect(a, b, rect):
 				continue
 			var ab := b - a
@@ -926,6 +1240,12 @@ func _expel_rects(kill_velocity: bool) -> bool:
 					moved = true
 				a = pts[i]
 				b = pts[i + 1]
+			lo = a.min(b)
+			hi = a.max(b)
+			if moved and not use_full:
+				use_full = true
+				k = ri + 1
+				cnt = n
 	return moved
 
 

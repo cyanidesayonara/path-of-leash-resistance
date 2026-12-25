@@ -623,6 +623,7 @@ func _run() -> void:
 	# last: it plays a whole fling, and the window fixtures above want an owner
 	# who has never been flung
 	_a_flung_human_flies_free(m)
+	_a_fling_does_not_throw_the_dog(m)
 	m.queue_free()
 	await process_frame
 	print("\n%d checks, %d failures" % [checks, failures.size()])
@@ -1850,3 +1851,47 @@ func _a_flung_human_flies_free(m: Node2D) -> void:
 	h.state = h.HState.WALK
 	h.velocity = Vector2.ZERO
 	m.dog.input_dir = Vector2.ZERO
+
+
+# A fling never throws the dog: when your human flies off a post with a large
+# overrun on the leash, the hard cap used to haul her by the whole overrun in
+# one frame, throwing her past the post so the next frame hauled her back
+# harder. Capping each frame's hard-cap step to one rope segment keeps her
+# trailing in one clean line.
+func _a_fling_does_not_throw_the_dog(m: Node2D) -> void:
+	var h: CharacterBody2D = m.human
+	var d: CharacterBody2D = m.dog
+	var l: Node2D = m.leash
+	var was_len: float = m.leash_len
+	var pole: Vector2 = h.global_position + Vector2(200.0, 0.0)
+	_taut_orbit(m, pole, 2.0)
+	for i in range(15):
+		h.tick(DT)
+		_pull(m)
+	h.release_whirl()
+	# simulate a big overrun around the post (e.g. human flung past a long wall)
+	m.leash_len = 220.0
+	l.rest_len = 220.0
+	d.global_position = pole + Vector2(-40.0, -30.0)
+	h.global_position = pole + Vector2(260.0, 120.0)
+	var max_step := 0.0
+	var prev_dp: Vector2 = d.global_position
+	for i in range(30):
+		h.tick(DT)
+		m._apply_leash(DT)
+		var step := d.global_position.distance_to(prev_dp)
+		max_step = maxf(max_step, step)
+		prev_dp = d.global_position
+	var seg_cap := float(m.leash_len) / float(l.N - 1)
+	_check(max_step <= seg_cap + 12.0,
+		"a fling with a large overrun never throws the dog in one frame (max step %.1f px)" % max_step)
+	m.leash_len = was_len
+	l.rest_len = was_len
+	m.whirl_rearm_t = 0.0
+	m.fling_free_t = 0.0
+	l.free_slip_t = 0.0
+	h.state = h.HState.WALK
+	h.velocity = Vector2.ZERO
+	d.velocity = Vector2.ZERO
+	d.input_dir = Vector2.ZERO
+
