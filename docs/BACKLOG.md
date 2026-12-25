@@ -433,10 +433,9 @@ standard as the rest of the game.
 
 ## Next: finish and ship
 
-1. **The Store's two chase pictures show no chaser** (`tools/store_images.py`,
-   La Neteja's and Gràcia's): both are taken during the head start. Take them
-   once the sweeper and the devils are in the picture, before the next
-   submission.
+1. **The Store's two chase pictures show no chaser:** Done 2026-12-25
+   (`store/screenshots.txt` points the camera between the pair and the
+   chaser). They go up with the next submission.
 2. **v1.88 (2026-12-24):** Tagged on `3b08a9e5`; the full run passed first
    time. On itch (both channels), and on the Store by 2026-12-25, a few hours
    after it was submitted. The CrazyGames zip is on the

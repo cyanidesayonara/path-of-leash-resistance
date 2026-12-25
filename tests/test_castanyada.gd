@@ -78,6 +78,21 @@ func _run() -> void:
 	var lights: Array[Vector3] = m.night_lights()
 	_check(lights.size() == street_l.size() + m.walk_mod.YARD_LAMPS.size() * 2,
 		"the street's %d lamps and the yard's wall lamps (%d in all)" % [street_l.size(), lights.size()])
+	# whoever queues for chestnuts has their hands free: they were all handed a
+	# selfie stick
+	m.cam.position.y = pc.y
+	m._tick_castanyada_queue()
+	var queue: Array = m.get_children().filter(func(c: Node) -> bool: return c.get_script() == load("res://entities/tourist.gd") and c.get("mode") == "wait")
+	_check(queue.size() == LevelBuild.CAST_QUEUE.size(), "the queue for chestnuts is out (%d)" % queue.size())
+	for who: Node2D in queue:
+		var reach := {}
+		for lk: String in [String(who.look), "stick"]:
+			who.look = lk
+			var b: RefCounted = load("res://systems/shape_batch.gd").new()
+			who._draw_holding(b, Vector2.ZERO, Vector2.DOWN, {"shirt": Color.RED, "coat": false}, Color.WHITE, false)
+			for p: Vector2 in b._points:
+				reach[lk] = maxf(reach.get(lk, 0.0), p.y)
+		_check(reach.size() == 2 and float(reach.values()[0]) < 12.0 and float(reach["stick"]) > 17.0, "nobody in it holds a stick out (%s)" % [reach])
 	m.queue_free()
 	await process_frame
 	print("\n%d checks, %d failures" % [checks, failures.size()])

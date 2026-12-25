@@ -301,32 +301,67 @@ func shaded(points: PackedVector2Array, colors: PackedColorArray) -> void:
 
 # Rows of points, `n` to a row, with a colour at each: the sheet between them,
 # blended by the GPU. A rounded form (entities/form.gd) is one.
+# This is most of what an animal costs to draw, so each corner is read once.
 func grid(pts: PackedVector2Array, n: int, cols: PackedColorArray) -> void:
-	var order := _grid_order(pts.size() / n, n)
+	var rows := pts.size() / n
 	var at := _points.size()
-	_points.resize(at + order.size())
-	_colors.resize(at + order.size())
-	for v: int in order:
-		_points[at] = pts[v]
-		_colors[at] = cols[v]
-		at += 1
-
-
-# which points make a grid's triangles, worked out once for each size
-static var _grids := {}
-
-
-static func _grid_order(rows: int, n: int) -> PackedInt32Array:
-	var k := rows * 256 + n
-	if _grids.has(k):
-		return _grids[k]
-	var out := PackedInt32Array()
+	var more := maxi(rows - 1, 0) * (n - 1) * 6
+	_points.resize(at + more)
+	_colors.resize(at + more)
+	var k := 0
 	for r in range(rows - 1):
+		var a := pts[k]
+		var c := pts[k + n]
+		var ca := cols[k]
+		var cc := cols[k + n]
 		for i in range(n - 1):
-			var a := r * n + i
-			out.append_array(PackedInt32Array([a, a + 1, a + n + 1, a, a + n + 1, a + n]))
-	_grids[k] = out
-	return out
+			k += 1
+			var b := pts[k]
+			var d := pts[k + n]
+			var cb := cols[k]
+			var cd := cols[k + n]
+			_points[at] = a
+			_points[at + 1] = b
+			_points[at + 2] = d
+			_points[at + 3] = a
+			_points[at + 4] = d
+			_points[at + 5] = c
+			_colors[at] = ca
+			_colors[at + 1] = cb
+			_colors[at + 2] = cd
+			_colors[at + 3] = ca
+			_colors[at + 4] = cd
+			_colors[at + 5] = cc
+			a = b
+			c = d
+			ca = cb
+			cc = cd
+			at += 6
+		k += 1
+
+
+# the same sheet, two points to a row, in one colour: an outline
+func ribbon(pts: PackedVector2Array, color: Color) -> void:
+	var rows := pts.size() / 2
+	if rows < 2:
+		return
+	var at := _points.size()
+	_points.resize(at + (rows - 1) * 6)
+	var a := pts[0]
+	var b := pts[1]
+	for r in range(1, rows):
+		var c := pts[r * 2]
+		var d := pts[r * 2 + 1]
+		_points[at] = a
+		_points[at + 1] = b
+		_points[at + 2] = d
+		_points[at + 3] = a
+		_points[at + 4] = d
+		_points[at + 5] = c
+		a = c
+		b = d
+		at += 6
+	_add_colors(color, (rows - 1) * 6)
 
 
 # A rigid part of a figure (a head and its hat, a body in its shirt), drawn
@@ -336,22 +371,25 @@ static func _grid_order(rows: int, n: int) -> PackedInt32Array:
 # which way it faces; `build(batch, facing)` draws it round the origin. It is
 # turned the last few degrees from the nearest of TURNS drawings, so it moves
 # smoothly while the light stays put. The oldest goes when RIGID_MAX are kept.
+# A part a few pixels wide, in many poses, can do with fewer `turns`.
 const TURNS := 32
 const RIGID_MAX := 400
+static var _miss := 0
 static var _rigid := {}
 # legs and other small parts, which come in many poses, kept apart so they do
 # not push the heads out
 static var _rigid_small := {}
 
 
-func rigid(key: int, at: Vector2, facing: Vector2, build: Callable, small := false) -> void:
+func rigid(key: int, at: Vector2, facing: Vector2, build: Callable, small := false, turns := TURNS) -> void:
 	var angle := facing.angle()
-	var turn := posmod(roundi(angle / TAU * TURNS), TURNS)
-	var near := TAU * float(turn) / float(TURNS)
+	var turn := posmod(roundi(angle / TAU * turns), turns)
+	var near := TAU * float(turn) / float(turns)
 	var k := key * TURNS + turn
 	var pool := _rigid_small if small else _rigid
 	var kept: Variant = pool.get(k)
 	if kept == null:
+		_miss += 1
 		var b := ShapeBatch.new()
 		b.lod = true
 		build.call(b, Vector2.from_angle(near))
