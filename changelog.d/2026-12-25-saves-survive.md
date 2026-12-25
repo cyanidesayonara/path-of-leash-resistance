@@ -6,4 +6,4 @@
   player, and the next save made that permanent.
 - One value of the wrong kind in a save costs itself. It used to stop the load
   there, so everything after it was lost with it.
-- Test: `tests/test_save_whole.gd`, a save cut short in fourteen places.
+- Test: `tests/test_save_whole.gd`.

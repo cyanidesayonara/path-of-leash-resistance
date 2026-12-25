@@ -607,6 +607,16 @@ static func walk_kept(module: String) -> Dictionary:
 	return _walk_kept.get_or_add(module, {})
 
 
+# Put one away, the oldest going when `most` are kept: she has walked furthest
+# from it. Emptying the whole drawer drew every row in sight again in one frame.
+static func keep(drawer: Dictionary, key: Variant, rec: ShapeBatch, most: int) -> void:
+	if drawer.size() >= most:
+		for oldest: Variant in drawer:
+			drawer.erase(oldest)
+			break
+	drawer[key] = rec
+
+
 static func walk_begins(id: String) -> void:
 	if id == _walk:
 		return

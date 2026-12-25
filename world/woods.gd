@@ -397,12 +397,10 @@ static func kept_row(b: ShapeBatch, name: String, line: float, side: float, y: f
 	var kept := ShapeBatch.walk_kept("woods")
 	var rec: ShapeBatch = kept.get(key)
 	if rec == null:
-		if kept.size() > 220:
-			kept.clear()
 		rec = ShapeBatch.new()
 		rec.lod = true
 		_row(rec, name, line, side, y, step, depth, salt)
-		kept[key] = rec
+		ShapeBatch.keep(kept, key, rec, 220)
 	rec.append_to(b)
 
 

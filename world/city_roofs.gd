@@ -74,14 +74,12 @@ static func kept_module(b: ShapeBatch, inner_x: float, side: float, far: float, 
 	var kept := ShapeBatch.walk_kept("roofs")
 	var rec: ShapeBatch = kept.get(key)
 	if rec == null:
-		if kept.size() > 120:
-			kept.clear()
 		rec = ShapeBatch.new()
 		rec.lod = true
 		_tone = tone
 		module(rec, inner_x, side, far, y0, y1, salt)
 		_tone = ""
-		kept[key] = rec
+		ShapeBatch.keep(kept, key, rec, 120)
 	rec.append_to(b)
 
 

@@ -125,12 +125,10 @@ static func _far_bank(b: ShapeBatch, top: float, bot: float, y0: float, y1: floa
 		var kept := ShapeBatch.walk_kept("besos far")
 		var rec: ShapeBatch = kept.get(key)
 		if rec == null:
-			if kept.size() > 40:
-				kept.clear()
 			rec = ShapeBatch.new()
 			rec.lod = true
 			_far_module(rec, sy, m0, m1, int(absf(sy) / FAR_STEP))
-			kept[key] = rec
+			ShapeBatch.keep(kept, key, rec, 40)
 		rec.append_to(b)
 		sy += FAR_STEP
 

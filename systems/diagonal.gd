@@ -871,12 +871,10 @@ static func _blocks(b: ShapeBatch, lo: float, hi: float) -> void:
 		var key := [a, Shade.light, b.lod]
 		var rec: ShapeBatch = _row_cache.get(key)
 		if rec == null:
-			if _row_cache.size() > 64:
-				_row_cache.clear()
 			rec = ShapeBatch.new()
 			rec.lod = b.lod
 			_row(rec, a, u, v, d, reach)
-			_row_cache[key] = rec
+			ShapeBatch.keep(_row_cache, key, rec, 64)
 		rec.append_to(b)
 
 
