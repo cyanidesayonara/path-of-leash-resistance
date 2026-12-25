@@ -148,6 +148,10 @@ limit like every player-facing change.
    - **Bug hunting by bot:** done on 25 December: random buttons through the
      menus and the walks, saves cut short halfway and memory from walk to
      walk. Not tried: the same on a real phone.
+   - **Single long frames:** done on 25 December: the start of a chase, the
+     bosses' films, the results, the opening film's first frame and its cut
+     to the title, the Ronda's pines and El Encants' canopy. Left, all under
+     50 ms natively: the first frame of the way home and of the results.
    - **The new covers up on CrazyGames, itch and the Store:** the icon is
      the simple Millie (Santtu's choice, 2026-12-22: no tufts, no grey head); `tools/make_crazygames_covers.gd` and
      `make_store_art.gd` write the art, and a person has to upload it.
