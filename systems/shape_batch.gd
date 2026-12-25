@@ -596,6 +596,23 @@ var _plays := 0
 # is dropped (the weather turns, a chase starts): the last few are held here.
 const HELD := 24
 static var _held: Array = []
+# What a walk keeps of its own places (a row of a wood, a block of roofs), each
+# module's in a drawer by its name: no other walk can use them, and El Parc's
+# trees alone are 50 MB, so they go when a different walk begins.
+static var _walk := ""
+static var _walk_kept := {}
+
+
+static func walk_kept(module: String) -> Dictionary:
+	return _walk_kept.get_or_add(module, {})
+
+
+static func walk_begins(id: String) -> void:
+	if id == _walk:
+		return
+	_walk = id
+	_walk_kept.clear()
+	_held.clear()
 
 
 # Keep a finished recording's long runs on the GPU.

@@ -62,26 +62,26 @@ static func module(b: ShapeBatch, inner_x: float, side: float, far: float, y0: f
 			_row(b, x_at.call(s + 46.0), x_at.call(far), y0, y1, salt * 31 + 23)
 
 
-# The same, kept: built once per place and lamplight, whoever asks.
-static var _kept := {}
 # the place's own: "" the city, "white" a whitewashed fishing town
 static var _tone := ""
 const LIME: Array[Color] = [Color(0.96, 0.95, 0.91), Color(0.92, 0.91, 0.88), Color(0.97, 0.94, 0.86)]
 const LIME_FLOOR: Array[Color] = [Color(0.80, 0.56, 0.42), Color(0.90, 0.86, 0.78), Color(0.86, 0.68, 0.54), Color(0.93, 0.91, 0.86)]
 
 
+# The same, kept: built once per place and lamplight, whoever asks.
 static func kept_module(b: ShapeBatch, inner_x: float, side: float, far: float, y0: float, y1: float, salt: int, tone := "") -> void:
 	var key := [inner_x, far * side, y0, y1, salt, snappedf(_glow(), 0.1), tone]
-	var rec: ShapeBatch = _kept.get(key)
+	var kept := ShapeBatch.walk_kept("roofs")
+	var rec: ShapeBatch = kept.get(key)
 	if rec == null:
-		if _kept.size() > 120:
-			_kept.clear()
+		if kept.size() > 120:
+			kept.clear()
 		rec = ShapeBatch.new()
 		rec.lod = true
 		_tone = tone
 		module(rec, inner_x, side, far, y0, y1, salt)
 		_tone = ""
-		_kept[key] = rec
+		kept[key] = rec
 	rec.append_to(b)
 
 

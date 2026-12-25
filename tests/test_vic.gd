@@ -136,13 +136,14 @@ func _run() -> void:
 
 	# A ground band over the market's south end that stops short of its north
 	# end still lays every stall in it (the overlap test once ran backwards)
-	Vic._recs.clear()
+	var laid: Dictionary = load("res://systems/shape_batch.gd").walk_kept("vic")
+	laid.clear()
 	Vic._recs_key = []
 	Vic.draw_cross_section(m, load("res://systems/shape_batch.gd").new(), 0.0, 0.0, 0.0, -1460.0, -900.0)
 	for i in range(Vic.STALLS.size()):
 		var sy: float = Vic.STALLS[i].y
 		if sy > -1460.0 and sy < -900.0:
-			_check(Vic._recs.has(["stall", i]), "stall %d at y %d is laid in a band short of the market's north end" % [i, sy])
+			_check(laid.has(["stall", i]), "stall %d at y %d is laid in a band short of the market's north end" % [i, sy])
 
 	# Solids match drawn
 	var drawn_solids: Array[Rect2] = Vic.solids(m)

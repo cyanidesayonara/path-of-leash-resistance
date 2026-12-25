@@ -1521,6 +1521,7 @@ func _ready() -> void:
 		if a.begins_with("--seed="):
 			run_seed = int(a.substr(7))
 			seed(run_seed)
+	ShapeBatch.walk_begins(Game.level_id)
 	Game.apply_walk_sky(Game.level_id)
 	Shade.set_night(Game.night)
 	bosc_high_stream = RunEvents.chosen(run_seed, lvl, "high_stream", Game.weather, 20)

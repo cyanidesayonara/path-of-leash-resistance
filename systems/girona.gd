@@ -176,7 +176,6 @@ const FAR_L := -320.0
 const FAR_R := 1600.0
 
 static var _nodes: Array = []
-static var _recs := {}
 static var _recs_key: Array = []
 
 
@@ -542,17 +541,18 @@ static func _sfx(m: Node2D, sfx_name: String, pitch: float = 1.0) -> void:
 static func _rec_valid() -> void:
 	var key := [Game.weather, Game.hour, snappedf(Game.lamp_glow(), 0.05), Shade.throw]
 	if key != _recs_key:
-		_recs.clear()
+		ShapeBatch.walk_kept("girona").clear()
 		_recs_key = key
 
 
 static func _cached(wc: ShapeBatch, key: Array, fn: Callable) -> void:
-	var rec: ShapeBatch = _recs.get(key)
+	var kept := ShapeBatch.walk_kept("girona")
+	var rec: ShapeBatch = kept.get(key)
 	if rec == null:
 		rec = ShapeBatch.new()
 		rec.lod = true
 		fn.call(rec)
-		_recs[key] = rec
+		kept[key] = rec
 	rec.append_to(wc)
 
 
