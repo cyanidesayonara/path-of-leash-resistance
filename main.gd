@@ -8983,12 +8983,17 @@ func _leash_tug(delta: float) -> void:
 		# a few percent of every frame's overrun still towed them out of it
 		if flying or (human.tut_holding() and not tut_loose()):
 			w_d = 1.0
+		# never haul either end more than one rope segment in a single frame:
+		# hauling the whole overrun at once during a fling threw the dog past
+		# the post and folded the rope back on itself, bouncing her back and
+		# forth by hundreds of pixels on Tarragona, Sant Pau and the Ronda
+		var step := minf(over, leash_len / float(leash.N - 1))
 		var yank_speed := maxf(human.velocity.dot(-h_dir), 0.0)
-		dog.move_and_collide(d_dir * over * w_d)
+		dog.move_and_collide(d_dir * step * w_d)
 		if dog.planted:
-			_skid(d_dir, over * w_d)
+			_skid(d_dir, step * w_d)
 		if not whirling and not flying:
-			human.move_and_collide(h_dir * over * (1.0 - w_d))
+			human.move_and_collide(h_dir * step * (1.0 - w_d))
 			var rel := human.velocity.dot(-h_dir)
 			if rel > 0.0:
 				human.velocity += h_dir * rel * 0.9
