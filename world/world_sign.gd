@@ -526,7 +526,7 @@ static func draw(c: Object, sign: Dictionary, t: float, light: Vector2) -> void:
 			pc.r = float(pc.r) * maxf(0.01, grow)
 			pc.len = float(pc.len) * grow
 	# what a hard-to-read material lies on (BACKINGS)
-	_backing(c, sign, h)
+	_under(c, sign, "backing_drawn", _backing.bind(sign, h))
 	match String(sign.mat):
 		"leaves":
 			_leaves(c, sign, h)
@@ -676,20 +676,52 @@ static func _leaves(c: Object, sign: Dictionary, h: float) -> void:
 		Color(0.72, 0.56, 0.20), Color(0.55, 0.40, 0.18)]
 	# a leaf: an almond with a dark edge, its midrib and its stalk, so a word of
 	# them reads on pale sand as leaves, not as slivers
+	var b: ShapeBatch = c if c is ShapeBatch else ShapeBatch.new(c as CanvasItem)
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		c.draw_colored_polygon(_leaf(pc.p + Vector2(1.6, 2.0), float(pc.rot), r * 1.05), Color(0, 0, 0, 0.16))
+		var r := _size(pc.r)
+		_put(b, hash(["leaf shade", r]), (pc.p as Vector2) + Vector2(1.6, 2.0), pc.rot, _build_leaf_shade.bind(r))
 	for pc: Dictionary in sign.pieces:
 		var col := _pick(cols, float(pc["var"]))
-		var r: float = pc.r
-		var p: Vector2 = pc.p
-		var rot: float = pc.rot
-		var ax := Vector2.from_angle(rot)
-		c.draw_colored_polygon(_leaf(p, rot, r * 1.08), col.darkened(0.42))
-		c.draw_colored_polygon(_leaf(p, rot, r), col)
-		c.draw_colored_polygon(_leaf(p + ax.orthogonal() * r * 0.12, rot, r * 0.62), col.lightened(0.10))
-		c.draw_line(p - ax * r * 0.95, p + ax * r * 0.95, col.darkened(0.40), maxf(1.0, r * 0.12))
-		c.draw_line(p - ax * r * 0.95, p - ax * r * 1.35 + ax.orthogonal() * r * 0.18, col.darkened(0.45), maxf(1.0, r * 0.12))
+		var r := _size(pc.r)
+		_put(b, hash(["leaf", r, col]), pc.p, pc.rot, _build_leaf.bind(r, col))
+	if b != c:
+		b.flush()
+
+
+# What lies still under a name's pieces, recorded with the sign the first time.
+static func _under(c: Object, sign: Dictionary, what: String, lay: Callable) -> void:
+	if not c is ShapeBatch:
+		lay.call(c)
+		return
+	if not sign.has(what):
+		var rec := ShapeBatch.new()
+		rec.lod = (c as ShapeBatch).lod
+		lay.call(rec)
+		sign[what] = rec
+	(sign[what] as ShapeBatch).append_to(c)
+
+
+# A piece drawn once for each size and colour and put down at its own turn: a
+# name is a couple of hundred of them, laid thirty times a second while they
+# fall into place or somebody walks through them.
+static func _put(b: ShapeBatch, key: int, p: Vector2, rot: float, build: Callable) -> void:
+	b.rigid(key, p, Vector2.from_angle(rot), build, true, 1)
+
+
+static func _size(r: float) -> float:
+	return maxf(0.05, snappedf(r, 0.25))
+
+
+static func _build_leaf_shade(b: ShapeBatch, _f: Vector2, r: float) -> void:
+	b.polygon(_leaf(Vector2.ZERO, 0.0, r * 1.05), Color(0, 0, 0, 0.16))
+
+
+static func _build_leaf(b: ShapeBatch, _f: Vector2, r: float, col: Color) -> void:
+	b.polygon(_leaf(Vector2.ZERO, 0.0, r * 1.08), col.darkened(0.42))
+	b.polygon(_leaf(Vector2.ZERO, 0.0, r), col)
+	b.polygon(_leaf(Vector2.RIGHT.orthogonal() * r * 0.12, 0.0, r * 0.62), col.lightened(0.10))
+	b.line(Vector2(-r * 0.95, 0.0), Vector2(r * 0.95, 0.0), col.darkened(0.40), maxf(1.0, r * 0.12))
+	b.line(Vector2(-r * 0.95, 0.0), Vector2(-r * 1.35, 0.0) + Vector2.RIGHT.orthogonal() * r * 0.18, col.darkened(0.45), maxf(1.0, r * 0.12))
 
 
 # an almond-shaped leaf `r` long either side of `p`, turned to `rot`
@@ -793,24 +825,36 @@ static func _carnations(c: Object, sign: Dictionary, h: float) -> void:
 	# foliage keeps the letters when the flowers are kicked about.
 	var cols := [Color(0.88, 0.16, 0.22), Color(0.96, 0.52, 0.64), Color(0.98, 0.96, 0.92),
 		Color(0.94, 0.72, 0.20)]
-	_flower_planter(c, sign, h)
-	_stroke(c, sign.lines, h * 0.24, Color(0.22, 0.44, 0.20))
-	_stroke(c, sign.lines, h * 0.15, Color(0.33, 0.56, 0.27))
+	_under(c, sign, "bed_drawn", func(on: Object) -> void:
+		_flower_planter(on, sign, h)
+		_stroke(on, sign.lines, h * 0.24, Color(0.22, 0.44, 0.20))
+		_stroke(on, sign.lines, h * 0.15, Color(0.33, 0.56, 0.27)))
+	var b: ShapeBatch = c if c is ShapeBatch else ShapeBatch.new(c as CanvasItem)
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		var dir := Vector2.from_angle(float(pc.rot))
-		var p: Vector2 = pc.p
-		c.draw_line(p, p - dir * r * 2.4, Color(0.30, 0.50, 0.24), 1.8)
-		c.draw_line(p - dir * r * 1.2, p - dir * r * 1.2 + dir.rotated(0.9) * r * 0.9, Color(0.30, 0.50, 0.24), 1.4)
+		var r := _size(pc.r)
+		_put(b, hash(["carnation stem", r]), pc.p, pc.rot, _build_stem.bind(r))
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		var p: Vector2 = pc.p
+		var r := _size(pc.r)
 		var col := _pick(cols, float(pc["var"]))
-		c.draw_circle(p + Vector2(1.2, 1.5), r * 0.8, Color(0, 0, 0, 0.18))
-		for k in range(6):
-			var a := float(pc.rot) + TAU * float(k) / 6.0
-			c.draw_circle(p + Vector2.from_angle(a) * r * 0.45, r * 0.45, col)
-		c.draw_circle(p, r * 0.4, col.darkened(0.2))
+		_put(b, hash(["carnation shade", r]), (pc.p as Vector2) + Vector2(1.2, 1.5), 0.0, _build_flower_shade.bind(r))
+		_put(b, hash(["carnation", r, col]), pc.p, pc.rot, _build_carnation.bind(r, col))
+	if b != c:
+		b.flush()
+
+
+static func _build_stem(b: ShapeBatch, _f: Vector2, r: float) -> void:
+	b.line(Vector2.ZERO, Vector2(-r * 2.4, 0.0), Color(0.30, 0.50, 0.24), 1.8)
+	b.line(Vector2(-r * 1.2, 0.0), Vector2(-r * 1.2, 0.0) + Vector2.from_angle(0.9) * r * 0.9, Color(0.30, 0.50, 0.24), 1.4)
+
+
+static func _build_flower_shade(b: ShapeBatch, _f: Vector2, r: float) -> void:
+	b.circle(Vector2.ZERO, r * 0.8, Color(0, 0, 0, 0.18))
+
+
+static func _build_carnation(b: ShapeBatch, _f: Vector2, r: float, col: Color) -> void:
+	for k in range(6):
+		b.circle(Vector2.from_angle(TAU * float(k) / 6.0) * r * 0.45, r * 0.45, col)
+	b.circle(Vector2.ZERO, r * 0.4, col.darkened(0.2))
 
 
 # the planter a flower name lies in: its kerb, soil and ground cover, round

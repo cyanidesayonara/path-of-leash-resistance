@@ -53,6 +53,24 @@ func _run() -> void:
 	# every walk has its own material now: El Gòtic spells its gate in setts
 	var setts: Array = await _gate_signs("oldtown")
 	_check(setts.size() == 2, "El Gòtic spells its gate in its own stuff too")
+	# drawn, and drawn again: what lies under the letters is recorded the first
+	# time (WorldSign._under), and is still there the second
+	var world_sign: GDScript = load("res://world/world_sign.gd")
+	var batch: GDScript = load("res://systems/shape_batch.gd")
+	for g: Dictionary in setts:
+		var sizes: Array[int] = []
+		for i in range(2):
+			var b: RefCounted = batch.new()
+			world_sign.draw(b, g.sign, 0.0, Vector2(-0.6, -0.8))
+			sizes.append(b.size())
+		var bare: Dictionary = g.sign.duplicate()
+		bare.erase("backing_drawn")
+		bare.bed_shared = true
+		var letters: RefCounted = batch.new()
+		world_sign.draw(letters, bare, 0.0, Vector2(-0.6, -0.8))
+		_check(sizes[0] > 0 and sizes[0] == sizes[1], "%s: the same picture twice (%s)" % [g.txt, sizes])
+		if world_sign.backing_of(g.sign) != "" and not bool(g.sign.get("bed_shared", false)):
+			_check(sizes[1] > letters.size(), "%s: with its panel under it (%d, letters alone %d)" % [g.txt, sizes[1], letters.size()])
 	print("\n%d checks, %d failures" % [checks, failures.size()])
 	if failures.is_empty():
 		print("test_gate_sign: OK")

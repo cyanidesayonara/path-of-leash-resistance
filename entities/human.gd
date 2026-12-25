@@ -2012,7 +2012,10 @@ func _draw_shapes() -> void:
 				var flail := shoulder + side * sg * 15.0 + fd * 4.0 + wheel
 				hand = hand.lerp(flail, stum)
 				elbow = elbow.lerp(shoulder.lerp(flail, 0.5) + side * sg * 3.0, stum)
-			HumanLook._draw_arm(_b, shoulder, elbow, hand, 6.4, sleeve, skin)
+			if stum > 0.0:
+				HumanLook._draw_arm(_b, shoulder, elbow, hand, 6.4, sleeve, skin)
+			else:
+				HumanLook._draw_arm_kept(_b, fd, shoulder, elbow, hand, 6.4, sleeve, skin)
 		# the phone, held out front until an arrival puts it in the pocket
 		var away := clampf(phone_away, 0.0, 1.0)
 		var glow := (0.55 + 0.2 * sin(t * 7.3)) * (1.0 - away)
