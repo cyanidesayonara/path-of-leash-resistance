@@ -1787,32 +1787,45 @@ static func _mirror_facet(b: ShapeBatch, t0: Vector2, t1: Vector2, t2: Vector2, 
 	]), Color(1.0, 0.97, 0.90, a * 0.24))
 
 
+# One row of the canopy's facets on one side, worked out once: none of it moves,
+# and the whole canopy in view was worked out again 30 times a second.
+static func _facet_row(edge_x: float, side: float, row: int, cell: float, lod: bool) -> ShapeBatch:
+	var kept := ShapeBatch.walk_kept("encants canopy")
+	var key := Vector3i(row, int(side), int(lod))
+	if kept.has(key):
+		return kept[key]
+	var b := ShapeBatch.new()
+	b.lod = lod
+	for col in range(5):
+		var p00 := _facet_pt(edge_x, side, col, row, cell)
+		var p10 := _facet_pt(edge_x, side, col + 1, row, cell)
+		var p01 := _facet_pt(edge_x, side, col, row + 1, cell)
+		var p11 := _facet_pt(edge_x, side, col + 1, row + 1, cell)
+		var a := FACET_ALPHA[mini(col, FACET_ALPHA.size() - 1)]
+		var k := absi(row) * 7 + col * 13 + (0 if side < 0.0 else 3)
+		var ca: Color = MIRRORS[int(_h(k) * float(MIRRORS.size())) % MIRRORS.size()]
+		var cb: Color = MIRRORS[int(_h(k + 1) * float(MIRRORS.size())) % MIRRORS.size()]
+		if (row + col) % 2 == 0:
+			_mirror_facet(b, p00, p10, p11, ca, a, k * 2, col)
+			_mirror_facet(b, p00, p11, p01, cb.darkened(0.08), a, k * 2 + 1, col)
+		else:
+			_mirror_facet(b, p00, p10, p01, ca.lightened(0.05), a, k * 2, col)
+			_mirror_facet(b, p10, p11, p01, cb, a, k * 2 + 1, col)
+		var jc := Color(0.84, 0.86, 0.88, a * 0.85)
+		b.line(p00, p10, jc, 1.6)
+		b.line(p00, p01, jc, 1.6)
+		b.line(p00, p11 if (row + col) % 2 == 0 else p01, Color(0.28, 0.30, 0.34, a * 0.65), 1.2)
+	ShapeBatch.keep(kept, key, b, 160)
+	return b
+
+
 static func _canopy_flank(b: ShapeBatch, lo: float, hi: float, side: float) -> void:
 	var edge_x := PATH_L - 4.0 if side < 0.0 else PATH_R + 4.0
 	var cell := 74.0
 	var row0 := int(floorf(lo / cell))
 	var row1 := int(ceilf(hi / cell))
-	var cols := 5
 	for row in range(row0, row1):
-		for col in range(cols):
-			var p00 := _facet_pt(edge_x, side, col, row, cell)
-			var p10 := _facet_pt(edge_x, side, col + 1, row, cell)
-			var p01 := _facet_pt(edge_x, side, col, row + 1, cell)
-			var p11 := _facet_pt(edge_x, side, col + 1, row + 1, cell)
-			var a := FACET_ALPHA[mini(col, FACET_ALPHA.size() - 1)]
-			var k := absi(row) * 7 + col * 13 + (0 if side < 0.0 else 3)
-			var ca: Color = MIRRORS[int(_h(k) * float(MIRRORS.size())) % MIRRORS.size()]
-			var cb: Color = MIRRORS[int(_h(k + 1) * float(MIRRORS.size())) % MIRRORS.size()]
-			if (row + col) % 2 == 0:
-				_mirror_facet(b, p00, p10, p11, ca, a, k * 2, col)
-				_mirror_facet(b, p00, p11, p01, cb.darkened(0.08), a, k * 2 + 1, col)
-			else:
-				_mirror_facet(b, p00, p10, p01, ca.lightened(0.05), a, k * 2, col)
-				_mirror_facet(b, p10, p11, p01, cb, a, k * 2 + 1, col)
-			var jc := Color(0.84, 0.86, 0.88, a * 0.85)
-			b.line(p00, p10, jc, 1.6)
-			b.line(p00, p01, jc, 1.6)
-			b.line(p00, p11 if (row + col) % 2 == 0 else p01, Color(0.28, 0.30, 0.34, a * 0.65), 1.2)
+		_facet_row(edge_x, side, row, cell, b.lod).append_to(b)
 	# the soft shade the canopy throws at its edge onto the lane below
 	var shade_x := edge_x - side * 46.0
 	b.band(PackedVector2Array([

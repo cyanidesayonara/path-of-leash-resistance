@@ -1096,7 +1096,12 @@ static func draw_live(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
 const COVERS_MOVE := true
 const LEAN_R := 42.0
 
+# where they stand: the same on every walk, and asked for by each pine drawn
+static var _leaning_at := PackedVector2Array()
+
 static func _leaning() -> PackedVector2Array:
+	if not _leaning_at.is_empty():
+		return _leaning_at
 	var out := PackedVector2Array()
 	var py := -760.0
 	var idx := 0
@@ -1105,6 +1110,7 @@ static func _leaning() -> PackedVector2Array:
 			out.append(Vector2(py, float(idx)))
 		py -= 230.0
 		idx += 1
+	_leaning_at = out
 	return out
 
 
