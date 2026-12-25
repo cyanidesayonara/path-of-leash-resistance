@@ -1275,10 +1275,9 @@ var elapsed := 0.0
 var walk_mood_done := false
 var frozen := false
 var shake_t := 0.0
-# camera shake draws from its own RNG: it runs per rendered frame, and the
-# global sequence has to stay the simulation's alone. Fixed seed: the shake
-# lands in cam.offset, which get_screen_center_position() includes, and the
-# pair spawner reads that - an unseeded shake made the autowalk vary run to run
+# The shake runs on the wall clock and lands in cam.offset, which
+# get_screen_center_position() includes: what the game decides by the camera
+# asks steady_cam_y(), or the same walk plays out differently from run to run.
 
 var hud: CanvasLayer
 var panel: Control
@@ -9813,7 +9812,7 @@ func _pairs(delta: float) -> void:
 	else:
 		pair_spawn_t -= delta
 		if pair_spawn_t <= 0.0 and pairs.size() < MAX_ACTIVE_PAIRS:
-			var camera_y := cam.get_screen_center_position().y
+			var camera_y := steady_cam_y()
 			var spawn_distance := _pair_spawn_distance(camera_y)
 			if spawn_distance > 0.0:
 				# first light and late evening are the dog walkers' hours
@@ -13202,6 +13201,11 @@ var _sections := {}
 var ground_layer: Node2D
 var _ground_live := false
 var _ground_args := []
+
+
+# Where the smoothed camera is, without the shake: for anything but drawing.
+func steady_cam_y() -> float:
+	return cam.get_screen_center_position().y - cam.offset.y
 
 
 # What is on screen, give or take a margin. The camera is smoothed

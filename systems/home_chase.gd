@@ -553,7 +553,8 @@ static func threat_boundary(threat: Node2D) -> float:
 static func threat_visible(m: Node2D, boundary_y: float) -> bool:
 	var zoom_y := maxf(float(m.cam.zoom.y), 0.01)
 	var viewport_h := float(m.get_viewport_rect().size.y)
-	var rendered_top := float(m.cam.get_screen_center_position().y) - viewport_h * 0.5 / zoom_y
+	# without the shake, which runs on the wall clock (main.steady_cam_y)
+	var rendered_top := float(m.cam.get_screen_center_position().y) - float(m.cam.offset.y) - viewport_h * 0.5 / zoom_y
 	return (boundary_y - rendered_top) * zoom_y >= THREAT_VISIBLE_PX - 0.001
 
 
