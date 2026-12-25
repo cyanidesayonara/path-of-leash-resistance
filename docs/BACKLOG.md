@@ -139,9 +139,12 @@ limit like every player-facing change.
    - **Where players stop:** the game does not count which walk they lose or
      leave on. Decide what may be counted and how it is told to the player,
      then count it.
-   - **Drawing still heavy on the CPU:** El Gat's scenery
-     (`systems/boss_gat.gd`), the hill at Montjuïc, the mascots
-     (`mascot_threat.gd`) and the sign layer, by `Bench` timings.
+   - **Drawing still heavy on the CPU:** the mascots (`mascot_threat.gd`)
+     and the wires over Les Atraccions, El Gat's scenery
+     (`systems/boss_gat.gd`) and the sign layer (2-6 ms each time a letter
+     is kicked), by `--perf --perf-scripts`. Done (25 December): the crowd on
+     La Rambla, the dog's torso, tail and ears, the hill at Montjuïc, and
+     the first passer-by's hitch.
    - **The new covers up on CrazyGames, itch and the Store:** the icon is
      the simple Millie (Santtu's choice, 2026-12-22: no tufts, no grey head); `tools/make_crazygames_covers.gd` and
      `make_store_art.gd` write the art, and a person has to upload it.
