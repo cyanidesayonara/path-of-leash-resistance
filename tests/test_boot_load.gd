@@ -8,9 +8,9 @@ extends SceneTree
 
 # the walk the game opens on for a new player, and what its own code uses
 const FIRST_WALK := ["res://systems/barri.gd", "res://systems/parc.gd"]
-# all the source loaded for the First Walk, in KB (3,713 when this was written;
+# all the source loaded for the First Walk, in KB (3,154 when this was written;
 # it was 6,473 with every walk in it)
-const BUDGET_KB := 4000
+const BUDGET_KB := 3450
 
 var _checks := 0
 var _failures := 0
@@ -49,6 +49,22 @@ func _named_things_exist(walks: Script) -> void:
 					var there := RegEx.create_from_string("(?m)^(static func|static var|const|var|enum|class) " + what + "\\b").search(names[path]) != null
 					_check(there or what == "new", "%s%s names %s, which %s does not have" % [d, f, what, path])
 	_check(seen > 100, "it read the code (%d)" % seen)
+	# the one walk's animal or passer-by kept in an untyped variable, its class
+	# in the comment: what main asks of it, it has
+	var main_src := FileAccess.get_file_as_string("res://main.gd")
+	var cast := 0
+	for v in RegEx.create_from_string("(?m)^var (\\w+): RefCounted = null +# (?:an? )?([A-Z]\\w+)").search_all(main_src):
+		var cls := v.get_string(2)
+		var at := ProjectSettings.get_global_class_list().filter(func(c: Dictionary) -> bool: return String(c["class"]) == cls)
+		_check(at.size() == 1, "main's %s is a %s" % [v.get_string(1), cls])
+		if at.is_empty():
+			continue
+		cast += 1
+		var src := FileAccess.get_file_as_string(at[0]["path"])
+		for hit in RegEx.create_from_string("(?<![\\w./])" + v.get_string(1) + "\\.(\\w+)").search_all(main_src):
+			var what := hit.get_string(1)
+			_check(RegEx.create_from_string("(?m)^(static func|func|static var|const|var|enum|signal) " + what + "\\b").search(src) != null, "%s has no %s, which main asks for" % [cls, what])
+	_check(cast > 30, "it found them (%d)" % cast)
 
 
 func _run() -> void:

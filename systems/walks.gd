@@ -6,6 +6,9 @@ extends RefCounted
 # first frame: on a phone, most of the wait behind a full progress bar. A walk
 # is reached through here, by its id, from anything that is not its own code:
 #   Walks.of("vic").HALF      not Vic.HALF, which would load it at the start
+# and what only some walks or some moments have (a boss, a forklift, a film)
+# through Walks.part(path). Main keeps such a thing in a RefCounted variable
+# with its class in the comment beside it.
 # tests/test_boot_load.gd holds the start of the game to that.
 const CODE := {
 	"street": "res://world/rambla.gd",
@@ -76,7 +79,7 @@ static func of(id: String) -> GDScript:
 	return part(CODE[id]) if CODE.has(id) else null
 
 
-# any script only some walks need: a boss, one walk's animal
+# any script only some walks need: a boss, one walk's animal, a film
 static func part(path: String) -> GDScript:
 	if not _loaded.has(path):
 		_loaded[path] = load(path)

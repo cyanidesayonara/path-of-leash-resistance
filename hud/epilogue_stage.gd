@@ -6,7 +6,7 @@ extends Node2D
 #
 # Skippable with any key, tap, or gamepad button.
 
-const Scene := preload("res://intro/scene_home.gd")
+const SCENE := "res://intro/scene_home.gd"
 const Kit := preload("res://hud/ui_kit.gd")
 
 const CUES: Array = [
@@ -33,7 +33,7 @@ func reset() -> void:
 	cued = 0
 	visible = true
 	# Tofu is on the sofa if you brought her home
-	Scene.tofu = main != null and bool(main.get("tofu_home"))
+	Walks.part(SCENE).tofu = main != null and bool(main.get("tofu_home"))
 	if DisplayServer.get_name() == "headless" or (main != null and bool(main.get("auto_walk"))):
 		skip()
 
@@ -76,7 +76,8 @@ func _process(delta: float) -> void:
 func _place() -> void:
 	var vs := get_viewport_rect().size
 	var k := minf(vs.x / 1280.0, vs.y / 720.0)
-	var cam: Array = Scene.camera(minf(t, Scene.LENGTH))
+	var scene := Walks.part(SCENE)
+	var cam: Array = scene.camera(minf(t, scene.LENGTH))
 	var z: float = cam[1]
 	scale = Vector2(k * z, k * z)
 	position = vs * 0.5 - (cam[0] as Vector2) * k * z
@@ -86,7 +87,8 @@ func _draw() -> void:
 	if not visible:
 		return
 	draw_rect(Rect2(-4000, -4000, 9280, 8720), Color(0.86, 0.78, 0.66))
-	Scene.draw(self, minf(t, Scene.LENGTH))
+	var scene := Walks.part(SCENE)
+	scene.draw(self, minf(t, scene.LENGTH))
 	# Skip hint in bottom-right corner while scene plays before results card appears
 	if not skipped and t > 0.4 and t < 2.2:
 		var vs := get_viewport_rect().size

@@ -25,7 +25,7 @@ const COMFORT := "loss_comfort"
 # only where films play at all (FilmPlayer.should_play) and for a cause it
 # has a film for.
 static func film_plays(m: Node, cause: String, args: PackedStringArray = OS.get_cmdline_user_args()) -> bool:
-	return FilmLoss.has_film(cause) and FilmPlayer.should_play(m, args)
+	return Walks.part("res://intro/film_player.gd").should_play(m, args) and Walks.part("res://intro/film_loss.gd").has_film(cause)
 
 
 # The full card text for a loss: msg is the title and the joke, cause one of

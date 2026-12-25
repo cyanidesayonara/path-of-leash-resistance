@@ -8,7 +8,9 @@
   it was told to walk with WASD.
 - Your human's phone behaves for the first three lessons. "LOST SIGNAL! THIS
   WILL TAKE A WHILE" could come up beside the very first instruction.
-- The game starts in a little over half the time once it has downloaded. It
-  used to read the code of all 55 walks and five bosses before drawing one;
-  now a walk's code is read when the walk is picked. On a slow phone that was
-  most of the wait behind a progress bar that was already full.
+- The game starts in under half the time once it has downloaded (6.8 s to
+  2.8 s on the machine it was measured on; a phone takes several times that).
+  It used to read the code of all 55 walks, five bosses and every film before
+  drawing one picture. Now a walk's code is read when the walk is picked.
+- The web download leaves out 0.6 MB nobody could see: design mock-ups, the
+  Windows icon and the cover of the build exported before it.

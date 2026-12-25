@@ -115,7 +115,7 @@ var match_crowd_push := Vector2.ZERO
 # the kick-off clock (systems/match_day.gd). Null on every other walk.
 var match_day: MatchDay
 # the away column (systems/march.gd). Null on every other walk.
-var march: March
+var march: RefCounted = null    # March
 var _match_roar := 0.0
 var _goal_in := -1.0
 var _match_flash := 0.0
@@ -128,44 +128,44 @@ var _fan_dogs := false
 var _out_noise := false
 var _out_arrived := false
 var _chant_in := 0.0
-var kickabout: Kickabout
-var lost_scarf: LostScarf
+var kickabout: RefCounted = null    # Kickabout
+var lost_scarf: RefCounted = null    # LostScarf
 var petanca: Petanca
 var sprinkler: Sprinkler
 var mercat_cart: MercatCart
 var volleyball: Volleyball
-var kite_flyer: KiteFlyer
-var awning_dump: AwningDump
-var jackhammer: Jackhammer
-var fisherman: Fisherman
-var luggage_trolley: LuggageTrolley
-var estacio_crowd: EstacioCrowd
-var waiter: Waiter
-var cone_dog: ConeDog
-var unicyclist: Unicyclist
-var trail_runner: TrailRunner
-var lost_tourist: LostTourist
-var surfer: Surfer
-var wild_boar: RefCounted = null    # a WildBoar, on ELS SENGLARS only
-var gegant: Gegant
-var castanyera: Castanyera
-var gardener: Gardener
-var forklift: Forklift
-var scooter: Scooter
-var boletaire: Boletaire
-var florista: Florista
-var ornitoleg: Ornitoleg
-var escombriaire: Escombriaire
-var botanic: Botanic
-var banderer: Banderer
-var guitarrista: Guitarrista
-var cargo: SuperillaCargo
-var skater: ForumSkater
-var espanya_bubble: EspanyaBubble
-var eixample_tour: EixampleTour
-var angels_skate: AngelsSkate
-var poble_balcony: PobleBalcony
-var churro_cart: ChurroCart
+var kite_flyer: RefCounted = null    # KiteFlyer
+var awning_dump: RefCounted = null    # AwningDump
+var jackhammer: RefCounted = null    # Jackhammer
+var fisherman: RefCounted = null    # Fisherman
+var luggage_trolley: RefCounted = null    # LuggageTrolley
+var estacio_crowd: RefCounted = null    # EstacioCrowd
+var waiter: RefCounted = null    # Waiter
+var cone_dog: RefCounted = null    # ConeDog
+var unicyclist: RefCounted = null    # Unicyclist
+var trail_runner: RefCounted = null    # TrailRunner
+var lost_tourist: RefCounted = null    # LostTourist
+var surfer: RefCounted = null    # Surfer
+var wild_boar: RefCounted = null    # WildBoar
+var gegant: RefCounted = null    # Gegant
+var castanyera: RefCounted = null    # Castanyera
+var gardener: RefCounted = null    # Gardener
+var forklift: RefCounted = null    # Forklift
+var scooter: RefCounted = null    # Scooter
+var boletaire: RefCounted = null    # Boletaire
+var florista: RefCounted = null    # Florista
+var ornitoleg: RefCounted = null    # Ornitoleg
+var escombriaire: RefCounted = null    # Escombriaire
+var botanic: RefCounted = null    # Botanic
+var banderer: RefCounted = null    # Banderer
+var guitarrista: RefCounted = null    # Guitarrista
+var cargo: RefCounted = null    # SuperillaCargo
+var skater: RefCounted = null    # ForumSkater
+var espanya_bubble: RefCounted = null    # EspanyaBubble
+var eixample_tour: RefCounted = null    # EixampleTour
+var angels_skate: RefCounted = null    # AngelsSkate
+var poble_balcony: RefCounted = null    # PobleBalcony
+var churro_cart: RefCounted = null    # ChurroCart
 var _tout_said := false
 var _fan_pairs := false
 var _partit_mark: Node2D
@@ -286,14 +286,6 @@ const LevelBuild := preload("res://world/level_build.gd")
 const WorldSign := preload("res://world/world_sign.gd")
 const PopsLayer := preload("res://world/pops_layer.gd")
 const Roofs := preload("res://systems/roofs.gd")
-const Guitarrista := preload("res://systems/guitarrista.gd")
-const SuperillaCargo := preload("res://systems/superilla_cargo.gd")
-const ForumSkater := preload("res://systems/forum_skater.gd")
-const EixampleTour := preload("res://systems/eixample_tour.gd")
-const EspanyaBubble := preload("res://systems/espanya_bubble.gd")
-const AngelsSkate := preload("res://systems/angels_skate.gd")
-const PobleBalcony := preload("res://systems/poble_balcony.gd")
-const FurgonetaMod := preload("res://systems/furgoneta.gd")
 # float_text(..., POP_SAY) draws a speech bubble rather than a sound or a score
 const POP_SAY := 0
 const POLE_RADIUS := 10.0
@@ -1487,7 +1479,8 @@ const MIDWALK_SCRIPTS := [
 	"res://entities/tofu.gd", "res://entities/sweeper.gd", "res://entities/otherpair.gd",
 	"res://entities/bike.gd", "res://entities/squirrel.gd", "res://entities/pigeon.gd",
 	"res://entities/duckling.gd", "res://entities/boar.gd", "res://entities/tourist.gd",
-	"res://entities/pickpocket.gd",
+	"res://entities/pickpocket.gd", "res://intro/film_player.gd", "res://intro/film_loss.gd",
+	"res://intro/scene_home.gd",
 ]
 var midwalk_left: Array[String] = []
 
@@ -1631,8 +1624,10 @@ func _ready() -> void:
 		FreedomGames.shot_setup(self)
 	Sfx.start_music()
 	# the intro, on a plain launch, once a session (intro/intro_player.gd)
-	if not started and IntroPlayer.should_play(self):
-		IntroPlayer.play(self)
+	if not started and not Game.intro_seen:
+		var intro := Walks.part("res://intro/intro_player.gd")
+		if intro.should_play(self):
+			intro.play(self)
 	# --selftest: validate the level we just built and exit. Runs inside the
 	# real runtime (autoloads and all), so CI can sweep every walk for
 	# content mistakes a pure-logic test cannot see.
@@ -1680,10 +1675,11 @@ func _notification(what: int) -> void:
 func on_back_request() -> void:
 	if intro_playing or film_playing:
 		for ch in get_children():
-			if ch is IntroPlayer:
-				if (ch as IntroPlayer).done_t < 0.0:
-					(ch as IntroPlayer).skipped = true
-					(ch as IntroPlayer).done_t = (ch as IntroPlayer).t
+			# the intro (intro/intro_player.gd)
+			if intro_playing and "done_t" in ch:
+				if ch.done_t < 0.0:
+					ch.skipped = true
+					ch.done_t = ch.t
 				return
 			if ch.has_method("_finish"):
 				ch._finish()
@@ -4792,7 +4788,7 @@ func _draw_service_van(v: Vector2) -> void:
 # signwriting is painted up there, which is where a real grooming van puts it
 # anyway. Front is north; body, wheels and footprint are the service van's.
 func _draw_furgoneta(v: Vector2) -> void:
-	FurgonetaMod.draw(self, v, _wc)
+	Walks.part("res://systems/furgoneta.gd").draw(self, v, _wc)
 
 
 func _freedom_dirty() -> void:
@@ -7037,7 +7033,8 @@ func _physics_process(delta: float) -> void:
 	dare_last_t = maxf(0.0, dare_last_t - delta)
 	dare_nag_t = maxf(0.0, dare_nag_t - delta)
 	Tips.tick(self, delta)
-	FurgonetaMod.tick(self, delta)
+	if furgoneta.x < INF:
+		Walks.part("res://systems/furgoneta.gd").tick(self, delta)
 	_prof("combo, challenge")
 	owner_news_cd = maxf(0.0, owner_news_cd - delta)
 	# the banner shows live countdowns (slack left, fetch timer, chase), and
@@ -7585,19 +7582,19 @@ func event_people() -> Array[Vector2]:
 		if o is Object and is_instance_valid(o) and not (who in COMES_ON and int(o.state) == 0):
 			out.append(o.skater_pos if who == "angels_skate" else o.pos)
 	if kite_flyer != null and kite_flyer.sky_ok:
-		out.append(KiteFlyer.FLYER_POS)
+		out.append(Walks.part("res://systems/kite_flyer.gd").FLYER_POS)
 	if awning_dump != null:
-		out.append(AwningDump.SHOPKEEPER_POS)
+		out.append(Walks.part("res://systems/awning_dump.gd").SHOPKEEPER_POS)
 	if jackhammer != null:
-		out.append(Jackhammer.WORKER_POS)
+		out.append(Walks.part("res://systems/jackhammer.gd").WORKER_POS)
 	if fisherman != null:
-		out.append(Fisherman.FISHERMAN_POS)
+		out.append(Walks.part("res://systems/fisherman.gd").FISHERMAN_POS)
 	if lost_scarf != null and lost_scarf.draws_them():
 		out.append(lost_scarf.at)
 	for w: Variant in blai_waiters:
 		out.append(w.pos)
 	if churro_cart != null and churro_cart.sky_ok:
-		out.append(ChurroCart.VENDOR_POS)
+		out.append(Walks.part("res://systems/churro_cart.gd").VENDOR_POS)
 	# La Rambla: the sellers beside their blankets, and the shell game's crew
 	for bl: Dictionary in blankets:
 		out.append(seller_at(bl))
@@ -7727,7 +7724,7 @@ func _tick_awning_dump(delta: float) -> void:
 		return
 	var dc: Dictionary = awning_dump.tick(delta, dog.global_position, dog.velocity, human.global_position)
 	if bool(dc["warn"]):
-		float_text(AwningDump.SHOPKEEPER_POS + Vector2(0.0, -32.0), I18n.t("w_water_coming_down"), Color(0.96, 0.94, 0.88), POP_SAY)
+		float_text(Walks.part("res://systems/awning_dump.gd").SHOPKEEPER_POS + Vector2(0.0, -32.0), I18n.t("w_water_coming_down"), Color(0.96, 0.94, 0.88), POP_SAY)
 		Sfx.play("intro_tap", 1.8, -4.0)
 	if bool(dc["dump"]):
 		Sfx.play("splash", 1.3, -2.0)
@@ -7759,7 +7756,7 @@ func _tick_jackhammer(delta: float) -> void:
 		return
 	var jc: Dictionary = jackhammer.tick(delta, dog.global_position, dog.velocity, human.global_position)
 	if bool(jc["warn"]):
-		float_text(Jackhammer.WORKER_POS + Vector2(0.0, -32.0), I18n.t("w_jackhammer_starting"), Color(0.96, 0.94, 0.88), POP_SAY)
+		float_text(Walks.part("res://systems/jackhammer.gd").WORKER_POS + Vector2(0.0, -32.0), I18n.t("w_jackhammer_starting"), Color(0.96, 0.94, 0.88), POP_SAY)
 		Sfx.play("intro_tap", 1.8, -4.0)
 	if bool(jc["drill"]):
 		Sfx.play("drill", 1.0, -6.0)
@@ -7790,7 +7787,7 @@ func _tick_fisherman(delta: float) -> void:
 		return
 	var fc: Dictionary = fisherman.tick(delta, dog.global_position, dog.velocity, human.global_position)
 	if bool(fc["warn"]):
-		float_text(Fisherman.FISHERMAN_POS + Vector2(0.0, -32.0), I18n.t("w_mind_the_fishing_line"), Color(0.96, 0.94, 0.88), POP_SAY)
+		float_text(Walks.part("res://systems/fisherman.gd").FISHERMAN_POS + Vector2(0.0, -32.0), I18n.t("w_mind_the_fishing_line"), Color(0.96, 0.94, 0.88), POP_SAY)
 		Sfx.play("intro_tap", 1.8, -4.0)
 	if bool(fc["reel"]):
 		Sfx.play("splash", 1.3, -2.0)
@@ -7804,7 +7801,7 @@ func _tick_fisherman(delta: float) -> void:
 		Sfx.play("star", 1.1, -4.0)
 		Sfx.play("splash", 1.4, -4.0)
 		float_text(dog.global_position + Vector2(0.0, -20.0), I18n.t("w_fish_snatch_2"), Color(0.70, 0.90, 1.0))
-		float_text(Fisherman.FISHERMAN_POS + Vector2(0.0, -32.0), I18n.t("w_hey_my_fish"), Color(0.96, 0.94, 0.88), POP_SAY)
+		float_text(Walks.part("res://systems/fisherman.gd").FISHERMAN_POS + Vector2(0.0, -32.0), I18n.t("w_hey_my_fish"), Color(0.96, 0.94, 0.88), POP_SAY)
 		_update_hud()
 	if bool(fc["dodge"]):
 		saves_done += 1
@@ -8483,7 +8480,7 @@ func _tick_cone_dog(delta: float) -> void:
 		Sfx.play("boop", 1.0, -5.0)
 		Sfx.play("star", 1.1, -6.0)
 		float_text(dog.global_position + Vector2(0.0, -20.0), I18n.t("w_treat_snatch_2"), Color(1.0, 0.78, 0.32))
-		float_text(ConeDog.DOOR + Vector2(0.0, -32.0), I18n.t("w_good_dog"), Color(0.96, 0.94, 0.88), POP_SAY)
+		float_text(Walks.part("res://systems/cone_dog.gd").DOOR + Vector2(0.0, -32.0), I18n.t("w_good_dog"), Color(0.96, 0.94, 0.88), POP_SAY)
 		_update_hud()
 	if bool(cc["dodge"]):
 		saves_done += 1
@@ -8557,14 +8554,14 @@ func _tick_corners(delta: float) -> void:
 	var tumbling: bool = dog.is_tumbling()
 	var kc: Dictionary = kickabout.tick(delta, dog.global_position, face, tumbling, kickoff)
 	if bool(kc["yell"]):
-		float_text(Kickabout.KIDS[1] + Vector2(0.0, -28.0), I18n.t("w_kick_it_back"), Color(0.96, 0.94, 0.88), POP_SAY)
+		float_text(Walks.part("res://systems/kickabout.gd").KIDS[1] + Vector2(0.0, -28.0), I18n.t("w_kick_it_back"), Color(0.96, 0.94, 0.88), POP_SAY)
 	if bool(kc["gol"]):
 		bones += 5
 		Sfx.play("star", 1.1, -4.0)
-		float_text(Kickabout.MOUTH + Vector2(0.0, -30.0), I18n.t("w_gol_5"), Color(1.0, 0.92, 0.45))
+		float_text(Walks.part("res://systems/kickabout.gd").MOUTH + Vector2(0.0, -30.0), I18n.t("w_gol_5"), Color(1.0, 0.92, 0.45))
 		_update_hud()
 	if bool(kc["back"]):
-		float_text(Kickabout.KIDS[1] + Vector2(0.0, -28.0), I18n.t("w_good_dog"), Color(0.96, 0.94, 0.88), POP_SAY)
+		float_text(Walks.part("res://systems/kickabout.gd").KIDS[1] + Vector2(0.0, -28.0), I18n.t("w_good_dog"), Color(0.96, 0.94, 0.88), POP_SAY)
 	lost_scarf.wind = Game.weather == "wind"
 	var sc: Dictionary = lost_scarf.tick(delta, dog.global_position, face, tumbling, kickoff, Callable(self, "walk_edges"))
 	if bool(sc["scarf"]) and lost_scarf.waiting():
@@ -11378,7 +11375,8 @@ func _death(msg: String, cause := "") -> void:
 	# the lost walk's film first (intro/film_loss.gd), then its card
 	if Losses.film_plays(self, cause):
 		loss_film = true
-		FilmPlayer.play(self, FilmLoss.for_cause(cause), func() -> void:
+		var film: GDScript = Walks.part("res://intro/film_loss.gd").for_cause(cause)
+		Walks.part("res://intro/film_player.gd").play(self, film, func() -> void:
 			loss_film = false
 			MenuFlow.show_notice(self, card))
 		return
@@ -12714,7 +12712,8 @@ func on_bark(pos: Vector2) -> void:
 	# in the scrapyard, YOUR bark is noise too
 	for g in get_tree().get_nodes_in_group("guards"):
 		g.hear_noise(pos, 230.0)
-	FurgonetaMod.on_bark(self, pos)
+	if furgoneta.x < INF:
+		Walks.part("res://systems/furgoneta.gd").on_bark(self, pos)
 	if jackhammer != null and jackhammer.on_bark(pos):
 		bones += 2
 		combo.add("BARK", 2)

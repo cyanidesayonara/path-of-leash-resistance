@@ -1126,7 +1126,7 @@ static func tick_city_map(m: Node2D) -> bool:
 	elif Input.is_action_just_pressed("move_down"):
 		dir = Vector2.DOWN
 	if dir != Vector2.ZERO:
-		var nxt := CityMap.nearest(sel, dir, Game.CAROUSEL)
+		var nxt: String = Walks.part("res://systems/city_map.gd").nearest(sel, dir, Game.CAROUSEL)
 		if nxt != sel:
 			m.city_map_sel = nxt
 			Sfx.play("ui")

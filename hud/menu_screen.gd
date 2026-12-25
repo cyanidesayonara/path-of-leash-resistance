@@ -391,7 +391,7 @@ func _city_map(vs: Vector2) -> void:
 		HORIZONTAL_ALIGNMENT_RIGHT, w - 24.0, 15, Kit.INK_SOFT)
 	var map_r := Rect2(r.position.x + 20.0, r.position.y + 44.0, r.size.x - 40.0, r.size.y - 116.0)
 	_city_map_rect = map_r
-	CityMap.draw_map(self, map_r, sel, AnimClock.msec() / 1000.0)
+	Walks.part("res://systems/city_map.gd").draw_map(self, map_r, sel, AnimClock.msec() / 1000.0)
 	var info_y := map_r.end.y + 28.0
 	var nm: String = Game.LEVEL_NAMES.get(sel, sel)
 	draw_string(disp, Vector2(r.position.x + 24.0, info_y), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Kit.INK)
@@ -431,7 +431,7 @@ func _postcards(vs: Vector2) -> void:
 	var disp := Kit.display()
 	var body := Kit.body()
 	var page := clampi(int(main.postcards_page), 0, Flow.postcards_page_count() - 1)
-	var head := "%s   %d / %d" % [I18n.t("postcards_title"), Postcards.collected_count(), Game.LEVELS.size()]
+	var head := "%s   %d / %d" % [I18n.t("postcards_title"), Walks.part("res://systems/postcards.gd").collected_count(), Game.LEVELS.size()]
 	draw_string(disp, Vector2(r.position.x + 28.0, r.position.y + 38.0), head,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 22, acc)
 	var pg_txt := "%d / %d" % [page + 1, Flow.postcards_page_count()]
@@ -452,7 +452,7 @@ func _postcards(vs: Vector2) -> void:
 		var cx := k % cols
 		var cy := k / cols
 		var cr := Rect2(grid.position.x + float(cx) * (cw + pad), grid.position.y + float(cy) * (ch + pad), cw, ch)
-		Postcards.draw_card(self, cr, lv)
+		Walks.part("res://systems/postcards.gd").draw_card(self, cr, lv)
 
 
 func _unhandled_input(ev: InputEvent) -> void:
@@ -466,7 +466,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if s == "city_map" and _city_map_rect.has_point(mb.position):
-		var hit := CityMap.hit_pin(_city_map_rect, mb.position, Game.CAROUSEL, 20.0)
+		var hit: String = Walks.part("res://systems/city_map.gd").hit_pin(_city_map_rect, mb.position, Game.CAROUSEL, 20.0)
 		if hit == "":
 			return
 		var cur: String = String(main.city_map_sel) if String(main.city_map_sel) != "" else Game.level_id
@@ -683,16 +683,17 @@ func _portrait(r: Rect2, acc: Color) -> void:
 	var feet := r.end.y - 30.0
 	# a lit backdrop, so a dark coat or a dark shirt still reads on the card
 	var lit := Rect2(r.position.x + 12.0, r.position.y + 12.0, r.size.x - 24.0, feet - r.position.y - 4.0)
-	IntroKit.vgrad(self, lit, Color(acc.r, acc.g, acc.b, 0.03), Color(acc.r, acc.g, acc.b, 0.12))
+	var kit := Walks.part("res://intro/kit.gd")
+	kit.vgrad(self, lit, Color(acc.r, acc.g, acc.b, 0.03), Color(acc.r, acc.g, acc.b, 0.12))
 	draw_rect(Rect2(r.position.x + 12.0, feet - 2.0, r.size.x - 24.0, 18.0), Color(1, 1, 1, 0.10))
 	var k := clampf((r.size.y - 90.0) / 300.0, 0.5, 0.95)
-	var hand := IntroKit.human(self, Vector2(r.position.x + 66.0, feet), k, 1.0, Vector2.ONE, {
+	var hand: Vector2 = kit.human(self, Vector2(r.position.x + 66.0, feet), k, 1.0, Vector2.ONE, {
 		"phone": 1.0, "glow": 0.5, "reach": 0.35, "scroll": t * 1.5, "blink": 1.0 if fposmod(t, 3.7) < 0.12 else 0.0,
 	}, 0.0, feet)
-	var m := IntroKit.millie(self, Vector2(r.position.x + 168.0, feet), k * 0.72, -1.0, Vector2.ONE, {
+	var m: Dictionary = kit.millie(self, Vector2(r.position.x + 168.0, feet), k * 0.72, -1.0, Vector2.ONE, {
 		"head_up": 0.45, "tail": sin(t * 7.0) * 0.6, "ear": 0.2,
 	}, feet)
-	IntroKit.leash(self, m["ring"], hand, 30.0)
+	kit.leash(self, m["ring"], hand, 30.0)
 
 
 # clear of the round buttons on a touch screen

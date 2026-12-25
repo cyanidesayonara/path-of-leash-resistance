@@ -1060,7 +1060,7 @@ func _walk(delta: float) -> void:
 		return
 	if march_t > 0.0:
 		march_t = maxf(0.0, march_t - delta)
-		velocity = Vector2(0.0, March.SPEED)
+		velocity = Vector2(0.0, Walks.part("res://systems/march.gd").SPEED)
 		move_and_slide()
 		return
 	walk_intent = dir * speed

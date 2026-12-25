@@ -499,9 +499,9 @@ static func begin(m: Node2D, profile: Dictionary = {}) -> void:
 	# the walk's film is the telegraph: the warning follows it. A continue
 	# from the checkpoint repeats only the warning (continue_run).
 	var film := String(profile.get("film", ""))
-	if film != "" and FilmPlayer.should_play(m):
+	if film != "" and Walks.part("res://intro/film_player.gd").should_play(m):
 		m.chase_phase = "film"
-		FilmPlayer.play(m, load(film), func() -> void: _warn(m, behavior))
+		Walks.part("res://intro/film_player.gd").play(m, load(film), func() -> void: _warn(m, behavior))
 	else:
 		_warn(m, behavior)
 

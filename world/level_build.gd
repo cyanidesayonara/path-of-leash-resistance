@@ -24,7 +24,6 @@ const Arrival := preload("res://systems/arrival.gd")
 # walks whose camera is turned: degrees clockwise of screen-up their north runs
 const CAM_ROT := {"diagonal": 45.0}
 const Outdoors := preload("res://systems/outdoors.gd")
-const PilonesRetractils := preload("res://systems/pilones_retractils.gd")
 # the tutorial's pond for the brink lesson, beside the path at its station
 const TUT_POND_W := 150.0
 const ROPE_CLEAR := 4.0
@@ -390,7 +389,7 @@ static func gotic(m: Node2D) -> void:
 	# market's stalls.
 	m.gate_text = "PLAÇA"
 	if not m.tutorial_mode:
-		m.scooter = Scooter.new()
+		m.scooter = Walks.part("res://systems/scooter.gd").new()
 	m.stalls.clear()
 	m.stall_kinds.clear()
 	m.astands = Array([], TYPE_VECTOR2, &"", null)
@@ -469,7 +468,7 @@ static func mosaic_palms(m: Node2D) -> Array[Vector2]:
 static func mosaic(m: Node2D, hyd_list: Array, keb_list: Array) -> void:
 	m.gate_text = "EL CALVARI"
 	if not m.tutorial_mode:
-		m.gardener = Gardener.new()
+		m.gardener = Walks.part("res://systems/gardener.gd").new()
 	m.pond = Rect2()
 	# no pond, so no duck family off it (El Parc's set them before this)
 	m.duck_ys.clear()
@@ -580,7 +579,7 @@ static func besos(m: Node2D, hyd_list: Array, keb_list: Array) -> void:
 	# not "El Prat", the meadow: that is a town by the city's other river
 	m.gate_text = "PARC FLUVIAL"
 	if not m.tutorial_mode:
-		m.ornitoleg = Ornitoleg.new()
+		m.ornitoleg = Walks.part("res://systems/ornitoleg.gd").new()
 	m.lane_ys = Array([], TYPE_FLOAT, &"", null)
 	m.stalls.clear()
 	m.stall_kinds.clear()
@@ -630,7 +629,7 @@ static func neteja_dumpsters(m: Node2D) -> Array[Vector2]:
 static func neteja(m: Node2D, hyd_list: Array, keb_list: Array) -> void:
 	m.gate_text = "PLAÇA"
 	if not m.tutorial_mode:
-		m.escombriaire = Escombriaire.new()
+		m.escombriaire = Walks.part("res://systems/escombriaire.gd").new()
 	hyd_list.assign(NETEJA_HYDRANTS)
 	keb_list.assign(NETEJA_SNACKS)
 	m.stalls = Array([], TYPE_VECTOR2, &"", null)
@@ -734,7 +733,7 @@ static func castanyada_stage(m: Node2D) -> Rect2:
 static func castanyada(m: Node2D, hyd_list: Array, keb_list: Array) -> void:
 	m.gate_text = "PLAÇA"
 	if not m.tutorial_mode:
-		m.castanyera = Castanyera.new()
+		m.castanyera = Walks.part("res://systems/castanyera.gd").new()
 	m.stalls.clear()
 	m.stall_kinds.clear()
 	for st: Array in CAST_STALLS + CAST_STALLS_MORE:
@@ -932,7 +931,7 @@ static func ferralla(m: Node2D) -> void:
 	# road crossings.
 	m.gate_text = "EL PATI"
 	if not m.tutorial_mode:
-		m.forklift = Forklift.new()
+		m.forklift = Walks.part("res://systems/forklift.gd").new()
 	m.lane_ys = Array([], TYPE_FLOAT, &"", null)
 	m.tables.clear()
 	m.chairs.clear()
@@ -1035,8 +1034,8 @@ static func estacio(m: Node2D) -> void:
 	m.performers = Array([Vector2(880, -1150)], TYPE_VECTOR2, &"", null)   # a busker by the pillars
 	m.fountains = Array([Vector2(930, -3300)], TYPE_VECTOR2, &"", null)
 	if not m.tutorial_mode:
-		m.luggage_trolley = LuggageTrolley.new()
-		m.estacio_crowd = EstacioCrowd.new()
+		m.luggage_trolley = Walks.part("res://systems/luggage_trolley.gd").new()
+		m.estacio_crowd = Walks.part("res://systems/estacio_crowd.gd").new()
 	# the owner goes through the middle gate, and keeps to the east platform
 	m.narrows = Array([{"y0": ESTACIO_BARRIER_Y - 12.0, "y1": ESTACIO_BARRIER_Y + 12.0,
 		"x0": ESTACIO_GAPS[1] - ESTACIO_GAP_W * 0.5 + 16.0, "x1": ESTACIO_GAPS[1] + ESTACIO_GAP_W * 0.5 - 16.0}], TYPE_DICTIONARY, &"", null)
@@ -1137,7 +1136,7 @@ static func diluvi(m: Node2D) -> void:
 	# the stacked terrace by the east kerb: the owner aims wide of it
 	m.owner_keepouts.clear()
 	m.owner_keepouts.append(diluvi_terrace(m))
-	m.awning_dump = AwningDump.new()
+	m.awning_dump = Walks.part("res://systems/awning_dump.gd").new()
 
 
 # EL BARRI's pieces, in level space (the path is 400..880). Everything in the
@@ -1243,7 +1242,7 @@ static func obres(m: Node2D) -> void:
 	# the owner keeps to the plank (human._walk)
 	m.narrows = Array([{"y0": OBRES_TRENCH_Y, "y1": OBRES_TRENCH_Y + OBRES_TRENCH_H,
 		"x0": pc - OBRES_PLANK * 0.5 + 12.0, "x1": pc + OBRES_PLANK * 0.5 - 12.0}], TYPE_DICTIONARY, &"", null)
-	m.jackhammer = Jackhammer.new()
+	m.jackhammer = Walks.part("res://systems/jackhammer.gd").new()
 
 
 # LA RAMBLA. The square with the round pavement mosaic, halfway down.
@@ -1970,13 +1969,13 @@ static func build_level_data(m: Node2D) -> void:
 		"montjuic":
 			hyd_list.assign(Walks.of("montjuic").build(m))
 			if not m.tutorial_mode:
-				m.botanic = Botanic.new()
+				m.botanic = Walks.part("res://systems/botanic.gd").new()
 		"partit":
 			var pl: Array = Walks.of("partit").build(m)
 			hyd_list.assign(pl[0])
 			keb_list.assign(pl[1])
 			if not m.tutorial_mode:
-				m.banderer = Banderer.new()
+				m.banderer = Walks.part("res://systems/banderer.gd").new()
 		"port":
 			var pl_port: Array = Walks.of("port").build(m)
 			hyd_list.assign(pl_port[0])
@@ -2129,7 +2128,7 @@ static func build_level_data(m: Node2D) -> void:
 			m.lane_ys = Array([-1200.0, -2600.0, -4000.0], TYPE_FLOAT, &"", null)
 			m.gate_text = "PIPICÀ"
 			if not m.tutorial_mode:
-				m.florista = Florista.new()
+				m.florista = Walks.part("res://systems/florista.gd").new()
 			for i in range(7):
 				var x = m.sw_l + 30.0 if i % 2 == 0 else m.sw_r - 30.0
 				var y := -350.0 - i * 640.0
@@ -2224,7 +2223,7 @@ static func build_level_data(m: Node2D) -> void:
 			# and the stream crossing under a footbridge (build_freedom_area).
 			m.gate_text = "LA CLARIANA"
 			if not m.tutorial_mode:
-				m.boletaire = Boletaire.new()
+				m.boletaire = Walks.part("res://systems/boletaire.gd").new()
 			for tp: Vector2 in TRAIL_TREES:
 				m.poles.append(tp)
 			m.deco_pole_count = m.poles.size()
@@ -2884,7 +2883,7 @@ static func build_level_data(m: Node2D) -> void:
 		if not m.tutorial_mode:
 			if Outdoors.beach_games(Game.weather, Game.hour):
 				m.volleyball = Volleyball.new()
-			m.kite_flyer = KiteFlyer.new()
+			m.kite_flyer = Walks.part("res://systems/kite_flyer.gd").new()
 	if m.lvl == "barri" and not m.tutorial_mode:
 		m.petanca = Petanca.new()
 	if m.lvl == "market" and not m.tutorial_mode:
@@ -3000,10 +2999,10 @@ static func build_level_data(m: Node2D) -> void:
 			add_rope_rect(m, r)
 	if m.lvl == "horta":
 		if not m.tutorial_mode:
-			m.lost_tourist = LostTourist.new()
+			m.lost_tourist = Walks.part("res://systems/lost_tourist.gd").new()
 	if m.lvl == "llevant":
 		if not m.tutorial_mode:
-			m.surfer = Surfer.new()
+			m.surfer = Walks.part("res://systems/surfer.gd").new()
 	# the hazardous hard-to-reach collectible: one per level, in a spot
 	# that costs you something to reach (deliberately outside the corridor
 	# on some walks, so it is exempt from the corridor fit)
@@ -4394,8 +4393,8 @@ static func build_bypasser_blockers(m: Node2D) -> void:
 		})
 	if m.lvl == "oldtown":
 		# the delivery vans' runs through the alley's bollards
-		for i in range(PilonesRetractils.GATE_YS.size()):
-			m.bypasser_blockers.append({"id": "gate_van_%d" % i, "rect": PilonesRetractils.lane(m, i)})
+		for i in range(Walks.part("res://systems/pilones_retractils.gd").GATE_YS.size()):
+			m.bypasser_blockers.append({"id": "gate_van_%d" % i, "rect": Walks.part("res://systems/pilones_retractils.gd").lane(m, i)})
 	for i in range(m.performers.size()):
 		m.bypasser_blockers.append({
 			"id": "performer_%d" % i,
@@ -5465,9 +5464,9 @@ static func build_entities(m: Node2D) -> void:
 		m.match_crowd = CrowdRiver.new()
 		m.match_crowd.setup(20261017, CrowdRiver.CAP)
 		m.match_day = MatchDay.new()
-		m.march = March.new()
-		m.kickabout = Kickabout.new()
-		m.lost_scarf = LostScarf.new()
+		m.march = Walks.part("res://systems/march.gd").new()
+		m.kickabout = Walks.part("res://systems/kickabout.gd").new()
+		m.lost_scarf = Walks.part("res://systems/lost_scarf.gd").new()
 		var fans := Node2D.new()
 		fans.set_script(load("res://world/crowd_layer.gd"))
 		fans.z_index = 3
