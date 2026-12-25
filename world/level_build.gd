@@ -17,49 +17,13 @@ extends RefCounted
 # park, the trail, the seafront) have no building line. See main.frontage.
 const Surfaces := preload("res://world/surfaces.gd")
 const TUT := preload("res://systems/tutorial.gd")
-const Detour := preload("res://systems/detour.gd")
 const Hop := preload("res://systems/hop.gd")
 const TonyHawk := preload("res://systems/tony_hawk.gd")
-const Boars := preload("res://systems/boars.gd")
-const Gracia := preload("res://systems/gracia.gd")
-const BossGat := preload("res://systems/boss_gat.gd")
-const Ciutadella := preload("res://systems/ciutadella.gd")
-const Cremada := preload("res://systems/cremada.gd")
-const Aeroport := preload("res://systems/aeroport.gd")
-const Montserrat := preload("res://systems/montserrat.gd")
-const Molina := preload("res://systems/molina.gd")
 const CableCar := preload("res://systems/cable_car.gd")
-const Atraccions := preload("res://systems/atraccions.gd")
-const BossMamut := preload("res://systems/boss_mamut.gd")
 const Arrival := preload("res://systems/arrival.gd")
-const BossDrac := preload("res://systems/boss_drac.gd")
-const Carmel := preload("res://systems/carmel.gd")
-const Superilla := preload("res://systems/superilla.gd")
-const Forum := preload("res://systems/forum.gd")
-const Espanya := preload("res://systems/espanya.gd")
-const Eixample := preload("res://systems/eixample.gd")
-const Diagonal := preload("res://systems/diagonal.gd")
-const Blai := preload("res://systems/blai.gd")
-const Santpau := preload("res://systems/santpau.gd")
-const Ronda := preload("res://systems/ronda.gd")
-const Encants := preload("res://systems/encants.gd")
-const Tarragona := preload("res://systems/tarragona.gd")
-const Vic := preload("res://systems/vic.gd")
-const Girona := preload("res://systems/girona.gd")
-const Poblenou := preload("res://systems/poblenou.gd")
-const Xemeneies := preload("res://systems/xemeneies.gd")
-const Llucia := preload("res://systems/llucia.gd")
-const SantaColoma := preload("res://systems/santacoloma.gd")
-const Metro := preload("res://systems/metro.gd")
-const Sarria := preload("res://systems/sarria.gd")
 # walks whose camera is turned: degrees clockwise of screen-up their north runs
 const CAM_ROT := {"diagonal": 45.0}
 const Outdoors := preload("res://systems/outdoors.gd")
-const Angels := preload("res://systems/angels.gd")
-const Poble := preload("res://systems/poble.gd")
-const Sitges := preload("res://systems/sitges.gd")
-const PilonesRetractils := preload("res://systems/pilones_retractils.gd")
-const GoticCastellers := preload("res://systems/gotic_castellers.gd")
 # the tutorial's pond for the brink lesson, beside the path at its station
 const TUT_POND_W := 150.0
 const ROPE_CLEAR := 4.0
@@ -124,7 +88,7 @@ static func fountain_radius(m: Node2D) -> float:
 		"oldtown":
 			return GOTIC_BASIN_R
 		"atraccions":
-			return Atraccions.FOUNTAIN_R
+			return Walks.of("atraccions").FOUNTAIN_R
 	return m.FOUNTAIN_RADIUS
 
 
@@ -425,7 +389,7 @@ static func gotic(m: Node2D) -> void:
 	# market's stalls.
 	m.gate_text = "PLAÇA"
 	if not m.tutorial_mode:
-		m.scooter = Scooter.new()
+		m.scooter = Walks.part("res://systems/scooter.gd").new()
 	m.stalls.clear()
 	m.stall_kinds.clear()
 	m.astands = Array([], TYPE_VECTOR2, &"", null)
@@ -440,8 +404,8 @@ static func gotic(m: Node2D) -> void:
 	m.poles.append(GOTIC_PLACA + Vector2(-150.0, -60.0))
 	m.deco_pole_count = m.poles.size()
 	# flanking stone stanchions for Castellers de Barcelona in the plaça
-	m.poles.append(GoticCastellers.STANCHION_L)
-	m.poles.append(GoticCastellers.STANCHION_R)
+	m.poles.append(Walks.part("res://systems/gotic_castellers.gd").STANCHION_L)
+	m.poles.append(Walks.part("res://systems/gotic_castellers.gd").STANCHION_R)
 	# scooters parked against the walls: light props that bodies/the strap tip
 	m.scooters = Array([gotic_wall(m, -1300.0, false, 26.0), gotic_wall(m, -2100.0, true, 26.0),
 		gotic_wall(m, -3650.0, false, 26.0), gotic_wall(m, -4400.0, true, 26.0)], TYPE_VECTOR2, &"", null)
@@ -504,7 +468,7 @@ static func mosaic_palms(m: Node2D) -> Array[Vector2]:
 static func mosaic(m: Node2D, hyd_list: Array, keb_list: Array) -> void:
 	m.gate_text = "EL CALVARI"
 	if not m.tutorial_mode:
-		m.gardener = Gardener.new()
+		m.gardener = Walks.part("res://systems/gardener.gd").new()
 	m.pond = Rect2()
 	# no pond, so no duck family off it (El Parc's set them before this)
 	m.duck_ys.clear()
@@ -561,7 +525,7 @@ static func mosaic(m: Node2D, hyd_list: Array, keb_list: Array) -> void:
 	m.drac_booped = false
 	m.drac_slid = false
 	m.drac_settled = false
-	var drac := BossDrac.new()
+	var drac: RefCounted = Walks.part("res://systems/boss_drac.gd").new()
 	drac.setup(m)
 	m.drac = drac
 
@@ -615,7 +579,7 @@ static func besos(m: Node2D, hyd_list: Array, keb_list: Array) -> void:
 	# not "El Prat", the meadow: that is a town by the city's other river
 	m.gate_text = "PARC FLUVIAL"
 	if not m.tutorial_mode:
-		m.ornitoleg = Ornitoleg.new()
+		m.ornitoleg = Walks.part("res://systems/ornitoleg.gd").new()
 	m.lane_ys = Array([], TYPE_FLOAT, &"", null)
 	m.stalls.clear()
 	m.stall_kinds.clear()
@@ -665,7 +629,7 @@ static func neteja_dumpsters(m: Node2D) -> Array[Vector2]:
 static func neteja(m: Node2D, hyd_list: Array, keb_list: Array) -> void:
 	m.gate_text = "PLAÇA"
 	if not m.tutorial_mode:
-		m.escombriaire = Escombriaire.new()
+		m.escombriaire = Walks.part("res://systems/escombriaire.gd").new()
 	hyd_list.assign(NETEJA_HYDRANTS)
 	keb_list.assign(NETEJA_SNACKS)
 	m.stalls = Array([], TYPE_VECTOR2, &"", null)
@@ -769,7 +733,7 @@ static func castanyada_stage(m: Node2D) -> Rect2:
 static func castanyada(m: Node2D, hyd_list: Array, keb_list: Array) -> void:
 	m.gate_text = "PLAÇA"
 	if not m.tutorial_mode:
-		m.castanyera = Castanyera.new()
+		m.castanyera = Walks.part("res://systems/castanyera.gd").new()
 	m.stalls.clear()
 	m.stall_kinds.clear()
 	for st: Array in CAST_STALLS + CAST_STALLS_MORE:
@@ -896,7 +860,7 @@ static func mercat(m: Node2D, hyd_list: Array, keb_list: Array) -> void:
 	# an open manhole: nothing to fall down indoors
 	m.manholes = Array([], TYPE_VECTOR2, &"", null)
 	# the greengrocer's van, unloading at the kerb before the arch
-	m.vans = Array([Mercat.VAN], TYPE_VECTOR2, &"", null)
+	m.vans = Array([Walks.of("market").VAN], TYPE_VECTOR2, &"", null)
 	var ew: Vector2 = m.walk_edges(-2400.0)
 	m.bins = Array([Vector2(ew.x + 26.0, -2350.0), Vector2(ew.y - 26.0, -3450.0)], TYPE_VECTOR2, &"", null)
 	m.fountains = Array([Vector2(m.walk_edges(-900.0).x + 30.0, -900.0)], TYPE_VECTOR2, &"", null)
@@ -943,7 +907,7 @@ static func mercat(m: Node2D, hyd_list: Array, keb_list: Array) -> void:
 	m.owner_keepouts.clear()
 	for st: Vector2 in m.stalls:
 		m.owner_keepouts.append(Rect2(st - m.STALL_BODY_SIZE * 0.5, m.STALL_BODY_SIZE))
-	for r: Rect2 in Mercat.solids(m):
+	for r: Rect2 in Walks.of("market").solids(m):
 		m.owner_keepouts.append(r)
 
 
@@ -967,7 +931,7 @@ static func ferralla(m: Node2D) -> void:
 	# road crossings.
 	m.gate_text = "EL PATI"
 	if not m.tutorial_mode:
-		m.forklift = Forklift.new()
+		m.forklift = Walks.part("res://systems/forklift.gd").new()
 	m.lane_ys = Array([], TYPE_FLOAT, &"", null)
 	m.tables.clear()
 	m.chairs.clear()
@@ -1063,15 +1027,15 @@ static func estacio(m: Node2D) -> void:
 	m.conveyor_dir = Vector2(0, -1)
 	m.benches = Array([Vector2(336, -1700), Vector2(944, -1700), Vector2(336, -2400), Vector2(944, -2400)], TYPE_VECTOR2, &"", null)
 	# and the platforms' own, tucked near the outer walls
-	m.benches.append_array(Estacio.PLAT_BENCH_POS)
+	m.benches.append_array(Walks.of("station").PLAT_BENCH_POS)
 	m.bins = Array([Vector2(m.sw_l + 30, -800), Vector2(m.sw_r - 30, -1910), Vector2(m.sw_l + 30, -4000)], TYPE_VECTOR2, &"", null)
 	# rows of nested trolleys, where a street has parked vans
 	m.vans = Array([Vector2(360, -1320), Vector2(920, -2750)], TYPE_VECTOR2, &"", null)
 	m.performers = Array([Vector2(880, -1150)], TYPE_VECTOR2, &"", null)   # a busker by the pillars
 	m.fountains = Array([Vector2(930, -3300)], TYPE_VECTOR2, &"", null)
 	if not m.tutorial_mode:
-		m.luggage_trolley = LuggageTrolley.new()
-		m.estacio_crowd = EstacioCrowd.new()
+		m.luggage_trolley = Walks.part("res://systems/luggage_trolley.gd").new()
+		m.estacio_crowd = Walks.part("res://systems/estacio_crowd.gd").new()
 	# the owner goes through the middle gate, and keeps to the east platform
 	m.narrows = Array([{"y0": ESTACIO_BARRIER_Y - 12.0, "y1": ESTACIO_BARRIER_Y + 12.0,
 		"x0": ESTACIO_GAPS[1] - ESTACIO_GAP_W * 0.5 + 16.0, "x1": ESTACIO_GAPS[1] + ESTACIO_GAP_W * 0.5 - 16.0}], TYPE_DICTIONARY, &"", null)
@@ -1172,7 +1136,7 @@ static func diluvi(m: Node2D) -> void:
 	# the stacked terrace by the east kerb: the owner aims wide of it
 	m.owner_keepouts.clear()
 	m.owner_keepouts.append(diluvi_terrace(m))
-	m.awning_dump = AwningDump.new()
+	m.awning_dump = Walks.part("res://systems/awning_dump.gd").new()
 
 
 # EL BARRI's pieces, in level space (the path is 400..880). Everything in the
@@ -1278,7 +1242,7 @@ static func obres(m: Node2D) -> void:
 	# the owner keeps to the plank (human._walk)
 	m.narrows = Array([{"y0": OBRES_TRENCH_Y, "y1": OBRES_TRENCH_Y + OBRES_TRENCH_H,
 		"x0": pc - OBRES_PLANK * 0.5 + 12.0, "x1": pc + OBRES_PLANK * 0.5 - 12.0}], TYPE_DICTIONARY, &"", null)
-	m.jackhammer = Jackhammer.new()
+	m.jackhammer = Walks.part("res://systems/jackhammer.gd").new()
 
 
 # LA RAMBLA. The square with the round pavement mosaic, halfway down.
@@ -1357,8 +1321,8 @@ static func rambla(m: Node2D, hyd_list: Array) -> void:
 		taken.append((bl["rect"] as Rect2).get_center())
 	taken.append(Vector2(m.sw_l + 66.0, -3560.0))    # the FUR-GONETA
 	# the gallery's door and the banner over it (systems/detour.gd)
-	taken.append(Vector2(300.0, Detour.DRAC_DOOR_Y))
-	taken.append(Vector2(300.0, Detour.DRAC_DOOR_Y - 56.0))
+	taken.append(Vector2(300.0, Walks.of("oldtown").DRAC_DOOR_Y))
+	taken.append(Vector2(300.0, Walks.of("oldtown").DRAC_DOOR_Y - 56.0))
 	var y := -300.0
 	while y > m.GATE_Y + 260.0:
 		for x: float in [300.0, 980.0]:
@@ -1616,39 +1580,39 @@ static func apply_corridor(m: Node2D) -> void:
 		"reial": half = 290.0       # quayside wharf (Port.edge_nodes)
 		"vet": half = 280.0
 		"tibidabo": half = 260.0
-		"aigues": half = Aigues.HALF     # the envelope of its bends (Aigues.edge_nodes)
-		"horta": half = Horta.HALF       # the maze, wall to wall (Horta.edge_nodes)
-		"raval": half = BossGat.HALF     # wide pedestrian rambla (BossGat.edge_nodes)
-		"boars": half = Boars.HALF
-		"gracia": half = Gracia.HALF
-		"carmel": half = Carmel.HALF
-		"superilla": half = Superilla.HALF
-		"forum": half = Forum.HALF
-		"espanya": half = Espanya.HALF
-		"metro": half = Metro.HALF         # the ticket hall, wall to wall (Metro.edge_nodes)
-		"diagonal": half = Diagonal.HALF   # the central promenade and the tram track
-		"blai": half = Blai.HALF           # facade to facade; the placeta opens it (Blai.edge_nodes)
-		"santpau": half = Santpau.HALF     # the hospital grounds and pavilions (Santpau.edge_nodes)
-		"ronda": half = Ronda.HALF         # the headland path and coves (Ronda.edge_nodes)
-		"encants": half = Encants.HALF     # flea-market lanes under the canopy
-		"tarragona": half = Tarragona.HALF
-		"vic": half = Vic.HALF             # the Mercadal and the Mèder bridge (Vic.edge_nodes)
-		"girona": half = Girona.HALF       # Onyar, Eiffel bridge, steps and Sant Feliu (Girona.edge_nodes)
-		"poblenou": half = Poblenou.HALF
-		"xemeneies": half = Xemeneies.HALF
-		"llucia": half = Llucia.HALF
-		"santacoloma": half = SantaColoma.HALF
-		"sarria": half = Sarria.HALF       # the plaça, wall to wall (Sarria.edge_nodes)
-		"eixample": half = Eixample.HALF   # the octagons at the crossings (Eixample.edge_nodes)
-		"angels": half = Angels.HALF
-		"poble": half = Poble.HALF
-		"sitges": half = Sitges.HALF
-		"ciutadella": half = Ciutadella.HALF
-		"cremada": half = Cremada.HALF
-		"aeroport": half = Aeroport.HALF
-		"montserrat": half = Montserrat.HALF
-		"molina": half = Molina.HALF
-		"atraccions": half = Atraccions.HALF
+		"aigues": half = Walks.of("aigues").HALF     # the envelope of its bends (Aigues.edge_nodes)
+		"horta": half = Walks.of("horta").HALF       # the maze, wall to wall (Horta.edge_nodes)
+		"raval": half = Walks.of("raval").HALF     # wide pedestrian rambla (BossGat.edge_nodes)
+		"boars": half = Walks.of("boars").HALF
+		"gracia": half = Walks.of("gracia").HALF
+		"carmel": half = Walks.of("carmel").HALF
+		"superilla": half = Walks.of("superilla").HALF
+		"forum": half = Walks.of("forum").HALF
+		"espanya": half = Walks.of("espanya").HALF
+		"metro": half = Walks.of("metro").HALF         # the ticket hall, wall to wall (Metro.edge_nodes)
+		"diagonal": half = Walks.of("diagonal").HALF   # the central promenade and the tram track
+		"blai": half = Walks.of("blai").HALF           # facade to facade; the placeta opens it (Blai.edge_nodes)
+		"santpau": half = Walks.of("santpau").HALF     # the hospital grounds and pavilions (Santpau.edge_nodes)
+		"ronda": half = Walks.of("ronda").HALF         # the headland path and coves (Ronda.edge_nodes)
+		"encants": half = Walks.of("encants").HALF     # flea-market lanes under the canopy
+		"tarragona": half = Walks.of("tarragona").HALF
+		"vic": half = Walks.of("vic").HALF             # the Mercadal and the Mèder bridge (Vic.edge_nodes)
+		"girona": half = Walks.of("girona").HALF       # Onyar, Eiffel bridge, steps and Sant Feliu (Girona.edge_nodes)
+		"poblenou": half = Walks.of("poblenou").HALF
+		"xemeneies": half = Walks.of("xemeneies").HALF
+		"llucia": half = Walks.of("llucia").HALF
+		"santacoloma": half = Walks.of("santacoloma").HALF
+		"sarria": half = Walks.of("sarria").HALF       # the plaça, wall to wall (Sarria.edge_nodes)
+		"eixample": half = Walks.of("eixample").HALF   # the octagons at the crossings (Eixample.edge_nodes)
+		"angels": half = Walks.of("angels").HALF
+		"poble": half = Walks.of("poble").HALF
+		"sitges": half = Walks.of("sitges").HALF
+		"ciutadella": half = Walks.of("ciutadella").HALF
+		"cremada": half = Walks.of("cremada").HALF
+		"aeroport": half = Walks.of("aeroport").HALF
+		"montserrat": half = Walks.of("montserrat").HALF
+		"molina": half = Walks.of("molina").HALF
+		"atraccions": half = Walks.of("atraccions").HALF
 		"besos": half = BESOS_HALF
 	m.walk_cx = BESOS_CX if m.lvl == "besos" else 640.0
 	m.walk_half = half
@@ -1795,59 +1759,59 @@ static func apply_corridor(m: Node2D) -> void:
 			{"y": m.GATE_Y, "cx": 640.0, "half": 230.0},
 		]
 	elif m.lvl == "montjuic":
-		m.edge_nodes = Montjuic.edge_nodes(m)
+		m.edge_nodes = Walks.of("montjuic").edge_nodes(m)
 	elif m.lvl == "partit":
-		m.edge_nodes = Partit.edge_nodes(m)
+		m.edge_nodes = Walks.of("partit").edge_nodes(m)
 	elif m.lvl == "port":
-		m.edge_nodes = Port.edge_nodes(m)
+		m.edge_nodes = Walks.of("port").edge_nodes(m)
 	elif m.lvl == "reial":
-		m.edge_nodes = Reial.edge_nodes(m)
+		m.edge_nodes = Walks.of("reial").edge_nodes(m)
 	elif m.lvl == "vet":
-		m.edge_nodes = Vet.edge_nodes(m)
+		m.edge_nodes = Walks.of("vet").edge_nodes(m)
 	elif m.lvl == "metro":
-		m.edge_nodes = Metro.edge_nodes(m)
+		m.edge_nodes = Walks.of("metro").edge_nodes(m)
 	elif m.lvl == "tibidabo":
-		m.edge_nodes = Tibidabo.edge_nodes(m)
+		m.edge_nodes = Walks.of("tibidabo").edge_nodes(m)
 	elif m.lvl == "aigues":
-		m.edge_nodes = Aigues.edge_nodes(m)
+		m.edge_nodes = Walks.of("aigues").edge_nodes(m)
 	elif m.lvl == "horta":
-		m.edge_nodes = Horta.edge_nodes(m)
+		m.edge_nodes = Walks.of("horta").edge_nodes(m)
 	elif m.lvl == "raval":
-		m.edge_nodes = BossGat.edge_nodes(m)
+		m.edge_nodes = Walks.of("raval").edge_nodes(m)
 	elif m.lvl == "carmel":
-		m.edge_nodes = Carmel.edge_nodes(m)
+		m.edge_nodes = Walks.of("carmel").edge_nodes(m)
 	elif m.lvl == "eixample":
-		m.edge_nodes = Eixample.edge_nodes(m)
+		m.edge_nodes = Walks.of("eixample").edge_nodes(m)
 	elif m.lvl == "blai":
-		m.edge_nodes = Blai.edge_nodes(m)
+		m.edge_nodes = Walks.of("blai").edge_nodes(m)
 	elif m.lvl == "santpau":
-		m.edge_nodes = Santpau.edge_nodes(m)
+		m.edge_nodes = Walks.of("santpau").edge_nodes(m)
 	elif m.lvl == "ronda":
-		m.edge_nodes = Ronda.edge_nodes(m)
+		m.edge_nodes = Walks.of("ronda").edge_nodes(m)
 	elif m.lvl == "tarragona":
-		m.edge_nodes = Tarragona.edge_nodes(m)
+		m.edge_nodes = Walks.of("tarragona").edge_nodes(m)
 	elif m.lvl == "vic":
-		m.edge_nodes = Vic.edge_nodes(m)
+		m.edge_nodes = Walks.of("vic").edge_nodes(m)
 	elif m.lvl == "girona":
-		m.edge_nodes = Girona.edge_nodes(m)
+		m.edge_nodes = Walks.of("girona").edge_nodes(m)
 	elif m.lvl == "poblenou":
-		m.edge_nodes = Poblenou.edge_nodes(m)
+		m.edge_nodes = Walks.of("poblenou").edge_nodes(m)
 	elif m.lvl == "xemeneies":
-		m.edge_nodes = Xemeneies.edge_nodes(m)
+		m.edge_nodes = Walks.of("xemeneies").edge_nodes(m)
 	elif m.lvl == "llucia":
-		m.edge_nodes = Llucia.edge_nodes(m)
+		m.edge_nodes = Walks.of("llucia").edge_nodes(m)
 	elif m.lvl == "santacoloma":
-		m.edge_nodes = SantaColoma.edge_nodes(m)
+		m.edge_nodes = Walks.of("santacoloma").edge_nodes(m)
 	elif m.lvl == "sarria":
-		m.edge_nodes = Sarria.edge_nodes(m)
+		m.edge_nodes = Walks.of("sarria").edge_nodes(m)
 	elif m.lvl == "angels":
-		m.edge_nodes = Angels.edge_nodes(m)
+		m.edge_nodes = Walks.of("angels").edge_nodes(m)
 	elif m.lvl == "poble":
-		m.edge_nodes = Poble.edge_nodes(m)
+		m.edge_nodes = Walks.of("poble").edge_nodes(m)
 	elif m.lvl == "sitges":
-		m.edge_nodes = Sitges.edge_nodes(m)
+		m.edge_nodes = Walks.of("sitges").edge_nodes(m)
 	elif m.lvl == "ciutadella":
-		m.edge_nodes = Ciutadella.edge_nodes(m)
+		m.edge_nodes = Walks.of("ciutadella").edge_nodes(m)
 	elif m.lvl == "trail":
 		# EL BOSC BENDS - the first walk in the game that is not a straight
 		# line. A woodland trail has no business being ruler-drawn: it wanders
@@ -2003,168 +1967,168 @@ static func build_level_data(m: Node2D) -> void:
 		geo = "park"
 	match geo:
 		"montjuic":
-			hyd_list.assign(Montjuic.build(m))
+			hyd_list.assign(Walks.of("montjuic").build(m))
 			if not m.tutorial_mode:
-				m.botanic = Botanic.new()
+				m.botanic = Walks.part("res://systems/botanic.gd").new()
 		"partit":
-			var pl: Array = Partit.build(m)
+			var pl: Array = Walks.of("partit").build(m)
 			hyd_list.assign(pl[0])
 			keb_list.assign(pl[1])
 			if not m.tutorial_mode:
-				m.banderer = Banderer.new()
+				m.banderer = Walks.part("res://systems/banderer.gd").new()
 		"port":
-			var pl_port: Array = Port.build(m)
+			var pl_port: Array = Walks.of("port").build(m)
 			hyd_list.assign(pl_port[0])
 			keb_list.assign(pl_port[1])
 		"reial":
-			var pl_reial: Array = Reial.build(m)
+			var pl_reial: Array = Walks.of("reial").build(m)
 			hyd_list.assign(pl_reial[0])
 			keb_list.assign(pl_reial[1])
 		"vet":
-			var pl_vet: Array = Vet.build(m)
+			var pl_vet: Array = Walks.of("vet").build(m)
 			hyd_list.assign(pl_vet[0])
 			keb_list.assign(pl_vet[1])
 		"tibidabo":
-			var pl_tibidabo: Array = Tibidabo.build(m)
+			var pl_tibidabo: Array = Walks.of("tibidabo").build(m)
 			hyd_list.assign(pl_tibidabo[0])
 			keb_list.assign(pl_tibidabo[1])
 		"aigues":
-			var pl_aigues: Array = Aigues.build(m)
+			var pl_aigues: Array = Walks.of("aigues").build(m)
 			hyd_list.assign(pl_aigues[0])
 			keb_list.assign(pl_aigues[1])
 		"horta":
-			var pl_horta: Array = Horta.build(m)
+			var pl_horta: Array = Walks.of("horta").build(m)
 			hyd_list.assign(pl_horta[0])
 			keb_list.assign(pl_horta[1])
 		"carmel":
-			var pl_carmel: Array = Carmel.build(m)
+			var pl_carmel: Array = Walks.of("carmel").build(m)
 			hyd_list.assign(pl_carmel[0])
 			keb_list.assign(pl_carmel[1])
 		"metro":
-			var pl_metro: Array = Metro.build(m)
+			var pl_metro: Array = Walks.of("metro").build(m)
 			hyd_list.assign(pl_metro[0])
 			keb_list.assign(pl_metro[1])
 		"diagonal":
-			var pl_diagonal: Array = Diagonal.build(m)
+			var pl_diagonal: Array = Walks.of("diagonal").build(m)
 			hyd_list.assign(pl_diagonal[0])
 			keb_list.assign(pl_diagonal[1])
 		"blai":
-			var pl_blai: Array = Blai.build(m)
+			var pl_blai: Array = Walks.of("blai").build(m)
 			hyd_list.assign(pl_blai[0])
 			keb_list.assign(pl_blai[1])
 		"santpau":
-			var pl_santpau: Array = Santpau.build(m)
+			var pl_santpau: Array = Walks.of("santpau").build(m)
 			hyd_list.assign(pl_santpau[0])
 			keb_list.assign(pl_santpau[1])
 		"tarragona":
-			var pl_tar: Array = Tarragona.build(m)
+			var pl_tar: Array = Walks.of("tarragona").build(m)
 			hyd_list.assign(pl_tar[0])
 			keb_list.assign(pl_tar[1])
 		"ronda":
-			var pl_ronda: Array = Ronda.build(m)
+			var pl_ronda: Array = Walks.of("ronda").build(m)
 			hyd_list.assign(pl_ronda[0])
 			keb_list.assign(pl_ronda[1])
 		"encants":
-			var pl_encants: Array = Encants.build(m)
+			var pl_encants: Array = Walks.of("encants").build(m)
 			hyd_list.assign(pl_encants[0])
 			keb_list.assign(pl_encants[1])
 		"vic":
-			var ps_vic: Array = Vic.build(m)
+			var ps_vic: Array = Walks.of("vic").build(m)
 			hyd_list.assign(ps_vic[0])
 			keb_list.assign(ps_vic[1])
 		"girona":
-			var ps_girona: Array = Girona.build(m)
+			var ps_girona: Array = Walks.of("girona").build(m)
 			hyd_list.assign(ps_girona[0])
 			keb_list.assign(ps_girona[1])
 		"poblenou":
-			var pl_poblenou: Array = Poblenou.build(m)
+			var pl_poblenou: Array = Walks.of("poblenou").build(m)
 			hyd_list.assign(pl_poblenou[0])
 			keb_list.assign(pl_poblenou[1])
 		"xemeneies":
-			var pl_xem: Array = Xemeneies.build(m)
+			var pl_xem: Array = Walks.of("xemeneies").build(m)
 			hyd_list.assign(pl_xem[0])
 			keb_list.assign(pl_xem[1])
 		"llucia":
-			var pl_llucia: Array = Llucia.build(m)
+			var pl_llucia: Array = Walks.of("llucia").build(m)
 			hyd_list.assign(pl_llucia[0])
 			keb_list.assign(pl_llucia[1])
 		"santacoloma":
-			var pl_sc: Array = SantaColoma.build(m)
+			var pl_sc: Array = Walks.of("santacoloma").build(m)
 			hyd_list.assign(pl_sc[0])
 			keb_list.assign(pl_sc[1])
 		"sarria":
-			var pl_sarria: Array = Sarria.build(m)
+			var pl_sarria: Array = Walks.of("sarria").build(m)
 			hyd_list.assign(pl_sarria[0])
 			keb_list.assign(pl_sarria[1])
 		"eixample":
-			var pl_eixample: Array = Eixample.build(m)
+			var pl_eixample: Array = Walks.of("eixample").build(m)
 			hyd_list.assign(pl_eixample[0])
 			keb_list.assign(pl_eixample[1])
 		"superilla":
-			var pl_superilla: Array = Superilla.build(m)
+			var pl_superilla: Array = Walks.of("superilla").build(m)
 			hyd_list.assign(pl_superilla[0])
 			keb_list.assign(pl_superilla[1])
 		"forum":
-			var pl_forum: Array = Forum.build(m)
+			var pl_forum: Array = Walks.of("forum").build(m)
 			hyd_list.assign(pl_forum[0])
 			keb_list.assign(pl_forum[1])
 		"espanya":
-			var pl_espanya: Array = Espanya.build(m)
+			var pl_espanya: Array = Walks.of("espanya").build(m)
 			hyd_list.assign(pl_espanya[0])
 			keb_list.assign(pl_espanya[1])
 		"angels":
-			var pl_angels: Array = Angels.build(m)
+			var pl_angels: Array = Walks.of("angels").build(m)
 			hyd_list.assign(pl_angels[0])
 			keb_list.assign(pl_angels[1])
 		"poble":
-			var pl_poble: Array = Poble.build(m)
+			var pl_poble: Array = Walks.of("poble").build(m)
 			hyd_list.assign(pl_poble[0])
 			keb_list.assign(pl_poble[1])
 		"sitges":
-			var pl_sitges: Array = Sitges.build(m)
+			var pl_sitges: Array = Walks.of("sitges").build(m)
 			hyd_list.assign(pl_sitges[0])
 			keb_list.assign(pl_sitges[1])
 		"ciutadella":
-			var pl_ciut: Array = Ciutadella.build(m)
+			var pl_ciut: Array = Walks.of("ciutadella").build(m)
 			hyd_list.assign(pl_ciut[0])
 			keb_list.assign(pl_ciut[1])
 		"cremada":
-			var pl_crem: Array = Cremada.build(m)
+			var pl_crem: Array = Walks.of("cremada").build(m)
 			hyd_list.assign(pl_crem[0])
 			keb_list.assign(pl_crem[1])
 		"aeroport":
-			var pl_aero: Array = Aeroport.build(m)
+			var pl_aero: Array = Walks.of("aeroport").build(m)
 			hyd_list.assign(pl_aero[0])
 			keb_list.assign(pl_aero[1])
 		"montserrat":
-			var pl_mont: Array = Montserrat.build(m)
+			var pl_mont: Array = Walks.of("montserrat").build(m)
 			hyd_list.assign(pl_mont[0])
 			keb_list.assign(pl_mont[1])
 		"molina":
-			var pl_mol: Array = Molina.build(m)
+			var pl_mol: Array = Walks.of("molina").build(m)
 			hyd_list.assign(pl_mol[0])
 			keb_list.assign(pl_mol[1])
 		"atraccions":
-			var pl_at: Array = Atraccions.build(m)
+			var pl_at: Array = Walks.of("atraccions").build(m)
 			hyd_list.assign(pl_at[0])
 			keb_list.assign(pl_at[1])
 		"raval":
-			var pl_raval: Array = BossGat.build(m)
+			var pl_raval: Array = Walks.of("raval").build(m)
 			hyd_list.assign(pl_raval[0])
 			keb_list.assign(pl_raval[1])
 		"boars":
-			var pl_boars: Array = Boars.build(m)
+			var pl_boars: Array = Walks.of("boars").build(m)
 			hyd_list.assign(pl_boars[0])
 			keb_list.assign(pl_boars[1])
 		"gracia":
-			var pl_gracia: Array = Gracia.build(m)
+			var pl_gracia: Array = Walks.of("gracia").build(m)
 			hyd_list.assign(pl_gracia[0])
 			keb_list.assign(pl_gracia[1])
 		"street":
 			m.lane_ys = Array([-1200.0, -2600.0, -4000.0], TYPE_FLOAT, &"", null)
 			m.gate_text = "PIPICÀ"
 			if not m.tutorial_mode:
-				m.florista = Florista.new()
+				m.florista = Walks.part("res://systems/florista.gd").new()
 			for i in range(7):
 				var x = m.sw_l + 30.0 if i % 2 == 0 else m.sw_r - 30.0
 				var y := -350.0 - i * 640.0
@@ -2259,7 +2223,7 @@ static func build_level_data(m: Node2D) -> void:
 			# and the stream crossing under a footbridge (build_freedom_area).
 			m.gate_text = "LA CLARIANA"
 			if not m.tutorial_mode:
-				m.boletaire = Boletaire.new()
+				m.boletaire = Walks.part("res://systems/boletaire.gd").new()
 			for tp: Vector2 in TRAIL_TREES:
 				m.poles.append(tp)
 			m.deco_pole_count = m.poles.size()
@@ -2406,14 +2370,14 @@ static func build_level_data(m: Node2D) -> void:
 			for py: float in BEACH_PALMS_LAND:
 				var pp := Vector2(1012.0, py)
 				if m.lvl == "beach":
-					if Passeig.SURF_CLUB_RECT.grow(12.0).has_point(pp) or Passeig.GYM_RECT.grow(12.0).has_point(pp):
+					if Walks.of("beach").SURF_CLUB_RECT.grow(12.0).has_point(pp) or Walks.of("beach").GYM_RECT.grow(12.0).has_point(pp):
 						continue
-					if Passeig.BUS_STOP_RECT.grow(12.0).has_point(pp) or Passeig.RESTAURANT_RECT.grow(12.0).has_point(pp):
+					if Walks.of("beach").BUS_STOP_RECT.grow(12.0).has_point(pp) or Walks.of("beach").RESTAURANT_RECT.grow(12.0).has_point(pp):
 						continue
 					if BEACH_BARS[0].grow(12.0).has_point(pp) or BEACH_BARS[1].grow(12.0).has_point(pp):
 						continue
 				elif m.lvl == "llevant":
-					if Llevant.PERGOLA_RECT.grow(12.0).has_point(pp) or Llevant.DOG_SHOWER_RECT.grow(12.0).has_point(pp):
+					if Walks.of("llevant").PERGOLA_RECT.grow(12.0).has_point(pp) or Walks.of("llevant").DOG_SHOWER_RECT.grow(12.0).has_point(pp):
 						continue
 				m.palm_spots.append(pp)
 			for ps: Vector2 in m.palm_spots:
@@ -2430,9 +2394,9 @@ static func build_level_data(m: Node2D) -> void:
 			for np: Vector2 in beach_net_posts():
 				m.poles.append(np)
 			if m.lvl == "llevant":
-				for py: float in [Llevant.PERGOLA_RECT.position.y + 70.0, Llevant.PERGOLA_RECT.end.y - 70.0]:
-					m.poles.append(Vector2(Llevant.PERGOLA_RECT.position.x + 28.0, py))
-				m.poles.append(Llevant.DOG_SHOWER_RECT.get_center())
+				for py: float in [Walks.of("llevant").PERGOLA_RECT.position.y + 70.0, Walks.of("llevant").PERGOLA_RECT.end.y - 70.0]:
+					m.poles.append(Vector2(Walks.of("llevant").PERGOLA_RECT.position.x + 28.0, py))
+				m.poles.append(Walks.of("llevant").DOG_SHOWER_RECT.get_center())
 			# terrace tables under canopies, twice along the route
 			if m.lvl == "beach":
 				m.tables = Array([
@@ -2652,7 +2616,7 @@ static func build_level_data(m: Node2D) -> void:
 		m.flock_ys.insert(1, randf_range(-2600.0, -1900.0))
 	if m.lvl == "raval":
 		m.flock_ys.clear()
-		for sp: Vector2 in BossGat.PIGEON_SPOTS:
+		for sp: Vector2 in Walks.of("raval").PIGEON_SPOTS:
 			m.flock_ys.append(sp.y)
 	# no pigeons get into the clinic, and no cats out of it
 	if m.lvl == "vet":
@@ -2660,7 +2624,7 @@ static func build_level_data(m: Node2D) -> void:
 		m.cat_y = 1.0e9
 	# Sarrià's pigeons live on the plaça, where the bells put them up
 	if m.lvl == "sarria":
-		m.flock_ys.assign(Sarria.flock_ys())
+		m.flock_ys.assign(Walks.of("sarria").flock_ys())
 	for hp in hyd_list:
 		if m.pond.size.x > 0.0 and m.pond.grow(30.0).has_point(hp):
 			continue
@@ -2767,19 +2731,19 @@ static func build_level_data(m: Node2D) -> void:
 			if m.freedom_kind == "clearing":
 				# outer thirds only: the middle is where the fetching happens
 				tx = randf_range(150.0, 340.0) if randf() < 0.5 else randf_range(940.0, 1120.0)
-			var tree := Vector2(tx, randf_range(Passeig.HOTEL_RECT.end.y + 40.0, m.GATE_Y - 70.0)) if m.lvl == "beach" else Vector2(tx, m.GATE_Y - randf_range(120.0, 550.0))
+			var tree := Vector2(tx, randf_range(Walks.of("beach").HOTEL_RECT.end.y + 40.0, m.GATE_Y - 70.0)) if m.lvl == "beach" else Vector2(tx, m.GATE_Y - randf_range(120.0, 550.0))
 			if m.agility != null:
 				tree = m.agility.push_out(tree, 34.0)
 			var clear := tree.distance_to(m.gate_bench) > 95.0
 			if m.lvl == "scrap":
-				clear = clear and not Ferralla.yard_wreck(m._freedom_rect()).grow(30.0).has_point(tree)
+				clear = clear and not Walks.of("scrap").yard_wreck(m._freedom_rect()).grow(30.0).has_point(tree)
 			if m.lvl == "cremada":
-				clear = clear and not Cremada.parked_rect().grow(50.0).has_point(tree)
+				clear = clear and not Walks.of("cremada").parked_rect().grow(50.0).has_point(tree)
 			if m.lvl == "poble":
 				clear = clear and (tree.y < m.GATE_Y - 180.0 or absf(tree.x - 640.0) > 310.0)
 			if m.lvl == "beach":
-				clear = clear and not Passeig.HOTEL_RECT.grow(35.0).has_point(tree)
-				clear = clear and not Passeig.HOTEL_SIGN_RECT.grow(35.0).has_point(tree)
+				clear = clear and not Walks.of("beach").HOTEL_RECT.grow(35.0).has_point(tree)
+				clear = clear and not Walks.of("beach").HOTEL_SIGN_RECT.grow(35.0).has_point(tree)
 			for pp in m.park_props:
 				clear = clear and tree.distance_to(pp.pos) > 60.0
 			for w: Rect2 in m.water:
@@ -2857,14 +2821,14 @@ static func build_level_data(m: Node2D) -> void:
 	# Montjuic's cacti stand in their garden off the path, so they too come
 	# after the fit (and get their own bodies in _build_walls)
 	if m.lvl == "montjuic":
-		for c: Vector2 in Montjuic.CACTI:
+		for c: Vector2 in Walks.of("montjuic").CACTI:
 			m.poles.append(c)
 	# El Somni's melting lampposts stand in the gallery off El Gotic. They
 	# must be in place before the radii fill below: appended after the
 	# entities, they left the leash's radii one array short, and the rope
 	# fell back to its default pad for every obstacle on the walk.
-	if Detour.is_on(m):
-		for c: Vector2 in Detour.lamp_points(m):
+	if m.lvl in Walks.SOMNI:
+		for c: Vector2 in Walks.of("oldtown").lamp_points(m):
 			m.poles.append(c)
 	# Everything above is a round post/trunk. Wide things use a sampled body
 	# outline at the leash plane, and all non-pole contacts use furniture slip
@@ -2891,7 +2855,7 @@ static func build_level_data(m: Node2D) -> void:
 		# rope: wider than a whirl's reach, so a wrap on one must be able to let
 		# your human go (systems/leash_caught.gd). The summit's held a beginner
 		# at (696, -4501) for over a minute in the second grand review's passes.
-		for cn: Vector3 in Carmel.cannons():
+		for cn: Vector3 in Walks.of("carmel").cannons():
 			add_rope_point(m, Vector2(cn.x, cn.y), cn.z + 2.0)
 	if m.lvl == "neteja":
 		for d: Vector2 in neteja_dumpsters(m):
@@ -2919,98 +2883,98 @@ static func build_level_data(m: Node2D) -> void:
 		if not m.tutorial_mode:
 			if Outdoors.beach_games(Game.weather, Game.hour):
 				m.volleyball = Volleyball.new()
-			m.kite_flyer = KiteFlyer.new()
+			m.kite_flyer = Walks.part("res://systems/kite_flyer.gd").new()
 	if m.lvl == "barri" and not m.tutorial_mode:
 		m.petanca = Petanca.new()
 	if m.lvl == "market" and not m.tutorial_mode:
 		m.mercat_cart = MercatCart.new()
 	if m.lvl == "partit":
-		for r: Rect2 in Partit.wrap_rects():
+		for r: Rect2 in Walks.of("partit").wrap_rects():
 			add_rope_rect(m, r)
 	if m.lvl == "port":
-		for r: Rect2 in Port.wrap_rects():
+		for r: Rect2 in Walks.of("port").wrap_rects():
 			add_rope_rect(m, r)
 	if m.lvl == "horta":
-		for r: Rect2 in Horta.wrap_rects():
+		for r: Rect2 in Walks.of("horta").wrap_rects():
 			add_rope_rect(m, r)
 		# Eros: a real pole as fat as his plinth, to wind your human round
-		m.rope_radii[m.poles.find(Horta.EROS)] = Horta.EROS_R + 4.0
+		m.rope_radii[m.poles.find(Walks.of("horta").EROS)] = Walks.of("horta").EROS_R + 4.0
 	if m.lvl == "raval":
-		for r: Rect2 in BossGat.wrap_rects():
+		for r: Rect2 in Walks.of("raval").wrap_rects():
 			add_rope_rect(m, r)
 		# El Gat's legs walk, so they come after the bodies and the radii fill:
 		# rope contacts with furniture slip, and nothing solid under them
 		if m.boss_gat != null:
 			m.boss_gat.register_legs(m)
 	if m.lvl == "cremada":
-		for r: Rect2 in Cremada.wrap_rects():
+		for r: Rect2 in Walks.of("cremada").wrap_rects():
 			add_rope_rect(m, r)
 	if m.lvl == "aeroport":
-		for r: Rect2 in Aeroport.wrap_rects():
+		for r: Rect2 in Walks.of("aeroport").wrap_rects():
 			add_rope_rect(m, r)
 	if m.lvl == "diagonal":
-		for r: Rect2 in Diagonal.wrap_rects():
+		for r: Rect2 in Walks.of("diagonal").wrap_rects():
 			add_rope_rect(m, r)
 	if m.lvl == "blai":
-		for r: Rect2 in Blai.wrap_rects(m):
+		for r: Rect2 in Walks.of("blai").wrap_rects(m):
 			add_rope_rect(m, r)
 	if m.lvl == "santpau":
-		for r: Rect2 in Santpau.wrap_rects():
+		for r: Rect2 in Walks.of("santpau").wrap_rects():
 			add_rope_rect(m, r, false)
 	if m.lvl == "sitges":
-		for r: Rect2 in Sitges.wrap_rects(m):
+		for r: Rect2 in Walks.of("sitges").wrap_rects(m):
 			add_rope_rect(m, r)
 	if m.lvl == "tarragona":
-		for r: Rect2 in Tarragona.wrap_rects(m):
+		for r: Rect2 in Walks.of("tarragona").wrap_rects(m):
 			add_rope_rect(m, r, false)
 	if m.lvl == "ronda":
-		for r: Rect2 in Ronda.wrap_rects(m):
+		for r: Rect2 in Walks.of("ronda").wrap_rects(m):
 			add_rope_rect(m, r, false)
-		Ronda.add_cliff_rope(m)
+		Walks.of("ronda").add_cliff_rope(m)
 	if m.lvl == "encants":
-		for r: Rect2 in Encants.wrap_rects(m):
+		for r: Rect2 in Walks.of("encants").wrap_rects(m):
 			add_rope_rect(m, r)
 	if m.lvl == "vic":
-		for r: Rect2 in Vic.wrap_rects(m):
+		for r: Rect2 in Walks.of("vic").wrap_rects(m):
 			add_rope_rect(m, r)
 	if m.lvl == "girona":
-		for r: Rect2 in Girona.wrap_rects(m):
+		for r: Rect2 in Walks.of("girona").wrap_rects(m):
 			add_rope_rect(m, r, false)
 		# La Lleona's legs walk: after the bodies and the radii, as El Mamut's
 		if m.lleona != null:
 			m.lleona.register_legs(m)
 	if m.lvl == "poblenou":
-		for r: Rect2 in Poblenou.wrap_rects(m):
+		for r: Rect2 in Walks.of("poblenou").wrap_rects(m):
 			add_rope_rect(m, r)
 	if m.lvl == "xemeneies":
-		for r: Rect2 in Xemeneies.wrap_rects(m):
+		for r: Rect2 in Walks.of("xemeneies").wrap_rects(m):
 			add_rope_rect(m, r)
 	if m.lvl == "llucia":
-		for r: Rect2 in Llucia.wrap_rects(m):
+		for r: Rect2 in Walks.of("llucia").wrap_rects(m):
 			add_rope_rect(m, r)
 	if m.lvl == "santacoloma":
-		for r: Rect2 in SantaColoma.wrap_rects(m):
+		for r: Rect2 in Walks.of("santacoloma").wrap_rects(m):
 			add_rope_rect(m, r)
 	if m.lvl == "montjuic":
 		for hut: Rect2 in CableCar.solids(m):
 			add_rope_rect(m, hut)
 	if m.lvl == "metro":
-		for r: Rect2 in Metro.wrap_rects():
+		for r: Rect2 in Walks.of("metro").wrap_rects():
 			add_rope_rect(m, r)
 	if m.lvl == "sarria":
-		for r: Rect2 in Sarria.wrap_rects():
+		for r: Rect2 in Walks.of("sarria").wrap_rects():
 			add_rope_rect(m, r)
 	if m.lvl == "montserrat":
-		for r: Rect2 in Montserrat.wrap_rects():
+		for r: Rect2 in Walks.of("montserrat").wrap_rects():
 			add_rope_rect(m, r)
 	if m.lvl == "molina":
-		for r: Rect2 in Molina.wrap_rects():
+		for r: Rect2 in Walks.of("molina").wrap_rects():
 			add_rope_rect(m, r)
 	if m.lvl == "atraccions":
-		for r: Rect2 in Atraccions.wrap_rects():
+		for r: Rect2 in Walks.of("atraccions").wrap_rects():
 			add_rope_rect(m, r)
 	if m.lvl == "ciutadella":
-		for r: Rect2 in Ciutadella.wrap_rects():
+		for r: Rect2 in Walks.of("ciutadella").wrap_rects():
 			add_rope_rect(m, r)
 		# El Mamut's legs walk: after the bodies and the radii, as El Gat's
 		if m.mamut != null:
@@ -3019,26 +2983,26 @@ static func build_level_data(m: Node2D) -> void:
 		# El Drac's legs walk: after the bodies and the radii, as El Mamut's
 		m.drac.register_legs(m)
 	if m.lvl == "boars":
-		for r: Rect2 in Boars.wrap_rects():
+		for r: Rect2 in Walks.of("boars").wrap_rects():
 			add_rope_rect(m, r)
 	if m.lvl == "gracia":
-		for r: Rect2 in Gracia.wrap_rects():
+		for r: Rect2 in Walks.of("gracia").wrap_rects():
 			add_rope_rect(m, r)
 	if m.lvl == "reial":
-		for r: Rect2 in Reial.wrap_rects():
+		for r: Rect2 in Walks.of("reial").wrap_rects():
 			add_rope_rect(m, r)
 	if m.lvl == "vet":
-		for r: Rect2 in Vet.wrap_rects():
+		for r: Rect2 in Walks.of("vet").wrap_rects():
 			add_rope_rect(m, r)
 	if m.lvl == "angels":
-		for r: Rect2 in Angels.wrap_rects():
+		for r: Rect2 in Walks.of("angels").wrap_rects():
 			add_rope_rect(m, r)
 	if m.lvl == "horta":
 		if not m.tutorial_mode:
-			m.lost_tourist = LostTourist.new()
+			m.lost_tourist = Walks.part("res://systems/lost_tourist.gd").new()
 	if m.lvl == "llevant":
 		if not m.tutorial_mode:
-			m.surfer = Surfer.new()
+			m.surfer = Walks.part("res://systems/surfer.gd").new()
 	# the hazardous hard-to-reach collectible: one per level, in a spot
 	# that costs you something to reach (deliberately outside the corridor
 	# on some walks, so it is exempt from the corridor fit)
@@ -3085,119 +3049,119 @@ static func build_level_data(m: Node2D) -> void:
 			m.prize_pos = m.guard_posts[1] + Vector2(-30.0, 22.0)  # right beside a sleeping guard dog
 			m.prize_text = "steal the bone from under the guard's nose"
 		"partit":
-			m.prize_pos = Partit.PRIZE
-			m.prize_text = Partit.PRIZE_TEXT
+			m.prize_pos = Walks.of("partit").PRIZE
+			m.prize_text = Walks.of("partit").PRIZE_TEXT
 		"port":
-			m.prize_pos = Port.PRIZE
-			m.prize_text = Port.PRIZE_TEXT
+			m.prize_pos = Walks.of("port").PRIZE
+			m.prize_text = Walks.of("port").PRIZE_TEXT
 		"reial":
-			m.prize_pos = Reial.PRIZE
-			m.prize_text = Reial.PRIZE_TEXT
+			m.prize_pos = Walks.of("reial").PRIZE
+			m.prize_text = Walks.of("reial").PRIZE_TEXT
 		"vet":
-			m.prize_pos = Vet.PRIZE
-			m.prize_text = Vet.PRIZE_TEXT
+			m.prize_pos = Walks.of("vet").PRIZE
+			m.prize_text = Walks.of("vet").PRIZE_TEXT
 		"tibidabo":
-			m.prize_pos = Tibidabo.PRIZE
-			m.prize_text = Tibidabo.PRIZE_TEXT
+			m.prize_pos = Walks.of("tibidabo").PRIZE
+			m.prize_text = Walks.of("tibidabo").PRIZE_TEXT
 		"aigues":
-			m.prize_pos = Aigues.PRIZE
-			m.prize_text = Aigues.PRIZE_TEXT
+			m.prize_pos = Walks.of("aigues").PRIZE
+			m.prize_text = Walks.of("aigues").PRIZE_TEXT
 		"horta":
-			m.prize_pos = Horta.PRIZE
-			m.prize_text = Horta.PRIZE_TEXT
+			m.prize_pos = Walks.of("horta").PRIZE
+			m.prize_text = Walks.of("horta").PRIZE_TEXT
 		"carmel":
-			m.prize_pos = Carmel.PRIZE
-			m.prize_text = Carmel.PRIZE_TEXT
+			m.prize_pos = Walks.of("carmel").PRIZE
+			m.prize_text = Walks.of("carmel").PRIZE_TEXT
 		"metro":
-			m.prize_pos = Metro.PRIZE
-			m.prize_text = Metro.PRIZE_TEXT
+			m.prize_pos = Walks.of("metro").PRIZE
+			m.prize_text = Walks.of("metro").PRIZE_TEXT
 		"diagonal":
-			m.prize_pos = Diagonal.PRIZE
-			m.prize_text = Diagonal.PRIZE_TEXT
+			m.prize_pos = Walks.of("diagonal").PRIZE
+			m.prize_text = Walks.of("diagonal").PRIZE_TEXT
 		"blai":
-			m.prize_pos = Blai.PRIZE
-			m.prize_text = Blai.PRIZE_TEXT
+			m.prize_pos = Walks.of("blai").PRIZE
+			m.prize_text = Walks.of("blai").PRIZE_TEXT
 		"santpau":
-			m.prize_pos = Santpau.PRIZE
-			m.prize_text = Santpau.PRIZE_TEXT
+			m.prize_pos = Walks.of("santpau").PRIZE
+			m.prize_text = Walks.of("santpau").PRIZE_TEXT
 		"tarragona":
-			m.prize_pos = Tarragona.PRIZE
-			m.prize_text = Tarragona.PRIZE_TEXT
+			m.prize_pos = Walks.of("tarragona").PRIZE
+			m.prize_text = Walks.of("tarragona").PRIZE_TEXT
 		"ronda":
-			m.prize_pos = Ronda.PRIZE
-			m.prize_text = Ronda.PRIZE_TEXT
+			m.prize_pos = Walks.of("ronda").PRIZE
+			m.prize_text = Walks.of("ronda").PRIZE_TEXT
 		"encants":
-			m.prize_pos = Encants.PRIZE
-			m.prize_text = Encants.PRIZE_TEXT
+			m.prize_pos = Walks.of("encants").PRIZE
+			m.prize_text = Walks.of("encants").PRIZE_TEXT
 		"vic":
-			m.prize_pos = Vic.PRIZE
-			m.prize_text = Vic.PRIZE_TEXT
+			m.prize_pos = Walks.of("vic").PRIZE
+			m.prize_text = Walks.of("vic").PRIZE_TEXT
 		"girona":
-			m.prize_pos = Girona.PRIZE
-			m.prize_text = Girona.PRIZE_TEXT
+			m.prize_pos = Walks.of("girona").PRIZE
+			m.prize_text = Walks.of("girona").PRIZE_TEXT
 		"poblenou":
-			m.prize_pos = Poblenou.PRIZE
-			m.prize_text = Poblenou.PRIZE_TEXT
+			m.prize_pos = Walks.of("poblenou").PRIZE
+			m.prize_text = Walks.of("poblenou").PRIZE_TEXT
 		"xemeneies":
-			m.prize_pos = Xemeneies.PRIZE
-			m.prize_text = Xemeneies.PRIZE_TEXT
+			m.prize_pos = Walks.of("xemeneies").PRIZE
+			m.prize_text = Walks.of("xemeneies").PRIZE_TEXT
 		"llucia":
-			m.prize_pos = Llucia.PRIZE
-			m.prize_text = Llucia.PRIZE_TEXT
+			m.prize_pos = Walks.of("llucia").PRIZE
+			m.prize_text = Walks.of("llucia").PRIZE_TEXT
 		"santacoloma":
-			m.prize_pos = SantaColoma.PRIZE
-			m.prize_text = SantaColoma.PRIZE_TEXT
+			m.prize_pos = Walks.of("santacoloma").PRIZE
+			m.prize_text = Walks.of("santacoloma").PRIZE_TEXT
 		"sarria":
-			m.prize_pos = Sarria.PRIZE
-			m.prize_text = Sarria.PRIZE_TEXT
+			m.prize_pos = Walks.of("sarria").PRIZE
+			m.prize_text = Walks.of("sarria").PRIZE_TEXT
 		"eixample":
-			m.prize_pos = Eixample.PRIZE
-			m.prize_text = Eixample.PRIZE_TEXT
+			m.prize_pos = Walks.of("eixample").PRIZE
+			m.prize_text = Walks.of("eixample").PRIZE_TEXT
 		"superilla":
-			m.prize_pos = Superilla.PRIZE
-			m.prize_text = Superilla.PRIZE_TEXT
+			m.prize_pos = Walks.of("superilla").PRIZE
+			m.prize_text = Walks.of("superilla").PRIZE_TEXT
 		"forum":
-			m.prize_pos = Forum.PRIZE
-			m.prize_text = Forum.PRIZE_TEXT
+			m.prize_pos = Walks.of("forum").PRIZE
+			m.prize_text = Walks.of("forum").PRIZE_TEXT
 		"espanya":
-			m.prize_pos = Espanya.PRIZE
-			m.prize_text = Espanya.PRIZE_TEXT
+			m.prize_pos = Walks.of("espanya").PRIZE
+			m.prize_text = Walks.of("espanya").PRIZE_TEXT
 		"angels":
-			m.prize_pos = Angels.PRIZE
-			m.prize_text = Angels.PRIZE_TEXT
+			m.prize_pos = Walks.of("angels").PRIZE
+			m.prize_text = Walks.of("angels").PRIZE_TEXT
 		"poble":
-			m.prize_pos = Poble.PRIZE
-			m.prize_text = Poble.PRIZE_TEXT
+			m.prize_pos = Walks.of("poble").PRIZE
+			m.prize_text = Walks.of("poble").PRIZE_TEXT
 		"sitges":
-			m.prize_pos = Sitges.PRIZE
-			m.prize_text = Sitges.PRIZE_TEXT
+			m.prize_pos = Walks.of("sitges").PRIZE
+			m.prize_text = Walks.of("sitges").PRIZE_TEXT
 		"cremada":
-			m.prize_pos = Cremada.PRIZE
-			m.prize_text = Cremada.PRIZE_TEXT
+			m.prize_pos = Walks.of("cremada").PRIZE
+			m.prize_text = Walks.of("cremada").PRIZE_TEXT
 		"aeroport":
-			m.prize_pos = Aeroport.PRIZE
-			m.prize_text = Aeroport.PRIZE_TEXT
+			m.prize_pos = Walks.of("aeroport").PRIZE
+			m.prize_text = Walks.of("aeroport").PRIZE_TEXT
 		"montserrat":
-			m.prize_pos = Montserrat.PRIZE
-			m.prize_text = Montserrat.PRIZE_TEXT
+			m.prize_pos = Walks.of("montserrat").PRIZE
+			m.prize_text = Walks.of("montserrat").PRIZE_TEXT
 		"molina":
-			m.prize_pos = Molina.PRIZE
-			m.prize_text = Molina.PRIZE_TEXT
+			m.prize_pos = Walks.of("molina").PRIZE
+			m.prize_text = Walks.of("molina").PRIZE_TEXT
 		"atraccions":
-			m.prize_pos = Atraccions.PRIZE
-			m.prize_text = Atraccions.PRIZE_TEXT
+			m.prize_pos = Walks.of("atraccions").PRIZE
+			m.prize_text = Walks.of("atraccions").PRIZE_TEXT
 		"ciutadella":
-			m.prize_pos = BossMamut.PRIZE
-			m.prize_text = BossMamut.PRIZE_TEXT
+			m.prize_pos = Walks.part("res://systems/boss_mamut.gd").PRIZE
+			m.prize_text = Walks.part("res://systems/boss_mamut.gd").PRIZE_TEXT
 		"raval":
-			m.prize_pos = BossGat.PRIZE
-			m.prize_text = BossGat.PRIZE_TEXT
+			m.prize_pos = Walks.of("raval").PRIZE
+			m.prize_text = Walks.of("raval").PRIZE_TEXT
 		"boars":
-			m.prize_pos = Boars.PRIZE
-			m.prize_text = Boars.PRIZE_TEXT
+			m.prize_pos = Walks.of("boars").PRIZE
+			m.prize_text = Walks.of("boars").PRIZE_TEXT
 		"gracia":
-			m.prize_pos = Gracia.PRIZE
-			m.prize_text = Gracia.PRIZE_TEXT
+			m.prize_pos = Walks.of("gracia").PRIZE
+			m.prize_text = Walks.of("gracia").PRIZE_TEXT
 		"besos":
 			m.prize_pos = Vector2(BESOS_CX + 40.0, -2700.0)
 			m.prize_text = "fetch the ball from beside the path"
@@ -3227,8 +3191,8 @@ static func build_level_data(m: Node2D) -> void:
 			m.carry_item = "the crate of oranges"
 			m.carry_text = "run the oranges to the far stall"
 		"encants":
-			m.carry_pickup = Encants.SOCK_PICKUP
-			m.carry_drop = Encants.SOCK_DROP
+			m.carry_pickup = Walks.of("encants").SOCK_PICKUP
+			m.carry_drop = Walks.of("encants").SOCK_DROP
 			m.carry_item = "the sock"
 			m.carry_text = "steal a sock off a stall and put it up for auction"
 		_:
@@ -3380,12 +3344,12 @@ static func build_freedom_area(m: Node2D) -> void:
 	if m.freedom_kind == "placa" and m.lvl != "beach":
 		m.water.append(placa_fountain(m))
 	if m.lvl == "montjuic":
-		m.water.append(Montjuic.FONT)
+		m.water.append(Walks.of("montjuic").FONT)
 	if m.lvl == "eixample":
-		m.water.append(Eixample.POND)
+		m.water.append(Walks.of("eixample").POND)
 	if m.lvl == "horta":
-		m.water.append(Horta.CANAL)
-		m.water.append(Horta.POOL)
+		m.water.append(Walks.of("horta").CANAL)
+		m.water.append(Walks.of("horta").POOL)
 	if m.freedom_kind == "beach" or m.lvl == "beach":
 		# The sea, in two pieces that meet at the gate: a band along the whole
 		# passeig (so she can go in ANYWHERE on the walk, which is the first
@@ -4213,23 +4177,23 @@ static func level_solid_rects(m: Node2D) -> Array:
 			var rails := beach_pier_rails()
 			for i in range(rails.size()):
 				out.append(["beach_pier_rail_%d" % i, rails[i]])
-			out.append(["surf_club", Passeig.SURF_CLUB_RECT])
-			out.append(["gym", Passeig.GYM_RECT])
-			out.append(["restaurant", Passeig.RESTAURANT_HALL])
-			out.append(["hotel_onada", Passeig.HOTEL_RECT])
-			out.append(["badalona_sign", Passeig.HOTEL_SIGN_RECT])
+			out.append(["surf_club", Walks.of("beach").SURF_CLUB_RECT])
+			out.append(["gym", Walks.of("beach").GYM_RECT])
+			out.append(["restaurant", Walks.of("beach").RESTAURANT_HALL])
+			out.append(["hotel_onada", Walks.of("beach").HOTEL_RECT])
+			out.append(["badalona_sign", Walks.of("beach").HOTEL_SIGN_RECT])
 		"llevant":
-			out.append(["pergola", Llevant.PERGOLA_RECT])
-			out.append(["dog_shower", Llevant.DOG_SHOWER_RECT])
-			for i in range(Llevant.GROIN_YS.size()):
-				out.append(["groin_%d" % i, Rect2(-140.0, Llevant.GROIN_YS[i] - 18.0, 420.0, 36.0)])
+			out.append(["pergola", Walks.of("llevant").PERGOLA_RECT])
+			out.append(["dog_shower", Walks.of("llevant").DOG_SHOWER_RECT])
+			for i in range(Walks.of("llevant").GROIN_YS.size()):
+				out.append(["groin_%d" % i, Rect2(-140.0, Walks.of("llevant").GROIN_YS[i] - 18.0, 420.0, 36.0)])
 		"street":
-			out.append(["drac_pavilion", Detour.drac_pavilion(m)])
+			out.append(["drac_pavilion", Walks.of("oldtown").drac_pavilion(m)])
 		"station":
 			out.append(["estacio_train", ESTACIO_TRAIN])
 			out.append(["estacio_cafe", ESTACIO_CAFE_RECT])
 		"oldtown":
-			out.append(["gotic_castellers", GoticCastellers.COLLISION_RECT])
+			out.append(["gotic_castellers", Walks.part("res://systems/gotic_castellers.gd").COLLISION_RECT])
 		"park":
 			out.append(["park_statue", Rect2(PARK_STATUE - STATUE_BODY * 0.5, STATUE_BODY)])
 		"guell":
@@ -4242,20 +4206,20 @@ static func level_solid_rects(m: Node2D) -> Array:
 		"rain":
 			out.append(["diluvi_terrace", diluvi_terrace(m)])
 		"scrap":
-			out.append(["ferralla_yard_wreck", Ferralla.yard_wreck(m._freedom_rect())])
+			out.append(["ferralla_yard_wreck", Walks.of("scrap").yard_wreck(m._freedom_rect())])
 		"spook":
 			out.append(["cast_roaster", Rect2(CAST_ROASTER_AT - CAST_ROASTER * 0.5, CAST_ROASTER)])
 			out.append(["cast_stage", castanyada_stage(m)])
 		"partit":
-			var ps: Array[Rect2] = Partit.solids(m)
+			var ps: Array[Rect2] = Walks.of("partit").solids(m)
 			for i in range(ps.size()):
 				out.append(["partit_%d" % i, ps[i]])
 		"horta":
-			var ps_horta: Array[Rect2] = Horta.solids(m)
+			var ps_horta: Array[Rect2] = Walks.of("horta").solids(m)
 			for i in range(ps_horta.size()):
 				out.append(["horta_%d" % i, ps_horta[i]])
 		"carmel":
-			var ps_carmel: Array[Rect2] = Carmel.solids(m)
+			var ps_carmel: Array[Rect2] = Walks.of("carmel").solids(m)
 			for i in range(ps_carmel.size()):
 				out.append(["carmel_bunker_%d" % i, ps_carmel[i]])
 		"montjuic":
@@ -4263,141 +4227,141 @@ static func level_solid_rects(m: Node2D) -> Array:
 			for i in range(huts.size()):
 				out.append(["cable_hut_%d" % i, huts[i]])
 		"metro":
-			var ps_metro: Array[Rect2] = Metro.solids(m)
+			var ps_metro: Array[Rect2] = Walks.of("metro").solids(m)
 			for i in range(ps_metro.size()):
 				out.append(["metro_solid_%d" % i, ps_metro[i]])
 		"diagonal":
-			var ps_diagonal: Array[Rect2] = Diagonal.solids(m)
+			var ps_diagonal: Array[Rect2] = Walks.of("diagonal").solids(m)
 			for i in range(ps_diagonal.size()):
 				out.append(["diagonal_solid_%d" % i, ps_diagonal[i]])
 		"blai":
-			var ps_blai: Array[Rect2] = Blai.solids(m)
+			var ps_blai: Array[Rect2] = Walks.of("blai").solids(m)
 			for i in range(ps_blai.size()):
 				out.append(["blai_delivery_%d" % i, ps_blai[i]])
 		"santpau":
-			var ps_santpau: Array[Rect2] = Santpau.solids(m)
+			var ps_santpau: Array[Rect2] = Walks.of("santpau").solids(m)
 			for i in range(ps_santpau.size()):
 				out.append(["santpau_pavilion_%d" % i, ps_santpau[i]])
 		"tarragona":
-			var ps_tar: Array[Rect2] = Tarragona.solids(m)
+			var ps_tar: Array[Rect2] = Walks.of("tarragona").solids(m)
 			for i in range(ps_tar.size()):
 				out.append(["tarragona_solid_%d" % i, ps_tar[i]])
 		"ronda":
-			var ps_ronda: Array[Rect2] = Ronda.solids(m)
+			var ps_ronda: Array[Rect2] = Walks.of("ronda").solids(m)
 			for i in range(ps_ronda.size()):
 				out.append(["ronda_solid_%d" % i, ps_ronda[i]])
 		"encants":
-			var ps_encants: Array[Rect2] = Encants.solids(m)
+			var ps_encants: Array[Rect2] = Walks.of("encants").solids(m)
 			for i in range(ps_encants.size()):
 				out.append(["encants_solid_%d" % i, ps_encants[i]])
 		"vic":
-			var ps_vic: Array[Rect2] = Vic.solids(m)
+			var ps_vic: Array[Rect2] = Walks.of("vic").solids(m)
 			for i in range(ps_vic.size()):
 				out.append(["vic_solid_%d" % i, ps_vic[i]])
 		"girona":
-			var ps_girona: Array[Rect2] = Girona.solids(m)
+			var ps_girona: Array[Rect2] = Walks.of("girona").solids(m)
 			for i in range(ps_girona.size()):
 				out.append(["girona_solid_%d" % i, ps_girona[i]])
 		"poblenou":
-			var ps_poblenou: Array[Rect2] = Poblenou.solids(m)
+			var ps_poblenou: Array[Rect2] = Walks.of("poblenou").solids(m)
 			for i in range(ps_poblenou.size()):
 				out.append(["poblenou_solid_%d" % i, ps_poblenou[i]])
 		"xemeneies":
-			var ps_xem: Array[Rect2] = Xemeneies.solids(m)
+			var ps_xem: Array[Rect2] = Walks.of("xemeneies").solids(m)
 			for i in range(ps_xem.size()):
 				out.append(["xemeneies_solid_%d" % i, ps_xem[i]])
 		"llucia":
-			var ps_llucia: Array[Rect2] = Llucia.solids(m)
+			var ps_llucia: Array[Rect2] = Walks.of("llucia").solids(m)
 			for i in range(ps_llucia.size()):
 				out.append(["llucia_solid_%d" % i, ps_llucia[i]])
 		"santacoloma":
-			var ps_sc: Array[Rect2] = SantaColoma.solids(m)
+			var ps_sc: Array[Rect2] = Walks.of("santacoloma").solids(m)
 			for i in range(ps_sc.size()):
 				out.append(["santacoloma_solid_%d" % i, ps_sc[i]])
 		"sarria":
-			var ps_sarria: Array[Rect2] = Sarria.solids(m)
+			var ps_sarria: Array[Rect2] = Walks.of("sarria").solids(m)
 			for i in range(ps_sarria.size()):
 				out.append(["sarria_%d" % i, ps_sarria[i]])
 		"eixample":
-			var ps_eixample: Array[Rect2] = Eixample.solids(m)
+			var ps_eixample: Array[Rect2] = Walks.of("eixample").solids(m)
 			for i in range(ps_eixample.size()):
 				out.append(["eixample_island_%d" % i, ps_eixample[i]])
 		"superilla":
-			var ps_superilla: Array[Rect2] = Superilla.solids(m)
+			var ps_superilla: Array[Rect2] = Walks.of("superilla").solids(m)
 			for i in range(ps_superilla.size()):
 				out.append(["superilla_solid_%d" % i, ps_superilla[i]])
 		"forum":
-			var ps_forum: Array[Rect2] = Forum.solids(m)
+			var ps_forum: Array[Rect2] = Walks.of("forum").solids(m)
 			for i in range(ps_forum.size()):
 				out.append(["forum_solid_%d" % i, ps_forum[i]])
 		"espanya":
-			var ps_espanya: Array[Rect2] = Espanya.solids(m)
+			var ps_espanya: Array[Rect2] = Walks.of("espanya").solids(m)
 			for i in range(ps_espanya.size()):
 				out.append(["espanya_solid_%d" % i, ps_espanya[i]])
 		"angels":
-			var ps_angels: Array[Rect2] = Angels.solids(m)
+			var ps_angels: Array[Rect2] = Walks.of("angels").solids(m)
 			for i in range(ps_angels.size()):
 				out.append(["angels_solid_%d" % i, ps_angels[i]])
 		"poble":
-			var ps_poble: Array[Rect2] = Poble.solids(m)
+			var ps_poble: Array[Rect2] = Walks.of("poble").solids(m)
 			for i in range(ps_poble.size()):
 				out.append(["poble_solid_%d" % i, ps_poble[i]])
 		"sitges":
-			var ps_sitges: Array[Rect2] = Sitges.solids(m)
+			var ps_sitges: Array[Rect2] = Walks.of("sitges").solids(m)
 			for i in range(ps_sitges.size()):
 				out.append(["sitges_solid_%d" % i, ps_sitges[i]])
 		"cremada":
-			var ps_crem: Array[Rect2] = Cremada.solids(m)
+			var ps_crem: Array[Rect2] = Walks.of("cremada").solids(m)
 			for i in range(ps_crem.size()):
 				out.append(["cremada_solid_%d" % i, ps_crem[i]])
 		"aeroport":
-			var ps_aero: Array[Rect2] = Aeroport.solids(m)
+			var ps_aero: Array[Rect2] = Walks.of("aeroport").solids(m)
 			for i in range(ps_aero.size()):
 				out.append(["aeroport_solid_%d" % i, ps_aero[i]])
 		"montserrat":
-			var ps_mont: Array[Rect2] = Montserrat.solids(m)
+			var ps_mont: Array[Rect2] = Walks.of("montserrat").solids(m)
 			for i in range(ps_mont.size()):
 				out.append(["montserrat_solid_%d" % i, ps_mont[i]])
 		"molina":
-			var ps_mol: Array[Rect2] = Molina.solids(m)
+			var ps_mol: Array[Rect2] = Walks.of("molina").solids(m)
 			for i in range(ps_mol.size()):
 				out.append(["molina_solid_%d" % i, ps_mol[i]])
 		"atraccions":
-			var ps_at: Array[Rect2] = Atraccions.solids(m)
+			var ps_at: Array[Rect2] = Walks.of("atraccions").solids(m)
 			for i in range(ps_at.size()):
 				out.append(["atraccions_solid_%d" % i, ps_at[i]])
 		"ciutadella":
-			var ps_ciut: Array[Rect2] = Ciutadella.solids(m)
+			var ps_ciut: Array[Rect2] = Walks.of("ciutadella").solids(m)
 			for i in range(ps_ciut.size()):
 				out.append(["ciutadella_solid_%d" % i, ps_ciut[i]])
 		"raval":
-			var ps_raval: Array[Rect2] = BossGat.solids(m)
+			var ps_raval: Array[Rect2] = Walks.of("raval").solids(m)
 			for i in range(ps_raval.size()):
 				out.append(["raval_%d" % i, ps_raval[i]])
 		"boars":
-			var ps_boars: Array[Rect2] = Boars.solids(m)
+			var ps_boars: Array[Rect2] = Walks.of("boars").solids(m)
 			for i in range(ps_boars.size()):
 				out.append(["boars_%d" % i, ps_boars[i]])
 		"gracia":
-			var ps_gracia: Array[Rect2] = Gracia.solids(m)
+			var ps_gracia: Array[Rect2] = Walks.of("gracia").solids(m)
 			for i in range(ps_gracia.size()):
 				out.append(["gracia_%d" % i, ps_gracia[i]])
 		"port":
-			var ps_port: Array[Rect2] = Port.solids(m)
+			var ps_port: Array[Rect2] = Walks.of("port").solids(m)
 			for i in range(ps_port.size()):
 				out.append(["port_%d" % i, ps_port[i]])
 		"besos":
 			out.append(["besos_channel", besos_deep_rect(m)])
 		"barri":
-			var ps_barri: Array[Rect2] = Barri.solids(m)
+			var ps_barri: Array[Rect2] = Walks.of("barri").solids(m)
 			for i in range(ps_barri.size()):
 				out.append(["barri_railing_%d" % i, ps_barri[i]])
 		"reial":
-			var ps_reial: Array[Rect2] = Reial.solids(m)
+			var ps_reial: Array[Rect2] = Walks.of("reial").solids(m)
 			for i in range(ps_reial.size()):
 				out.append(["reial_solid_%d" % i, ps_reial[i]])
 		"vet":
-			var ps_vet: Array[Rect2] = Vet.solids(m)
+			var ps_vet: Array[Rect2] = Walks.of("vet").solids(m)
 			for i in range(ps_vet.size()):
 				out.append(["vet_solid_%d" % i, ps_vet[i]])
 	var st: Array = m.walk_stands()
@@ -4429,8 +4393,8 @@ static func build_bypasser_blockers(m: Node2D) -> void:
 		})
 	if m.lvl == "oldtown":
 		# the delivery vans' runs through the alley's bollards
-		for i in range(PilonesRetractils.GATE_YS.size()):
-			m.bypasser_blockers.append({"id": "gate_van_%d" % i, "rect": PilonesRetractils.lane(m, i)})
+		for i in range(Walks.part("res://systems/pilones_retractils.gd").GATE_YS.size()):
+			m.bypasser_blockers.append({"id": "gate_van_%d" % i, "rect": Walks.part("res://systems/pilones_retractils.gd").lane(m, i)})
 	for i in range(m.performers.size()):
 		m.bypasser_blockers.append({
 			"id": "performer_%d" % i,
@@ -4474,7 +4438,7 @@ static func build_bypasser_blockers(m: Node2D) -> void:
 		# and riders go round them like round anything else
 		for i in range(MERCAT_BLOCKS.size()):
 			m.bypasser_blockers.append({"id": "mercat_block_%d" % i, "rect": MERCAT_BLOCKS[i]})
-		var ms: Array[Rect2] = Mercat.solids(m)
+		var ms: Array[Rect2] = Walks.of("market").solids(m)
 		for i in range(ms.size()):
 			m.bypasser_blockers.append({"id": "mercat_%d" % i, "rect": ms[i]})
 	for i in range(m.cellars.size()):
@@ -4488,8 +4452,8 @@ static func build_bypasser_blockers(m: Node2D) -> void:
 		m.bypasser_blockers.append({"id": String(sr[0]), "rect": Rect2(sr[1])})
 	if m.lvl == "carmel":
 		# the battery's gun pits
-		for i in range(Carmel.cannons().size()):
-			var pit: Vector3 = Carmel.cannons()[i]
+		for i in range(Walks.of("carmel").cannons().size()):
+			var pit: Vector3 = Walks.of("carmel").cannons()[i]
 			m.bypasser_blockers.append({"id": "gun_pit_%d" % i, "center": Vector2(pit.x, pit.y), "radius": pit.z})
 	var rails := balustrade_rects(m)
 	for i in range(rails.size()):
@@ -4677,11 +4641,11 @@ static func build_walls(m: Node2D) -> void:
 			add_circle_body(m, st, BEACH_BLOCK_W * 0.5)
 		for br: Rect2 in BEACH_BARS:
 			add_rect_body(m, br.get_center(), br.size)
-		add_rect_body(m, Passeig.SURF_CLUB_RECT.get_center(), Passeig.SURF_CLUB_RECT.size)
-		add_rect_body(m, Passeig.GYM_RECT.get_center(), Passeig.GYM_RECT.size)
-		add_rect_body(m, Passeig.RESTAURANT_HALL.get_center(), Passeig.RESTAURANT_HALL.size)
-		add_rect_body(m, Passeig.HOTEL_RECT.get_center(), Passeig.HOTEL_RECT.size)
-		add_rect_body(m, Passeig.HOTEL_SIGN_RECT.get_center(), Passeig.HOTEL_SIGN_RECT.size)
+		add_rect_body(m, Walks.of("beach").SURF_CLUB_RECT.get_center(), Walks.of("beach").SURF_CLUB_RECT.size)
+		add_rect_body(m, Walks.of("beach").GYM_RECT.get_center(), Walks.of("beach").GYM_RECT.size)
+		add_rect_body(m, Walks.of("beach").RESTAURANT_HALL.get_center(), Walks.of("beach").RESTAURANT_HALL.size)
+		add_rect_body(m, Walks.of("beach").HOTEL_RECT.get_center(), Walks.of("beach").HOTEL_RECT.size)
+		add_rect_body(m, Walks.of("beach").HOTEL_SIGN_RECT.get_center(), Walks.of("beach").HOTEL_SIGN_RECT.size)
 	# the groins out into the surf, the solar pergola and the dog shower
 	if m.lvl == "llevant":
 		for sr: Array in level_solid_rects(m):
@@ -4781,8 +4745,8 @@ static func build_walls(m: Node2D) -> void:
 		brow.collision_layer = 1
 		var b0 := float(m.START_Y) + 200.0
 		var b1 := float(m.GATE_Y) + 120.0
-		var h0 := Montjuic.hill_half(m, b0) - 14.0
-		var h1 := Montjuic.hill_half(m, b1) - 14.0
+		var h0: float = Walks.of("montjuic").hill_half(m, b0) - 14.0
+		var h1: float = Walks.of("montjuic").hill_half(m, b1) - 14.0
 		_gate_funnel(brow, Vector2(640.0 - h1, b1), Vector2(640.0 + h1, b1), Vector2(m.gate_l - 20.0, fy), Vector2(m.gate_r + 20.0, fy))
 		for side: float in [-1.0, 1.0]:
 			var seg := SegmentShape2D.new()
@@ -4793,7 +4757,7 @@ static func build_walls(m: Node2D) -> void:
 			brow.add_child(cs)
 		m.add_child(brow)
 	if m.lvl == "street":
-		var pav := Detour.drac_pavilion(m)
+		var pav: Rect2 = Walks.of("oldtown").drac_pavilion(m)
 		add_rect_body(m, pav.get_center(), pav.size)
 		add_rope_rect(m, pav)
 	if m.lvl == "station":
@@ -4805,7 +4769,7 @@ static func build_walls(m: Node2D) -> void:
 	for br: Rect2 in balustrade_rects(m):
 		add_rect_body(m, br.get_center(), br.size)
 	if m.lvl == "oldtown":
-		add_rect_body(m, GoticCastellers.COLLISION_RECT.get_center(), GoticCastellers.COLLISION_RECT.size)
+		add_rect_body(m, Walks.part("res://systems/gotic_castellers.gd").COLLISION_RECT.get_center(), Walks.part("res://systems/gotic_castellers.gd").COLLISION_RECT.size)
 	if m.lvl == "park":
 		add_rect_body(m, PARK_STATUE, STATUE_BODY)
 		for bp: Vector2 in bandstand_posts():
@@ -4825,7 +4789,7 @@ static func build_walls(m: Node2D) -> void:
 			add_circle_body(m, Vector2(st.x, st.y), st.z)
 	# El Mosaic's stair benches: a seat, so she hops up on it
 	if m.lvl == "guell":
-		for spine: Array in BossDrac.STAIR_BENCHES:
+		for spine: Array in Walks.part("res://systems/boss_drac.gd").STAIR_BENCHES:
 			for i in range(spine.size() - 1):
 				add_seat_body(m, spine[i], spine[i + 1], 9.0)
 	# the tutorial's benches stop the dog; the owner sits on theirs
@@ -4856,7 +4820,7 @@ static func build_walls(m: Node2D) -> void:
 		]:
 			add_ledge_body(m, lr)
 	elif m.lvl == "partit":
-		for run: Array in Partit.BARRIERS:
+		for run: Array in Walks.of("partit").BARRIERS:
 			var y0 := minf(float(run[1]), float(run[2]))
 			var y1 := maxf(float(run[1]), float(run[2]))
 			add_ledge_body(m, Rect2(float(run[0]) - 8.0, y0, 16.0, y1 - y0))
@@ -4923,8 +4887,8 @@ static func build_walls(m: Node2D) -> void:
 		dcs.shape = dsh
 		db.add_child(dcs)
 		m.add_child(db)
-	if Detour.is_on(m):
-		for c: Vector2 in Detour.lamp_points(m):
+	if m.lvl in Walks.SOMNI:
+		for c: Vector2 in Walks.of("oldtown").lamp_points(m):
 			var lb := StaticBody2D.new()
 			lb.collision_layer = 1
 			lb.position = c
@@ -4937,7 +4901,7 @@ static func build_walls(m: Node2D) -> void:
 	if m.lvl == "montjuic":
 		for hut: Rect2 in CableCar.solids(m):
 			add_rect_body(m, hut.get_center(), hut.size)
-		for c: Vector2 in Montjuic.CACTI:
+		for c: Vector2 in Walks.of("montjuic").CACTI:
 			var kb := StaticBody2D.new()
 			kb.collision_layer = 1
 			kb.position = c
@@ -5100,7 +5064,7 @@ static func build_walls(m: Node2D) -> void:
 		add_rect_body(m, dt.get_center(), dt.size)
 	# La Ferralla's wreck in the yard's corner
 	if m.lvl == "scrap":
-		var yw: Rect2 = Ferralla.yard_wreck(m._freedom_rect())
+		var yw: Rect2 = Walks.of("scrap").yard_wreck(m._freedom_rect())
 		add_rect_body(m, yw.get_center(), yw.size)
 	# La Castanyada's roaster and stage
 	if m.lvl == "spook":
@@ -5108,10 +5072,10 @@ static func build_walls(m: Node2D) -> void:
 		add_rect_body(m, castanyada_stage(m).get_center(), castanyada_stage(m).size)
 	# Dia de Partit's stalls, parked cars, barrier stubs and the stadium's lanes
 	if m.lvl == "partit":
-		for r: Rect2 in Partit.solids(m):
+		for r: Rect2 in Walks.of("partit").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "port":
-		for r: Rect2 in Port.solids(m):
+		for r: Rect2 in Walks.of("port").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	# El Parc's two slackline trees on the west lawn
 	if m.lvl == "park":
@@ -5129,72 +5093,72 @@ static func build_walls(m: Node2D) -> void:
 			add_circle_body(m, Vector2(pp.x, pp.y), pp.z)
 	# El Barri's railings, with the street past them
 	if m.lvl == "barri":
-		for r: Rect2 in Barri.solids(m):
+		for r: Rect2 in Walks.of("barri").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	# El Laberint d'Horta's hedges, the maze out to the walls, Eros's plinth
 	if m.lvl == "horta":
-		for r: Rect2 in Horta.solids(m):
+		for r: Rect2 in Walks.of("horta").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
-		add_circle_body(m, Horta.EROS, Horta.EROS_R)
+		add_circle_body(m, Walks.of("horta").EROS, Walks.of("horta").EROS_R)
 	if m.lvl == "carmel":
-		for r: Rect2 in Carmel.solids(m):
+		for r: Rect2 in Walks.of("carmel").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
-		for c: Vector3 in Carmel.cannons():
+		for c: Vector3 in Walks.of("carmel").cannons():
 			add_circle_body(m, Vector2(c.x, c.y), c.z)
 	if m.lvl == "diagonal":
-		for r: Rect2 in Diagonal.solids(m):
+		for r: Rect2 in Walks.of("diagonal").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "blai":
-		for r: Rect2 in Blai.solids(m):
+		for r: Rect2 in Walks.of("blai").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "santpau":
-		for r: Rect2 in Santpau.solids(m):
+		for r: Rect2 in Walks.of("santpau").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "tarragona":
-		for r: Rect2 in Tarragona.solids(m):
+		for r: Rect2 in Walks.of("tarragona").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "ronda":
-		for r: Rect2 in Ronda.solids(m):
+		for r: Rect2 in Walks.of("ronda").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
-		Ronda.build_cliff_walls(m)
+		Walks.of("ronda").build_cliff_walls(m)
 	if m.lvl == "encants":
-		for r: Rect2 in Encants.solids(m):
+		for r: Rect2 in Walks.of("encants").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "vic":
-		for r: Rect2 in Vic.solids(m):
+		for r: Rect2 in Walks.of("vic").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
-		for c: Vector2 in Vic.ARCADE_COLS:
-			add_circle_body(m, c, Vic.COL_R)
-		for p: Vector2 in Vic.PILONES:
+		for c: Vector2 in Walks.of("vic").ARCADE_COLS:
+			add_circle_body(m, c, Walks.of("vic").COL_R)
+		for p: Vector2 in Walks.of("vic").PILONES:
 			add_circle_body(m, p, 8.0)
 	if m.lvl == "girona":
-		for r: Rect2 in Girona.solids(m):
+		for r: Rect2 in Walks.of("girona").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "poblenou":
-		for r: Rect2 in Poblenou.solids(m):
+		for r: Rect2 in Walks.of("poblenou").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "xemeneies":
-		for r: Rect2 in Xemeneies.solids(m):
+		for r: Rect2 in Walks.of("xemeneies").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "llucia":
-		for r: Rect2 in Llucia.solids(m):
+		for r: Rect2 in Walks.of("llucia").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "santacoloma":
-		for r: Rect2 in SantaColoma.solids(m):
+		for r: Rect2 in Walks.of("santacoloma").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "metro":
-		for r: Rect2 in Metro.solids(m):
+		for r: Rect2 in Walks.of("metro").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
-		Metro.add_doors(m)
+		Walks.of("metro").add_doors(m)
 	if m.lvl == "sarria":
-		for r: Rect2 in Sarria.solids(m):
+		for r: Rect2 in Walks.of("sarria").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "eixample":
-		for r: Rect2 in Eixample.solids(m):
+		for r: Rect2 in Walks.of("eixample").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 		var oct := StaticBody2D.new()
 		oct.collision_layer = 1
-		for seg: Array in Eixample.octagon_walls():
+		for seg: Array in Walks.of("eixample").octagon_walls():
 			var ss := SegmentShape2D.new()
 			ss.a = seg[0]
 			ss.b = seg[1]
@@ -5203,62 +5167,62 @@ static func build_walls(m: Node2D) -> void:
 			oct.add_child(ocs)
 		m.add_child(oct)
 	if m.lvl == "superilla":
-		for r: Rect2 in Superilla.solids(m):
+		for r: Rect2 in Walks.of("superilla").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "forum":
-		for r: Rect2 in Forum.solids(m):
+		for r: Rect2 in Walks.of("forum").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "espanya":
-		for r: Rect2 in Espanya.solids(m):
+		for r: Rect2 in Walks.of("espanya").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "angels":
-		for r: Rect2 in Angels.solids(m):
+		for r: Rect2 in Walks.of("angels").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "poble":
-		for r: Rect2 in Poble.solids(m):
+		for r: Rect2 in Walks.of("poble").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "sitges":
-		for r: Rect2 in Sitges.solids(m):
+		for r: Rect2 in Walks.of("sitges").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "cremada":
-		for r: Rect2 in Cremada.solids(m):
+		for r: Rect2 in Walks.of("cremada").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "aeroport":
-		for r: Rect2 in Aeroport.solids(m):
+		for r: Rect2 in Walks.of("aeroport").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "montserrat":
-		for r: Rect2 in Montserrat.solids(m):
+		for r: Rect2 in Walks.of("montserrat").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "molina":
-		for r: Rect2 in Molina.solids(m):
+		for r: Rect2 in Walks.of("molina").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "atraccions":
-		for r: Rect2 in Atraccions.solids(m):
+		for r: Rect2 in Walks.of("atraccions").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "ciutadella":
-		for r: Rect2 in Ciutadella.solids(m):
+		for r: Rect2 in Walks.of("ciutadella").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "raval":
-		for r: Rect2 in BossGat.solids(m):
+		for r: Rect2 in Walks.of("raval").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "boars":
-		for r: Rect2 in Boars.solids(m):
+		for r: Rect2 in Walks.of("boars").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "gracia":
-		for r: Rect2 in Gracia.solids(m):
+		for r: Rect2 in Walks.of("gracia").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "reial":
-		for r: Rect2 in Reial.solids(m):
+		for r: Rect2 in Walks.of("reial").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	if m.lvl == "vet":
-		for r: Rect2 in Vet.solids(m):
+		for r: Rect2 in Walks.of("vet").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	# El Mercat's stall blocks down the middle of the hall
 	if m.lvl == "market":
 		for blk: Rect2 in MERCAT_BLOCKS:
 			add_rect_body(m, blk.get_center(), blk.size)
 		# the crates, trolleys and shoppers by the walls, the crates outside
-		for r: Rect2 in Mercat.solids(m):
+		for r: Rect2 in Walks.of("market").solids(m):
 			add_rect_body(m, r.get_center(), r.size)
 	# La Rambla's statues are people on boxes: solid
 	for sp: Vector2 in m.statues:
@@ -5302,13 +5266,13 @@ static func balustrade_rects(m: Node2D) -> Array[Rect2]:
 			_balustrades(out, ESTACIO_WALKWAY, [ESTACIO_WALKWAY.position.x + 8.0, ESTACIO_WALKWAY.end.x - 8.0], 8.0)
 		"montjuic":
 			# the casing either side of the two runs and the strip between them
-			var mz := Rect2(640.0 - Montjuic.ESC_W * 0.5, Montjuic.ESC_TOP, Montjuic.ESC_W, Montjuic.ESC_BOTTOM - Montjuic.ESC_TOP)
+			var mz := Rect2(640.0 - Walks.of("montjuic").ESC_W * 0.5, Walks.of("montjuic").ESC_TOP, Walks.of("montjuic").ESC_W, Walks.of("montjuic").ESC_BOTTOM - Walks.of("montjuic").ESC_TOP)
 			_balustrades(out, mz, [mz.position.x - 5.0, mz.get_center().x, mz.end.x + 5.0], 8.0)
 		"carmel":
-			var cz: Rect2 = Carmel.ESCALATOR_ZONE
+			var cz: Rect2 = Walks.of("carmel").ESCALATOR_ZONE
 			_balustrades(out, cz, [cz.position.x + 3.5, cz.end.x - 3.5], 7.0)
 		"espanya":
-			for ez: Rect2 in [Espanya.ESCALATOR_L, Espanya.ESCALATOR_R]:
+			for ez: Rect2 in [Walks.of("espanya").ESCALATOR_L, Walks.of("espanya").ESCALATOR_R]:
 				_balustrades(out, ez, [ez.position.x + 2.0, ez.end.x - 2.0], 4.0)
 	return out
 
@@ -5362,7 +5326,7 @@ static func add_rect_body(m: Node2D, at: Vector2, size: Vector2) -> void:
 	m.add_child(sb)
 	var rect := Rect2(at - size * 0.5, size)
 	m.solid_rects.append(rect)
-	if String(m.lvl) == "xemeneies" and Xemeneies.SKATE_LEDGES.has(rect):
+	if String(m.lvl) == "xemeneies" and Walks.of("xemeneies").SKATE_LEDGES.has(rect):
 		Hop.mark_ledge(sb)
 		m.ledge_bodies.append(sb)
 
@@ -5500,9 +5464,9 @@ static func build_entities(m: Node2D) -> void:
 		m.match_crowd = CrowdRiver.new()
 		m.match_crowd.setup(20261017, CrowdRiver.CAP)
 		m.match_day = MatchDay.new()
-		m.march = March.new()
-		m.kickabout = Kickabout.new()
-		m.lost_scarf = LostScarf.new()
+		m.march = Walks.part("res://systems/march.gd").new()
+		m.kickabout = Walks.part("res://systems/kickabout.gd").new()
+		m.lost_scarf = Walks.part("res://systems/lost_scarf.gd").new()
 		var fans := Node2D.new()
 		fans.set_script(load("res://world/crowd_layer.gd"))
 		fans.z_index = 3
@@ -5710,7 +5674,7 @@ static func on_cross_street(m: Node2D, p: Vector2) -> bool:
 		if absf(p.y - ly) < m.LANE_HALF + 14.0:
 			return true
 	# the road up Montjuïc, where the tourist train crosses
-	return m.lvl == "montjuic" and absf(p.y - Montjuic.TRAIN_Y) < 40.0
+	return m.lvl == "montjuic" and absf(p.y - Walks.of("montjuic").TRAIN_Y) < 40.0
 
 
 # somewhere loose junk can lie: on the path, off the side streets and not

@@ -198,7 +198,7 @@ static func lamp_points(m: Node2D = null) -> Array[Vector2]:
 
 
 static func is_on(m: Node2D) -> bool:
-	return m.lvl == "oldtown" or m.lvl == "montjuic" or m.lvl == "reial" or m.lvl == "street"
+	return m.lvl in Walks.SOMNI
 
 
 static func build_layer(m: Node2D) -> void:

@@ -205,6 +205,11 @@ func _run() -> void:
 	_check(_differ(plain, plain_extras) > 0, "the fall-through shapes actually drew")
 	var d3 := _differ(repeated_plain, repeated_cached)
 	_check(d3 == 0, "cached geometry can be appended repeatedly without being consumed (%d px differ)" % d3)
+	# a full drawer lets go of the oldest, not of everything in sight
+	var drawer := {}
+	for i in range(5):
+		ShapeBatch.keep(drawer, i, ShapeBatch.new(), 3)
+	_check(drawer.keys() == [2, 3, 4], "a full drawer lets go of its oldest only (%s)" % [drawer.keys()])
 	_finish()
 
 

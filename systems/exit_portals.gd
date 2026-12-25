@@ -387,7 +387,7 @@ static func _tibidabo(b: ShapeBatch, m: Node2D, c: Vector2) -> void:
 	_block(b, m, front, wall, roof)
 	_terrat(b, m, front, roof, Vector2(c.x - 240.0, c.y + 30.0 - FRONT))
 	_sign(b, "FUNICULAR DEL TIBIDABO", Vector2(c.x - 260.0, front + 17.0), 10.0, 260.0, Color(0.52, 0.14, 0.12), Color(0.98, 0.94, 0.84))
-	Tibidabo.draw_station(b, c)
+	Walks.of("tibidabo").draw_station(b, c)
 
 static func _metro(b: ShapeBatch, m: Node2D, c: Vector2) -> void:
 	# the stair is cut into the pavement, going down to the south; the city

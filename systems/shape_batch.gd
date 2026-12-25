@@ -301,32 +301,67 @@ func shaded(points: PackedVector2Array, colors: PackedColorArray) -> void:
 
 # Rows of points, `n` to a row, with a colour at each: the sheet between them,
 # blended by the GPU. A rounded form (entities/form.gd) is one.
+# This is most of what an animal costs to draw, so each corner is read once.
 func grid(pts: PackedVector2Array, n: int, cols: PackedColorArray) -> void:
-	var order := _grid_order(pts.size() / n, n)
+	var rows := pts.size() / n
 	var at := _points.size()
-	_points.resize(at + order.size())
-	_colors.resize(at + order.size())
-	for v: int in order:
-		_points[at] = pts[v]
-		_colors[at] = cols[v]
-		at += 1
-
-
-# which points make a grid's triangles, worked out once for each size
-static var _grids := {}
-
-
-static func _grid_order(rows: int, n: int) -> PackedInt32Array:
-	var k := rows * 256 + n
-	if _grids.has(k):
-		return _grids[k]
-	var out := PackedInt32Array()
+	var more := maxi(rows - 1, 0) * (n - 1) * 6
+	_points.resize(at + more)
+	_colors.resize(at + more)
+	var k := 0
 	for r in range(rows - 1):
+		var a := pts[k]
+		var c := pts[k + n]
+		var ca := cols[k]
+		var cc := cols[k + n]
 		for i in range(n - 1):
-			var a := r * n + i
-			out.append_array(PackedInt32Array([a, a + 1, a + n + 1, a, a + n + 1, a + n]))
-	_grids[k] = out
-	return out
+			k += 1
+			var b := pts[k]
+			var d := pts[k + n]
+			var cb := cols[k]
+			var cd := cols[k + n]
+			_points[at] = a
+			_points[at + 1] = b
+			_points[at + 2] = d
+			_points[at + 3] = a
+			_points[at + 4] = d
+			_points[at + 5] = c
+			_colors[at] = ca
+			_colors[at + 1] = cb
+			_colors[at + 2] = cd
+			_colors[at + 3] = ca
+			_colors[at + 4] = cd
+			_colors[at + 5] = cc
+			a = b
+			c = d
+			ca = cb
+			cc = cd
+			at += 6
+		k += 1
+
+
+# the same sheet, two points to a row, in one colour: an outline
+func ribbon(pts: PackedVector2Array, color: Color) -> void:
+	var rows := pts.size() / 2
+	if rows < 2:
+		return
+	var at := _points.size()
+	_points.resize(at + (rows - 1) * 6)
+	var a := pts[0]
+	var b := pts[1]
+	for r in range(1, rows):
+		var c := pts[r * 2]
+		var d := pts[r * 2 + 1]
+		_points[at] = a
+		_points[at + 1] = b
+		_points[at + 2] = d
+		_points[at + 3] = a
+		_points[at + 4] = d
+		_points[at + 5] = c
+		a = c
+		b = d
+		at += 6
+	_add_colors(color, (rows - 1) * 6)
 
 
 # A rigid part of a figure (a head and its hat, a body in its shirt), drawn
@@ -336,6 +371,7 @@ static func _grid_order(rows: int, n: int) -> PackedInt32Array:
 # which way it faces; `build(batch, facing)` draws it round the origin. It is
 # turned the last few degrees from the nearest of TURNS drawings, so it moves
 # smoothly while the light stays put. The oldest goes when RIGID_MAX are kept.
+# A part a few pixels wide, in many poses, can do with fewer `turns`.
 const TURNS := 32
 const RIGID_MAX := 400
 static var _rigid := {}
@@ -344,10 +380,10 @@ static var _rigid := {}
 static var _rigid_small := {}
 
 
-func rigid(key: int, at: Vector2, facing: Vector2, build: Callable, small := false) -> void:
+func rigid(key: int, at: Vector2, facing: Vector2, build: Callable, small := false, turns := TURNS) -> void:
 	var angle := facing.angle()
-	var turn := posmod(roundi(angle / TAU * TURNS), TURNS)
-	var near := TAU * float(turn) / float(TURNS)
+	var turn := posmod(roundi(angle / TAU * turns), turns)
+	var near := TAU * float(turn) / float(turns)
 	var k := key * TURNS + turn
 	var pool := _rigid_small if small else _rigid
 	var kept: Variant = pool.get(k)
@@ -465,7 +501,8 @@ func glow(pos: Vector2, radius: float, color: Color, core := 0.0) -> void:
 # Scales what was queued since `from` (a size() taken earlier) about `at`: a
 # drawing made at one size, used at another.
 func grow(from: int, at: Vector2, k: float) -> void:
-	_move(from, Transform2D(Vector2(k, 0.0), Vector2(0.0, k), at * (1.0 - k)))
+	if absf(k - 1.0) > 0.0001:
+		_move(from, Transform2D(Vector2(k, 0.0), Vector2(0.0, k), at * (1.0 - k)))
 
 
 # Turns what was queued since `from` by `angle` about the origin.
@@ -532,6 +569,13 @@ func append_to(target: ShapeBatch) -> void:
 	_append_run(target, at, _points.size())
 
 
+# This recording's shapes, moved: for one with nothing but shapes in it.
+func place(target: ShapeBatch, xf: Transform2D) -> void:
+	assert(_ops.is_empty(), "ShapeBatch.place: a recording with canvas calls in it cannot be moved")
+	target._points.append_array(xf * _points)
+	target._colors.append_array(_colors)
+
+
 func _append_run(target: ShapeBatch, from: int, to: int) -> void:
 	if to <= from:
 		return
@@ -559,6 +603,33 @@ var _plays := 0
 # is dropped (the weather turns, a chase starts): the last few are held here.
 const HELD := 24
 static var _held: Array = []
+# What a walk keeps of its own places (a row of a wood, a block of roofs), each
+# module's in a drawer by its name: no other walk can use them, and El Parc's
+# trees alone are 50 MB, so they go when a different walk begins.
+static var _walk := ""
+static var _walk_kept := {}
+
+
+static func walk_kept(module: String) -> Dictionary:
+	return _walk_kept.get_or_add(module, {})
+
+
+# Put one away, the oldest going when `most` are kept: she has walked furthest
+# from it. Emptying the whole drawer drew every row in sight again in one frame.
+static func keep(drawer: Dictionary, key: Variant, rec: ShapeBatch, most: int) -> void:
+	if drawer.size() >= most:
+		for oldest: Variant in drawer:
+			drawer.erase(oldest)
+			break
+	drawer[key] = rec
+
+
+static func walk_begins(id: String) -> void:
+	if id == _walk:
+		return
+	_walk = id
+	_walk_kept.clear()
+	_held.clear()
 
 
 # Keep a finished recording's long runs on the GPU.

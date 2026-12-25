@@ -19,6 +19,7 @@ const DOOR := Rect2(1060, 250, 150, 360)
 const HOOK := Vector2(1010, 320)
 const LEASH_LEN := 300.0
 const CARRY_LEN := 120.0
+const HUNG_AT := 2.4           # she lets go of it on the hook
 const WALK_AMP := 0.75         # your human's stride walking in
 const DoorIris := preload("res://hud/door_iris.gd")
 # the film opens from its own door, as the street closed on the walk's door
@@ -164,12 +165,17 @@ static func draw(c: CanvasItem, t: float) -> void:
 
 	# Leash rope
 	var hook_pt := HOOK + Vector2(0, 8)
-	if t < 2.4:
+	if t < HUNG_AT:
 		# Held in mouth
 		IntroKit.rope(c, t, mp["ring"], mp["mouth"], true, CARRY_LEN, FLOOR - 4.0)
 	else:
-		# Hanging on hook
-		IntroKit.rope(c, t, hook_pt, hook_pt + Vector2(5, 0), true, LEASH_LEN, FLOOR - 4.0)
+		# Hung on the hook as a short loop that runs out to its full length.
+		# Let go at full length from the bunch in her mouth, it sprang up over
+		# the hook and tied itself in a bow for a second.
+		if IntroKit.rope_t < HUNG_AT:
+			IntroKit.rope_t = -1.0
+		var paid := lerpf(CARRY_LEN, LEASH_LEN, Anim.span(t, HUNG_AT, HUNG_AT + 0.5))
+		IntroKit.rope(c, t, hook_pt, hook_pt + Vector2(5, 0), true, paid, FLOOR - 4.0)
 
 	if tofu:
 		c.draw_set_transform(TOFU_AT, 0.0, Vector2(-TOFU_S, TOFU_S))

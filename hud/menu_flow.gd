@@ -846,6 +846,12 @@ static func reload(m: Node2D) -> void:
 	if reload_hook.is_valid():
 		reload_hook.call()
 		return
+	# straight into a walk on a phone: a card says so while it loads
+	if Game.quick_start and Prompts.device == Prompts.TOUCH:
+		m.process_mode = Node.PROCESS_MODE_DISABLED
+		var tree := m.get_tree()
+		Walks.part("res://hud/on_the_way.gd").show_for(tree, Game.level_id, func() -> void: tree.reload_current_scene())
+		return
 	m.get_tree().reload_current_scene()
 
 
@@ -1126,7 +1132,7 @@ static func tick_city_map(m: Node2D) -> bool:
 	elif Input.is_action_just_pressed("move_down"):
 		dir = Vector2.DOWN
 	if dir != Vector2.ZERO:
-		var nxt := CityMap.nearest(sel, dir, Game.CAROUSEL)
+		var nxt: String = Walks.part("res://systems/city_map.gd").nearest(sel, dir, Game.CAROUSEL)
 		if nxt != sel:
 			m.city_map_sel = nxt
 			Sfx.play("ui")

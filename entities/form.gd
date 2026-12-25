@@ -13,6 +13,7 @@ const UP := 0.80
 const ACROSS := 7        # points across a form, and across a thin one
 const THIN_ACROSS := 5
 const THIN_R := 4.0
+const THIN_TURNS := 16   # ways a kept drawing of a thin part may face
 const INK := Color(0.05, 0.045, 0.06)
 
 
@@ -29,7 +30,7 @@ static func smooth(keys: Array, steps := 3) -> Array:
 			var f := float(s) / float(steps)
 			out.append([(b[0] as Vector2).cubic_interpolate(c[0], a[0], d[0], f),
 				maxf(0.0, cubic_interpolate(float(b[1]), float(c[1]), float(a[1]), float(d[1]), f)),
-				(b[2] as Color).lerp(c[2], f), (b[3] as Color).lerp(c[3], f)])
+				b[2] if b[2] == c[2] else (b[2] as Color).lerp(c[2], f), b[3] if b[3] == c[3] else (b[3] as Color).lerp(c[3], f)])
 	out.append(keys[-1])
 	return out
 
@@ -52,9 +53,12 @@ static func tube(b: ShapeBatch, rows: Array, gloss := 0.16, deep := 0.42) -> voi
 		widest = maxf(widest, r[1])
 	var n := THIN_ACROSS if widest < THIN_R else ACROSS
 	var xs := _xs5 if n == THIN_ACROSS else _xs7
+	var tops := _tops5 if n == THIN_ACROSS else _tops7
 	if xs.is_empty():
 		for k in range(n):
-			xs.append(sin(PI * (float(k) / float(n - 1) - 0.5)))
+			var across := sin(PI * (float(k) / float(n - 1) - 0.5))
+			xs.append(across)
+			tops.append(sqrt(maxf(0.0, 1.0 - across * across)) * UP)
 	var pts := PackedVector2Array()
 	var cols := PackedColorArray()
 	pts.resize(rows.size() * n)
@@ -70,10 +74,10 @@ static func tube(b: ShapeBatch, rows: Array, gloss := 0.16, deep := 0.42) -> voi
 		var toward := sd[i].dot(LIGHT) * SIDE
 		var out: Vector2 = sd[i] * float(row[1])
 		var flat := mid == edge
-		for x: float in xs:
-			var xx := x * x
-			var lit := x * toward + sqrt(maxf(0.0, 1.0 - xx)) * UP
-			var col := mid if flat else mid.lerp(edge, xx)
+		for k in range(n):
+			var x := xs[k]
+			var lit := x * toward + tops[k]
+			var col := mid if flat else mid.lerp(edge, x * x)
 			pts[at_i] = at + out * x
 			cols[at_i] = col.lightened(minf((lit - 0.72) * up, gloss)) if lit > 0.72 else col.darkened(minf((0.72 - lit) * down, deep))
 			at_i += 1
@@ -82,6 +86,9 @@ static func tube(b: ShapeBatch, rows: Array, gloss := 0.16, deep := 0.42) -> voi
 
 static var _xs5: Array[float] = []
 static var _xs7: Array[float] = []
+# how much of the light from above each of them takes
+static var _tops5: Array[float] = []
+static var _tops7: Array[float] = []
 
 
 # its outline: the same form `grow` larger, in one colour, to draw under it
@@ -96,10 +103,7 @@ static func outline(b: ShapeBatch, rows: Array, grow := 0.9, col := INK) -> void
 		var r: float = float(rows[i][1]) + grow
 		pts.append(at - sd[i] * r)
 		pts.append(at + sd[i] * r)
-	var cols := PackedColorArray()
-	cols.resize(pts.size())
-	cols.fill(col)
-	b.grid(pts, 2, cols)
+	b.ribbon(pts, col)
 
 
 # a round lump under the same light
@@ -129,7 +133,7 @@ static func leg(b: ShapeBatch, root: Vector2, paw: Vector2, r0: float, r1: float
 	var to := paw - root
 	var x := roundf(to.dot(fwd) * 2.0) * 0.5
 	var y := roundf(to.dot(fwd.orthogonal()) * 2.0) * 0.5
-	b.rigid(hash([8, x, y, r0, r1, fur, foot, paw_r]), root, fwd, _build_leg.bind(Vector2(x, y), r0, r1, fur, foot, paw_r), true)
+	b.rigid(hash([8, x, y, r0, r1, fur, foot, paw_r]), root, fwd, _build_leg.bind(Vector2(x, y), r0, r1, fur, foot, paw_r), true, THIN_TURNS)
 
 
 static func _build_leg(b: ShapeBatch, fwd: Vector2, to: Vector2, r0: float, r1: float, fur: Color, foot: Color, paw_r: float) -> void:

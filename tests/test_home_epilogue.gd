@@ -8,9 +8,11 @@ extends SceneTree
 
 class DrawTester extends Node2D:
 	var callback: Callable
+	var draws := 0
 	func _draw() -> void:
 		if callback.is_valid():
 			callback.call(self)
+			draws += 1
 
 var SceneHomeScript: GDScript
 var SceneWalkiesScript: GDScript
@@ -44,13 +46,25 @@ func _run() -> void:
 	var game: Node = root.get_node("Game")
 	var keep_persist: bool = game.persist
 	game.persist = false
-	_test_scene_home()
-	_test_scene_walkies_polish()
+	await _test_scene_home()
+	await _test_scene_walkies_polish()
 	await _test_epilogue_stage_and_game_flow()
 
 	game.persist = keep_persist
 	print("HOME_EPILOGUE checks=%d failures=%d" % [checks, failures.size()])
 	quit(0 if failures.is_empty() else 1)
+
+
+# Drawn by the engine, a frame later: sent NOTIFICATION_DRAW by hand, _draw()
+# was never called, and every check here passed on a picture nobody drew.
+func _drawn(tester: DrawTester, what: Callable) -> void:
+	var before := tester.draws
+	tester.callback = what
+	tester.queue_redraw()
+	await process_frame
+	await process_frame
+	if tester.draws == before:
+		_check(false, "the scene was drawn")
 
 
 func _test_scene_home() -> void:
@@ -71,9 +85,25 @@ func _test_scene_home() -> void:
 	var tester := DrawTester.new()
 	root.add_child(tester)
 	for t in [0.0, 1.0, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5]:
-		tester.callback = func(c: CanvasItem) -> void: SceneHomeScript.draw(c, t)
-		tester.notification(CanvasItem.NOTIFICATION_DRAW)
+		await _drawn(tester, func(c: CanvasItem) -> void: SceneHomeScript.draw(c, t))
 	# (SceneHome.draw completes cleanly across all timestamps: a draw error fails the run as a SCRIPT ERROR)
+
+	# she hangs the leash up, and it hangs: let go at its full length out of the
+	# bunch in her mouth, it sprang over the hook and tied itself in a bow
+	var kit: GDScript = load("res://intro/kit.gd")
+	var hook: Vector2 = SceneHomeScript.get_script_constant_map()["HOOK"]
+	var top := INF
+	var low := -INF
+	for i in range(45):
+		var t := 2.2 + float(i) / 60.0
+		await _drawn(tester, func(c: CanvasItem) -> void: SceneHomeScript.draw(c, t))
+		low = -INF
+		for p: Vector2 in kit.rope_p:
+			low = maxf(low, p.y)
+			if t > 2.45:
+				top = minf(top, p.y)
+	_check(top > hook.y, "no part of the hung leash is above its hook (%.0f px under it)" % (top - hook.y))
+	_check(low > hook.y + 100.0, "and it has run out down the wall (%.0f px)" % (low - hook.y))
 	tester.queue_free()
 
 
@@ -83,8 +113,7 @@ func _test_scene_walkies_polish() -> void:
 	root.add_child(tester)
 	# Test the beats with carry tail wag and landing puffs (t=3.2..5.0)
 	for t in [3.2, 3.35, 3.5, 3.8, 4.2, 4.8, 5.0]:
-		tester.callback = func(c: CanvasItem) -> void: SceneWalkiesScript.draw(c, t)
-		tester.notification(CanvasItem.NOTIFICATION_DRAW)
+		await _drawn(tester, func(c: CanvasItem) -> void: SceneWalkiesScript.draw(c, t))
 	# (SceneWalkies.draw with carry wag and landing puffs completes cleanly: a draw error fails the run as a SCRIPT ERROR)
 	tester.queue_free()
 
@@ -141,7 +170,9 @@ func _test_epilogue_stage_and_game_flow() -> void:
 	_check(main.results_card.visible, "Goals.finish_walk makes results_card visible")
 
 	# Test epilogue stage draw execution
-	main.epilogue_stage.notification(CanvasItem.NOTIFICATION_DRAW)
+	main.epilogue_stage.queue_redraw()
+	await process_frame
+	await process_frame
 	# (epilogue_stage._draw() completes cleanly: a draw error fails the run as a SCRIPT ERROR)
 
 	# Test MenuFlow.tick_end input swallowing during cutscene

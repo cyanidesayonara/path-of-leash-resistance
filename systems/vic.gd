@@ -643,7 +643,6 @@ const LANTERN_R := 120.0
 const HATS: Array[Color] = [Color(0.70, 0.20, 0.20), Color(0.22, 0.30, 0.50), Color(0.86, 0.84, 0.78), Color(0.30, 0.42, 0.30)]
 
 static var _nodes: Array = []
-static var _recs := {}
 static var _recs_key: Array = []
 const CHUNK := 156.0
 
@@ -1647,19 +1646,20 @@ static func _pave(wc: ShapeBatch, a: float, z: float) -> void:
 static func _rec_valid() -> void:
 	var key := [Game.weather, Game.hour, snappedf(Game.fog_amount(), 0.05), Shade.throw]
 	if key != _recs_key:
-		_recs.clear()
+		ShapeBatch.walk_kept("vic").clear()
 		_recs_key = key
 
 
 # a static piece drawn once into its own recording and replayed into the
 # caller's batch after that: the same pixels, none of the work
 static func _cached(wc: ShapeBatch, key: Array, fn: Callable) -> void:
-	var rec: ShapeBatch = _recs.get(key)
+	var kept := ShapeBatch.walk_kept("vic")
+	var rec: ShapeBatch = kept.get(key)
 	if rec == null:
 		rec = ShapeBatch.new()
 		rec.lod = true
 		fn.call(rec)
-		_recs[key] = rec
+		kept[key] = rec
 	rec.append_to(wc)
 
 

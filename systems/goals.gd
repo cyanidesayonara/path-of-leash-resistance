@@ -13,11 +13,6 @@ const EventFeed := preload("res://hud/event_feed.gd")
 const UiIcons := preload("res://hud/ui_icons.gd")
 const HomeChase := preload("res://systems/home_chase.gd")
 const TonyHawk := preload("res://systems/tony_hawk.gd")
-const Aigues := preload("res://systems/aigues.gd")
-const Carmel := preload("res://systems/carmel.gd")
-const Eixample := preload("res://systems/eixample.gd")
-const Sarria := preload("res://systems/sarria.gd")
-const Tarragona := preload("res://systems/tarragona.gd")
 const Ach := preload("res://systems/achievements.gd")
 const DogSkills := preload("res://systems/dog_skills.gd")
 const LEVEL_GOAL_IDS := {
@@ -188,8 +183,8 @@ static func defs(m: Node2D) -> Dictionary:
 		"cone": {"text": "Stay a leash length ahead of the vet staff", "target": 1, "fn": func() -> int: return 1 if m.chase_min_gap >= HomeChase.OUTRUN_GAP else 0},
 		"funicular": {"text": "Watch the vintage funicular climb the mountain", "target": 1, "fn": func() -> int: return 1 if m.tibidabo_funicular_seen else 0},
 		"bikes": {"text": "Let %d bikes squeak past your human", "target": 3, "fn": func() -> int: return m.close_calls},
-		"view": {"text": "Get your human to look up at the view", "target": 1, "fn": func() -> int: return 1 if (Carmel.view_taken(m) if m.lvl == "carmel" else Aigues.view_taken(m)) else 0},
-		"eros": {"text": "Steer your human around Eros in the maze", "target": 1, "fn": func() -> int: return 1 if Horta.eros_lapped(m) else 0},
+		"view": {"text": "Get your human to look up at the view", "target": 1, "fn": func() -> int: return 1 if (Walks.of("carmel").view_taken(m) if m.lvl == "carmel" else Walks.of("aigues").view_taken(m)) else 0},
+		"eros": {"text": "Steer your human around Eros in the maze", "target": 1, "fn": func() -> int: return 1 if Walks.of("horta").eros_lapped(m) else 0},
 		"viewfinder": {"text": "Look through the cliffside viewfinder", "target": 1, "fn": func() -> int: return 1 if m.tibidabo_viewfinder_gazed else 0},
 		"boar": {"text": "Stay a leash length ahead of the boars", "target": 1, "fn": func() -> int: return 1 if m.chase_min_gap >= HomeChase.OUTRUN_GAP else 0},
 		"mud": {"text": "Charge through %d boar wallows", "target": 3, "fn": func() -> int: return m.boar_mud_splashes},
@@ -204,7 +199,7 @@ static func defs(m: Node2D) -> Dictionary:
 		"swat": {"text": "Dodge %d paw swats", "target": 3, "fn": func() -> int: return m.gat_swats_dodged},
 		"cargo": {"text": "Dodge the family cargo trike safely", "target": 1, "fn": func() -> int: return 1 if (m.cargo != null and (m.cargo.dodged or (m.cargo.state == m.cargo.State.SETTLED and not m.cargo.human_hit))) else 0},
 		"pingpong": {"text": "Slide under a concrete ping-pong table", "target": 1, "fn": func() -> int: return 1 if m.superilla_pingpong_slid else 0},
-		"corners": {"text": "Mark the lamps on %d cut corners", "target": 3, "fn": func() -> int: return Eixample.corners_marked(m)},
+		"corners": {"text": "Mark the lamps on %d cut corners", "target": 3, "fn": func() -> int: return Walks.of("eixample").corners_marked(m)},
 		"tour": {"text": "Get photographed by a tour group", "target": 1, "fn": func() -> int: return 1 if m.eixample_tour != null and m.eixample_tour.photographed else 0},
 		"tram_dodge": {"text": "Dodge the tram %d times", "target": 3, "fn": func() -> int: return m.diagonal_tram_dodges},
 		"tram_clean": {"text": "Get home without the tram bumping you", "target": 1, "fn": func() -> int: return 1 if (bool(m.finished) and m.diagonal_tram_hits == 0) else 0},
@@ -223,9 +218,9 @@ static func defs(m: Node2D) -> Dictionary:
 		"ronda_boats": {"text": "Bark at %d fishing boats below", "target": 2, "fn": func() -> int: return m.ronda_boats_barked.size()},
 		"encants_spill": {"text": "Plant and hold your human clear of a spill", "target": 1, "fn": func() -> int: return m.encants_spill_held},
 		"encants_auction": {"text": "Bark at the auction", "target": 1, "fn": func() -> int: return 1 if m.encants_auction_barked else 0},
-		"tarragona_mark": {"text": "Mark %d Roman stones", "target": 3, "fn": func() -> int: return Tarragona.stones_marked(m)},
-		"tarragona_castell": {"text": "Steer clear for a casteller crowning", "target": 1, "fn": func() -> int: return Tarragona.castell_rewarded(m)},
-		"tarragona_balco": {"text": "Share the Balcó view with your human", "target": 1, "fn": func() -> int: return 1 if Tarragona.view_taken(m) else 0},
+		"tarragona_mark": {"text": "Mark %d Roman stones", "target": 3, "fn": func() -> int: return Walks.of("tarragona").stones_marked(m)},
+		"tarragona_castell": {"text": "Steer clear for a casteller crowning", "target": 1, "fn": func() -> int: return Walks.of("tarragona").castell_rewarded(m)},
+		"tarragona_balco": {"text": "Share the Balcó view with your human", "target": 1, "fn": func() -> int: return 1 if Walks.of("tarragona").view_taken(m) else 0},
 		"vic_market": {"text": "Sniff %d market stalls", "target": 3, "fn": func() -> int: return m.vic_sniffs.size()},
 		"vic_columns": {"text": "Mark %d arcade columns", "target": 4, "fn": func() -> int: return m.vic_cols_marked.size()},
 		"vic_fuet": {"text": "Carry the fuet back to its stall", "target": 1, "fn": func() -> int: return m.vic_sausage_returned},
@@ -250,7 +245,7 @@ static func defs(m: Node2D) -> Dictionary:
 		"santacoloma_domino": {"text": "Dodge a Capicua domino slam", "target": 1, "fn": func() -> int: return mini(int(m.santacoloma_slams_dodged), 1)},
 		"santacoloma_clock": {"text": "Bark at the clock tower plinth", "target": 1, "fn": func() -> int: return 1 if m.santacoloma_clock_barked else 0},
 		"bells": {"text": "Howl along with the church bells", "target": 1, "fn": func() -> int: return 1 if m.sarria != null and m.sarria.howled else 0},
-		"bread": {"text": "Sniff the bread at %d bakeries", "target": 2, "fn": func() -> int: return Sarria.bread_sniffed(m)},
+		"bread": {"text": "Sniff the bread at %d bakeries", "target": 2, "fn": func() -> int: return Walks.of("sarria").bread_sniffed(m)},
 		"gardener": {"text": "Bark good morning to the balcony gardener", "target": 1, "fn": func() -> int: return 1 if m.sarria != null and m.sarria.greeted else 0},
 		"pond": {"text": "Paddle in the pond by the basilica", "target": 1, "fn": func() -> int: return 1 if m.eixample_pond_paddled else 0},
 		"circles": {"text": "Sprint through %d painted circles", "target": 3, "fn": func() -> int: return m.superilla_circles_sprinted},

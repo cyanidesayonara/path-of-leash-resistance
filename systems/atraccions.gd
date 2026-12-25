@@ -2840,7 +2840,7 @@ static func draw_cover(m: Node2D, b: ShapeBatch, i: int) -> void:
 static func draw_overhead(m: Node2D, ci: Object) -> void:
 	if m.lvl != "atraccions":
 		return
-	var b := ShapeBatch.new()
+	var b := ShapeBatch.new(ci as CanvasItem)
 	b.lod = true
 	var t_ms := float(AnimClock.msec())
 	var cy: float = m.cam.position.y if m.get("cam") != null else 0.0
@@ -3016,10 +3016,60 @@ static var _mine_pv := PackedVector2Array()
 static var _mine_cum := PackedFloat32Array()
 
 
+# A ride's track is hundreds of ties and rails that never move: recorded once
+# for each way the light falls, and only its train drawn each time.
+static var _tracks := {}
+
+
+static func _put_track(b: ShapeBatch, id: String, lay: Callable) -> void:
+	var kept: Array = _tracks.get(id, [])
+	if kept.is_empty() or kept[0] != Shade.light:
+		var rec := ShapeBatch.new()
+		rec.lod = true
+		lay.call(rec)
+		rec.freeze()
+		kept = [Shade.light, rec]
+		_tracks[id] = kept
+	(kept[1] as ShapeBatch).append_to(b)
+
+
 static func _draw_mine_train(b: ShapeBatch, t_ms: float) -> void:
 	if _mine_pv.is_empty():
 		_mine_pv = PackedVector2Array(MINE_PATH)
 		_mine_cum = _cumulative(_mine_pv, MINE_GAP)
+	_put_track(b, "mine", _lay_mine_track)
+	# the train: an engine and three ore cars full of riders
+	var total := _mine_cum[_mine_cum.size() - 1]
+	var head := fposmod(t_ms * 0.001 * MINE_SPEED, total + 900.0)
+	if head > total:
+		return
+	for ci in range(4):
+		var s := head - float(ci) * 36.0
+		if s < 0.0:
+			continue
+		var at: Array = _along(_mine_pv, _mine_cum, s)
+		if int(at[2]) == MINE_GAP:
+			continue
+		var p: Vector2 = at[0]
+		var dir: Vector2 = at[1]
+		var n := dir.orthogonal()
+		b.quad(p - dir * 15.0 - n * 12.0 + Shade.light * 8.0, p + dir * 15.0 - n * 12.0 + Shade.light * 8.0,
+			p + dir * 15.0 + n * 12.0 + Shade.light * 8.0, p - dir * 15.0 + n * 12.0 + Shade.light * 8.0, Color(SHADOW, 0.3))
+		var body := Color(0.22, 0.22, 0.24) if ci == 0 else Color(0.55, 0.26, 0.16)
+		b.quad(p - dir * 15.0 - n * 12.0, p + dir * 15.0 - n * 12.0, p + dir * 15.0 + n * 12.0, p - dir * 15.0 + n * 12.0, body)
+		b.quad(p - dir * 12.0 - n * 9.0, p + dir * 12.0 - n * 9.0, p + dir * 12.0 + n * 9.0, p - dir * 12.0 + n * 9.0, body.lightened(0.15))
+		if ci == 0:
+			b.circle(p + dir * 6.0, 5.0, INK)
+			b.circle(p + dir * 6.0, 2.5, Color(0.36, 0.36, 0.38))
+			b.circle(p - dir * 8.0, 3.0, SAFFRON)
+		else:
+			for d: float in [-1.0, 1.0]:
+				var rp := p + n * d * 4.5
+				var k := float(ci * 2) + d
+				_rider(b, rp, dir, k, 0.42, false)
+
+
+static func _lay_mine_track(b: ShapeBatch) -> void:
 	# the trestle's bents: a timber crossbeam and its two legs every so often
 	for i in range(_mine_pv.size() - 1):
 		if i == MINE_GAP:
@@ -3053,35 +3103,6 @@ static func _draw_mine_train(b: ShapeBatch, t_ms: float) -> void:
 		for r: float in [-7.0, 7.0]:
 			b.line(a + n * r, z + n * r, STEEL_DARK, 3.4)
 			b.line(a + n * r - Vector2(0.6, 0.6), z + n * r - Vector2(0.6, 0.6), STEEL.lightened(0.2), 1.2)
-	# the train: an engine and three ore cars full of riders
-	var total := _mine_cum[_mine_cum.size() - 1]
-	var head := fposmod(t_ms * 0.001 * MINE_SPEED, total + 900.0)
-	if head > total:
-		return
-	for ci in range(4):
-		var s := head - float(ci) * 36.0
-		if s < 0.0:
-			continue
-		var at: Array = _along(_mine_pv, _mine_cum, s)
-		if int(at[2]) == MINE_GAP:
-			continue
-		var p: Vector2 = at[0]
-		var dir: Vector2 = at[1]
-		var n := dir.orthogonal()
-		b.quad(p - dir * 15.0 - n * 12.0 + Shade.light * 8.0, p + dir * 15.0 - n * 12.0 + Shade.light * 8.0,
-			p + dir * 15.0 + n * 12.0 + Shade.light * 8.0, p - dir * 15.0 + n * 12.0 + Shade.light * 8.0, Color(SHADOW, 0.3))
-		var body := Color(0.22, 0.22, 0.24) if ci == 0 else Color(0.55, 0.26, 0.16)
-		b.quad(p - dir * 15.0 - n * 12.0, p + dir * 15.0 - n * 12.0, p + dir * 15.0 + n * 12.0, p - dir * 15.0 + n * 12.0, body)
-		b.quad(p - dir * 12.0 - n * 9.0, p + dir * 12.0 - n * 9.0, p + dir * 12.0 + n * 9.0, p - dir * 12.0 + n * 9.0, body.lightened(0.15))
-		if ci == 0:
-			b.circle(p + dir * 6.0, 5.0, INK)
-			b.circle(p + dir * 6.0, 2.5, Color(0.36, 0.36, 0.38))
-			b.circle(p - dir * 8.0, 3.0, SAFFRON)
-		else:
-			for d: float in [-1.0, 1.0]:
-				var rp := p + n * d * 4.5
-				var k := float(ci * 2) + d
-				_rider(b, rp, dir, k, 0.42, false)
 
 
 static var _coaster_pv := PackedVector2Array()
@@ -3196,6 +3217,46 @@ static func _draw_coaster_segs(b: ShapeBatch, path: PackedVector2Array, lo_i: in
 
 static func _draw_coaster(b: ShapeBatch, t_ms: float) -> void:
 	var path := _coaster_path()
+	_put_track(b, "coaster", _lay_coaster_track)
+	# the train: five cars, scaling with height, showing undercarriage when inverted
+	var total := _coaster_cum[_coaster_cum.size() - 1]
+	var head := fposmod(t_ms * 0.001 * COASTER_SPEED, total + 600.0)
+	if head > total:
+		return
+	for ci in range(5):
+		var s := head - float(ci) * 30.0
+		if s < 0.0:
+			continue
+		var at: Array = _along(path, _coaster_cum, s)
+		var p: Vector2 = at[0]
+		var dir: Vector2 = at[1]
+		var idx: int = clampi(int(at[2]), 0, _coaster_hv.size() - 2)
+		var f_seg: float = float(at[3])
+		var h_car := lerpf(_coaster_hv[idx], _coaster_hv[idx + 1], f_seg)
+		var sc := 1.0 + (h_car - 34.0) * 0.0022
+		var n := dir.orthogonal()
+		var col := MAGENTA if ci == 0 else (SAFFRON if ci % 2 == 1 else TURQ)
+		var gpos := _coaster_gp[idx].lerp(_coaster_gp[idx + 1], f_seg)
+		b.capsule(gpos + Shade.light * h_car - dir * 9.0, gpos + Shade.light * h_car + dir * 9.0, 8.5, Color(SHADOW, 0.22))
+		if h_car > 112.0:
+			b.capsule(p - dir * 10.0 * sc, p + dir * 10.0 * sc, 8.8 * sc, col.darkened(0.32))
+			b.capsule(p - dir * 8.5 * sc, p + dir * 8.5 * sc, 5.4 * sc, STEEL_DARK)
+			b.line(p - dir * 6.0 * sc, p + dir * 6.0 * sc, STEEL, 2.2 * sc)
+			for ax: float in [-5.5, 5.5]:
+				for wx: float in [-6.5, 6.5]:
+					b.circle(p + dir * ax * sc + n * wx * sc, 2.3 * sc, INK)
+		else:
+			b.capsule(p - dir * 10.0 * sc, p + dir * 10.0 * sc, 9.0 * sc, col.darkened(0.2))
+			b.capsule(p - dir * 9.0 * sc, p + dir * 9.0 * sc, 7.0 * sc, col)
+			var on_loop := idx >= COASTER_LOOP_START and idx <= COASTER_LOOP_END
+			for d: float in [-1.0, 1.0]:
+				var rp := p + n * d * 4.0 * sc
+				var k := float(ci * 2) + d
+				_rider(b, rp, dir, k, 0.42 * sc, on_loop)
+
+
+static func _lay_coaster_track(b: ShapeBatch) -> void:
+	var path := _coaster_path()
 	# concrete pads and pylon columns along the lower circuit
 	var acc := 0.0
 	for i in range(path.size() - 1):
@@ -3245,41 +3306,6 @@ static func _draw_coaster(b: ShapeBatch, t_ms: float) -> void:
 	b.circle(over_p + Shade.light * 16.0, 14.0, Color(SHADOW, 0.24))
 	# pass 2: elevated upper arch (h >= 62), widening with altitude
 	_draw_coaster_segs(b, path, 0, path.size() - 1, 62.0, 999.0)
-	# the train: five cars, scaling with height, showing undercarriage when inverted
-	var total := _coaster_cum[_coaster_cum.size() - 1]
-	var head := fposmod(t_ms * 0.001 * COASTER_SPEED, total + 600.0)
-	if head > total:
-		return
-	for ci in range(5):
-		var s := head - float(ci) * 30.0
-		if s < 0.0:
-			continue
-		var at: Array = _along(path, _coaster_cum, s)
-		var p: Vector2 = at[0]
-		var dir: Vector2 = at[1]
-		var idx: int = clampi(int(at[2]), 0, _coaster_hv.size() - 2)
-		var f_seg: float = float(at[3])
-		var h_car := lerpf(_coaster_hv[idx], _coaster_hv[idx + 1], f_seg)
-		var sc := 1.0 + (h_car - 34.0) * 0.0022
-		var n := dir.orthogonal()
-		var col := MAGENTA if ci == 0 else (SAFFRON if ci % 2 == 1 else TURQ)
-		var gpos := _coaster_gp[idx].lerp(_coaster_gp[idx + 1], f_seg)
-		b.capsule(gpos + Shade.light * h_car - dir * 9.0, gpos + Shade.light * h_car + dir * 9.0, 8.5, Color(SHADOW, 0.22))
-		if h_car > 112.0:
-			b.capsule(p - dir * 10.0 * sc, p + dir * 10.0 * sc, 8.8 * sc, col.darkened(0.32))
-			b.capsule(p - dir * 8.5 * sc, p + dir * 8.5 * sc, 5.4 * sc, STEEL_DARK)
-			b.line(p - dir * 6.0 * sc, p + dir * 6.0 * sc, STEEL, 2.2 * sc)
-			for ax: float in [-5.5, 5.5]:
-				for wx: float in [-6.5, 6.5]:
-					b.circle(p + dir * ax * sc + n * wx * sc, 2.3 * sc, INK)
-		else:
-			b.capsule(p - dir * 10.0 * sc, p + dir * 10.0 * sc, 9.0 * sc, col.darkened(0.2))
-			b.capsule(p - dir * 9.0 * sc, p + dir * 9.0 * sc, 7.0 * sc, col)
-			var on_loop := idx >= COASTER_LOOP_START and idx <= COASTER_LOOP_END
-			for d: float in [-1.0, 1.0]:
-				var rp := p + n * d * 4.0 * sc
-				var k := float(ci * 2) + d
-				_rider(b, rp, dir, k, 0.42 * sc, on_loop)
 
 
 # somebody on a ride, their hands in the air when it drops

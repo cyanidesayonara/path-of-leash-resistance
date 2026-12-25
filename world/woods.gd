@@ -50,7 +50,6 @@ const WALK_LOOK := {
 }
 
 static var _stamps := {}
-static var _kept := {}
 
 
 static func look(lvl: String) -> String:
@@ -395,14 +394,13 @@ static func trees(b: ShapeBatch, r: Rect2, name: String, salt: int, step := 62.0
 # One row of a wood along a path's edge, outward from `line`, kept.
 static func kept_row(b: ShapeBatch, name: String, line: float, side: float, y: float, step: float, depth: float, salt: int, fade := false) -> void:
 	var key := [name, line, side, y, depth, fade]
-	var rec: ShapeBatch = _kept.get(key)
+	var kept := ShapeBatch.walk_kept("woods")
+	var rec: ShapeBatch = kept.get(key)
 	if rec == null:
-		if _kept.size() > 220:
-			_kept.clear()
 		rec = ShapeBatch.new()
 		rec.lod = true
 		_row(rec, name, line, side, y, step, depth, salt)
-		_kept[key] = rec
+		ShapeBatch.keep(kept, key, rec, 220)
 	rec.append_to(b)
 
 

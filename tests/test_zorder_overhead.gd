@@ -177,9 +177,9 @@ func _run() -> void:
 
 	# 6) a crown is a cover on every walk: drawn in the overhead layer, it hid
 	#    whoever stood under it and never faded
-	var mods: Dictionary = load("res://main.gd").get_script_constant_map()["WALK_MODULES"]
+	var mods: Dictionary = load("res://systems/walks.gd").CODE
 	for lv: String in mods:
-		var mod: Script = mods[lv]
+		var mod: Script = load(mods[lv])
 		var names := mod.get_script_method_list().map(func(d: Dictionary) -> String: return d["name"])
 		_check(names.has("covers") == names.has("draw_cover"), "%s draws the covers it lists" % lv)
 		var src := mod.source_code

@@ -93,6 +93,22 @@ func _run() -> void:
 		jolt = maxf(jolt, (CamTricks.shake(float(i + 1) / 60.0, 1.0) - CamTricks.shake(float(i) / 60.0, 1.0)).length())
 	_check(jolt < 22.0, "the shake is a shudder, not jolts (%.1f px a frame at most)" % jolt)
 
+	# The shake runs on the wall clock, so nothing the game decides by the
+	# camera may read it: where the next dog walker steps in moved with it, and
+	# the same seeded walk played out differently from run to run.
+	var home: GDScript = load("res://systems/home_chase.gd")
+	var steady: Array[float] = []
+	var seen: Array[bool] = []
+	for off: Vector2 in [Vector2.ZERO, Vector2(6, 9), Vector2(-4, -8)]:
+		m.cam.offset = off
+		m.cam.reset_smoothing()
+		steady.append(m.steady_cam_y())
+		var edge: float = steady[0] - m.get_viewport_rect().size.y * 0.5 / m.cam.zoom.y + home.THREAT_VISIBLE_PX / m.cam.zoom.y
+		seen.append(home.threat_visible(m, edge + 1.0) and not home.threat_visible(m, edge - 1.0))
+	m.cam.offset = Vector2.ZERO
+	_check(absf(steady[1] - steady[0]) < 0.01 and absf(steady[2] - steady[0]) < 0.01, "a shaken screen moves nobody (%s)" % [steady])
+	_check(not seen.has(false), "nor what of a chase has come into view (%s)" % [seen])
+
 	# Defeated -> zoom restores to 1.0
 	m.boss_gat.hp = 0.0
 	m.boss_gat.state = m.boss_gat.State.PURR

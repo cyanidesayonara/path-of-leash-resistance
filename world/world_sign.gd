@@ -523,10 +523,12 @@ static func draw(c: Object, sign: Dictionary, t: float, light: Vector2) -> void:
 			var e := _ease_back(u)
 			pc.p = (pc.p as Vector2) + Vector2((_h(i, key, 42.0) - 0.5) * h * 0.3, -h * DROP_H) * (1.0 - e)
 			var grow := clampf(u * 1.8, 0.0, 1.0)
+			pc.full_r = pc.r
+			pc.grow = maxf(0.01, grow)
 			pc.r = float(pc.r) * maxf(0.01, grow)
 			pc.len = float(pc.len) * grow
 	# what a hard-to-read material lies on (BACKINGS)
-	_backing(c, sign, h)
+	_under(c, sign, "backing_drawn", _backing.bind(sign, h))
 	match String(sign.mat):
 		"leaves":
 			_leaves(c, sign, h)
@@ -650,6 +652,8 @@ static func draw(c: Object, sign: Dictionary, t: float, light: Vector2) -> void:
 		pc.p = held[k][0]
 		pc.r = held[k][1]
 		pc.len = held[k][2]
+		pc.erase("full_r")
+		pc.erase("grow")
 	for r: Dictionary in sign.rings:
 		var age: float = (t - float(r.t)) / 0.8
 		var rr: float = h * (0.05 + age * (0.3 if bool(r.big) else 0.12))
@@ -676,20 +680,83 @@ static func _leaves(c: Object, sign: Dictionary, h: float) -> void:
 		Color(0.72, 0.56, 0.20), Color(0.55, 0.40, 0.18)]
 	# a leaf: an almond with a dark edge, its midrib and its stalk, so a word of
 	# them reads on pale sand as leaves, not as slivers
+	var b: ShapeBatch = c if c is ShapeBatch else ShapeBatch.new(c as CanvasItem)
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		c.draw_colored_polygon(_leaf(pc.p + Vector2(1.6, 2.0), float(pc.rot), r * 1.05), Color(0, 0, 0, 0.16))
+		var r := _size(pc.r)
+		_put(b, hash(["leaf shade", r]), (pc.p as Vector2) + Vector2(1.6, 2.0), pc.rot, _build_leaf_shade.bind(r))
 	for pc: Dictionary in sign.pieces:
 		var col := _pick(cols, float(pc["var"]))
-		var r: float = pc.r
-		var p: Vector2 = pc.p
-		var rot: float = pc.rot
-		var ax := Vector2.from_angle(rot)
-		c.draw_colored_polygon(_leaf(p, rot, r * 1.08), col.darkened(0.42))
-		c.draw_colored_polygon(_leaf(p, rot, r), col)
-		c.draw_colored_polygon(_leaf(p + ax.orthogonal() * r * 0.12, rot, r * 0.62), col.lightened(0.10))
-		c.draw_line(p - ax * r * 0.95, p + ax * r * 0.95, col.darkened(0.40), maxf(1.0, r * 0.12))
-		c.draw_line(p - ax * r * 0.95, p - ax * r * 1.35 + ax.orthogonal() * r * 0.18, col.darkened(0.45), maxf(1.0, r * 0.12))
+		var r := _size(pc.r)
+		_put(b, hash(["leaf", r, col]), pc.p, pc.rot, _build_leaf.bind(r, col))
+	if b != c:
+		b.flush()
+
+
+# One piece of a name, drawn round the origin by `lay` and kept with the piece
+# (`pass_n`: its shadow, then itself): put down where it lies, turned with it as
+# it is kicked, and drawn afresh once it has turned enough for the light on it
+# to be wrong, or been trodden to another size.
+const PIECE_TURN := 0.2
+
+
+static func _lay_piece(c: Object, pc: Dictionary, pass_n: int, lay: Callable) -> void:
+	var b: ShapeBatch = c if c is ShapeBatch else ShapeBatch.new(c as CanvasItem)
+	var rot: float = pc.get("rot", 0.0)
+	# still falling into place: kept at its full size and put down smaller, and
+	# not built until it starts to fall, or one frame builds them all
+	var grow: float = pc.get("grow", 1.0)
+	if grow <= 0.01:
+		return
+	var now_r: float = pc.r
+	pc.r = pc.get("full_r", now_r)
+	var shape := [pc.r, pc.get("size", 1.0), Shade.light, b.lod]
+	var kept: Array = pc.get(pass_n, [])
+	if kept.is_empty() or kept[1] != shape or absf(angle_difference(kept[0], rot)) > PIECE_TURN:
+		var rec := ShapeBatch.new()
+		rec.lod = b.lod
+		lay.call(rec)
+		kept = [rot, shape, rec]
+		pc[pass_n] = kept
+	pc.r = now_r
+	(kept[2] as ShapeBatch).place(b, Transform2D(rot - float(kept[0]), Vector2(grow, grow), 0.0, pc.p))
+	if b != c:
+		b.flush()
+
+
+# What lies still under a name's pieces, recorded with the sign the first time.
+static func _under(c: Object, sign: Dictionary, what: String, lay: Callable) -> void:
+	if not c is ShapeBatch:
+		lay.call(c)
+		return
+	if not sign.has(what):
+		var rec := ShapeBatch.new()
+		rec.lod = (c as ShapeBatch).lod
+		lay.call(rec)
+		sign[what] = rec
+	(sign[what] as ShapeBatch).append_to(c)
+
+
+# A piece drawn once for each size and colour and put down at its own turn: a
+# name is a couple of hundred of them, laid thirty times a second while they
+# fall into place or somebody walks through them.
+static func _put(b: ShapeBatch, key: int, p: Vector2, rot: float, build: Callable) -> void:
+	b.rigid(key, p, Vector2.from_angle(rot), build, true, 1)
+
+
+static func _size(r: float) -> float:
+	return maxf(0.05, snappedf(r, 0.25))
+
+
+static func _build_leaf_shade(b: ShapeBatch, _f: Vector2, r: float) -> void:
+	b.polygon(_leaf(Vector2.ZERO, 0.0, r * 1.05), Color(0, 0, 0, 0.16))
+
+
+static func _build_leaf(b: ShapeBatch, _f: Vector2, r: float, col: Color) -> void:
+	b.polygon(_leaf(Vector2.ZERO, 0.0, r * 1.08), col.darkened(0.42))
+	b.polygon(_leaf(Vector2.ZERO, 0.0, r), col)
+	b.polygon(_leaf(Vector2.RIGHT.orthogonal() * r * 0.12, 0.0, r * 0.62), col.lightened(0.10))
+	b.line(Vector2(-r * 0.95, 0.0), Vector2(r * 0.95, 0.0), col.darkened(0.40), maxf(1.0, r * 0.12))
+	b.line(Vector2(-r * 0.95, 0.0), Vector2(-r * 1.35, 0.0) + Vector2.RIGHT.orthogonal() * r * 0.18, col.darkened(0.45), maxf(1.0, r * 0.12))
 
 
 # an almond-shaped leaf `r` long either side of `p`, turned to `rot`
@@ -713,22 +780,23 @@ static func _feathers(c: Object, sign: Dictionary, _h: float) -> void:
 	var cols := [Color(0.18, 0.58, 0.22), Color(0.26, 0.66, 0.24), Color(0.14, 0.48, 0.24),
 		Color(0.42, 0.70, 0.22), Color(0.20, 0.52, 0.36)]
 	for pc: Dictionary in sign.pieces:
-		var col := _pick(cols, float(pc["var"]))
-		var r: float = pc.r
-		var p: Vector2 = pc.p
-		var ax := Vector2.from_angle(float(pc.rot))
-		var ay := ax.orthogonal()
-		var vane := PackedVector2Array([p - ax * r * 1.3, p - ax * r * 0.2 + ay * r * 0.8,
-			p + ax * r * 1.0 + ay * r * 0.4, p + ax * r * 1.3, p + ax * r * 0.3 - ay * r * 0.75,
-			p - ax * r * 0.9 - ay * r * 0.4])
-		var shadow := PackedVector2Array()
-		for v in vane:
-			shadow.append(v + Vector2(0.8, 1.0))
-		c.draw_colored_polygon(shadow, Color(0, 0, 0, 0.13))
-		c.draw_colored_polygon(vane, col)
-		c.draw_colored_polygon(PackedVector2Array([p - ax * r * 0.2 - ay * r * 0.1, p + ax * r * 0.9 + ay * r * 0.1,
-			p + ax * r * 0.3 - ay * r * 0.5]), Color(0.78, 0.86, 0.34))
-		c.draw_line(p - ax * r * 1.5, p + ax * r * 1.25, Color(0.08, 0.30, 0.16), 1.2)
+		_lay_piece(c, pc, 0, func(on: Object) -> void:
+			var col := _pick(cols, float(pc["var"]))
+			var r: float = pc.r
+			var p := Vector2.ZERO
+			var ax := Vector2.from_angle(float(pc.rot))
+			var ay := ax.orthogonal()
+			var vane := PackedVector2Array([p - ax * r * 1.3, p - ax * r * 0.2 + ay * r * 0.8,
+				p + ax * r * 1.0 + ay * r * 0.4, p + ax * r * 1.3, p + ax * r * 0.3 - ay * r * 0.75,
+				p - ax * r * 0.9 - ay * r * 0.4])
+			var shadow := PackedVector2Array()
+			for v in vane:
+				shadow.append(v + Vector2(0.8, 1.0))
+			on.draw_colored_polygon(shadow, Color(0, 0, 0, 0.13))
+			on.draw_colored_polygon(vane, col)
+			on.draw_colored_polygon(PackedVector2Array([p - ax * r * 0.2 - ay * r * 0.1, p + ax * r * 0.9 + ay * r * 0.1,
+				p + ax * r * 0.3 - ay * r * 0.5]), Color(0.78, 0.86, 0.34))
+			on.draw_line(p - ax * r * 1.5, p + ax * r * 1.25, Color(0.08, 0.30, 0.16), 1.2))
 
 
 static func _casings(c: Object, sign: Dictionary, _h: float) -> void:
@@ -738,20 +806,21 @@ static func _casings(c: Object, sign: Dictionary, _h: float) -> void:
 	var cols := [Color(0.82, 0.16, 0.12), Color(0.94, 0.74, 0.18), Color(0.20, 0.36, 0.72),
 		Color(0.70, 0.12, 0.14), Color(0.92, 0.48, 0.14)]
 	for pc: Dictionary in sign.pieces:
-		var col := _pick(cols, float(pc["var"]))
-		var r: float = pc.r
-		var p: Vector2 = pc.p
-		var ax := Vector2.from_angle(float(pc.rot))
-		var ay := ax.orthogonal()
-		var a := p - ax * r * 1.3
-		var b := p + ax * r * 1.3
-		var w := r * 0.55
-		var sh := Vector2(0.8, 1.0)
-		c.draw_colored_polygon(PackedVector2Array([a + ay * w + sh, b + ay * w + sh, b - ay * w + sh, a - ay * w + sh]), Color(0, 0, 0, 0.14))
-		c.draw_colored_polygon(PackedVector2Array([a + ay * w, b + ay * w, b - ay * w, a - ay * w]), col)
-		c.draw_colored_polygon(PackedVector2Array([a + ay * w * 0.35, b + ay * w * 0.35, b + ay * w * 0.8, a + ay * w * 0.8]), col.lightened(0.25))
-		# the charred end, split open
-		c.draw_colored_polygon(PackedVector2Array([b + ay * w * 1.2, b + ax * r * 0.45, b - ay * w * 1.2, b - ax * r * 0.1]), Color(0.10, 0.08, 0.08))
+		_lay_piece(c, pc, 0, func(on: Object) -> void:
+			var col := _pick(cols, float(pc["var"]))
+			var r: float = pc.r
+			var p := Vector2.ZERO
+			var ax := Vector2.from_angle(float(pc.rot))
+			var ay := ax.orthogonal()
+			var a := p - ax * r * 1.3
+			var b := p + ax * r * 1.3
+			var w := r * 0.55
+			var sh := Vector2(0.8, 1.0)
+			on.draw_colored_polygon(PackedVector2Array([a + ay * w + sh, b + ay * w + sh, b - ay * w + sh, a - ay * w + sh]), Color(0, 0, 0, 0.14))
+			on.draw_colored_polygon(PackedVector2Array([a + ay * w, b + ay * w, b - ay * w, a - ay * w]), col)
+			on.draw_colored_polygon(PackedVector2Array([a + ay * w * 0.35, b + ay * w * 0.35, b + ay * w * 0.8, a + ay * w * 0.8]), col.lightened(0.25))
+			# the charred end, split open
+			on.draw_colored_polygon(PackedVector2Array([b + ay * w * 1.2, b + ax * r * 0.45, b - ay * w * 1.2, b - ax * r * 0.1]), Color(0.10, 0.08, 0.08)))
 
 
 static func _pipes(c: Object, sign: Dictionary, h: float) -> void:
@@ -761,17 +830,18 @@ static func _pipes(c: Object, sign: Dictionary, h: float) -> void:
 	# stays one batch on the sign layer instead of a draw call a shell.
 	var cols := [Color(0.14, 0.13, 0.12), Color(0.22, 0.20, 0.18), Color(0.30, 0.28, 0.25)]
 	for pc: Dictionary in sign.pieces:
-		var col := _pick(cols, float(pc["var"]))
-		var r: float = pc.r
-		var p: Vector2 = pc.p
-		var ax := Vector2.from_angle(float(pc.rot))
-		var ay := ax.orthogonal()
-		c.draw_colored_polygon(_shell(p + Vector2(0.6, 0.8), ax, ay, r), Color(0, 0, 0, 0.14))
-		c.draw_colored_polygon(_shell(p, ax, ay, r), col)
-		c.draw_line(p - ax * r * 0.8, p + ax * r * 1.1, Color(0.78, 0.76, 0.70, 0.85), 1.0)
-		if float(pc["var"]) > 0.4:
-			# split: the pale inside of the other half showing
-			c.draw_colored_polygon(_shell(p + ay * r * 0.5 - ax * r * 0.2, ax, ay, r * 0.6), Color(0.86, 0.82, 0.70))
+		_lay_piece(c, pc, 0, func(on: Object) -> void:
+			var col := _pick(cols, float(pc["var"]))
+			var r: float = pc.r
+			var p := Vector2.ZERO
+			var ax := Vector2.from_angle(float(pc.rot))
+			var ay := ax.orthogonal()
+			on.draw_colored_polygon(_shell(p + Vector2(0.6, 0.8), ax, ay, r), Color(0, 0, 0, 0.14))
+			on.draw_colored_polygon(_shell(p, ax, ay, r), col)
+			on.draw_line(p - ax * r * 0.8, p + ax * r * 1.1, Color(0.78, 0.76, 0.70, 0.85), 1.0)
+			if float(pc["var"]) > 0.4:
+				# split: the pale inside of the other half showing
+				on.draw_colored_polygon(_shell(p + ay * r * 0.5 - ax * r * 0.2, ax, ay, r * 0.6), Color(0.86, 0.82, 0.70)))
 
 
 # a seed shell's outline: a teardrop, blunt at the back, pointed at the front
@@ -793,24 +863,36 @@ static func _carnations(c: Object, sign: Dictionary, h: float) -> void:
 	# foliage keeps the letters when the flowers are kicked about.
 	var cols := [Color(0.88, 0.16, 0.22), Color(0.96, 0.52, 0.64), Color(0.98, 0.96, 0.92),
 		Color(0.94, 0.72, 0.20)]
-	_flower_planter(c, sign, h)
-	_stroke(c, sign.lines, h * 0.24, Color(0.22, 0.44, 0.20))
-	_stroke(c, sign.lines, h * 0.15, Color(0.33, 0.56, 0.27))
+	_under(c, sign, "bed_drawn", func(on: Object) -> void:
+		_flower_planter(on, sign, h)
+		_stroke(on, sign.lines, h * 0.24, Color(0.22, 0.44, 0.20))
+		_stroke(on, sign.lines, h * 0.15, Color(0.33, 0.56, 0.27)))
+	var b: ShapeBatch = c if c is ShapeBatch else ShapeBatch.new(c as CanvasItem)
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		var dir := Vector2.from_angle(float(pc.rot))
-		var p: Vector2 = pc.p
-		c.draw_line(p, p - dir * r * 2.4, Color(0.30, 0.50, 0.24), 1.8)
-		c.draw_line(p - dir * r * 1.2, p - dir * r * 1.2 + dir.rotated(0.9) * r * 0.9, Color(0.30, 0.50, 0.24), 1.4)
+		var r := _size(pc.r)
+		_put(b, hash(["carnation stem", r]), pc.p, pc.rot, _build_stem.bind(r))
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		var p: Vector2 = pc.p
+		var r := _size(pc.r)
 		var col := _pick(cols, float(pc["var"]))
-		c.draw_circle(p + Vector2(1.2, 1.5), r * 0.8, Color(0, 0, 0, 0.18))
-		for k in range(6):
-			var a := float(pc.rot) + TAU * float(k) / 6.0
-			c.draw_circle(p + Vector2.from_angle(a) * r * 0.45, r * 0.45, col)
-		c.draw_circle(p, r * 0.4, col.darkened(0.2))
+		_put(b, hash(["carnation shade", r]), (pc.p as Vector2) + Vector2(1.2, 1.5), 0.0, _build_flower_shade.bind(r))
+		_put(b, hash(["carnation", r, col]), pc.p, pc.rot, _build_carnation.bind(r, col))
+	if b != c:
+		b.flush()
+
+
+static func _build_stem(b: ShapeBatch, _f: Vector2, r: float) -> void:
+	b.line(Vector2.ZERO, Vector2(-r * 2.4, 0.0), Color(0.30, 0.50, 0.24), 1.8)
+	b.line(Vector2(-r * 1.2, 0.0), Vector2(-r * 1.2, 0.0) + Vector2.from_angle(0.9) * r * 0.9, Color(0.30, 0.50, 0.24), 1.4)
+
+
+static func _build_flower_shade(b: ShapeBatch, _f: Vector2, r: float) -> void:
+	b.circle(Vector2.ZERO, r * 0.8, Color(0, 0, 0, 0.18))
+
+
+static func _build_carnation(b: ShapeBatch, _f: Vector2, r: float, col: Color) -> void:
+	for k in range(6):
+		b.circle(Vector2.from_angle(TAU * float(k) / 6.0) * r * 0.45, r * 0.45, col)
+	b.circle(Vector2.ZERO, r * 0.4, col.darkened(0.2))
 
 
 # the planter a flower name lies in: its kerb, soil and ground cover, round
@@ -1077,23 +1159,25 @@ static func _sand(c: Object, sign: Dictionary, h: float, light: Vector2) -> void
 	_stroke(c, sign.lines, h * 0.30, Color(sand.r, sand.g, sand.b, 0.22))
 	_stroke(c, sign.lines, h * 0.18, Color(sand.r, sand.g, sand.b, 0.30))
 	for pc: Dictionary in sign.pieces:
-		var s: float = pc.size
-		var r: float = float(pc.r) * (1.35 - 0.35 * s)
-		c.draw_circle((pc.p as Vector2) + light * r * 0.35 * s, r * 1.05, Color(0.42, 0.34, 0.22, 0.16 * s))
+		_lay_piece(c, pc, 0, func(on: Object) -> void:
+			var s: float = pc.size
+			var r: float = float(pc.r) * (1.35 - 0.35 * s)
+			on.draw_circle(Vector2.ZERO + light * r * 0.35 * s, r * 1.05, Color(0.42, 0.34, 0.22, 0.16 * s)))
 	for i in range(sign.pieces.size()):
 		var pc: Dictionary = sign.pieces[i]
-		var s: float = pc.size
-		var r: float = float(pc.r) * (1.35 - 0.35 * s)
-		var p: Vector2 = pc.p
-		var a := 0.55 + 0.45 * s
-		c.draw_circle(p, r, Color(sand.r, sand.g, sand.b, a).lerp(Color(damp.r, damp.g, damp.b, a), 0.25 * float(pc["var"])))
-		c.draw_circle(p - light * r * 0.32 * s, r * 0.58, Color(lit.r, lit.g, lit.b, 0.75 * s))
-		# loose grains about the heap, flung wider once it is spread
-		var spread := r * (1.25 + 0.9 * (1.0 - s))
-		for k in range(3):
-			var g := Vector2.from_angle(TAU * _h(i, float(sign.key), 50.0 + float(k))) * spread * (0.8 + 0.4 * _h(i, float(sign.key), 60.0 + float(k)))
-			var gc := lit if k == 0 else damp
-			c.draw_circle(p + g, maxf(1.1, r * 0.16), Color(gc.r, gc.g, gc.b, 0.7))
+		_lay_piece(c, pc, 1, func(on: Object) -> void:
+			var s: float = pc.size
+			var r: float = float(pc.r) * (1.35 - 0.35 * s)
+			var p := Vector2.ZERO
+			var a := 0.55 + 0.45 * s
+			on.draw_circle(p, r, Color(sand.r, sand.g, sand.b, a).lerp(Color(damp.r, damp.g, damp.b, a), 0.25 * float(pc["var"])))
+			on.draw_circle(p - light * r * 0.32 * s, r * 0.58, Color(lit.r, lit.g, lit.b, 0.75 * s))
+			# loose grains about the heap, flung wider once it is spread
+			var spread := r * (1.25 + 0.9 * (1.0 - s))
+			for k in range(3):
+				var g := Vector2.from_angle(TAU * _h(i, float(sign.key), 50.0 + float(k))) * spread * (0.8 + 0.4 * _h(i, float(sign.key), 60.0 + float(k)))
+				var gc := lit if k == 0 else damp
+				on.draw_circle(p + g, maxf(1.1, r * 0.16), Color(gc.r, gc.g, gc.b, 0.7)))
 
 
 static func _puddle(c: Object, lines: Array, h: float, key: float, t: float, light: Vector2) -> void:
@@ -1331,19 +1415,21 @@ static func _stubs(c: Object, sign: Dictionary, h: float) -> void:
 	# torn ride-ticket stubs on the park path: saffron and magenta halves, a
 	# ragged edge where they were torn at the turnstile
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		c.draw_colored_polygon(_box((pc.p as Vector2) + Vector2(1.5, 2.0), float(pc.rot), r * 1.15, r * 0.7), Color(0, 0, 0, 0.28))
+		_lay_piece(c, pc, 0, func(on: Object) -> void:
+			var r: float = pc.r
+			on.draw_colored_polygon(_box(Vector2.ZERO + Vector2(1.5, 2.0), float(pc.rot), r * 1.15, r * 0.7), Color(0, 0, 0, 0.28)))
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		var p: Vector2 = pc.p
-		var rot: float = pc.rot
-		var ax := Vector2.from_angle(rot)
-		var card := Color(0.96, 0.72, 0.18) if float(pc["var"]) > 0.45 else Color(0.86, 0.22, 0.52)
-		c.draw_colored_polygon(_box(p, rot, r * 1.15, r * 0.68), Color(0.22, 0.14, 0.10))
-		c.draw_colored_polygon(_box(p, rot, r * 1.05, r * 0.58), card)
-		# ragged tear
-		c.draw_colored_polygon(_box(p + ax * r * 0.35, rot, r * 0.12, r * 0.58), Color(0.96, 0.94, 0.90))
-		c.draw_circle(p - ax * r * 0.4, r * 0.14, Color(0.18, 0.16, 0.14))
+		_lay_piece(c, pc, 1, func(on: Object) -> void:
+			var r: float = pc.r
+			var p := Vector2.ZERO
+			var rot: float = pc.rot
+			var ax := Vector2.from_angle(rot)
+			var card := Color(0.96, 0.72, 0.18) if float(pc["var"]) > 0.45 else Color(0.86, 0.22, 0.52)
+			on.draw_colored_polygon(_box(p, rot, r * 1.15, r * 0.68), Color(0.22, 0.14, 0.10))
+			on.draw_colored_polygon(_box(p, rot, r * 1.05, r * 0.58), card)
+			# ragged tear
+			on.draw_colored_polygon(_box(p + ax * r * 0.35, rot, r * 0.12, r * 0.58), Color(0.96, 0.94, 0.90))
+			on.draw_circle(p - ax * r * 0.4, r * 0.14, Color(0.18, 0.16, 0.14)))
 
 
 static func _brollies(c: Object, sign: Dictionary, _h: float) -> void:
@@ -1373,22 +1459,24 @@ static func _papers(c: Object, sign: Dictionary, _h: float) -> void:
 	# the kiosk's newspapers blown off its rack: folded newsprint, a black
 	# masthead bar, a column of grey type, the odd one with a red banner
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		c.draw_colored_polygon(_box((pc.p as Vector2) + Vector2(1.5, 2.0), float(pc.rot), r * 1.3, r * 0.9), Color(0, 0, 0, 0.28))
+		_lay_piece(c, pc, 0, func(on: Object) -> void:
+			var r: float = pc.r
+			on.draw_colored_polygon(_box(Vector2.ZERO + Vector2(1.5, 2.0), float(pc.rot), r * 1.3, r * 0.9), Color(0, 0, 0, 0.28)))
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		var p: Vector2 = pc.p
-		var rot: float = pc.rot
-		var ax := Vector2.from_angle(rot)
-		var ay := ax.orthogonal()
-		var v := float(pc["var"])
-		c.draw_colored_polygon(_box(p, rot, r * 1.32, r * 0.92), Color(0.40, 0.38, 0.34))
-		c.draw_colored_polygon(_box(p, rot, r * 1.24, r * 0.84), Color(0.93, 0.91, 0.84))
-		c.draw_colored_polygon(_box(p - ay * r * 0.56, rot, r * 1.1, r * 0.14), Color(0.10, 0.10, 0.10))
-		c.draw_colored_polygon(_box(p + ay * r * 0.12 - ax * r * 0.4, rot, r * 0.5, r * 0.38), Color(0.62, 0.61, 0.58))
-		c.draw_colored_polygon(_box(p + ay * r * 0.12 + ax * r * 0.45, rot, r * 0.5, r * 0.38), Color(0.70, 0.69, 0.66))
-		if v > 0.65:
-			c.draw_colored_polygon(_box(p - ay * r * 0.3, rot, r * 1.1, r * 0.1), Color(0.80, 0.16, 0.14))
+		_lay_piece(c, pc, 1, func(on: Object) -> void:
+			var r: float = pc.r
+			var p := Vector2.ZERO
+			var rot: float = pc.rot
+			var ax := Vector2.from_angle(rot)
+			var ay := ax.orthogonal()
+			var v := float(pc["var"])
+			on.draw_colored_polygon(_box(p, rot, r * 1.32, r * 0.92), Color(0.40, 0.38, 0.34))
+			on.draw_colored_polygon(_box(p, rot, r * 1.24, r * 0.84), Color(0.93, 0.91, 0.84))
+			on.draw_colored_polygon(_box(p - ay * r * 0.56, rot, r * 1.1, r * 0.14), Color(0.10, 0.10, 0.10))
+			on.draw_colored_polygon(_box(p + ay * r * 0.12 - ax * r * 0.4, rot, r * 0.5, r * 0.38), Color(0.62, 0.61, 0.58))
+			on.draw_colored_polygon(_box(p + ay * r * 0.12 + ax * r * 0.45, rot, r * 0.5, r * 0.38), Color(0.70, 0.69, 0.66))
+			if v > 0.65:
+				on.draw_colored_polygon(_box(p - ay * r * 0.3, rot, r * 1.1, r * 0.1), Color(0.80, 0.16, 0.14)))
 
 
 static func _pintxos(c: Object, sign: Dictionary, _h: float) -> void:
@@ -1397,21 +1485,23 @@ static func _pintxos(c: Object, sign: Dictionary, _h: float) -> void:
 	var tops: Array[Color] = [Color(0.96, 0.82, 0.30), Color(0.80, 0.18, 0.16), Color(0.62, 0.20, 0.14),
 		Color(0.70, 0.46, 0.22), Color(0.34, 0.40, 0.24)]
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		c.draw_colored_polygon(_box((pc.p as Vector2) + Vector2(1.5, 2.0), float(pc.rot), r * 1.2, r * 0.85), Color(0, 0, 0, 0.26))
+		_lay_piece(c, pc, 0, func(on: Object) -> void:
+			var r: float = pc.r
+			on.draw_colored_polygon(_box(Vector2.ZERO + Vector2(1.5, 2.0), float(pc.rot), r * 1.2, r * 0.85), Color(0, 0, 0, 0.26)))
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		var p: Vector2 = pc.p
-		var rot: float = pc.rot
-		var ax := Vector2.from_angle(rot)
-		var ay := ax.orthogonal()
-		var v := float(pc["var"])
-		c.draw_colored_polygon(_box(p, rot, r * 1.2, r * 0.85), Color(0.68, 0.48, 0.26))
-		c.draw_colored_polygon(_box(p - ay * r * 0.06, rot, r * 1.08, r * 0.72), Color(0.88, 0.70, 0.42))
-		var top: Color = tops[int(v * 5.0) % tops.size()]
-		c.draw_colored_polygon(_box(p - ay * r * 0.1, rot, r * 0.8, r * 0.5), top)
-		c.draw_colored_polygon(_box(p - ay * r * 0.22 - ax * r * 0.25, rot, r * 0.25, r * 0.16), top.lightened(0.3))
-		c.draw_line(p + ay * r * 0.6 - ax * r * 0.2, p - ay * r * 1.25 + ax * r * 0.35, Color(0.86, 0.74, 0.52), maxf(1.0, r * 0.12))
+		_lay_piece(c, pc, 1, func(on: Object) -> void:
+			var r: float = pc.r
+			var p := Vector2.ZERO
+			var rot: float = pc.rot
+			var ax := Vector2.from_angle(rot)
+			var ay := ax.orthogonal()
+			var v := float(pc["var"])
+			on.draw_colored_polygon(_box(p, rot, r * 1.2, r * 0.85), Color(0.68, 0.48, 0.26))
+			on.draw_colored_polygon(_box(p - ay * r * 0.06, rot, r * 1.08, r * 0.72), Color(0.88, 0.70, 0.42))
+			var top: Color = tops[int(v * 5.0) % tops.size()]
+			on.draw_colored_polygon(_box(p - ay * r * 0.1, rot, r * 0.8, r * 0.5), top)
+			on.draw_colored_polygon(_box(p - ay * r * 0.22 - ax * r * 0.25, rot, r * 0.25, r * 0.16), top.lightened(0.3))
+			on.draw_line(p + ay * r * 0.6 - ax * r * 0.2, p - ay * r * 1.25 + ax * r * 0.35, Color(0.86, 0.74, 0.52), maxf(1.0, r * 0.12)))
 
 
 static func _oranges(c: Object, sign: Dictionary, _h: float) -> void:
@@ -1467,19 +1557,21 @@ const BUTTON_COLS: Array[Color] = [
 static func _buttons(c: Object, sign: Dictionary, _h: float) -> void:
 	# loose coat buttons from a flea-market tin: round, two or four holes, brass rim
 	for pc: Dictionary in sign.pieces:
-		c.draw_circle((pc.p as Vector2) + Vector2(1.5, 2.0), float(pc.r) * 1.05, Color(0, 0, 0, 0.28))
+		_lay_piece(c, pc, 0, func(on: Object) -> void:
+			on.draw_circle(Vector2.ZERO + Vector2(1.5, 2.0), float(pc.r) * 1.05, Color(0, 0, 0, 0.28)))
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		var p: Vector2 = pc.p
-		var v := float(pc["var"])
-		var col := BUTTON_COLS[int(v * 97.0) % BUTTON_COLS.size()]
-		c.draw_circle(p, r, Color(0.55, 0.48, 0.28))
-		c.draw_circle(p, r * 0.88, col)
-		c.draw_circle(p - Vector2(r * 0.18, r * 0.18), r * 0.28, col.lightened(0.35))
-		var holes := 4 if v > 0.45 else 2
-		for i in range(holes):
-			var a := float(i) * TAU / float(holes) + float(pc.rot)
-			c.draw_circle(p + Vector2.from_angle(a) * r * 0.32, r * 0.12, Color(0.12, 0.10, 0.08))
+		_lay_piece(c, pc, 1, func(on: Object) -> void:
+			var r: float = pc.r
+			var p := Vector2.ZERO
+			var v := float(pc["var"])
+			var col := BUTTON_COLS[int(v * 97.0) % BUTTON_COLS.size()]
+			on.draw_circle(p, r, Color(0.55, 0.48, 0.28))
+			on.draw_circle(p, r * 0.88, col)
+			on.draw_circle(p - Vector2(r * 0.18, r * 0.18), r * 0.28, col.lightened(0.35))
+			var holes := 4 if v > 0.45 else 2
+			for i in range(holes):
+				var a := float(i) * TAU / float(holes) + float(pc.rot)
+				on.draw_circle(p + Vector2.from_angle(a) * r * 0.32, r * 0.12, Color(0.12, 0.10, 0.08)))
 
 
 static func _cheeses(c: Object, sign: Dictionary, _h: float) -> void:
@@ -1635,48 +1727,52 @@ static func _pastries(c: Object, sign: Dictionary, _h: float) -> void:
 static func _bagtags(c: Object, sign: Dictionary, _h: float) -> void:
 	# airport luggage baggage tags: elongated thermal paper tags with barcodes and neon routing strips
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		c.draw_colored_polygon(_box((pc.p as Vector2) + Vector2(1.5, 2.0), float(pc.rot), r * 1.5, r * 0.7), Color(0, 0, 0, 0.28))
+		_lay_piece(c, pc, 0, func(on: Object) -> void:
+			var r: float = pc.r
+			on.draw_colored_polygon(_box(Vector2.ZERO + Vector2(1.5, 2.0), float(pc.rot), r * 1.5, r * 0.7), Color(0, 0, 0, 0.28)))
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		var p: Vector2 = pc.p
-		var rot: float = pc.rot
-		var ax := Vector2.from_angle(rot)
-		# tag body (clean off-white thermal paper)
-		c.draw_colored_polygon(_box(p, rot, r * 1.5, r * 0.7), Color(0.95, 0.96, 0.97))
-		# neon colored routing stripe at one end
-		var stripe_col := Color(0.18, 0.72, 0.90) if float(pc["var"]) > 0.5 else Color(0.96, 0.82, 0.20)
-		c.draw_colored_polygon(_box(p + ax * r * 0.55, rot, r * 0.35, r * 0.65), stripe_col)
-		# barcode lines in center
-		c.draw_colored_polygon(_box(p - ax * r * 0.15, rot, r * 0.08, r * 0.6), Color(0.12, 0.12, 0.14))
-		c.draw_colored_polygon(_box(p + ax * r * 0.05, rot, r * 0.05, r * 0.6), Color(0.12, 0.12, 0.14))
-		c.draw_colored_polygon(_box(p - ax * r * 0.35, rot, r * 0.10, r * 0.6), Color(0.12, 0.12, 0.14))
-		# punch hole at the tag loop end
-		c.draw_circle(p + ax * r * 0.62, r * 0.15, Color(0.20, 0.22, 0.25))
+		_lay_piece(c, pc, 1, func(on: Object) -> void:
+			var r: float = pc.r
+			var p := Vector2.ZERO
+			var rot: float = pc.rot
+			var ax := Vector2.from_angle(rot)
+			# tag body (clean off-white thermal paper)
+			on.draw_colored_polygon(_box(p, rot, r * 1.5, r * 0.7), Color(0.95, 0.96, 0.97))
+			# neon colored routing stripe at one end
+			var stripe_col := Color(0.18, 0.72, 0.90) if float(pc["var"]) > 0.5 else Color(0.96, 0.82, 0.20)
+			on.draw_colored_polygon(_box(p + ax * r * 0.55, rot, r * 0.35, r * 0.65), stripe_col)
+			# barcode lines in center
+			on.draw_colored_polygon(_box(p - ax * r * 0.15, rot, r * 0.08, r * 0.6), Color(0.12, 0.12, 0.14))
+			on.draw_colored_polygon(_box(p + ax * r * 0.05, rot, r * 0.05, r * 0.6), Color(0.12, 0.12, 0.14))
+			on.draw_colored_polygon(_box(p - ax * r * 0.35, rot, r * 0.10, r * 0.6), Color(0.12, 0.12, 0.14))
+			# punch hole at the tag loop end
+			on.draw_circle(p + ax * r * 0.62, r * 0.15, Color(0.20, 0.22, 0.25)))
 
 
 static func _rosemary(c: Object, sign: Dictionary, _h: float) -> void:
 	# fragrant wild mountain rosemary sprigs from Montserrat: woody green stems, needle clusters, pale violet blossoms
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		var p: Vector2 = pc.p
-		var rot: float = pc.rot
-		var ax := Vector2.from_angle(rot)
-		c.draw_line(p - ax * r * 1.2 + Vector2(1.5, 2.0), p + ax * r * 1.2 + Vector2(1.5, 2.0), Color(0, 0, 0, 0.28), 3.0)
+		_lay_piece(c, pc, 0, func(on: Object) -> void:
+			var r: float = pc.r
+			var p := Vector2.ZERO
+			var rot: float = pc.rot
+			var ax := Vector2.from_angle(rot)
+			on.draw_line(p - ax * r * 1.2 + Vector2(1.5, 2.0), p + ax * r * 1.2 + Vector2(1.5, 2.0), Color(0, 0, 0, 0.28), 3.0))
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		var p: Vector2 = pc.p
-		var rot: float = pc.rot
-		var ax := Vector2.from_angle(rot)
-		var norm := ax.orthogonal()
-		c.draw_line(p - ax * r * 1.2, p + ax * r * 1.2, Color(0.38, 0.32, 0.22), 2.0)
-		for s: float in [-0.7, -0.2, 0.3, 0.8]:
-			var np: Vector2 = p + ax * r * s
-			c.draw_line(np, np + (ax * 0.4 + norm).normalized() * r * 0.65, Color(0.24, 0.40, 0.22), 1.6)
-			c.draw_line(np, np + (ax * 0.4 - norm).normalized() * r * 0.65, Color(0.28, 0.44, 0.24), 1.6)
-		if float(pc["var"]) > 0.4:
-			c.draw_circle(p + ax * r * 0.9 + norm * r * 0.3, r * 0.22, Color(0.72, 0.74, 0.90))
-			c.draw_circle(p + ax * r * 0.9 + norm * r * 0.3, r * 0.10, Color(0.95, 0.95, 0.98))
+		_lay_piece(c, pc, 1, func(on: Object) -> void:
+			var r: float = pc.r
+			var p := Vector2.ZERO
+			var rot: float = pc.rot
+			var ax := Vector2.from_angle(rot)
+			var norm := ax.orthogonal()
+			on.draw_line(p - ax * r * 1.2, p + ax * r * 1.2, Color(0.38, 0.32, 0.22), 2.0)
+			for s: float in [-0.7, -0.2, 0.3, 0.8]:
+				var np: Vector2 = p + ax * r * s
+				on.draw_line(np, np + (ax * 0.4 + norm).normalized() * r * 0.65, Color(0.24, 0.40, 0.22), 1.6)
+				on.draw_line(np, np + (ax * 0.4 - norm).normalized() * r * 0.65, Color(0.28, 0.44, 0.24), 1.6)
+			if float(pc["var"]) > 0.4:
+				on.draw_circle(p + ax * r * 0.9 + norm * r * 0.3, r * 0.22, Color(0.72, 0.74, 0.90))
+				on.draw_circle(p + ax * r * 0.9 + norm * r * 0.3, r * 0.10, Color(0.95, 0.95, 0.98)))
 
 
 static func _pebbles(c: Object, sign: Dictionary, h: float, light: Vector2) -> void:
@@ -1684,37 +1780,41 @@ static func _pebbles(c: Object, sign: Dictionary, h: float, light: Vector2) -> v
 	var cols := [Color(0.62, 0.60, 0.56), Color(0.76, 0.66, 0.48), Color(0.88, 0.86, 0.80),
 		Color(0.44, 0.44, 0.46), Color(0.70, 0.52, 0.40)]
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		c.draw_colored_polygon(_oval((pc.p as Vector2) + light * r * 0.45, float(pc.rot), r * 1.1, r * 0.8), Color(0, 0, 0, 0.30))
+		_lay_piece(c, pc, 0, func(on: Object) -> void:
+			var r: float = pc.r
+			on.draw_colored_polygon(_oval(Vector2.ZERO + light * r * 0.45, float(pc.rot), r * 1.1, r * 0.8), Color(0, 0, 0, 0.30)))
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		var p: Vector2 = pc.p
-		var col := _pick(cols, float(pc["var"]))
-		c.draw_colored_polygon(_oval(p, float(pc.rot), r * 1.1, r * 0.8), col.darkened(0.3))
-		c.draw_colored_polygon(_oval(p, float(pc.rot), r * 0.98, r * 0.68), col)
-		c.draw_circle(p - light * r * 0.35, r * 0.28, col.lightened(0.3))
+		_lay_piece(c, pc, 1, func(on: Object) -> void:
+			var r: float = pc.r
+			var p := Vector2.ZERO
+			var col := _pick(cols, float(pc["var"]))
+			on.draw_colored_polygon(_oval(p, float(pc.rot), r * 1.1, r * 0.8), col.darkened(0.3))
+			on.draw_colored_polygon(_oval(p, float(pc.rot), r * 0.98, r * 0.68), col)
+			on.draw_circle(p - light * r * 0.35, r * 0.28, col.lightened(0.3)))
 
 
 static func _cactus(c: Object, sign: Dictionary, h: float, light: Vector2) -> void:
 	# the Jardí de Cactus: barrel cacti planted in letters, ribbed, spined, and
 	# now and then one in flower. Shoved, they spring back upright.
 	for pc: Dictionary in sign.pieces:
-		c.draw_circle((pc.p as Vector2) + light * float(pc.r) * 0.5, float(pc.r) * 1.05, Color(0, 0, 0, 0.30))
+		_lay_piece(c, pc, 0, func(on: Object) -> void:
+			on.draw_circle(Vector2.ZERO + light * float(pc.r) * 0.5, float(pc.r) * 1.05, Color(0, 0, 0, 0.30)))
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		var p: Vector2 = pc.p
-		var green := Color(0.22, 0.48, 0.30).lerp(Color(0.36, 0.56, 0.26), float(pc["var"]))
-		c.draw_circle(p, r, green.darkened(0.35))
-		c.draw_circle(p, r * 0.86, green)
-		for k in range(8):
-			var d := Vector2.from_angle(float(pc.rot) + TAU * float(k) / 8.0)
-			c.draw_line(p + d * r * 0.2, p + d * r * 0.84, green.darkened(0.22), 1.2)
-			c.draw_circle(p + d * r * 0.9, 0.9, Color(0.96, 0.94, 0.80))
-		if float(pc["var"]) > 0.72:
-			c.draw_circle(p, r * 0.32, Color(0.96, 0.36, 0.56))
-			c.draw_circle(p, r * 0.12, Color(0.98, 0.86, 0.30))
-		else:
-			c.draw_circle(p - light * r * 0.3, r * 0.22, green.lightened(0.25))
+		_lay_piece(c, pc, 1, func(on: Object) -> void:
+			var r: float = pc.r
+			var p := Vector2.ZERO
+			var green := Color(0.22, 0.48, 0.30).lerp(Color(0.36, 0.56, 0.26), float(pc["var"]))
+			on.draw_circle(p, r, green.darkened(0.35))
+			on.draw_circle(p, r * 0.86, green)
+			for k in range(8):
+				var d := Vector2.from_angle(float(pc.rot) + TAU * float(k) / 8.0)
+				on.draw_line(p + d * r * 0.2, p + d * r * 0.84, green.darkened(0.22), 1.2)
+				on.draw_circle(p + d * r * 0.9, 0.9, Color(0.96, 0.94, 0.80))
+			if float(pc["var"]) > 0.72:
+				on.draw_circle(p, r * 0.32, Color(0.96, 0.36, 0.56))
+				on.draw_circle(p, r * 0.12, Color(0.98, 0.86, 0.30))
+			else:
+				on.draw_circle(p - light * r * 0.3, r * 0.22, green.lightened(0.25)))
 
 
 static func _rope(c: Object, sign: Dictionary, h: float) -> void:
@@ -1740,32 +1840,35 @@ static func _rope(c: Object, sign: Dictionary, h: float) -> void:
 static func _fronds(c: Object, sign: Dictionary, h: float) -> void:
 	# palm fronds fallen in the square: a pale midrib and the leaflets along it
 	for pc: Dictionary in sign.pieces:
-		var dir := Vector2.from_angle(float(pc.rot))
-		var half := dir * float(pc.len) * 0.5
-		var p: Vector2 = pc.p
-		var side := dir.orthogonal()
-		var green := Color(0.24, 0.48, 0.22).lerp(Color(0.48, 0.58, 0.22), float(pc["var"]) * 0.6)
-		var n := maxi(3, int(float(pc.len) / (h * 0.055)))
-		for k in range(n):
-			var q := p - half + dir * float(pc.len) * (float(k) + 0.5) / float(n)
-			for sd: float in [-1.0, 1.0]:
-				var tip := q + side * sd * h * 0.10 + dir * h * 0.05
-				c.draw_line(q + Vector2(1.5, 2), tip + Vector2(1.5, 2), Color(0, 0, 0, 0.22), h * 0.04)
-				c.draw_line(q, tip, green, h * 0.036)
-		c.draw_line(p - half, p + half, Color(0.78, 0.72, 0.46), h * 0.03)
+		_lay_piece(c, pc, 0, func(on: Object) -> void:
+			var dir := Vector2.from_angle(float(pc.rot))
+			var half := dir * float(pc.len) * 0.5
+			var p := Vector2.ZERO
+			var side := dir.orthogonal()
+			var green := Color(0.24, 0.48, 0.22).lerp(Color(0.48, 0.58, 0.22), float(pc["var"]) * 0.6)
+			var n := maxi(3, int(float(pc.len) / (h * 0.055)))
+			for k in range(n):
+				var q := p - half + dir * float(pc.len) * (float(k) + 0.5) / float(n)
+				for sd: float in [-1.0, 1.0]:
+					var tip := q + side * sd * h * 0.10 + dir * h * 0.05
+					on.draw_line(q + Vector2(1.5, 2), tip + Vector2(1.5, 2), Color(0, 0, 0, 0.22), h * 0.04)
+					on.draw_line(q, tip, green, h * 0.036)
+			on.draw_line(p - half, p + half, Color(0.78, 0.72, 0.46), h * 0.03))
 
 
 static func _biscuits(c: Object, sign: Dictionary, h: float, light: Vector2) -> void:
 	# bone-shaped dog biscuits from the treat jar on the vet's counter
 	for pc: Dictionary in sign.pieces:
-		_bone(c, (pc.p as Vector2) + light * float(pc.r) * 0.45, float(pc.rot), float(pc.r) * 0.92, Color(0, 0, 0, 0.28))
+		_lay_piece(c, pc, 0, func(on: Object) -> void:
+			_bone(on, Vector2.ZERO + light * float(pc.r) * 0.45, float(pc.rot), float(pc.r) * 0.92, Color(0, 0, 0, 0.28)))
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		var p: Vector2 = pc.p
-		var col := Color(0.82, 0.58, 0.30).lerp(Color(0.64, 0.40, 0.22), float(pc["var"]))
-		_bone(c, p, float(pc.rot), r * 0.92, col.darkened(0.4))
-		_bone(c, p, float(pc.rot), r * 0.82, col)
-		c.draw_circle(p - light * r * 0.2, r * 0.16, col.lightened(0.25))
+		_lay_piece(c, pc, 1, func(on: Object) -> void:
+			var r: float = pc.r
+			var p := Vector2.ZERO
+			var col := Color(0.82, 0.58, 0.30).lerp(Color(0.64, 0.40, 0.22), float(pc["var"]))
+			_bone(on, p, float(pc.rot), r * 0.92, col.darkened(0.4))
+			_bone(on, p, float(pc.rot), r * 0.82, col)
+			on.draw_circle(p - light * r * 0.2, r * 0.16, col.lightened(0.25)))
 
 
 static func _bone(c: Object, p: Vector2, rot: float, r: float, col: Color) -> void:
@@ -1781,45 +1884,49 @@ static func _pinecones(c: Object, sign: Dictionary, h: float, light: Vector2) ->
 	# Aleppo pine cones off the hillside: a tapered brown cone, its scales in
 	# rows, the tips catching the light
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		c.draw_colored_polygon(_oval((pc.p as Vector2) + light * r * 0.5, float(pc.rot), r * 1.35, r * 0.8), Color(0, 0, 0, 0.30))
+		_lay_piece(c, pc, 0, func(on: Object) -> void:
+			var r: float = pc.r
+			on.draw_colored_polygon(_oval(Vector2.ZERO + light * r * 0.5, float(pc.rot), r * 1.35, r * 0.8), Color(0, 0, 0, 0.30)))
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		var p: Vector2 = pc.p
-		var rot: float = pc.rot
-		var ax := Vector2.from_angle(rot)
-		var ay := ax.orthogonal()
-		var brown := Color(0.50, 0.30, 0.14).lerp(Color(0.62, 0.40, 0.18), float(pc["var"]))
-		c.draw_colored_polygon(_oval(p, rot, r * 1.35, r * 0.8), Color(0.26, 0.15, 0.07))
-		c.draw_colored_polygon(_oval(p, rot, r * 1.22, r * 0.68), brown)
-		for k in range(4):
-			var q := p + ax * r * (-0.8 + float(k) * 0.52)
-			var w := r * 0.62 * (1.0 - absf(float(k) - 1.4) * 0.22)
-			c.draw_line(q - ay * w, q + ax * r * 0.22, Color(0.30, 0.17, 0.08), 1.4)
-			c.draw_line(q + ay * w, q + ax * r * 0.22, Color(0.30, 0.17, 0.08), 1.4)
-			c.draw_circle(q + ax * r * 0.2, r * 0.1, brown.lightened(0.3))
+		_lay_piece(c, pc, 1, func(on: Object) -> void:
+			var r: float = pc.r
+			var p := Vector2.ZERO
+			var rot: float = pc.rot
+			var ax := Vector2.from_angle(rot)
+			var ay := ax.orthogonal()
+			var brown := Color(0.50, 0.30, 0.14).lerp(Color(0.62, 0.40, 0.18), float(pc["var"]))
+			on.draw_colored_polygon(_oval(p, rot, r * 1.35, r * 0.8), Color(0.26, 0.15, 0.07))
+			on.draw_colored_polygon(_oval(p, rot, r * 1.22, r * 0.68), brown)
+			for k in range(4):
+				var q := p + ax * r * (-0.8 + float(k) * 0.52)
+				var w := r * 0.62 * (1.0 - absf(float(k) - 1.4) * 0.22)
+				on.draw_line(q - ay * w, q + ax * r * 0.22, Color(0.30, 0.17, 0.08), 1.4)
+				on.draw_line(q + ay * w, q + ax * r * 0.22, Color(0.30, 0.17, 0.08), 1.4)
+				on.draw_circle(q + ax * r * 0.2, r * 0.1, brown.lightened(0.3)))
 
 
 static func _balls(c: Object, sign: Dictionary, h: float, light: Vector2) -> void:
 	# her tennis balls, the whole collection, set out for the first walk: felt
 	# yellow, the white seam curling round
 	for pc: Dictionary in sign.pieces:
-		c.draw_circle((pc.p as Vector2) + light * float(pc.r) * 0.5, float(pc.r), Color(0, 0, 0, 0.32))
+		_lay_piece(c, pc, 0, func(on: Object) -> void:
+			on.draw_circle(Vector2.ZERO + light * float(pc.r) * 0.5, float(pc.r), Color(0, 0, 0, 0.32)))
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		var p: Vector2 = pc.p
-		var felt := Color(0.82, 0.90, 0.20).lerp(Color(0.92, 0.86, 0.22), float(pc["var"]))
-		c.draw_circle(p, r, felt.darkened(0.42))
-		c.draw_circle(p, r * 0.88, felt)
-		var d := Vector2.from_angle(float(pc.rot))
-		var o := d.orthogonal()
-		var prev := p - d * r * 0.8 + o * r * 0.3
-		for k in range(1, 7):
-			var u := float(k) / 6.0
-			var q := p + d * r * (u * 1.6 - 0.8) + o * r * 0.3 * cos(u * PI)
-			c.draw_line(prev, q, Color(0.98, 0.98, 0.94), 1.4)
-			prev = q
-		c.draw_circle(p - light * r * 0.35, r * 0.24, felt.lightened(0.3))
+		_lay_piece(c, pc, 1, func(on: Object) -> void:
+			var r: float = pc.r
+			var p := Vector2.ZERO
+			var felt := Color(0.82, 0.90, 0.20).lerp(Color(0.92, 0.86, 0.22), float(pc["var"]))
+			on.draw_circle(p, r, felt.darkened(0.42))
+			on.draw_circle(p, r * 0.88, felt)
+			var d := Vector2.from_angle(float(pc.rot))
+			var o := d.orthogonal()
+			var prev := p - d * r * 0.8 + o * r * 0.3
+			for k in range(1, 7):
+				var u := float(k) / 6.0
+				var q := p + d * r * (u * 1.6 - 0.8) + o * r * 0.3 * cos(u * PI)
+				on.draw_line(prev, q, Color(0.98, 0.98, 0.94), 1.4)
+				prev = q
+			on.draw_circle(p - light * r * 0.35, r * 0.24, felt.lightened(0.3)))
 
 
 static func _bulbs(c: Object, lines: Array, h: float, t: float) -> void:
@@ -1933,22 +2040,24 @@ static func _shells(c: Object, sign: Dictionary, h: float, light: Vector2) -> vo
 	var cols := [Color(0.95, 0.88, 0.78), Color(0.92, 0.72, 0.62), Color(0.88, 0.78, 0.62),
 		Color(0.96, 0.94, 0.90), Color(0.84, 0.66, 0.58)]
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		c.draw_colored_polygon(_oval((pc.p as Vector2) + light * r * 0.45, float(pc.rot), r * 1.15, r * 0.95), Color(0, 0, 0, 0.26))
+		_lay_piece(c, pc, 0, func(on: Object) -> void:
+			var r: float = pc.r
+			on.draw_colored_polygon(_oval(Vector2.ZERO + light * r * 0.45, float(pc.rot), r * 1.15, r * 0.95), Color(0, 0, 0, 0.26)))
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		var p: Vector2 = pc.p
-		var rot: float = pc.rot
-		var ax := Vector2.from_angle(rot)
-		var ay := ax.orthogonal()
-		var col := _pick(cols, float(pc["var"]))
-		c.draw_colored_polygon(_oval(p, rot, r * 1.15, r * 0.95), col.darkened(0.28))
-		c.draw_colored_polygon(_oval(p, rot, r * 1.02, r * 0.84), col)
-		var hinge := p - ax * r * 0.65
-		for k in range(-2, 3):
-			var tip := p + ax * r * 0.75 + ay * float(k) * r * 0.28
-			c.draw_line(hinge, tip, col.darkened(0.18), 1.1)
-		c.draw_circle(p - light * r * 0.28, r * 0.24, col.lightened(0.22))
+		_lay_piece(c, pc, 1, func(on: Object) -> void:
+			var r: float = pc.r
+			var p := Vector2.ZERO
+			var rot: float = pc.rot
+			var ax := Vector2.from_angle(rot)
+			var ay := ax.orthogonal()
+			var col := _pick(cols, float(pc["var"]))
+			on.draw_colored_polygon(_oval(p, rot, r * 1.15, r * 0.95), col.darkened(0.28))
+			on.draw_colored_polygon(_oval(p, rot, r * 1.02, r * 0.84), col)
+			var hinge := p - ax * r * 0.65
+			for k in range(-2, 3):
+				var tip := p + ax * r * 0.75 + ay * float(k) * r * 0.28
+				on.draw_line(hinge, tip, col.darkened(0.18), 1.1)
+			on.draw_circle(p - light * r * 0.28, r * 0.24, col.lightened(0.22)))
 
 static func _chunk(p: Vector2, rot: float, r: float) -> PackedVector2Array:
 	var pts := PackedVector2Array()
@@ -1964,15 +2073,17 @@ static func _rubble(c: Object, sign: Dictionary, h: float, light: Vector2) -> vo
 	# concrete chunks from the bunker battery: fractured angular grey stone with warm sunset highlights
 	var cols := [Color(0.66, 0.64, 0.60), Color(0.74, 0.70, 0.64), Color(0.58, 0.56, 0.54), Color(0.70, 0.66, 0.58)]
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		c.draw_colored_polygon(_chunk((pc.p as Vector2) + light * r * 0.5, float(pc.rot), r), Color(0, 0, 0, 0.28))
+		_lay_piece(c, pc, 0, func(on: Object) -> void:
+			var r: float = pc.r
+			on.draw_colored_polygon(_chunk(Vector2.ZERO + light * r * 0.5, float(pc.rot), r), Color(0, 0, 0, 0.28)))
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		var p: Vector2 = pc.p
-		var col: Color = _pick(cols, float(pc["var"]))
-		c.draw_colored_polygon(_chunk(p, float(pc.rot), r), col.darkened(0.35))
-		c.draw_colored_polygon(_chunk(p - light * r * 0.15, float(pc.rot), r * 0.88), col)
-		c.draw_circle(p - light * r * 0.35, r * 0.25, Color(0.92, 0.84, 0.74, 0.4))
+		_lay_piece(c, pc, 1, func(on: Object) -> void:
+			var r: float = pc.r
+			var p := Vector2.ZERO
+			var col: Color = _pick(cols, float(pc["var"]))
+			on.draw_colored_polygon(_chunk(p, float(pc.rot), r), col.darkened(0.35))
+			on.draw_colored_polygon(_chunk(p - light * r * 0.15, float(pc.rot), r * 0.88), col)
+			on.draw_circle(p - light * r * 0.35, r * 0.25, Color(0.92, 0.84, 0.74, 0.4)))
 
 
 
@@ -2013,17 +2124,19 @@ static func _planeballs(c: Object, sign: Dictionary, h: float, light: Vector2) -
 	# the plane trees' seed balls, the bristly brown pompoms every Eixample
 	# sidewalk is strewn with in winter
 	for pc: Dictionary in sign.pieces:
-		c.draw_circle((pc.p as Vector2) + light * float(pc.r) * 0.45, float(pc.r) * 1.05, Color(0, 0, 0, 0.28))
+		_lay_piece(c, pc, 0, func(on: Object) -> void:
+			on.draw_circle(Vector2.ZERO + light * float(pc.r) * 0.45, float(pc.r) * 1.05, Color(0, 0, 0, 0.28)))
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		var p: Vector2 = pc.p
-		var col := Color(0.50, 0.36, 0.20).lerp(Color(0.62, 0.48, 0.26), float(pc["var"]))
-		c.draw_circle(p, r, col.darkened(0.35))
-		c.draw_circle(p, r * 0.84, col)
-		for i in range(6):
-			var a := float(pc.rot) + TAU * float(i) / 6.0
-			c.draw_line(p + Vector2.from_angle(a) * r * 0.4, p + Vector2.from_angle(a) * r * 1.15, col.darkened(0.25), 1.0)
-		c.draw_circle(p - light * r * 0.35, r * 0.24, Color(0.92, 0.82, 0.62, 0.45))
+		_lay_piece(c, pc, 1, func(on: Object) -> void:
+			var r: float = pc.r
+			var p := Vector2.ZERO
+			var col := Color(0.50, 0.36, 0.20).lerp(Color(0.62, 0.48, 0.26), float(pc["var"]))
+			on.draw_circle(p, r, col.darkened(0.35))
+			on.draw_circle(p, r * 0.84, col)
+			for i in range(6):
+				var a := float(pc.rot) + TAU * float(i) / 6.0
+				on.draw_line(p + Vector2.from_angle(a) * r * 0.4, p + Vector2.from_angle(a) * r * 1.15, col.darkened(0.25), 1.0)
+			on.draw_circle(p - light * r * 0.35, r * 0.24, Color(0.92, 0.82, 0.62, 0.45)))
 
 
 static func _cascade(c: Object, sign: Dictionary, h: float, light: Vector2) -> void:
@@ -2083,25 +2196,27 @@ static func _snowflakes(c: Object, sign: Dictionary, h: float) -> void:
 	_stroke(c, sign.lines, h * 0.26, Color(0.50, 0.60, 0.80, 0.30))
 	_stroke(c, sign.lines, h * 0.16, Color(0.42, 0.52, 0.76, 0.30))
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		var p: Vector2 = pc.p
-		var rot: float = pc.rot
-		for k in range(3):
-			var ax := Vector2.from_angle(rot + float(k) * PI / 3.0)
-			c.draw_line(p - ax * r + Vector2(1.2, 1.6), p + ax * r + Vector2(1.2, 1.6), Color(0.10, 0.16, 0.36, 0.40), 3.0)
+		_lay_piece(c, pc, 0, func(on: Object) -> void:
+			var r: float = pc.r
+			var p := Vector2.ZERO
+			var rot: float = pc.rot
+			for k in range(3):
+				var ax := Vector2.from_angle(rot + float(k) * PI / 3.0)
+				on.draw_line(p - ax * r + Vector2(1.2, 1.6), p + ax * r + Vector2(1.2, 1.6), Color(0.10, 0.16, 0.36, 0.40), 3.0))
 	for pc: Dictionary in sign.pieces:
-		var r: float = pc.r
-		var p: Vector2 = pc.p
-		var rot: float = pc.rot
-		for k in range(6):
-			var ax := Vector2.from_angle(rot + float(k) * PI / 3.0)
-			var tip := p + ax * r
-			c.draw_line(p, tip, Color(0.22, 0.42, 0.84), 2.6)
-			var mid := p + ax * r * 0.6
-			c.draw_line(mid, mid + ax.rotated(0.8) * r * 0.32, Color(0.34, 0.56, 0.92), 1.8)
-			c.draw_line(mid, mid + ax.rotated(-0.8) * r * 0.32, Color(0.34, 0.56, 0.92), 1.8)
-			c.draw_circle(tip, r * 0.10, Color(1.0, 1.0, 1.0))
-		c.draw_circle(p, r * 0.18, Color(0.96, 0.98, 1.0))
+		_lay_piece(c, pc, 1, func(on: Object) -> void:
+			var r: float = pc.r
+			var p := Vector2.ZERO
+			var rot: float = pc.rot
+			for k in range(6):
+				var ax := Vector2.from_angle(rot + float(k) * PI / 3.0)
+				var tip := p + ax * r
+				on.draw_line(p, tip, Color(0.22, 0.42, 0.84), 2.6)
+				var mid := p + ax * r * 0.6
+				on.draw_line(mid, mid + ax.rotated(0.8) * r * 0.32, Color(0.34, 0.56, 0.92), 1.8)
+				on.draw_line(mid, mid + ax.rotated(-0.8) * r * 0.32, Color(0.34, 0.56, 0.92), 1.8)
+				on.draw_circle(tip, r * 0.10, Color(1.0, 1.0, 1.0))
+			on.draw_circle(p, r * 0.18, Color(0.96, 0.98, 1.0)))
 
 
 static func _seaglass(c: Object, sign: Dictionary, _h: float, light: Vector2) -> void:

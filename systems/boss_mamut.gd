@@ -259,6 +259,9 @@ const RAINBOW: Array[Color] = [
 
 func setup(m_ref: Node2D) -> void:
 	main = m_ref
+	# its films are compiled with the walk, not in the frame they start
+	for film: String in [FILM, FILM_WIN]:
+		load(film)
 	# the chairs stand solid until he sends them flying
 	for p: Vector2 in CHAIR_STACKS:
 		var body := StaticBody2D.new()

@@ -10,7 +10,7 @@ awaits acceptance.
 Each item says what done looks like. "Checks" are machine checks that must
 pass; "Feel" is what Santtu plays to accept it.
 
-Last updated 2026-12-24.
+Last updated 2026-12-25.
 
 ## Now: the look, to the next level (while CrazyGames reviews)
 
@@ -60,8 +60,14 @@ limit like every player-facing change.
    size (25 December). Then the off-leash games by
    touch (`tests/test_freedom_by_touch.gd`, 25 December). Then the
    results and the lost-walk cards (`tests/test_end_cards.gd`, 25
-   December). Next: a new player's first minute on a phone in the portal
-   build, from the tap to the first lesson learned.
+   December). Then a new player's first minute on a phone in the portal
+   build (`tests/test_first_minute.gd`, `tests/test_boot_load.gd`, 25
+   December): from the end of the download to the first lesson took 22 s
+   in a browser slowed to a phone's speed, now 15. What is left of the wait
+   is the engine itself: 10 of the 19 MB a new player downloads, and three
+   of the 15 s. An export template built without what the game never uses
+   (3D, physics 3D, navigation) would cut it, but means building Godot in
+   CI: Santtu's to decide. Next: the same first minute on real phones.
 1. **A film when a walk is lost:** Done (PR for 2026-12-20,
    `intro/film_loss.gd`, `test_loss_film.gd`). Every loss cause plays a
    3.9 s side-on sting telling its card's joke before the card, an iris
@@ -133,9 +139,19 @@ limit like every player-facing change.
    - **Where players stop:** the game does not count which walk they lose or
      leave on. Decide what may be counted and how it is told to the player,
      then count it.
-   - **Drawing still heavy on the CPU:** El Gat's scenery
-     (`systems/boss_gat.gd`), the hill at Montjuïc, the mascots
-     (`mascot_threat.gd`) and the sign layer, by `Bench` timings.
+   - **Drawing still heavy on the CPU:** the mascots (`mascot_threat.gd`)
+     and El Gat's scenery (`systems/boss_gat.gd`), by `--perf
+     --perf-scripts`. Done (25 December): the crowd on La Rambla, the dog's
+     torso, tail and ears, the hill at Montjuïc, El Parc's lake, Les
+     Atraccions' tracks, everybody's arms, the names on the ground and the
+     first passer-by's hitch.
+   - **Bug hunting by bot:** done on 25 December: random buttons through the
+     menus and the walks, saves cut short halfway and memory from walk to
+     walk. Not tried: the same on a real phone.
+   - **Single long frames:** done on 25 December: the start of a chase, the
+     bosses' films, the results, the opening film's first frame and its cut
+     to the title, the Ronda's pines and El Encants' canopy. Left, all under
+     50 ms natively: the first frame of the way home and of the results.
    - **The new covers up on CrazyGames, itch and the Store:** the icon is
      the simple Millie (Santtu's choice, 2026-12-22: no tufts, no grey head); `tools/make_crazygames_covers.gd` and
      `make_store_art.gd` write the art, and a person has to upload it.
@@ -427,10 +443,9 @@ standard as the rest of the game.
 
 ## Next: finish and ship
 
-1. **The Store's two chase pictures show no chaser** (`tools/store_images.py`,
-   La Neteja's and Gràcia's): both are taken during the head start. Take them
-   once the sweeper and the devils are in the picture, before the next
-   submission.
+1. **The Store's two chase pictures show no chaser:** Done 2026-12-25
+   (`store/screenshots.txt` points the camera between the pair and the
+   chaser). They go up with the next submission.
 2. **v1.88 (2026-12-24):** Tagged on `3b08a9e5`; the full run passed first
    time. On itch (both channels), and on the Store by 2026-12-25, a few hours
    after it was submitted. The CrazyGames zip is on the

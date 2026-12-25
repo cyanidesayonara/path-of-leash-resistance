@@ -30,7 +30,7 @@ func _initialize() -> void:
 
 
 func _clean() -> void:
-	for p in [PATH, OLD]:
+	for p in [PATH, OLD, PATH.get_basename() + "_new.cfg", PATH.get_basename() + "_backup.cfg"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 

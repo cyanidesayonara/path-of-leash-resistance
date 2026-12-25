@@ -309,6 +309,25 @@ static func count_of(m: Node2D, id: String) -> int:
 	return -1
 
 
+# The lessons before your human's first bolt ("hold"): the phone leaves them
+# be, so no "LOST SIGNAL!" comes up beside a new player's first instruction.
+static func quiet(i: int) -> bool:
+	return i < index_of("hold")
+
+
+# The touch buttons the lesson up asks for: the {actions} its card names, but
+# not moving, which is the stick. Pooping is PEE's button under another name.
+static func asks(m: Node2D) -> Array:
+	var st := step(int(m.tut_step))
+	var out: Array = ["bark"] if String(st.id) == "dare" else []
+	for a: String in ["plant", "pee", "turbo", "hop"]:
+		if String(st.body).contains("{%s}" % a):
+			out.append(a)
+	if String(st.body).contains("{poop}"):
+		out.append("pee")
+	return out
+
+
 # How many times the lesson up has been done since its card came up.
 static func done_count(m: Node2D) -> int:
 	var c := count_of(m, String(step(int(m.tut_step)).id))
@@ -362,9 +381,14 @@ static func hold_point(m: Node2D, i: int) -> Vector2:
 
 static func tick(m: Node2D, delta: float) -> void:
 	m.tut_flash = maxf(0.0, float(m.tut_flash) - delta)
+	var was := floorf(float(m.tut_card_t))
 	m.tut_card_t = float(m.tut_card_t) + delta
 	var st := step(int(m.tut_step))
 	var id := String(st.id)
+	# what the way ahead needs is compiled now, one script a second, while she
+	# is busy standing still (main.midwalk_left)
+	if int(m.tut_step) >= index_of("poop") and floorf(float(m.tut_card_t)) > was:
+		m.compile_ahead()
 	# a lesson counts from when its card came up
 	if int(m.tut_base_step) != int(m.tut_step):
 		m.tut_base_step = int(m.tut_step)
@@ -384,6 +408,7 @@ static func tick(m: Node2D, delta: float) -> void:
 	m.human.tut_hold_y = hp.y
 	m.human.tut_hold_x = hp.x
 	m.human.tut_mind = bool(st.get("mind", false))
+	m.human.tut_quiet = quiet(int(m.tut_step))
 	# a waiting human leaves the reel alone at full length: a lesson's target
 	# is laid out for the whole leash, and a click to 170 would put it out of reach
 	if bool(st.get("hold", false)) and float(m.leash_target) < m.LEASH_LENGTH:

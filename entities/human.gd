@@ -184,6 +184,8 @@ var pond_bank_x := 0.0
 var homeward := false
 # the tutorial holds the owner here (north of it is where they stop); -INF off
 var tut_hold_y := -INF
+# the first lessons of the First Walk: no phone event of any kind
+var tut_quiet := false
 var tut_hold_x := INF
 # waiting at the patience lesson, they still keep score of the leash
 var tut_mind := false
@@ -1058,7 +1060,7 @@ func _walk(delta: float) -> void:
 		return
 	if march_t > 0.0:
 		march_t = maxf(0.0, march_t - delta)
-		velocity = Vector2(0.0, March.SPEED)
+		velocity = Vector2(0.0, Walks.part("res://systems/march.gd").SPEED)
 		move_and_slide()
 		return
 	walk_intent = dir * speed
@@ -1342,6 +1344,8 @@ func _events(delta: float) -> void:
 	# waiting at a First Walk lesson they keep still and let her practice; the
 	# phone gets them between stations, as it does on every walk
 	if tut_holding() and telegraph_t <= 0.0:
+		return
+	if tut_quiet:
 		return
 	if telegraph_t > 0.0:
 		telegraph_t -= delta
@@ -2008,7 +2012,10 @@ func _draw_shapes() -> void:
 				var flail := shoulder + side * sg * 15.0 + fd * 4.0 + wheel
 				hand = hand.lerp(flail, stum)
 				elbow = elbow.lerp(shoulder.lerp(flail, 0.5) + side * sg * 3.0, stum)
-			HumanLook._draw_arm(_b, shoulder, elbow, hand, 6.4, sleeve, skin)
+			if stum > 0.0:
+				HumanLook._draw_arm(_b, shoulder, elbow, hand, 6.4, sleeve, skin)
+			else:
+				HumanLook._draw_arm_kept(_b, fd, shoulder, elbow, hand, 6.4, sleeve, skin)
 		# the phone, held out front until an arrival puts it in the pocket
 		var away := clampf(phone_away, 0.0, 1.0)
 		var glow := (0.55 + 0.2 * sin(t * 7.3)) * (1.0 - away)

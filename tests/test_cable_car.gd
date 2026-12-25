@@ -61,9 +61,13 @@ func _run() -> void:
 	var CC: GDScript = load("res://systems/cable_car.gd")
 	# she cannot walk in under its roof: straight at it from the path
 	_place(m, m.cable_low + Vector2(110.0, 0.0))
+	var stands: Vector2 = m.human.global_position
 	Input.action_press("move_left")
 	for i in range(60):
 		await physics_frame
+		# your human stays put: strolling on up the hill, they towed her along
+		# the wall and round its corner on some runs
+		m.human.global_position = stands
 	Input.action_release("move_left")
 	_check(m.dog.global_position.x > m.cable_low.x + 45.0, "the hut stops her (%s from its middle)" % (m.dog.global_position - m.cable_low))
 	_check(m.dog.global_position.distance_to(m.cable_low) < CC.BOARD_R, "and at its wall she is near enough to board")

@@ -96,6 +96,13 @@ shared list, so walks polished side by side touch different files: the hooks
 it answers (`const HOOKS := [...]`, held to its functions by
 `tests/test_walk_hooks.gd`).
 
+A walk's code is compiled when the walk is walked, never at the start: main
+and anything else shared reaches it through `systems/walks.gd`
+(`Walks.of("vic").HALF`), and a boss, a one-walk character or a film through
+`Walks.part("res://...")`. Naming one directly (`Vic.HALF`, `preload`, a typed
+variable) in a script main loads puts it back into every player's wait on the
+loading screen, and fails `tests/test_boot_load.gd`.
+
 The split-out modules (`systems/goals.gd`, `hud/hud_build.gd`,
 `world/level_build.gd`, ...) are static functions over main's state: the
 state stays on main, and main.gd keeps a same-name forwarder for every

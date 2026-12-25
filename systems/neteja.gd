@@ -433,8 +433,6 @@ static func _wet_block(m: Node2D, y: float) -> ShapeBatch:
 	var blk: ShapeBatch = _wet_cache.get(key)
 	if blk != null:
 		return blk
-	if _wet_cache.size() > 48:
-		_wet_cache.clear()
 	blk = ShapeBatch.new()
 	for lane: float in [0.3, 0.68]:
 		var yy := y
@@ -458,5 +456,5 @@ static func _wet_block(m: Node2D, y: float) -> ShapeBatch:
 				Vector2(x2 - 22.0, y2), Vector2(x2 - 19.0, y2), Vector2(x2 - 16.0, y2)])
 			blk.band(gleam, 3, Color(1.0, 0.82, 0.70, 0.10), PackedFloat32Array([tf, tf2]), WET_COLS)
 			yy += 20.0
-	_wet_cache[key] = blk
+	ShapeBatch.keep(_wet_cache, key, blk, 48)
 	return blk

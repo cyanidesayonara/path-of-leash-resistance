@@ -122,19 +122,15 @@ static func _far_bank(b: ShapeBatch, top: float, bot: float, y0: float, y1: floa
 		var m0 := maxf(sy, top)
 		var m1 := minf(sy + FAR_STEP, bot)
 		var key := [sy, snappedf(CityRoofs._glow(), 0.1)]
-		var rec: ShapeBatch = _far_kept.get(key)
+		var kept := ShapeBatch.walk_kept("besos far")
+		var rec: ShapeBatch = kept.get(key)
 		if rec == null:
-			if _far_kept.size() > 40:
-				_far_kept.clear()
 			rec = ShapeBatch.new()
 			rec.lod = true
 			_far_module(rec, sy, m0, m1, int(absf(sy) / FAR_STEP))
-			_far_kept[key] = rec
+			ShapeBatch.keep(kept, key, rec, 40)
 		rec.append_to(b)
 		sy += FAR_STEP
-
-
-static var _far_kept := {}
 
 
 static func _far_module(b: ShapeBatch, sy: float, y0: float, y1: float, k: int) -> void:

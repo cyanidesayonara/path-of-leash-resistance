@@ -574,8 +574,7 @@ static func draw_kites(m: Node2D, c: Object, vt: float, vb: float) -> void:
 		b.flush()
 
 # The hill road the train runs on: asphalt across the hillside, a striped
-# crossing over the path, stone viaduct parapets where it clears the hill rims,
-# and a post each side with two red lights that flash in turn while the train is coming.
+# crossing over the path, and stone viaduct parapets where it clears the hill rims.
 static func draw_road(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 	if TRAIN_Y + 46.0 < vt or TRAIN_Y - 46.0 > vb:
 		return
@@ -626,6 +625,14 @@ static func draw_road(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 	while sx < e.y - 16.0:
 		b.rect(Rect2(sx, TRAIN_Y - 22.0, 12.0, 44.0), Color(0.94, 0.94, 0.92, 0.85))
 		sx += 24.0
+
+
+# the train's warning: a post each side of the crossing, two red lights flashing
+# in turn while it is coming
+static func draw_train_lamps(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
+	if TRAIN_Y + 46.0 < vt or TRAIN_Y - 46.0 > vb:
+		return
+	var e: Vector2 = m.walk_edges(TRAIN_Y)
 	var warn: float = float(m.get_meta("train_warn", 0.0))
 	var blink := int(AnimClock.msec() / 350) % 2
 	for px: float in [e.x - 22.0, e.y + 22.0]:
@@ -890,11 +897,10 @@ static func _draw_station_pad(m: Node2D, b: ShapeBatch, st: Vector2, on_left: bo
 
 
 # What stands on the hill: the terraces and their steps, pines and agaves,
-# the height posts, and, in a gust, the wind itself.
+# the height posts.
 static func draw_on_hill(m: Node2D, c: Object, vt: float, vb: float) -> void:
-	# straight onto the world's canvas batch: it can pass text through
+	# a batch can pass text through
 	var b: ShapeBatch = c if c is ShapeBatch else ShapeBatch.new(c as CanvasItem)
-	draw_font(m, b, vt, vb)
 	draw_road(m, b, vt, vb)
 	draw_cactus_bed(m, b, vt, vb)
 	if CACTUS_BED.end.y > vt - 40.0 and CACTUS_BED.position.y < vb + 40.0:
@@ -972,8 +978,9 @@ static func draw_on_hill(m: Node2D, c: Object, vt: float, vb: float) -> void:
 			b.rect(Rect2(post.x - 12.0, post.y - 10.0, 24.0, 20.0), STONE.darkened(0.08))
 			b.rect(Rect2(post.x - 12.0, post.y - 10.0, 24.0, 3.0), STONE.lightened(0.2))
 			var metres := int(roundf(climb(m, wy) * TOP_M / 5.0) * 5.0)
-			b.draw_string(ThemeDB.fallback_font, post + Vector2(-10, 5), "%dm" % metres,
-				HORIZONTAL_ALIGNMENT_LEFT, 24, 11, Color(0.22, 0.18, 0.14))
+			# small enough for the stone: three figures and an m were cut to three figures
+			b.draw_string(ThemeDB.fallback_font, post + Vector2(-12, 5 if metres < 100 else 4), "%dm" % metres,
+				HORIZONTAL_ALIGNMENT_CENTER, 24, 11 if metres < 100 else 9, Color(0.22, 0.18, 0.14))
 
 	# scenic mirador viewpoint with balustrade and viewing telescope overlooking the city
 	if mirador_y > vt - 60.0 and mirador_y < vb + 60.0:
@@ -1016,8 +1023,13 @@ static func draw_on_hill(m: Node2D, c: Object, vt: float, vb: float) -> void:
 			else:
 				_pine(b, Vector2(outer - s * 20.0, y), s)
 		y += 140.0
-	# the wind, seen: leaves and streaks across the view while a gust is
-	# coming and while it blows
+	if b != c:
+		b.flush()
+
+
+# the wind, seen: leaves and streaks across the view while a gust is coming
+# and while it blows
+static func draw_wind(m: Node2D, b: ShapeBatch) -> void:
 	var w: float = m.wind_warn + m.wind_gust
 	if w > 0.0:
 		var t := AnimClock.msec() / 1000.0
@@ -1031,8 +1043,6 @@ static func draw_on_hill(m: Node2D, c: Object, vt: float, vb: float) -> void:
 			b.line(p0, p0 + d * 46.0, Color(1, 1, 1, a * 0.6), 1.5)
 			if i % 3 == 0:
 				b.circle(p0 + d * 50.0, 3.0, Color(0.56, 0.58, 0.28, a))
-	if b != c:
-		b.flush()
 
 
 static func _agave(b: ShapeBatch, p: Vector2) -> void:
@@ -1192,7 +1202,13 @@ static func tick(m: Node2D, delta: float) -> void:
 
 # the things on the hill, up to the gate; the kites fly over the esplanade too
 static func draw_live(m: Node2D, wc: ShapeBatch, vt: float, vb: float) -> void:
-	draw_on_hill(m, wc, maxf(vt, m.GATE_Y - 30.0), vb)
+	# the hill itself never changes: recorded once (main._draw_section), where
+	# laying it anew took 2-3 ms of every redraw. The water and the wind move.
+	var gate: float = m.GATE_Y - 30.0
+	draw_font(m, wc, maxf(vt, gate), vb)
+	m._draw_section("hill", [], vt, vb, func(lo: float, hi: float) -> void: draw_on_hill(m, m._wc, maxf(lo, gate), hi))
+	draw_train_lamps(m, wc, maxf(vt, gate), vb)
+	draw_wind(m, wc)
 	draw_kites(m, wc, vt, vb)
 	if m.botanic != null:
 		m.botanic.draw(m, wc, vt, vb)

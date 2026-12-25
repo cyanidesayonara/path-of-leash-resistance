@@ -3,6 +3,7 @@ extends Control
 const TutorialSteps := preload("res://systems/tutorial.gd")
 const UiScale := preload("res://hud/ui_scale.gd")
 const Flow := preload("res://hud/menu_flow.gd")
+const Kit := preload("res://hud/ui_kit.gd")
 const Ptr := preload("res://hud/menu_pointer.gd")
 const ContextPrompt := preload("res://hud/context_prompt.gd")
 
@@ -30,6 +31,8 @@ var _shown_state := ""
 var stick_id := -1
 var stick_origin := Vector2.ZERO
 var stick_vec := Vector2.ZERO
+# the stick has been pulled on a walk since the game was opened
+static var stick_known := false
 var buttons: Array[Dictionary] = []
 var split_x := 620.0
 # the MENU button's centre: just right of the vitals card (hud_panel.gd,
@@ -47,6 +50,15 @@ const STICK_REACH := 90.0
 # wobbling at the line does not step twice.
 const MENU_PRESS := 0.5
 const MENU_RELEASE := 0.3
+# Where the stick rests while no thumb is on it. It comes up under the thumb
+# anywhere on the left half, but a screen that shows only the right hand's
+# buttons never said so: "Head up the path with the stick", and no stick.
+const STICK_REST := Vector2(130.0, 130.0)
+const STICK_R := 74.0
+const STICK_KNOB_R := 28.0
+const STICK_KNOB_REACH := 58.0
+# until it has been pulled once, its knob keeps showing the way up
+const STICK_SHOW_S := 1.7
 const MOVES: Array[String] = ["move_left", "move_right", "move_up", "move_down"]
 # the direction the stick holds in a menu (zero: none)
 var _menu_dir := Vector2i.ZERO
@@ -188,6 +200,7 @@ func _feed_move() -> void:
 		_set_move("move_left", -stick_vec.x)
 		_set_move("move_down", stick_vec.y)
 		_set_move("move_up", -stick_vec.y)
+		stick_known = stick_known or stick_vec.length() > 0.4
 		return
 	var dir := _menu_dir
 	if dir != Vector2i.ZERO and stick_vec.dot(Vector2(dir)) < MENU_RELEASE:
@@ -314,9 +327,34 @@ func _process(_delta: float) -> void:
 	for b: Dictionary in buttons:
 		state += ("2" if _over_somebody(b) else "1") if _shown(b) else "0"
 	state += "o" if _open_list().size.y > 0.0 else ""
-	if state != _shown_state:
+	var showing := _stick_resting()
+	state += ("2" if _over_somebody(_rest()) else "1") if showing else "0"
+	var asked := _asked()
+	state += str(asked)
+	if state != _shown_state or (showing and not stick_known) or not asked.is_empty():
 		_shown_state = state
 		queue_redraw()
+
+
+# the stick is on the screen without a thumb on it: on a walk
+func _stick_resting() -> bool:
+	return stick_id == -1 and _walking()
+
+
+func _rest() -> Dictionary:
+	var ins := UiScale.safe_insets(get_window() if is_inside_tree() else null)
+	return {"center": Vector2(STICK_REST.x + ins.x, get_viewport_rect().size.y - STICK_REST.y - ins.w), "r": STICK_R}
+
+
+# the buttons the lesson on the card asks for, by action (systems/tutorial.gd)
+func _asked() -> Array:
+	return TutorialSteps.asks(main) if _walking() and main.tutorial_mode else []
+
+
+# how far up the resting knob is, 0 to 1: up, a moment there, and back
+static func show_pull(t: float) -> float:
+	var u := fposmod(t, STICK_SHOW_S) / STICK_SHOW_S
+	return smoothstep(0.1, 0.45, u) * (1.0 - smoothstep(0.75, 0.9, u))
 
 
 static func label_px(f: Font, label: String, r: float) -> int:
@@ -402,6 +440,7 @@ func _open_list() -> Rect2:
 func _draw() -> void:
 	var f := ThemeDB.fallback_font
 	var open := _open_list()
+	var asked := _asked()
 	for b in buttons:
 		if not _shown(b):
 			continue
@@ -412,6 +451,10 @@ func _draw() -> void:
 		var over: bool = open.size.x > 0.0 and open.grow(float(b.r)).has_point(b.center)
 		draw_circle(b.center, float(b.r), Color(0, 0, 0, 0.62 if over else (0.35 if active else 0.22 * see)))
 		draw_arc(b.center, float(b.r), 0, TAU, 24, Color(1, 1, 1, 0.55 if active else 0.3 * see), 3.0)
+		# the one the lesson is about, among the six
+		if not active and String(b.action) in asked:
+			var beat := 0.5 + 0.5 * sin(AnimClock.msec() * 0.006)
+			draw_arc(b.center, float(b.r) + 5.0 + 3.0 * beat, 0, TAU, 32, Color(Kit.SAFFRON, 0.65 + 0.35 * beat), 5.0, true)
 		var label: String = b.label
 		if b.action == "pee" and main != null and main.poop_state == 1:
 			label = "POOP"
@@ -420,6 +463,22 @@ func _draw() -> void:
 		var lw := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 		draw_string(f, Vector2(b.center) + Vector2(-lw * 0.5, float(px) * 0.36), label, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(1, 1, 1, 0.7 * see))
 	if stick_id != -1:
-		draw_circle(stick_origin, 74.0, Color(1, 1, 1, 0.07))
-		draw_arc(stick_origin, 74.0, 0, TAU, 28, Color(1, 1, 1, 0.3), 3.0)
-		draw_circle(stick_origin + stick_vec * 58.0, 28.0, Color(1, 1, 1, 0.32))
+		_draw_stick(stick_origin, stick_vec, 1.0)
+	elif _stick_resting():
+		var rest := _rest()
+		var up := 0.0 if stick_known else show_pull(AnimClock.msec() * 0.001)
+		_draw_stick(rest.center, Vector2(0.0, -up), SEE_THROUGH if _over_somebody(rest) else 1.0, up)
+
+
+# The stick, its knob pulled this way. `way` lights the chevrons over it that
+# say which way to pull.
+func _draw_stick(at: Vector2, pull: Vector2, see: float, way := 0.0) -> void:
+	draw_circle(at, STICK_R, Color(0, 0, 0, 0.16 * see))
+	draw_arc(at, STICK_R, 0, TAU, 28, Color(1, 1, 1, 0.3 * see), 3.0)
+	draw_circle(at + pull * STICK_KNOB_REACH, STICK_KNOB_R, Color(1, 1, 1, 0.32 * see))
+	if way <= 0.0:
+		return
+	for i in 2:
+		var tip := at - Vector2(0.0, STICK_R + 22.0 + 16.0 * i)
+		draw_polyline(PackedVector2Array([tip + Vector2(-13, 10), tip, tip + Vector2(13, 10)]),
+			Color(1, 1, 1, 0.75 * way), 4.0, true)

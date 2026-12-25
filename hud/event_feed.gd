@@ -539,6 +539,12 @@ func _draw_cards(vs: Vector2) -> void:
 			right = minf(right, main.touch_ui.column_x())
 		w = minf(w, right - gap.x - 28.0)
 		var hint_ls := _wrap(hint, w - 40.0, 16)
+		if hint_ls.size() > 1:
+			# no wider than its words, off the path under it
+			var ink := Kit.text_w(Kit.display(), title, 22)
+			for l: String in hint_ls:
+				ink = maxf(ink, Kit.text_w(Kit.body(), l, 16))
+			w = minf(w, maxf(ink + 60.0, 320.0))
 		var r := Rect2(clampf(vs.x * 0.5 - w * 0.5, gap.x + 14.0, maxf(gap.x + 14.0, right - 14.0 - w)), y, w, 70.0 + 20.0 * float(maxi(hint_ls.size() - 1, 0)))
 		card_rects.append(get_global_transform() * r)
 		var glow: Color = main.tut_label.modulate
@@ -681,8 +687,32 @@ func _take_row(at: Vector2, col: Color, waiting: bool) -> float:
 	return at.y + TAKE_CAP + 12.0
 
 
-# Words laid into lines no wider than w at px, in the body face.
+# A card's sentence on as few lines as it needs, of about the same length: at
+# the full width the last word or two were left on a line of their own. Kept,
+# as a card asks for the same one every frame.
+var _wrapped := {}
+
+
 func _wrap(text: String, w: float, px: int) -> Array[String]:
+	var key := [text, int(w), px]
+	if _wrapped.has(key):
+		return _wrapped[key]
+	var out := _wrap_at(text, w, px)
+	var r := w - 12.0
+	while out.size() > 1 and r > w * 0.4:
+		var tighter := _wrap_at(text, r, px)
+		if tighter.size() > out.size():
+			break
+		out = tighter
+		r -= 12.0
+	if _wrapped.size() > 32:
+		_wrapped.clear()
+	_wrapped[key] = out
+	return out
+
+
+# Words laid into lines no wider than w at px, in the body face.
+func _wrap_at(text: String, w: float, px: int) -> Array[String]:
 	var out: Array[String] = []
 	var cur := ""
 	for word: String in text.split(" "):

@@ -107,8 +107,6 @@ static func _wave_row(m: Node2D, wy: float) -> ShapeBatch:
 	var row: ShapeBatch = _wave_cache.get(key)
 	if row != null:
 		return row
-	if _wave_cache.size() > 64:
-		_wave_cache.clear()
 	row = ShapeBatch.new()
 	var top_e := _wave_edge_x(m, wy)
 	var bot_e := _wave_edge_x(m, wy + WAVE_ROW)
@@ -133,7 +131,7 @@ static func _wave_row(m: Node2D, wy: float) -> ShapeBatch:
 			row.line(top[i], top[i + 1], WAVE_SEAM, 2.0)
 		for i in range(bot.size() - 1):
 			row.line(bot[i], bot[i + 1], WAVE_SEAM, 2.0)
-	_wave_cache[key] = row
+	ShapeBatch.keep(_wave_cache, key, row, 64)
 	return row
 
 

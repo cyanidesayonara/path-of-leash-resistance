@@ -123,7 +123,12 @@ static func _figure(c: ShapeBatch, at: Vector2, f: Vector2, key: int, stride: fl
 				hand = shoulder + f * (-sw * s * 3.6 * size if walking else 0.4 * size) + side * s * 0.8 * size
 		if held.size() == 2 and held[0 if s < 0.0 else 1] != Vector2.INF:
 			hand = held[0 if s < 0.0 else 1]
-		HumanLook._draw_arm(c, shoulder, shoulder.lerp(hand, 0.5) + side * s * 0.7 * size, hand, 3.1 * size, top, skin, 0.3)
+		# put down by the hand, which may hold something; how far off its
+		# shoulder is, to the pixel, so a reach is a handful of drawings
+		var up := shoulder - hand
+		var x := roundf(up.dot(f))
+		var y := roundf(up.dot(side))
+		c.rigid(hash(["person arm", x, y, s, size, top, skin]), hand, f, _build_arm.bind(Vector2(x, y), s, size, top, skin), true, Form.THIN_TURNS)
 	HumanLook.draw_torso(c, at, f, Vector2(4.6 * size, sh_half), top, bool(o.get("coat", false)))
 	if o.has("stripes"):
 		# a team's shirt: bands from front to back over the shoulders
@@ -146,6 +151,12 @@ static func _figure(c: ShapeBatch, at: Vector2, f: Vector2, key: int, stride: fl
 		HumanLook._draw_scarf(c, at, f, Vector2(4.6 * size, sh_half), o["scarf"])
 	HumanLook.draw_head(c, at + f * 0.8 * size, f, 4.4 * size, skin, hair, style,
 		String(o.get("headwear", "none")), o.get("headwear_col", Color.BLACK))
+
+
+static func _build_arm(b: ShapeBatch, f: Vector2, up: Vector2, s: float, size: float, top: Color, skin: Color) -> void:
+	var side := f.orthogonal()
+	var shoulder := f * up.x + side * up.y
+	HumanLook._draw_arm(b, shoulder, shoulder * 0.5 + side * s * 0.7 * size, Vector2.ZERO, 3.1 * size, top, skin, 0.3)
 
 
 static func _feet(c: ShapeBatch, at: Vector2, f: Vector2, side: Vector2, size: float, legs: Color, walking: bool, sw: float, step: float) -> void:

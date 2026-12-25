@@ -408,7 +408,9 @@ All with `--rendering-method gl_compatibility --resolution 1920x1080` and
 `-- --shot --shot-quit --shot-out=FILE`. A `--shot-y` shot needs
 `--shot-at=300` or so: sooner, the menu's prompt bar is still fading out. A
 chase shot (`--shot-home --shot-sweeper`) is the exception: by frame 300 the
-shout and the threat have moved on, so take it at 170-200. The El Barri shot
+shout and the threat have moved on, so take it at 160 and point the camera
+between the two (`--shot-cam`, `store/screenshots.txt`): on the pair, it cuts
+the threat off at the top. The El Barri shot
 uses `--autowalk`, which is not frame-exact, so take a few and keep one with
 the agility course in view.
 

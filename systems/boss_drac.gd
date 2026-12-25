@@ -236,6 +236,9 @@ var bench_spark_t := 0.0
 
 func setup(m: Node2D) -> void:
 	main = m
+	# its films are compiled with the walk, not in the frame they start
+	for film: String in [FILM, FILM_WIN]:
+		load(film)
 	state = State.IDLE
 	state_t = 0.0
 	act_t = 0.0

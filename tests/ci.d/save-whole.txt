@@ -1,0 +1,2 @@
+# a save cut short, stopped halfway or with a bad value in it (25 December)
+--headless --path . --script res://tests/test_save_whole.gd

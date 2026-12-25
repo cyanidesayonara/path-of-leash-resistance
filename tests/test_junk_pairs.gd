@@ -2,7 +2,11 @@ extends SceneTree
 
 # The other dog walkers shove the street's loose junk aside (entities/cone.gd),
 # the way your human does, instead of walking through a bin bag as if it were
-# not there.
+# not there. And nobody who has gone is still asked after.
+
+class Rider extends Node2D:
+	var vel := Vector2(0.0, 40.0)
+
 
 var checks := 0
 var failures: Array[String] = []
@@ -54,6 +58,27 @@ func _run() -> void:
 	var far := _bag(m, owner_n.global_position + Vector2(200.0, 0.0))
 	far._physics_process(1.0 / 60.0)
 	_check((far.vel as Vector2).length() < 1.0, "a bag nobody touches stays put")
+	# a scene stops the walk (here the catch at the end of a chase) and a rider
+	# leaves meanwhile: the bags, which go on by themselves, are not left
+	# asking after somebody who is gone
+	var rider := Rider.new()
+	m.add_child(rider)
+	rider.global_position = m.dog.global_position + Vector2(0.0, -300.0)
+	rider.add_to_group("bikes")
+	m._skip_title()
+	for i in range(3):
+		await physics_frame
+	_check(m.riders_cache.has(rider), "the walk knows its riders")
+	m.chase_catch_t = 5.0
+	await physics_frame
+	rider.queue_free()
+	for i in range(3):
+		await physics_frame
+	var gone := 0
+	for r: Variant in m.riders_cache:
+		if not is_instance_valid(r):
+			gone += 1
+	_check(m.chase_catch_t > 0.0 and gone == 0, "and forgets one who leaves while a scene plays (%d kept)" % gone)
 	print("\n%d checks, %d failures" % [checks, failures.size()])
 	if failures.is_empty():
 		print("OK")

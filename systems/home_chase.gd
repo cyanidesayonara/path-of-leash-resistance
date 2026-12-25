@@ -386,6 +386,16 @@ static func profile_for(level: String) -> Dictionary:
 	return {}
 
 
+# What a walk's chase compiles, for main to have ready before it begins.
+static func scripts_ahead(level: String) -> Array[String]:
+	var out: Array[String] = []
+	var p := profile_for(level)
+	for k: String in ["script", "film"]:
+		if p.get(k) is String and String(p[k]) != "":
+			out.append(String(p[k]))
+	return out
+
+
 # The profile a walk runs its chase by: its own, or for a chase forced onto a
 # walk that has none, the sweeper script with kind_behavior's numbers and copy.
 static func active_profile(m: Node2D) -> Dictionary:
@@ -499,9 +509,9 @@ static func begin(m: Node2D, profile: Dictionary = {}) -> void:
 	# the walk's film is the telegraph: the warning follows it. A continue
 	# from the checkpoint repeats only the warning (continue_run).
 	var film := String(profile.get("film", ""))
-	if film != "" and FilmPlayer.should_play(m):
+	if film != "" and Walks.part("res://intro/film_player.gd").should_play(m):
 		m.chase_phase = "film"
-		FilmPlayer.play(m, load(film), func() -> void: _warn(m, behavior))
+		Walks.part("res://intro/film_player.gd").play(m, load(film), func() -> void: _warn(m, behavior))
 	else:
 		_warn(m, behavior)
 
@@ -553,7 +563,8 @@ static func threat_boundary(threat: Node2D) -> float:
 static func threat_visible(m: Node2D, boundary_y: float) -> bool:
 	var zoom_y := maxf(float(m.cam.zoom.y), 0.01)
 	var viewport_h := float(m.get_viewport_rect().size.y)
-	var rendered_top := float(m.cam.get_screen_center_position().y) - viewport_h * 0.5 / zoom_y
+	# without the shake, which runs on the wall clock (main.steady_cam_y)
+	var rendered_top := float(m.cam.get_screen_center_position().y) - float(m.cam.offset.y) - viewport_h * 0.5 / zoom_y
 	return (boundary_y - rendered_top) * zoom_y >= THREAT_VISIBLE_PX - 0.001
 
 

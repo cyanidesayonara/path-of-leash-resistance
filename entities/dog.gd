@@ -979,24 +979,12 @@ func _draw_shapes() -> void:
 		plan = [[14.8, 12.4, 10.0], [1.8, 1.3, 0.9, 0.3], 0.16, 1.0]
 	var tail_col: Color = fur_dark if is_mutt or is_perla else fur_dark.lerp(fur, 0.45)
 	var tail_tip: Color = MARK_WHITE if is_perla or is_duna else tail_col
-	var tdir := hip_dir.rotated(tail_angle_bias)
-	var tp := hip + hip_dir * (3.0 if is_tito or is_frenchie else 4.5)
-	var tkeys: Array = [[tp, float(plan[1][0]), tail_col, tail_col.darkened(0.1)]]
-	var segs: Array = plan[0]
-	for s in range(segs.size()):
-		tdir = tdir.rotated(sin(t * wag_speed * float(plan[3]) - s * 0.9) * wag_amp + float(plan[2]) * tail_curl_sgn)
-		tp += tdir * float(segs[s]) * tail_len_scale
-		var tc: Color = tail_tip if s == segs.size() - 1 else tail_col
-		tkeys.append([tp, float(plan[1][s + 1]), tc, tc.darkened(0.1)])
-	var tail := Form.smooth(tkeys)
-	Form.outline(_b, tail, 0.65)
-	if is_gos:
-		# the plume's long hair, hanging off both sides of it
-		for k in range(2, tail.size() - 1):
-			var along := ((tail[k][0] as Vector2) - (tail[k - 1][0] as Vector2)).normalized()
-			for sg: float in [-1.0, 1.0]:
-				Form.lock(_b, tail[k][0], (along + along.orthogonal() * sg * 0.55).normalized(), 6.0, 2.4, tail_col.lerp(fur, 0.3 * float(k % 2)))
-	Form.tube(_b, tail, 0.16, 0.4)
+	# the wag to one of twenty poses a swing, kept like the rest of her
+	var wag := [roundf(fposmod(t * wag_speed * float(plan[3]) / TAU, 1.0) * 20.0) / 20.0 * TAU,
+		roundf(wag_amp * 20.0) * 0.05, roundf(tail_angle_bias * 10.0) * 0.1, tail_curl_sgn, roundf(tail_len_scale * 10.0) * 0.1,
+		3.0 if is_tito or is_frenchie else 4.5]
+	var hairs: Color = fur if is_gos else Color.TRANSPARENT
+	_b.rigid(hash([16, wag, plan, tail_col, tail_tip, hairs]), hip, hip_dir, _build_tail.bind(wag, plan, tail_col, tail_tip, hairs), true, Form.THIN_TURNS)
 	# four legs, trot gait: diagonal pairs move together, tucked when crouching,
 	# scrabbling rapidly in front when digging up a buried bone
 	# _stride() already carries the breed's stride
@@ -1057,48 +1045,17 @@ func _draw_shapes() -> void:
 	# Millie's thighs are silver where the light catches them
 	var gz: float = float(cd.get("grizzle", 0.5)) if is_mutt else 0.0
 	var thigh := flank.lerp(grizzle, 0.40 * gz)
-	var saddle: Color = body_fur
 	var waist: float = 0.98 if is_frenchie else (1.02 if is_gos else (0.62 if is_galgo else (0.84 if is_tito else 0.76)))
-	var neck_r := shoulder_r * (0.80 if is_frenchie or is_gos else 0.62)
-	var torso := Form.smooth([
-		[shoulder + facing * shoulder_r * 1.05, neck_r * 0.72, body_fur, flank],
-		[shoulder + facing * shoulder_r * 0.5, shoulder_r * 0.86, body_fur, flank],
-		[shoulder - facing, shoulder_r, body_fur, flank],
-		[shoulder.lerp(hip, 0.38), lerpf(shoulder_r, hip_r, 0.3) * lerpf(waist, 1.0, 0.7), saddle, flank],
-		[shoulder.lerp(hip, 0.68), lerpf(shoulder_r, hip_r, 0.65) * waist, saddle, flank],
-		[hip, hip_r, body_fur, thigh],
-		[hip + hip_dir * hip_r * 0.58, hip_r * 0.80, body_fur, thigh],
-		[hip + hip_dir * hip_r * 0.92, hip_r * 0.38, body_fur, flank],
-		[hip + hip_dir * hip_r, 0.4, body_fur, flank]])
-	Form.outline(_b, torso)
-	var hr2 := roundf(hip_r * 2.0) * 0.5
-	if is_mutt:
-		# a scruffy outline: a few locks lying back off the thighs
-		_b.rigid(hash([13, hr2, flank]), hip, hip_dir, _build_thigh_locks.bind(hr2, flank.darkened(0.15)))
-	Form.tube(_b, torso, 0.13 if body_fur.v < 0.3 else 0.10, 0.42)
-	if is_perla:
-		# the black saddle over her back
-		for g: float in [1.0, 0.86]:
-			_b.draw_colored_polygon(_body_points(shoulder.lerp(hip, 0.44), shoulder.lerp(hip, 0.86), shoulder_r * 0.58 * g, hip_r * 0.62 * g), fur_dark if g == 1.0 else fur)
-	if is_mutt:
-		# silver where the light catches the thighs and shoulders, and a few
-		# hairs combed back through it
-		for sg: float in [-1.0, 1.0]:
-			_b.glow(hip + hside * sg * hip_r * 0.52 + hip_dir * 1.0, hip_r * 0.62, Color(grizzle, 0.34 * gz))
-			_b.glow(shoulder + side * sg * shoulder_r * 0.60 - facing * 3.0, shoulder_r * 0.5, Color(grizzle, 0.20 * gz))
-		_b.rigid(hash([14, hr2, grizzle, gz]), hip, hip_dir, _build_thigh_hairs.bind(hr2, Color(grizzle, 0.42 * gz)))
-	if is_duna:
-		# the podenco's white chest
-		_b.draw_circle(shoulder + facing * 1.5, shoulder_r * 0.5, MARK_WHITE)
+	# The torso changes shape only as she turns, swings her rump or breathes, so
+	# it is one of a few hundred kept drawings, the pose to half a pixel.
+	var to_hip := hip - shoulder
+	var pose := [roundf(to_hip.dot(facing) * 2.0) * 0.5, roundf(to_hip.dot(side) * 2.0) * 0.5,
+		roundf(facing.angle_to(hip_dir) / TAU * 48.0) / 48.0 * TAU,
+		roundf(shoulder_r * 4.0) * 0.25, roundf(hip_r * 4.0) * 0.25, waist, 0.80 if is_frenchie or is_gos else 0.62]
+	var coat := [body_fur, flank, thigh, fur, fur_dark, grizzle, gz]
+	var kind := "mutt" if is_mutt else look
+	_b.rigid(hash([15, pose, coat, kind]), shoulder, facing, _build_torso.bind(pose, coat, kind), true)
 	if is_gos:
-		# her coat, long locks lying back in rows
-		for r in range(4):
-			for k in range(5):
-				var x := (float(k) - 2.0 + 0.5 * float(r % 2)) / 2.5
-				var u := 0.12 + 0.27 * float(r)
-				var at := shoulder.lerp(hip, u) + side * x * lerpf(shoulder_r, hip_r, u) * 0.86
-				Form.lock(_b, at, (hip_dir + side * x * 0.35).normalized(), 7.0, 3.2,
-					fur.lerp(grizzle if (r + k) % 3 == 0 else fur_dark, 0.30), x * 1.2)
 		# Soft backward-swept shaggy locks along the flanks and haunches
 		for fi in range(3):
 			var u: float = 0.28 + float(fi) * 0.24
@@ -1210,64 +1167,32 @@ func _draw_shapes() -> void:
 		for sg: float in [-1.0, 1.0]:
 			var tw: float = twitch if sg == twitch_side else 0.0
 			var back := float(ep[2]) + wind_trail * 0.05 - ear_perk * 0.06 + tw * 0.08 + ear_flare * 0.05
-			var ear_up := (hs * sg - hf * back).normalized().rotated(0.5 * _q_tilt)
-			var root := head + ear_up * head_r * 0.45 - hf * 1.0
-			var ear_h := head_r * 0.35 + float(ep[0]) + ear_perk * 0.7
-			var base_w: float = ep[1]
-			var tip := root + ear_up * ear_h + hf * (1.6 if is_perla else 0.0)
-			var skin := fur_dark.lerp(fur, 0.35)
-			var ear := Form.smooth([[root, base_w * 0.9, skin, fur_dark], [root + ear_up * ear_h * 0.45, base_w, skin, fur_dark],
-				[root + ear_up * ear_h * 0.78, base_w * 0.62 + float(ep[3]) * 0.4, skin, fur_dark], [tip, float(ep[3]), skin, fur_dark]])
-			Form.outline(_b, ear, 0.65)
-			Form.tube(_b, ear, 0.12, 0.35)
-			# the pink of the inside, facing up
-			var pink := fur.lerp(Color(0.90, 0.58, 0.54), 0.62 if fur.v > 0.3 else 0.42)
-			var inner := Form.smooth([[root + ear_up * ear_h * 0.30, base_w * 0.45, pink, pink], [root + ear_up * ear_h * 0.55, base_w * 0.52, pink, pink],
-				[root.lerp(tip, 0.88), 0.3, pink, pink]], 2)
-			Form.tube(_b, inner, 0.0, 0.2)
+			_ear(head, hf, _build_pricked_ear, [sg, atan2(-back, sg) + 0.5 * _q_tilt, head_r * 0.35 + float(ep[0]) + ear_perk * 0.7, 0.0, 0.0],
+				[fur, fur_dark, head_r, float(ep[1]), float(ep[3]), is_perla])
 	elif is_gos:
 		# Gos d'atura drop ears: triangular hanging ears thickly thatched with long shaggy fringe
 		for sg: float in [-1.0, 1.0]:
 			var tw: float = twitch if sg == twitch_side else 0.0
-			var root := head + hs * 4.6 * sg - hf * 0.5
 			var ear_sway := (sin(gait * 1.5) * 1.2 + centrifugal_sway * 0.6 + tw * 0.6) * sg
 			var ear_side := (4.2 + ear_flare * 0.5 + ear_sway) * sg
 			var ear_drop := 7.5 + wind_trail * 0.5 - ear_perk * 0.5
-			var tip := head + hs * ear_side - hf * ear_drop
-			var gear := Form.smooth([[root + hf * 0.8, 2.0, fur_dark, fur_dark], [root.lerp(tip, 0.5) + hs * sg * 1.0, 3.0, fur_dark.lerp(fur, 0.5), fur_dark],
-				[tip, 2.2, fur_dark, fur_dark], [tip - hf * 2.2, 0.4, fur_dark, fur_dark]])
-			Form.outline(_b, gear, 0.6)
-			Form.tube(_b, gear, 0.12, 0.35)
-			for k in range(3):
-				Form.lock(_b, root.lerp(tip, 0.35 + 0.25 * float(k)) + hs * sg * 1.6, (hs * sg * 0.7 - hf).normalized(), 4.2, 2.0, fur_dark.lerp(fur, 0.25 * float(k)))
+			_ear(head, hf, _build_drop_ear, [sg, 0.0, -ear_drop, ear_side, 0.0], [fur, fur_dark])
 	elif is_galgo:
 		# folded rose ears laying streamlined along the nape of the neck
 		for sg: float in [-1.0, 1.0]:
-			var root := head + hs * 4.0 * sg - hf * 0.5
 			var ear_side := (3.8 + ear_flare * 0.4 + centrifugal_sway * 0.4) * sg
 			var ear_back := 6.5 + wind_trail * 0.4 - ear_perk * 0.6
-			var tip := head + hs * ear_side - hf * ear_back
-			var rose := Form.smooth([[root + hf * 0.6, 1.4, fur_dark, fur_dark], [root.lerp(tip, 0.5) + hs * sg * 0.8, 2.0, fur_dark.lerp(fur, 0.6), fur_dark],
-				[tip - hf * 1.2, 0.3, fur_dark, fur_dark]])
-			Form.outline(_b, rose, 0.6)
-			Form.tube(_b, rose, 0.12, 0.35)
+			_ear(head, hf, _build_rose_ear, [sg, 0.0, -ear_back, ear_side, 0.0], [fur, fur_dark])
 	elif is_mutt:
 		# high ears, neither of them doing what the other does: one flies out
 		# sideways, one folds over with its tip forward
 		for sg: float in [-1.0, 1.0]:
 			var tw: float = twitch if sg == twitch_side else 0.0
 			var flies := sg < 0.0
-			var root := head + hs * 4.4 * sg - hf * 2.6
 			var swing := flop * 0.10 * sg + centrifugal_sway * 0.09 + tw * 0.12
 			var lay := clampf(wind_trail * 0.11 - ear_perk * 0.10, -0.35, 0.85) + (0.22 if flies else 0.5)
-			var out := (hs * sg - hf * lay).normalized().rotated(swing)
-			var el := (9.4 if flies else 7.2) + ear_flare * 0.8 + ear_perk * 0.3
 			var bend := (1.2 if flies else 3.6) * (1.0 - clampf(wind_trail * 0.12, 0.0, 0.8))
-			var tip := root + out * el + hf * bend + hs * flutter * 0.3
-			var ear := Form.smooth([[root - out * 1.5, 2.0, fur_dark, fur_dark], [root + out * el * 0.35, 3.4, fur_dark.lerp(fur, 0.6), fur_dark],
-				[root + out * el * 0.75 + hf * bend * 0.3, 2.3, fur_dark, fur_dark], [tip, 0.3, fur_dark, fur_dark]])
-			Form.outline(_b, ear, 0.6)
-			Form.tube(_b, ear, 0.22, 0.4)
+			_ear(head, hf, _build_mutt_ear, [sg, atan2(-lay, sg) + swing, (9.4 if flies else 7.2) + ear_flare * 0.8 + ear_perk * 0.3, bend, flutter * 0.3], [fur, fur_dark])
 	# open jaw and pink tongue during a bark or while lapping water
 	if bk > 0.05:
 		var jaw_at := head + hf * ((4.8 if is_tito else (6.2 if is_frenchie else 9.5)) + bk * 2.2)
@@ -1409,18 +1334,185 @@ func _draw_shapes() -> void:
 		_b.draw_circle(head + facing * 12.0 - side * sin(t * 18.0) * 4.0, 1.8, Color(0.9, 0.95, 1.0, 0.6))
 
 
-static func _build_thigh_locks(b: ShapeBatch, back: Vector2, r: float, col: Color) -> void:
+# An ear, its pose to half a pixel and a few degrees: [which side, the way it
+# stands out from the head, how long (or how far back its tip hangs), its bend
+# (or how far out the tip is), the flutter at the tip].
+func _ear(head: Vector2, hf: Vector2, build: Callable, pose: Array, look: Array) -> void:
+	var p := [pose[0], roundf(float(pose[1]) / TAU * 48.0) / 48.0 * TAU, roundf(float(pose[2]) * 2.0) * 0.5, roundf(float(pose[3]) * 2.0) * 0.5, roundf(float(pose[4]) * 2.0) * 0.5]
+	_b.rigid(hash([17, build.get_method(), p, look]), head, hf, build.bind(p, look), true, Form.THIN_TURNS)
+
+
+# up on end, from above: pointed, or a bat's; the pink of the inside facing up
+static func _build_pricked_ear(b: ShapeBatch, hf: Vector2, pose: Array, look: Array) -> void:
+	var fur: Color = look[0]
+	var fur_dark: Color = look[1]
+	var head_r := float(look[2])
+	var base_w := float(look[3])
+	var tip_r := float(look[4])
+	var up := _ear_dir(hf, float(pose[1]))
+	var ear_h := float(pose[2])
+	var root := up * head_r * 0.45 - hf
+	var tip := root + up * ear_h + hf * (1.6 if bool(look[5]) else 0.0)
+	var skin := fur_dark.lerp(fur, 0.35)
+	var ear := Form.smooth([[root, base_w * 0.9, skin, fur_dark], [root + up * ear_h * 0.45, base_w, skin, fur_dark],
+		[root + up * ear_h * 0.78, base_w * 0.62 + tip_r * 0.4, skin, fur_dark], [tip, tip_r, skin, fur_dark]])
+	Form.outline(b, ear, 0.65)
+	Form.tube(b, ear, 0.12, 0.35)
+	var pink := fur.lerp(Color(0.90, 0.58, 0.54), 0.62 if fur.v > 0.3 else 0.42)
+	var inner := Form.smooth([[root + up * ear_h * 0.30, base_w * 0.45, pink, pink], [root + up * ear_h * 0.55, base_w * 0.52, pink, pink],
+		[root.lerp(tip, 0.88), 0.3, pink, pink]], 2)
+	Form.tube(b, inner, 0.0, 0.2)
+
+
+# `angle` is measured in the head's own frame: across it is x, ahead of it y
+static func _ear_dir(hf: Vector2, angle: float) -> Vector2:
+	return hf.orthogonal() * cos(angle) + hf * sin(angle)
+
+
+# hanging, thatched with a long shaggy fringe
+static func _build_drop_ear(b: ShapeBatch, hf: Vector2, pose: Array, look: Array) -> void:
+	var fur: Color = look[0]
+	var fur_dark: Color = look[1]
+	var sg := float(pose[0])
+	var hs := hf.orthogonal()
+	var root := hs * 4.6 * sg - hf * 0.5
+	var tip := hs * float(pose[3]) + hf * float(pose[2])
+	var ear := Form.smooth([[root + hf * 0.8, 2.0, fur_dark, fur_dark], [root.lerp(tip, 0.5) + hs * sg * 1.0, 3.0, fur_dark.lerp(fur, 0.5), fur_dark],
+		[tip, 2.2, fur_dark, fur_dark], [tip - hf * 2.2, 0.4, fur_dark, fur_dark]])
+	Form.outline(b, ear, 0.6)
+	Form.tube(b, ear, 0.12, 0.35)
+	for k in range(3):
+		Form.lock(b, root.lerp(tip, 0.35 + 0.25 * float(k)) + hs * sg * 1.6, (hs * sg * 0.7 - hf).normalized(), 4.2, 2.0, fur_dark.lerp(fur, 0.25 * float(k)))
+
+
+# folded back along the nape
+static func _build_rose_ear(b: ShapeBatch, hf: Vector2, pose: Array, look: Array) -> void:
+	var fur: Color = look[0]
+	var fur_dark: Color = look[1]
+	var sg := float(pose[0])
+	var hs := hf.orthogonal()
+	var root := hs * 4.0 * sg - hf * 0.5
+	var tip := hs * float(pose[3]) + hf * float(pose[2])
+	var ear := Form.smooth([[root + hf * 0.6, 1.4, fur_dark, fur_dark], [root.lerp(tip, 0.5) + hs * sg * 0.8, 2.0, fur_dark.lerp(fur, 0.6), fur_dark],
+		[tip - hf * 1.2, 0.3, fur_dark, fur_dark]])
+	Form.outline(b, ear, 0.6)
+	Form.tube(b, ear, 0.12, 0.35)
+
+
+# Millie's: one flies out, the other folds over with its tip forward
+static func _build_mutt_ear(b: ShapeBatch, hf: Vector2, pose: Array, look: Array) -> void:
+	var fur: Color = look[0]
+	var fur_dark: Color = look[1]
+	var hs := hf.orthogonal()
+	var root := hs * 4.4 * float(pose[0]) - hf * 2.6
+	var out := _ear_dir(hf, float(pose[1]))
+	var el := float(pose[2])
+	var bend := float(pose[3])
+	var tip := root + out * el + hf * bend + hs * float(pose[4])
+	var ear := Form.smooth([[root - out * 1.5, 2.0, fur_dark, fur_dark], [root + out * el * 0.35, 3.4, fur_dark.lerp(fur, 0.6), fur_dark],
+		[root + out * el * 0.75 + hf * bend * 0.3, 2.3, fur_dark, fur_dark], [tip, 0.3, fur_dark, fur_dark]])
+	Form.outline(b, ear, 0.6)
+	Form.tube(b, ear, 0.22, 0.4)
+
+
+# her tail from the hips at the origin, `back` the way they point: `wag` is
+# how far through a swing it is, how wide, how far off straight, which way it
+# curls, how long, and where it starts
+static func _build_tail(b: ShapeBatch, back: Vector2, wag: Array, plan: Array, col: Color, tip: Color, hairs: Color) -> void:
+	var dir := back.rotated(float(wag[2]))
+	var at := back * float(wag[5])
+	var keys: Array = [[at, float(plan[1][0]), col, col.darkened(0.1)]]
+	var segs: Array = plan[0]
+	for s in range(segs.size()):
+		dir = dir.rotated(sin(float(wag[0]) - s * 0.9) * float(wag[1]) + float(plan[2]) * float(wag[3]))
+		at += dir * float(segs[s]) * float(wag[4])
+		var c: Color = tip if s == segs.size() - 1 else col
+		keys.append([at, float(plan[1][s + 1]), c, c.darkened(0.1)])
+	var tail := Form.smooth(keys)
+	Form.outline(b, tail, 0.65)
+	if hairs.a > 0.0:
+		# the plume's long hair, hanging off both sides of it
+		for k in range(2, tail.size() - 1):
+			var along := ((tail[k][0] as Vector2) - (tail[k - 1][0] as Vector2)).normalized()
+			for sg: float in [-1.0, 1.0]:
+				Form.lock(b, tail[k][0], (along + along.orthogonal() * sg * 0.55).normalized(), 6.0, 2.4, col.lerp(hairs, 0.3 * float(k % 2)))
+	Form.tube(b, tail, 0.16, 0.4)
+
+
+# Her torso from the shoulders at the origin, facing `fwd`, and the coat over
+# it: `pose` is where the hips are (ahead, across), the way they point, the
+# radii at the shoulders and the hips, how much of them is left at the waist
+# and at the neck; `kind` her breed, "mutt" for Millie.
+static func _build_torso(b: ShapeBatch, fwd: Vector2, pose: Array, coat: Array, kind: String) -> void:
+	var hip: Vector2 = fwd * float(pose[0]) + fwd.orthogonal() * float(pose[1])
+	var back := fwd.rotated(float(pose[2]))
+	var sr := float(pose[3])
+	var hr := float(pose[4])
+	var waist := float(pose[5])
+	var neck := sr * float(pose[6])
+	var body: Color = coat[0]
+	var flank: Color = coat[1]
+	var thigh: Color = coat[2]
+	var fur: Color = coat[3]
+	var fur_dark: Color = coat[4]
+	var grizzle: Color = coat[5]
+	var gz := float(coat[6])
+	var side := fwd.orthogonal()
+	var hside := back.orthogonal()
+	var hr2 := roundf(hr * 2.0) * 0.5
+	var torso := Form.smooth([
+		[fwd * sr * 1.05, neck * 0.72, body, flank],
+		[fwd * sr * 0.5, sr * 0.86, body, flank],
+		[-fwd, sr, body, flank],
+		[hip * 0.38, lerpf(sr, hr, 0.3) * lerpf(waist, 1.0, 0.7), body, flank],
+		[hip * 0.68, lerpf(sr, hr, 0.65) * waist, body, flank],
+		[hip, hr, body, thigh],
+		[hip + back * hr * 0.58, hr * 0.80, body, thigh],
+		[hip + back * hr * 0.92, hr * 0.38, body, flank],
+		[hip + back * hr, 0.4, body, flank]])
+	Form.outline(b, torso)
+	if kind == "mutt":
+		# a scruffy outline: a few locks lying back off the thighs
+		_build_thigh_locks(b, hip, back, hr2, flank.darkened(0.15))
+	Form.tube(b, torso, 0.13 if body.v < 0.3 else 0.10, 0.42)
+	match kind:
+		"ratonero bodeguero":
+			# the black saddle over her back
+			for g: float in [1.0, 0.86]:
+				b.polygon(_body_points(hip * 0.44, hip * 0.86, sr * 0.58 * g, hr * 0.62 * g), fur_dark if g == 1.0 else fur)
+		"podenco":
+			# the podenco's white chest
+			b.circle(fwd * 1.5, sr * 0.5, MARK_WHITE)
+		"mutt":
+			# silver where the light catches the thighs and shoulders, and a few
+			# hairs combed back through it
+			for sg: float in [-1.0, 1.0]:
+				b.glow(hip + hside * sg * hr * 0.52 + back, hr * 0.62, Color(grizzle, 0.34 * gz))
+				b.glow(side * sg * sr * 0.60 - fwd * 3.0, sr * 0.5, Color(grizzle, 0.20 * gz))
+			_build_thigh_hairs(b, hip, back, hr2, Color(grizzle, 0.42 * gz))
+		"gos d'atura":
+			# her coat, long locks lying back in rows
+			for r in range(4):
+				for k in range(5):
+					var x := (float(k) - 2.0 + 0.5 * float(r % 2)) / 2.5
+					var u := 0.12 + 0.27 * float(r)
+					var at := hip * u + side * x * lerpf(sr, hr, u) * 0.86
+					Form.lock(b, at, (back + side * x * 0.35).normalized(), 7.0, 3.2,
+						fur.lerp(grizzle if (r + k) % 3 == 0 else fur_dark, 0.30), x * 1.2)
+
+
+static func _build_thigh_locks(b: ShapeBatch, at: Vector2, back: Vector2, r: float, col: Color) -> void:
 	for sg: float in [-1.0, 1.0]:
 		for k in range(3):
 			var out := (back.orthogonal() * sg).rotated((0.15 + 0.38 * float(k)) * sg)
-			Form.lock(b, out * (r - 1.6), (out * 0.45 + back).normalized(), 4.6 - 0.5 * float(k), 3.0, col)
+			Form.lock(b, at + out * (r - 1.6), (out * 0.45 + back).normalized(), 4.6 - 0.5 * float(k), 3.0, col)
 
 
-static func _build_thigh_hairs(b: ShapeBatch, back: Vector2, r: float, col: Color) -> void:
+static func _build_thigh_hairs(b: ShapeBatch, at: Vector2, back: Vector2, r: float, col: Color) -> void:
 	var out := back.orthogonal()
 	for sg: float in [-1.0, 1.0]:
 		for k in range(4):
-			Form.lock(b, out * sg * r * (0.36 + 0.13 * float(k)) + back * (float((k * 3) % 4) * 1.7 - 2.5),
+			Form.lock(b, at + out * sg * r * (0.36 + 0.13 * float(k)) + back * (float((k * 3) % 4) * 1.7 - 2.5),
 				(back + out * sg * 0.25).normalized(), 3.4, 0.8, col, sg * 0.5)
 
 

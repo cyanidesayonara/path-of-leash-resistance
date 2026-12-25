@@ -105,38 +105,57 @@ static var rope_q := PackedVector2Array()
 static var rope_t := -1.0
 
 
-static func _rope_step(a: Vector2, b: Vector2, b_held: bool, seg: float, floor_y: float, dt: float) -> void:
-	for i in range(ROPE_N):
-		var cur := rope_p[i]
-		var vel := (cur - rope_q[i]) * ROPE_DAMP
-		rope_q[i] = cur
-		rope_p[i] = cur + vel + Vector2(0, 1500.0) * dt * dt
-	for _it in range(ROPE_ITER):
-		for i in range(ROPE_N - 1):
-			var d := rope_p[i + 1] - rope_p[i]
-			var l := d.length()
-			if l < 0.0001:
-				continue
-			var corr := d * (1.0 - seg / l) * 0.5
-			rope_p[i] += corr
-			rope_p[i + 1] -= corr
-		# bending: two links apart stay at least 1.25 links apart, enough to
-		# stop it folding into zigzags but slack enough to drape and lie down
-		for i in range(ROPE_N - 2):
-			var d2 := rope_p[i + 2] - rope_p[i]
-			var l2 := d2.length()
-			if l2 < seg * 1.65 and l2 > 0.0001:
-				var corr2 := d2 * (1.0 - seg * 1.65 / l2) * 0.35
-				rope_p[i] += corr2
-				rope_p[i + 2] -= corr2
+# `count` steps in a row. The rope is worked on in local arrays and handed back
+# at the end: read and written in the statics, settling it took 100 ms of the
+# opening film's first frame and of every results card's.
+static func _rope_steps(count: int, a: Vector2, b: Vector2, b_held: bool, seg: float, floor_y: float, dt: float, iters := ROPE_ITER) -> void:
+	var p := rope_p
+	var q := rope_q
+	rope_p = PackedVector2Array()
+	rope_q = PackedVector2Array()
+	var fall := Vector2(0, 1500.0) * dt * dt
+	var bend := seg * 1.65
+	var last := ROPE_N - 1
+	for _s in range(count):
 		for i in range(ROPE_N):
-			if rope_p[i].y > floor_y:
-				rope_p[i].y = floor_y
-				rope_q[i].y = rope_p[i].y
-				rope_q[i].x = lerpf(rope_q[i].x, rope_p[i].x, 0.5)
-		rope_p[0] = a
-		if b_held:
-			rope_p[ROPE_N - 1] = b
+			var cur := p[i]
+			var vel := (cur - q[i]) * ROPE_DAMP
+			q[i] = cur
+			p[i] = cur + vel + fall
+		for _it in range(iters):
+			# links keep their length: `here` is point i as the link before left it
+			var here := p[0]
+			for i in range(last):
+				var next := p[i + 1]
+				var d := next - here
+				var l := d.length()
+				if l >= 0.0001:
+					var corr := d * (1.0 - seg / l) * 0.5
+					p[i] = here + corr
+					next -= corr
+				else:
+					p[i] = here
+				here = next
+			p[last] = here
+			# bending: two links apart stay at least 1.65 links apart, enough to
+			# stop it folding into zigzags but slack enough to drape and lie down
+			for i in range(ROPE_N - 2):
+				var d2 := p[i + 2] - p[i]
+				var l2 := d2.length()
+				if l2 < bend and l2 > 0.0001:
+					var corr2 := d2 * (1.0 - bend / l2) * 0.35
+					p[i] += corr2
+					p[i + 2] -= corr2
+			for i in range(ROPE_N):
+				var at := p[i]
+				if at.y > floor_y:
+					p[i] = Vector2(at.x, floor_y)
+					q[i] = Vector2(lerpf(q[i].x, at.x, 0.5), floor_y)
+			p[0] = a
+			if b_held:
+				p[last] = b
+	rope_p = p
+	rope_q = q
 
 
 static func rope(c: CanvasItem, t: float, a: Vector2, b: Vector2, b_held: bool, length: float, floor_y: float, w := 4.0) -> void:
@@ -152,15 +171,18 @@ static func rope(c: CanvasItem, t: float, a: Vector2, b: Vector2, b_held: bool, 
 			p.y = minf(p.y, floor_y)
 			rope_p[i] = p
 			rope_q[i] = p
-		# settle it: two seconds of simulation before anyone sees it
-		for _s in range(480):
-			_rope_step(a, b, b_held, seg, floor_y, dt)
+		# settle it before anyone sees it: dropped in coarse steps, which fall
+		# four times as far each, then brought to rest in the fine ones it is
+		# played with. 480 fine ones came to the same rest in 100 ms.
+		_rope_steps(100, a, b, b_held, seg, floor_y, dt * 2.0, 10)
+		for i in range(ROPE_N):
+			rope_q[i] = rope_p[i]
+		_rope_steps(60, a, b, b_held, seg, floor_y, dt)
 		for i in range(ROPE_N):
 			rope_q[i] = rope_p[i]
 		rope_t = t
 	var steps := clampi(int(ceil((t - rope_t) / dt)), 0, 480)
-	for _s in range(steps):
-		_rope_step(a, b, b_held, seg, floor_y, dt)
+	_rope_steps(steps, a, b, b_held, seg, floor_y, dt)
 	rope_t = t
 	# drawn through a Catmull-Rom curve, four points to a link, so it is a
 	# smooth line and not a chain of straight segments

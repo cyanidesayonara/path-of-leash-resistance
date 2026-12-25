@@ -911,6 +911,10 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 	if t >= TITLE_AT:
 		_title(c, t)
 		return
+	# the title's street, built in the film's second frame, while the room is
+	# still: built when the title cut to it, the cut hung
+	if t > 0.0:
+		_street_ahead()
 	# the door bursts open as she reaches it, overshoots, and swings back a
 	# little after your human has gone through
 	var door_open: float = Anim.k(t, [[9.42, 0.0], [9.5, 1.08, "snap"], [9.6, 0.94, "io"], [9.67, 1.0, "io"],
@@ -1253,6 +1257,17 @@ static func _door_front(c: CanvasItem) -> void:
 # along the cut edges), fanned into dst
 static func _clip_into(src: Tris, r: Rect2, dst: Tris) -> void:
 	for i in range(0, src.pts.size() - 2, 3):
+		# most triangles lie wholly outside the cut, or wholly inside it
+		var p0 := src.pts[i]
+		var p1 := src.pts[i + 1]
+		var p2 := src.pts[i + 2]
+		var lo := p0.min(p1).min(p2)
+		var hi := p0.max(p1).max(p2)
+		if hi.x < r.position.x or lo.x > r.end.x or hi.y < r.position.y or lo.y > r.end.y:
+			continue
+		if lo.x >= r.position.x and hi.x <= r.end.x and lo.y >= r.position.y and hi.y <= r.end.y:
+			dst.tri(p0, p1, p2, src.cols[i], src.cols[i + 1], src.cols[i + 2])
+			continue
 		var poly: Array = [[src.pts[i], src.cols[i]], [src.pts[i + 1], src.cols[i + 1]], [src.pts[i + 2], src.cols[i + 2]]]
 		# the four edges of r as (axis, limit, keep greater)
 		for edge: Array in [[0, r.position.x, true], [0, r.end.x, false], [1, r.position.y, true], [1, r.end.y, false]]:
@@ -1335,10 +1350,14 @@ const CURB_Z := 207.0
 
 
 static func _street(c: CanvasItem) -> void:
+	_street_ahead()
+	_bg_street.draw(c)
+
+
+static func _street_ahead() -> void:
 	if _bg_street == null:
 		_bg_street = Tris.new()
 		_build_street(_bg_street)
-	_bg_street.draw(c)
 
 
 # a point of the pavement at depth z in front of the house fronts

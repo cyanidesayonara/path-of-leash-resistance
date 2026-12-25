@@ -1,0 +1,2 @@
+# a chase and a boss have their scripts and films compiled before they begin (25 December)
+--headless --path . --script res://tests/test_ready_ahead.gd

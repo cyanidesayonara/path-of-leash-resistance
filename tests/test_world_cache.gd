@@ -182,6 +182,21 @@ func _run() -> void:
 		m.queue_free()
 		await process_frame
 
+	# what a walk kept of its own places goes when another walk begins (El
+	# Parc's trees are 50 MB), and stays for another go at the same one
+	m = await _load("besos")
+	ShapeBatch.walk_kept("woods")["a row"] = ShapeBatch.new()
+	m.queue_free()
+	await process_frame
+	m = await _load("besos")
+	_check(ShapeBatch.walk_kept("woods").has("a row"), "a second go at a walk finds what the first one kept")
+	m.queue_free()
+	await process_frame
+	m = await _load("street")
+	_check(not ShapeBatch.walk_kept("woods").has("a row"), "another walk does not carry it along")
+	m.queue_free()
+	await process_frame
+
 	if failures.is_empty():
 		print("test_world_cache: %d checks, OK" % checks)
 		quit(0)

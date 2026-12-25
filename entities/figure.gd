@@ -77,11 +77,18 @@ func shoe(where: Vector2, col: Color, facing := Vector2.ZERO) -> void:
 func leg(hip: Vector2, foot: Vector2, col: Color, shoe_col: Color, w := 3.5) -> void:
 	var to := (foot - hip).normalized()
 	shoe(foot + to * 1.5, shoe_col, to)
+	# put down by the foot; how long it is, to the pixel, so a stride is a
+	# handful of drawings (the hip is under the body)
+	var l := roundf(hip.distance_to(foot))
+	b.rigid(hash(["figure leg", l, col, w]), foot, to, _build_leg.bind(l, col, w), true, Form.THIN_TURNS)
+
+
+static func _build_leg(on: ShapeBatch, to: Vector2, l: float, col: Color, w: float) -> void:
 	var dark := col.darkened(0.08)
-	var rows := [[hip, w, col, dark], [hip.lerp(foot, 0.55), w * 0.94, col, dark], [foot - to * 1.5, w * 0.78, col, dark]]
-	Form.outline(b, rows, 0.8)
-	Form.tube(b, rows, 0.12, 0.38)
-	b.line(foot - to * 2.2 - to.orthogonal() * w * 0.7, foot - to * 2.2 + to.orthogonal() * w * 0.7, col.darkened(0.3), 0.8)
+	var rows := [[-to * l, w, col, dark], [-to * l * 0.45, w * 0.94, col, dark], [-to * 1.5, w * 0.78, col, dark]]
+	Form.outline(on, rows, 0.8)
+	Form.tube(on, rows, 0.12, 0.38)
+	on.line(-to * 2.2 - to.orthogonal() * w * 0.7, -to * 2.2 + to.orthogonal() * w * 0.7, col.darkened(0.3), 0.8)
 
 
 # legs out in front of somebody sitting; `tap` lifts one toe
@@ -99,10 +106,16 @@ func body(half := HALF) -> void:
 # one arm, `s` its side (1 or -1), to a hand at `to`; the elbow bows out
 func arm(s: float, to: Vector2, bow := 3.0, w := ARM_W) -> void:
 	var from := p(3.5, s * 9.8)
-	var out := (to - from).orthogonal().normalized()
-	if out.dot(side * s) < 0.0:
-		out = -out
-	HumanLook._draw_arm(b, from, from.lerp(to, 0.48) + out * bow, to, w, shirt, skin, cuff)
+	var along := (to - from).normalized()
+	var bend := bow if along.orthogonal().dot(side * s) >= 0.0 else -bow
+	# put down by the hand, which may hold something, and kept by its length
+	var l := roundf(from.distance_to(to))
+	b.rigid(hash(["figure arm", l, bend, w, shirt, skin, cuff]), to, along if along != Vector2.ZERO else fd,
+		_build_arm.bind(l, bend, w, shirt, skin, cuff), true, Form.THIN_TURNS)
+
+
+static func _build_arm(on: ShapeBatch, along: Vector2, l: float, bend: float, w: float, sleeve: Color, hand: Color, to_cuff: float) -> void:
+	HumanLook._draw_arm(on, -along * l, -along * l * 0.52 + along.orthogonal() * bend, Vector2.ZERO, w, sleeve, hand, to_cuff)
 
 
 func head(turn := 0.0, hat := "", hat_col := Color.BLACK, trim := Color.WHITE) -> void:

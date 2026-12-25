@@ -2,7 +2,6 @@ extends Node2D
 
 const UiKit := preload("res://hud/ui_kit.gd")
 const FreedomGames := preload("res://systems/freedom_games.gd")
-const Vic := preload("res://systems/vic.gd")
 
 # The button to press, at the thing it works on: a key cap and a word over the
 # tug dog's rope, a frisbee or ball lying in the grass, a find she can carry,
@@ -110,9 +109,9 @@ static func things(m: Node2D) -> Array:
 			cands.append(["find", f.global_position, f.global_position.distance_to(dog.global_position),
 				m.GrabFinds.REACH, "prompt_grab"])
 	if m.lvl == "vic":
-		var s: Vector2 = Vic.sausage_at(m)
+		var s: Vector2 = Walks.of("vic").sausage_at(m)
 		if s.x < INF:
-			cands.append(["sausage", s, s.distance_to(dog.global_position), Vic.SAUSAGE_CATCH_R, "prompt_grab"])
+			cands.append(["sausage", s, s.distance_to(dog.global_position), Walks.of("vic").SAUSAGE_CATCH_R, "prompt_grab"])
 	return cands
 
 

@@ -47,6 +47,9 @@ var shuffle_t := 0.0           # the queue edging forward
 # same every frame, and rebuilding it each draw cost the crowd milliseconds
 var _dress_key := []
 var _dress := {}
+# what their upper half is kept under (ShapeBatch.rigid), arms down and up; 0
+# until it is asked for
+var _upper_key: Array[int] = [0, 0]
 
 
 func setup(m: Node2D, r: RandomNumberGenerator, at: Vector2, d: float) -> void:
@@ -256,6 +259,7 @@ func _draw() -> void:
 	var dkey := [k, env]
 	if dkey != _dress_key:
 		_dress_key = dkey
+		_upper_key = [0, 0]
 		_dress = HumanLook.outfit(String(env[0]), String(env[1]), bool(env[2]), k, col, own_hat,
 			[Color(0.92, 0.84, 0.62), Color(0.86, 0.30, 0.28), Color(0.25, 0.45, 0.70)][k % 3], "none")
 	var dress: Dictionary = _dress
@@ -264,14 +268,11 @@ func _draw() -> void:
 	for sg: float in [-1.0, 1.0]:
 		var swing := sin(t * 7.0 + lane_x) * sg * 3.0 if photo_t <= 0.0 and mode == "amble" else 0.0
 		HumanLook._draw_shoe(b, c0 + fwd.orthogonal() * 4.6 * sg + fwd * (6.0 + swing), fwd, 4.8, 3.0, Color(0.30, 0.27, 0.28))
-	HumanLook.draw_torso(b, c0, fwd, Vector2(9.0, 11.5), dress["shirt"], bool(dress["coat"]), dress["scarf"])
-	_draw_holding(b, c0, fwd, dress, skin)
-	HumanLook.draw_head(b, c0 + fwd * 3.0, fwd, 6.4, skin, hair, ["short", "long", "curly", "bun", "short"][k % 5],
-		String(dress["headwear"]), dress["headwear_col"])
-	if String(dress["eyewear"]) == "sunglasses":
-		var sd := fwd.orthogonal()
-		b.circle(c0 + fwd * 7.2 + sd * 2.3, 1.7, Color(0.08, 0.08, 0.1))
-		b.circle(c0 + fwd * 7.2 - sd * 2.3, 1.7, Color(0.08, 0.08, 0.1))
+	# everything over the feet moves as one: drawn once for each way they face
+	var up := photo_t > 0.0
+	if _upper_key[int(up)] == 0:
+		_upper_key[int(up)] = hash(["tourist", look, up, dress, skin, hair, k % 5])
+	b.rigid(_upper_key[int(up)], c0, fwd, _build_upper.bind(dress, skin, k, up), true)
 	var _ml := Engine.get_main_loop()
 	var _gm: Node = _ml.root.get_node_or_null("Game") if _ml != null and _ml is SceneTree else null
 	var flashes_on := true if _gm == null else bool(_gm.flashes)
@@ -285,11 +286,22 @@ func _draw() -> void:
 		draw_line(Vector2(10, -8), Vector2(4, -12), Color(1, 1, 1, 0.8), 1.5)
 
 
+func _build_upper(b: ShapeBatch, fwd: Vector2, dress: Dictionary, skin: Color, k: int, up: bool) -> void:
+	var c0 := Vector2.ZERO
+	HumanLook.draw_torso(b, c0, fwd, Vector2(9.0, 11.5), dress["shirt"], bool(dress["coat"]), dress["scarf"])
+	_draw_holding(b, c0, fwd, dress, skin, up)
+	HumanLook.draw_head(b, c0 + fwd * 3.0, fwd, 6.4, skin, hair, ["short", "long", "curly", "bun", "short"][k % 5],
+		String(dress["headwear"]), dress["headwear_col"])
+	if String(dress["eyewear"]) == "sunglasses":
+		var sd := fwd.orthogonal()
+		b.circle(c0 + fwd * 7.2 + sd * 2.3, 1.7, Color(0.08, 0.08, 0.1))
+		b.circle(c0 + fwd * 7.2 - sd * 2.3, 1.7, Color(0.08, 0.08, 0.1))
+
+
 # What they have in their hands, held out in front of the chest: drawn before
 # the head, so nobody wears their map for a hat.
-func _draw_holding(b: ShapeBatch, c0: Vector2, fwd: Vector2, dress: Dictionary, skin: Color) -> void:
+func _draw_holding(b: ShapeBatch, c0: Vector2, fwd: Vector2, dress: Dictionary, skin: Color, up: bool) -> void:
 	var side := fwd.orthogonal()
-	var up := photo_t > 0.0
 	var hands: Array[Vector2] = []
 	match look:
 		"map":
@@ -315,6 +327,9 @@ func _draw_holding(b: ShapeBatch, c0: Vector2, fwd: Vector2, dress: Dictionary, 
 			for e: float in [-1.0, 1.0]:
 				b.line(c0 + fwd * 2.0 + side * e * 5.0, at + side * e * 4.6 - fwd * 2.0, Color(0.78, 0.26, 0.24), 1.1)
 			hands = [at - side * 6.0 - fwd * 0.6, at + side * 6.0 - fwd * 0.6]
+		"none":
+			# nothing: in the queue for chestnuts, arms down
+			hands = [c0 + fwd * 5.0 - side * 10.5, c0 + fwd * 5.0 + side * 10.5]
 		_:
 			# the selfie stick, run out for the photo, the phone looking back
 			var grip := c0 + fwd * 11.0 + side * 9.0

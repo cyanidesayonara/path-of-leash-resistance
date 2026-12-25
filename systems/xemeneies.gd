@@ -151,7 +151,6 @@ const ARTIST_SPOTS: Array[Vector2] = [
 ]
 
 static var _nodes: Array = []
-static var _recs: Dictionary = {}
 static var _recs_key: Array = []
 
 
@@ -404,17 +403,18 @@ static func on_bark(m: Node2D, pos: Vector2 = Vector2.ZERO) -> bool:
 static func _rec_valid() -> void:
 	var key := [Game.weather, Game.hour, snappedf(CityRoofs._glow(), 0.1), Shade.throw]
 	if key != _recs_key:
-		_recs.clear()
+		ShapeBatch.walk_kept("xemeneies").clear()
 		_recs_key = key
 
 
 static func _cached(wc: ShapeBatch, key: Array, fn: Callable) -> void:
-	var rec: ShapeBatch = _recs.get(key)
+	var kept := ShapeBatch.walk_kept("xemeneies")
+	var rec: ShapeBatch = kept.get(key)
 	if rec == null:
 		rec = ShapeBatch.new()
 		rec.lod = true
 		fn.call(rec)
-		_recs[key] = rec
+		kept[key] = rec
 	rec.append_to(wc)
 
 
