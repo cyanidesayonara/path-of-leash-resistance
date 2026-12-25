@@ -19,3 +19,6 @@
 - On a phone a card with the next walk's name covers the wait for it. The
   First Walk used to end on a screen that stood still for seconds, as if the
   tap had not landed.
+- A lesson's or a dare's sentence breaks into lines of about the same length,
+  and a lesson's card is no wider than its words. "Chalk ring." had a line to
+  itself.
