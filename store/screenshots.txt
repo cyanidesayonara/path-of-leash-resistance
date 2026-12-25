@@ -11,10 +11,10 @@
 01-street.png: --level=street --shot-y=-3340 --shot-at=260
 02-barri-agility.png: --level=barri --at-freedom --shot-at=260
 03-oldtown.png: --level=oldtown --shot-y=-2000 --shot-at=260
-04-neteja-chase.png: --level=neteja --shot-y=-4300 --shot-home --shot-sweeper --shot-at=200
+04-neteja-chase.png: --level=neteja --shot-y=-4300 --shot-home --shot-sweeper --shot-at=160 --shot-cam=640,-4290 --shot-zoom=0.95
 05-beach.png: --level=beach --shot-y=-2500 --shot-at=260
 06-ciutadella.png: --level=ciutadella --shot-y=-2650 --shot-at=260
 07-reial.png: --level=reial --shot-y=-2500 --shot-at=260
-08-gracia-chase.png: --level=gracia --shot-y=-3200 --shot-home --shot-sweeper --shot-at=200
+08-gracia-chase.png: --level=gracia --shot-y=-3200 --shot-home --shot-sweeper --shot-at=160 --shot-cam=640,-3200 --shot-zoom=0.95
 09-montserrat.png: --level=montserrat --shot-y=-2600 --shot-at=260
 10-raval.png: --level=raval --shot-y=-450 --shot-at=120 --hour=dusk
