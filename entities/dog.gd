@@ -84,8 +84,14 @@ var bark_anim := 0.0
 var peeing := false
 var tempted := false
 var facing := Vector2.UP
+# the way she is drawn facing: `facing` jumps to whatever way is pressed, and
+# drawn that way she snapped from one heading to the next (_draw)
+var _face_drawn := Vector2.UP
+var _face_at := -10             # the physics frame it was last eased on
 var hip_dir := Vector2.DOWN
 var gait := 0.0
+# 0 a trot, 1 the zoomies' gallop: her front paws land together, then her hind
+var gallop := 0.0
 # Draw-only motion for terminal beats. Gameplay position and rotation stay
 # authoritative; the leash receives the same world offset separately.
 var presentation_offset := Vector2.ZERO
@@ -457,7 +463,9 @@ func tick(delta: float) -> void:
 	var stepping := velocity.length()
 	if velocity.dot(facing) < -0.2 * stepping:
 		stepping = -stepping
-	gait += stepping * delta * 0.055 * _cadence()
+	gallop = move_toward(gallop, 1.0 if turbo_active and stepping > base_speed() * 0.6 else 0.0, delta * GALLOP_RATE)
+	gait += stepping * delta * STEPS_PER_PX * _cadence() * lerpf(1.0, GALLOP_CADENCE, gallop)
+	_ease_face(delta)
 	var target_hip := -facing
 	hip_dir = hip_dir.slerp(target_hip, minf(10.0 * delta, 1.0))
 	if hip_dir.length() < 0.1:
@@ -699,9 +707,15 @@ func _draw() -> void:
 	# every draw call goes through a ShapeBatch standing in for the canvas: runs
 	# of shapes become one draw call, same pixels (systems/shape_batch.gd)
 	_b = ShapeBatch.new(self)
+	# everything below reads `facing`: the eased heading stands in for it while
+	# she is walking about (a menu, a film or a test sets `facing` itself)
+	var heading := facing
+	if Engine.get_physics_frames() - _face_at <= 2:
+		facing = _face_drawn
 	_quirk_pose(AnimClock.msec() / 1000.0)
 	_draw_xf()
 	_draw_shapes()
+	facing = heading
 	if stone_t > 0.0:
 		# a black dog cannot be tinted to stone, so her colours are remapped
 		for i in range(_b._colors.size()):
@@ -791,6 +805,47 @@ func _quirk_pose(t: float) -> void:
 		if not preview_mode and main != null and main.get("human") != null:
 			var to: Vector2 = (main.human.global_position - global_position).rotated(-global_rotation)
 			_q_look_ang = clampf(facing.angle_to(to), -1.3, 1.3)
+
+
+# How she moves her legs. A trot swings diagonal pairs (a pace, both legs of
+# one side together, is a waddle), the paws under her rather than out beside
+# her and the rump all but still over them.
+const STEPS_PER_PX := 0.055    # radians of the stride for each px she goes
+const STRIDE_PX := 7.5         # how far a paw swings either way of its place
+const PAWS_IN := 0.88          # going, the paws come in under her this much
+const RUMP_SWAY := 0.42        # of each breed's sway, at a trot
+const WAG_GOING := 0.68        # of her wag, at a run: the tail streams behind her
+const GALLOP_RATE := 5.0
+const GALLOP_CADENCE := 0.72   # longer bounds, fewer of them
+const GALLOP_STRIDE := 1.35
+const GALLOP_SPLIT := 0.55     # one paw of a pair lands this much after the other
+const GALLOP_STRETCH := 0.10   # her back gathers and stretches by this much
+const FACE_EASE := 20.0        # how fast her drawing turns to the way she faces
+
+
+# Where a paw is in its swing, -1 back to 1 forward: brought forward quicker
+# than it is pushed back, as a paw on the ground is.
+static func _paw_swing(phase: float) -> float:
+	return sin(phase + 0.35 * sin(phase))
+
+
+# The paw's swing at a trot, eased into the gallop's. `sg` is her side (1 her
+# right), as `side` is.
+func _leg_swing(front: bool, sg: float) -> float:
+	var trot := _paw_swing(gait + (0.0 if (sg > 0.0) == front else PI))
+	if gallop <= 0.0:
+		return trot
+	var bound := _paw_swing(gait + (0.0 if front else PI) + (GALLOP_SPLIT if sg > 0.0 else 0.0))
+	return lerpf(trot, bound, gallop)
+
+
+func _ease_face(delta: float) -> void:
+	var now := Engine.get_physics_frames()
+	if now - _face_at > 2 or face_lock != Vector2.ZERO:
+		_face_drawn = facing
+	else:
+		_face_drawn = Vector2.from_angle(lerp_angle(_face_drawn.angle(), facing.angle(), 1.0 - exp(-FACE_EASE * delta)))
+	_face_at = now
 
 
 # gait by surface (see tick): steps per distance, and how long each step is
@@ -923,10 +978,11 @@ func _draw_shapes() -> void:
 			_b.draw_arc(-facing * 6.0, 12.0 + rr * 26.0, 0, TAU, 22, Color(0.82, 0.9, 1.0, 0.32 * (1.0 - rr / 1.35)), 2.0)
 	# THE WIGGLE: the rump swings with the gait
 	var b_spd := base_speed()
-	var wiggle := hside * sin(gait) * clampf(_draw_speed() / b_spd, 0.0, 1.0) * (2.2 if is_tito else (3.5 if is_frenchie else (2.8 if is_gos else 2.6)))
+	var going := clampf(_draw_speed() / b_spd, 0.0, 1.0)
+	var wiggle := hside * sin(gait) * going * RUMP_SWAY * (1.0 - 0.7 * gallop) * (2.2 if is_tito else (3.5 if is_frenchie else (2.8 if is_gos else 2.6)))
 	# sat, the rump comes in under her; lying, a little
 	var hip := shoulder + hip_dir * (10.5 if is_tito else (18.5 if is_gos else (12.5 if is_frenchie else (22.0 if is_galgo else 17.0)))) \
-		* (1.0 - 0.4 * _q_sit - 0.08 * _q_lie) + wiggle
+		* (1.0 - 0.4 * _q_sit - 0.08 * _q_lie) * (1.0 + GALLOP_STRETCH * gallop * going * sin(gait + GALLOP_SPLIT * 0.5)) + wiggle
 	if is_tito and (_draw_speed() < 6.0 or crouching):
 		hip += hside * (sin(t * 36.0) * 0.4)
 	# whippy tail: three tapering segments with a traveling wave, tuned by mood and action
@@ -961,6 +1017,7 @@ func _draw_shapes() -> void:
 		elif sniff_u > 0.05 or dig_u > 0.05:
 			wag_speed = maxf(wag_speed, 15.5)
 			wag_amp = maxf(wag_amp, 0.44)
+	wag_amp *= lerpf(1.0, WAG_GOING, going)
 	var tail_curl_sgn := 1.0 if facing.x >= -0.01 else -1.0
 	# [segment lengths, radii at the root and each segment's end, how much it
 	# curls, how fast it goes]: the ratonero's short tail carried up and wagged
@@ -988,8 +1045,8 @@ func _draw_shapes() -> void:
 	# four legs, trot gait: diagonal pairs move together, tucked when crouching,
 	# scrabbling rapidly in front when digging up a buried bone
 	# _stride() already carries the breed's stride
-	var amp := 0.0 if crouching else clampf(_draw_speed() / b_spd, 0.0, 1.0) * 5.5 * _stride()
-	var ph := sin(gait)
+	var amp := 0.0 if crouching else going * STRIDE_PX * _stride() * lerpf(1.0, GALLOP_STRIDE, gallop)
+	var paws_in := 1.0 if crouching or brace > 0.0 else lerpf(1.0, PAWS_IN, going)
 	var dig_scrabble := sin(t * 28.0) * 4.8 * dig_u
 	# white-tipped paws, like she stepped in paint and regrets nothing
 	var paw := Color(0.78, 0.76, 0.73)
@@ -1007,8 +1064,8 @@ func _draw_shapes() -> void:
 		front_spread += 0.6 * _q_stretch + 1.8 * _q_lie
 	var limb: Color = MARK_WHITE.darkened(0.12) if is_perla else fur_dark.lerp(fur, 0.5)
 	for sg: float in [-1.0, 1.0]:
-		Form.leg(_b, shoulder + side * (front_spread * 0.62 * sg) - facing, shoulder + side * (front_spread * sg)
-			+ facing * (front_reach + (ph * amp + dig_scrabble) * sg), paw_r * 0.95, paw_r * 0.72, limb, paw, paw_r * 0.86, facing)
+		Form.leg(_b, shoulder + side * (front_spread * 0.62 * sg) - facing, shoulder + side * (front_spread * paws_in * sg)
+			+ facing * (front_reach + _leg_swing(true, sg) * amp + dig_scrabble * sg), paw_r * 0.95, paw_r * 0.72, limb, paw, paw_r * 0.86, facing)
 	if dig_u > 0.05:
 		# clods of earth kicked back behind her scrabbling front paws
 		for ci in range(3):
@@ -1021,9 +1078,10 @@ func _draw_shapes() -> void:
 		# sat, the hind paws come forward under her; lying, out to the side
 		rear_reach += 3.0 * _q_sit - 1.5 * _q_lie
 		rear_spread += 1.2 * _q_sit + 3.0 * _q_lie
+	# (hside points to her left: her hips look the other way from her nose)
 	for sg: float in [-1.0, 1.0]:
-		Form.leg(_b, hip + hside * (rear_spread * 0.55 * sg) + hip_dir, hip + hside * (rear_spread * sg)
-			- hip_dir * (rear_reach - ph * amp * 0.8 * sg), paw_r * 1.25, paw_r * 0.72, limb, paw, paw_r * 0.88, -hip_dir)
+		Form.leg(_b, hip + hside * (rear_spread * 0.55 * sg) + hip_dir, hip + hside * (rear_spread * paws_in * sg)
+			- hip_dir * (rear_reach + _leg_swing(false, -sg) * amp * 0.8), paw_r * 1.25, paw_r * 0.72, limb, paw, paw_r * 0.88, -hip_dir)
 	# lean street-dog torso, hinged; the rump drops into the squat. A rim a
 	# shade darker on the side away from the light first, then the fur, then
 	# the light along her back: plasticine, not a flat cut-out

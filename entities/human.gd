@@ -15,6 +15,9 @@ const WALK_SPEED := 92.0
 # how far the shoulders roll back against it, and how much of the body's
 # sway the head carries
 const STRIDE := 10.0
+# how hard a haul before the leash hand is wholly off the phone and on the reel
+const REEL_GRAB := 0.35
+const BAG_WHITE := Color(0.9, 0.9, 0.92)
 # a fall from above: how long they lie there, how long the sprawl takes to
 # open out, and how long the dust they kick up hangs
 const FALL_TIME := 1.6
@@ -1993,16 +1996,22 @@ func _draw_shapes() -> void:
 		if stum > 0.0 and velocity.length() > 20.0:
 			sway += velocity.normalized() * STUMBLE_LURCH * stum
 		HumanLook.draw_torso(_b, sway, fd, Vector2(13.5, 17.0), shirt, bool(dress["coat"]), dress["scarf"])
-		if drag_amt > 0.05:
-			# the leash hand, stretched out to the retractable reel
-			var sh_side := 1.0 if WHIRL_HAND.dot(side) >= 0.0 else -1.0
-			var from := sway + side * (11.0 * sh_side)
-			HumanLook._draw_arm(_b, from, from.lerp(WHIRL_HAND, 0.45), WHIRL_HAND, 6.2, shirt, skin)
 		# arms reaching forward to the phone, then the phone, at chest height:
 		# the head and its brim go over them
 		var sleeve := shirt.darkened(0.08)
 		var reach := fd * BRIM_REACH if String(dress["headwear"]) == "sunhat" else Vector2.ZERO
+		# the hands that are off the phone: which are busy, and with what
+		var picking := state == HState.BAG
+		var hailing := state == HState.SIGNAL
+		var cheering := state == HState.GOAL
+		# the leash hand: hauled on, the one nearer the retractable reel leaves
+		# the phone for it (one that joined the two on the phone was a third arm)
+		var reel_sg := 1.0 if WHIRL_HAND.dot(side) >= 0.0 else -1.0
+		var on_reel := 0.0 if picking or cheering else smoothstep(0.05, REEL_GRAB, drag_amt)
+		var hail_sg := -reel_sg if on_reel > 0.0 else 1.0  # the free one, for the phone
 		for sg: float in [-1.0, 1.0]:
+			if cheering or (hailing and sg == hail_sg):
+				continue  # up over their head: drawn after it
 			var shoulder := sway + side * 10.0 * sg - fd * roll * sg
 			var elbow := side * 7.0 * sg + fd * 9.0 + (sway - fd * roll * sg) * 0.5
 			var hand := side * 4.0 * sg + fd * 17.5 + reach
@@ -2012,7 +2021,18 @@ func _draw_shapes() -> void:
 				var flail := shoulder + side * sg * 15.0 + fd * 4.0 + wheel
 				hand = hand.lerp(flail, stum)
 				elbow = elbow.lerp(shoulder.lerp(flail, 0.5) + side * sg * 3.0, stum)
-			if stum > 0.0:
+			if picking and sg < 0.0:
+				# one hand down to the evidence, in the bag; the other keeps
+				# hold of the phone
+				hand = fd * 25.0 - side * 3.0
+				elbow = shoulder.lerp(hand, 0.5) - side * 3.0
+				_b.draw_circle(hand + fd * 2.0, 6.2, HumanLook.Form.INK)
+				_b.draw_circle(hand + fd * 2.0, 5.4, BAG_WHITE)
+			var reeling := on_reel > 0.0 and sg == reel_sg
+			if reeling:
+				hand = hand.lerp(WHIRL_HAND, on_reel)
+				elbow = elbow.lerp(shoulder.lerp(WHIRL_HAND, 0.45), on_reel)
+			if stum > 0.0 or reeling:
 				HumanLook._draw_arm(_b, shoulder, elbow, hand, 6.4, sleeve, skin)
 			else:
 				HumanLook._draw_arm_kept(_b, fd, shoulder, elbow, hand, 6.4, sleeve, skin)
@@ -2026,6 +2046,11 @@ func _draw_shapes() -> void:
 			# juggled, not dropped
 			phone_at += side * sin(t * 17.0) * 5.0 * stum + fd * absf(sin(t * 11.0)) * 3.0 * stum
 			phone_rot += sin(t * 13.0) * 0.6 * stum
+		if picking:
+			phone_at = side * 9.0 + fd * 19.0
+			phone_rot += 0.35
+		elif hailing or cheering:
+			phone_sc = 0.0  # it is up in the air with the hand: drawn there
 		_draw_xf(phone_at, phone_rot, Vector2(phone_sc, phone_sc))
 		_b.draw_rect(Rect2(-6.8, -9.8, 13.6, 19.6), HumanLook.Form.INK)
 		_b.draw_rect(Rect2(-6, -9, 12, 18), Color(0.22, 0.23, 0.27))
@@ -2081,6 +2106,12 @@ func _draw_shapes() -> void:
 			for sg2: float in [-1.0, 1.0]:
 				_b.draw_circle(head + fd * 5.9 + side * 3.2 * sg2, 2.4, Color(0.08, 0.08, 0.10))
 			_b.draw_line(head + fd * 5.9 + side * 1.0, head + fd * 5.9 - side * 1.0, Color(0.08, 0.08, 0.10), 1.0)
+		if hailing:
+			# the phone thrust skyward, hunting for a bar that will not come
+			_raised_arm(1.0 if hail_sg * side.x >= 0.0 else -1.0, sway, head, head + Vector2(6.0, -24.0 + sin(t * 5.0) * 1.5), sleeve, skin, true)
+		elif cheering:
+			for sg: float in [-1.0, 1.0]:
+				_raised_arm(sg, sway, head, head + Vector2(15.0 * sg, -19.0 + sin(t * 14.0 + sg) * 2.0), sleeve, skin, sg > 0.0)
 		if Game.weather == "snow":
 			var hc := fposmod(t + 0.9, 2.7)
 			if hc < 0.95:
@@ -2102,23 +2133,11 @@ func _draw_shapes() -> void:
 		_b.draw_circle(so + Vector2(-2.6, -2.2), 2.0, Color(sc.r, sc.g, sc.b, 0.8))
 		_b.draw_circle(so + Vector2(2.6, -2.2), 2.0, Color(sc.r, sc.g, sc.b, 0.8))
 	if carrying_bag:
-		_b.draw_circle(side * 12.0 + fd * 2.0, 4.5, Color(0.9, 0.9, 0.92))
-	if state == HState.BAG:
-		# bent over the evidence, arm to the ground
-		_b.draw_line(fd * 10.0, fd * 26.0, skin, 4.0)
-		_b.draw_circle(fd * 26.0, 3.5, Color(0.9, 0.9, 0.92))
-	if state == HState.GOAL:
-		var up := head + Vector2(0.0, -16.0)
-		_b.draw_line(Vector2(-6.0, -2.0), up + Vector2(-8.0, 0.0), skin, 4.0)
-		_b.draw_line(Vector2(6.0, -2.0), up + Vector2(8.0, 0.0), skin, 4.0)
-		_b.draw_circle(up + Vector2(-8.0, -1.0), 3.2, skin)
-		_b.draw_circle(up + Vector2(8.0, -1.0), 3.2, skin)
+		_b.draw_circle(side * 12.0 + fd * 2.0, 5.3, HumanLook.Form.INK)
+		_b.draw_circle(side * 12.0 + fd * 2.0, 4.5, BAG_WHITE)
 	if state == HState.SIGNAL:
-		# the phone thrust skyward, hunting for a bar that will not come
-		var up := head + Vector2(0, -22)
-		_b.draw_line(head, up, skin, 4.0)
-		_b.draw_rect(Rect2(up.x - 5.0, up.y - 8.0, 10.0, 15.0), Color(0.1, 0.1, 0.12))
-		_b.draw_rect(Rect2(up.x - 3.5, up.y - 6.0, 7.0, 11.0), Color(0.7, 0.85, 1.0, 0.8))
+		# no bars, over the phone held up
+		var up := head + Vector2(4.0, -26.0)
 		for b in range(3):
 			_b.draw_rect(Rect2(up.x - 5.0 + b * 3.0, up.y - 15.0 - b * 2.0, 2.0, 4.0 + b * 2.0), Color(0.6, 0.6, 0.65))
 		_b.draw_line(up + Vector2(-6, -18), up + Vector2(7, -6), Color(1, 0.4, 0.4), 2.0)
@@ -2170,6 +2189,22 @@ func _draw_shapes() -> void:
 			var o := side * (6.0 - 6.0 * float(k))
 			_b.draw_line(o, o + trail * (26.0 + 14.0 * float(k)) * amt,
 				Color(1.0, 0.97, 0.88, 0.40 * amt), 3.0 - 0.6 * float(k))
+
+
+# An arm thrown up over the head, on the screen's own up, `phone` in its fist.
+func _raised_arm(sg: float, sway: Vector2, head: Vector2, hand: Vector2, sleeve: Color, skin: Color, phone: bool) -> void:
+	var shoulder := sway + Vector2(11.0 * sg, 0.0)
+	var elbow := shoulder.lerp(hand, 0.5) + Vector2(3.0 * sg, 0.0)
+	# round the head, not across the face
+	if absf(elbow.x - head.x) < 12.0:
+		elbow.x = head.x + 12.0 * sg
+	if phone:
+		_draw_xf(hand + Vector2(0.0, -5.0), 0.12 * sg, Vector2(0.9, 0.9))
+		_b.draw_rect(Rect2(-6.8, -9.8, 13.6, 19.6), HumanLook.Form.INK)
+		_b.draw_rect(Rect2(-6, -9, 12, 18), Color(0.22, 0.23, 0.27))
+		_b.draw_rect(Rect2(-4.5, -7, 9, 14), Color(0.7, 0.85, 1.0, 0.8))
+		_draw_xf()
+	HumanLook._draw_arm(_b, shoulder, elbow, hand, 6.4, sleeve, skin)
 
 
 # how the top of the head is drawn for a hair style seen from above
