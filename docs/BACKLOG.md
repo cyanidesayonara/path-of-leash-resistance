@@ -72,9 +72,10 @@ limit like every player-facing change.
    past them. Watched over 16 bot runs, none vanished on screen, and the
    longest stop was 3.9 s: a grumpy dog's lunge (up to 4.5 s) and then the
    leash still lying over theirs (1.5 s). They are freed 1200 px from the
-   camera, so one she walks back to can be gone. Pairs do pop in: they spawn
-   from 360 px out, the very edge of the view, with their dog 70 px nearer.
-   Done when Santtu has said which it was, and none spawns in view.
+   camera, so one she walks back to can be gone. They reach the street door
+   on all 55 walks. Pairs popping in at the edge of the view is fixed (they
+   start 460 px out or not at all). Done when Santtu has said which walk it
+   was on, or not seen it again.
 1. **A film when a walk is lost:** Done (PR for 2026-12-20,
    `intro/film_loss.gd`, `test_loss_film.gd`). Every loss cause plays a
    3.9 s side-on sting telling its card's joke before the card, an iris

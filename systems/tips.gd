@@ -16,7 +16,13 @@ static var force_headless := false
 static var showing := ""
 
 # each tip's words are the I18n key "tip_" + its id
-const IDS: Array[String] = ["start", "crack", "teeter", "correct", "whirl", "swing", "grind"]
+const IDS: Array[String] = ["start", "crack", "teeter", "correct", "whirl", "swing", "grind",
+	"turbo", "hop", "sniff"]
+
+# The First Walk's basics leave these three to its tricks. Whoever goes
+# straight to a real walk is told there, this many seconds into it, one at a
+# time and only when nothing else has the banner.
+const FIRST_WALK := {"turbo": 14.0, "hop": 34.0, "sniff": 56.0}
 
 
 # Show a tip if this player has never seen it. True when it was shown.
@@ -48,7 +54,25 @@ static func hushed(m: Node2D) -> bool:
 	return m.walk_mod != null and m.walk_mod.has_method("hush_banner") and bool(m.walk_mod.hush_banner(m))
 
 
+# A lesson landed on the First Walk is a tip nobody needs again.
+static func learned(lesson: String) -> void:
+	if FIRST_WALK.has(lesson) and not Game.tips_seen.has(lesson):
+		Game.tips_seen.append(lesson)
+
+
+static func first_walk(m: Node2D) -> void:
+	if m.tutorial_mode or String(m.phase) != "out" or Game.walks_finished() > 0:
+		return
+	for id: String in FIRST_WALK:
+		if not Game.tips_seen.has(id):
+			if float(m.elapsed) >= float(FIRST_WALK[id]) and m.combo.tricks == 0:
+				show(m, id)
+			return
+
+
 static func tick(m: Node2D, delta: float) -> void:
+	if m.tip_t <= 0.0:
+		first_walk(m)
 	if m.tip_t <= 0.0 or hushed(m):
 		return
 	m.tip_t -= delta

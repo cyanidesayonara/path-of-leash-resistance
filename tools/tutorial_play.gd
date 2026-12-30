@@ -124,8 +124,6 @@ func _policy(id: String) -> Array:
 			var kl: Array = _toward(Vector2(r.x - 220.0, r.y - 20.0), 30.0)
 			# there, lean on it: keep pulling the way the ring is
 			return kl if not kl.is_empty() else ["move_left"]
-		"plant":
-			return ["plant"]
 		"hold":
 			var hh: Node2D = m.human
 			# a beginner digs in when the bubble goes up, not before

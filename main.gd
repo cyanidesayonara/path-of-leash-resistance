@@ -186,7 +186,9 @@ const LIVE_EVENT_BUMP_PATIENCE := 0.08
 const PAIR_SPAWN_DIST := 560.0
 const AUTOWALK_SEED := 0x5A17C0DE
 const AUTOWALK_MIN_FINISH_TIME := 120.0
-const PAIR_MIN_SPAWN_DIST := 360.0
+# never nearer than this: half the view (360), the dog well ahead of
+# its owner (otherpair.gd DOG_LEAD, 70) and the dog itself, or it pops in on screen
+const PAIR_MIN_SPAWN_DIST := 460.0
 const MAX_ACTIVE_PAIRS := 3
 # the walks with riders along the path (_vlane has a case for each)
 const VLANE_LEVELS := ["street", "park", "beach", "market"]
@@ -614,7 +616,6 @@ var tut_step := 0
 # lesson's "stand" puts them (systems/tutorial.gd)
 const TUT_HOLD_BACK := TutorialSteps.HOLD_BACK
 const TUT_STAND_IN := TutorialSteps.STAND_IN
-var tut_plant_t := 0.0
 var tut_flash := 0.0
 var tut_start_y := 0.0
 var tut_label: Label

@@ -523,7 +523,7 @@ var card_rects: Array[Rect2] = []
 # Whether the lesson card's own prompt bar (move on, or finish) is up.
 func skip_offered() -> bool:
 	return main != null and bool(main.get("tut_skippable")) and main.tut_label != null \
-		and main.tut_label.visible and main.MenuFlow.screen(main) == "walking"
+		and main.tut_label.visible and main.MenuFlow.walking(main)
 
 
 func _draw_cards(vs: Vector2) -> void:

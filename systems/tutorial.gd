@@ -8,9 +8,11 @@ extends RefCounted
 # traps a player who cannot do the thing is worse than no tutorial at all.
 #
 # Three parts.
-#   THE BASICS (up to "poop"): what every walk needs. Then THAT'S THE BASICS
-#     offers the first real walk straight away, or the tricks.
-#   THE TRICKS (up to "dare"): the leash as a pivot, your human as a
+#   THE BASICS (up to "poop"): what every walk needs, and no more: a new
+#     player is on a real walk inside a few minutes, or gone. THAT'S THE BASICS
+#     then offers the first real walk straight away, or the tricks. Whoever
+#     goes gets the next three lessons as tips there (Tips.first_walk).
+#   THE TRICKS (up to "dare"): sniffing, the zoomies, hopping, the leash as a pivot, your human as a
 #     tetherball, ledges, the brink, combos and dares.
 #   FREE PRACTICE ("practice", "park"): a yard holding a little of
 #     everything, then the dog park off the leash. Nothing is asked of you
@@ -24,7 +26,8 @@ extends RefCounted
 # lesson lands or is skipped; a lesson that needs them walking leaves it off.
 # "stand" (-1 west, 1 east) puts the waiting human by that edge of the path,
 # for a lesson whose target is off to one side; "bench" seats them on a park
-# bench at their spot, on the phone. "mind" keeps a waiting human counting
+# bench at their spot, on the phone. "mid" stands them mid-path: left wherever
+# the tetherball flung them, the far end of the ledge was past the leash. "mind" keeps a waiting human counting
 # their patience. "meter" names the HUD meter the lesson uses (hud_panel.gd
 # outlines it). "ghost" names the hint drawn in the world while the lesson is
 # up (world/tutorial_layer.gd). "yard" steps share the practice yard's bench.
@@ -50,39 +53,34 @@ const STEPS: Array[Dictionary] = [
 		"body": "The leash is real rope: a steady pull steers your human. Walk them through the chalk ring.",
 	},
 	{
-		"id": "plant", "at": -700.0, "hold": false,
-		"title": "Dig in.",
-		"body": "Hold {plant} while the leash is tight. Your human can't budge you.",
-	},
-	{
-		"id": "hold", "at": -950.0, "hold": true, "mind": true, "back": 0.0, "reps": 2,
+		"id": "hold", "at": -900.0, "hold": true, "mind": true, "back": 0.0,
 		"title": "Hold them back.",
 		"body": "Your human bolts where the arrows point. Hold {plant} first. Pull hard and they lose patience.",
 	},
 	{
-		"id": "pee", "at": -1350.0, "hold": true, "bench": true, "meter": "tank", "ghost": "hydrant",
+		"id": "pee", "at": -1300.0, "hold": true, "bench": true, "meter": "tank", "ghost": "hydrant",
 		"title": "Leave your mark.",
 		"body": "Hold {pee} at the bollard. The yellow bar is your pee.",
 	},
 	{
-		"id": "sniff", "at": -1750.0, "hold": true, "bench": true, "ghost": "hydrant",
+		"id": "poop", "at": -1700.0, "hold": true, "bench": true, "ghost": "grass",
+		"title": "Nature calls.",
+		"body": "Grass or earth is a good spot. Stand on it, hold {poop}, then let your human bag it.",
+	},
+	{
+		"id": "sniff", "at": -2150.0, "hold": true, "bench": true, "ghost": "hydrant",
 		"title": "A good sniff.",
 		"body": "Stand still by the bollard for a long read. The slower you go, the farther you smell.",
 	},
 	{
-		"id": "turbo", "refill": true, "at": -2250.0, "hold": false, "meter": "zoomies",
+		"id": "turbo", "refill": true, "at": -2550.0, "hold": false, "meter": "zoomies",
 		"title": "The zoomies.",
 		"body": "Hold {turbo} to run flat out. It burns the green bar.",
 	},
 	{
-		"id": "hop", "at": -2450.0, "hold": false,
+		"id": "hop", "at": -2750.0, "hold": false,
 		"title": "Take a hop.",
 		"body": "Tap {hop} to jump over low curbs, puddles and bollards.",
-	},
-	{
-		"id": "poop", "at": -2700.0, "hold": true, "bench": true, "ghost": "grass",
-		"title": "Nature calls.",
-		"body": "Grass or earth is a good spot. Stand on it, hold {poop}, then let your human bag it.",
 	},
 	{
 		"id": "vault", "refill": true, "at": -3200.0, "hold": true, "bench": true, "ghost": "swing",
@@ -95,7 +93,7 @@ const STEPS: Array[Dictionary] = [
 		"body": "Your human is waiting by the post. Run around it twice to wind them up, then pull away.",
 	},
 	{
-		"id": "grind", "refill": true, "reps": 2, "at": -3900.0, "hold": true, "ghost": "ledge",
+		"id": "grind", "refill": true, "reps": 2, "at": -3900.0, "hold": true, "mid": true, "ghost": "ledge",
 		"title": "Ride the ledge.",
 		"body": "Tap {hop} beside the ledge to hop up, and run along it. Steer against the wobble.",
 	},
@@ -142,8 +140,6 @@ const LEAD_STEP := 120.0
 # how fast a "refill" lesson tops the zoomies back up, per second, while she
 # is not running (they burn at 0.28)
 const ZOOM_REFILL := 0.3
-# the dig-in lesson: this long dug in on a tight leash
-const PLANT_S := 1.0
 # the pee lesson: the tank fills back up to this, this fast a second, while
 # she is not going. There is no water on the First Walk, and a tank emptied on
 # the way must not leave the lesson undoable (a mark takes 0.11)
@@ -351,12 +347,11 @@ static func step_done(m: Node2D, id: String) -> bool:
 	match id:
 		"walk": return float(m.tut_start_y) - m.dog.global_position.y > 240.0
 		"lead": return m.human.global_position.distance_to(m.tut_ring) < RING_R
-		"plant": return float(m.tut_plant_t) >= PLANT_S
 		"turbo": return m.dog.turbo_active and float(m.dog.energy) < 0.94
 		"hop": return m.dog.is_airborne()
-		# done once your human has bagged it, as the card asks her to let them:
-		# walked on before, they would be hauled away from a job they go back to
-		"poop": return int(m.poop_state) == 2 and not bool(m.bag_pending)
+		# done once your human has it in the bag, as the card asks her to let
+		# them, and not a walk to the bin later: that was six seconds of waiting
+		"poop": return int(m.poop_state) == 2 and (bool(m.business_bagged) or not bool(m.bag_pending))
 		"combo": return m.combo.mult() >= 2 and int(m.combo.tricks) - int(m.tut_base) >= 2
 		"dare": return String(m.challenge.phase) == "live"
 	# the free practice has no check: it ends when she goes through the gate
@@ -384,7 +379,8 @@ static func hold_point(m: Node2D, i: int) -> Vector2:
 	var side := int(st.get("stand", 0))
 	if side == 0:
 		# a lesson with a bench seats them on it, mid-path
-		return Vector2(float(m.walk_cx) if bool(st.get("bench", false)) else INF, y)
+		var middle: bool = bool(st.get("bench", false)) or bool(st.get("mid", false))
+		return Vector2(float(m.walk_cx) if middle else INF, y)
 	var e: Vector2 = m.walk_edges(y)
 	return Vector2((e.x + STAND_IN) if side < 0 else (e.y - STAND_IN), y)
 
@@ -397,7 +393,7 @@ static func tick(m: Node2D, delta: float) -> void:
 	var id := String(st.id)
 	# what the way ahead needs is compiled now, one script a second, while she
 	# is busy standing still (main.midwalk_left)
-	if int(m.tut_step) >= index_of("poop") and floorf(float(m.tut_card_t)) > was:
+	if int(m.tut_step) >= index_of("pee") and floorf(float(m.tut_card_t)) > was:
 		m.compile_ahead()
 	# a lesson counts from when its card came up
 	if int(m.tut_base_step) != int(m.tut_step):
@@ -429,8 +425,6 @@ static func tick(m: Node2D, delta: float) -> void:
 		m.dog.energy = minf(1.0, float(m.dog.energy) + ZOOM_REFILL * delta)
 	if id == "pee" and float(m.pee) < TANK_KEEP and not Input.is_action_pressed("pee"):
 		m.pee = minf(TANK_KEEP, float(m.pee) + TANK_REFILL * delta)
-	if id == "plant" and m.dog.planted and m.leash.taut:
-		m.tut_plant_t = float(m.tut_plant_t) + delta
 	if id == "lead":
 		_tick_lead(m)
 	if id == "hold":
@@ -623,6 +617,7 @@ static func advance(m: Node2D, earned: bool) -> void:
 		m.MenuFlow.open_basics(m)
 	m.tut_flash = 1.1
 	if earned:
+		Tips.learned(was)
 		m.get_node("/root/Sfx").play("star", 1.15)
 		m.bones = int(m.bones) + 2
 		m.float_text(m.dog.global_position + Vector2(0.0, -30.0), I18n.t("w_tut_learned_2"), Color(0.7, 1.0, 0.75))

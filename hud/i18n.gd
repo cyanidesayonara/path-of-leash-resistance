@@ -976,6 +976,9 @@ const T := {
 
 	# --- first-time tips (systems/tips.gd) ----------------------------------------------
 	"tip_start": {"en": "HOLD {plant} WHEN THEY PULL. {pee} MARKS A SPOT", "ca": "MANTÉN {plant} QUAN ESTIRA. {pee} MARCA UN LLOC", "es": "MANTÉN {plant} CUANDO TIRA. {pee} MARCA UN SITIO"},
+	"tip_turbo": {"en": "HOLD {turbo} FOR THE ZOOMIES. IT BURNS THE GREEN BAR", "ca": "MANTÉN {turbo} PER A LA BOGERIA. GASTA LA BARRA VERDA", "es": "MANTÉN {turbo} PARA LA LOCURA. GASTA LA BARRA VERDE"},
+	"tip_hop": {"en": "TAP {hop} TO JUMP LOW CURBS, PUDDLES AND BOLLARDS", "ca": "TOCA {hop} PER SALTAR VORADES BAIXES, TOLLS I PILONES", "es": "PULSA {hop} PARA SALTAR BORDILLOS BAJOS, CHARCOS Y BOLARDOS"},
+	"tip_sniff": {"en": "STAND STILL BY A BOLLARD FOR A GOOD SNIFF", "ca": "ATURA'T A UNA PILONA PER FER UNA BONA ENSUMADA", "es": "PÁRATE JUNTO A UN BOLARDO PARA OLFATEAR A FONDO"},
 	"tip_crack": {"en": "KEEP YOUR HUMAN ON THEIR FEET. THREE CRACKS AND THE PHONE IS GONE", "ca": "QUE EL TEU HUMÀ NO CAIGUI. TRES ESQUERDES I ADEU MÒBIL", "es": "QUE TU HUMANO NO SE CAIGA. TRES GRIETAS Y ADIÓS MÓVIL"},
 	"tip_teeter": {"en": "WOBBLING! STEER AWAY FROM THE HOLE", "ca": "ET BALANCEGES! ALLUNYA'T DEL FORAT", "es": "¡TE TAMBALEAS! APÁRTATE DEL AGUJERO"},
 	"tip_correct": {"en": "PULL GENTLY AND YOUR HUMAN FOLLOWS. HAUL AND THEY SNAP", "ca": "ESTIRA SUAU I EL TEU HUMÀ ET SEGUEIX. ESTIRA FORT I S'ENFADA", "es": "TIRA SUAVE Y TU HUMANO TE SIGUE. TIRA FUERTE Y SE ENFADA"},
@@ -2637,8 +2640,6 @@ const T := {
 	"w_head_up_the_path_with_your_human": {"en": "Head up the path with {move_with}. Your human follows, eyes on the phone.", "ca": "Puja pel camí amb {move_with}. El teu humà et segueix, amb els ulls al mòbil.", "es": "Sube por el camino con {move_with}. Tu humano te sigue, con los ojos en el móvil."},
 	"w_lead_the_way": {"en": "Lead the way.", "ca": "Tu manes.", "es": "Tú mandas."},
 	"w_a_steady_pull_steers_your_human_walk": {"en": "The leash is real rope: a steady pull steers your human. Walk them through the chalk ring.", "ca": "La corretja és corda de veritat: una estirada constant guia el teu humà. Porta'l per dins el cercle de guix.", "es": "La correa es cuerda de verdad: un tirón constante guía a tu humano. Llévalo por dentro del círculo de tiza."},
-	"w_dig_in": {"en": "Dig in.", "ca": "Planta't.", "es": "Plántate."},
-	"w_hold_while_the_leash_is_tight_your": {"en": "Hold {plant} while the leash is tight. Your human can't budge you.", "ca": "Mantén {plant} amb la corretja tensa. El teu humà no et podrà moure.", "es": "Mantén {plant} con la correa tensa. Tu humano no podrá moverte."},
 	"w_leave_your_mark": {"en": "Leave your mark.", "ca": "Deixa la teva marca.", "es": "Deja tu marca."},
 	"w_hold_at_the_bollard_the_yellow_bar": {"en": "Hold {pee} at the bollard. The yellow bar is your pee.", "ca": "Mantén {pee} a la pilona. La barra groga és el teu pipí.", "es": "Mantén {pee} junto al bolardo. La barra amarilla es tu pis."},
 	"w_a_good_sniff": {"en": "A good sniff.", "ca": "Una bona ensumada.", "es": "Un buen olfateo."},

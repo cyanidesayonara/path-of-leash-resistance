@@ -158,6 +158,18 @@ func _run() -> void:
 		fd.rope = true
 		m.dog.global_position = Vector2(700.0, m.GATE_Y - 280.0)
 		fd.global_position = Vector2(634.0, m.GATE_Y - 280.0)
+		# the park's trees stand somewhere new each time: none in the tug's lane
+		# (one there slows a win to 11 s, which is not what this measures)
+		for off: float in [-24.0, 0.0, 24.0]:
+			for _k in range(6):
+				var hit: KinematicCollision2D = m.dog.move_and_collide(Vector2.ZERO, true)
+				m.dog.global_position.y += off
+				if hit == null:
+					hit = m.dog.move_and_collide(Vector2(240.0, 0.0), true)
+				m.dog.global_position.y -= off
+				if hit == null:
+					break
+				(hit.get_collider() as CollisionObject2D).collision_layer = 0
 		m.tug = RopeTug.new(m.dog.global_position, fd.global_position)
 		m.tug_prev = m.dog.global_position
 		m.tug_phase_was = m.tug.phase

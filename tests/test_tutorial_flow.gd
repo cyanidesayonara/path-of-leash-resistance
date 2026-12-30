@@ -58,6 +58,12 @@ func _run() -> void:
 	_check(TUT.index_of("poop") < TUT.index_of("vault") and TUT.index_of("dare") < TUT.index_of("practice")
 		and TUT.index_of("practice") < TUT.index_of("park"), "basics, then tricks, then free practice")
 
+	# a new player is through the basics in five cards, their human's bolt
+	# among them, and each station is further on than the last
+	_check(TUT.index_of("poop") == 4 and TUT.index_of("hold") < 4, "five basics, digging in one of them")
+	for i in range(1, TUT.step_count()):
+		_check(float(TUT.step(i).at) <= float(TUT.step(i - 1).at), "%s: its station is no nearer than the one before" % TUT.step(i).id)
+
 	# a lesson that needs your human walking never walks them past the next
 	# station: they stop at its spot and wait
 	for i in range(TUT.step_count()):
@@ -220,7 +226,7 @@ func _run() -> void:
 	Input.action_release("pee")
 	_check(m.marks.has(post), "the bollard she marked early can be marked again")
 	m._tick_tutorial(0.0)
-	_check(int(m.tut_step) == TUT.index_of("sniff"), "and that lands the lesson")
+	_check(int(m.tut_step) == TUT.index_of("poop"), "and that lands the lesson")
 
 	# the way out of a lesson is on the screen: the card's prompt bar is up
 	# through the walk, and stands aside for the pause grid
@@ -231,8 +237,8 @@ func _run() -> void:
 	m.paused = false
 
 	# the hop lesson sits right after zoomies and passes on a real hop
-	_check(TUT.index_of("hop") == TUT.index_of("turbo") + 1 and TUT.index_of("hop") < TUT.index_of("poop"),
-		"the hop lesson sits between zoomies and poop")
+	_check(TUT.index_of("hop") == TUT.index_of("turbo") + 1 and TUT.index_of("hop") < TUT.index_of("vault"),
+		"the hop lesson sits between zoomies and the swing")
 	m.tut_step = TUT.index_of("hop")
 	m.tut_card_t = 5.0
 	m.dog.air_t = 0.0
@@ -240,7 +246,7 @@ func _run() -> void:
 	_check(int(m.tut_step) == TUT.index_of("hop"), "standing still does not pass the hop lesson")
 	m.dog.air_t = 0.2
 	m._tick_tutorial(0.1)
-	_check(int(m.tut_step) == TUT.index_of("poop"), "a real hop passes the hop lesson")
+	_check(int(m.tut_step) == TUT.index_of("vault"), "a real hop passes the hop lesson")
 	m.dog.air_t = 0.0
 
 	# a trick lesson asks twice and counts on its card
@@ -293,10 +299,12 @@ func _run() -> void:
 	m.skill_stumbles += 1
 	h.telegraph_t = 0.0
 	m._tick_tutorial(0.1)
-	_check(int(m.tut_step) == TUT.index_of("hold") and m.skill_stumbles == before + 1, "one stumble is half the hold lesson")
-	m.skill_stumbles += 1
-	m._tick_tutorial(0.1)
-	_check(int(m.tut_step) == TUT.index_of("pee"), "two land it")
+	_check(int(m.tut_step) == TUT.index_of("pee") and m.skill_stumbles == before + 1, "holding them through one bolt lands it")
+
+	# at the ledge they wait where all of it is in reach of the leash
+	var at_ledge: Vector2 = m.tut_hold_point(TUT.index_of("grind"))
+	var far_end := Vector2(TUT.LEDGE_X, TUT.at("grind") - TUT.LEDGE_HALF)
+	_check(at_ledge.distance_to(far_end) < m.LEASH_LENGTH, "the whole ledge is in reach from where your human waits (%.0f)" % at_ledge.distance_to(far_end))
 
 	# the yard: the kid sits there, and dares only once the dare lesson is up
 	var kid: Node2D = m.challenge_giver if is_instance_valid(m.challenge_giver) else null
