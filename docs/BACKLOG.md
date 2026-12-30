@@ -10,7 +10,7 @@ awaits acceptance.
 Each item says what done looks like. "Checks" are machine checks that must
 pass; "Feel" is what Santtu plays to accept it.
 
-Last updated 2026-12-25.
+Last updated 2026-12-30.
 
 ## Now: the look, to the next level (while CrazyGames reviews)
 
@@ -68,6 +68,13 @@ limit like every player-facing change.
    of the 15 s. An export template built without what the game never uses
    (3D, physics 3D, navigation) would cut it, but means building Godot in
    CI: Santtu's to decide. Next: the same first minute on real phones.
+   From Santtu's play on 30 December: **pairs that stop or vanish** once she is
+   past them. Watched over 16 bot runs, none vanished on screen, and the
+   longest stop was 3.9 s: a grumpy dog's lunge (up to 4.5 s) and then the
+   leash still lying over theirs (1.5 s). They are freed 1200 px from the
+   camera, so one she walks back to can be gone. Pairs do pop in: they spawn
+   from 360 px out, the very edge of the view, with their dog 70 px nearer.
+   Done when Santtu has said which it was, and none spawns in view.
 1. **A film when a walk is lost:** Done (PR for 2026-12-20,
    `intro/film_loss.gd`, `test_loss_film.gd`). Every loss cause plays a
    3.9 s side-on sting telling its card's joke before the card, an iris

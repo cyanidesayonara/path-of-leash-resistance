@@ -520,6 +520,12 @@ func _draw_toasts(vs: Vector2) -> void:
 var card_rects: Array[Rect2] = []
 
 
+# Whether the lesson card's own prompt bar (move on, or finish) is up.
+func skip_offered() -> bool:
+	return main != null and bool(main.get("tut_skippable")) and main.tut_label != null \
+		and main.tut_label.visible and main.MenuFlow.screen(main) == "walking"
+
+
 func _draw_cards(vs: Vector2) -> void:
 	card_rects.clear()
 	# a tutorial lesson and a dare, as cards under the banner. The Labels on
@@ -557,9 +563,9 @@ func _draw_cards(vs: Vector2) -> void:
 		# moving on is a button, so it goes in the prompt bar, as on every
 		# menu screen, and never into the lesson's sentence
 		# a question over the walk (THAT'S THE BASICS) has the bar to itself,
-		# and so does a menu open over it (the pause grid has its own bar)
-		var menu_up: bool = bool(main.paused) or (main.menu_screen != null and main.menu_screen.visible)
-		if bool(main.get("tut_skippable")) and String(main.confirm_id) == "" and not menu_up:
+		# and so does a menu open over it (the pause grid has its own bar).
+		# Asked of the flow: menu_screen itself is visible all walk long
+		if skip_offered():
 			Kit.prompt_bar(self, vs, [["skip", I18n.of_english(String(main.tut_skip_label))]])
 	if main.challenge_l != null and main.challenge_l.visible and main.challenge != null:
 		_dare_card(vs, y)

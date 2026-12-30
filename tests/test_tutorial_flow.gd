@@ -180,6 +180,37 @@ func _run() -> void:
 	m._tick_tutorial(0.1)
 	_check(int(m.tut_step) == TUT.index_of("turbo"), "the next bollard's does")
 
+	# the pee lesson lands even for a dog who marked its bollard before the
+	# card came up: the bollard can be marked again, and an empty tank fills
+	var post: Vector2 = m.hydrants[0].pos
+	m.tut_step = TUT.index_of("hold")
+	m._tick_tutorial(0.0)
+	m.marks.append(post)
+	m.pee = 0.0
+	m.tut_step = TUT.index_of("pee")
+	m.tut_card_t = 5.0
+	m._tick_tutorial(0.0)
+	_check(int(m.tut_step) == TUT.index_of("pee"), "a mark made before the card is not the lesson")
+	m._tick_tutorial(1.0)
+	_check(float(m.pee) > 0.2, "a tank emptied on the way fills again at the pee lesson")
+	m.dog.global_position = post + Vector2(-26.0, 18.0)
+	m.dog.velocity = Vector2.ZERO
+	Input.action_press("pee")
+	for f in range(60):
+		m._bodily(1.0 / 60.0)
+	Input.action_release("pee")
+	_check(m.marks.has(post), "the bollard she marked early can be marked again")
+	m._tick_tutorial(0.0)
+	_check(int(m.tut_step) == TUT.index_of("sniff"), "and that lands the lesson")
+
+	# the way out of a lesson is on the screen: the card's prompt bar is up
+	# through the walk, and stands aside for the pause grid
+	m._update_tut_card()
+	_check(m.feed.skip_offered(), "a lesson's card offers move on")
+	m.paused = true
+	_check(not m.feed.skip_offered(), "but not over the pause grid")
+	m.paused = false
+
 	# the hop lesson sits right after zoomies and passes on a real hop
 	_check(TUT.index_of("hop") == TUT.index_of("turbo") + 1 and TUT.index_of("hop") < TUT.index_of("poop"),
 		"the hop lesson sits between zoomies and poop")
@@ -203,6 +234,13 @@ func _run() -> void:
 	m._tick_tutorial(0.1)
 	m._update_tut_card()
 	_check(int(m.tut_step) == TUT.index_of("grind") and m.tut_label.text.ends_with("1/2"), "one ledge run is not the lesson")
+	# up and off again with nothing counted: the feed says what was missing
+	m.feed.lines.clear()
+	m.grind.begin()
+	m._tick_tutorial(0.0)
+	m.grind.land()
+	m._tick_tutorial(0.0)
+	_check(str(m.feed.lines).contains(I18n.t("w_tut_run_along")), "a ride too short to count says so")
 	m.grinds_landed += 1
 	m._tick_tutorial(0.1)
 	_check(int(m.tut_step) == TUT.index_of("combo"), "two are")

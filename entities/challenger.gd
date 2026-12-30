@@ -404,8 +404,8 @@ func _physics_process(delta: float) -> void:
 	if not fired:
 		# (not over the groomer's card: they would have used up their first)
 		if d < notice_r() and not main.challenge.showing():
-			fired = true
 			_offer(false)
+			fired = main.challenge.showing()
 		return
 	if not can_go_again():
 		return
@@ -419,11 +419,14 @@ func _physics_process(delta: float) -> void:
 
 func _offer(follow_up: bool) -> void:
 	var again := result == "lose" or (result == "lapsed" and _was_again)
+	var dare: Array = ladder()[rung]
+	main.start_challenge(self, int(dare[0]), float(dare[1]), follow_up, again)
+	# main has the last word (a boss fight on): refused, it is still to come
+	if not main.challenge.showing():
+		return
 	_was_again = again
 	result = ""
 	queue_redraw()
-	var dare: Array = ladder()[rung]
-	main.start_challenge(self, int(dare[0]), float(dare[1]), follow_up, again)
 
 
 # Another dare is on offer once the last one is over: never once the ladder
@@ -488,9 +491,23 @@ func speech() -> Dictionary:
 	# a boss fight or a chase home on: no dare on offer, so no patter about one
 	if main.has_method("under_pressure") and main.under_pressure() and main.challenge_giver != self:
 		return {}
+	if not _may_talk():
+		return {}
 	var head :=Vector2(0.0, -28.0) if who == "monkey" else _facing() * 26.0 + Vector2(0.0, -22.0)
 	return {"tip": main.pops.to_local(to_global(head)), "text": _line(), "split": I18n.of_english(TAKE),
 		"paper": SpeechBubble.PAPER_WIN if result == "win" else SpeechBubble.PAPER}
+
+
+# "Want a dare?" is a promise: they say it only where barking can take one. Not
+# before dares are open to a new player, nor off the leash or on the way home,
+# when none is offered. A dare under way, and the last word of a giver with
+# nothing left, are said anywhere.
+func _may_talk() -> bool:
+	if main.challenge_giver == self and main.challenge.showing():
+		return true
+	if result != "" and result != "lapsed" and not has_another_go():
+		return true
+	return main.phase == "out" and main.dares_open()
 
 
 # Their opening line, unless it speaks of a sky or an hour it is not: nobody

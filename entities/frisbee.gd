@@ -25,7 +25,7 @@ const AIR_H := 34.0           # below this height she can take it out of the air
 const LEAP_H := 58.0          # ...or this high, leaping for it at a sprint
 const LEAP_R := 34.0
 const CATCH_R := 26.0
-const PICK_R := 22.0
+const PICK_R := 30.0        # from her jaws, on the ground (FreedomGames.jaw_gap)
 const RETURN_R := 42.0
 const CLEAR_R := 16.0         # it comes down this clear of anything solid
 const AIMS := 16              # tries at that before it is nudged off instead
@@ -136,7 +136,7 @@ func _physics_process(delta: float) -> void:
 				h = 0.0
 				streak = 0
 		State.LANDED:
-			if not main.dog_carrying and global_position.distance_to(dog.global_position) < PICK_R:
+			if not main.dog_carrying and FreedomGames.jaw_gap(main, global_position) < PICK_R:
 				if main.auto_walk or Input.is_action_pressed("pickup") or Input.is_action_just_pressed("pickup"):
 					_caught(false)
 		State.CARRIED:
@@ -166,6 +166,14 @@ func _hold(d: Node2D) -> void:
 		d.held = self
 	elif d.held == self:
 		d.held = null
+
+
+# out of her mouth and onto the grass where she stands
+func put_down() -> void:
+	state = State.LANDED
+	h = 0.0
+	main.dog_carrying = false
+	_hold(dog)
 
 
 func _caught(air: bool) -> void:

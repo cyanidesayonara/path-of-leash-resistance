@@ -25,6 +25,7 @@ var x_hi := 1100.0
 var snatched := false   # taken on the move, not picked up off the grass
 var out_t := 0.0        # seconds since it was thrown
 const SNATCH_R := 24.0
+const PICK_R := 28.0    # at rest, from her jaws (FreedomGames.jaw_gap)
 const BALL_R := 6.0
 const QUICK_S := 4.0    # back to the thrower within this: a quick fetch
 
@@ -83,6 +84,27 @@ func _hold(d: Node2D) -> void:
 		d.held = null
 
 
+# out of her mouth and onto the grass where she stands
+func put_down() -> void:
+	state = State.RESTING
+	rest_t = 0.0
+	vel = Vector2.ZERO
+	main.dog_carrying = false
+	_hold(dog)
+
+
+# However it goes (its thrower left, the frisbee is next), a ball in her mouth
+# never leaves her jaws shut on nothing: she could take no other thing after.
+func _exit_tree() -> void:
+	if state != State.CARRIED:
+		return
+	state = State.RESTING
+	if is_instance_valid(main):
+		main.dog_carrying = false
+	if is_instance_valid(dog) and dog.held == self:
+		dog.held = null
+
+
 func _throw() -> void:
 	state = State.THROWN
 	snatched = false
@@ -99,8 +121,6 @@ func _physics_process(delta: float) -> void:
 		return
 	# a neighbour's ball outlives its owner only until they leave the park
 	if not is_instance_valid(thrower):
-		if state == State.CARRIED:
-			main.dog_carrying = false
 		queue_free()
 		return
 	bob += delta
@@ -132,7 +152,7 @@ func _physics_process(delta: float) -> void:
 			rest_t += delta
 			# one ball in the mouth at a time (the player's own and a
 			# neighbour's can both be out at once)
-			if not main.dog_carrying and global_position.distance_to(dog.global_position) < 28.0:
+			if not main.dog_carrying and FreedomGames.jaw_gap(main, global_position) < PICK_R:
 				if main.auto_walk or Input.is_action_pressed("pickup") or Input.is_action_just_pressed("pickup"):
 					state = State.CARRIED
 					main.dog_carrying = true

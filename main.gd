@@ -636,6 +636,10 @@ var tut_leaving := false
 # and which step that was
 var tut_base := 0
 var tut_base_step := -1
+# the ledge lesson: whether she was up on it last frame, and the rides landed
+# when she got up (systems/tutorial.gd _tick_ledge)
+var tut_on_ledge := false
+var tut_ledge_rides := 0
 # how many the card has counted so far (systems/tutorial.gd says "once more")
 var tut_rep := 0
 # the hold lesson: the next "Ooh!" it stages, in this many seconds
@@ -12474,6 +12478,10 @@ func _neighbour_fetch() -> void:
 	# keep one neighbour ball in play, thrown by whichever pair is parked;
 	# the player can grab it and bring it back for a shared-fetch bonus
 	if is_instance_valid(npc_ball):
+		# theirs to take with them, but never out of her mouth: she can still
+		# bring it back to them on their way out
+		if is_instance_valid(npc_ball_pair) and npc_ball.is_carried():
+			return
 		if not is_instance_valid(npc_ball_pair) or not npc_ball_pair.is_parked():
 			npc_ball.queue_free()
 			npc_ball = null

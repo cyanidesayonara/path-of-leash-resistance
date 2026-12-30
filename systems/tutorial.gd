@@ -97,7 +97,7 @@ const STEPS: Array[Dictionary] = [
 	{
 		"id": "grind", "refill": true, "reps": 2, "at": -3900.0, "hold": true, "ghost": "ledge",
 		"title": "Ride the ledge.",
-		"body": "Tap {hop} by the stone ledge to hop up onto it. Steer against the wobble.",
+		"body": "Tap {hop} beside the ledge to hop up, and run along it. Steer against the wobble.",
 	},
 	{
 		"id": "combo", "refill": true, "at": -4600.0, "hold": true, "bench": true, "yard": true,
@@ -144,6 +144,11 @@ const LEAD_STEP := 120.0
 const ZOOM_REFILL := 0.3
 # the dig-in lesson: this long dug in on a tight leash
 const PLANT_S := 1.0
+# the pee lesson: the tank fills back up to this, this fast a second, while
+# she is not going. There is no water on the First Walk, and a tank emptied on
+# the way must not leave the lesson undoable (a mark takes 0.11)
+const TANK_KEEP := 0.4
+const TANK_REFILL := 0.3
 # the hold lesson stages an "Ooh!" this long after its card comes up, and
 # again this long after each one is over; the bolt is aimed away from her and
 # long enough to reach the end of the leash (OOH_REACH past it), so a dog dug
@@ -397,6 +402,8 @@ static func tick(m: Node2D, delta: float) -> void:
 		if id == "sniff" and m.hydrants.size() > 1:
 			m.hydrants[1].done = false
 			m.hydrants[1].progress = 0.0
+		if id == "pee":
+			_free_bollard(m)
 		m.tut_base = maxi(0, count_of(m, id))
 		m.tut_rep = 0
 		m.tut_ooh_t = OOH_FIRST
@@ -415,6 +422,8 @@ static func tick(m: Node2D, delta: float) -> void:
 		m.set_leash_target(m.LEASH_LENGTH)
 	if bool(st.get("refill", false)) and not m.dog.turbo_active:
 		m.dog.energy = minf(1.0, float(m.dog.energy) + ZOOM_REFILL * delta)
+	if id == "pee" and float(m.pee) < TANK_KEEP and not Input.is_action_pressed("pee"):
+		m.pee = minf(TANK_KEEP, float(m.pee) + TANK_REFILL * delta)
 	if id == "plant" and m.dog.planted and m.leash.taut:
 		m.tut_plant_t = float(m.tut_plant_t) + delta
 	if id == "lead":
@@ -428,6 +437,8 @@ static func tick(m: Node2D, delta: float) -> void:
 		m.tut_base = 0
 	if id == "vault":
 		_tick_caught(m, delta)
+	if id == "grind":
+		_tick_ledge(m)
 	# a counted move landed short of its reps: say so, and go again
 	var n := done_count(m)
 	if n > int(m.tut_rep):
@@ -519,6 +530,33 @@ static func _tick_hold(m: Node2D, delta: float) -> void:
 	h.pending_dash_off = dir * clampf(float(m.leash_len) - d + OOH_REACH, OOH_MIN, OOH_MAX)
 	h._show_bubble(I18n.t("w_ooh"))
 	h.telegraph_t = h.TELEGRAPH
+
+
+# The pee lesson's bollard takes a mark once, like any other. One she marked
+# on the way, before the card, is hers to mark again: with nothing else in
+# reach the lesson could never land. The stain stays where it was.
+static func _free_bollard(m: Node2D) -> void:
+	if m.hydrants.is_empty():
+		return
+	var at: Vector2 = m.hydrants[0].pos
+	if not m.marks.has(at):
+		return
+	m.marks.erase(at)
+	m.puddles.append({"pos": at + Vector2(6.0, 10.0), "r": 6.0})
+	m._update_hud()
+
+
+# The ledge lesson: a hop straight across the ledge puts her up on it and off
+# again at once, with the ride's name shouted and nothing counted. Say what
+# was missing. (A fall says so itself.)
+static func _tick_ledge(m: Node2D) -> void:
+	var up: bool = m.grind.active
+	if up and not bool(m.tut_on_ledge):
+		m.tut_ledge_rides = int(m.grinds_landed)
+	elif bool(m.tut_on_ledge) and not up and int(m.grinds_landed) == int(m.tut_ledge_rides) \
+			and absf(float(m.grind.lean)) < m.grind.LIMIT:
+		m.feed.say(I18n.t("w_tut_run_along"), m.EventFeed.Tone.LOUD)
+	m.tut_on_ledge = up
 
 
 # The swing lesson: a leash wound round the post without a swing leaves her a
