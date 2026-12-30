@@ -11,16 +11,27 @@ const BACK := 2.3               # and at the most
 const TURN := 7.0               # radians a second it moves round them
 const SWAP := 0.45              # radians past the middle before it changes hands
 const SWAP_S := 0.2             # and for how long, so slack rope does not juggle it
+const SHARP := 0.6              # radians they turn in a frame that the hand does not go round with
 const LOOK := 6                 # rope points in from their end that say which way it goes
 
 var angle := -FRONT
 var side := -1.0
 var swap_t := 0.0
+var _was := INF                 # the way they faced last
 
 
 # the way the hand is from them, for a body facing `fd` and the leash `l`
 # leaving toward its points; `want` other than INF puts it there instead
 func tick(l: Node2D, from: Vector2, fd: Vector2, delta: float, want := INF) -> Vector2:
+	# spun round where they stand (a yank backwards), the hand stays where it
+	# was, now on their other side: carried round with them it hauled the leash
+	# a body's width further in one frame
+	var turned := 0.0 if _was == INF else wrapf(fd.angle() - _was, -PI, PI)
+	_was = fd.angle()
+	if absf(turned) > SHARP:
+		angle = clampf(wrapf(angle - turned, -PI, PI), -BACK, BACK)
+		side = 1.0 if angle >= 0.0 else -1.0
+		swap_t = 0.0
 	var n: int = l.pts.size()
 	# on nothing, it leaves for the dog, whatever way its slack lies; round
 	# something, for the first of it that is clear of them

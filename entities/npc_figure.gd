@@ -42,12 +42,12 @@ static func hair_for(key: int) -> Color:
 	return GameScript.HUMAN_HAIRS[absi(key * 5 + 1) % GameScript.HUMAN_HAIRS.size()]
 
 
-static func _oval(c: Vector2, rx: float, ry: float, facing: Vector2) -> PackedVector2Array:
+static func _oval(c: Vector2, rx: float, ry: float, facing: Vector2, n := 12) -> PackedVector2Array:
 	var side := facing.orthogonal()
 	var pts := PackedVector2Array()
-	pts.resize(12)
-	for k in range(12):
-		var a := TAU * float(k) / 12.0
+	pts.resize(n)
+	for k in range(n):
+		var a := TAU * float(k) / float(n)
 		pts[k] = c + facing * cos(a) * rx + side * sin(a) * ry
 	return pts
 
@@ -91,7 +91,7 @@ static func _figure(c: ShapeBatch, at: Vector2, f: Vector2, key: int, stride: fl
 	var step := float(o.get("step", 1.0))
 	var walking := stride >= 0.0
 	# the shadow, cast along the light
-	c.draw_colored_polygon(_oval(at + Shade.light * 4.0 * size, 9.0 * size, 7.5 * size, f), SHADOW)
+	c.draw_colored_polygon(_oval(at + Shade.light * 4.0 * size, 9.0 * size, 7.5 * size, f, 22), SHADOW)
 	if bool(o.get("sit", false)):
 		# sat down: thighs out in front, the shoes beyond the knees
 		for s: float in [-1.0, 1.0]:
@@ -223,7 +223,7 @@ static func build_extra(b: ShapeBatch, f: Vector2, stride: float, o: Dictionary)
 	var tw := Gait.shoulders(stride) if on else 0.0
 	var tf := f.rotated(tw)
 	var ts := tf.orthogonal()
-	b.polygon(Things.oval(Shade.light * 6.0 * z, Vector2(8.0, 12.5) * z, f, 10), Color(0.04, 0.05, 0.07, 0.24))
+	b.polygon(Things.oval(Shade.light * 6.0 * z, Vector2(8.0, 12.5) * z, f, 18), Color(0.04, 0.05, 0.07, 0.24))
 	for s: float in [-1.0, 1.0]:
 		# a leg and its shoe, and the arm that swings against it
 		var hip := sd * s * 4.4 * z

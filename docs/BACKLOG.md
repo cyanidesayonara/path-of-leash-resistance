@@ -105,6 +105,14 @@ limit like every player-facing change.
    cycle, tug, plant, whirl and fall judged in sequence captures
    (`tools/whirl_capture.gd`, playtest shots); secondary motion where
    it is missing (ears, tail, the leash hand, the phone's glow).
+   30 December 2026, a pass over everybody and everything on the model sheets:
+   one walk cycle for all on two legs (`entities/gait.gd`), the leash drawn
+   without its folds and held on the dog's side (`strap_path`,
+   `entities/leash_hand.gd`), legs under the chasers, round tails. The riders,
+   dare-givers, bosses, parked vehicles, trees and litter were looked over and
+   left as they were, but for shadows with corners. Measured over eight walks
+   with `tools/leash_watch.gd`: 0.2 s of folded strap, nothing else. Feel: the
+   leash slack beside your human, a tight whirl, a tourist walking past.
    Started December 2026 (`tools/pair_capture.gd`): your human's stride,
    shoulder roll and head sway. The dogs' trot, ears, tail, brace and dash
    already read. The start-of-walk and re-clip zigzag is fixed (the rope

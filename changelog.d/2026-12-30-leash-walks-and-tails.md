@@ -6,6 +6,8 @@
   to 0.2.
 - Other walkers hold their leash in the hand on their dog's side, so it no
   longer lies over their own head, and a hand is never inside a post.
+- When a yank spins your human round, the hand on the leash stays where it was.
+  It used to jump to their other side.
 - Everybody on two legs walks with one new walk cycle: a planted foot stays
   with the ground, the other comes through, the shoulders turn against the
   hips. Tourists step by how far they walk, turn round instead of flipping,
@@ -16,4 +18,4 @@
 - Other dogs take proper steps, and no longer bob up the screen. Two of them
   had their legs stuck mid-stride.
 - Tails end round, not cut square: every dog, Tofu, squirrels and rats. The
-  duck's wing flash and the trees' shadows lost their corners.
+  duck's wing flash and the trees' and people's shadows lost their corners.
