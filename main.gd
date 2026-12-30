@@ -646,6 +646,8 @@ var tut_rep := 0
 var tut_ooh_t := 0.0
 # the swing lesson: how long the leash has been caught round its post
 var tut_caught_t := 0.0
+# how long the leash has been left wound on the last lesson's post
+var tut_left_on_t := 0.0
 # counters the tutorial checks against
 var barks_done := 0
 var grinds_landed := 0

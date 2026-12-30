@@ -146,6 +146,25 @@ func _run() -> void:
 	_check(float(m.dog.energy) == 0.0, "and only there")
 	m.dog.energy = 1.0
 
+	# the leash left wound on the tetherball post is lifted off it once your
+	# human has walked on to the ledge; at the tetherball itself it stays
+	var tether := Vector2(640.0, TUT.at("fling"))
+	var was_h: Vector2 = h.global_position
+	h.global_position = Vector2(790.0, TUT.at("grind") + 130.0)
+	for on: String in ["fling", "grind"]:
+		m.tut_step = TUT.index_of(on)
+		m.tut_card_t = 0.0
+		m.leash.over_head = false
+		m.leash.contact_pole = tether
+		m.leash.pole_contacts = 1
+		m._tick_tutorial(TUT.LEFT_ON_S + 0.1)
+		_check(m.leash.over_head == (on == "grind"), "%s: the leash on the tetherball post is %s" % [on, "lifted off" if on == "grind" else "left alone"])
+	m.leash.over_head = false
+	m.leash.furniture_lift_t = 0.0
+	m.leash.contact_pole = Vector2(INF, INF)
+	m.leash.pole_contacts = 0
+	h.global_position = was_h
+
 	# the yard's ledge can be ridden, and two tricks in a row pass the combo
 	# lesson; business alone does not
 	var yl: PackedVector2Array = TUT.yard_ledge(m)

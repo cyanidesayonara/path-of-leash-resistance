@@ -5,8 +5,10 @@ From Santtu playing the First Walk, La Rambla and the dog park by hand.
 - "Leave your mark." lands even if she marked its bollard before the card came
   up: the bollard can be marked again, and a tank emptied on the way fills.
 - The lesson cards' "move on" button is back on screen. It had been missing on
-  desktop from every lesson since 25 December (`menu_screen` is visible all
+  desktop from every lesson since 18 November (`menu_screen` is visible all
   walk long, and the button stood aside for it).
+- A leash still wound on the tetherball post when your human walks on to the
+  ledge is lifted off it. It pinned her there, out of reach of the lesson.
 - "Ride the ledge." says to run along it, and a hop straight across, which
   never counted, now says why.
 - Nobody asks "Want a dare?" where no dare can be taken: not before dares open

@@ -163,6 +163,11 @@ const OOH_MAX := 420.0
 const CAUGHT_S := 2.0
 const CAUGHT_R := 170.0
 const CAUGHT_AGAIN := 6.0
+# a leash still wound on the last lesson's post, this far south of where your
+# human waits, is lifted off it after this long, for this long (_tick_left_on)
+const LEFT_ON_PAST := 60.0
+const LEFT_ON_S := 1.0
+const LEFT_ON_LIFT_S := 0.65
 # a poop lesson's urge never runs out while its card is up
 const POOP_URGE_KEEP := 4.0
 # the practice yard, around the bench your human waits on (practice_bench):
@@ -439,6 +444,7 @@ static func tick(m: Node2D, delta: float) -> void:
 		_tick_caught(m, delta)
 	if id == "grind":
 		_tick_ledge(m)
+	_tick_left_on(m, delta, float(st.get("at", 0.0)))
 	# a counted move landed short of its reps: say so, and go again
 	var n := done_count(m)
 	if n > int(m.tut_rep):
@@ -569,6 +575,22 @@ static func _tick_caught(m: Node2D, delta: float) -> void:
 	if float(m.tut_caught_t) >= CAUGHT_S:
 		m.tut_caught_t = -CAUGHT_AGAIN
 		m.feed.say(I18n.t("w_tut_leash_caught"), m.EventFeed.Tone.LOUD)
+
+
+# A lesson done round a post (the swing, the tetherball) can leave the leash
+# wound on it while your human walks on to the next station: she was pinned to
+# the post, with a card up asking for something out of her reach. That post is
+# behind them both, so they lift the leash off it.
+static func _tick_left_on(m: Node2D, delta: float, station: float) -> void:
+	var post: Vector2 = m.leash.contact_pole
+	var left_on: bool = int(m.leash.pole_contacts) > 0 and is_finite(post.y) \
+			and post.y > station + HOLD_BACK + LEFT_ON_PAST \
+			and m.human.global_position.y < post.y - LEFT_ON_PAST
+	m.tut_left_on_t = float(m.tut_left_on_t) + delta if left_on else 0.0
+	if float(m.tut_left_on_t) >= LEFT_ON_S:
+		m.tut_left_on_t = 0.0
+		m.leash.furniture_lift_t = LEFT_ON_LIFT_S
+		m.leash.over_head = true
 
 
 # The poop lesson brings the urge on as its card comes up (on a walk it comes
