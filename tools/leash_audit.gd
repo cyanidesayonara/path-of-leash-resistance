@@ -8,6 +8,7 @@ extends SceneTree
 #          "flung", "bailed", "free", "stuck_s", "fell"}
 # right_way: the orbit went the way the leash goes round the post it orbits
 # (other_post: not the one she circled, which a blocked circle winds instead);
+# wound_on: the leash did get wound on the post; judge whirls on those only;
 # free: no rope point lies against the post 4 s after; stuck_s: seconds your
 # human stood still afterwards while she pulled.
 #   godot --headless --path . --script res://tools/leash_audit.gd -- \
@@ -229,6 +230,9 @@ func _try(pole: Vector2, sense: float, turns: float) -> Dictionary:
 	res["left_turns"] = snappedf(left, 0.01)
 	res["gates"] = gates
 	res["sweep_max"] = snappedf(sweep_max, 0.01)
+	# a post she could not wind at all (off the leash, or something in the way)
+	# says nothing about the whirl
+	res["wound_on"] = whirled or sweep_max > m.WHIRL_ARM_SWEEP
 	res["on_post"] = on_post
 	res["stuck_s"] = snappedf(still, 0.1)
 	res["fell"] = fell

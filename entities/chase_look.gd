@@ -11,13 +11,32 @@ const Form := preload("res://entities/form.gd")
 const Things := preload("res://entities/things.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 
+const Gait := preload("res://entities/gait.gd")
 const BIG := 1.62
+const STEPS := 10               # pictures of a stride, each drawn once
+const REACH := 25.0             # px a foot goes each way, running
+const CADENCE := 11.0           # radians of the stride a second
 
 
 # a puff of dust, smoke or breath: thick in the middle, nothing at the rim
 static func puff(b: ShapeBatch, at: Vector2, r: float, col: Color) -> void:
 	if col.a > 0.004:
 		b.glow(at, r * 1.3, Color(col, minf(1.0, col.a * 1.25)), 0.25)
+
+
+# the legs under somebody after her, running south: down before the person
+static func legs(b: ShapeBatch, at: Vector2, phase: float, cloth: Color, shoe: Color) -> void:
+	var k := posmod(int(floorf(phase / TAU * float(STEPS))), STEPS)
+	b.rigid(hash(["chaser legs", k, cloth, shoe]), at, Vector2.DOWN, _build_legs.bind(TAU * float(k) / float(STEPS), cloth, shoe))
+
+
+static func _build_legs(b: ShapeBatch, _fwd: Vector2, phase: float, cloth: Color, shoe: Color) -> void:
+	for s: float in [-1.0, 1.0]:
+		var hip := Vector2(s * 7.0, 0.0)
+		var foot := Vector2(s * 7.5 * (1.0 - Gait.PASS_IN * Gait.lift(phase, s)), 2.0 + Gait.foot(phase, s) * REACH)
+		Fig.HumanLook._draw_shoe(b, foot + Vector2(0.0, 3.0), Vector2.DOWN, 7.6, 5.2, shoe)
+		b.capsule(hip, foot, 5.4, Form.INK)
+		b.capsule(hip, foot, 4.2, cloth)
 
 
 # somebody after her. `hands` are where they hold on, in the big drawing's

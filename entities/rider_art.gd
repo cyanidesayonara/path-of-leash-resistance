@@ -11,6 +11,7 @@ extends RefCounted
 # What keeps its shape is drawn once and kept (ShapeBatch.rigid): the machine,
 # the torso, the head, and the legs in each of POSES strokes.
 
+const Gait := preload("res://entities/gait.gd")
 const ShapeBatch := preload("res://systems/shape_batch.gd")
 const Form := preload("res://entities/form.gd")
 const Things := preload("res://entities/things.gd")
@@ -616,20 +617,21 @@ static func _build_skate_arms(b: ShapeBatch, f: Vector2, c: Vector2, lean: float
 # A parent pushing a pram ahead of them, walking.
 static func _pram(b: ShapeBatch, f: Vector2, layer: int, look: int, body: Vector2, pose: int, who: Dictionary, sh: Vector2) -> void:
 	var dress := _dress(who, _pick(TOPS, look, 3))
-	var stride := sin(TAU * float(pose) / float(POSES))
 	if layer == UNDER:
 		_shade(b, f, sh * 4.0 + f * 8.0, Vector2(27.0, 12.0))
 		b.rigid(hash(["pram", _pick(PRAMS, look, 5)]), Vector2.ZERO, f, _build_pram.bind(_pick(PRAMS, look, 5)), true)
-		b.rigid(hash(["pram legs", pose, _pick(BOTTOMS, look, 7)]), Vector2.ZERO, f, _build_walk.bind(stride, _pick(BOTTOMS, look, 7)), true)
+		b.rigid(hash(["pram legs", pose, _pick(BOTTOMS, look, 7)]), Vector2.ZERO, f, _build_walk.bind(TAU * float(pose) / float(POSES), _pick(BOTTOMS, look, 7)), true)
 		return
 	_torso(b, f, _p(f, -12.0 + body.x, body.y), HALF, who, dress, HEAD_R)
 	_arms(b, f, Vector2(-9.0, 8.0), Vector2(3.4, 7.0), body, dress.shirt, who.skin, bool(dress.coat))
 	_head(b, f, _p(f, -8.0 + body.x * 1.3, body.y * 1.3), HEAD_R, who, dress)
 
 
-static func _build_walk(b: ShapeBatch, f: Vector2, stride: float, legs: Color) -> void:
+static func _build_walk(b: ShapeBatch, f: Vector2, phase: float, legs: Color) -> void:
 	for s: float in [-1.0, 1.0]:
-		_leg(b, f, Vector2(-13.0, s * 4.4), Vector2(-11.0 + stride * s * 4.0, s * 4.8), Vector2(-11.0 + stride * s * 8.0, s * 5.0), legs, Color(0.34, 0.25, 0.20), 3.4)
+		var ahead := Gait.foot(phase, s) * 11.0
+		var y := s * 4.8 * (1.0 - Gait.PASS_IN * Gait.lift(phase, s))
+		_leg(b, f, Vector2(-13.0, s * 4.4), Vector2(-12.0 + ahead * 0.5, y), Vector2(-11.0 + ahead, y), legs, Color(0.34, 0.25, 0.20), 3.4)
 
 
 static func _build_pram(b: ShapeBatch, f: Vector2, col: Color) -> void:

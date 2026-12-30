@@ -5,6 +5,7 @@ extends Node2D
 # crosses yours, the two ropes drape over each other and TANGLE - the
 # flagship dog-park mayhem, emergent from the shared rope physics.
 
+const LeashHand := preload("res://entities/leash_hand.gd")
 const Solids := preload("res://systems/solids.gd")
 const BypasserRouteScript := preload("res://systems/bypasser_route.gd")
 const Clay := preload("res://entities/clay.gd")
@@ -57,8 +58,7 @@ const LEASH_REEL_SPEED := 180.0
 const LEASH_TAUT := 1.04
 const LEASH_CAP := 118.0
 # the fist holding the strap: beside the phone, on the dog's side
-const HAND_FORWARD := 16.0
-const HAND_SIDE := 7.0
+const HAND_OUT := 19.0          # how far out they hold the leash
 const DOG_DETOUR_OFFSET := 12.0
 # share of DOG_LEAD the dog keeps ahead while the pair detours round something
 const DETOUR_LEAD := 0.7
@@ -216,6 +216,8 @@ var dog_pose_vel := Vector2.ZERO
 var owner_face := Vector2.DOWN
 var dog_face := Vector2.DOWN
 var owner_stride := 0.0
+const DOG_GAIT := 0.15             # and of the dog's, whose legs are shorter
+const OWNER_GAIT := 0.092          # radians of the walk cycle a pixel walked
 var dog_stride := 0.0
 var dog_speed_now := 0.0
 var sniff_t := 0.0
@@ -245,6 +247,7 @@ var _habit_rng := RandomNumberGenerator.new()
 var _greeted := false
 # which side of the line this dog walks on: +1 right, -1 left (in x)
 var dog_side := 1.0
+var _grip := LeashHand.new()
 # how far ahead of the dog's center its collar is drawn
 var collar_reach := 0.0
 # its own dice, so a sniff stop never moves the shared seed the rest of the
@@ -263,6 +266,7 @@ func setup(m: Node2D, mine: Node2D, poles: Array[Vector2], start: Vector2, direc
 	life_rng.seed = int(seed_o * 100000.0) + 7
 	# from the seed already rolled, so the shared dice are not moved
 	dog_side = 1.0 if int(seed_o * 1000.0) % 2 == 0 else -1.0
+	_grip.put(owner_face, Vector2(dog_side, owner_face.y))
 	sniff_gap = life_rng.randf_range(1.0, SNIFF_GAP_MAX)
 	dog_name = NAMES[life_rng.randi() % NAMES.size()]
 	grumpy = life_rng.randf() < GRUMPY_P
@@ -1111,10 +1115,10 @@ func _hand_local() -> Vector2:
 	return npc_owner.position + leash.hand_offset
 
 
-# the strap's fist follows the way the owner faces, on the dog's side, and
+# the strap's fist is the owner's hand on the side it leaves from, and
 # the other end is clipped to the collar, wherever the dog faces
-func _place_hand() -> void:
-	leash.hand_offset = owner_face * HAND_FORWARD + Vector2(dog_side * HAND_SIDE, 0.0)
+func _place_hand(delta := 0.0) -> void:
+	leash.hand_offset = _grip.tick(leash, npc_owner.global_position, owner_face, delta) * HAND_OUT
 	leash.dog_offset = dog_face * collar_reach
 
 
@@ -1129,7 +1133,7 @@ func _leash_want() -> float:
 # solves. A leash caught on anything (a pole, furniture, your leash) is never
 # taken in: the wrap or the tangle keeps the rope it is using.
 func _tick_leash(delta: float) -> void:
-	_place_hand()
+	_place_hand(delta)
 	var want := _leash_want()
 	if want < leash.rest_len and (
 		leash.contacts > 0 or tangle_active or tangled_t > 0.0 or not leash.dynamic_obstacles.is_empty()
@@ -1417,7 +1421,7 @@ func _draw_shapes() -> void:
 		owner_appearance_profile,
 		npc_owner.position,
 		owner_forward,
-		owner_stride * 0.075 + seed_o,
+		owner_stride * OWNER_GAIT + seed_o,
 		owner_gait_amount,
 		owner_phone_glow,
 		"raised" if type_t > 0.0 else habit,
@@ -1432,7 +1436,7 @@ func _draw_shapes() -> void:
 	var dp: Vector2 = npc_dog.position
 	var facing := dog_face
 	var dspeed := clampf(dog_pose_vel.length() / 70.0, 0.0, 1.0)
-	var bob := sin(dog_stride * 0.09 + seed_o) * 1.5 * dspeed
+	var bob := sin(dog_stride * DOG_GAIT + seed_o) * 1.5 * dspeed
 	# a slow wag while sniffing, an ordinary one walking, a blur when your
 	# dog is right there
 	var near := my_dog.global_position.distance_to(npc_dog.global_position) < CURIOUS_R

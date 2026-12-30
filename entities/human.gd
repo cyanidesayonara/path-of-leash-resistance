@@ -1,6 +1,8 @@
 extends CharacterBody2D
 
 const Solids := preload("res://systems/solids.gd")
+const Gait := preload("res://entities/gait.gd")
+const LeashHand := preload("res://entities/leash_hand.gd")
 const HumanLook := preload("res://entities/human_appearance.gd")
 const GroundSigns := preload("res://systems/ground_signs.gd")
 const SkyLook := preload("res://systems/sky.gd")
@@ -14,20 +16,16 @@ const WALK_SPEED := 92.0
 # the walk from above: how far each shoe swings ahead of and behind the hip,
 # how far the shoulders roll back against it, and how much of the body's
 # sway the head carries
-const STRIDE := 10.0
+const STRIDE := 12.0
+const GAIT_PX := 0.08          # radians of the walk cycle a pixel walked
 # One hand has the leash's reel and the other the phone. The leash hand is on
 # whichever side the leash leaves from, this far round from the way they face
 # (radians: clear of the phone in front, no further back than an arm goes), so
 # the strap never runs out under them. It is where the rope really ends
 # (leash.hand_offset), as the other dog walkers' is.
-const HAND_FRONT := 0.85
-const HAND_BACK := 2.3
-const HAND_TURN := 7.0         # radians a second it moves round them
-const HAND_SWAP := 0.45        # radians past the middle before it changes hands
-const HAND_SWAP_S := 0.2       # and for how long, so slack rope does not juggle it
 const HAND_DRAG := 4.0         # px further out, hauled on
 const HAND_PICK := 6.0         # px further out, down with the bag
-const HAND_LOOK := 6           # rope points in from their end that say which way it goes
+const HAND_POST := 14.0        # px the hand keeps from a post's middle (leash.POLE_PAD and a bit)
 const BAG_WHITE := Color(0.9, 0.9, 0.92)
 # a fall from above: how long they lie there, how long the sprawl takes to
 # open out, and how long the dust they kick up hangs
@@ -645,7 +643,7 @@ func tick(delta: float) -> void:
 	_track_drag(delta)
 	# face the direction of travel - except when deliberately walking
 	# backwards (filming, backing up for a selfie)
-	hgait += velocity.length() * delta * 0.06
+	hgait += velocity.length() * delta * GAIT_PX
 	if velocity.length() > 12.0:
 		var ft := velocity.normalized()
 		if state == HState.FILM or state == HState.SELFIE:
@@ -1841,9 +1839,7 @@ func facing_drawn() -> Vector2:
 
 var leash_hand := WHIRL_HAND   # where the hand on the reel is, from their middle
 var hold_amt := 1.0            # 1 while that hand has the reel, 0 with the leash off
-var _hand_a := -HAND_FRONT
-var _hand_side := -1.0
-var _hand_swap_t := 0.0
+var _grip := LeashHand.new()
 
 # Which hand has the leash and where it is, given to the rope as its end.
 func hold_leash(l: Node2D, delta: float) -> void:
@@ -1852,31 +1848,22 @@ func hold_leash(l: Node2D, delta: float) -> void:
 	if state == HState.WHIRL:
 		# held out toward the post: the orbit turns all of them to it
 		leash_hand = WHIRL_HAND
-		_hand_a = fd.angle_to(WHIRL_HAND)
-		_hand_side = 1.0 if _hand_a >= 0.0 else -1.0
+		_grip.put(fd, WHIRL_HAND)
 		l.hand_offset = leash_hand
 		return
-	var n: int = l.pts.size()
-	var to: Vector2 = (l.pts[n - HAND_LOOK] - global_position) if n >= HAND_LOOK else Vector2.ZERO
-	var want := _hand_side * clampf(absf(_hand_a), HAND_FRONT, HAND_BACK)
-	if to.length() > 14.0:
-		var a := fd.angle_to(to)
-		var other := a * _hand_side < 0.0 and absf(a) > HAND_SWAP and absf(a) < PI - HAND_SWAP
-		_hand_swap_t = _hand_swap_t + delta if other else 0.0
-		if _hand_swap_t > HAND_SWAP_S:
-			_hand_side = -_hand_side
-			_hand_swap_t = 0.0
-		if a * _hand_side >= 0.0:
-			want = _hand_side * clampf(absf(a), HAND_FRONT, HAND_BACK)
-		else:
-			want = _hand_side * (HAND_FRONT if absf(a) < PI * 0.5 else HAND_BACK)
 	var out := WHIRL_HAND.length() + HAND_DRAG * drag_amt
+	var way := INF
 	if state == HState.BAG:
-		want = _hand_side * HAND_FRONT * 0.5
+		way = LeashHand.FRONT * 0.5
 		out += HAND_PICK
-	# round by the front, never through the back
-	_hand_a = move_toward(_hand_a, want, HAND_TURN * delta)
-	leash_hand = Vector2.from_angle(fd.angle() + _hand_a) * move_toward(leash_hand.length(), out, 60.0 * delta)
+	leash_hand = _grip.tick(l, global_position, fd, delta, way) * move_toward(leash_hand.length(), out, 60.0 * delta)
+	# beside a post the hand stays outside where the rope can lie, or the
+	# strap spikes out of the post and back in to it
+	for k in range(l.near_poles.size()):
+		var post: Vector2 = l.near_poles[k] - global_position
+		var off := leash_hand - post
+		if off.length_squared() < HAND_POST * HAND_POST and post.length() > HAND_POST * 0.5:
+			leash_hand = post + (off.normalized() if off.length() > 0.5 else -post.normalized()) * HAND_POST
 	l.hand_offset = leash_hand
 
 
@@ -2011,10 +1998,10 @@ func _draw_shapes() -> void:
 	# feet step along the walking direction; dragged, they are braced wide
 	# and forward and slide instead
 	var stepping := maxf(velocity.length(), presentation_speed) > 5.0 and drag_amt < 0.5
-	var sa := sin(hgait) * STRIDE if stepping else 0.0
 	# the shoulders roll against the stride: the shoulder over the foot in
 	# front swings back, so the walk shows above the waist, not only below it
 	var roll := sin(hgait) * SHOULDER_ROLL if stepping else 0.0
+	var chest := fd.rotated(Gait.shoulders(hgait)) if stepping else fd
 	var brace := side * (7.0 + 3.0 * drag_amt) + fd * 6.0 * drag_amt
 	var brace2 := -side * (7.0 + 3.0 * drag_amt) + fd * 6.0 * drag_amt
 	if drag_amt > 0.3 and velocity.length() > 40.0:
@@ -2042,15 +2029,18 @@ func _draw_shapes() -> void:
 	else:
 		# shoes, toes out in front
 		var shoe: Color = look.get("shoe", pants.darkened(0.4))
-		for fp: Vector2 in [brace + fd * sa, brace2 - fd * sa]:
+		for sg: float in [1.0, -1.0]:
+			var fp := brace if sg > 0.0 else brace2
+			if stepping:
+				fp += fd * Gait.foot(hgait, sg) * STRIDE - side * sg * 7.0 * Gait.PASS_IN * Gait.lift(hgait, sg)
 			HumanLook._draw_shoe(_b, fp + fd * 1.5, fd, 6.4, 4.2, shoe)
 		# body with a slight walking sway; dragged, leaning back against the pull
-		var step_sway := side * (sin(hgait * 0.5) * 1.2) if stepping else Vector2.ZERO
+		var step_sway := side * (Gait.sway(hgait) * 1.3) if stepping else Vector2.ZERO
 		var sway := step_sway - fd * 5.0 * drag_amt
 		var stum := clampf(state_t / STUMBLE_FADE, 0.0, 1.0) if state == HState.STUMBLE else 0.0
 		if stum > 0.0 and velocity.length() > 20.0:
 			sway += velocity.normalized() * STUMBLE_LURCH * stum
-		HumanLook.draw_torso(_b, sway, fd, Vector2(13.5, 17.0), shirt, bool(dress["coat"]), dress["scarf"])
+		HumanLook.draw_torso(_b, sway, chest, Vector2(13.5, 17.0), shirt, bool(dress["coat"]), dress["scarf"])
 		# arms reaching forward to the phone, then the phone, at chest height:
 		# the head and its brim go over them
 		var sleeve := shirt.darkened(0.08)

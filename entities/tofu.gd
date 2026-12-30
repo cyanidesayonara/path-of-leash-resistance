@@ -214,6 +214,7 @@ static func draw_cat(b: ShapeBatch, at: Vector2, face: Vector2, coat: Dictionary
 		for i in range(3, tail.size() - 1, 3):
 			for c in [2, 3]:
 				tail[i][c] = (rings as Color).lerp(tail_col, 0.15)
+	tail = Form.rounded(tail)
 	Form.outline(b, tail, 0.6 * s)
 	Form.tube(b, tail, 0.12, 0.36)
 	# her legs, white: tucked in sitting, only the front toes showing; reaching

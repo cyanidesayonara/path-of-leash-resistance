@@ -8888,6 +8888,12 @@ func _leash_tug(delta: float) -> void:
 		Walks.of("park").tick_shore(self)
 	leash.walls_off = detour_active
 	leash.tick(delta)
+	# run out of slack at a pace, the strap is heard as well as seen
+	if leash.plucked > 0.0:
+		var hard := clampf((leash.plucked - 60.0) / 300.0, 0.0, 1.0)
+		leash.plucked = 0.0
+		if not human.is_whirling():
+			Sfx.play("intro_taut", lerpf(1.35, 1.0, hard), lerpf(-20.0, -10.0, hard))
 	# The whirl manages its own release (aimed at the dog); no early exit, or
 	# the launch direction would be random. `whirling` means the owner's
 	# motion is the orbit's to choreograph, and that includes the frame an

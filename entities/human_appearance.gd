@@ -2,6 +2,7 @@ class_name HumanAppearance
 extends RefCounted
 
 const Form := preload("res://entities/form.gd")
+const Gait := preload("res://entities/gait.gd")
 
 const MAX_LOCAL_RADIUS := 48.0
 const MAX_SWAY := 1.5
@@ -85,7 +86,7 @@ const PROFILES := {
 		"head_forward_offset": 5.0,
 		"foot_radius": 4.5,
 		"foot_spread": 6.5,
-		"step_distance": 5.5,
+		"step_distance": 13.0,
 		"arm_width": 4.5,
 		"skin_color": Color(0.78, 0.59, 0.45),
 		"shirt_color": Color(0.38, 0.49, 0.66),
@@ -111,7 +112,7 @@ const PROFILES := {
 		"head_forward_offset": 5.5,
 		"foot_radius": 4.2,
 		"foot_spread": 7.0,
-		"step_distance": 6.0,
+		"step_distance": 14.2,
 		"arm_width": 4.0,
 		"skin_color": Color(0.52, 0.34, 0.25),
 		"shirt_color": Color(0.24, 0.56, 0.55),
@@ -137,7 +138,7 @@ const PROFILES := {
 		"head_forward_offset": 4.8,
 		"foot_radius": 4.8,
 		"foot_spread": 7.5,
-		"step_distance": 5.2,
+		"step_distance": 12.2,
 		"arm_width": 5.0,
 		"skin_color": Color(0.88, 0.72, 0.58),
 		"shirt_color": Color(0.64, 0.38, 0.55),
@@ -163,7 +164,7 @@ const PROFILES := {
 		"head_forward_offset": 4.5,
 		"foot_radius": 4.6,
 		"foot_spread": 7.0,
-		"step_distance": 5.0,
+		"step_distance": 11.9,
 		"arm_width": 4.8,
 		"skin_color": Color(0.68, 0.47, 0.34),
 		"shirt_color": Color(0.48, 0.55, 0.34),
@@ -189,7 +190,7 @@ const PROFILES := {
 		"head_forward_offset": 5.5,
 		"foot_radius": 4.2,
 		"foot_spread": 6.2,
-		"step_distance": 6.0,
+		"step_distance": 14.2,
 		"arm_width": 4.0,
 		"skin_color": Color(0.39, 0.27, 0.21),
 		"shirt_color": Color(0.72, 0.48, 0.24),
@@ -215,7 +216,7 @@ const PROFILES := {
 		"head_forward_offset": 5.0,
 		"foot_radius": 4.7,
 		"foot_spread": 7.2,
-		"step_distance": 5.4,
+		"step_distance": 12.8,
 		"arm_width": 4.6,
 		"skin_color": Color(0.93, 0.79, 0.66),
 		"shirt_color": Color(0.38, 0.43, 0.62),
@@ -854,11 +855,14 @@ static func draw_owner(
 		headwear_color, String(active_profile["eyewear_style"]))
 	shirt_color = dress["shirt"]
 	headwear_color = dress["headwear_col"]
-	var step := sin(gait_phase) * step_distance * amount
-	var sway := sin(gait_phase * 0.5) * MAX_SWAY * amount * scale
+	# the foot on their left leads the phase here, so the sides are turned about
+	var sway := -Gait.sway(gait_phase) * MAX_SWAY * amount * scale
+	var turned := facing.rotated(-Gait.shoulders(gait_phase) * amount)
 	var body_center := Vector2(0.0, sway)
-	var left_foot := Vector2(step, -foot_spread)
-	var right_foot := Vector2(-step, foot_spread)
+	var left_foot := Vector2(Gait.foot(gait_phase, 1.0) * step_distance * amount,
+		-foot_spread * (1.0 - Gait.PASS_IN * Gait.lift(gait_phase, 1.0) * amount))
+	var right_foot := Vector2(Gait.foot(gait_phase, -1.0) * step_distance * amount,
+		foot_spread * (1.0 - Gait.PASS_IN * Gait.lift(gait_phase, -1.0) * amount))
 	var resolved_phone_state := phone_state if phone_state in HABITS else "held"
 	var two_hands := resolved_phone_state == "held" or resolved_phone_state == "raised"
 	# the head turns toward what they are looking at, as far as a neck goes
@@ -876,12 +880,18 @@ static func draw_owner(
 	for foot: Vector2 in [left_foot, right_foot]:
 		if fb != null:
 			_draw_shoe(fb, _to_canvas(foot + Vector2(foot_radius * 0.35, 0.0), origin, facing, side), facing, foot_radius * 1.3, foot_radius * 0.86, shoe)
+			if amount > 0.05:
+				# the leg to it, seen past the coat as they step
+				var hip := _to_canvas(Vector2(0.0, foot.y * 0.8), origin, facing, side)
+				var ankle := _to_canvas(foot - Vector2(foot_radius * 0.2, 0.0), origin, facing, side)
+				fb.line(hip, ankle, Form.INK, foot_radius * 1.45 + 1.4)
+				fb.line(hip, ankle, pants_color, foot_radius * 1.45)
 			continue
 		canvas.draw_colored_polygon(_ellipse_points(foot + Vector2(foot_radius * 0.35, 0.0),
 			Vector2(foot_radius * 1.25, foot_radius * 0.85), origin, facing, side), shoe)
 	if String(active_profile["hair_style"]) == "long" and String(dress["headwear"]) != "hood":
 		draw_hair_fall(canvas, _to_canvas(head_center, origin, facing, side), facing, head_radius, hair_color)
-	draw_torso(canvas, _to_canvas(body_center, origin, facing, side), facing,
+	draw_torso(canvas, _to_canvas(body_center, origin, facing, side), turned,
 		Vector2(body_size.x * 0.88, body_size.y * 1.12), shirt_color, bool(dress["coat"]), dress["scarf"])
 	# Hands and phone are at the chest: the head, its hair and its brim go over
 	# them. Only a call is held up beside the head.
@@ -897,7 +907,19 @@ static func draw_owner(
 			_draw_owner_head(canvas, dress, String(active_profile["hair_style"]), head_center, origin, facing, side, head_facing,
 				head_radius, scale, skin_color, hair_color, headwear_color, eyewear_color)
 		return
-	if fb != null:
+	var one_each := fb != null and _is_finite_vector(hand)
+	if one_each:
+		# the leash in one hand, the phone in the other
+		var grip := Vector2(hand.dot(facing), hand.dot(side)).limit_length(22.0 * scale)
+		var ls := 1.0 if grip.y >= 0.0 else -1.0
+		var by_phone := phone_center + Vector2(-phone_size.y * 0.45, -ls * phone_size.x * 0.36)
+		for arm: Array in [[ls, grip], [-ls, by_phone]]:
+			var from := body_center + Vector2(body_size.x * 0.32, body_size.y * 0.74 * float(arm[0]))
+			var end_at: Vector2 = arm[1]
+			_draw_arm(fb, _to_canvas(from, origin, facing, side),
+				_to_canvas(from.lerp(end_at, 0.45) + Vector2(0.0, body_size.y * 0.18 * float(arm[0])), origin, facing, side),
+				_to_canvas(end_at, origin, facing, side), arm_width * 1.25, shirt_color, skin_color)
+	elif fb != null:
 		# both arms out to the phone: they only ever move with the shoulders
 		var from := body_center + Vector2(body_size.x * 0.45, body_size.y * 0.72)
 		var to := phone_center + Vector2(-phone_size.y * 0.45, phone_size.x * 0.36)
@@ -987,7 +1009,7 @@ static func _draw_busy_hands(canvas: Object, habit: String, origin: Vector2, fac
 		"cup":
 			other_end = Vector2(head_center.x + head_radius + 5.0 * scale, -ls * body_size.y * 0.55)
 		_:
-			other_end = body_center + Vector2(2.0 * scale + sin(gait_phase) * ARM_SWING * scale * amount,
+			other_end = body_center + Vector2(2.0 * scale + Gait.arm(gait_phase, ls) * ARM_SWING * scale * amount,
 				-ls * body_size.y * 0.92)
 	for arm in [[ls, grip], [-ls, other_end]]:
 		var start := body_center + Vector2(body_size.x * 0.45, body_size.y * 0.72 * float(arm[0]))

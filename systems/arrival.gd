@@ -27,7 +27,7 @@ const PRINTS := 8
 # the walk in: each one fades only over the last part of their way in, at the
 # threshold, and steps as they go (hgait and gait per pixel, as in their ticks)
 const FADE_FROM := 0.6
-const HUMAN_STEP := 0.06
+const HUMAN_STEP := 0.08
 const DOG_STEP := 0.055
 const TURN := 12.0
 # The way in is a curve, not a beeline to one point: it bends round to meet

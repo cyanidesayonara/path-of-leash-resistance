@@ -2,6 +2,7 @@ extends Node2D
 
 const Fig := preload("res://entities/figure.gd")
 const Things := preload("res://entities/things.gd")
+const Gait := preload("res://entities/gait.gd")
 const Form := preload("res://entities/form.gd")
 const Solids := preload("res://systems/solids.gd")
 # the dare-givers' figure, as big as the marks he works
@@ -297,10 +298,13 @@ func _draw_up(b: ShapeBatch, t: float) -> void:
 	f.headwear_col = HOODIE.darkened(0.16)
 	f.cuff = Fig.COAT_CUFF
 	# on his toes when he sidles, flat out when he runs
-	var sw := sin(t * (13.0 if state == S.RUN else 6.0))
+	var ph := t * (13.0 if state == S.RUN else 6.0)
 	var reach := 12.0 if state == S.RUN else 6.0
 	for s: float in [-1.0, 1.0]:
-		f.leg(f.p(-1.0, s * 5.0), f.p(2.0 + sw * s * reach, s * 5.6), TROUSERS, SNEAKER)
+		f.leg(f.p(-1.0, s * 5.0), f.p(2.0 + Gait.foot(ph, s) * reach, s * 5.6), TROUSERS, SNEAKER)
+	# the hips go straight, the shoulders turn against them
+	f.fd = fd.rotated(Gait.shoulders(ph) * (1.6 if state == S.RUN else 0.8))
+	f.side = f.fd.orthogonal()
 	f.body()
 	match state:
 		S.LIFT:
@@ -309,7 +313,7 @@ func _draw_up(b: ShapeBatch, t: float) -> void:
 			f.arm(1.0, f.p(21.0 + sin(t * 9.0) * 1.5, 4.0), 1.5)
 		S.RUN:
 			# the wallet, held out where the player can follow it
-			f.arm(-1.0, f.p(5.0 + sw * 7.0, -12.0), 4.0)
+			f.arm(-1.0, f.p(5.0 + Gait.arm(ph, -1.0) * 9.0, -12.0), 4.0)
 			f.arm(1.0, f.p(13.0, 15.0), 3.0)
 			_wallet(b, f.p(16.5, 17.0), fd.rotated(0.5))
 		_:
@@ -317,6 +321,7 @@ func _draw_up(b: ShapeBatch, t: float) -> void:
 			for s: float in [-1.0, 1.0]:
 				f.arm(s, f.p(8.0, s * 3.4), 4.5)
 			Things.card(b, Things.bar(f.p(8.4), f.side, 12.0, 6.0), HOODIE.darkened(0.12))
+	f.fd = fd
 	f.head(glance)
 
 

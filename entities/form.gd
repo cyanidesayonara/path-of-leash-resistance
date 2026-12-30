@@ -35,6 +35,18 @@ static func smooth(keys: Array, steps := 3) -> Array:
 	return out
 
 
+# rows with their far end closed round, for a tail or anything else that ends in
+# the open: a tube is cut square where its rows stop
+static func rounded(rows: Array) -> Array:
+	var last: Array = rows[-1]
+	var r := float(last[1])
+	var on: Vector2 = ((last[0] as Vector2) - (rows[-2][0] as Vector2)).normalized()
+	var out := rows.duplicate()
+	for k: Array in [[0.55, 0.84], [0.88, 0.48], [1.0, 0.05]]:
+		out.append([(last[0] as Vector2) + on * r * float(k[0]), r * float(k[1]), last[2], last[3]])
+	return out
+
+
 static func _sides(rows: Array) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	out.resize(rows.size())

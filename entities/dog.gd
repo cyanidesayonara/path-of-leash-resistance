@@ -1494,11 +1494,11 @@ static func _build_tail(b: ShapeBatch, back: Vector2, wag: Array, plan: Array, c
 		at += dir * float(segs[s]) * float(wag[4])
 		var c: Color = tip if s == segs.size() - 1 else col
 		keys.append([at, float(plan[1][s + 1]), c, c.darkened(0.1)])
-	var tail := Form.smooth(keys)
+	var tail := Form.rounded(Form.smooth(keys))
 	Form.outline(b, tail, 0.65)
 	if hairs.a > 0.0:
 		# the plume's long hair, hanging off both sides of it
-		for k in range(2, tail.size() - 1):
+		for k in range(2, tail.size() - 4):
 			var along := ((tail[k][0] as Vector2) - (tail[k - 1][0] as Vector2)).normalized()
 			for sg: float in [-1.0, 1.0]:
 				Form.lock(b, tail[k][0], (along + along.orthogonal() * sg * 0.55).normalized(), 6.0, 2.4, col.lerp(hairs, 0.3 * float(k % 2)))

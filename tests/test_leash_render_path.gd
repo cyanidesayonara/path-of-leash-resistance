@@ -1,8 +1,8 @@
 extends SceneTree
 
 # The public visible path may resample or keep the solver point count, but it
-# must smooth open spans, preserve static-contact pins, clear the pole, and be
-# the path consumed by the real draw routine.
+# must smooth open spans, preserve static-contact pins and clear the pole; the
+# draw routine consumes strap_path, the same with its folds rounded.
 
 var failures := 0
 
@@ -10,12 +10,12 @@ var failures := 0
 class DrawProbe:
 	extends "res://entities/leash.gd"
 
-	var visible_path_calls := 0
+	var strap_path_calls := 0
 	var taut_amount_calls := 0
 	var forced_taut_amount := 0.0
 
-	func visible_path() -> PackedVector2Array:
-		visible_path_calls += 1
+	func strap_path() -> PackedVector2Array:
+		strap_path_calls += 1
 		return PackedVector2Array(pts)
 
 	func taut_amount(_stretch_ratio: float) -> float:
@@ -155,7 +155,7 @@ func _run() -> void:
 		leash._touch[mid - 1] = -1
 
 	# Script-level spies make draw integration behavioural without source
-	# inspection or pixels: the real _draw_shapes must request the public path
+	# inspection or pixels: the real _draw_shapes must request the strap's path
 	# and use the continuous taut amount to interpolate its primary width.
 	var draw_dog := Node2D.new()
 	var draw_human := Node2D.new()
@@ -177,8 +177,8 @@ func _run() -> void:
 			"draw integration fixture records the primary polyline width")
 		if batch.widths.size() >= 1:
 			primary_widths.append(batch.widths[0])
-	_check(draw_probe.visible_path_calls > 0,
-		"_draw_shapes consumes the public visible path")
+	_check(draw_probe.strap_path_calls > 0,
+		"_draw_shapes consumes the strap's path")
 	_check(draw_probe.taut_amount_calls >= 3,
 		"_draw_shapes consumes continuous taut_amount for each sampled width")
 	if primary_widths.size() == 3:

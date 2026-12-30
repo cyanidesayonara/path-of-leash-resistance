@@ -47,9 +47,9 @@ func _run() -> void:
 			var hand: Vector2 = l.hand_offset
 			var off := absf(hand.angle_to(way))
 			# the phone is straight ahead and an arm goes only so far back
-			_check(off <= maxf(h.HAND_FRONT, PI - h.HAND_BACK) + h.HAND_SWAP + 0.01,
+			_check(off <= maxf(h.LeashHand.FRONT, PI - h.LeashHand.BACK) + h.LeashHand.SWAP + 0.01,
 				"facing %s, the leash going %.1f: the hand is on its side (%.2f off)" % [face, way.angle(), off])
-			_check(absf(face.angle_to(hand)) >= h.HAND_FRONT - 0.01, "and clear of the phone")
+			_check(absf(face.angle_to(hand)) >= h.LeashHand.FRONT - 0.01, "and clear of the phone")
 	_check(l._hand_pos().is_equal_approx(h.global_position + h.leash_hand), "the rope ends in the hand that is drawn")
 	_check(h.hold_amt == 1.0, "that hand has the reel")
 	l.detached = true

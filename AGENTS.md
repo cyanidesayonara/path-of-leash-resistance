@@ -143,7 +143,15 @@ explain every changed snapshot line; this does not relax the refactor rule.
   `test_wrap.gd`, `test_leash_setup.gd`, `test_leash_render_path.gd`,
   `test_leash_draw_buffers.gd`, `test_leash_weighted_tangent.gd`,
   `test_leash_taut_transition.gd`, `test_leash_taut_settling.gd` and
-  `test_leash_tension_wiring.gd`. Your human's end is the hand on the side the
+  `test_leash_tension_wiring.gd`. What is drawn is `strap_path()`: the same
+  rope with its slack folds rounded off (`_soften`) and a pluck running down it
+  as it snaps taut (`_ring`, `plucked`). Both are the drawing alone. Opening the
+  folds in the solver was tried three ways and each changed which way a whirl
+  winds, so leave the solver out of how it looks. `tools/leash_watch.gd` plays a
+  walk and counts the seconds the strap is folded, inside a post or shaking;
+  test: `tests/test_leash_look.gd`. Which hand holds a leash, your human's or a
+  passer-by's, is `entities/leash_hand.gd`: the side the dog is on, or with the
+  leash round something, the way it leaves. Your human's end is the hand on the side the
   leash leaves from (`human.hold_leash` sets `leash.hand_offset` each frame,
   `test_leash_hand.gd`); the other hand has the phone, so any new pose has two
   arms and no more. `test_wrap.gd` runs in CI; every rope
@@ -261,6 +269,13 @@ explain every changed snapshot line; this does not relax the refactor rule.
   head: they are at the chest, and the brim goes over them. `Game.OWN_COATS`
   gives each dog the coat she walks in. Judge a change on
   `tools/model_sheet.gd`'s sheet, then at the size it is played.
+- **How everybody walks** (`entities/gait.gd`): one walk cycle for all who go on
+  two legs. The planted foot goes back at the speed of the ground, the other
+  comes through quickly, the shoulders turn against the hips. Step by distance
+  walked, never by the clock, and never a bare sine a foot. A chaser's legs are
+  `ChaseLook.legs`. What ends in the open (a tail) goes through `Form.rounded`,
+  or it is cut square. `tools/gait_sheet.gd` draws everybody through a stride,
+  `tools/parked_sheet.gd` everything parked. Test: `tests/test_gait.gd`.
 - **Scenery and small things have one drawing each too**: a tree crown, a bush
   or a palm is `world/woods.gd` (`crown`, `bush`, `palm`; `far` for one behind
   the roofs), a lamp `world/lamp_art.gd`, litter and food
@@ -649,7 +664,8 @@ godot\Godot_v4.7-stable_win64_console.exe --headless --path . --script res://too
 ```
 The leash stays at exactly four rope polylines plus the existing batched
 circles. On the October 2026 Windows baseline, solver cost is about 58 / 129 /
-254 microseconds and draw preparation 19 / 22 / 40 microseconds for free /
+254 microseconds and draw preparation (since the
+strap is rounded, December 2026) about 10 microseconds more than 19 / 22 / 40 for free /
 pole / tangle. Compare timings on one machine; investigate solver growth over
 5% free or 15% contacted, any unexplained hash change, any added draw call, or
 draw preparation materially above these figures.

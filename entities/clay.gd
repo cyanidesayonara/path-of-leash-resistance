@@ -57,7 +57,7 @@ static func ellipse_pts(center: Vector2, half: Vector2, fwd: Vector2, steps := E
 # a soft shadow on the ground, like main.contact_shadow but with no
 # transform, so it stays inside the batch
 static func ground_shadow(c: Object, at: Vector2, rx: float, ry: float, lift: float, a := 0.22) -> void:
-	c.draw_colored_polygon(ellipse_pts(at + LIGHT * lift, Vector2(rx, ry), Vector2.RIGHT),
+	c.draw_colored_polygon(ellipse_pts(at + LIGHT * lift, Vector2(rx, ry), Vector2.RIGHT, ELLIPSE_STEPS if maxf(rx, ry) < 24.0 else 40),
 		Color(SHADOW.r, SHADOW.g, SHADOW.b, a))
 
 
