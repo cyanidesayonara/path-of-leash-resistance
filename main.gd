@@ -958,6 +958,9 @@ var frisbee_done := false
 var frisbee_air := 0
 var tug: RopeTug
 var tug_dog: Node2D
+# Grab let go since she took the toy in her mouth: the next press may swap it
+# for the rope (systems/freedom_games.gd)
+var toy_swap := false
 var tug_phase_was := -1         # RopeTug.P last frame, for its sounds
 var pigeon_game: RefCounted = null   # a plaça's pigeons (systems/pigeon_game.gd)
 var wave_game: RefCounted = null     # the dog beach's waves (systems/wave_game.gd)

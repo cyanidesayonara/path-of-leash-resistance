@@ -60,6 +60,10 @@ func _run() -> void:
 	m._enter_freedom()
 	await physics_frame
 	_check(m.phase == "freedom", "off the leash")
+	# the dog with the rope sits this part out: near it, Grab is for the rope
+	var fd: Node2D = m.tug_dog
+	_check(is_instance_valid(fd) and fd.rope, "a dog in the park has the rope")
+	fd.rope = false
 
 	# three fetches for her own human, through the button
 	for n in range(3):
@@ -131,9 +135,10 @@ func _run() -> void:
 	m.dog.held = null
 
 	# the rope: anywhere along it, nose to nose with the dog who holds it too
-	var fd: Node2D = m.tug_dog
-	_check(is_instance_valid(fd) and fd.rope, "a dog in the park has the rope")
+	fd.rope = true
 	fd.set_physics_process(false)
+	# on open grass: beside a tree she is pushed off what she is put on
+	fd.global_position = Vector2(706.0, m.GATE_Y - 300.0)
 	fd.face = Vector2.LEFT
 	for gap: float in [66.0, 50.0, 36.0, 26.0]:
 		m.dog.global_position = fd.global_position - Vector2(gap, 0.0)
@@ -153,6 +158,8 @@ func _run() -> void:
 	m.dog.velocity = Vector2.ZERO
 	m.dog.global_position = fd.global_position - Vector2(60.0, 0.0)
 	m.dog.facing = Vector2.RIGHT
+	await physics_frame
+	await physics_frame
 	CP.used.clear()
 	var tugp: Dictionary = CP.choose(m)
 	_check(String(tugp.get("kind", "")) == "tug" and bool(tugp.reach), "the rope's prompt is up with a ball in her mouth")
@@ -161,6 +168,28 @@ func _run() -> void:
 	await physics_frame
 	Input.action_release("pickup")
 	_check(m.tug != null and not b4.is_carried(), "and Grab puts the ball down and takes the rope")
+	FG._end_tug(m, "")
+	m.dog_carrying = false
+
+	# a ball under her nose beside the rope: one press, however long it is
+	# held, takes the ball and does not trade it for the rope
+	# (your human well away, or the ball is home as soon as she has it)
+	m.human.global_position = fd.global_position + Vector2(0.0, 240.0)
+	b4.state = b4.State.RESTING
+	b4.vel = Vector2.ZERO
+	m.dog.velocity = Vector2.ZERO
+	m.dog.global_position = fd.global_position - Vector2(66.0, 0.0)
+	m.dog.facing = Vector2.RIGHT
+	fd.rope = true
+	b4.global_position = m.dog.mouth_point()
+	var stood: Vector2 = m.dog.global_position
+	_check(FG.rope_gap(m, fd) < FG.GRAB_R * 1.35, "the rope is in reach too")
+	Input.action_press("pickup")
+	for _i in range(20):
+		await physics_frame
+	Input.action_release("pickup")
+	_check(m.dog.global_position.distance_to(stood) < 2.0, "she stands on clear ground")
+	_check(m.tug == null and b4.is_carried(), "Grab takes the ball under her nose, not the rope beside it")
 
 	m.queue_free()
 	await process_frame

@@ -55,6 +55,18 @@ static func toy_held(m: Node2D) -> Node2D:
 	return null
 
 
+# Whether a ball or the frisbee lies nearer her jaws than the rope, for what
+# each takes to reach: Grab is for that one then, as the prompt over it says
+# (hud/context_prompt.gd choose).
+static func toy_nearer(m: Node2D, fd: Node2D) -> bool:
+	var rope := rope_gap(m, fd) / (GRAB_R * 1.35)
+	for b in [m.ball, m.npc_ball]:
+		if is_instance_valid(b) and b.state == b.State.RESTING and jaw_gap(m, b.global_position) / b.PICK_R < minf(rope, 1.0):
+			return true
+	var f = m.frisbee
+	return is_instance_valid(f) and f.state == f.State.LANDED and jaw_gap(m, f.global_position) / f.PICK_R < minf(rope, 1.0)
+
+
 # The agility course stands only in El Barri's dog park, the one place to set
 # a best time; every other off-leash area is tug-of-war and frisbee.
 const AGILITY_WALKS: Array[String] = ["barri"]
@@ -336,6 +348,16 @@ static func _tick_tug(m: Node2D, delta: float) -> void:
 		# so walking past the tug dog never hijacks you into an unwanted tug
 		var grab_tug: bool = m.auto_walk or Input.is_action_pressed("pickup")
 		var toy := toy_held(m)
+		if toy != null:
+			# a press of its own: the one that took the toy is not for the rope,
+			# so Grab has to have been let go since
+			if not grab_tug:
+				m.toy_swap = true
+			grab_tug = grab_tug and bool(m.toy_swap)
+		elif grab_tug and toy_nearer(m, fd):
+			grab_tug = false
+		if toy == null:
+			m.toy_swap = false
 		if fd.rope and (not m.dog_carrying or toy != null) and (m.agility == null or not m.agility.running) \
 				and grab_tug and rope_gap(m, fd) < GRAB_R * 1.35:
 			if toy != null:

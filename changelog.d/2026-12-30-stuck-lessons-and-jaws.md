@@ -20,6 +20,7 @@ From Santtu playing the First Walk, La Rambla and the dog park by hand.
 - Grab reaches from her nose as well as her middle, so a frisbee or ball under
   her nose can be picked up, and a rope is in reach anywhere along it.
 - With a ball or the frisbee in her mouth she can still take the rope: Grab
-  puts the toy down for it. The prompt shows there, and over a neighbor's ball.
+  puts the toy down for it. With a ball and the rope both in reach, Grab is for
+  the nearer. The prompt shows there, and over a neighbor's ball.
 - New test `tests/test_fetch_goes_on.gd`; `test_tutorial_flow.gd` and
   `test_first_walks.gd` cover the rest.
