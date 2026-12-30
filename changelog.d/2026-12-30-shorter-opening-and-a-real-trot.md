@@ -11,9 +11,16 @@
   paws on one side went together and her rump swung, a waddle. Flat out she
   bounds, front paws reaching and hind paws gathering, and she turns through
   a corner rather than snapping to it. Every dog you can walk, looks only.
-- Your human has two arms. Hauled on, the hand nearer the reel leaves the
-  phone for it; it was a third arm. Bagging, hunting for a signal and the
-  cheer had bare sticks over both hands on the phone, and are drawn arms now.
+- Your human has two hands: one on the leash and one on the phone. The leash
+  hand is on the side the leash leaves from, whichever way they turn, and the
+  rope really ends in it. It hung off one fixed spot by their shoulder, so the
+  strap ran under them, both hands stayed on the phone, and a third arm came
+  out when she pulled. Bagging, hunting for a signal and the cheer had bare
+  sticks for arms, and are drawn arms now.
+- Nature calling is a picture in the thought bubble over her head, which
+  trembles and reddens as the time runs out, with grass under it on a good
+  spot. The four "go here" arrows are round the nearest grass or tree now.
+  They were round her own paws, and told nobody what she needed.
 - The ledge lesson has your human wait mid-path. Left where the tetherball
   flung them, the far end of the ledge could be past the leash.
 - Other dog walkers start out of view. Near both ends of a walk a pair could

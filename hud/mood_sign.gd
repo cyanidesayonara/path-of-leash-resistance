@@ -12,6 +12,10 @@ const PAPER := Color(1.0, 0.98, 0.92)
 const Z := 14                   # over the characters (z 10)
 const AT := Vector2(25.0, -36.0) # the bubble's middle, from hers
 const R := 15.0
+const POOP := Color(0.62, 0.40, 0.22)
+const GRASS := Color(0.30, 0.62, 0.26)
+const HURRY_RED := Color(1.0, 0.45, 0.38)
+const TREMBLE := 2.2           # px the bubble shakes when it is now or never
 
 
 # the bubble, `u` 0..1 how strong the mood still is: it shrinks as it passes
@@ -20,12 +24,47 @@ static func bubble(b: ShapeBatch, mood: int, u: float, t: float) -> void:
 	if s <= 0.01:
 		return
 	var c := AT + Vector2(0.0, sin(t * 2.2) * 1.2)
+	_cloud(b, c, s, PAPER)
+	icon(b, mood, c, s)
+
+
+# Nature calls (systems/nature_call.gd): the same bubble, `need` 0..1 how
+# badly. It trembles harder and flushes red as the time runs out; on `good`
+# ground there is grass under the picture and it swells: right here.
+static func nature(b: ShapeBatch, need: float, good: bool, t: float) -> void:
+	var c := AT + Vector2(sin(t * 47.0) * TREMBLE * need, sin(t * 2.2) * 1.2 + sin(t * 39.0) * TREMBLE * 0.6 * need)
+	var s := 1.12 + 0.07 * sin(t * lerpf(4.0, 12.0, need))
+	if good:
+		s += 0.12
+	var flush := 0.0
+	if need > 0.5:
+		flush = (need - 0.5) * 1.3 * (0.55 + 0.45 * sin(t * 12.0))
+	_cloud(b, c, s, PAPER.lerp(HURRY_RED, clampf(flush, 0.0, 1.0)))
+	if good:
+		for k in range(5):
+			var x := -9.0 + 4.5 * float(k)
+			for lean: float in [-2.4, 0.0, 2.4]:
+				b.capsule(c + Vector2(x, 10.5) * s, c + Vector2(x + lean, 5.0 - (1.5 if lean == 0.0 else 0.0)) * s, 0.9 * s, GRASS)
+	poop(b, c + Vector2(0.0, 0.5 if good else 1.5) * s, s)
+
+
+# the thing itself, a swirl in three coils, about 18 px across at 1
+static func poop(b: ShapeBatch, c: Vector2, s: float) -> void:
+	for grow: float in [1.3, 0.0]:
+		b.capsule(c + Vector2(-4.6, 5.0) * s, c + Vector2(4.6, 5.0) * s, 3.6 * s + grow, INK if grow > 0.0 else POOP.darkened(0.18))
+		b.capsule(c + Vector2(-2.8, 0.2) * s, c + Vector2(2.8, 0.2) * s, 3.1 * s + grow, INK if grow > 0.0 else POOP)
+		b.capsule(c + Vector2(-0.6, -4.2) * s, c + Vector2(1.6, -7.2) * s, 1.9 * s + grow, INK if grow > 0.0 else POOP.lightened(0.12))
+	# coils over their own outlines, so each reads against the next
+	b.capsule(c + Vector2(-4.0, 3.9) * s, c + Vector2(1.0, 3.9) * s, 0.8 * s, POOP.lightened(0.22))
+	b.capsule(c + Vector2(-2.6, -0.9) * s, c + Vector2(0.6, -0.9) * s, 0.7 * s, POOP.lightened(0.32))
+
+
+static func _cloud(b: ShapeBatch, c: Vector2, s: float, paper: Color) -> void:
 	var puffs := [[Vector2.ZERO, R], [Vector2(-10.0, 3.0), 9.0], [Vector2(10.0, 3.0), 9.0], [Vector2(-6.0, -8.0), 9.0], [Vector2(7.0, -7.0), 9.5]]
 	var dots := [[Vector2(-15.0, 18.0), 4.0], [Vector2(-20.0, 25.0), 2.4]]
 	for grow: float in [1.8, 0.0]:
 		for p: Array in puffs + dots:
-			b.circle(c + (p[0] as Vector2) * s, float(p[1]) * s + grow, INK if grow > 0.0 else PAPER)
-	icon(b, mood, c, s)
+			b.circle(c + (p[0] as Vector2) * s, float(p[1]) * s + grow, INK if grow > 0.0 else paper)
 
 
 # the picture, about 20 px across at a scale of 1

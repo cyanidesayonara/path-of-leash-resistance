@@ -9,6 +9,7 @@ const Surfaces := preload("res://world/surfaces.gd")
 const GroundSigns := preload("res://systems/ground_signs.gd")
 const MoodSign := preload("res://hud/mood_sign.gd")
 const MoodWiring := preload("res://systems/mood_wiring.gd")
+const NatureCall := preload("res://systems/nature_call.gd")
 
 # what she is recoloured to as stone: shadow to light, by her own colours' value
 const STONE_LO := Color(0.66, 0.64, 0.60)
@@ -77,7 +78,7 @@ var hole_cd := 0.0
 var squat_t := 0.0
 var squat_ui := 0.0
 # while nature calls: 0 not calling, 1 calling on a poor spot, 2 on a good
-# spot (main.poop_spot_good), shown as a soft ring at her paws
+# spot (main.poop_spot_good): the bubble over her head then has grass in it
 var poop_cue := 0
 var bark_cd := 0.0
 var bark_anim := 0.0
@@ -589,7 +590,7 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 	# what is on her mind, over her head, and where it is, on the ground: the
 	# player's dog only, drawn only while there is something and once to clear
-	var on: bool = mood_sign_shown() or (main != null and main.get("dog") == self and MoodWiring.bring_to(main).x < INF)
+	var on: bool = mood_sign_shown() or nature_need() >= 0.0 or (main != null and main.get("dog") == self and MoodWiring.bring_to(main).x < INF)
 	if on and _ground == null:
 		_ground = GroundSigns.attach(self, _draw_ground)
 		_thought = GroundSigns.attach(self, _draw_thought)
@@ -613,14 +614,24 @@ func mood_sign_shown() -> bool:
 		and main.started and not main.tutorial_mode and int(main.mood.active) != 0
 
 
+# how badly she needs to go, or -1 (systems/nature_call.gd)
+func nature_need() -> float:
+	return NatureCall.need(main) if main != null and main.get("dog") == self and main.get("poop_state") != null else -1.0
+
+
 func _draw_ground(gb: ShapeBatch) -> void:
+	if nature_need() >= 0.0:
+		NatureCall.draw_spot(main, gb)
 	if mood_sign_shown():
 		MoodWiring.draw_wants(main, gb)
 	MoodWiring.draw_bring(main, gb)
 
 
 func _draw_thought(gb: ShapeBatch) -> void:
-	if mood_sign_shown():
+	# nothing else is on her mind until she has been: a mood's bubble waits
+	if nature_need() >= 0.0:
+		MoodSign.nature(gb, nature_need(), poop_cue == 2, AnimClock.msec() / 1000.0)
+	elif mood_sign_shown():
 		MoodSign.bubble(gb, int(main.mood.active), float(main.mood.intensity), AnimClock.msec() / 1000.0)
 
 
@@ -1376,9 +1387,6 @@ func _draw_shapes() -> void:
 	if bark_anim > 0.0:
 		var r := (0.35 - bark_anim) / 0.35
 		_b.draw_arc(head + hf * 8.0, 10.0 + r * 34.0, 0, TAU, 24, Color(1, 1, 1, 0.7 * (1.0 - r)), 2.0)
-	if poop_cue == 2:
-		# a good spot: here, as everywhere (systems/ground_signs.gd)
-		GroundSigns.here(_b, Vector2(0, 4), 25.0, t)
 	if squat_ui > 0.0 or squat_t > 0.0:
 		for i in range(3):
 			_b.draw_circle(Vector2(-8 + i * 8, -26), 2.0, Color(1, 1, 1, 0.7))

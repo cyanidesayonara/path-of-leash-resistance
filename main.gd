@@ -1252,6 +1252,10 @@ var active_quests: Array[Dictionary] = []
 var poop_state := 0  # 0 not yet, 1 urge, 2 done, 3 forced telegraph, 4 forced squat
 var urge_y := -2000.0
 var urge_timer := 0.0
+# the good spot the arrows are round, and when to look for one again
+# (systems/nature_call.gd)
+var nature_spot := Vector2.INF
+var nature_look_at := 0.0
 # THE CALL OF NATURE. It comes at urge_y down the walk (a random point, set
 # by level_build), and what she does brings it on sooner: a dropped snack
 # moves it POOP_SNACK_PULL back up the walk, zoomies POOP_ZOOM_PULL a second.
@@ -6975,6 +6979,7 @@ func _physics_process(delta: float) -> void:
 	dog.tick(delta)
 	Hop.after_move(self)
 	human.tick(delta)
+	human.hold_leash(leash, delta)
 	_part_bodies()
 	_push_bosc_current(delta)
 	if stream_find != null:
@@ -11826,8 +11831,7 @@ func _bodily(delta: float) -> void:
 		4:
 			if dog.squat_t <= 0.0:
 				_finish_business(false)
-	# the dog shows a good spot under her paws while nature calls, and only
-	# then: read after the state has moved on, so finishing clears it
+	# whether she stands on a good spot while nature calls, and only then: read after the state has moved on, so finishing clears it
 	if poop_state != 1 or under_pressure():
 		dog.poop_cue = 0
 	else:

@@ -143,7 +143,10 @@ explain every changed snapshot line; this does not relax the refactor rule.
   `test_wrap.gd`, `test_leash_setup.gd`, `test_leash_render_path.gd`,
   `test_leash_draw_buffers.gd`, `test_leash_weighted_tangent.gd`,
   `test_leash_taut_transition.gd`, `test_leash_taut_settling.gd` and
-  `test_leash_tension_wiring.gd`. `test_wrap.gd` runs in CI; every rope
+  `test_leash_tension_wiring.gd`. Your human's end is the hand on the side the
+  leash leaves from (`human.hold_leash` sets `leash.hand_offset` each frame,
+  `test_leash_hand.gd`); the other hand has the phone, so any new pose has two
+  arms and no more. `test_wrap.gd` runs in CI; every rope
   physics change must keep it green and should extend it.
 - **Tug of war** (`main.gd/_apply_leash`): `taut_amount()` eases continuously
   from zero to one over stretch ratio 1.00-1.05. `tension_force()` applies
@@ -321,7 +324,9 @@ explain every changed snapshot line; this does not relax the refactor rule.
   mood is a picture of what she wants in a bubble over her head and in the
   vitals (`hud/mood_sign.gd`: a squirrel, your human, a tree, a bolt), and
   `MoodWiring.draw_wants` puts the arrows on it (a critter, your human's feet,
-  the nearest shade, `MoodWiring.shade_spots`). Signs lie at `GroundSigns.Z`,
+  the nearest shade, `MoodWiring.shade_spots`). Nature calling is the same: a
+  picture in the bubble (`MoodSign.nature`) and arrows on the nearest good spot
+  (`systems/nature_call.gd`). Signs lie at `GroundSigns.Z`,
   under the leash. A new telegraph uses these, not a new shape or colour.
   Test: `tests/test_ground_signs.gd`.
 - **Riders** (`entities/rider_art.gd`): every style on wheels in two kept
