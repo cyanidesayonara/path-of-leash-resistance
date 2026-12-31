@@ -427,6 +427,18 @@ changed since the icon was last generated, so the icon is as it was.
 
 As submitted, newest first. The current one is in "Current listing".
 
+### What's new in 1.91 (tagged 2026-12-31, live the same day)
+
+```
+- Aim the whirl. While your human swings round a post, arrows show where they would fly. Tap dig in to let go that way.
+- Wind them up two full laps for a SUPER WHIRL: they fly off spinning, bowl over loose things and hit a statue boss half as hard again.
+- The whirl is now the third thing the first walk teaches, and two chalk ghosts show you how.
+- Your human waits for your first step instead of walking off, and on a phone each button turns up with its own lesson.
+- Every film is redrawn: dogs walk on their feet, statues stand on their plinths, shadows fall on the ground and the places behind them are worth looking at.
+- Balls, tins and the letters of a walk's name have weight: they roll a little way and stop.
+- A leash wound round a lamppost in the first walk's yard no longer holds you there for good.
+```
+
 ### What's new in 1.90 (tagged 2026-12-31, live the same day)
 
 ```
