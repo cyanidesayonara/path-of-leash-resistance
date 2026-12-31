@@ -592,6 +592,9 @@ func _run() -> void:
 	root.add_child(m)
 	if not m.is_node_ready():
 		await m.ready
+	# the posed pairs below wander from case to case, on past the front door,
+	# where a real leash may not lie (tests/test_leash_walls.gd has that)
+	m.leash.wall_floor = INF
 	_arming_is_wired_to_the_probe(m)
 	_the_budget_is_her_coil_too(m)
 	_only_her_pull_arms_a_whirl(m)
