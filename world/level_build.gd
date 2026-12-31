@@ -2582,7 +2582,7 @@ static func build_level_data(m: Node2D) -> void:
 		m.patches.clear()
 		m.poles.clear()
 		m.poles.append(TUT.vault_post())
-		m.poles.append(Vector2(640.0, TUT.at("fling")))
+		m.poles.append(TUT.fling_post())
 		# the practice yard's two lampposts
 		m.poles.append_array(TUT.yard_poles(m))
 		m.deco_pole_count = m.poles.size()

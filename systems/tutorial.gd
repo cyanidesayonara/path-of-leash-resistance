@@ -8,12 +8,13 @@ extends RefCounted
 # traps a player who cannot do the thing is worse than no tutorial at all.
 #
 # Three parts.
-#   THE BASICS (up to "poop"): what every walk needs, and no more: a new
+#   THE BASICS (up to "poop"): what every walk needs, and the best thing on
+#     the leash, whirling your human round a post, before anything dull: a new
 #     player is on a real walk inside a few minutes, or gone. THAT'S THE BASICS
 #     then offers the first real walk straight away, or the tricks. Whoever
 #     goes gets the next three lessons as tips there (Tips.first_walk).
-#   THE TRICKS (up to "dare"): sniffing, the zoomies, hopping, the leash as a pivot, your human as a
-#     tetherball, ledges, the brink, combos and dares.
+#   THE TRICKS (up to "dare"): sniffing, the zoomies, hopping, the leash as a pivot, ledges,
+#     combos and dares.
 #   FREE PRACTICE ("practice", "park"): a yard holding a little of
 #     everything, then the dog park off the leash. Nothing is asked of you
 #     there and nothing ends by itself; the prompt bar's finish button, any
@@ -38,6 +39,9 @@ extends RefCounted
 # close to the post and windable.
 # "free" marks the practice steps, which are not lessons and have no check:
 # their skip is "finish".
+# "demo" has two chalk ghosts of the pair show the move at the station until she
+# has the leash on the post herself (world/whirl_ghost.gd). "again" is what the
+# card says once it has been done the first time.
 # "reps" asks for the move that many times before the lesson lands (the card
 # counts them), so a trick is practiced, not stumbled into once. A lesson only
 # counts what is done while its card is up (count_of, against main.tut_base).
@@ -53,44 +57,45 @@ const STEPS: Array[Dictionary] = [
 		"body": "The leash is real rope: a steady pull steers your human. Walk them through the chalk ring.",
 	},
 	{
-		"id": "hold", "at": -900.0, "hold": true, "mind": true, "back": 0.0,
+		"id": "fling", "refill": true, "reps": 2, "at": -800.0, "hold": true, "ghost": "wind", "demo": true, "loose": true, "back": 90.0,
+		"title": "Tetherball.",
+		"body": "Your human is waiting by the post. Run around it twice to wind them up, then pull away.",
+		"again": "Again, and aim: as they whirl, tap {plant} to let go where the arrows point.",
+	},
+	{
+		"id": "hold", "at": -1150.0, "hold": true, "mind": true, "back": 0.0,
 		"title": "Hold them back.",
 		"body": "Your human bolts where the arrows point. Hold {plant} first. Pull hard and they lose patience.",
 	},
 	{
-		"id": "pee", "at": -1300.0, "hold": true, "bench": true, "meter": "tank", "ghost": "hydrant",
+		"id": "pee", "at": -1550.0, "hold": true, "bench": true, "meter": "tank", "ghost": "hydrant",
 		"title": "Leave your mark.",
 		"body": "Hold {pee} at the bollard. The yellow bar is your pee.",
 	},
 	{
-		"id": "poop", "at": -1700.0, "hold": true, "bench": true, "ghost": "grass",
+		"id": "poop", "at": -1950.0, "hold": true, "bench": true, "ghost": "grass",
 		"title": "Nature calls.",
 		"body": "Grass or earth is a good spot. Stand on it, hold {poop}, then let your human bag it.",
 	},
 	{
-		"id": "sniff", "at": -2150.0, "hold": true, "bench": true, "ghost": "hydrant",
+		"id": "sniff", "at": -2400.0, "hold": true, "bench": true, "ghost": "hydrant",
 		"title": "A good sniff.",
 		"body": "Stand still by the bollard for a long read. The slower you go, the farther you smell.",
 	},
 	{
-		"id": "turbo", "refill": true, "at": -2550.0, "hold": false, "meter": "zoomies",
+		"id": "turbo", "refill": true, "at": -2800.0, "hold": false, "meter": "zoomies",
 		"title": "The zoomies.",
 		"body": "Hold {turbo} to run flat out. It burns the green bar.",
 	},
 	{
-		"id": "hop", "at": -2750.0, "hold": false,
+		"id": "hop", "at": -3000.0, "hold": false,
 		"title": "Take a hop.",
 		"body": "Tap {hop} to jump over low curbs, puddles and bollards.",
 	},
 	{
-		"id": "vault", "refill": true, "at": -3200.0, "hold": true, "bench": true, "ghost": "swing",
+		"id": "vault", "refill": true, "at": -3450.0, "hold": true, "bench": true, "ghost": "swing",
 		"title": "Swing around a post.",
 		"body": "Hold {turbo} and run around the far side of the lamppost, along the arrows.",
-	},
-	{
-		"id": "fling", "refill": true, "reps": 2, "at": -3550.0, "hold": true, "ghost": "wind", "loose": true, "back": 90.0,
-		"title": "Tetherball.",
-		"body": "Your human is waiting by the post. Run around it twice to wind them up, then pull away.",
 	},
 	{
 		"id": "grind", "refill": true, "reps": 2, "at": -3900.0, "hold": true, "mid": true, "ghost": "ledge",
@@ -329,11 +334,21 @@ static func asks(m: Node2D) -> Array:
 	var st := step(int(m.tut_step))
 	var out: Array = ["bark"] if String(st.id) == "dare" else []
 	for a: String in ["plant", "pee", "turbo", "hop"]:
-		if String(st.body).contains("{%s}" % a):
+		if body_of(m, st).contains("{%s}" % a):
 			out.append(a)
 	if String(st.body).contains("{poop}"):
 		out.append("pee")
 	return out
+
+
+# What the card says now: a trick done once may ask for a little more.
+static func body_of(m: Node2D, st: Dictionary) -> String:
+	return String(st.get("again", st.body)) if done_count(m) > 0 else String(st.body)
+
+
+# The lamppost of the tetherball lesson.
+static func fling_post() -> Vector2:
+	return Vector2(640.0, at("fling"))
 
 
 # How many times the lesson up has been done since its card came up.
@@ -407,6 +422,8 @@ static func button_met(m: Node2D, action: String) -> bool:
 		return true
 	for i in range(int(m.tut_step) + 1):
 		var body := String(STEPS[i].body)
+		if i < int(m.tut_step) or int(m.tut_rep) > 0:
+			body += String(STEPS[i].get("again", ""))
 		if body.contains("{%s}" % action) or (action == "pee" and body.contains("{poop}")):
 			return true
 	return false
@@ -469,6 +486,7 @@ static func tick(m: Node2D, delta: float) -> void:
 		_tick_caught(m, delta)
 	if id == "grind":
 		_tick_ledge(m)
+	_tick_demo(m, delta, bool(st.get("demo", false)) and int(m.tut_rep) == 0)
 	_tick_left_on(m, delta, float(st.get("at", 0.0)))
 	# a counted move landed short of its reps: say so, and go again
 	var n := done_count(m)
@@ -495,6 +513,23 @@ static func tick(m: Node2D, delta: float) -> void:
 		return
 	if step_done(m, id):
 		advance(m, true)
+
+
+# The ghosts who show a trick, there while it is new and gone with its lesson.
+static func _tick_demo(m: Node2D, delta: float, on: bool) -> void:
+	if not is_instance_valid(m.tut_ghost):
+		if not on:
+			return
+		m.tut_ghost = Walks.part("res://world/whirl_ghost.gd").new()
+		m.add_child(m.tut_ghost)
+		m.tut_ghost.setup(m, fling_post())
+	var post := fling_post()
+	var busy: bool = not on or m.human.is_whirling() or (int(m.leash.pole_contacts) > 0
+			and m.leash.contact_pole.distance_to(post) < 4.0)
+	m.tut_ghost.play(delta, busy)
+	if not on and m.tut_ghost.lit <= 0.0:
+		m.tut_ghost.queue_free()
+		m.tut_ghost = null
 
 
 # Done practicing: once she heads for the gate on a tight leash, your human
@@ -683,7 +718,7 @@ static func update_card(m: Node2D) -> void:
 	# never written into the sentence
 	m.tut_skippable = true
 	m.tut_skip_label = skip_label(int(m.tut_step))
-	m.tut_hint.text = Prompts.fill(I18n.of_english(String(st.body)))
+	m.tut_hint.text = Prompts.fill(I18n.of_english(body_of(m, st)))
 	# a green flash of acknowledgement as each lesson lands
 	var _ml := Engine.get_main_loop()
 	var _gm: Node = _ml.root.get_node_or_null("Game") if _ml != null and _ml is SceneTree else null

@@ -282,7 +282,7 @@ static func _ghost(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 			# in from the south-west, round the far side, out to the east
 			_dotted_arc(b, vp, 84.0, 84.0, PI * 0.75, PI * 2.1, hint)
 		"wind":
-			var fp: Vector2 = Vector2(640.0, TUT.at("fling"))
+			var fp: Vector2 = TUT.fling_post()
 			_dotted_arc(b, fp, 54.0, 96.0, PI * 0.5, PI * 0.5 + TAU * 2.0, Color(hint.r, hint.g, hint.b, hint.a * 0.8))
 		"ledge":
 			var at := TUT.at("grind")

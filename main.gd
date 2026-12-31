@@ -646,6 +646,7 @@ var tut_on_ledge := false
 var tut_ledge_rides := 0
 # how many the card has counted so far (systems/tutorial.gd says "once more")
 var tut_rep := 0
+var tut_ghost: Node2D = null
 # the hold lesson: the next "Ooh!" it stages, in this many seconds
 var tut_ooh_t := 0.0
 # the swing lesson: how long the leash has been caught round its post

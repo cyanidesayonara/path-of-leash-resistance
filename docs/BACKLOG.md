@@ -481,12 +481,11 @@ standard as the rest of the game.
       whirls, riders, chasers.
    5. *The first loading screen* on a slow phone.
    Then notes, a tag when Santtu says so, and the new submission.
-   *Not decided* (Santtu asked on 2026-12-31 what PoLR 2 has worth borrowing):
-   - The whirl among the first lessons, shown by the ghosts before it is asked
-     for (its `docs/specs/first-walk.md`). Here it is the ninth, after the
-     card that offers the first real walk, so most new players never see it.
-   - The aimed whirl: tap to let go, and a charged spin (its
-     `docs/specs/whirl.md`).
+   *Borrowed from PoLR 2* (Santtu, 2026-12-31: "yes, do both"), to be judged by
+   playing: the whirl is the third lesson, shown first by two ghosts, and the
+   whirl can be aimed (tap to let go, two laps for a super whirl). Its soft
+   magnetism toward a boss was left out. If the slower orbit or the aim feels
+   wrong, the aim is its own commit and comes out on its own.
 1. **v1.90 (2026-12-31):** Tagged on `37b80564`; the full run passed first
    time. On itch (both channels), GitHub Releases and the website (`/play`).
    The Store draft is staged (package, notes and pictures in three languages)
