@@ -126,8 +126,7 @@ static func _park(c: CanvasItem, t: float) -> void:
 	IntroKit.vgrad(c, Rect2(-1600, -900.0, 4600, 1500.0), Color(0.32, 0.66, 0.92), Color(0.94, 0.93, 0.80))
 	for i in range(7):
 		var cx := -1400.0 + float(i) * 620.0 + t * 8.0
-		for q in range(4):
-			c.draw_circle(Vector2(cx + float(q) * 52.0, -180.0 + float((i * 7 + q * 3) % 5) * 16.0), 46.0 - float(q % 2) * 12.0, Color(1.0, 1.0, 1.0, 0.75))
+		IntroScenery.cloud(c, Vector2(cx, -140.0 + float((i * 7) % 5) * 24.0), 120.0 + float(i % 3) * 30.0, i)
 	# the coaster: its hills on white lattice, the loop, the train round it
 	var pts := _track()
 	for i in range(0, pts.size(), 3):
@@ -158,10 +157,7 @@ static func _park(c: CanvasItem, t: float) -> void:
 		c.draw_circle(cab, 20.0, [TRACK, TURQ, SAFFRON][i % 3])
 	c.draw_circle(wc, 20.0, SAFFRON)
 	# hedges, bunting strung across, the paving
-	for i in range(26):
-		var hx := -1560.0 + float(i) * 170.0
-		c.draw_circle(Vector2(hx, 520.0), 74.0 + float(i % 3) * 14.0, Color(0.24, 0.52, 0.28))
-		c.draw_circle(Vector2(hx - 18.0, 500.0), 44.0, Color(0.36, 0.64, 0.34))
+	IntroScenery.hedge(c, -1600.0, 2900.0, 590.0, 150.0, Color(0.30, 0.58, 0.31))
 	for span in range(5):
 		var x0 := -1300.0 + float(span) * 640.0
 		var prev := Vector2(x0, 130.0)

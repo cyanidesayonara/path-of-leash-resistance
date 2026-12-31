@@ -328,7 +328,6 @@ static func side(c: CanvasItem, at: Vector2, k: float, t: float, awake: float, w
 	var up := func(v: Vector2) -> Vector2:
 		return at + Vector2(v.x * lerpf(1.0, swell, clampf(-v.y / 120.0, 0.0, 1.0)), v.y * swell - rise * clampf(-v.y / 160.0, 0.0, 1.0)) * k
 	var p := func(v: Vector2) -> Vector2: return at + v * k
-	b.polygon(_oval(at + Vector2(0, 4) * k, Vector2(196, 14) * k, Vector2.RIGHT), Color(0, 0, 0, 0.38))
 	var stride := sin(t * 7.0) * 15.0 if walking else 0.0
 	# the tail, up behind him and over
 	var tail := PackedVector2Array()
@@ -455,7 +454,6 @@ static func _face_side(b: ShapeBatch, h: Vector2, k: float, t: float, awake: flo
 static func lying(c: CanvasItem, at: Vector2, k: float, t: float) -> void:
 	var b := ShapeBatch.new(c)
 	var p := func(v: Vector2) -> Vector2: return at + v * k
-	b.polygon(_oval(p.call(Vector2(0, 2)), Vector2(176, 12) * k, Vector2.RIGHT), Color(0, 0, 0, 0.35))
 	var tail := PackedVector2Array()
 	for i in range(9):
 		var u := float(i) / 8.0

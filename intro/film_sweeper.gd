@@ -64,6 +64,10 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 		_title(c, t_real)
 		return
 	_street(c, t_real)
+	# its headlight down the wall behind them, not across them: a wash over
+	# her turned a black dog grey
+	var lamp := Vector2(sweeper_x(t_real) - 16.0 * SW_K, ROAD + 30.0 - 112.0 * SW_K)
+	IntroScenery.beam(c, lamp, Vector2(900.0, 60.0), 330.0, Color(1.0, 0.94, 0.66, 0.55))
 	FilmKit.pair(c, t_real, FEET)
 	# the road and the machine, in front of the pavement
 	_road(c)
@@ -109,10 +113,7 @@ static func _sweeper(c: CanvasItem, x: float, t: float) -> void:
 		return
 	var g := ROAD + 30.0
 	c.draw_colored_polygon(MillieSide.ellipse(Vector2(x - 200.0, g + 4.0), Vector2(250, 16)), Color(0.05, 0.05, 0.07, 0.35))
-	# the headlight's cone, along the road ahead of it
 	var hl := Vector2(x - 16.0, g - 112.0)
-	c.draw_colored_polygon(PackedVector2Array([hl, hl + Vector2(560, -70), hl + Vector2(560, 110)]),
-		Color(1.0, 0.95, 0.70, 0.16))
 	# the hopper and its tank
 	IntroKit.box(c, Rect2(x - 430.0, g - 300.0, 280.0, 236.0), 14.0, ORANGE)
 	c.draw_rect(Rect2(x - 418.0, g - 288.0, 256.0, 26.0), ORANGE_LIT)
@@ -138,11 +139,11 @@ static func _sweeper(c: CanvasItem, x: float, t: float) -> void:
 		var lit := true if not flashes_on else (on if k == 0 else not on)
 		var sp := Vector2(x - 112.0 + float(k) * 60.0, g - 298.0)
 		if lit:
-			c.draw_circle(sp, 46.0, Color(1.0, 0.70, 0.18, 0.30))
+			IntroScenery.glow(c, sp, 78.0, Color(1.0, 0.70, 0.18, 0.75))
 		c.draw_rect(Rect2(sp.x - 14.0, sp.y - 10.0, 28.0, 20.0), Color(1.0, 0.80, 0.20) if lit else Color(0.42, 0.30, 0.08))
 	# the headlamp, glaring down the pavement under a scowling brow: to a
 	# dog, the machine has a face
-	c.draw_circle(hl, 30.0, Color(1.0, 0.95, 0.70, 0.35))
+	IntroScenery.glow(c, hl, 62.0, Color(1.0, 0.95, 0.70, 0.7))
 	c.draw_circle(hl, 21.0, INK)
 	c.draw_circle(hl, 17.0, Color(1.0, 0.98, 0.86))
 	c.draw_circle(hl + Vector2(6.0, 2.0), 7.0, INK)
@@ -166,7 +167,8 @@ static func _sweeper(c: CanvasItem, x: float, t: float) -> void:
 	c.draw_rect(Rect2(x - 196.0, g - 340.0, 16.0, 44.0), STEEL)
 	for p in range(5):
 		var f := fposmod(t * 1.3 + float(p) * 0.2, 1.0)
-		c.draw_circle(Vector2(x - 188.0 - f * 60.0, g - 350.0 - f * 120.0), 12.0 + f * 26.0, Color(0.20, 0.19, 0.20, 0.55 * (1.0 - f)))
+		IntroScenery.billow(c, Vector2(x - 188.0 - f * 60.0, g - 350.0 - f * 120.0), 12.0 + f * 26.0, Color(0.34, 0.32, 0.33),
+			Color(0.20, 0.18, 0.20), 0.7 * (1.0 - f), float(p) + f)
 	# wheels, turning
 	for wx: float in [x - 360.0, x - 210.0, x - 90.0]:
 		c.draw_circle(Vector2(wx, g - 36.0), 40.0, INK)
@@ -246,10 +248,12 @@ static func _driver(c: CanvasItem, hc: Vector2, t: float) -> void:
 static func _title(c: CanvasItem, t: float) -> void:
 	# one smooth gradient: flat bands showed their steps
 	IntroKit.vgrad(c, Rect2(-200, 0.0, 1680, 720.0 + 104.0), Color(0.99, 0.80, 0.56), Color(0.86, 0.50, 0.26))
+	FilmKit.rays(c, t, Vector2(360, 440))
 	var d := t - TITLE_AT
 	# its cab and brush, huge, nosing in from the bottom left
 	var bob := sin(t * 18.0) * 3.0
 	c.draw_set_transform(Vector2(-130.0 + d * 90.0, -980.0 + bob), 0.0, Vector2(2.1, 2.1))
+	IntroScenery.beam(c, Vector2(284.0, ROAD + 30.0 - 112.0), Vector2(560.0, 30.0), 230.0, Color(1.0, 0.98, 0.80, 0.6))
 	_sweeper(c, 300.0, t)
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	FilmKit.slam(c, t, "RUN!", Vector2(880, 210))

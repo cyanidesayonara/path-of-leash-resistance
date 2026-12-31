@@ -19,6 +19,9 @@ const BG := Color(0.05, 0.05, 0.10)
 const FEET := 640.0
 const PLINTH_X := -150.0
 const PLINTH_TOP := FEET - 140.0
+const PLINTH_W := 400.0
+const STAND := PLINTH_TOP + FilmKit.TOP_DEEP * 0.5
+const STANCE := 178.0            # how far his feet reach either side of him, at k 1
 const EYES_AT := 2.0             # his eyes open
 const CRACK_AT := 2.3            # the plinth splits as he stretches
 const DROP_AT := 2.7             # he lands on the paving
@@ -67,12 +70,17 @@ static func camera(t: float) -> Array:
 # rambla until he looms over the stand-off
 static func cat_at(t: float) -> Vector2:
 	if t < CRACK_AT + 0.15:
-		return Vector2(PLINTH_X, PLINTH_TOP)
+		return Vector2(PLINTH_X, STAND)
 	if t < DROP_AT:
 		var f := Anim.span(t, CRACK_AT + 0.15, DROP_AT)
-		return Vector2(lerpf(PLINTH_X, PLINTH_X + 120.0, f), lerpf(PLINTH_TOP, FEET, f * f) - sin(f * PI) * 90.0)
+		return Vector2(lerpf(PLINTH_X, PLINTH_X + 120.0, f), lerpf(STAND, FEET, f * f) - sin(f * PI) * 90.0)
 	return Vector2(Anim.k(t, [[DROP_AT, PLINTH_X + 120.0], [3.9, 60.0, "out"], [BOLT_AT, 40.0],
 		[TITLE_AT, 30.0]]), FEET)
+
+
+# what there is to stand on
+static func floors() -> Array:
+	return [FilmKit.plinth_floor(PLINTH_X, PLINTH_TOP, PLINTH_W), FilmKit.ground_floor(FEET)]
 
 
 static func draw(c: CanvasItem, t_real: float) -> void:
@@ -86,6 +94,7 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 	var walking := t >= DROP_AT + 0.1
 	var swat := Anim.span(t, BOLT_AT + 0.3, BOLT_AT + 0.6)
 	var hiss := Anim.span(t, DROP_AT + 0.15, DROP_AT + 0.5)
+	FilmKit.shadow(c, cat_at(t), 200.0 * CAT_K, floors(), 0.6)
 	cat(c, cat_at(t), CAT_K, t_real, awake, walking and t < 3.9, Anim.span(t, CRACK_AT - 0.1, CRACK_AT + 0.15), swat, hiss)
 	if t >= DROP_AT and t < DROP_AT + 0.6:
 		var f := Anim.span(t, DROP_AT, DROP_AT + 0.6)
@@ -116,11 +125,8 @@ static func _rambla(c: CanvasItem, t: float) -> void:
 			c.draw_rect(Rect2(ox + 50.0, FEET - 110.0, 6.0, 60.0), col)
 	# the palms
 	for px: float in [-700.0, 520.0, 1500.0, 2400.0]:
-		c.draw_line(Vector2(px, FEET - 40.0), Vector2(px + 30.0, 40.0), PALM_TRUNK, 26.0)
-		for f in range(7):
-			var a := -PI * 0.5 + (float(f) / 6.0 - 0.5) * 3.0 + sin(t * 1.3 + float(f)) * 0.04
-			var tip := Vector2(px + 30.0, 40.0) + Vector2.from_angle(a) * 220.0 + Vector2(0, 60)
-			c.draw_line(Vector2(px + 30.0, 40.0), tip, PALM_LEAF, 14.0)
+		IntroScenery.palm(c, Vector2(px, FEET - 24.0), FEET - 60.0, 250.0, PALM_LEAF.lerp(Color(0.12, 0.14, 0.30), 0.35),
+			PALM_TRUNK.lerp(Color(0.12, 0.14, 0.30), 0.35), t * 1.3 + px, int(px / 100.0))
 	# the paving
 	# the paving at night, the shops' light pooled on it near the fronts
 	var pave := PANOT.darkened(0.38).lerp(Color(0.16, 0.18, 0.30), 0.25)
@@ -133,11 +139,11 @@ static func _rambla(c: CanvasItem, t: float) -> void:
 
 # the plinth, splitting as he stretches
 static func _plinth(c: CanvasItem, t: float) -> void:
-	var r := Rect2(PLINTH_X - 200.0, PLINTH_TOP, 400.0, FEET - PLINTH_TOP + 10.0)
+	var r := Rect2(PLINTH_X - PLINTH_W * 0.5, PLINTH_TOP, PLINTH_W, FEET - PLINTH_TOP + 10.0)
 	c.draw_rect(r.grow(4.0), INK)
 	# night stone: lit from the street on its top edge, its face in shade
 	IntroKit.vgrad(c, r, STONE.darkened(0.3), STONE.darkened(0.5).lerp(Color(0.16, 0.18, 0.30), 0.3))
-	c.draw_rect(Rect2(r.position, Vector2(r.size.x, 16.0)), STONE.darkened(0.12))
+	c.draw_rect(Rect2(r.position, Vector2(r.size.x, FilmKit.TOP_DEEP)), STONE.darkened(0.12))
 	if t >= CRACK_AT:
 		c.draw_polyline(PackedVector2Array([Vector2(PLINTH_X - 20.0, PLINTH_TOP), Vector2(PLINTH_X + 10.0, PLINTH_TOP + 40.0),
 			Vector2(PLINTH_X - 16.0, PLINTH_TOP + 80.0), Vector2(PLINTH_X + 24.0, FEET)]), STONE_DARK.darkened(0.3), 5.0)
@@ -165,6 +171,7 @@ static func cat(c: CanvasItem, at: Vector2, k: float, t: float, awake: float, wa
 static func _title(c: CanvasItem, t: float) -> void:
 	# one smooth gradient: flat bands showed their steps
 	IntroKit.vgrad(c, Rect2(-200, 0.0, 1680, 720.0 + 104.0), Color(1.0, 0.88, 0.58), Color(0.62, 0.40, 0.26))
+	FilmKit.rays(c, t, Vector2(300, 430))
 	var d := t - TITLE_AT
 	cat(c, Vector2(-400.0 + d * 70.0, 1240.0), 2.7, t, 1.0, false, 0.0, 1.0, 1.0)
 	FilmKit.slam(c, t, "EL GAT!", Vector2(860, 190))

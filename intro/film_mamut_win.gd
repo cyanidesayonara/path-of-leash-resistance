@@ -8,7 +8,7 @@ extends RefCounted
 # who has sat down on the lawn.
 # The dog trots up, reaches out, and boops his lowered trunk with a bark!
 # A burst of sparks: his amber eye opens wide. Contented, he stands, plods
-# back to his plinth and steps up onto the stone.
+# back round to his plinth and jumps up onto the stone.
 # On the plinth, he curls his trunk high and trumpets triumphantly, spraying
 # a celebratory rainbow fountain into the morning sunlight!
 # In the lake, the rower drops oars and claps enthusiastically.
@@ -19,9 +19,10 @@ extends RefCounted
 const LENGTH := FilmKit.LENGTH
 const BG := Color(0.62, 0.80, 0.94)
 const FEET := 640.0
-const PLINTH_X := 160.0
+const PLINTH_X := 80.0
 const PLINTH_TOP := FEET - 120.0   # 520.0
-const PLINTH_W := 280.0
+const PLINTH_W := 420.0
+const STAND := PLINTH_TOP + FilmKit.TOP_DEEP * 0.5
 const MAMUT_SIT_X := 490.0
 const MAMUT_K := 0.88
 
@@ -87,13 +88,24 @@ static func camera(t: float) -> Array:
 static func mamut_at(t: float) -> Vector2:
 	if t < CLIMB_AT:
 		return Vector2(MAMUT_SIT_X, FEET)
-	elif t < ON_PLINTH_AT:
+	if t < ON_PLINTH_AT:
+		# up first and then across, so he is over the plinth before he comes down on it
 		var f := Anim.span(t, CLIMB_AT, ON_PLINTH_AT)
-		var x := lerpf(MAMUT_SIT_X, PLINTH_X, f)
-		var y := lerpf(FEET, PLINTH_TOP, f * f) - sin(f * PI) * 36.0
-		return Vector2(x, y)
-	else:
-		return Vector2(PLINTH_X, PLINTH_TOP)
+		return Vector2(lerpf(MAMUT_SIT_X, PLINTH_X, f * f * (3.0 - 2.0 * f)),
+			lerpf(FEET, STAND, 1.0 - (1.0 - f) * (1.0 - f)) - sin(f * PI) * 120.0)
+	return Vector2(PLINTH_X, STAND)
+
+
+# what there is to stand on
+static func floors() -> Array:
+	return [FilmKit.plinth_floor(PLINTH_X, PLINTH_TOP, PLINTH_W), FilmKit.ground_floor(FEET)]
+
+
+# which way he is turned, 1 right and -1 left, passing through edge on: round
+# to the plinth to jump up on it, and back round to face the park once he is up
+static func mamut_face(t: float) -> float:
+	var f := 1.0 - 2.0 * Anim.span(t, CLIMB_AT - 0.24, CLIMB_AT) + 2.0 * Anim.span(t, ON_PLINTH_AT, ON_PLINTH_AT + 0.24)
+	return signf(f) * maxf(absf(f), 0.25) if f != 0.0 else 0.25
 
 
 static func draw(c: CanvasItem, t_real: float) -> void:
@@ -117,14 +129,25 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 	var ear := sin(t_real * 24.0) * Anim.span(t, BOOP_AT, BOOP_AT + 0.5)
 
 	var mpos := mamut_at(t)
-	var trunk_tip := mamut(c, mpos, MAMUT_K, t_real, awake, walking, trunk, ear, sit)
+	FilmKit.shadow(c, mpos, 215.0 * MAMUT_K, floors())
+	# in the jump he goes nose up, then comes down on his forefeet; he squashes
+	# before it and as he lands
+	var face := mamut_face(t)
+	var f_up := Anim.span(t, CLIMB_AT, ON_PLINTH_AT)
+	var nose := -0.24 * cos(f_up * PI) * sin(f_up * PI) * 2.0 if walking else 0.0
+	var sq := 1.0 - 0.10 * Anim.span(t, CLIMB_AT - 0.2, CLIMB_AT) * (1.0 - Anim.span(t, CLIMB_AT, CLIMB_AT + 0.1)) \
+		- 0.12 * Anim.span(t, ON_PLINTH_AT - 0.02, ON_PLINTH_AT + 0.04) * (1.0 - Anim.span(t, ON_PLINTH_AT + 0.08, ON_PLINTH_AT + 0.3))
+	var turned := Transform2D(nose * signf(face), Vector2(face / sq, sq), 0.0, mpos)
+	c.draw_set_transform_matrix(turned)
+	var trunk_tip: Vector2 = turned * mamut(c, Vector2.ZERO, MAMUT_K, t_real, awake, walking, trunk, ear, sit)
+	c.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 	# Step dust when climbing onto plinth
 	if t >= ON_PLINTH_AT and t < ON_PLINTH_AT + 0.55:
 		var f := Anim.span(t, ON_PLINTH_AT, ON_PLINTH_AT + 0.55)
 		for k in range(8):
 			var a := float(k) / 7.0 * PI
-			IntroKit.puff(c, Vector2(PLINTH_X + cos(a) * (140.0 + f * 90.0), PLINTH_TOP - sin(a) * 16.0),
+			IntroKit.puff(c, Vector2(PLINTH_X + cos(a) * (170.0 + f * 90.0), PLINTH_TOP - sin(a) * 16.0),
 				22.0 * (1.0 - f), 1.0 - f)
 
 	# Celebratory water fountain & rainbow
@@ -154,8 +177,10 @@ static func _plinth(c: CanvasItem, _t: float) -> void:
 	var r := Rect2(PLINTH_X - PLINTH_W * 0.5, PLINTH_TOP, PLINTH_W, FEET - PLINTH_TOP + 10.0)
 	c.draw_rect(r.grow(4.0), INK)
 	c.draw_rect(r, PLINTH)
-	c.draw_rect(Rect2(r.position, Vector2(r.size.x, 18.0)), PLINTH.lightened(0.12))
-	c.draw_rect(Rect2(Vector2(r.position.x - 8.0, FEET - 18.0), Vector2(r.size.x + 16.0, 22.0)), PLINTH_DARK)
+	c.draw_rect(Rect2(r.position, Vector2(r.size.x, FilmKit.TOP_DEEP)), PLINTH.lightened(0.12))
+	var base := Rect2(Vector2(r.position.x - 8.0, FEET - 18.0), Vector2(r.size.x + 16.0, 24.0))
+	c.draw_rect(base.grow(4.0), INK)
+	c.draw_rect(base, PLINTH_DARK)
 	# Inscribed bronze plaque
 	var plaque := Rect2(PLINTH_X - 55.0, PLINTH_TOP + 40.0, 110.0, 36.0)
 	c.draw_rect(plaque, Color(0.38, 0.28, 0.16))
@@ -352,6 +377,7 @@ static func _petals(c: CanvasItem, t: float) -> void:
 
 static func _title(c: CanvasItem, t: float) -> void:
 	IntroKit.vgrad(c, Rect2(-200, 0.0, 1680, 824.0), Color(0.95, 0.98, 0.88), Color(0.48, 0.64, 0.42))
+	FilmKit.rays(c, t, Vector2(640, 470))
 	var d := t - TITLE_AT
 	# Offset further to the left so text is completely unobstructed
 	mamut(c, Vector2(-430.0 + d * 50.0, 1100.0), 1.9, t, 1.0, false, 0.55, 0.0, 0.0)

@@ -70,7 +70,6 @@ const SKIRT := 584.0
 const LINE := Color(0.10, 0.07, 0.08)
 const PROP_INK := Color(0.30, 0.17, 0.14)
 const SHADE := Color(0.26, 0.11, 0.22)
-const SUN := Color(1.0, 0.90, 0.56, 0.42)
 const WALL := Color(0.94, 0.83, 0.67)
 const TRIM := Color(0.97, 0.94, 0.87)
 const TRIM_SH := Color(0.80, 0.71, 0.67)
@@ -81,7 +80,6 @@ static var _bg_room: Tris
 static var _bg_dressing: Tris
 static var _bg_light: Tris
 static var _bg_sofa: Tris
-static var _bg_sun: Tris
 static var _bg_street: Tris
 
 
@@ -135,6 +133,20 @@ class Tris:
 			var a := TAU * float(i) / float(n)
 			p.append(c + Vector2(cos(a) * r.x, sin(a) * r.y))
 		fan(p, col)
+
+	# a soft light: full at the middle, fading out along a smooth curve to
+	# nothing at r, so it has no edge anywhere
+	func bloom(c: Vector2, r: Vector2, col: Color) -> void:
+		var rings := [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
+		for i in range(5):
+			var f0: float = rings[i]
+			var f1: float = rings[i + 1]
+			var c0 := Color(col, col.a * pow(cos(f0 * PI * 0.5), 2.0))
+			var c1 := Color(col, col.a * pow(cos(f1 * PI * 0.5), 2.0))
+			for k in range(36):
+				var d0 := Vector2.from_angle(TAU * float(k) / 36.0) * r
+				var d1 := Vector2.from_angle(TAU * float(k + 1) / 36.0) * r
+				quad4(c + d0 * f0, c + d1 * f0, c + d1 * f1, c + d0 * f1, c0, c0, c1, c1)
 
 	# a shape with an outline w thick round it
 	func inked(p: PackedVector2Array, col: Color, w: float, ink: Color) -> void:
@@ -270,7 +282,6 @@ static func _build_room(b: Tris) -> void:
 	b.rect(Rect2(l, RAIL, span, 3), TRIM)
 	b.rect(Rect2(l, RAIL + 3, span, 4), TRIM_SH)
 	b.vgrad(Rect2(l, RAIL + 7, span, 5), Color(SHADE, 0.22), Color(SHADE, 0.0))
-	_build_wall_sun(b)
 	_build_window(b)
 	_build_pictures(b)
 	# the floorboards, receding: each plank its own tone, a sheen along its far
@@ -296,10 +307,7 @@ static func _build_room(b: Tris) -> void:
 			xw += pl
 			j += 1
 		row += 1
-	# the window's reflection in the polish, and the shade where floor meets wall
-	for rx: float in [166.0, 268.0]:
-		b.quad4(Vector2(rx, FLOOR + 2), Vector2(rx + 86, FLOOR + 2), Vector2(rx + 92, FLOOR + 64), Vector2(rx + 6, FLOOR + 64),
-			Color(1.0, 0.95, 0.80, 0.20), Color(1.0, 0.95, 0.80, 0.20), Color(1.0, 0.95, 0.80, 0.0), Color(1.0, 0.95, 0.80, 0.0))
+	# the shade where floor meets wall
 	b.vgrad(Rect2(l, FLOOR, span, 22), Color(SHADE, 0.30), Color(SHADE, 0.0))
 	# the skirting board
 	b.rect(Rect2(l, SKIRT, span, FLOOR - SKIRT), Color(0.95, 0.91, 0.83))
@@ -344,17 +352,6 @@ static func _side_wall(b: Tris, cx: float) -> void:
 		b.quad(_fp(cx, 90, 248), _fp(cx, 250, 248), _fp(cx, 250, FLOOR), _fp(cx, 90, FLOOR), Color(0.50, 0.38, 0.36))
 		b.quad(_fp(cx, 90, 248), _fp(cx, 104, 248), _fp(cx, 104, FLOOR), _fp(cx, 90, FLOOR), Color(0.62, 0.50, 0.46))
 	b.rect(Rect2(cx - 1.5, CEIL - 24, 3, FLOOR - CEIL + 24), Color(SHADE, 0.22))
-
-
-# the side window's sun, in four hard-edged panes on the back wall beside the
-# window: vertical sides, the top and bottom slanting down away from the sun
-static func _build_wall_sun(b: Tris) -> void:
-	for pu: Vector2 in [Vector2(0.0, 0.46), Vector2(0.54, 1.0)]:
-		for pv: Vector2 in [Vector2(0.0, 0.33), Vector2(0.39, 1.0)]:
-			var q := PackedVector2Array()
-			for e: Vector2 in [Vector2(pu.x, pv.x), Vector2(pu.y, pv.x), Vector2(pu.y, pv.y), Vector2(pu.x, pv.y)]:
-				q.append(Vector2(422.0 + 116.0 * e.x, 150.0 + 236.0 * e.y + 52.0 * e.x))
-			b.quad(q[0], q[1], q[2], q[3], Color(SUN, 0.30))
 
 
 # the window over the sofa: a deep reveal, a white sash with four panes, the
@@ -533,8 +530,15 @@ static func _door(c: CanvasItem, door_open: float) -> void:
 	var ang := door_open * 1.9
 	if door_open > 0.02:
 		_doorway_view(b)
-		b.poly(_pts([DOOR.position + Vector2(0, DOOR.size.y), DOOR.end, DOOR.end + Vector2(160, 120),
-			DOOR.position + Vector2(-60, DOOR.size.y + 120)]), Color(1.0, 0.95, 0.74, 0.35 * door_open))
+		# the daylight it lets in: strongest on the sill, gone a few boards in,
+		# and soft down both sides
+		var sun := Color(1.0, 0.94, 0.72, 0.42 * door_open)
+		var none := Color(sun, 0.0)
+		var l := DOOR.position.x
+		var r := DOOR.end.x
+		b.quad4(Vector2(l + 14, DOOR.end.y), Vector2(r - 14, DOOR.end.y), Vector2(r + 60, DOOR.end.y + 130), Vector2(l - 10, DOOR.end.y + 130), sun, sun, none, none)
+		b.tri(Vector2(l + 14, DOOR.end.y), Vector2(l - 10, DOOR.end.y + 130), Vector2(l - 26, DOOR.end.y), sun, none, none)
+		b.tri(Vector2(r - 14, DOOR.end.y), Vector2(r + 60, DOOR.end.y + 130), Vector2(r + 26, DOOR.end.y), sun, none, none)
 	var hinge_x := DOOR.position.x
 	var fx := hinge_x + DOOR.size.x * cos(ang)
 	var grow := 1.0 + 0.22 * sin(ang)
@@ -801,7 +805,10 @@ static func _build_coat(b: Tris) -> void:
 	b.oval(ch + Vector2(0, 3), Vector2(5, 3), coat.darkened(0.25), 10)
 
 
-# the edges of the room falling into shade: one smooth gradient to each side
+# the edges of the room falling into shade: one smooth gradient to each side.
+# The daylight is a soft bloom round the window and nothing sharper: it comes
+# in through the back wall, so it cannot lie in panes on that wall, and panes
+# on the floor want the shadow of everyone who crosses them.
 static func _light(c: CanvasItem) -> void:
 	if _bg_light == null:
 		var b := Tris.new()
@@ -812,6 +819,8 @@ static func _light(c: CanvasItem) -> void:
 		b.vgrad(Rect2(-1200, -1500, 3800, 1640), Color(dk, 0.42), clear)
 		b.vgrad(Rect2(-1200, 690, 3800, 340), clear, Color(dk, 0.28))
 		b.vgrad(Rect2(-1200, 1030, 3800, 1100), Color(dk, 0.28), Color(dk, 0.5))
+		b.bloom(Vector2(218, 262), Vector2(620, 470), Color(1.0, 0.95, 0.78, 0.17))
+		b.bloom(Vector2(330, 668), Vector2(560, 90), Color(1.0, 0.90, 0.66, 0.16))
 		_bg_light = b
 	_bg_light.draw(c)
 
@@ -890,22 +899,6 @@ static func _build_sofa(b: Tris) -> void:
 		Color(1.0, 0.92, 0.62))
 
 
-# the window's morning sun on the boards and the rug in front of the sofa:
-# its four panes, crisp, slanting away from the window (drawn after the sofa,
-# under everyone)
-static func _window_light(c: CanvasItem) -> void:
-	if _bg_sun == null:
-		var b := Tris.new()
-		for pu: Vector2 in [Vector2(0.0, 0.46), Vector2(0.54, 1.0)]:
-			for pv: Vector2 in [Vector2(0.0, 0.47), Vector2(0.53, 1.0)]:
-				var q := PackedVector2Array()
-				for e: Vector2 in [Vector2(pu.x, pv.x), Vector2(pu.y, pv.x), Vector2(pu.y, pv.y), Vector2(pu.x, pv.y)]:
-					q.append(Vector2(392.0 + 196.0 * e.x + 132.0 * (1.0 - e.y), FLOOR + 6.0 + 66.0 * (1.0 - e.y)))
-				b.quad(q[0], q[1], q[2], q[3], SUN)
-		_bg_sun = b
-	_bg_sun.draw(c)
-
-
 static func draw(c: CanvasItem, t_real: float) -> void:
 	var t := t_real
 	if t >= TITLE_AT:
@@ -946,13 +939,14 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 	var pose := {
 		"breed": "millie",
 		"sit": sitting,
-		"gait": trot, "phase": -mx * TAU / (56.0 * MS),
+		"gait": trot, "phase": -mx * TAU / (56.0 * MS) if dash <= 0.0 else (0.18 + (t - 9.25) * 3.3) * TAU,
+		"gallop": dash,
 		"crouch": maxf(maxf(windup, crouch), 0.25 * turn_dip),
 		# up and forward at the hook, nose first; tipping down to land
-		"lean": 0.25 * crouch + 0.12 * dash - 0.8 * paws_up - 0.75 * nudge
+		"lean": 0.25 * crouch - 0.8 * paws_up - 0.75 * nudge
 			+ Anim.k(t, [[2.9, 0.0], [3.0, -0.5, "out"], [3.12, -0.45], [3.3, 0.3, "io"], [3.4, 0.0, "io"]]),
-		"push": crouch * 0.5 + dash * 0.9 + 0.8 * air,
-		"reach": dash + 0.8 * air + 0.3 * paws_up,
+		"push": crouch * 0.5 + 0.8 * air,
+		"reach": 0.8 * air + 0.3 * paws_up,
 		"head_up": Anim.k(t, [[0.0, 0.0], [0.8, 0.8, "io"], [1.45, 0.8], [1.55, 0.5, "io"], [2.35, 0.5], [2.5, 0.75, "io"],
 			[3.12, 0.7], [3.5, 0.15, "io"], [4.95, 0.1], [5.15, 0.05, "io"], [5.5, 0.1], [5.9, 0.35, "io"], [6.6, 0.35],
 			[6.88, 0.95, "out"], [7.1, 0.3, "io"], [7.6, -0.35, "io"], [8.45, -0.35], [8.65, 0.05, "io"], [9.0, -0.12]]),
@@ -975,7 +969,9 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 		stretch += 0.022 * sin(t * 5.2) * sitting
 	var sq := Anim.squash(stretch)
 	if t >= 9.25:
-		sq = Vector2(1.38, 0.76)   # stretched along the dash
+		# long as she reaches out, short as she gathers
+		var bd := MillieSide.bound((0.18 + (t - 9.25) * 3.3) * TAU)
+		sq = Vector2(1.10 + 0.16 * bd.x, 0.95 - 0.10 * bd.x)
 	# the jump: up until her mouth meets the hook, and down again
 	var ground_pos := Vector2(mx, FLOOR)
 	var mpos := ground_pos
@@ -993,6 +989,8 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 		var probe2 := IntroKit.millie_points(Vector2.ZERO, MS, face, sq, pose)
 		mpos = mpos.lerp(PHONE + Vector2(-6, 22) - probe2["mouth"], Anim.curve("io", nudge))
 	var ms := MS
+	if dash > 0.0:
+		mpos.y -= MillieSide.bound((0.18 + (t - 9.25) * 3.3) * TAU).y * 20.0 * dash
 	var mp := IntroKit.millie_points(mpos, ms, face, sq, pose)
 
 	# --------------------------------------------------------------- your human
@@ -1025,7 +1023,6 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 	# ------------------------------------------------------------------ draw
 	_light(c)
 	_sofa(c)
-	_window_light(c)
 	# out of the door and past its right jamb (_door_front hides them there)
 	var m_gone := mx >= 1470.0
 	var h_gone := hx >= 1490.0
@@ -1077,8 +1074,7 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 	if t > 3.34 and t < 3.62:
 		IntroKit.puff(c, Vector2(938.0, FLOOR - 6.0), 8.0, 1.0 - Anim.span(t, 3.34, 3.62))
 		IntroKit.puff(c, Vector2(912.0, FLOOR - 6.0), 6.5, 1.0 - Anim.span(t, 3.34, 3.62))
-	_sunbeam(c, t)
-	_woof(c, t)
+	_woof(c, t, mp["mouth"])
 	# the dash: speed lines behind both, a puff of dust where she left
 	if t > 9.27 and not m_gone:
 		IntroKit.speed_lines(c, mpos + Vector2(-60, -60), Vector2.RIGHT, 80.0, 3, 0.7)
@@ -1290,44 +1286,22 @@ static func _clip_into(src: Tris, r: Rect2, dst: Tris) -> void:
 		for k in range(1, poly.size() - 1):
 			dst.tri(poly[0][0], poly[k][0], poly[k + 1][0], poly[0][1], poly[k][1], poly[k + 1][1])
 
-
-# The window's sun as a beam through the room, one hard-edged pale shape from
-# the panes to the patch on the floor, with dust drifting slowly down it. One
-# batch for the motes; their drift is a pure function of t.
-const MOTES := 18
-static var _motes: ShapeBatch
-
-
-static func _sunbeam(c: CanvasItem, t: float) -> void:
-	c.draw_colored_polygon(PackedVector2Array([Vector2(150, 130), Vector2(360, 130), Vector2(720, 682), Vector2(524, 682),
-		Vector2(392, 616), Vector2(150, 360)]), Color(1.0, 0.93, 0.70, 0.085))
-	if _motes == null:
-		_motes = ShapeBatch.new()
-	for i in range(MOTES):
-		var h := fposmod(float(i) * 0.6180339, 1.0)
-		var u := fposmod(h * 3.7 + t * (0.025 + 0.02 * h), 1.0)
-		var v := clampf(fposmod(h * 7.3, 1.0) + 0.05 * sin(t * 0.8 + float(i)), 0.0, 1.0)
-		var top := Vector2(150, 130).lerp(Vector2(360, 130), v)
-		var bot := Vector2(524, 682).lerp(Vector2(720, 682), v)
-		var p := top.lerp(bot, u) + Vector2(6.0 * sin(t * 0.6 + float(i) * 1.7), 0.0)
-		var a := sin(PI * u) * (0.45 + 0.35 * (0.5 + 0.5 * sin(t * 2.3 + float(i) * 2.1)))
-		_motes.circle(p, 2.0 + 1.4 * h, Color(1.0, 0.97, 0.86, a))
-	_motes.flush(c)
-
-
 # the bark: a comic burst where her head was, popping in and gone as she bolts
-static func _woof(c: CanvasItem, t: float) -> void:
+static func _woof(c: CanvasItem, t: float, mouth: Vector2) -> void:
 	var pop: float = Anim.k(t, [[YANK_AT, 0.0], [YANK_AT + 0.06, 1.18, "out"], [YANK_AT + 0.13, 1.0, "io"],
 		[YANK_AT + 0.22, 1.0], [YANK_AT + 0.29, 0.0, "in"]])
 	if pop <= 0.01:
 		return
-	var at := Vector2(818, 452)
+	# over her head, and going with her: never on it
+	var at := mouth + Vector2(-8, -156)
 	var rot := -0.12
 	var star := PackedVector2Array()
 	var ink := PackedVector2Array()
 	for i in range(18):
 		var a := TAU * float(i) / 18.0 + rot
 		var r := (58.0 if i % 2 == 0 else 40.0) * (1.0 + 0.06 * sin(float(i) * 2.7))
+		if i == 4:
+			r = 92.0   # the point that says whose bark it is
 		star.append(at + Vector2(cos(a) * r * 1.25, sin(a) * r * 0.85) * pop)
 		ink.append(at + Vector2(cos(a) * (r + 5.0) * 1.25, sin(a) * (r + 5.0) * 0.85) * pop)
 	c.draw_colored_polygon(ink, LINE)
@@ -1340,9 +1314,8 @@ static func _woof(c: CanvasItem, t: float) -> void:
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-# the street they burst out into, in the Eixample morning: a sky, the Sagrada
-# Família's spires in the haze, a row of house fronts with green persianes,
-# iron balconies, cornices and shops with awnings at street level, two plane
+# the street they burst out into, in the Eixample morning: a sky, a
+# row of house fronts with green persianes, iron balconies, cornices and shops with awnings at street level, two plane
 # trees, a lamppost, a pavement of hexagonal panots, the kerb and the road.
 # The fronts are hazed where the title hangs so its cream letters read.
 const STREET_BASE := 640.0
@@ -1375,17 +1348,6 @@ static func _build_street(b: Tris) -> void:
 	for cl: Vector3 in [Vector3(130, 70, 1.0), Vector3(1640, 40, 1.3), Vector3(-460, 10, 1.2), Vector3(520, -300, 1.6),
 			Vector3(1300, -620, 2.0), Vector3(-300, -760, 1.8)]:
 		_cloud(b, Vector2(cl.x, cl.y), cl.z)
-	# the Sagrada Família, far off in the haze over the rooftops
-	var far := Color(0.70, 0.76, 0.86)
-	for sp: Vector3 in [Vector3(1004, 40, 9), Vector3(1032, 12, 10), Vector3(1062, 18, 10), Vector3(1090, 50, 9)]:
-		b.poly(_pts([Vector2(sp.x - sp.z, 240), Vector2(sp.x - sp.z * 0.6, sp.y + 40), Vector2(sp.x, sp.y),
-			Vector2(sp.x + sp.z * 0.6, sp.y + 40), Vector2(sp.x + sp.z, 240)]), far)
-		b.oval(Vector2(sp.x, sp.y - 3), Vector2(3.5, 3.5), far.lightened(0.1), 10)
-		var wy := sp.y + 50.0
-		while wy < 200.0:
-			b.rect(Rect2(sp.x - 1.5, wy, 3, 6), far.darkened(0.06))
-			wy += 14.0
-	b.rect(Rect2(990, 150, 112, 90), far)
 	# the house fronts
 	var x := -120.0
 	var k := 0

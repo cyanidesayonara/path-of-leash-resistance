@@ -696,7 +696,13 @@ then gives the warning. A continue repeats only the warning. Films never play
 headless, for the autowalk, or in a `--shot` run; `--no-films` stops them and
 `--films` forces them. Every film shares one grammar and timing
 (`intro/film_kit.gd`: walking, she hears it, looks back, stares, bolts, the
-card) and draws its own place and threat around `FilmKit.pair`. Render one
+card) and draws its own place and threat around `FilmKit.pair`. What a place
+is made of (crowns, hedges, palms, clouds, smoke, glows, beams) is
+`intro/scenery.gd`, each built once and kept; a shadow under anything that can
+stand on something is `FilmKit.shadow`, given the film's `floors()`, never an
+ellipse pinned to its feet; a card's word goes over `FilmKit.rays`; a dog's
+legs are `gait` or `gallop` with `phase` from the ground she covers. Tests:
+`tests/test_film_gait.gd`, `tests/test_film_shadows.gd`. Render one
 like an intro scene (`sweeper` is La Neteja's, `flood` El Besòs's, `vet`
 El Veterinari's, `boars` Els Senglars', `gracia` Festa de Gràcia's, `cremada` La Cremada's, `gat` the Raval finale's,
 played as she first passes El Gat's plinth): `--script res://tools/intro_render.gd -- flood OUTDIR 24 640`.

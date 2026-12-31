@@ -183,8 +183,7 @@ static func _terminal(c: CanvasItem, t: float) -> void:
 	# cloud, in three soft banks
 	for i in range(5):
 		var cp := Vector2(-900.0 + float(i) * 640.0 + fposmod(float(i) * 173.0, 200.0), 60.0 + float(i % 3) * 70.0)
-		for k in range(4):
-			c.draw_colored_polygon(MillieSide.ellipse(cp + Vector2(float(k) * 62.0 - 90.0, sin(float(k) * 2.0) * 14.0), Vector2(90.0, 30.0)), Color(1.0, 1.0, 1.0, 0.55))
+		IntroScenery.cloud(c, cp + Vector2(0, 30), 130.0, i)
 	# one climbing away, far off
 	var fly := Vector2(-400.0 + t * 90.0, 150.0 - t * 16.0)
 	c.draw_line(fly, fly + Vector2(46.0, -8.0), Color(0.94, 0.95, 0.97), 7.0)
@@ -670,6 +669,7 @@ static func _net(c: CanvasItem, hand: Vector2, t: float, k: float) -> void:
 # the left of it, cases in the air, the net coming down over the word
 static func _title(c: CanvasItem, t: float) -> void:
 	IntroKit.vgrad(c, Rect2(-200, 0.0, 1680, 720.0 + 104.0), Color(0.30, 0.52, 0.80), Color(0.98, 0.74, 0.26))
+	FilmKit.rays(c, t, Vector2(380, 480))
 	var d := t - TITLE_AT
 	# the glass wall's posts, raked by speed
 	for i in range(9):
@@ -688,16 +688,16 @@ static func _title(c: CanvasItem, t: float) -> void:
 	var grip := crate_handle(mouth, 3.6)
 	c.draw_circle(grip, 34.0, INK)
 	c.draw_circle(grip, 28.0, Color(0.96, 0.96, 0.94))
-	# the net, swung in over the word
-	var hoop := Vector2(1010.0 - d * 40.0, 150.0 + sin(d * 6.0) * 20.0)
-	c.draw_line(Vector2(380.0 + d * 50.0, 60.0), hoop, INK, 16.0)
-	c.draw_line(Vector2(380.0 + d * 50.0, 60.0), hoop, Color(0.56, 0.40, 0.24), 9.0)
+	# the net, swung in over the crate, clear of the word
+	var hoop := Vector2(430.0 + d * 30.0, 130.0 + sin(d * 6.0) * 20.0)
+	c.draw_line(Vector2(-60.0 + d * 50.0, 40.0), hoop, INK, 16.0)
+	c.draw_line(Vector2(-60.0 + d * 50.0, 40.0), hoop, Color(0.56, 0.40, 0.24), 9.0)
 	FilmKit.slam(c, t, "RUN!", Vector2(900, 330))
-	c.draw_arc(hoop + Vector2(90.0, 30.0), 150.0, 0.0, TAU, 40, INK, 18.0)
-	c.draw_arc(hoop + Vector2(90.0, 30.0), 150.0, 0.0, TAU, 40, Color(0.56, 0.40, 0.24), 10.0)
+	c.draw_arc(hoop + Vector2(90.0, 30.0), 112.0, 0.0, TAU, 40, INK, 18.0)
+	c.draw_arc(hoop + Vector2(90.0, 30.0), 112.0, 0.0, TAU, 40, Color(0.56, 0.40, 0.24), 10.0)
 	for i in range(-3, 4):
-		var off := float(i) * 40.0
-		var hl := sqrt(maxf(0.0, 145.0 * 145.0 - off * off))
+		var off := float(i) * 30.0
+		var hl := sqrt(maxf(0.0, 107.0 * 107.0 - off * off))
 		c.draw_line(hoop + Vector2(90.0 + off, 30.0 - hl), hoop + Vector2(90.0 + off, 30.0 + hl), Color(1, 1, 1, 0.55), 3.0)
 		c.draw_line(hoop + Vector2(90.0 - hl, 30.0 + off), hoop + Vector2(90.0 + hl, 30.0 + off), Color(1, 1, 1, 0.55), 3.0)
 	IntroKit.fade(c, 1.0 - Anim.span(t, TITLE_AT, TITLE_AT + 0.2), Color(1.0, 0.95, 0.85))

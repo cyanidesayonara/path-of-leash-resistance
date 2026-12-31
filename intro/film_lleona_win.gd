@@ -228,6 +228,7 @@ static func _petals(c: CanvasItem, t: float, a: float) -> void:
 
 static func _title(c: CanvasItem, t: float) -> void:
 	IntroKit.vgrad(c, Rect2(-200, -100.0, 1680, 924.0), Color(0.42, 0.48, 0.74), Color(1.0, 0.78, 0.46))
+	FilmKit.rays(c, t, Vector2(400, 430))
 	var d := t - TITLE_AT
 	F.lleona(c, Vector2(-270.0 + d * 40.0, 1010.0), 2.6, t, {"eye": 1.0, "happy": true, "turn": 1.0})
 	FilmKit.slam(c, t, "LA LLEONA!", Vector2(740, 210))

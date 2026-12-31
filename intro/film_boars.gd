@@ -140,17 +140,11 @@ static func _wood(c: CanvasItem, t: float) -> void:
 		var oy := 380.0 + h * 50.0
 		if k % 3 == 0:
 			# an umbrella pine: a bare trunk leaning, a wide flat crown
-			var top := Vector2(ox + 20.0, oy - 170.0)
-			c.draw_line(Vector2(ox, oy + 20.0), top, SLOPE.darkened(0.35), 10.0)
-			c.draw_colored_polygon(MillieSide.ellipse(top + Vector2(0, -10), Vector2(90.0 + 30.0 * h, 34.0)), OAK.lerp(SLOPE, 0.5).darkened(0.2))
-			c.draw_colored_polygon(MillieSide.ellipse(top + Vector2(-10, -22), Vector2(70.0, 22.0)), OAK.lerp(SLOPE, 0.5))
+			IntroScenery.umbrella(c, Vector2(ox, oy + 20.0), 190.0, 105.0 + 35.0 * h, OAK.lerp(SLOPE, 0.45), SLOPE.darkened(0.35), k)
 		else:
 			# a holm oak: a lumpy crown, darker underneath
-			for j in range(4):
-				var cr := 46.0 + 26.0 * fposmod(h * 7.0 + float(j) * 0.37, 1.0)
-				var cp := Vector2(ox + (float(j) - 1.5) * 34.0, oy - 70.0 - float(j % 2) * 30.0)
-				c.draw_circle(cp, cr, OAK.lerp(SLOPE, 0.45).darkened(0.25))
-				c.draw_circle(cp + Vector2(-6.0, -10.0), cr * 0.7, OAK.lerp(SLOPE, 0.45).darkened(0.08))
+			IntroScenery.crown(c, Vector2(ox, oy - 62.0), Vector2(112.0 + 24.0 * h, 84.0 + 26.0 * h), OAK.lerp(SLOPE, 0.45).darkened(0.08), k,
+				Color(RIM, 0.35))
 	IntroKit.vgrad(c, Rect2(-1600, 300.0, 4600, 180.0), Color(MIST, 0.0), Color(MIST, 0.42))
 	IntroKit.vgrad(c, Rect2(-1600, 480.0, 4600, 120.0), Color(MIST, 0.42), Color(MIST, 0.0))
 	# the near oaks framing the trail, lit along their sunset side
@@ -160,11 +154,9 @@ static func _wood(c: CanvasItem, t: float) -> void:
 		c.draw_line(Vector2(ox - 6.0, 120.0), Vector2(ox - 90.0, -60.0), BARK, 16.0)
 		for j in range(6):
 			var h := fposmod(sin((ox + float(j)) * 7.13) * 917.3, 1.0)
-			var cp := Vector2(ox + (float(j) - 2.5) * 80.0, -280.0 + sin(float(j) * 2.1) * 70.0)
+			var cp := Vector2(ox + (float(j) - 2.5) * 80.0, -240.0 + sin(float(j) * 2.1) * 70.0)
 			var cr := 120.0 + 70.0 * h
-			c.draw_circle(cp + Vector2(0, 24), cr, OAK.darkened(0.25))
-			c.draw_circle(cp, cr * 0.9, OAK)
-			c.draw_circle(cp + Vector2(cr * 0.3, -cr * 0.3), cr * 0.45, OAK.lerp(RIM, 0.18))
+			IntroScenery.crown(c, cp, Vector2(cr * 1.15, cr), OAK, j + int(ox), Color(RIM, 0.5))
 	# the trail: lighter down its worn middle, ruts, stones, roots crossing,
 	# grass along its edges and fallen leaves
 	IntroKit.vgrad(c, Rect2(-1600, FEET - 40.0, 4600, 300.0), DIRT.darkened(0.12), DIRT.lightened(0.06))
@@ -232,9 +224,7 @@ static func _gloom(c: CanvasItem, t: float) -> void:
 static func _dust(c: CanvasItem, at: Vector2, r: float, a: float) -> void:
 	if a <= 0.0:
 		return
-	var grow := 1.0 + (1.0 - a) * 0.8
-	c.draw_circle(at, r * grow, Color(DUST, 0.65 * a))
-	c.draw_circle(at + Vector2(-r * 0.25, -r * 0.25), r * grow * 0.55, Color(DUST.lightened(0.2), 0.5 * a))
+	IntroKit.puff(c, at, r, a, DUST)
 
 
 # the undergrowth at the trail's edge: it rustles at the sound, thrashes
@@ -246,8 +236,7 @@ static func _scrub(c: CanvasItem, t: float) -> void:
 	for k in range(7):
 		var sx := SCRUB_X - 160.0 + float(k) * 60.0
 		var j := sin(t * 30.0 + float(k) * 1.9) * shake
-		c.draw_circle(Vector2(sx + j, FEET - 50.0 - float(k % 2) * 30.0), 62.0, OAK.darkened(0.15))
-		c.draw_circle(Vector2(sx + 20.0 + j, FEET - 80.0), 44.0, OAK)
+		IntroScenery.crown(c, Vector2(sx + 6.0 + j, FEET - 62.0 - float(k % 2) * 24.0), Vector2(74.0, 62.0), OAK.lightened(0.05), k, Color(RIM, 0.4))
 	var burst := Anim.span(t, OUT_AT, OUT_AT + 0.9)
 	if burst > 0.0 and burst < 1.0:
 		for p in range(14):
@@ -495,11 +484,13 @@ static func _tusk(c: CanvasItem, h: Vector2, k: float, col: Color) -> void:
 static func _title(c: CanvasItem, t: float) -> void:
 	# one smooth gradient: flat bands showed their steps
 	IntroKit.vgrad(c, Rect2(-200, 0.0, 1680, 720.0 + 104.0), SKY_HIGH.lightened(0.2), SKY_LOW)
+	FilmKit.rays(c, t, Vector2(330, 560))
 	_glow(c, Vector2(980.0, 470.0), 520.0, Color(SUN, 0.8))
 	# the wood's edge black against the sunset along the bottom
 	for j in range(9):
 		var cp := Vector2(-100.0 + float(j) * 190.0, 700.0 + sin(float(j) * 2.3) * 30.0)
-		c.draw_circle(cp, 120.0 + 40.0 * sin(float(j) * 1.7), Color(0.10, 0.08, 0.10))
+		var cr := 130.0 + 40.0 * sin(float(j) * 1.7)
+		IntroScenery.crown(c, cp + Vector2(0, 20), Vector2(cr * 1.1, cr), Color(0.13, 0.09, 0.12), j, Color(SUN, 0.45))
 	var d := t - TITLE_AT
 	for p in range(8):
 		var f := fposmod(t * 1.6 + float(p) * 0.125, 1.0)

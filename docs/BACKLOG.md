@@ -480,6 +480,12 @@ standard as the rest of the game.
    4. *Motion, looked at side by side:* her gait, your human's falls and
       whirls, riders, chasers.
    5. *The first loading screen* on a slow phone.
+   6. *The films* (Santtu, 2026-12-31: "as if a real animator made them").
+      Done: every film's walking, shadows, places and cards
+      (`changelog.d/2026-12-31-films-redrawn.md`). Left: watch each one at
+      full speed and note what still looks cheap.
+   7. *Two posts where a fling can end still wound* (`tools/leash_audit.gd`):
+      El Port's at 536,-4210 and L'Aeroport's at 440,-2400.
    Then notes, a tag when Santtu says so, and the new submission.
    *Borrowed from PoLR 2* (Santtu, 2026-12-31: "yes, do both"), to be judged by
    playing: the whirl is the third lesson, shown first by two ghosts, and the
@@ -488,8 +494,8 @@ standard as the rest of the game.
    wrong, the aim is its own commit and comes out on its own.
 1. **v1.90 (2026-12-31):** Tagged on `37b80564`; the full run passed first
    time. On itch (both channels), GitHub Releases and the website (`/play`).
-   The Store draft is staged (package, notes and pictures in three languages)
-   and waits for Santtu's word to submit. Not on CrazyGames.
+   Submitted to the Store the same day; it goes live when certified. Not on
+   CrazyGames.
 1. **v1.89 (2026-12-25):** Tagged on `5701687`; the full run passed first
    time. Published to itch (both channels), GitHub Releases and the website
    (`/play`), live on the Microsoft Store (1.89.0.0 MSIX + updated chase

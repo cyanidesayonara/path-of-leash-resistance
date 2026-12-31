@@ -21,6 +21,7 @@ const BG := FilmDrac.BG
 const FEET := FilmDrac.FEET
 const PLINTH_X := 230.0
 const PLINTH_TOP := FEET - 160.0
+const STAND := PLINTH_TOP + FilmKit.TOP_DEEP * 0.5
 const SPRAWL_X := 470.0
 const DRAC_K := 2.1
 const S := 1.45
@@ -72,8 +73,8 @@ static func drac_at(t: float) -> Vector2:
 		return Vector2(SPRAWL_X, FEET)
 	if t < ON_PLINTH_AT:
 		var f := Anim.span(t, CLIMB_AT, ON_PLINTH_AT)
-		return Vector2(lerpf(SPRAWL_X, PLINTH_X, f), lerpf(FEET, PLINTH_TOP, f) - sin(f * PI) * 50.0)
-	return Vector2(PLINTH_X, PLINTH_TOP)
+		return Vector2(lerpf(SPRAWL_X, PLINTH_X, f), lerpf(FEET, STAND, f) - sin(f * PI) * 50.0)
+	return Vector2(PLINTH_X, STAND)
 
 
 static func _pose(t: float, t_real: float) -> Dictionary:
@@ -84,7 +85,7 @@ static func _pose(t: float, t_real: float) -> Dictionary:
 	var o := {
 		"dazed": not booped, "happy": booped and not climbing, "eye": 1.0,
 		"rise": 0.7 if climbing else 0.0,
-		"tilt": -0.35 if climbing else (0.22 if up else 0.0),
+		"tilt": -0.35 if climbing else (FilmDrac.REST_TILT if up else 0.0),
 		"curl": lerpf(0.6, 2.5, Anim.span(t, ON_PLINTH_AT, ON_PLINTH_AT + 0.4)) if up else (0.9 if climbing else 0.4),
 		"wag": 0.8 if (booped and not up) else 0.0,
 		"walk": t_real * 16.0 if climbing else -1.0,
@@ -112,6 +113,7 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 	if t < CLIMB_AT and t >= BOOP_AT:
 		# a happy wriggle where he lies
 		at.x += sin(t_real * 14.0) * 3.0
+	FilmKit.shadow(c, at + Vector2(10.0 * face, 0.0), 82.0 * DRAC_K, FilmDrac.floors(PLINTH_X, PLINTH_TOP))
 	var lip := FilmDrac.side(c, at, DRAC_K, face, t_real, o)
 	if t_real >= FLOW_AT and t_real < ARC_AT:
 		var basin := Vector2(PLINTH_X + 300.0, FEET - 28.0)
@@ -203,11 +205,7 @@ static func _human(c: CanvasItem, t: float) -> void:
 	}
 	var hand := IntroKit.human(c, Vector2(hx, FEET), S, -1.0, Vector2.ONE, hpose, 0.0, FEET)
 	if t >= PHOTO_AT and t < PHOTO_AT + 0.4:
-		var f := Anim.span(t, PHOTO_AT, PHOTO_AT + 0.4)
-		var gb := ShapeBatch.new(c)
-		gb.glow(hand + Vector2(-12.0, -18.0), 420.0 * (1.0 - f * 0.5), Color(1.0, 0.98, 0.88, 0.9 * (1.0 - f)))
-		gb.flush()
-		c.draw_circle(hand + Vector2(-12.0, -18.0), 70.0 * (1.0 - f), Color(1.0, 1.0, 1.0, 1.0 - f))
+		FilmKit.photo_flash(c, hand + Vector2(-12.0, -18.0), Anim.span(t, PHOTO_AT, PHOTO_AT + 0.4))
 
 
 static func _boop_spark(c: CanvasItem, dt: float, at: Vector2) -> void:
@@ -255,6 +253,7 @@ static func _sparkles(c: CanvasItem, t: float) -> void:
 # the card: his head big from the left, eye shut in a smile, the arc rising
 static func _title(c: CanvasItem, t: float) -> void:
 	IntroKit.vgrad(c, Rect2(-200, 0.0, 1680, 824.0), Color(0.96, 0.98, 0.86), Color(0.24, 0.58, 0.72))
+	FilmKit.rays(c, t, Vector2(430, 520))
 	var d := t - TITLE_AT
 	FilmDrac.side(c, Vector2(-30.0 + d * 40.0, 640.0), 4.0, 1.0, t, {"happy": true, "rise": 0.5, "tilt": -0.18,
 		"curl": 1.0, "mouth": 0.8, "spout": 110.0 + d * 30.0, "lift": 0.5})

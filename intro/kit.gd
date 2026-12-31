@@ -213,7 +213,7 @@ static func breath(c: CanvasItem, at: Vector2, f: float, face := 1.0) -> void:
 	var dx := signf(face)
 	for k in range(3):
 		var p := at + Vector2((30.0 * f + float(k) * 16.0) * dx, -50.0 * f - float(k) * 12.0 + sin(f * 6.0 + float(k)) * 6.0)
-		c.draw_circle(p, (11.0 + float(k) * 5.0) * (0.6 + f * 0.7), Color(1, 1, 1, a))
+		c.draw_colored_polygon(cloud_shape(p, (10.0 + float(k) * 4.0) * (0.6 + f * 0.7), f + float(k)), Color(1, 1, 1, a * 0.75))
 
 
 # a leash from a to b: `slack` is how far it sags in the middle (0 is taut)
@@ -224,6 +224,25 @@ static func leash(c: CanvasItem, a: Vector2, b: Vector2, slack: float, w := 4.0)
 		pts.append(a.lerp(b, f) + Vector2(0, sin(f * PI) * slack))
 	c.draw_polyline(pts, INK, w + 3.0)
 	c.draw_polyline(pts, LEASH, w)
+
+
+# A leash from a to b with a length of its own: it hangs as low as its slack
+# lets it, lies along the floor when there is more than that, and is straight
+# only when they are as far apart as it goes.
+static func strap(c: CanvasItem, a: Vector2, b: Vector2, length: float, floor_y: float, w := 4.0) -> void:
+	var d := a.distance_to(b)
+	var sag := sqrt(maxf(0.0, 0.375 * length * (length - d)))
+	var pts := PackedVector2Array()
+	for i in range(29):
+		var f := float(i) / 28.0
+		var p := a.lerp(b, f) + Vector2(0, 4.0 * f * (1.0 - f) * sag)
+		# down onto the floor in a curve, not a corner
+		var over := p.y - (floor_y - 26.0)
+		if over > 0.0:
+			p.y = floor_y - 26.0 + 25.0 * (1.0 - exp(-over / 25.0))
+		pts.append(p)
+	c.draw_polyline(pts, INK, w + 3.0, true)
+	c.draw_polyline(pts, LEASH, w, true)
 
 
 # streaks behind something moving fast in direction dir: thin, tapering off
@@ -239,15 +258,28 @@ static func speed_lines(c: CanvasItem, at: Vector2, dir: Vector2, length: float,
 			c.draw_line(p0 - dir * length * f0, p0 - dir * length * f1, Color(INK, a * (1.0 - f0)), 2.5 - f0 * 1.5)
 
 
-static func puff(c: CanvasItem, at: Vector2, r: float, a := 1.0) -> void:
-	if a <= 0.0:
+# a puff of dust, `a` going from 1 to 0 as it is spent: a scalloped cloud lit
+# from the upper left, that swells and then breaks up small
+static func puff(c: CanvasItem, at: Vector2, r: float, a := 1.0, col := Color(0.91, 0.87, 0.81)) -> void:
+	if a <= 0.0 or r <= 0.0:
 		return
-	var grow := 1.0 + (1.0 - a) * 0.8
-	c.draw_circle(at, r * grow, Color(0.88, 0.84, 0.78, 0.6 * a))
-	c.draw_circle(at + Vector2(-r * 0.25, -r * 0.25), r * grow * 0.55, Color(0.96, 0.94, 0.90, 0.5 * a))
+	var grow := r * (0.75 + 0.75 * sin(minf(1.0, (1.0 - a) * 1.25 + 0.12) * PI * 0.62))
+	var alpha := minf(1.0, a * 1.8)
+	var turn := at.x * 0.013 + (1.0 - a) * 0.5
+	c.draw_colored_polygon(cloud_shape(at, grow, turn), Color(col.darkened(0.22).lerp(Color(0.45, 0.38, 0.55), 0.10), 0.72 * alpha))
+	c.draw_colored_polygon(cloud_shape(at + Vector2(-0.10, -0.14) * grow, grow * 0.84, turn), Color(col, 0.85 * alpha))
+	c.draw_colored_polygon(cloud_shape(at + Vector2(-0.24, -0.32) * grow, grow * 0.48, turn + 0.4), Color(col.lightened(0.55), 0.8 * alpha))
 
 
-# a rounded rectangle as a polygon
+static func cloud_shape(at: Vector2, r: float, turn: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in range(36):
+		var f := float(i) / 36.0
+		var lobe := absf(sin(f * PI * 6.0))
+		pts.append(at + Vector2.from_angle(f * TAU + turn) * r * (0.80 + 0.22 * pow(lobe, 0.6)) * Vector2(1.0, 0.9))
+	return pts
+
+
 # A vertical gradient filling r, `top` at its top edge to `bottom` at its
 # bottom: one quad whose corner colours the GPU blends, so a sky or a backdrop
 # has no steps.
