@@ -484,8 +484,10 @@ standard as the rest of the game.
       Done: every film's walking, shadows, places and cards
       (`changelog.d/2026-12-31-films-redrawn.md`). Left: watch each one at
       full speed and note what still looks cheap.
-   7. *Two posts where a fling can end still wound* (`tools/leash_audit.gd`):
-      El Port's at 536,-4210 and L'Aeroport's at 440,-2400.
+   7. *A fling that ends still wound*, seen twice in 94 (`tools/leash_audit.gd`,
+      El Port's post at 536,-4210 and L'Aeroport's at 440,-2400, let go at 90
+      degrees) and not when those walks were run again: look if it is seen in
+      play.
    Then notes, a tag when Santtu says so, and the new submission.
    *Borrowed from PoLR 2* (Santtu, 2026-12-31: "yes, do both"), to be judged by
    playing: the whirl is the third lesson, shown first by two ghosts, and the
