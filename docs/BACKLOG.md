@@ -494,10 +494,11 @@ standard as the rest of the game.
    whirl can be aimed (tap to let go, two laps for a super whirl). Its soft
    magnetism toward a boss was left out. If the slower orbit or the aim feels
    wrong, the aim is its own commit and comes out on its own.
-1. **v1.91 (2026-12-31):** The aimed whirl, the first minute, weight and the
-   redrawn films (PR 954), released on Santtu's word so that they play it from
-   the Store and itch. What they find when they do goes here. Not on
-   CrazyGames.
+1. **v1.91 (2026-12-31):** Tagged on `b362bade`; the full run passed first
+   time. The aimed whirl, the first minute, weight and the redrawn films
+   (PR 954). On itch (both channels), GitHub Releases and the website
+   (`/play`). Not on CrazyGames. Santtu plays it from the Store and itch;
+   what they find goes here.
 1. **v1.90 (2026-12-31):** Tagged on `37b80564`; the full run passed first
    time. On itch (both channels), GitHub Releases and the website (`/play`).
    Submitted to the Store the same day; it goes live when certified. Not on
