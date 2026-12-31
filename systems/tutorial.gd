@@ -164,6 +164,8 @@ const CAUGHT_AGAIN := 6.0
 const LEFT_ON_PAST := 60.0
 const LEFT_ON_S := 1.0
 const LEFT_ON_LIFT_S := 0.65
+# moved less than this all that while, she is held
+const WOUND_STILL := 20.0
 # a poop lesson's urge never runs out while its card is up
 const POOP_URGE_KEEP := 4.0
 # the practice yard, around the bench your human waits on (practice_bench):
@@ -385,6 +387,31 @@ static func hold_point(m: Node2D, i: int) -> Vector2:
 	return Vector2((e.x + STAND_IN) if side < 0 else (e.y - STAND_IN), y)
 
 
+# how far ahead of where she starts your human waits for her first step
+const WAIT_AHEAD := 90.0
+
+
+# She has been told to go somewhere, once: from then on they walk.
+static func _set_off(m: Node2D) -> bool:
+	if not bool(m.tut_set_off):
+		m.tut_set_off = Input.get_vector("move_left", "move_right", "move_up", "move_down").length() > 0.3 \
+			or float(m.START_Y) - m.dog.global_position.y > 60.0
+	return bool(m.tut_set_off)
+
+
+# On the first time through, a round button comes up with the lesson that is
+# about it, and the rest once the basics are done: a phone showed seven under
+# "Head up the path with the stick".
+static func button_met(m: Node2D, action: String) -> bool:
+	if not bool(m.tutorial_mode) or m.get_node("/root/Game").tutorial_done or int(m.tut_step) > index_of(BASICS_END):
+		return true
+	for i in range(int(m.tut_step) + 1):
+		var body := String(STEPS[i].body)
+		if body.contains("{%s}" % action) or (action == "pee" and body.contains("{poop}")):
+			return true
+	return false
+
+
 static func tick(m: Node2D, delta: float) -> void:
 	m.tut_flash = maxf(0.0, float(m.tut_flash) - delta)
 	var was := floorf(float(m.tut_card_t))
@@ -413,6 +440,10 @@ static func tick(m: Node2D, delta: float) -> void:
 	var hp := hold_point(m, int(m.tut_step))
 	if id == "practice" and _leaving_yard(m):
 		hp = Vector2(INF, -INF)
+	# nobody walks off with a player still finding the keys: she was towed down
+	# the screen and under the prompt, and your human behind the card
+	if id == "walk" and not _set_off(m):
+		hp = Vector2(INF, float(m.START_Y) - WAIT_AHEAD)
 	m.human.tut_hold_y = hp.y
 	m.human.tut_hold_x = hp.x
 	m.human.tut_mind = bool(st.get("mind", false))
@@ -580,6 +611,14 @@ static func _tick_left_on(m: Node2D, delta: float, station: float) -> void:
 	var left_on: bool = int(m.leash.pole_contacts) > 0 and is_finite(post.y) \
 			and post.y > station + HOLD_BACK + LEFT_ON_PAST \
 			and m.human.global_position.y < post.y - LEFT_ON_PAST
+	# and one she has wound on herself, hauling away from it: on a walk that
+	# whirls them, but braced at a lesson nobody moves, and there she stood
+	if not left_on and int(m.leash.pole_contacts) > 0 and float(m.vault_t) <= 0.0 \
+			and m.human.tut_holding() and not m.tut_loose() and m._dog_strains():
+		if m.dog.global_position.distance_to(m.tut_wound_at) > WOUND_STILL:
+			m.tut_wound_at = m.dog.global_position
+			m.tut_left_on_t = 0.0
+		left_on = true
 	m.tut_left_on_t = float(m.tut_left_on_t) + delta if left_on else 0.0
 	if float(m.tut_left_on_t) >= LEFT_ON_S:
 		m.tut_left_on_t = 0.0

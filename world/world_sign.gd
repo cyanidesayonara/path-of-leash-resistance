@@ -69,10 +69,10 @@ const FEEL := {
 	"carnations": {"spacing": 0.15, "r": 0.09, "drag": 4.0, "take": 0.9, "spin": 3.0},
 	"flowerbed": {"spacing": 0.075, "r": 0.06, "drag": 7.0, "take": 0.8, "spring": 14.0},
 	"sand": {"spacing": 0.085, "r": 0.075, "drag": 9.0, "take": 0.35, "scuff": true},
-	"fruit": {"spacing": 0.14, "r": 0.075, "drag": 0.9, "take": 1.2, "roll": true},
+	"fruit": {"spacing": 0.14, "r": 0.075, "drag": 2.8, "take": 1.2, "roll": true},
 	"sticks": {"spacing": 0.34, "r": 0.04, "drag": 6.0, "take": 0.7, "spin": 2.0, "segment": true},
 	"cones": {"spacing": 0.3, "r": 0.12, "gap": 2.4, "drag": 3.2, "take": 0.9, "spin": 2.0, "topple": true},
-	"chestnuts": {"spacing": 0.14, "r": 0.08, "drag": 1.3, "take": 1.1, "roll": true},
+	"chestnuts": {"spacing": 0.14, "r": 0.08, "drag": 3.2, "take": 1.1, "roll": true},
 	"plate": {"spacing": 0.5, "r": 0.09, "drag": 9.0, "take": 0.35, "spin": 1.0, "segment": true},
 	"suds": {"spacing": 0.055, "r": 0.05, "drag": 3.0, "take": 1.4, "pop": true},
 	"pegs": {"spacing": 0.15, "r": 0.06, "drag": 5.0, "take": 1.1, "spin": 5.0, "align": true},
@@ -81,36 +81,36 @@ const FEEL := {
 	"brollies": {"spacing": 0.17, "r": 0.075, "drag": 4.6, "take": 1.2, "spin": 3.0, "align": true},
 	"papers": {"spacing": 0.16, "r": 0.07, "drag": 4.5, "take": 1.2, "spin": 4.0, "align": true},
 	"pintxos": {"spacing": 0.15, "r": 0.07, "drag": 4.0, "take": 1.1, "spin": 3.0, "align": true},
-	"oranges": {"spacing": 0.14, "r": 0.075, "drag": 1.1, "take": 1.1, "roll": true},
-	"floats": {"spacing": 0.14, "r": 0.08, "drag": 1.3, "take": 1.15, "roll": true},
-	"buttons": {"spacing": 0.13, "r": 0.07, "drag": 1.5, "take": 1.1, "roll": true},
+	"oranges": {"spacing": 0.14, "r": 0.075, "drag": 3.0, "take": 1.1, "roll": true},
+	"floats": {"spacing": 0.14, "r": 0.08, "drag": 3.0, "take": 1.15, "roll": true},
+	"buttons": {"spacing": 0.13, "r": 0.07, "drag": 3.4, "take": 1.1, "roll": true},
 	"tesserae": {"spacing": 0.09, "r": 0.055, "drag": 4.0, "take": 0.9, "spin": 2.0, "align": true},
-	"cheeses": {"spacing": 0.14, "r": 0.075, "drag": 1.2, "take": 1.1, "roll": true},
+	"cheeses": {"spacing": 0.14, "r": 0.075, "drag": 3.2, "take": 1.1, "roll": true},
 	"petals": {"spacing": 0.12, "r": 0.08, "drag": 4.2, "take": 1.15, "spin": 5.5},
 	"fartons": {"spacing": 0.15, "r": 0.07, "drag": 3.8, "take": 1.1, "spin": 3.5, "align": true},
-	"caps": {"spacing": 0.13, "r": 0.068, "drag": 2.4, "take": 1.2, "roll": true},
+	"caps": {"spacing": 0.13, "r": 0.068, "drag": 3.4, "take": 1.2, "roll": true},
 	"tinsel": {"spacing": 0.14, "r": 0.075, "drag": 3.6, "take": 1.15, "spin": 4.0},
 	"dominoes": {"spacing": 0.15, "r": 0.072, "drag": 4.2, "take": 1.1, "spin": 3.2, "align": true},
 	"pastries": {"spacing": 0.15, "r": 0.07, "drag": 4.0, "take": 1.1, "spin": 3.0, "align": true},
 	"bagtags": {"spacing": 0.16, "r": 0.07, "drag": 4.5, "take": 1.2, "spin": 5.0, "align": true},
 	"snowflakes": {"spacing": 0.16, "r": 0.11, "drag": 3.6, "take": 0.9, "spin": 2.0},
 	"rosemary": {"spacing": 0.18, "r": 0.07, "drag": 5.2, "take": 0.8, "spin": 3.5, "segment": true},
-	"pebbles": {"spacing": 0.11, "r": 0.07, "drag": 1.8, "take": 1.0, "roll": true},
+	"pebbles": {"spacing": 0.11, "r": 0.07, "drag": 4.0, "take": 1.0, "roll": true},
 	"cactus": {"spacing": 0.16, "r": 0.085, "drag": 7.0, "take": 0.6, "spring": 12.0},
 	"scarf": {"spacing": 0.24, "r": 0.06, "drag": 7.0, "take": 0.6, "spin": 1.2, "segment": true},
 	"rope": {"spacing": 0.2, "r": 0.05, "drag": 7.0, "take": 0.6, "spin": 1.5, "segment": true},
 	"fronds": {"spacing": 0.3, "r": 0.06, "drag": 6.0, "take": 0.8, "spin": 2.5, "segment": true},
 	"biscuits": {"spacing": 0.15, "r": 0.075, "drag": 4.0, "take": 1.1, "spin": 4.0, "align": true},
-	"pinecones": {"spacing": 0.15, "r": 0.08, "drag": 2.2, "take": 1.0, "roll": true, "align": true},
+	"pinecones": {"spacing": 0.15, "r": 0.08, "drag": 3.6, "take": 1.0, "roll": true, "align": true},
 	"shells": {"spacing": 0.14, "r": 0.075, "drag": 3.5, "take": 1.0, "spin": 3.0},
 	"seaglass": {"spacing": 0.14, "r": 0.075, "drag": 3.2, "take": 1.0, "spin": 3.5},
 	"rubble": {"spacing": 0.16, "r": 0.08, "drag": 3.0, "take": 1.0, "spin": 3.0},
-	"balls": {"spacing": 0.15, "r": 0.075, "drag": 0.9, "take": 1.2, "roll": true},
-	"pingpong": {"spacing": 0.14, "r": 0.07, "drag": 0.8, "take": 1.3, "roll": true},
+	"balls": {"spacing": 0.15, "r": 0.075, "drag": 2.6, "take": 1.2, "roll": true},
+	"pingpong": {"spacing": 0.14, "r": 0.07, "drag": 2.4, "take": 1.3, "roll": true},
 	"solar": {"spacing": 0.16, "r": 0.08, "drag": 4.0, "take": 0.8, "spin": 2.0, "align": true},
-	"planeballs": {"spacing": 0.14, "r": 0.075, "drag": 1.2, "take": 1.1, "roll": true},
+	"planeballs": {"spacing": 0.14, "r": 0.075, "drag": 3.0, "take": 1.1, "roll": true},
 	"cascade": {"spacing": 0.14, "r": 0.075, "drag": 4.5, "take": 1.0, "spin": 3.5},
-	"wheels": {"spacing": 0.14, "r": 0.075, "drag": 1.0, "take": 1.3, "roll": true},
+	"wheels": {"spacing": 0.14, "r": 0.075, "drag": 2.8, "take": 1.3, "roll": true},
 	"azulejos": {"spacing": 0.15, "r": 0.08, "drag": 3.6, "take": 0.9, "spin": 2.8, "align": true},
 	"bulbs": {"fixed": true},
 	"setts": {"fixed": true},
@@ -128,6 +128,13 @@ const ROPE_TAKE := 0.3
 # a body kicks things to the side rather than pushing them along in front:
 # how much of the push is turned sideways, away from the way it is going
 const KICK_ASIDE := 1.4
+# Everything in a name has some weight: a piece takes this much of a shove,
+# never leaves faster than PIECE_TOP, and rolls to a stop on the ground's own
+# drag as well as its material's. A tennis ball crossed the whole path and
+# half the lawn (tests/test_kick_weight.gd holds how far each may go).
+const SHOVE := 0.95
+const PIECE_TOP := 230.0
+const GROUND_DRAG := 30.0
 const REST := 3.0            # below this speed a piece is lying still
 # how far off the stroke a piece laid along it may turn (radians, full spread)
 const ALIGN_JITTER := 0.7
@@ -353,7 +360,9 @@ static func tick(sign: Dictionary, bodies: Array, rope: Array, dt: float, t: flo
 			p += nrm * (reach - dist) * (0.5 if spring > 0.0 or is_rope else 1.2)
 			var vn: float = maxf(0.0, (bv - (pc.v as Vector2)).dot(d / dist))
 			if vn > 0.0:
-				pc.v = (pc.v as Vector2) + nrm * vn * k * (1.0 if is_rope else 1.3)
+				pc.v = (pc.v as Vector2) + nrm * vn * k * (1.0 if is_rope else SHOVE)
+				if (pc.v as Vector2).length() > PIECE_TOP:
+					pc.v = (pc.v as Vector2).normalized() * PIECE_TOP
 				var sp: float = float(feel.get("spin", 0.0))
 				if sp > 0.0:
 					pc.w = float(pc.w) + (1.0 if nrm.cross(bv) > 0.0 else -1.0) * minf(bv.length(), 200.0) / 200.0 * sp
@@ -368,6 +377,8 @@ static func tick(sign: Dictionary, bodies: Array, rope: Array, dt: float, t: flo
 		if spring > 0.0:
 			v += ((pc.home as Vector2) - p) * spring * dt
 		v *= exp(-drag * dt)
+		if spring <= 0.0:
+			v = v.move_toward(Vector2.ZERO, GROUND_DRAG * dt)
 		p += v * dt
 		if main != null and p != (pc.p as Vector2) and spring <= 0.0:
 			var went := Solids.roll(main, pc.p, p, v, float(pc.r))

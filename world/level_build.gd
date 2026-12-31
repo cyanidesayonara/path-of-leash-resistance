@@ -159,6 +159,10 @@ static func rope_from_solids(m: Node2D) -> void:
 # on. The steps between two houses are smoothed, so the rope slides by them.
 const ROPE_WALL_IN := 3.0       # it rests this far inside the wall's line
 
+# how far past HOME_Y the leash may lie: the pavement in front of the door
+const ROPE_FLOOR := 2.0
+
+
 static func rope_walls(m: Node2D) -> void:
 	var step: float = m.leash.WALL_STEP
 	var top: float = m.GATE_Y
@@ -5379,6 +5383,7 @@ static func build_entities(m: Node2D) -> void:
 
 	rope_from_solids(m)
 	ease_corks(m)
+	m.leash.wall_floor = float(m.HOME_Y) + ROPE_FLOOR
 	m.leash.setup(m.dog, m.human, m.poles, m.LEASH_LENGTH)
 	m.leash.pole_radii = m.rope_radii
 	m.leash.roaming = m.rope_roaming

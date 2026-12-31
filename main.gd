@@ -618,6 +618,8 @@ const TUT_HOLD_BACK := TutorialSteps.HOLD_BACK
 const TUT_STAND_IN := TutorialSteps.STAND_IN
 var tut_flash := 0.0
 var tut_start_y := 0.0
+# she has taken her first step of the First Walk (TutorialSteps._set_off)
+var tut_set_off := false
 var tut_label: Label
 var tut_hint: Label
 # the lesson up can be skipped: event_feed draws its prompt bar, offering
@@ -649,6 +651,7 @@ var tut_ooh_t := 0.0
 var tut_caught_t := 0.0
 # how long the leash has been left wound on the last lesson's post
 var tut_left_on_t := 0.0
+var tut_wound_at := Vector2(INF, INF)
 # counters the tutorial checks against
 var barks_done := 0
 var grinds_landed := 0
@@ -7247,7 +7250,8 @@ func _process(_delta: float) -> void:
 	if version_l != null:
 		version_l.visible = not (MenuFlow.screen(self) in ["walking", "results"])
 	if started and gloss_a > 0.0:
-		gloss_a = maxf(0.0, gloss_a - _delta / GLOSS_FADE)
+		# a lesson's card comes straight up over it on the First Walk
+		gloss_a = 0.0 if tutorial_mode else maxf(0.0, gloss_a - _delta / GLOSS_FADE)
 	if _soak_secs > 0.0:
 		_tick_soak()
 	if not _shot_done and "--shot" in OS.get_cmdline_user_args():
