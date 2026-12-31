@@ -982,7 +982,7 @@ const T := {
 	"tip_crack": {"en": "KEEP YOUR HUMAN ON THEIR FEET. THREE CRACKS AND THE PHONE IS GONE", "ca": "QUE EL TEU HUMÀ NO CAIGUI. TRES ESQUERDES I ADEU MÒBIL", "es": "QUE TU HUMANO NO SE CAIGA. TRES GRIETAS Y ADIÓS MÓVIL"},
 	"tip_teeter": {"en": "WOBBLING! STEER AWAY FROM THE HOLE", "ca": "ET BALANCEGES! ALLUNYA'T DEL FORAT", "es": "¡TE TAMBALEAS! APÁRTATE DEL AGUJERO"},
 	"tip_correct": {"en": "PULL GENTLY AND YOUR HUMAN FOLLOWS. HAUL AND THEY SNAP", "ca": "ESTIRA SUAU I EL TEU HUMÀ ET SEGUEIX. ESTIRA FORT I S'ENFADA", "es": "TIRA SUAVE Y TU HUMANO TE SIGUE. TIRA FUERTE Y SE ENFADA"},
-	"tip_whirl": {"en": "WOUND AROUND A POST! PULL AWAY TO SPIN THEM OFF", "ca": "ENROTLLAT A UN PAL! ESTIRA PER FER-LO GIRAR", "es": "¡ENROLLADO EN UN POSTE! TIRA PARA HACERLO GIRAR"},
+	"tip_whirl": {"en": "WHIRL! TAP {plant} TO LET GO WHERE THE ARROWS POINT", "ca": "QUIN GIR! TOCA {plant} PER DEIXAR ANAR CAP ON APUNTEN LES FLETXES", "es": "¡MENUDO GIRO! PULSA {plant} PARA SOLTAR HACIA DONDE APUNTAN LAS FLECHAS"},
 	"tip_swing": {"en": "HOLD {turbo} AS THE LEASH CATCHES A POST TO SWING AROUND IT", "ca": "MANTÉN {turbo} QUAN LA CORRETJA TOQUI UN PAL PER GIRAR-HI", "es": "MANTÉN {turbo} CUANDO LA CORREA TOQUE UN POSTE PARA GIRAR"},
 	"tip_grind": {"en": "TAP {hop} BY A LEDGE TO HOP ONTO IT", "ca": "TOCA {hop} AL COSTAT D'UNA VORA PER PUJAR-HI", "es": "PULSA {hop} JUNTO A UN BORDILLO PARA SUBIRTE"},
 
@@ -1202,6 +1202,7 @@ const T := {
 	"w_five_minutes_left": {"en": "Five minutes left!", "ca": "Queden cinc minuts!", "es": "¡Quedan cinco minutos!"},
 	"w_ooooh": {"en": "Ooooh!", "ca": "Ooooh!", "es": "¡Ooooh!"},
 	"w_slingshot_8": {"en": "slingshot! +8", "ca": "tirador! +8", "es": "¡tirachinas! +8"},
+	"w_super_whirl_60": {"en": "SUPER WHIRL!  60", "ca": "SUPERGIR!  60", "es": "¡SUPERGIRO!  60"},
 	"w_fling_30": {"en": "FLING!  30", "ca": "LLANÇAT!  30", "es": "¡VOLANDO!  30"},
 	"w_wild_boar_give_them_room": {"en": "WILD BOAR! GIVE THEM ROOM", "ca": "SENGLAR! DEIXA'LS ESPAI", "es": "¡JABALÍ! DALES ESPACIO"},
 	"w_quack": {"en": "quack!", "ca": "quac!", "es": "¡cuac!"},
@@ -2067,6 +2068,7 @@ const T := {
 	"w_hey_my_croissant": {"en": "Hey! My croissant!", "ca": "Ei! El meu croissant!", "es": "¡Eh! ¡Mi cruasán!"},
 	# --- the walks: systems/combo.gd ------------------------------------------------------
 	"w_pole_swing_3": {"en": "POLE SWING", "ca": "VOLTA AL PAL", "es": "VUELTA AL POSTE"},
+	"w_super_whirl": {"en": "SUPER WHIRL", "ca": "SUPERGIR", "es": "SUPERGIRO"},
 	"w_fling": {"en": "FLING", "ca": "LLANÇADA", "es": "LANZADA"},
 	"w_slingshot": {"en": "SLINGSHOT", "ca": "TIRAGOMES", "es": "TIRACHINAS"},
 	"w_balance": {"en": "BALANCE", "ca": "EQUILIBRI", "es": "EQUILIBRIO"},
@@ -2660,6 +2662,7 @@ const T := {
 	"w_tut_once_more": {"en": "NICE! ONCE MORE", "ca": "MOLT BÉ! UN COP MÉS", "es": "¡BIEN! UNA VEZ MÁS"},
 	"w_tut_learned_2": {"en": "learned! +2", "ca": "après! +2", "es": "¡aprendido! +2"},
 	"w_tetherball": {"en": "Tetherball.", "ca": "Cavallets.", "es": "El tiovivo."},
+	"w_again_and_aim": {"en": "Again, and aim: as they whirl, tap {plant} to let go where the arrows point.", "ca": "Repeteix i apunta: toca {plant} mentre gira i volarà cap a les fletxes.", "es": "Repite y apunta: pulsa {plant} mientras gira y volará hacia las flechas."},
 	"w_your_human_is_waiting_by_the_post": {"en": "Your human is waiting by the post. Run around it twice to wind them up, then pull away.", "ca": "El teu humà t'espera al costat del pal. Fes-hi dues voltes per enrotllar-lo i després estira.", "es": "Tu humano espera junto al poste. Dale dos vueltas para enrollarlo y luego tira."},
 	"w_ride_the_ledge": {"en": "Ride the ledge.", "ca": "Per la vora.", "es": "Por el bordillo."},
 	"w_hold_and_run_along_the_stone_ledge": {"en": "Tap {hop} beside the ledge to hop up, and run along it. Steer against the wobble.", "ca": "Toca {hop} al costat de la vora per pujar-hi i corre-hi al llarg. Compensa quan trontollis.", "es": "Pulsa {hop} junto al bordillo para subirte y corre por él. Corrige el tambaleo."},

@@ -257,7 +257,8 @@ static func machine(c: CanvasItem, at: Vector2, k: float, t: float, tilt: float,
 	if t >= LAMPS_AT:
 		for j in range(4):
 			var f := fposmod(t * 1.8 + float(j) * 0.25, 1.0)
-			c.draw_circle(p.call(Vector2(-165 - f * 40.0, -280 - f * 90.0)), (10.0 + f * 24.0) * k, Color(0.16, 0.16, 0.18, 0.5 * (1.0 - f)))
+			IntroScenery.billow(c, p.call(Vector2(-165 - f * 40.0, -280 - f * 90.0)), (10.0 + f * 24.0) * k, Color(0.30, 0.30, 0.33),
+				Color(0.17, 0.16, 0.19), 0.7 * (1.0 - f), f + float(j))
 	# the blade's arms and the blade, down in front, its teeth along the foot
 	c.draw_line(p.call(Vector2(10, -60)), p.call(Vector2(70, -40)), Groomer.BLADE_DARK, 10.0 * k)
 	poly.call([Vector2(60, 0), Vector2(70, -110), Vector2(96, -116), Vector2(90, 0)], Groomer.BLADE)
@@ -351,6 +352,7 @@ static func snowball(c: CanvasItem, at: Vector2, r: float, spin: float) -> void:
 # the left of the frame blade first, a snowball bounding ahead of it
 static func _title(c: CanvasItem, t: float) -> void:
 	IntroKit.vgrad(c, Rect2(-200, 0.0, 1680, 720.0 + 104.0), Color(0.86, 0.94, 1.0), Color(0.46, 0.58, 0.82))
+	FilmKit.rays(c, t, Vector2(300, 520))
 	var d := t - TITLE_AT
 	for p in range(8):
 		var f := fposmod(t * 1.6 + float(p) * 0.125, 1.0)

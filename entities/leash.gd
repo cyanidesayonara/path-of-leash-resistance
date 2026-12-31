@@ -150,6 +150,10 @@ var wall_lo := PackedFloat32Array()
 var wall_hi := PackedFloat32Array()
 var wall_top := 0.0
 var walls_off := false          # inside a detour's room
+# how far down the walk it may lie: the front of the way home, which a slack
+# leash was laid over at every start. INF: no limit
+var wall_floor := INF
+var _by_floor := false
 # those within RECT_NEAR of the rope, gathered as it ticks
 var _near_rects: Array[Rect2] = []
 const RECT_NEAR := 140.0
@@ -397,9 +401,30 @@ func _lay(a: Vector2, b: Vector2, straight := false) -> void:
 				_lay_arc(a, b, n * side)
 			if _laid_clear():
 				return
+			# with the way home close behind them it trails off to one side of
+			# the pair instead of up its front
+			if bight and side > 0.0 and _past_floor():
+				for lean: float in FLOOR_LEANS:
+					_lay_bight(a, b, n.rotated(lean))
+					if _laid_clear():
+						return
 	for i in range(N):
 		pts[i] = a.lerp(b, float(i) / (N - 1))
 		prev[i] = pts[i]
+
+
+const FLOOR_LEANS: Array[float] = [0.5, -0.5, 0.8, -0.8, 1.1, -1.1]
+
+
+# Any of it past the floor, with neither of the pair past it themselves (they
+# walk in at the door).
+func _past_floor() -> bool:
+	if pts[0].y > wall_floor or pts[N - 1].y > wall_floor:
+		return false
+	for p in pts:
+		if p.y > wall_floor:
+			return true
+	return false
 
 
 func _lay_arc(a: Vector2, b: Vector2, n: Vector2) -> void:
@@ -500,6 +525,8 @@ func _bight_at(a: Vector2, b: Vector2, n: Vector2, u: Vector2, turn: float, leg:
 # loop the arc closes with its chord holds none either: a loop laid round a
 # post starts the rope wound on it
 func _laid_clear() -> bool:
+	if _past_floor():
+		return false
 	var radii_ok := pole_radii.size() == poles.size()
 	var loop := PackedVector2Array(pts)
 	# nothing outside the rope's own box, by its widest berth, can touch it or
@@ -788,6 +815,9 @@ func _near_wall() -> bool:
 	var n := wall_lo.size()
 	if n == 0 or walls_off:
 		return false
+	_by_floor = _past_floor()
+	if _by_floor:
+		return true
 	for p: Vector2 in [pts[0], pts[N - 1]]:
 		var k := int((p.y - wall_top) / WALL_STEP)
 		if k >= 0 and k < n and (p.x < wall_lo[k] - WALL_PAIR_OUT or p.x > wall_hi[k] + WALL_PAIR_OUT):
@@ -808,6 +838,10 @@ func _keep_in() -> void:
 		if _touch[i] >= 0:
 			continue
 		var p: Vector2 = pts[i]
+		if _by_floor and p.y > wall_floor:
+			p.y = maxf(wall_floor, p.y - WALL_GIVE)
+			pts[i] = p
+			prev[i] = Vector2(prev[i].x, p.y)
 		var k := int((p.y - wall_top) / WALL_STEP)
 		if k < 0 or k >= n:
 			continue

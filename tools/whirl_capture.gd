@@ -10,6 +10,7 @@ extends SceneTree
 #
 #   godot --path . --rendering-method gl_compatibility --fixed-fps 60 \
 #     --resolution 960x600 --script res://tools/whirl_capture.gd -- \
+#     [--let-go=T] (tap plant T turns into the orbit) \
 #     [--level=park] [--out=DIR] [--every=2] [--turns=1.6] [--zoom=2]
 
 var m: Node2D
@@ -82,12 +83,18 @@ func _run() -> void:
 		float(m.leash.winding()) / TAU, float(m.leash.human_end_winding()) / TAU])
 	# pull away, zoomies held, until it has played out
 	var state := ""
+	var let_go := float(_arg("let-go", "0"))
 	var t0 := t
 	var whirl_t := -1.0
 	var after := 0.0
 	while t < 14.0:
 		var away: Vector2 = (m.dog.global_position - pole).normalized()
 		_press(away, true)
+		if let_go > 0.0 and m.human.is_whirling() and float(m.human.whirl_unwound) >= let_go * TAU:
+			let_go = 0.0
+			Input.action_press("plant")
+		else:
+			Input.action_release("plant")
 		await _frame()
 		t += 1.0 / 60.0
 		var s: String = _state()

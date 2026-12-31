@@ -112,6 +112,38 @@ func _run() -> void:
 	_finger(ui, up)
 	_check(ui._stick_resting() and not Input.is_action_pressed("move_up"), "let go, it rests again")
 
+	# nobody walks off while a new player is still finding the stick: both of
+	# them stay where the first picture has them
+	m.tut_step = 0
+	m.tut_set_off = false
+	Input.flush_buffered_events()
+	var dog_at: Vector2 = m.dog.global_position
+	tut.tick(m, 0.0)
+	_check(not m.tut_set_off and m.human.tut_hold_y > m.START_Y - 150.0, "your human waits for her first step")
+	_check(dog_at.y > m.START_Y - 60.0, "and she has not been towed off")
+	Input.action_press("move_up")
+	tut.tick(m, 0.0)
+	Input.action_release("move_up")
+	_check(m.tut_set_off and m.human.tut_hold_y < m.START_Y - 400.0, "one step and they are off")
+	tut.tick(m, 0.0)
+	_check(m.human.tut_hold_y < m.START_Y - 400.0, "and do not stop when she does")
+
+	# the first time through, a round button comes up with its lesson
+	var was_done: bool = game.tutorial_done
+	game.tutorial_done = false
+	var up_now := func() -> Array:
+		return ui.buttons.filter(func(b: Dictionary) -> bool: return ui._shown(b)).map(func(b: Dictionary) -> String: return b.action)
+	var round_ones := ["plant", "bark", "pee", "turbo", "hop"]
+	for step: Array in [["walk", []], ["hold", ["plant"]], ["pee", ["plant", "pee"]], ["sniff", round_ones]]:
+		m.tut_step = tut.index_of(step[0])
+		var there: Array = up_now.call()
+		for a: String in round_ones:
+			_check((a in there) == (a in step[1]), "first time, %s: %s %s" % [step[0], a, "is there" if a in step[1] else "is not there yet"])
+	m.tut_step = 0
+	game.tutorial_done = true
+	_check("hop" in up_now.call(), "played again, they are all there from the start")
+	game.tutorial_done = was_done
+
 	# every button a lesson asks for is on the screen to press
 	var asked := 0
 	for i in tut.step_count():

@@ -158,7 +158,6 @@ static func draw(c: CanvasItem, t: float) -> void:
 	# ------------------------------------------------------------------ Draw layers
 	SceneWalkies._light(c)
 	SceneWalkies._sofa(c)
-	SceneWalkies._window_light(c)
 
 	# Human (drawn on sofa or walking in)
 	var hand := IntroKit.human(c, Vector2(hx, hy), S, -1.0 if off_sofa > 0.0 else 1.0, hsq, hpose, 0.0, FLOOR)
@@ -207,7 +206,6 @@ static func draw(c: CanvasItem, t: float) -> void:
 			var z_sz := 14 + zi * 3
 			c.draw_string(f, zp, "z", HORIZONTAL_ALIGNMENT_LEFT, -1, z_sz, Color(1, 1, 1, z_alpha * (1.0 - z_age)))
 
-	SceneWalkies._sunbeam(c, t)
 
 	# Front door frame jamb when passing through
 	if door_open > 0.05:

@@ -549,6 +549,7 @@ static func _head(c: CanvasItem, at: Vector2, k: float, rot: float, t: float, o:
 # the frame, the gaze straight out across it
 static func _title(c: CanvasItem, t: float) -> void:
 	IntroKit.vgrad(c, Rect2(-200, -100.0, 1680, 924.0), Color(0.14, 0.13, 0.32), Color(0.90, 0.54, 0.30))
+	FilmKit.rays(c, t, Vector2(380, 430))
 	var d := t - TITLE_AT
 	var o := {"eye": 1.0, "jaw": 1.0, "gaze": 0.9, "crouch": 0.35, "turn": 1.0}
 	var at := Vector2(-270.0 + d * 60.0, 1010.0)

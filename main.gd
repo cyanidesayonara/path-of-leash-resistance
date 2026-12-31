@@ -236,6 +236,7 @@ var whirl_rearm_t := 0.0
 # Each of those used to pull a flung human straight back to the post the rope
 # was still on: the fling died there (tools/leash_audit.gd, as PoLR 2 found).
 const FLING_FREE_T := 0.4
+const LET_GO_LIFT_S := 0.35
 var fling_free_t := 0.0
 # how much heavier a tutorial owner waiting at a lesson is in the tug of war
 const TUT_BRACE := 8.0
@@ -618,6 +619,8 @@ const TUT_HOLD_BACK := TutorialSteps.HOLD_BACK
 const TUT_STAND_IN := TutorialSteps.STAND_IN
 var tut_flash := 0.0
 var tut_start_y := 0.0
+# she has taken her first step of the First Walk (TutorialSteps._set_off)
+var tut_set_off := false
 var tut_label: Label
 var tut_hint: Label
 # the lesson up can be skipped: event_feed draws its prompt bar, offering
@@ -643,12 +646,14 @@ var tut_on_ledge := false
 var tut_ledge_rides := 0
 # how many the card has counted so far (systems/tutorial.gd says "once more")
 var tut_rep := 0
+var tut_ghost: Node2D = null
 # the hold lesson: the next "Ooh!" it stages, in this many seconds
 var tut_ooh_t := 0.0
 # the swing lesson: how long the leash has been caught round its post
 var tut_caught_t := 0.0
 # how long the leash has been left wound on the last lesson's post
 var tut_left_on_t := 0.0
+var tut_wound_at := Vector2(INF, INF)
 # counters the tutorial checks against
 var barks_done := 0
 var grinds_landed := 0
@@ -7247,7 +7252,8 @@ func _process(_delta: float) -> void:
 	if version_l != null:
 		version_l.visible = not (MenuFlow.screen(self) in ["walking", "results"])
 	if started and gloss_a > 0.0:
-		gloss_a = maxf(0.0, gloss_a - _delta / GLOSS_FADE)
+		# a lesson's card comes straight up over it on the First Walk
+		gloss_a = 0.0 if tutorial_mode else maxf(0.0, gloss_a - _delta / GLOSS_FADE)
 	if _soak_secs > 0.0:
 		_tick_soak()
 	if not _shot_done and "--shot" in OS.get_cmdline_user_args():
@@ -8856,14 +8862,23 @@ func _apply_leash(delta: float) -> void:
 			vault_recent = 0.0
 		Sfx.play("fling")
 		# the hardest thing on the leash, and paid like it, and said out loud
-		bones += 6
-		combo.add("FLING", 30)
-		feed.say(I18n.t("w_fling_30"), EventFeed.Tone.LOUD)
+		if human.super_whirl:
+			bones += 10
+			combo.add("SUPER WHIRL", 60)
+			feed.say(I18n.t("w_super_whirl_60"), EventFeed.Tone.LOUD)
+		else:
+			bones += 6
+			combo.add("FLING", 30)
+			feed.say(I18n.t("w_fling_30"), EventFeed.Tone.LOUD)
 		_slowmo()
 		if not leash.detached:
 			# a fresh fling must never be arrested by a residual wrap
 			leash.free_slip_t = 1.2
 			fling_free_t = FLING_FREE_T
+			# let go of early there is coil left on the post: it goes with them
+			if human.let_go:
+				leash.furniture_lift_t = maxf(float(leash.furniture_lift_t), LET_GO_LIFT_S)
+				leash.over_head = true
 
 
 func _leash_tug(delta: float) -> void:

@@ -180,18 +180,24 @@ func _policy(id: String) -> Array:
 				phase_t = 0.0
 			return k8 + ["turbo"]
 		"fling":
-			var pole: Vector2 = Vector2(640.0, float(TUT.at("fling")))
+			# as a beginner: no zoomies yet, twice round and pull away; the second
+			# time, a tap of plant as the arrows point up the walk
+			var pole: Vector2 = TUT.fling_post()
+			if m.human.is_whirling():
+				if int(TUT.done_count(m)) > 0 and m.human.can_let_go() and m.human.whirl_aim().y < -0.8:
+					return ["plant"]
+				return _toward(pole + Vector2(0, 600), 10.0)
 			if phase < 2:
 				var a: float = (_dog() - pole).angle() - 0.9
 				var k4: Array = _toward(pole + Vector2.from_angle(a) * 85.0, 4.0)
 				if phase_t > 6.0:
 					phase = 2
 					phase_t = 0.0
-				return k4 + ["turbo"]
+				return k4
 			if phase_t > 3.0:
 				phase = 0
 				phase_t = 0.0
-			return _toward(pole + Vector2(0, -400), 10.0) + ["turbo"]
+			return _toward(pole + Vector2(0, 600), 10.0)
 		"grind":
 			var x: float = float(TUT.LEDGE_X)
 			var y0: float = TUT.at("grind")

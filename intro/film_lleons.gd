@@ -28,6 +28,8 @@ const PLINTH_A := -570.0
 const PLINTH_B := 10.0
 const PLINTH_TOP := FEET - 140.0
 const PLINTH_W := 430.0
+const STAND := PLINTH_TOP + FilmKit.TOP_DEEP * 0.5
+const STANCE := 224.0            # how far his paws reach in front of him lying, at k 1
 const LION_K := 0.9
 const YAWN_AT := 1.75            # the left lion yawns
 const BLINK_AT := 2.15           # the right lion blinks
@@ -101,11 +103,16 @@ static func lion_at(t: float, a: bool) -> Vector2:
 	var stop := -310.0 if a else 80.0
 	var back := -18.0 if a else 0.0
 	if t < STEP_AT:
-		return Vector2(home, PLINTH_TOP)
+		return Vector2(home, STAND)
 	if t < DROP_AT:
 		var f := Anim.span(t, STEP_AT, DROP_AT)
-		return Vector2(lerpf(home, land, f), lerpf(PLINTH_TOP, FEET + back, f * f) - sin(f * PI) * 46.0)
+		return Vector2(lerpf(home, land, f), lerpf(STAND, FEET + back, f * f) - sin(f * PI) * 46.0)
 	return Vector2(Anim.k(t, [[DROP_AT, land], [3.95, stop, "out"], [TITLE_AT, stop + 14.0]]), FEET + back)
+
+
+# what there is to stand on
+static func floors(a := PLINTH_A, b := PLINTH_B, back := 0.0) -> Array:
+	return [FilmKit.plinth_floor(a, PLINTH_TOP, PLINTH_W), FilmKit.plinth_floor(b, PLINTH_TOP, PLINTH_W), FilmKit.ground_floor(FEET + back)]
 
 
 static func draw(c: CanvasItem, t_real: float) -> void:
@@ -152,6 +159,8 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 			o["dip"] = 0.5 * low
 			o["tilt"] = float(o["tilt"]) + 0.2 * low
 			o["jaw"] = maxf(float(o["jaw"]), stalk * (0.42 + 0.05 * sin(t_real * 31.0)))
+	FilmKit.shadow(c, lion_at(t, true), 215.0 * LION_K, floors(PLINTH_A, PLINTH_B, -18.0))
+	FilmKit.shadow(c, lion_at(t, false), 215.0 * LION_K, floors())
 	lion(c, lion_at(t, true), LION_K, 1.0, t_real, a)
 	lion(c, lion_at(t, false), LION_K, b_face, t_real + 1.3, b)
 	if t >= DROP_AT and t < DROP_AT + 0.6:
@@ -329,7 +338,9 @@ static func plinth(c: CanvasItem, x: float, top: float, w: float) -> void:
 	c.draw_rect(Rect2(r.position.x + r.size.x * 0.7, r.position.y, r.size.x * 0.3, r.size.y), STONE_LIT.lerp(STONE, 0.45))
 	c.draw_rect(Rect2(r.position - Vector2(10.0, 0.0), Vector2(r.size.x + 20.0, 20.0)), INK)
 	c.draw_rect(Rect2(r.position - Vector2(6.0, -3.0), Vector2(r.size.x + 12.0, 14.0)), STONE_LIT)
-	c.draw_rect(Rect2(Vector2(r.position.x - 8.0, FEET - 18.0), Vector2(r.size.x + 16.0, 22.0)), STONE_DARK)
+	var base := Rect2(Vector2(r.position.x - 8.0, FEET - 18.0), Vector2(r.size.x + 16.0, 24.0))
+	c.draw_rect(base.grow(4.0), INK)
+	c.draw_rect(base, STONE_DARK)
 	var plaque := Rect2(x - 56.0, top + 50.0, 112.0, 38.0)
 	c.draw_rect(plaque, BRONZE_DEEP)
 	c.draw_rect(plaque.grow(-3.0), BRONZE)
@@ -373,7 +384,6 @@ static func lion(c: CanvasItem, at: Vector2, k: float, face: float, t: float, o:
 	var p := func(v: Vector2) -> Vector2: return at + Vector2(v.x * face, v.y) * k
 	var pose := func(lie: Vector2, stand: Vector2, sat: Vector2) -> Vector2: return lie.lerp(stand, up).lerp(sat, sit)
 	var down := 1.0 - up * (1.0 - sit)      # 1 lying or sat, 0 on his feet
-	c.draw_colored_polygon(MillieSide.ellipse(at + Vector2(-10.0 * face, 4.0) * k, Vector2(lerpf(190.0, 220.0, down), 15.0) * k), Color(0.08, 0.05, 0.14, 0.38))
 
 	var rump: Vector2 = pose.call(Vector2(-82.0, -62.0), Vector2(-88.0, -168.0), Vector2(-70.0, -74.0))
 	var rump_r := lerpf(lerpf(58.0, 56.0, up), 68.0, sit)
@@ -604,6 +614,7 @@ static func _head(c: CanvasItem, p: Callable, hc_in: Vector2, k: float, face: fl
 # either side, both roaring, eyes alight
 static func _title(c: CanvasItem, t: float) -> void:
 	IntroKit.vgrad(c, Rect2(-200, 0.0, 1680, 824.0), Color(1.0, 0.70, 0.40), Color(0.34, 0.18, 0.42))
+	FilmKit.rays(c, t, Vector2(640, 560))
 	var d := t - TITLE_AT
 	var o := {"up": 1.0, "jaw": 0.8 + 0.2 * absf(sin(t * 11.0)), "eye": 1.0, "look": Vector2(1.0, -0.2), "brow": -1.0,
 		"tilt": -0.12, "swish": 1.0}

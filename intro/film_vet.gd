@@ -132,38 +132,82 @@ static func _gloom(c: CanvasItem, t: float) -> void:
 # consulting room door with its porthole, a green cross, the waiting chairs
 # with a cat in a carrier, the counter and the glass doors out
 static func _corridor(c: CanvasItem, t: float) -> void:
-	c.draw_rect(Rect2(-1600, -900, 4600, WALL_FOOT + 900.0), WALL_TILE)
-	var y := -880.0
-	while y < WALL_FOOT - 60.0:
-		c.draw_line(Vector2(-1600, y), Vector2(3000, y), WALL_LINE, 2.0)
-		y += 60.0
-	var x := -1600.0
-	while x < 3000.0:
-		c.draw_line(Vector2(x, -900), Vector2(x, WALL_FOOT - 60.0), WALL_LINE, 2.0)
-		x += 60.0
+	# a painted wall above, glazed tiles below it to the rail, each course
+	# catching the strip lights
+	var rail := WALL_FOOT - 220.0
+	IntroKit.vgrad(c, Rect2(-1600, -900, 4600, rail + 900.0), Color(0.93, 0.97, 0.93), Color(0.80, 0.90, 0.86))
+	c.draw_mesh(IntroScenery._mesh(["vet_tiles"], func(b: SceneWalkies.Tris) -> void:
+		b.rect(Rect2(-1600, rail, 4600, 220.0), Color(0.70, 0.84, 0.80))
+		for row in range(4):
+			for k in range(-28, 51):
+				var h := fposmod(sin(float(k * 31 + row * 17)) * 43758.5, 1.0)
+				var col := Color(0.83, 0.93, 0.89).lerp(Color(0.76, 0.89, 0.86), h)
+				if (k + row * 3) % 11 == 0:
+					col = Color(0.42, 0.72, 0.68)
+				var tr := Rect2(float(k) * 60.0 + (30.0 if row % 2 == 1 else 0.0) + 1.5, rail + 6.0 + float(row) * 40.0 + 1.5, 57.0, 37.0)
+				b.rect(tr, col)
+				b.rect(Rect2(tr.position, Vector2(57.0, 4.0)), col.lightened(0.45))
+				b.rect(Rect2(tr.position + Vector2(0, 33), Vector2(57.0, 4.0)), col.darkened(0.07))
+		b.rect(Rect2(-1600, rail - 8.0, 4600, 14.0), TRIM)
+		b.rect(Rect2(-1600, rail - 8.0, 4600, 4.0), TRIM.lightened(0.35))
+		b.vgrad(Rect2(-1600, rail + 6.0, 4600, 12.0), Color(0.1, 0.3, 0.3, 0.22), Color(0.1, 0.3, 0.3, 0.0))), null)
 	c.draw_rect(Rect2(-1600, -60, 4600, 12), TRIM)
-	# the strip lights along the ceiling
+	# the strip lights along the ceiling, and the light they throw down the wall
 	for lx in range(-6, 12):
 		var r := Rect2(float(lx) * 320.0, -40.0, 200.0, 18.0)
-		c.draw_rect(r.grow(14.0), Color(1.0, 1.0, 0.92, 0.18))
-		c.draw_rect(r, Color(1.0, 1.0, 0.95))
-	c.draw_rect(Rect2(-1600, WALL_FOOT - 60.0, 4600, 60.0), BASEBOARD)
+		IntroScenery.glow(c, r.get_center() + Vector2(0, 40.0), 230.0, Color(1.0, 1.0, 0.90, 0.55), 0.75)
+		c.draw_rect(Rect2(r.position + Vector2(-6, -8), Vector2(212, 12)), CHAIR_FRAME)
+		c.draw_colored_polygon(IntroKit.rrect(r, 8.0), Color(1.0, 1.0, 0.95))
+	# what hangs on the wall: the vet's chart of breeds, a clock, a shelf of
+	# jars, a string of patients' photographs
+	IntroKit.box(c, Rect2(560.0, 96.0, 170.0, 126.0), 5.0, Color(0.97, 0.96, 0.90))
+	for k in range(6):
+		var dp := Vector2(588.0 + float(k % 3) * 57.0, 140.0 + float(k / 3) * 54.0)
+		var coat: Color = [Color(0.18, 0.17, 0.20), Color(0.80, 0.56, 0.30), Color(0.93, 0.90, 0.84), Color(0.52, 0.34, 0.22), Color(0.62, 0.62, 0.66), Color(0.86, 0.72, 0.50)][k]
+		c.draw_colored_polygon(IntroScenery.smooth(PackedVector2Array([dp + Vector2(-20, -8), dp + Vector2(8, -9), dp + Vector2(14, -20), dp + Vector2(26, -16), dp + Vector2(24, -8), dp + Vector2(15, 0), dp + Vector2(14, 14), dp + Vector2(8, 14), dp + Vector2(6, 3), dp + Vector2(-12, 3), dp + Vector2(-14, 14), dp + Vector2(-20, 14)]), 3), coat)
+	var ck := Vector2(1090.0, 118.0)
+	c.draw_circle(ck, 42.0, INK)
+	c.draw_circle(ck, 37.0, Color(0.98, 0.98, 0.95))
+	for k in range(12):
+		var cd := Vector2.from_angle(float(k) * TAU / 12.0)
+		c.draw_line(ck + cd * 28.0, ck + cd * 33.0, INK, 3.0 if k % 3 == 0 else 1.5)
+	c.draw_line(ck, ck + Vector2(-14, -12), INK, 4.5)
+	c.draw_line(ck, ck + Vector2(4, -27), INK, 3.0)
+	c.draw_line(ck, ck + Vector2.from_angle(floorf(t * 2.0) * TAU / 60.0) * 29.0, Color(0.85, 0.25, 0.25), 1.8)
+	for px: float in [-330.0, 1560.0]:
+		IntroKit.box(c, Rect2(px, 190.0, 230.0, 12.0), 3.0, Color(0.74, 0.58, 0.42))
+		for k in range(6):
+			var jar := Rect2(px + 12.0 + float(k) * 36.0, 190.0 - 34.0 - float(k * 7 % 3) * 7.0, 26.0, 33.0 + float(k * 7 % 3) * 7.0)
+			var jc: Color = [Color(0.88, 0.42, 0.36), Color(0.36, 0.62, 0.78), Color(0.95, 0.76, 0.34), Color(0.52, 0.72, 0.46)][k % 4]
+			IntroKit.box(c, jar, 5.0, Color(0.90, 0.95, 0.96))
+			c.draw_rect(Rect2(jar.position + Vector2(3, jar.size.y * 0.4), Vector2(20, jar.size.y * 0.6 - 3.0)), jc)
+			c.draw_rect(Rect2(jar.position + Vector2(2, -2), Vector2(22, 6)), Color(0.40, 0.46, 0.50))
+	IntroKit.vgrad(c, Rect2(-1600, WALL_FOOT - 60.0, 4600, 60.0), BASEBOARD.lightened(0.06), BASEBOARD.darkened(0.12))
 	c.draw_rect(Rect2(-1600, WALL_FOOT - 66.0, 4600, 8.0), TRIM)
 	_door(c, t)
 	# a second door further back, shut
 	_door_leaf(c, Rect2(DOOR_X - 820.0, WALL_FOOT - 420.0, 200.0, 420.0), 1.0)
 	# the green cross, lit
 	var gx := Vector2(330.0, 140.0)
-	c.draw_rect(Rect2(gx.x - 70.0, gx.y - 70.0, 140.0, 140.0), Color(0.20, 0.72, 0.42, 0.18))
+	IntroScenery.glow(c, gx, 120.0, Color(0.25, 0.85, 0.50, 0.42))
 	c.draw_rect(Rect2(gx.x - 18.0, gx.y - 54.0, 36.0, 108.0), Color(0.20, 0.72, 0.42))
 	c.draw_rect(Rect2(gx.x - 54.0, gx.y - 18.0, 108.0, 36.0), Color(0.20, 0.72, 0.42))
 	# a poster: a dog's head and a syringe
 	IntroKit.box(c, Rect2(1180.0, 120.0, 150.0, 200.0), 6.0, Color(0.98, 0.94, 0.80))
-	c.draw_circle(Vector2(1255.0, 190.0), 40.0, Color(0.82, 0.60, 0.38))
-	c.draw_circle(Vector2(1222.0, 160.0), 16.0, Color(0.62, 0.42, 0.26))
-	c.draw_circle(Vector2(1288.0, 160.0), 16.0, Color(0.62, 0.42, 0.26))
-	c.draw_line(Vector2(1210.0, 286.0), Vector2(1300.0, 256.0), CONE_RIM, 8.0)
-	c.draw_line(Vector2(1300.0, 256.0), Vector2(1318.0, 250.0), INK, 2.0)
+	var pd := Vector2(1255.0, 204.0)
+	var tan := Color(0.84, 0.62, 0.38)
+	for sx: float in [-1.0, 1.0]:
+		c.draw_colored_polygon(IntroScenery.smooth(PackedVector2Array([pd + Vector2(sx * 16, -34), pd + Vector2(sx * 40, -44), pd + Vector2(sx * 50, -14), pd + Vector2(sx * 42, 14), pd + Vector2(sx * 28, -8)])), Color(0.56, 0.36, 0.22))
+	c.draw_colored_polygon(IntroScenery.smooth(PackedVector2Array([pd + Vector2(0, -42), pd + Vector2(28, -30), pd + Vector2(32, 0), pd + Vector2(22, 30), pd + Vector2(0, 38), pd + Vector2(-22, 30), pd + Vector2(-32, 0), pd + Vector2(-28, -30)])), tan)
+	c.draw_colored_polygon(MillieSide.ellipse(pd + Vector2(0, 18), Vector2(19, 16)), tan.lightened(0.35))
+	c.draw_colored_polygon(MillieSide.ellipse(pd + Vector2(0, 9), Vector2(8, 5.5)), INK)
+	for sx: float in [-1.0, 1.0]:
+		c.draw_circle(pd + Vector2(sx * 14, -8), 5.0, INK)
+		c.draw_circle(pd + Vector2(sx * 14 - 1.5, -10), 1.6, Color.WHITE)
+	c.draw_arc(pd + Vector2(0, 17), 9.0, 0.3, PI - 0.3, 10, INK, 2.5)
+	c.draw_line(Vector2(1210.0, 268.0), Vector2(1300.0, 268.0), Color(0.24, 0.62, 0.56), 9.0)
+	c.draw_line(Vector2(1224.0, 286.0), Vector2(1286.0, 286.0), Color(0.62, 0.62, 0.58), 5.0)
+	c.draw_line(Vector2(1224.0, 298.0), Vector2(1278.0, 298.0), Color(0.62, 0.62, 0.58), 5.0)
 	# the waiting chairs, the cat in its carrier on one of them
 	for i in range(4):
 		var cx := 820.0 + float(i) * 100.0
@@ -181,12 +225,14 @@ static func _corridor(c: CanvasItem, t: float) -> void:
 	c.draw_rect(Rect2(1980.0, WALL_FOOT - 440.0, 400.0, 440.0), Color(0.65, 0.85, 0.92, 0.6))
 	c.draw_line(Vector2(2180.0, WALL_FOOT - 440.0), Vector2(2180.0, WALL_FOOT), CHAIR_FRAME, 6.0)
 	c.draw_rect(Rect2(1980.0, WALL_FOOT - 440.0, 400.0, 440.0), CHAIR_FRAME, false, 8.0)
-	# the linoleum floor
-	c.draw_rect(Rect2(-1600, WALL_FOOT, 4600, 600.0), LINO)
+	# the linoleum floor, polished: the lights lie in it, long and soft
+	IntroKit.vgrad(c, Rect2(-1600, WALL_FOOT, 4600, 600.0), LINO.darkened(0.05), LINO.lightened(0.04))
+	for lx in range(-6, 12):
+		IntroScenery.glow(c, Vector2(float(lx) * 320.0 + 100.0, WALL_FOOT + 70.0), 60.0, Color(1, 1, 1, 0.55), 1.3)
 	for px in range(-15, 30):
 		c.draw_line(Vector2(float(px) * 120.0, WALL_FOOT), Vector2(float(px) * 120.0 - 60.0, WALL_FOOT + 240.0), LINO_LINE, 2.0)
 	c.draw_line(Vector2(-1600, FEET + 40.0), Vector2(3000, FEET + 40.0), LINO_LINE, 2.0)
-	c.draw_rect(Rect2(-1600, WALL_FOOT + 30.0, 4600, 14.0), Color(1, 1, 1, 0.25))
+	IntroKit.vgrad(c, Rect2(-1600, WALL_FOOT, 4600, 20.0), Color(0.05, 0.20, 0.20, 0.25), Color(0.05, 0.20, 0.20, 0.0))
 
 
 # the consulting room door: shut, then banged open at OUT_AT, the leaf
@@ -413,6 +459,7 @@ static func _net(c: CanvasItem, hand: Vector2, t: float, k: float) -> void:
 static func _title(c: CanvasItem, t: float) -> void:
 	# one smooth gradient: flat bands showed their steps
 	IntroKit.vgrad(c, Rect2(-200, 0.0, 1680, 720.0 + 104.0), Color(0.80, 0.90, 0.86), Color(0.22, 0.42, 0.40))
+	FilmKit.rays(c, t, Vector2(330, 470))
 	var d := t - TITLE_AT
 	var bob := sin(t * 18.0) * 4.0
 	_clippers(c, Vector2(470.0 + d * 40.0, 300.0 - bob), 3.0, t)

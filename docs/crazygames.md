@@ -62,6 +62,29 @@ The form's **Update Notes** are read by CrazyGames' admins only, never by
 players: say plainly what changed since the last build uploaded there, and
 whether the SDK integration or the ads did.
 
+## What the first Basic Launch said
+
+2026-12-21 to 2026-12-31, on 1.88 and 1.89 (498 plays from 24 to 30 December
+counted). Turned down: 14 of 20 points were needed. Each number scores 1 to 5.
+
+| | Desktop | Points | Next point at | Mobile, tablet | Points | Next point at |
+|---|---|---|---|---|---|---|
+| Average playtime | 3m41s | 1 | 4m00s | 5m19s | 2 | 5m20s |
+| Back the next day | 4.26% | 3 | 5.29% | 3.77% | 3 | 5.95% |
+| Played one minute | 62.15% | 2 | 62.26% | 34.99% | 1 | 36.28% |
+| Clicked the cover | 1.63% | 5 | top | 2.29% | 3 | 2.43% |
+| Total | | 11 | | | 9 | |
+
+Of 987 visits, 606 started playing, 427 played one minute, 76 played ten and 6
+played thirty. Loading took 1.8 s. Rating 7.7 from 13 votes. So the cover and
+the loading are fine, and the first minute is where players leave.
+
+The page no longer offers a restart. Their FAQ, as search results quote it
+(docs.crazygames.com cannot be opened from an agent's session, so read it
+before relying on this), lets a game that was turned down come back as a new
+submission with significant improvements, and makes three in a row turned down
+wait 14 days.
+
 ## Exporting locally
 
 1. Bake the soundtrack first so web frame times stay smooth:

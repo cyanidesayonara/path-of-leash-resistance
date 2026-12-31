@@ -1,0 +1,2 @@
+# the aimed whirl, the super whirl and the ghosts who show it
+--headless --path . --script res://tests/test_whirl_aim.gd

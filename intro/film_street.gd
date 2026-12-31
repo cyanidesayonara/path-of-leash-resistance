@@ -133,7 +133,7 @@ static func _window(c: CanvasItem, t: float, x: float, wy: float, k: int, fl: in
 		for pp in range(3):
 			var px := x + 34.0 + float(pp) * 38.0
 			c.draw_rect(Rect2(px, wy + 102.0, 18.0, 16.0), _lit(Color(0.72, 0.36, 0.22), light))
-			c.draw_circle(Vector2(px + 9.0, wy + 98.0), 11.0, _lit(Color(0.28, 0.52, 0.26), light))
+			IntroScenery.crown(c, Vector2(px + 9.0, wy + 96.0), Vector2(13.0, 11.0), _lit(Color(0.30, 0.55, 0.27), light), pp + k)
 			if pp == 1:
 				c.draw_circle(Vector2(px + 5.0, wy + 92.0), 4.0, _lit(Color(0.92, 0.34, 0.48), light))
 	c.draw_line(Vector2(x + 22.0, wy + 84.0), Vector2(x + 144.0, wy + 84.0), INK, 3.0)

@@ -259,7 +259,7 @@ func _menu_button() -> bool:
 func _shown(b: Dictionary) -> bool:
 	match String(b.get("when", "always")):
 		"walking":
-			return _walking()
+			return _walking() and TutorialSteps.button_met(main, String(b.action))
 		"stopped":
 			return _stopped() and (not bool(main.paused) or Flow.screen(main) == "pause")
 		"tutorial":
@@ -267,11 +267,11 @@ func _shown(b: Dictionary) -> bool:
 		"menu":
 			return _menu_button()
 		"primary":
-			return _walking() or _offered("confirm")
+			return (_walking() and TutorialSteps.button_met(main, "plant")) or _offered("confirm")
 		"menu pee":
 			return not _walking() and _offered("pee")
 		"bark":
-			return _walking() or _offered("back") or (_stopped() and not bool(main.paused))
+			return (_walking() and TutorialSteps.button_met(main, "bark")) or _offered("back") or (_stopped() and not bool(main.paused))
 		"grab":
 			return _grab_in_reach()
 	return true

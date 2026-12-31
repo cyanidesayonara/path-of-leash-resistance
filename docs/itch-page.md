@@ -240,6 +240,22 @@ Cincuenta y cinco paseos por Barcelona y sus alrededores (El Barri, La Rambla, E
 Teclado, mando o táctil. Un jugador. Sin anuncios, sin compras, sin cuenta. Hecho con Godot por Santtu Nykänen.
 ```
 
+## What's new in 1.91
+
+For a devlog post or the top of the body. Everything since v1.90, from
+CHANGELOG.md. The Store's What's new is the short form of this. A small
+release: a whirl you can aim, a gentler first minute and every film redrawn.
+
+```
+- Aim the whirl. While your human swings round a post, arrows on the ground show where they would fly this instant, and a tap of dig in lets them go that way. Leave it alone and they fly toward the dog, as before. The orbit tops out a little slower, so there is time to aim.
+- Wind them up two full laps for a SUPER WHIRL: they leave spinning like a top, bowl over whatever is loose on either side and hit a statue boss half as hard again.
+- The best trick comes first: the whirl is the third lesson of the first walk, not the ninth, and two chalk ghosts show it round the same post before you try.
+- Your human waits for your first step instead of walking off with you. On a phone, each button turns up with the lesson that is about it.
+- Every film is redrawn. The dogs walk on their feet, the statues stand on their plinths, shadows fall on what is under them and the Dimoni, Gràcia's dragon, the vet's corridor and the lost walks have new pictures. The opening is tidier too.
+- Things have weight. Lost balls, tins and the tennis balls of a walk's name roll a little way and stop, instead of flying across the street.
+- A leash wound round a lamppost in the first walk's yard no longer holds you there for good.
+```
+
 ## What's new in 1.90
 
 For a devlog post or the top of the body. Everything since v1.89, from

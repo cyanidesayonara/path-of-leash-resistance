@@ -66,6 +66,11 @@ const CUES := [
 
 # the camera: on the pair; a pan back to the fountain when she looks round,
 # held as he wakes and slides down; her stare; wide on the stand-off
+const ROCK_W := 400.0
+const REST_TILT := 0.22          # how he lies on it, nose down
+const ROCK_SLOPE := 0.2236       # tan of that
+
+
 static func camera(t: float) -> Array:
 	if t >= TITLE_AT:
 		return FilmKit.card_camera(t)
@@ -84,11 +89,22 @@ static func camera(t: float) -> Array:
 # down its face, then low and quick across the gravel
 static func drac_at(t: float) -> Vector2:
 	if t < HOP_AT:
-		return Vector2(PLINTH_X, PLINTH_TOP)
+		return Vector2(PLINTH_X, PLINTH_TOP + FilmKit.TOP_DEEP * 0.5)
 	if t < DROP_AT:
 		var f := Anim.span(t, HOP_AT, DROP_AT)
 		return Vector2(lerpf(PLINTH_X, PLINTH_X + 220.0, f), lerpf(PLINTH_TOP, FEET, f * f) - sin(f * PI) * 40.0)
 	return Vector2(Anim.k(t, [[DROP_AT, PLINTH_X + 220.0], [3.9, 110.0, "out"], [TITLE_AT, 125.0]]), FEET)
+
+
+# what there is to stand on: the rock at the top of the fountain, its two lower
+# steps and the ground
+static func floors(x: float, top: float) -> Array:
+	var mid := top + FilmKit.TOP_DEEP * 0.5
+	var out: Array = [[x - ROCK_W * 0.5, x + ROCK_W * 0.5, mid - ROCK_W * 0.5 * ROCK_SLOPE, mid + ROCK_W * 0.5 * ROCK_SLOPE, FilmKit.TOP_DEEP * 0.45]]
+	for tier in [1, 2]:
+		out.append(FilmKit.plinth_floor(x + 60.0 * float(tier), top + 50.0 * float(tier), 360.0 - 50.0 * float(tier)))
+	out.append(FilmKit.ground_floor(FEET))
+	return out
 
 
 static func draw(c: CanvasItem, t_real: float) -> void:
@@ -103,7 +119,7 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 	var o := {
 		"eye": Anim.span(t, EYES_AT, EYES_AT + 0.12),
 		"rise": 0.0 if t < DROP_AT else Anim.span(t, DROP_AT, DROP_AT + 0.25) * 0.75,
-		"tilt": 0.22 if on_top else lerpf(0.22, 0.0, f),
+		"tilt": REST_TILT if on_top else lerpf(REST_TILT, 0.0, f),
 		"curl": lerpf(2.5, 0.9, Anim.span(t, RIPPLE_AT + 0.2, HOP_AT)),
 		"ripple": Anim.span(t, RIPPLE_AT, RIPPLE_AT + 0.45),
 		"tongue": Anim.span(t, TONGUE_AT, TONGUE_AT + 0.08) * (1.0 - Anim.span(t, TONGUE_AT + 0.16, TONGUE_AT + 0.24)),
@@ -130,6 +146,7 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 		o["spout"] = 180.0 * Anim.span(t, BOLT_AT + 0.3, BOLT_AT + 0.45)
 	elif flow > 0.0:
 		o["mouth"] = 0.25
+	FilmKit.shadow(c, drac_at(t) + Vector2(10.0, 0.0), 82.0 * DRAC_K, floors(PLINTH_X, PLINTH_TOP))
 	var tip := side(c, drac_at(t), DRAC_K, 1.0, t_real, o)
 	if flow > 0.0 and t < HOP_AT:
 		# the trickle off his lip into the basin
@@ -163,23 +180,25 @@ static func park(c: CanvasItem, t: float) -> void:
 	for i in range(5):
 		var cx := -1500.0 + float(i) * 760.0 + t * 8.0
 		var cy := 40.0 + fposmod(float(i) * 61.0, 90.0)
-		c.draw_colored_polygon(MillieSide.ellipse(Vector2(cx, cy), Vector2(170.0, 26.0)), Color(1.0, 1.0, 1.0, 0.85))
-		c.draw_colored_polygon(MillieSide.ellipse(Vector2(cx + 70.0, cy - 18.0), Vector2(90.0, 24.0)), Color(1.0, 1.0, 1.0, 0.85))
+		IntroScenery.cloud(c, Vector2(cx, cy + 20.0), 120.0 + float(i % 3) * 34.0, i + 1)
 	# the city and the sea, hazy, far below
 	c.draw_rect(Rect2(-1800.0, 300.0, 5000.0, 40.0), Color(0.56, 0.74, 0.90))
 	for i in range(60):
 		var bx := -1800.0 + float(i) * 86.0
 		var bh := 10.0 + fposmod(float(i) * 37.0, 26.0)
 		c.draw_rect(Rect2(bx, 340.0 - bh, 70.0, bh + 40.0), Color(0.72, 0.74, 0.80))
-	c.draw_rect(Rect2(-1800.0, 370.0, 5000.0, 400.0), Color(0.46, 0.60, 0.44))
+	# the hill falling away: a far slope of treetops, then the near one
+	IntroScenery.hedge(c, -1800.0, 3200.0, 410.0, 78.0, Color(0.50, 0.64, 0.52), 3)
+	IntroKit.vgrad(c, Rect2(-1800.0, 384.0, 5000.0, 260.0), Color(0.44, 0.60, 0.40), Color(0.56, 0.66, 0.42))
 	# pines along the hill
 	for i in range(14):
 		var px := -1700.0 + float(i) * 360.0 + fposmod(float(i) * 97.0, 120.0)
-		var py := 390.0
-		c.draw_line(Vector2(px, py + 40.0), Vector2(px + 10.0, py - 70.0), Color(0.44, 0.32, 0.24), 12.0)
-		c.draw_colored_polygon(MillieSide.ellipse(Vector2(px + 10.0, py - 90.0), Vector2(110.0, 38.0)), Color(0.24, 0.40, 0.24))
-		c.draw_colored_polygon(MillieSide.ellipse(Vector2(px - 10.0, py - 104.0), Vector2(70.0, 22.0)), Color(0.32, 0.50, 0.28))
+		IntroScenery.umbrella(c, Vector2(px, 440.0), 140.0, 118.0, Color(0.30, 0.48, 0.27), Color(0.48, 0.34, 0.25), i)
 	_gatehouse(c, 1150.0)
+	# rosemary and lavender along the path's edge
+	for i in range(22):
+		var sx := -1750.0 + float(i) * 230.0 + fposmod(float(i) * 71.0, 90.0)
+		IntroScenery.crown(c, Vector2(sx, FEET - 44.0), Vector2(52.0 + float(i % 3) * 12.0, 30.0), Color(0.38, 0.54, 0.34) if i % 3 else Color(0.52, 0.46, 0.66), i)
 	# the gravel, raked, with its stones
 	IntroKit.vgrad(c, Rect2(-1800.0, FEET - 30.0, 5000.0, 700.0), GRAVEL, GRAVEL.darkened(0.18))
 	c.draw_rect(Rect2(-1800.0, FEET - 34.0, 5000.0, 6.0), STONE_DARK)
@@ -297,29 +316,35 @@ static func stair(c: CanvasItem, t: float, x: float, top: float) -> void:
 			cap.append(Vector2(r.position.x - 6.0 + u * (r.size.x + 12.0), 430.0 - sin(u * PI * 2.0) * 12.0))
 		c.draw_polyline(cap, INK, 18.0)
 		c.draw_polyline(cap, Color(0.98, 0.80, 0.22), 10.0)
-	# the grotto fountain: three tiers of dripping stone, stepping down right
+	# the grotto fountain: three tiers of dripping stone, stepping down right,
+	# the top one a rock worn to the slope he lies on
 	for tier in range(3):
-		var tw := 360.0 - float(tier) * 50.0
+		var tw := ROCK_W if tier == 0 else 360.0 - float(tier) * 50.0
 		var ty := top + float(tier) * 50.0
 		var ox := 60.0 * float(tier)
+		var slope := ROCK_SLOPE if tier == 0 else 0.0
 		var tc := STONE_DARK.lerp(STONE, 0.4 + 0.2 * float(tier))
-		var shape := PackedVector2Array()
-		for i in range(13):
-			var u := float(i) / 12.0
-			shape.append(Vector2(x - tw * 0.5 + u * tw + ox, ty + sin(u * 31.0 + float(tier)) * 5.0))
+		var edge := PackedVector2Array()
+		for i in range(25):
+			var dx := (float(i) / 24.0 - 0.5) * tw
+			edge.append(Vector2(x + dx + ox, ty + dx * slope + sin(float(i) * 1.9 + float(tier)) * 2.0))
+		var shape := edge.duplicate()
 		shape.append(Vector2(x + tw * 0.5 + ox, FEET - 20.0))
 		shape.append(Vector2(x - tw * 0.5 + ox, FEET - 20.0))
-		c.draw_colored_polygon(shape, INK)
-		var inner := PackedVector2Array()
-		var cen := Vector2(x + ox, (ty + FEET - 20.0) * 0.5)
-		for p: Vector2 in shape:
-			inner.append(cen + (p - cen) * Vector2(0.97, 0.96))
-		c.draw_colored_polygon(inner, tc)
+		var line := shape.duplicate()
+		line.append(shape[0])
+		line.append(shape[1])
+		c.draw_polyline(line, INK, 9.0)
+		c.draw_colored_polygon(shape, tc)
 		for i in range(9):
-			var dx := x - tw * 0.5 + 18.0 + float(i) * (tw - 36.0) / 8.0 + ox
-			var dl := 14.0 + fposmod(float(i) * 0.37 + float(tier) * 0.21, 1.0) * 22.0
-			c.draw_line(Vector2(dx, ty + 4.0), Vector2(dx, ty + dl), tc.darkened(0.22), 10.0)
-			c.draw_circle(Vector2(dx, ty + dl), 6.0, tc.darkened(0.22))
+			var dx := (float(i) / 8.0 - 0.5) * (tw - 40.0)
+			var y0 := ty + dx * slope + FilmKit.TOP_DEEP
+			var dl := 12.0 + fposmod(float(i) * 0.37 + float(tier) * 0.21, 1.0) * 20.0
+			c.draw_line(Vector2(x + dx + ox, y0 - 2.0), Vector2(x + dx + ox, y0 + dl), tc.darkened(0.22), 10.0)
+			c.draw_circle(Vector2(x + dx + ox, y0 + dl), 6.0, tc.darkened(0.22))
+		# its top face, wet and lit
+		for i in range(edge.size() - 1):
+			c.draw_colored_polygon(PackedVector2Array([edge[i], edge[i + 1], edge[i + 1] + Vector2(0.0, FilmKit.TOP_DEEP), edge[i] + Vector2(0.0, FilmKit.TOP_DEEP)]), tc.lightened(0.20))
 	var basin := Vector2(x + 300.0, FEET - 20.0)
 	c.draw_colored_polygon(MillieSide.ellipse(basin, Vector2(96.0, 30.0)), INK)
 	c.draw_colored_polygon(MillieSide.ellipse(basin, Vector2(90.0, 24.0)), Color(0.94, 0.92, 0.86))
@@ -358,7 +383,6 @@ static func side(c: CanvasItem, at: Vector2, k: float, face: float, t: float, o:
 	var p := func(v: Vector2) -> Vector2: return at + Vector2(v.x * face, v.y).rotated(tilt * face) * k
 	var b := ShapeBatch.new(c)
 	var hb := lerpf(16.0, 36.0, rise)
-	b.polygon(MillieSide.ellipse(at + Vector2(0.0, 2.0), Vector2(150.0, 10.0) * k, tilt * face), Color(0.10, 0.08, 0.06, 0.30))
 
 	# the spine in his frame: x forward, y down
 	var sp := PackedVector2Array()
@@ -558,6 +582,7 @@ static func _spout(c: CanvasItem, from: Vector2, dir: Vector2, length: float, t:
 # arcing out under the word
 static func _title(c: CanvasItem, t: float) -> void:
 	IntroKit.vgrad(c, Rect2(-200, 0.0, 1680, 824.0), Color(0.98, 0.94, 0.78), Color(0.22, 0.56, 0.70))
+	FilmKit.rays(c, t, Vector2(260, 520))
 	var d := t - TITLE_AT
 	var gb := ShapeBatch.new(c)
 	gb.glow(Vector2(400.0, 520.0), 520.0, Color(1.0, 1.0, 0.9, 0.5))

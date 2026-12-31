@@ -117,12 +117,11 @@ static func _park(c: CanvasItem, t: float, rain: float) -> void:
 	IntroKit.vgrad(c, Rect2(-1800, -900.0, 4800, 1340.0 + 170.0),
 		Color(0.46, 0.52, 0.58).darkened(0.18 * rain), Color(0.70, 0.72, 0.72).darkened(0.18 * rain))
 	# low storm cloud rolling in over the far shore, darker as the rain comes
-	var cloud := Color(0.36, 0.40, 0.46).darkened(0.2 * rain)
-	for i in range(16):
-		var cx := -1700.0 + float(i) * 300.0 + fposmod(t * 12.0, 300.0)
+	var cloud := Color(0.42, 0.46, 0.52).darkened(0.2 * rain)
+	for i in range(12):
+		var cx := -1700.0 + float(i) * 410.0 + t * 12.0
 		var cy := 80.0 + sin(float(i) * 1.7) * 40.0
-		c.draw_colored_polygon(MillieSide.ellipse(Vector2(cx, cy), Vector2(220.0, 70.0 + float(i % 3) * 20.0)),
-			Color(cloud, 0.55))
+		IntroScenery.cloud(c, Vector2(cx, cy + 40.0), 210.0 + float(i % 3) * 40.0, i, cloud.lightened(0.16), cloud.darkened(0.18))
 	# the far shore: low blocks and the three chimneys, banded at their tops
 	var far := Color(0.52, 0.56, 0.60).darkened(0.1 * rain)
 	var x := -1700.0
@@ -213,7 +212,7 @@ static func _park(c: CanvasItem, t: float, rain: float) -> void:
 	var on := t > FilmKit.HEAR_AT and (true if not flashes_on else fposmod(t * 2.4, 1.0) < 0.5)
 	var lamp := pole + Vector2(-13, -342)
 	if on:
-		c.draw_circle(lamp, 46.0, Color(1.0, 0.70, 0.15, 0.30))
+		IntroScenery.glow(c, lamp, 90.0, Color(1.0, 0.70, 0.15, 0.8))
 	c.draw_circle(lamp, 12.0, Color(1.0, 0.72, 0.18) if on else Color(0.55, 0.42, 0.20))
 	# the siren's rings off the horn
 	if t > FilmKit.HEAR_AT:
@@ -469,6 +468,7 @@ static func _rain(c: CanvasItem, t: float, rain: float) -> void:
 static func _title(c: CanvasItem, t: float) -> void:
 	# one smooth gradient: flat bands showed their steps
 	IntroKit.vgrad(c, Rect2(-200, 0.0, 1680, 720.0 + 104.0), Color(0.56, 0.62, 0.66), Color(0.30, 0.38, 0.44))
+	FilmKit.rays(c, t, Vector2(360, 430))
 	var d := t - TITLE_AT
 	c.draw_set_transform(Vector2(-300.0 + d * 120.0, -420.0 + sin(t * 9.0) * 4.0), 0.0, Vector2(1.6, 1.6))
 	_surge(c, 300.0, t, 700.0, 420.0, false)

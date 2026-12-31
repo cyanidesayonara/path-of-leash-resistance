@@ -173,7 +173,9 @@ static func _dog(c: CanvasItem, t: float) -> void:
 		"tail": sin(t * 20.0) * 0.5 * maxf(maxf(glad, kiss), trot) + 0.3, "mouth": 0.6 * bark + 0.5 * glad,
 		"brow": 0.4 * glad,
 	}
-	IntroKit.millie(c, Vector2(mx, my), S * 1.02, -1.0, Anim.squash(1.0 + 0.14 * maxf(boop, kiss)), pose, my)
+	# her shadow is on the step she is over (F.column's), or the paving
+	var step := 46.0 if mx < COL_X + 296.0 else (23.0 if mx < COL_X + 362.0 else 0.0)
+	IntroKit.millie(c, Vector2(mx, my), S * 1.02, -1.0, Anim.squash(1.0 + 0.14 * maxf(boop, kiss)), pose, FEET - step if t >= STEPS_AT else FEET)
 
 
 # your human: in from the right on the phone, stops, and looks up from it
@@ -228,6 +230,7 @@ static func _petals(c: CanvasItem, t: float, a: float) -> void:
 
 static func _title(c: CanvasItem, t: float) -> void:
 	IntroKit.vgrad(c, Rect2(-200, -100.0, 1680, 924.0), Color(0.42, 0.48, 0.74), Color(1.0, 0.78, 0.46))
+	FilmKit.rays(c, t, Vector2(400, 430))
 	var d := t - TITLE_AT
 	F.lleona(c, Vector2(-270.0 + d * 40.0, 1010.0), 2.6, t, {"eye": 1.0, "happy": true, "turn": 1.0})
 	FilmKit.slam(c, t, "LA LLEONA!", Vector2(740, 210))

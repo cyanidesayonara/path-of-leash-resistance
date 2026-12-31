@@ -83,8 +83,8 @@ static func lion_at(t: float, a: bool) -> Vector2:
 		return Vector2(sat, FEET)
 	if t < ON_PLINTH_AT:
 		var f := Anim.span(t, CLIMB_AT, ON_PLINTH_AT)
-		return Vector2(lerpf(sat, home, f), lerpf(FEET, PLINTH_TOP, f) - sin(f * PI) * 120.0)
-	return Vector2(home, PLINTH_TOP)
+		return Vector2(lerpf(sat, home, f), lerpf(FEET, FilmLleons.STAND, f) - sin(f * PI) * 120.0)
+	return Vector2(home, FilmLleons.STAND)
 
 
 # a lion's pose at t; `boop_at` is when his nose is booped
@@ -132,8 +132,12 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 	var ob := _pose(t, t_real, BOOP_B, false)
 	var pa := lion_at(t, true)
 	var pb := lion_at(t, false)
-	FilmLleons.lion(c, pa, LION_K, 1.0, t_real, oa)
-	FilmLleons.lion(c, pb, LION_K, -1.0, t_real + 1.3, ob)
+	for at: Vector2 in [pa, pb]:
+		FilmKit.shadow(c, at, 215.0 * LION_K, FilmLleons.floors(PLINTH_A, PLINTH_B))
+	# they turn to their plinths to bound up, and back round to the quay once up
+	var away := -1.0 if t >= CLIMB_AT and t < ON_PLINTH_AT + 0.08 else 1.0
+	FilmLleons.lion(c, pa, LION_K, away, t_real, oa)
+	FilmLleons.lion(c, pb, LION_K, -away, t_real + 1.3, ob)
 	var nose_a := FilmLleons.nose_at(pa, LION_K, 1.0, oa)
 	var nose_b := FilmLleons.nose_at(pb, LION_K, -1.0, ob)
 
@@ -226,11 +230,7 @@ static func _human(c: CanvasItem, t: float) -> void:
 	}
 	var hand := IntroKit.human(c, Vector2(hx, FEET), S, -1.0, Vector2.ONE, hpose, 0.0, FEET)
 	if t >= PHOTO_AT and t < PHOTO_AT + 0.4:
-		var f := Anim.span(t, PHOTO_AT, PHOTO_AT + 0.4)
-		var gb := FilmLleons.ShapeBatch.new(c)
-		gb.glow(hand + Vector2(-12.0, -18.0), 420.0 * (1.0 - f * 0.5), Color(1.0, 0.98, 0.88, 0.9 * (1.0 - f)))
-		gb.flush()
-		c.draw_circle(hand + Vector2(-12.0, -18.0), 70.0 * (1.0 - f), Color(1.0, 1.0, 1.0, 1.0 - f))
+		FilmKit.photo_flash(c, hand + Vector2(-12.0, -18.0), Anim.span(t, PHOTO_AT, PHOTO_AT + 0.4))
 
 
 # A gull: in on the evening air, down onto the left lion's mane, wings folded
@@ -283,6 +283,7 @@ static func _boop_spark(c: CanvasItem, dt: float, at: Vector2) -> void:
 # the card: both lions in from the corners again, purring this time
 static func _title(c: CanvasItem, t: float) -> void:
 	IntroKit.vgrad(c, Rect2(-200, 0.0, 1680, 824.0), Color(1.0, 0.76, 0.46), Color(0.36, 0.20, 0.44))
+	FilmKit.rays(c, t, Vector2(640, 560))
 	var d := t - TITLE_AT
 	var o := {"up": 1.0, "happy": true, "jaw": 0.3, "tilt": -0.08 + sin(t * 5.0) * 0.03, "swish": 1.0}
 	FilmLleons.lion(c, Vector2(-210.0 + d * 40.0, 1100.0), 2.1, 1.0, t, o)

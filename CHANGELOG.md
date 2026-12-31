@@ -2,6 +2,74 @@
 
 Append-only session history, newest first.
 
+## 2026-12-31 - The best trick first
+
+- The tetherball is the third lesson of the First Walk, about a quarter of a
+  minute in, instead of the ninth, past the card that offers the first real
+  walk. It needs no zoomies.
+- Before it is asked for, two chalk ghosts show it round the same post: twice
+  round, pull away, and off they fly. They were recorded from the game and make
+  way as soon as she has the leash on the post herself.
+- Done once, the card asks for it again with an aim.
+
+## 2026-12-31 - First steps, and things with weight
+
+- A new player is waited for: your human stands with her until her first step.
+  They used to walk off, tow her down the screen and stop behind the card.
+- On a phone, the first time through, a round button comes up with the lesson
+  that is about it. The first card had all of them round it.
+- The First Walk's gloss no longer shows through its first card.
+- The leash starts on the pavement on every walk. It was laid up the front of
+  the way home behind them.
+- Loose things have weight. A lost ball left half as fast again as she ran and
+  rolled for several screens, a tin shot off from a dog standing beside it, and
+  the tennis balls of a walk's name flew over the lawn. They now roll a little
+  way and stop (`tests/test_kick_weight.gd`). What the chase sweeper throws
+  flies as it did.
+- In the First Walk's yard, a leash wound on a lamppost held her for good while
+  your human sat braced on the bench. They lift it off now.
+
+## 2026-12-31 - The films, gone over as an animator would
+
+- The dogs in every film walk on their feet: a planted paw goes back with the
+  ground, the legs bend at real joints, and a run has a gallop with a moment
+  in the air. Before, the legs swung by the clock and the paws slid.
+- Your human and the dog keep their distance on the leash, which hangs between
+  them as it would, and your human's steps come from the ground they cover.
+- The opening: no more patches of sun on the floor that nobody cast a shadow
+  in. The window is a soft light and the open door lets the morning in. WOOF!
+  is over Millie's head, not on it. The spires behind the title are gone.
+- The statues stand on their plinths. The mammoth was half off his: he turns,
+  jumps and lands square on one that fits him. The lions turn to jump, the
+  Drac's rock slopes as he lies, and every shadow falls on what is under it.
+  Somebody falling off the sea wall no longer takes their shadow along.
+- Redrawn: the Dimoni and Badalona's beach at night, Gràcia's dragon,
+  the vet's corridor, every lost walk (holes with depth, a phone in a hand
+  that holds it, the sea), trees, hedges, palms, clouds, smoke and lamplight.
+- The title cards have rays and printer's dots behind the word in place of a
+  bare gradient, and a photograph's flash is a star at the lens.
+- Two storyboards that were never in the game are gone from the repository.
+- New: `intro/scenery.gd` (what the films' places are made of),
+  `FilmKit.shadow`, `tests/test_film_gait.gd`, `tests/test_film_shadows.gd`.
+
+## 2026-12-31 - Let go when you like
+
+- A whirl can be aimed. Once your human is on the way round, chevrons on the
+  ground show where they would fly this instant, and a tap of the dig-in button
+  lets them go there. Leave it and they fly toward the dog, as before.
+- Wind them up two full laps and it is a SUPER WHIRL: they leave spinning like a
+  top, arms out, bowl over whatever is loose on either side and hit a statue
+  half as hard again. It pays 60 against a fling's 30.
+- The orbit tops out slower (13 radians a second, from 20), so there is time to
+  aim. The fling is as fast as it was.
+
+## 2026-12-31 - 1.90 shipped, and CrazyGames said no
+
+- 1.90 is on itch, GitHub Releases and the website; its Store draft is staged.
+- CrazyGames turned the game down after Basic Launch (11 and 9 of the 14 points
+  needed, on 1.88 and 1.89). The numbers are in `docs/crazygames.md`, and the
+  plan for a second try in January is the first item in `docs/BACKLOG.md`.
+
 ## 2026-12-31 - Pairs that stood still, and a dragon that slept in
 
 Found by playing every walk with the bots before 1.90.

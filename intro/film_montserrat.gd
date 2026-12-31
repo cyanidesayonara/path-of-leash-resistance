@@ -219,8 +219,7 @@ static func _crag(c: CanvasItem, t: float) -> void:
 	# broom and rosemary on its ledges
 	for k in range(4):
 		var bp := Vector2(CRAG_X - 160.0 + float(k) * 82.0, FEET - 60.0 - float(k % 2) * 16.0)
-		c.draw_circle(bp, 34.0, Montserrat.SCRUB.darkened(0.2))
-		c.draw_circle(bp + Vector2(-10, -12), 22.0, Montserrat.SCRUB)
+		IntroScenery.crown(c, bp, Vector2(42.0, 34.0), Montserrat.SCRUB, k)
 		c.draw_circle(bp + Vector2(8, -18), 5.0, Montserrat.BROOM if k % 2 == 0 else Montserrat.BLOSSOM)
 	# the stone he stamps loose, and the grit that goes with it
 	var go := Anim.span(t, OUT_AT - 0.3, OUT_AT + 0.5)
@@ -432,6 +431,7 @@ static func _rail(c: CanvasItem) -> void:
 # the left of the frame horns first, his boulder bounding ahead of him
 static func _title(c: CanvasItem, t: float) -> void:
 	IntroKit.vgrad(c, Rect2(-200, 0.0, 1680, 720.0 + 104.0), Color(0.99, 0.90, 0.80), Color(0.72, 0.52, 0.48))
+	FilmKit.rays(c, t, Vector2(330, 500))
 	var d := t - TITLE_AT
 	for k in range(7):
 		_needle(c, -120.0 + float(k) * 250.0, 760.0, 210.0, 300.0 + sin(float(k) * 1.7) * 90.0,

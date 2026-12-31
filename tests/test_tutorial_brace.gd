@@ -71,6 +71,35 @@ func _run() -> void:
 		await physics_frame
 	_check(m.human.global_position.y < y0 - 60.0, "with the lesson moved on, they walk on")
 
+	# in the practice yard, the leash wound twice round a lamppost and her
+	# hauling away from it: nobody whirls while your human is braced, so they
+	# lift it off her
+	m.tut_step = m.TutorialSteps.index_of("dare")
+	var post: Vector2 = m.TutorialSteps.yard_poles(m)[0]
+	var hp2: Vector2 = m.tut_hold_point(m.tut_step)
+	m.human.global_position = hp2
+	m.human.velocity = Vector2.ZERO
+	m.dog.global_position = post + Vector2(60.0, 60.0)
+	m.leash.resnap()
+	await physics_frame
+	var a0: float = (m.dog.global_position - post).angle()
+	for i in range(100):
+		m.dog.global_position = post + Vector2.from_angle(a0 + TAU * 2.0 * i / 100.0) * 40.0
+		m.dog.velocity = Vector2.ZERO
+		await physics_frame
+	var wound: float = absf(m.leash.pole_sweep(post)) / TAU
+	_check(m.leash.pole_contacts > 0 and wound > 1.0, "the leash is wound on the lamppost (%.1f turns)" % wound)
+	Input.action_press("move_up")
+	Input.action_press("move_left")
+	var freed := false
+	for i in range(240):
+		m.human.event_timer = 999.0
+		await physics_frame
+		freed = freed or m.leash.pole_contacts == 0
+	Input.action_release("move_up")
+	Input.action_release("move_left")
+	_check(freed, "hauling on it, she is let off the post")
+
 	m.free()
 	print("test_tutorial_brace: %d checks, %s" % [checks, "OK" if failures.is_empty() else "%d FAILED" % failures.size()])
 	quit(1 if not failures.is_empty() else 0)

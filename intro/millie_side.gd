@@ -14,11 +14,15 @@ extends RefCounted
 # Pose keys (all optional, 0 is standing): lean (body tilt, + nose down),
 # crouch (0..1, lowers the body), reach (front legs forward), push (back legs
 # back), head_up (head tilt, + up), ear (ear swing), tail (tail angle), blink,
-# mouth (0..1 open), sit, gait, phase, brow, look_back. `_face` (the sign of
+# mouth (0..1 open), sit, gait (0..1, a trot) and gallop (0..1), both on
+# `phase` (radians, growing as she goes forward: a trot covers TROT units of
+# ground a turn, a gallop RUN), brow, look_back. `_face` (the sign of
 # the screen facing, set by IntroKit) keeps the light on the window's side.
 # Purely a drawing: no state, so an animation is a pose per frame. Everything
 # goes out through one ShapeBatch: one draw call for the whole dog.
 
+const TROT := 56.0       # ground covered by one turn of `phase` at gait 1
+const RUN := 270.0       # and by one bound of the gallop
 const LIGHT := Vector2(-0.6, -0.8)
 const LINE := 2.1                              # silhouette outline width
 const INK := Color(0.10, 0.07, 0.08)
@@ -303,6 +307,35 @@ static func anchors(pose: Dictionary) -> Dictionary:
 	return a
 
 
+# One foot through one turn: planted from ph = PI/2 to 3PI/2, going back at the
+# speed of the ground, then carried forward and set down ahead. Returns how far
+# ahead of its middle it is (-1 to 1) and how high it is carried (0 to 1).
+static func _step(ph: float) -> Vector2:
+	var u := fposmod(ph / TAU + 0.25, 1.0) * 2.0
+	if u >= 1.0:
+		return Vector2(3.0 - 2.0 * u, 0.0)
+	return Vector2(u * u * (3.0 - 2.0 * u) * 2.0 - 1.0, sin(u * PI))
+
+
+# The same for a gallop, where a foot is on the ground for only a quarter of
+# the turn: `at` is when in the turn (0 to 1) it lands.
+static func _bound(ph: float, at: float) -> Vector2:
+	var u := fposmod(ph / TAU - at, 1.0)
+	if u < 0.25:
+		return Vector2(1.0 - 8.0 * u, 0.0)
+	var f := (u - 0.25) / 0.75
+	return Vector2(f * f * (3.0 - 2.0 * f) * 2.0 - 1.0, pow(sin(f * PI), 0.7))
+
+
+# What the rest of her does in a gallop at this phase: x is how far she is
+# stretched (1 flat out off the hind legs, -1 gathered over the forelegs), y
+# how far off the ground she is (0 to 1; twice a turn). The caller squashes
+# and lifts her by these, so her back seems to bend.
+static func bound(ph: float) -> Vector2:
+	var u := fposmod(ph / TAU, 1.0)
+	return Vector2(cos((u - 0.42) * TAU), pow(maxf(0.0, cos((u - 0.42) * TAU * 2.0)), 0.8))
+
+
 static func _anchors(pose: Dictionary) -> Dictionary:
 	var bid := breed_id_of(pose.get("breed", ""))
 	var sit: float = pose.get("sit", 0.0)
@@ -313,6 +346,9 @@ static func _anchors(pose: Dictionary) -> Dictionary:
 	var head_up: float = pose.get("head_up", 0.0)
 	var g: float = pose.get("gait", 0.0)
 	var ph: float = pose.get("phase", 0.0)
+	var run: float = pose.get("gallop", 0.0)
+	# down on the forelegs, up off the hind ones
+	lean += run * -0.13 * cos((ph / TAU - 0.27) * TAU)
 	var drop := 8.0 * crouch - absf(cos(ph)) * 2.5 * g
 	var body_c := Vector2(0.0, -51.0 + drop)
 	var fwd := Vector2.RIGHT.rotated(lean)
@@ -328,16 +364,35 @@ static func _anchors(pose: Dictionary) -> Dictionary:
 	else:
 		neck_top = chest + Vector2(14.0, -26.0).rotated(-head_up * 0.6)
 	var head := neck_top + Vector2(10.0, -10.0).rotated(-head_up)
-	var swing := 14.0 * g
-	var f_fl := Vector2(34.0 + reach * 18.0 + sin(ph + PI) * swing, -4.0 - maxf(0.0, cos(ph + PI)) * 7.0 * g)
-	var f_fr := Vector2(42.0 + reach * 12.0 + sin(ph) * swing, -4.0 - maxf(0.0, cos(ph)) * 7.0 * g)
-	var f_bl := Vector2(-30.0 - push * 16.0 + sin(ph) * swing, -4.0 - maxf(0.0, cos(ph)) * 7.0 * g)
-	var f_br := Vector2(-22.0 - push * 10.0 + sin(ph + PI) * swing, -4.0 - maxf(0.0, cos(ph + PI)) * 7.0 * g)
+	# each foot: where it is, how high it is carried, and how far its wrist or
+	# hock is folded (+ is toes back, as a carried foot hangs)
+	var feet: Array[Vector2] = []
+	var fold: Array[float] = []
+	var rest: Array[Vector2] = [Vector2(-30.0 - push * 16.0, -4.0), Vector2(34.0 + reach * 18.0, -4.0),
+		Vector2(-22.0 - push * 10.0, -4.0), Vector2(42.0 + reach * 12.0, -4.0)]
+	for i in range(4):
+		var hind := i % 2 == 0
+		var st := _step(ph + (0.0 if i == 0 or i == 3 else PI))
+		var at := rest[i] + Vector2(st.x * TROT * 0.25, -st.y * (9.0 if hind else 11.0)) * g
+		var fd := st.y * (0.5 if hind else 0.9) * g
+		# the foot rolls up onto its toes as it is left behind
+		if st.y <= 0.0:
+			fd += maxf(0.0, -st.x - 0.5) * 0.5 * g
+		if run > 0.0:
+			# hind feet land together under her, then the forelegs, each pair a
+			# little apart
+			var bd := _bound(ph, (0.0 if hind else 0.5) + (0.06 if i < 2 else 0.0))
+			var mid := Vector2(-20.0, -4.0) if hind else Vector2(38.0, -4.0)
+			var to := mid + Vector2(bd.x * (36.0 if hind else 40.0), -bd.y * (17.0 if hind else 21.0))
+			at = at.lerp(to, run)
+			fd = lerpf(fd, bd.y * (0.75 if hind else 1.25) * (1.0 - maxf(0.0, bd.x)) + maxf(0.0, -bd.x) * 0.5, run)
+		feet.append(at + Vector2(0, 4))
+		fold.append(fd * (1.0 - sit))
 	var muz_off := Vector2(28.0, 6.0) if bid == 1 else (Vector2(24.0, 6.0) if bid == 6 else (Vector2(18.0, 9.0) if bid == 2 else (Vector2(17.0, 7.0) if bid == 3 else Vector2(24.0, 7.0))))
 	return {
 		"_head": head, "_muzzle": head + muz_off.rotated(-head_up), "_neck": neck_top,
 		"_chest": chest, "_rump": rump, "_body": body_c, "_lean": lean,
-		"_feet": [f_bl + Vector2(0, 4), f_fl + Vector2(0, 4), f_br + Vector2(0, 4), f_fr + Vector2(0, 4)],
+		"_feet": feet, "_fold": fold,
 		"_hock": Vector2(-5.0, -18.0).lerp(Vector2(-13.0, -4.0), sit),
 		"_sit": sit, "_head_up": head_up, "_hrot": -head_up * 0.5,
 		"_ear": clampf(pose.get("ear", 0.0), -0.6, 0.7), "_tail": float(pose.get("tail", 0.0)),
@@ -345,21 +400,48 @@ static func _anchors(pose: Dictionary) -> Dictionary:
 	}
 
 
+# the middle joint of a two-bone leg from a to b, bent to `side`; pulled
+# straight when b is further than the bones reach (she stretches a little)
+static func _joint(a: Vector2, b: Vector2, l1: float, l2: float, side: float) -> Vector2:
+	var d := a.distance_to(b)
+	if d >= l1 + l2 - 0.01 or d < 0.01:
+		return a.lerp(b, l1 / (l1 + l2))
+	d = maxf(d, absf(l1 - l2) + 0.5)
+	var along := (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
+	var h := sqrt(maxf(0.0, l1 * l1 - along * along))
+	var u := (b - a).normalized()
+	return a + u * along + u.orthogonal() * h * side
+
+
 # the leg shapes, hip or shoulder to paw: [far back, far front, near back,
-# near front]; a hind leg is two pieces, thigh and shin
+# near front]. A hind leg is thigh, shin and hock, the stifle forward and the
+# hock back; a foreleg upper arm, forearm and pastern, the elbow back.
 static func _legs(a: Dictionary, grow := 0.0) -> Array:
 	var feet: Array = a["_feet"]
+	var folds: Array = a["_fold"]
 	var hock: Vector2 = a["_hock"]
 	var rump: Vector2 = a["_rump"]
 	var chest: Vector2 = a["_chest"]
+	var sit: float = a["_sit"]
 	var out := []
 	for i in range(4):
 		var f: Vector2 = feet[i] - Vector2(0, 4)
 		if i % 2 == 0:
 			var hip := rump + (Vector2(4, 8) if i == 0 else Vector2(10, 10))
-			out.append([_limb(hip, f + hock, 8.6 + grow, 4.6 + grow), _limb(f + hock, f, 4.6 + grow, 4.0 + grow)])
+			var hk := f + hock.rotated(folds[i])
+			# sat down, the folded leg is under the haunch and stays there
+			var far := hip.distance_to(hk)
+			var bone := lerpf(maxf(13.4, far * 0.51), far * 0.505, sit)
+			var knee := _joint(hip, hk, bone, bone, 1.0)
+			out.append([_limb(hip, knee, 9.2 + grow, 7.0 + grow), _limb(knee, hk, 7.0 + grow, 4.4 + grow),
+				_limb(hk, f, 4.4 + grow, 4.0 + grow)])
 		else:
-			out.append([_limb(chest + (Vector2(-2, 8) if i == 1 else Vector2(4, 10)), f, 6.9 + grow, 4.1 + grow)])
+			var sh := chest + (Vector2(-2, 8) if i == 1 else Vector2(4, 10))
+			var wrist := f + Vector2(-0.5, -10.0).rotated(folds[i])
+			var far := sh.distance_to(wrist)
+			var elbow := _joint(sh, wrist, maxf(14.0, far * 0.48), maxf(16.5, far * 0.53), -1.0)
+			out.append([_limb(sh, elbow, 7.4 + grow, 5.8 + grow), _limb(elbow, wrist, 5.8 + grow, 4.3 + grow),
+				_limb(wrist, f, 4.3 + grow, 4.0 + grow)])
 	return out
 
 
@@ -413,9 +495,9 @@ static func _parts(pose: Dictionary, legs: bool) -> Dictionary:
 	if legs:
 		var lg := _legs(a)
 		p["leg_bl"] = _union(lg[0])
-		p["leg_fl"] = lg[1][0]
+		p["leg_fl"] = _union(lg[1])
 		p["leg_br"] = _union(lg[2])
-		p["leg_fr"] = lg[3][0]
+		p["leg_fr"] = _union(lg[3])
 	if bid == 1 or bid == 6:
 		p["rump"] = ellipse(rump, Vector2(17, 16), lean)
 		p["haunch"] = ellipse(rump + Vector2(8, 6), Vector2(14 * sit + 0.01, 12 * sit + 0.01), lean * 0.5)
@@ -946,8 +1028,9 @@ static func _draw_dog(b: ShapeBatch, a: Dictionary, pose: Dictionary, fi: int, l
 	var x_ear := Transform2D(-(head_up - float(er[0])) * 0.5, head)
 	var x_tail := Transform2D(0.0, a["_rump"])
 	var x_paw: Array[Transform2D] = []
-	for f: Vector2 in a["_feet"]:
-		x_paw.append(Transform2D(0.0, f + Vector2(1, -3.2)))
+	for i in range(4):
+		# a carried paw hangs from its wrist, toes down
+		x_paw.append(Transform2D(float(a["_fold"][i]) * 0.9, a["_feet"][i] + Vector2(1, -3.2)))
 	var legs := _legs(a)
 	# the silhouette: every part drawn fat in ink first, so the outline is one
 	_put(b, tl[1], x_tail)
@@ -972,7 +1055,7 @@ static func _draw_dog(b: ShapeBatch, a: Dictionary, pose: Dictionary, fi: int, l
 	_draw_ring(b, a["_neck"], pal.collar)
 	# the near legs, each with its own shadow on the back edge
 	for i in [2, 3]:
-		var leg: PackedVector2Array = legs[i][0] if legs[i].size() == 1 else _union(legs[i])
+		var leg := _union(legs[i])
 		_fill(b, leg, pal.fur)
 		_shade(b, leg, lt, 3.0, pal.dark)
 	_put(b, pw[1], x_paw[2])

@@ -1,0 +1,3 @@
+# the films: feet that hold the ground, and shadows that lie on something
+--headless --path . --script res://tests/test_film_gait.gd
+--headless --path . --script res://tests/test_film_shadows.gd

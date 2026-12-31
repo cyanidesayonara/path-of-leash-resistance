@@ -58,9 +58,11 @@ func _run() -> void:
 	_check(TUT.index_of("poop") < TUT.index_of("vault") and TUT.index_of("dare") < TUT.index_of("practice")
 		and TUT.index_of("practice") < TUT.index_of("park"), "basics, then tricks, then free practice")
 
-	# a new player is through the basics in five cards, their human's bolt
-	# among them, and each station is further on than the last
-	_check(TUT.index_of("poop") == 4 and TUT.index_of("hold") < 4, "five basics, digging in one of them")
+	# a new player is through the basics in six cards, the whirl the third of
+	# them and their human's bolt after it, and each station is further on than
+	# the last
+	_check(TUT.index_of("poop") == 5 and TUT.index_of("hold") < 5, "six basics, digging in one of them")
+	_check(TUT.index_of("fling") == 2, "the whirl comes straight after leading: the first thing worth telling anyone about")
 	for i in range(1, TUT.step_count()):
 		_check(float(TUT.step(i).at) <= float(TUT.step(i - 1).at), "%s: its station is no nearer than the one before" % TUT.step(i).id)
 

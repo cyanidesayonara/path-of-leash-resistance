@@ -31,16 +31,26 @@ var swept := 0
 var flung_t := 0.0
 const FLUNG_KNOCK_SPEED := 160.0
 
-# per-kind feel: how hard it launches, how fast it slows, how big it is
+# Per-kind feel. kick: how much of the speed it is met at it leaves with; top:
+# the most it can leave with, whatever hit it; drag: how fast it slows; r: how
+# big it is. Everything has weight: a ball used to leave half as fast again as
+# she ran and rolled for several screens (tests/test_kick_weight.gd).
+# slide: its drag while the chase sweeper's brooms have it, which throw it
+# hard (entities/sweeper.gd).
 const KINDS := {
-	"cone":   {"kick": 0.70, "drag": 300.0, "r": 9.0,  "min": 90.0},
-	"can":    {"kick": 1.35, "drag": 150.0, "r": 6.0,  "min": 170.0},
-	"bottle": {"kick": 1.10, "drag": 200.0, "r": 7.0,  "min": 130.0},
-	"ball":   {"kick": 1.55, "drag": 110.0, "r": 8.0,  "min": 200.0},
-	"sack":   {"kick": 0.30, "drag": 620.0, "r": 13.0, "min": 40.0},
-	"crate":  {"kick": 0.38, "drag": 520.0, "r": 12.0, "min": 50.0},
-	"wetfloor": {"kick": 0.85, "drag": 280.0, "r": 10.0, "min": 100.0},
+	"cone":   {"kick": 0.60, "top": 270.0, "drag": 430.0, "slide": 300.0, "r": 9.0},
+	"can":    {"kick": 0.85, "top": 380.0, "drag": 360.0, "slide": 150.0, "r": 6.0},
+	"bottle": {"kick": 0.75, "top": 340.0, "drag": 360.0, "slide": 200.0, "r": 7.0},
+	"ball":   {"kick": 0.90, "top": 400.0, "drag": 240.0, "slide": 110.0, "r": 8.0},
+	"sack":   {"kick": 0.30, "top": 130.0, "drag": 640.0, "slide": 620.0, "r": 13.0},
+	"crate":  {"kick": 0.38, "top": 160.0, "drag": 560.0, "slide": 520.0, "r": 12.0},
+	"wetfloor": {"kick": 0.62, "top": 280.0, "drag": 420.0, "slide": 280.0, "r": 10.0},
 }
+# whatever leans on it shoves it clear at this speed at least, so it is never
+# left standing inside somebody
+const NUDGE := 45.0
+# a knock softer than this is a nudge, and makes no clatter
+const CLATTER := 60.0
 
 
 func setup(m: Node2D, d: Node2D, h: Node2D, knd := "cone") -> void:
@@ -75,7 +85,7 @@ func _physics_process(delta: float) -> void:
 			vel *= 0.35
 			flung_t = 0.0
 	_kick_by(dog.global_position, dog.velocity, hit_r)
-	_kick_by(human.global_position, human.velocity, hit_r + 2.0)
+	_kick_by(human.global_position, human.sweep_vel(global_position), hit_r + 2.0 + human.sweep_reach())
 	for b in main.riders_cache:
 		_kick_by(b.global_position, b.vel, hit_r + 4.0)
 	# the other dog walkers and their dogs shove it aside too, instead of
@@ -93,7 +103,7 @@ func _physics_process(delta: float) -> void:
 		var went := Solids.roll(main, global_position, global_position + vel * delta, vel, float(k.r) * 0.7)
 		global_position = went[0]
 		vel = went[1]
-		vel = vel.move_toward(Vector2.ZERO, float(k.drag) * delta)
+		vel = vel.move_toward(Vector2.ZERO, float(k.slide if swept > 0 else k.drag) * delta)
 		rotation += spin * delta
 		spin = move_toward(spin, 0.0, 6.0 * delta)
 		# anything punted into a hole is gone, and it is glorious
@@ -119,9 +129,19 @@ func _kick_by(p: Vector2, v: Vector2, r: float) -> void:
 	var l := d.length()
 	if l < r and l > 0.001:
 		var k: Dictionary = KINDS[kind]
-		vel = d / l * maxf(v.length() * float(k.kick), float(k.min))
-		spin = randf_range(-8.0, 8.0)
-		if main.has_method("on_junk_kicked"):
+		# only what is coming at it counts: brushed past, it is brushed aside,
+		# and somebody standing by it does not send it off
+		var n := d / l
+		var out := clampf(v.dot(n) * float(k.kick), NUDGE, float(k.top))
+		var gain := out - vel.dot(n)
+		if gain <= 0.0:
+			return
+		vel += n * gain
+		# it turns as fast as it goes, not on the spot
+		var turn := randf_range(-1.0, 1.0)
+		if gain > CLATTER:
+			spin = turn * out * 0.03
+		if gain > CLATTER and main.has_method("on_junk_kicked"):
 			main.on_junk_kicked(global_position, kind)
 
 

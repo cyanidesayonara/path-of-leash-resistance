@@ -1,0 +1,2 @@
+# loose things have weight: no can or name piece flies off
+--headless --path . --script res://tests/test_kick_weight.gd

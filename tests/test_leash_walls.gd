@@ -5,7 +5,7 @@ extends SceneTree
 # stood either side of a bend, close to the wall on its inside and then its
 # outside, with slack out, and the rope is let settle.
 
-const WALKS := ["oldtown", "trail", "street", "market", "gracia", "besos"]
+const WALKS := ["tutorial", "oldtown", "trail", "street", "market", "gracia", "besos"]
 const OVER := 14.0      # its own thickness, and the smoothing at a step
 
 var checks := 0
@@ -37,6 +37,15 @@ func _run() -> void:
 		m.set_process(false)
 		m.set_physics_process(false)
 		var lsh: Node2D = m.leash
+		# at the start it lies on the pavement, not up the front of the way home
+		lsh.resnap()
+		for f in range(60):
+			for p: Vector2 in lsh.pts:
+				if p.y > lsh.wall_floor + 1.0:
+					_check(false, "%s: the leash starts %.0f px up the way home" % [id, p.y - lsh.wall_floor])
+					break
+			lsh.tick(1.0 / 60.0)
+		_check(is_finite(lsh.wall_floor), "%s: it knows where the pavement ends" % id)
 		_check(lsh.wall_lo.size() > 300 and lsh.wall_hi.size() == lsh.wall_lo.size(), "%s: the leash knows its walls" % id)
 		var worst := 0.0
 		var where := Vector2.ZERO

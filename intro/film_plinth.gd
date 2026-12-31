@@ -19,7 +19,8 @@ const BG := Color(0.05, 0.05, 0.10)
 const FEET := 640.0
 const PLINTH_X := 520.0
 const PLINTH_TOP := FEET - 130.0   # 510.0
-const PLINTH_W := 380.0
+const PLINTH_W := 420.0
+const STAND := PLINTH_TOP + FilmKit.TOP_DEEP * 0.5
 const HOP_START := 1.0
 const HOP_END := 1.6
 const HUMAN_STOP := 2.2
@@ -75,6 +76,11 @@ static func camera(t: float) -> Array:
 		return [Vector2(lerpf(600.0, 620.0, f), lerpf(470.0, 440.0, f)) + shake, lerpf(1.26, 0.98, f)]
 
 
+# what there is to stand on
+static func floors() -> Array:
+	return [FilmKit.plinth_floor(PLINTH_X, PLINTH_TOP, PLINTH_W), FilmKit.ground_floor(FEET)]
+
+
 static func draw(c: CanvasItem, t_real: float) -> void:
 	if t_real >= TITLE_AT:
 		_title(c, t_real)
@@ -114,11 +120,8 @@ static func _rambla(c: CanvasItem, t: float) -> void:
 
 	# Palms
 	for px: float in [-600.0, 80.0, 980.0, 1680.0]:
-		c.draw_line(Vector2(px, FEET - 40.0), Vector2(px + 30.0, 40.0), PALM_TRUNK, 26.0)
-		for f in range(7):
-			var a := -PI * 0.5 + (float(f) / 6.0 - 0.5) * 3.0 + sin(t * 1.3 + float(f)) * 0.04
-			var tip := Vector2(px + 30.0, 40.0) + Vector2.from_angle(a) * 220.0 + Vector2(0, 60)
-			c.draw_line(Vector2(px + 30.0, 40.0), tip, PALM_LEAF, 14.0)
+		IntroScenery.palm(c, Vector2(px, FEET - 24.0), FEET - 60.0, 250.0, PALM_LEAF.lerp(Color(0.12, 0.14, 0.30), 0.35),
+			PALM_TRUNK.lerp(Color(0.12, 0.14, 0.30), 0.35), t * 1.3 + px, int(px / 100.0))
 
 	# Panot pavement
 	# at night, as in El Gat's chase film, the shops' light pooled near the fronts
@@ -136,7 +139,9 @@ static func _plinth(c: CanvasItem, _t: float) -> void:
 	# night stone, as in El Gat's chase film
 	IntroKit.vgrad(c, r, STONE.darkened(0.3), STONE.darkened(0.5).lerp(Color(0.16, 0.18, 0.30), 0.3))
 	c.draw_rect(Rect2(r.position, Vector2(r.size.x, 18.0)), STONE.darkened(0.12))
-	c.draw_rect(Rect2(Vector2(r.position.x - 10.0, FEET - 22.0), Vector2(r.size.x + 20.0, 26.0)), STONE_DARK.darkened(0.35))
+	var base := Rect2(Vector2(r.position.x - 10.0, FEET - 22.0), Vector2(r.size.x + 20.0, 28.0))
+	c.draw_rect(base.grow(4.0), INK)
+	c.draw_rect(base, STONE_DARK.darkened(0.35))
 	# Inscribed plaque
 	var plaque := Rect2(PLINTH_X - 70.0, PLINTH_TOP + 36.0, 140.0, 50.0)
 	c.draw_rect(plaque, BRONZE_DARK)
@@ -145,10 +150,11 @@ static func _plinth(c: CanvasItem, _t: float) -> void:
 
 static func _toppled_cat(c: CanvasItem, t: float) -> void:
 	var vibe := sin(t * 18.0) * 1.5
-	var cat_at := Vector2(PLINTH_X + 65.0, PLINTH_TOP + vibe)
+	var cat_at := Vector2(PLINTH_X + 65.0, STAND + vibe)
 	var k := 0.88
 	var p := func(v: Vector2) -> Vector2: return cat_at + v * k
 
+	FilmKit.shadow(c, Vector2(cat_at.x, STAND), 176.0 * k, floors(), 0.6)
 	BronzeCat.lying(c, cat_at, k, t)
 
 	var hc := Vector2(-136, -124)
@@ -178,16 +184,17 @@ static func _dog(c: CanvasItem, t: float) -> void:
 	elif t < HOP_END:
 		var f := Anim.span(t, HOP_START, HOP_END)
 		mx = lerpf(740.0, PLINTH_X - 85.0, f)
-		my = lerpf(FEET, PLINTH_TOP, f) - sin(f * PI) * 110.0
+		my = lerpf(FEET, STAND, f) - sin(f * PI) * 110.0
 		jump = sin(f * PI)
 		face = -1.0
-		ground_y = lerpf(FEET, PLINTH_TOP, f)
+		# her shadow is on the paving until she is over the stone
+		ground_y = STAND if mx < PLINTH_X + PLINTH_W * 0.5 else FEET
 	else:
 		mx = PLINTH_X - 85.0
-		my = PLINTH_TOP
+		my = STAND
 		proud = 1.0
 		face = 1.0
-		ground_y = PLINTH_TOP
+		ground_y = STAND
 
 	var yap := absf(sin(t * 14.0)) if proud > 0.0 and t < FLASH_AT + 1.2 else 0.0
 	var pose := {
@@ -227,15 +234,8 @@ static func _human(c: CanvasItem, t: float) -> void:
 
 	var hand := IntroKit.human(c, Vector2(hx, FEET), S, -1.0, Vector2.ONE, hpose, 0.0, FEET)
 
-	# Flash burst from phone
-	var _ml := Engine.get_main_loop()
-	var _gm: Node = _ml.root.get_node_or_null("Game") if _ml != null and _ml is SceneTree else null
-	var flashes_on := true if _gm == null else bool(_gm.flashes)
-	if flashes_on and t >= FLASH_AT and t < FLASH_AT + 0.4:
-		var f := Anim.span(t, FLASH_AT, FLASH_AT + 0.4)
-		var flash_pos := hand + Vector2(-12.0, -18.0)
-		c.draw_circle(flash_pos, 280.0 * (1.0 - f), Color(1.0, 0.98, 0.85, (1.0 - f) * 0.85))
-		c.draw_circle(flash_pos, 90.0, Color(1.0, 1.0, 1.0, (1.0 - f)))
+	if t >= FLASH_AT and t < FLASH_AT + 0.4:
+		FilmKit.photo_flash(c, hand + Vector2(-12.0, -18.0), Anim.span(t, FLASH_AT, FLASH_AT + 0.4))
 
 
 static func _fireworks(c: CanvasItem, t: float) -> void:
@@ -275,6 +275,7 @@ static func _confetti(c: CanvasItem, t: float) -> void:
 
 static func _title(c: CanvasItem, t: float) -> void:
 	IntroKit.vgrad(c, Rect2(-200, 0.0, 1680, 824.0), Color(0.98, 0.86, 0.52), Color(0.55, 0.32, 0.20))
+	FilmKit.rays(c, t, Vector2(640, 470))
 	FilmKit.slam(c, t, "LA REINA!", Vector2(640, 220))
 	IntroTitle.word(c, "VICTÒRIA AL RAVAL", Vector2(640, 420), 46)
 	IntroTitle.word(c, "THE RAMBLA IS YOURS", Vector2(640, 490), 30)

@@ -12,6 +12,11 @@ extends SceneTree
 # free: no rope point lies against the post 4 s after; stuck_s: seconds your
 # human stood still afterwards while she pulled.
 #   godot --headless --path . --script res://tools/leash_audit.gd -- \
+# --let-go=DEG lets go of each whirl by hand, with a tap of plant as the aim
+# passes that far round from straight at the dog: flew_way is how far they got
+# along it within a second, off_deg how far off it they were at their furthest.
+#   godot --headless --path . --script res://tools/leash_audit.gd -- \
+#     [--let-go=90]
 #     [--levels=park,street] [--poles=3] [--turns=1.6] [--pole=X,Y] [--sense=1]
 
 const FPS := 60.0
@@ -148,12 +153,28 @@ func _try(pole: Vector2, sense: float, turns: float) -> Dictionary:
 	# what arming saw, frame by frame, for a try that never whirls
 	var gates := {"excess": 0, "strain": 0, "sweep": 0, "pole": 0, "all": 0, "frames": 0}
 	var sweep_max := 0.0
+	var aim_deg := _arg("let-go", "")
+	var tapped := false
+	var aim_from := Vector2.ZERO
+	var aim_v := Vector2.ZERO
 	while t < PULL_S:
 		if not whirled:
 			away = (m.dog.global_position - pole).normalized()
 		_press(away, true)
+		if aim_deg != "" and h.can_let_go() and not tapped:
+			var at_dog: Vector2 = m.dog.global_position - h.global_position
+			if absf(wrapf(h.whirl_aim().angle() - at_dog.angle() - deg_to_rad(float(aim_deg)), -PI, PI)) < 0.16:
+				Input.action_press("plant")
+				tapped = true
+				aim_from = h.global_position
+				res["let_go"] = true
 		await physics_frame
 		t += 1.0 / FPS
+		if tapped:
+			Input.action_release("plant")
+			if not h.is_whirling():
+				aim_v = h.velocity.normalized()
+				res["super"] = h.super_whirl
 		if not h.is_whirling():
 			var L: Node2D = m.leash
 			var g_ex: bool = L.used_length() - float(m.leash_len) > m.WHIRL_ARM_EXCESS
@@ -203,6 +224,12 @@ func _try(pole: Vector2, sense: float, turns: float) -> Dictionary:
 		hp = h.global_position
 		if h.state == h.HState.FALLEN:
 			fell = true
+		if tapped and t < 1.0:
+			var got: Vector2 = h.global_position - aim_from
+			if got.length() > float(res.get("flew", 0.0)):
+				res["flew"] = roundi(got.length())
+				res["flew_way"] = roundi(got.dot(aim_v))
+				res["off_deg"] = roundi(rad_to_deg(absf(aim_v.angle_to(got))))
 		# PoLR 2's promise: half a second after a fling she is clear of the
 		# post (two body widths off it) and the leash off it
 		if whirled and absf(t - 0.5) < 0.5 / FPS:

@@ -18,6 +18,9 @@ const BG := Color(0.62, 0.80, 0.94)
 const FEET := 640.0
 const PLINTH_X := -170.0
 const PLINTH_TOP := FEET - 150.0
+const PLINTH_W := 440.0
+const STAND := PLINTH_TOP + FilmKit.TOP_DEEP * 0.5
+const STANCE := 190.0            # how far his feet reach either side of him, at k 1
 const EAR_AT := 1.8              # an ear twitches
 const EYES_AT := 2.05            # an eye opens
 const TRUNK_AT := 2.25           # the trunk curls up: the trumpet
@@ -90,12 +93,17 @@ static func camera(t: float) -> Array:
 # where his feet are: on the plinth, the step down, then across the lawn
 static func mamut_at(t: float) -> Vector2:
 	if t < STEP_AT:
-		return Vector2(PLINTH_X, PLINTH_TOP)
+		return Vector2(PLINTH_X, STAND)
 	if t < DROP_AT:
 		var f := Anim.span(t, STEP_AT, DROP_AT)
-		return Vector2(lerpf(PLINTH_X, PLINTH_X + 150.0, f), lerpf(PLINTH_TOP, FEET, f * f) - sin(f * PI) * 40.0)
+		return Vector2(lerpf(PLINTH_X, PLINTH_X + 150.0, f), lerpf(STAND, FEET, f * f) - sin(f * PI) * 40.0)
 	return Vector2(Anim.k(t, [[DROP_AT, PLINTH_X + 150.0], [3.9, 20.0, "out"], [BOLT_AT, 30.0],
 		[TITLE_AT, 40.0]]), FEET)
+
+
+# what there is to stand on
+static func floors() -> Array:
+	return [FilmKit.plinth_floor(PLINTH_X, PLINTH_TOP, PLINTH_W), FilmKit.ground_floor(FEET)]
 
 
 static func draw(c: CanvasItem, t_real: float) -> void:
@@ -115,6 +123,7 @@ static func draw(c: CanvasItem, t_real: float) -> void:
 	var rage := Anim.span(t, DROP_AT + 0.1, DROP_AT + 0.45)
 	if t >= 3.9 and t < BOLT_AT:
 		trunk = Anim.span(t, 3.9, 4.1) * 0.9
+	FilmKit.shadow(c, mamut_at(t), 215.0 * MAMUT_K, floors())
 	mamut(c, mamut_at(t), MAMUT_K, t_real, awake, walking, trunk, ear, rage)
 	if t >= DROP_AT and t < DROP_AT + 0.6:
 		var f := Anim.span(t, DROP_AT, DROP_AT + 0.6)
@@ -157,16 +166,14 @@ static func ciutadella(c: CanvasItem, t: float) -> void:
 	for cl in range(6):
 		var cx := -1300.0 + float(cl) * 720.0 + fposmod(t * 8.0, 720.0)
 		var cy := -60.0 + float(cl % 3) * 30.0
-		for p in range(4):
-			c.draw_circle(Vector2(cx + float(p) * 46.0, cy - float(p % 2) * 18.0), 40.0 - float(p % 2) * 6.0,
-				Color(1, 1, 1, 0.55))
+		IntroScenery.cloud(c, Vector2(cx, cy), 120.0 + float(cl % 3) * 30.0, cl, Color(1.0, 0.99, 0.96), Color(0.86, 0.89, 0.94))
 	# the far trees in the haze, and what shows over them
 	var haze := Color(0.56, 0.68, 0.62)
 	for i in range(18):
 		var tx := -1600.0 + float(i) * 260.0
 		var ty := 210.0 + sin(float(i) * 1.7) * 26.0
-		c.draw_circle(Vector2(tx, ty), 120.0, haze)
-		c.draw_circle(Vector2(tx + 50.0, ty - 40.0), 80.0, haze.lightened(0.08))
+		IntroScenery.crown(c, Vector2(tx, ty), Vector2(150.0, 118.0), haze, i)
+		IntroScenery.crown(c, Vector2(tx + 125.0, ty + 26.0), Vector2(110.0, 92.0), haze.darkened(0.04), i + 3)
 	var castle := Vector2(920.0, 300.0)
 	c.draw_rect(Rect2(castle.x - 120.0, castle.y - 150.0, 240.0, 170.0), Color(0.72, 0.44, 0.36))
 	for m in range(7):
@@ -187,10 +194,8 @@ static func ciutadella(c: CanvasItem, t: float) -> void:
 		# a gap in the near trees where the castle stands
 		if absf(tx - castle.x) < 240.0:
 			continue
-		c.draw_line(Vector2(tx + 10.0, ty + 60.0), Vector2(tx + 14.0, 310.0), Color(0.36, 0.30, 0.24), 14.0)
-		c.draw_circle(Vector2(tx, ty), 130.0, Color(0.27, 0.44, 0.28))
-		c.draw_circle(Vector2(tx + 60.0, ty - 50.0), 92.0, Color(0.33, 0.52, 0.31))
-		c.draw_circle(Vector2(tx + 30.0, ty - 80.0), 46.0, Color(0.42, 0.62, 0.36))
+		var green := Color(0.33, 0.52, 0.30).lerp(Color(0.44, 0.56, 0.28), 0.5 + 0.5 * sin(float(i) * 2.9))
+		IntroScenery.tree(c, Vector2(tx + 10.0, 312.0), 62.0 - (ty - 200.0) * 0.6, Vector2(138.0, 112.0), green, Color(0.40, 0.33, 0.27), i)
 	# the lake: the trees' reflection along its far side, lighter toward us
 	IntroKit.vgrad(c, Rect2(-1600, 300.0, 4600, 170.0), WATER.darkened(0.25), WATER.lightened(0.08))
 	IntroKit.vgrad(c, Rect2(-1600, 300.0, 4600, 50.0), Color(0.20, 0.34, 0.24, 0.55), Color(0.20, 0.34, 0.24, 0.0))
@@ -226,16 +231,18 @@ static func ciutadella(c: CanvasItem, t: float) -> void:
 	c.draw_line(Vector2(1192.0, FEET), Vector2(1184.0, 60.0), Color(0.50, 0.46, 0.38), 16.0)
 	for k in range(5):
 		c.draw_circle(Vector2(1170.0 + float(k % 2) * 10.0, 160.0 + float(k) * 90.0), 12.0, Color(0.80, 0.78, 0.66))
-	c.draw_circle(Vector2(1170.0, 0.0), 230.0, Color(0.30, 0.50, 0.28))
-	c.draw_circle(Vector2(1120.0, -50.0), 150.0, Color(0.36, 0.56, 0.32))
-	c.draw_circle(Vector2(1080.0, -90.0), 70.0, Color(0.44, 0.64, 0.38))
+	IntroScenery.crown(c, Vector2(1300.0, -30.0), Vector2(230.0, 180.0), Color(0.32, 0.52, 0.29), 4)
+	IntroScenery.crown(c, Vector2(1140.0, 0.0), Vector2(250.0, 210.0), Color(0.36, 0.56, 0.31), 2)
 
 
 static func _plinth(c: CanvasItem, t: float) -> void:
-	var r := Rect2(PLINTH_X - 220.0, PLINTH_TOP, 440.0, FEET - PLINTH_TOP + 10.0)
+	var r := Rect2(PLINTH_X - PLINTH_W * 0.5, PLINTH_TOP, PLINTH_W, FEET - PLINTH_TOP + 10.0)
 	c.draw_rect(r.grow(4.0), INK)
 	c.draw_rect(r, PLINTH)
 	c.draw_rect(Rect2(r.position, Vector2(r.size.x, 18.0)), PLINTH.lightened(0.12))
+	var base := Rect2(Vector2(r.position.x - 8.0, FEET - 18.0), Vector2(r.size.x + 16.0, 24.0))
+	c.draw_rect(base.grow(4.0), INK)
+	c.draw_rect(base, PLINTH.darkened(0.22))
 	c.draw_rect(Rect2(PLINTH_X - 60.0, PLINTH_TOP + 60.0, 120.0, 40.0), Color(0.62, 0.48, 0.26))
 	if t >= STEP_AT:
 		c.draw_polyline(PackedVector2Array([Vector2(PLINTH_X + 60.0, PLINTH_TOP), Vector2(PLINTH_X + 90.0, PLINTH_TOP + 50.0),
@@ -264,7 +271,6 @@ static func mamut(c: CanvasItem, at: Vector2, k: float, t: float, awake: float, 
 	var q := func(v: Vector2) -> Vector2: return at + (pivot + (v - pivot).rotated(lean) + drop) * k
 	var hd := Vector2(20, 40) * rage    # the head dropped to charge
 	var hq := func(v: Vector2) -> Vector2: return at + (pivot + (v + hd - pivot).rotated(lean) + drop) * k
-	c.draw_colored_polygon(MillieSide.ellipse(at + Vector2(10, 4) * k, Vector2(210, 16) * k), Color(0, 0, 0, 0.35))
 	# the far tusk, behind everything
 	_mamut_tusk(c, hq, Vector2(206, -324), k, rage, 0.9, MAMUT_TUSK_DARK)
 	# legs: long columns, the far pair darker, ribbed with hair down to the toenails
@@ -494,6 +500,7 @@ static func _mamut_tusk(c: CanvasItem, hq: Callable, root: Vector2, k: float, ra
 # from the left, trunk raised, eye blazing
 static func _title(c: CanvasItem, t: float) -> void:
 	IntroKit.vgrad(c, Rect2(-200, 0.0, 1680, 720.0 + 104.0), Color(0.92, 0.96, 0.82), Color(0.42, 0.58, 0.40))
+	FilmKit.rays(c, t, Vector2(260, 520))
 	var d := t - TITLE_AT
 	mamut(c, Vector2(-420.0 + d * 80.0, 1100.0), 2.0, t, 1.0, false, 0.55, 0.0, 1.0)
 	FilmKit.slam(c, t, "EL MAMUT!", Vector2(660, 200))

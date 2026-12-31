@@ -241,7 +241,7 @@ func sweep_junk(junk: Array) -> int:
 		# the brooms sweep inward, toward the middle of the machine
 		var across := clampf((p.x - (cx + sway)) / maxf(half, 1.0), -1.0, 1.0)
 		var dir := Vector2(-across * 0.5 + _rng.randf_range(-0.2, 0.2), 1.0).normalized()
-		c.vel = dir * sqrt(2.0 * float(k.drag) * reach)
+		c.vel = dir * sqrt(2.0 * float(k.slide) * reach)
 		c.spin = _rng.randf_range(-12.0, 12.0)
 		c.swept = 1
 		c.flung_t = 1.4
