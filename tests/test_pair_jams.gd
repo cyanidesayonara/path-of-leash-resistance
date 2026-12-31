@@ -5,6 +5,7 @@ extends SceneTree
 # something gets back to its owner; and none stands on its owner's feet.
 # (tools/pair_audit.gd --meet and --park do the same over every walk.)
 
+const Solids := preload("res://systems/solids.gd")
 const DT := 1.0 / 60.0
 
 var checks := 0
@@ -60,16 +61,18 @@ func _run() -> void:
 		m.pairs_cache = [up, down]
 		m.cam.position = Vector2(m.walk_cx, y)
 		var past := -1.0
-		var closest := INF
+		var underfoot := 0.0
 		for t in range(60 * 30):
 			up._physics_process(DT)
 			down._physics_process(DT)
-			closest = minf(closest, up.npc_dog.position.distance_to(up.npc_owner.position))
+			# crossing in front of them is a moment; standing there is not
+			if up.npc_dog.position.distance_to(up.npc_owner.position) < 14.0:
+				underfoot += DT
 			if up.npc_owner.position.y < down.npc_owner.position.y - 60.0:
 				past = t * DT
 				break
 		_check(past >= 0.0, "past each other at %.0f (up at %s, down at %s)" % [y, up.npc_owner.position.round(), down.npc_owner.position.round()])
-		_check(closest > 12.0, "the dog is not on its owner's feet (%.0f)" % closest)
+		_check(underfoot < 0.8, "the dog is not on its owner's feet (%.1f s)" % underfoot)
 		m.pairs_cache = []
 		up.queue_free()
 		down.queue_free()
@@ -116,6 +119,35 @@ func _run() -> void:
 				break
 		_check(out, "and out of the gate")
 		_check(underfoot < 0.5, "not on its owner's feet on the way (%.1f s)" % underfoot)
+	m.queue_free()
+	await process_frame
+
+	# Les Atraccions: the spot outside the gate is inside something on this lane
+	m = await _walk("atraccions")
+	var shut := INF
+	for x in range(int(m.walk_cx - m.walk_half) + 60, int(m.walk_cx + m.walk_half) - 60, 6):
+		if Solids.blocked(m, Vector2(x, float(m.GATE_Y) + 80.0), 11.0) and Solids.blocked(m, Vector2(x + 24.0, float(m.GATE_Y) + 80.0), 11.0):
+			shut = x + 12.0
+			break
+	_check(shut < INF, "something solid outside the fair's gate")
+	p = null
+	for x in range(int(m.walk_cx - m.walk_half) + 40, int(m.walk_cx + m.walk_half) - 40, 8):
+		if p == null:
+			p = m._make_pair(Vector2(x, float(m.GATE_Y) - 120.0), Vector2.DOWN, false)
+	_check(p != null and p.initialize_parked_departure(1, m.pair_park_spot(1), Vector2(640.0, -5300.0), 1.0), "a pair parked at the fair")
+	if p != null and shut < INF:
+		p.walking_lane_x = shut
+		m.add_child(p)
+		p.set_physics_process(false)
+		m.pairs_cache = []
+		m.cam.position = p.npc_owner.position
+		var away := false
+		for t in range(60 * 40):
+			p._physics_process(DT)
+			if p.pair_state == p.PairState.WALKING and p.npc_owner.position.y > float(m.GATE_Y) + 200.0:
+				away = true
+				break
+		_check(away, "out of the gate and off down the walk (at %s)" % p.npc_owner.position.round())
 	m.queue_free()
 	await process_frame
 	print("test_pair_jams: %d checks, %d failures" % [checks, failures])

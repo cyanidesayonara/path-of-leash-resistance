@@ -253,7 +253,7 @@ fixes for what turned up when all 55 walks were played again.
 - Everybody walks. People plant one foot and bring the other through, their shoulders turn against their hips, and the vets, the airport staff and the fire devils run after you on legs. Tails end round.
 - A shorter first walk: five lessons instead of nine. Digging in is taught the first time your human bolts. Sniffing, the zoomies and hopping are in the tricks, or come as tips on your first real walk.
 - When nature calls you can see it: a picture in the bubble over your dog's head that trembles as time runs out, and arrows round the nearest grass or tree.
-- Other people and their dogs no longer stop for good. Two pairs meeting on a narrow stretch step round each other, a dog called back in the off-leash space always gets there and nobody appears at the edge of the screen.
+- Other people and their dogs no longer stop for good. Two pairs meeting on a narrow stretch step round each other, a dog called back in the off-leash space always gets there, they walk on once out of the gate and nobody appears at the edge of the screen.
 - Grab works every time. Balls, frisbees and ropes are in reach from her nose, she can put a toy down for the rope and a neighbor packing up no longer leaves her jaws shut on nothing.
 - Lessons that could get stuck now land: the bollard you marked too early, the ledge out of reach and the leash left on the tetherball post. The "move on" button is back on desktop.
 - Nobody offers a dare you cannot take, El Drac no longer sleeps through his own fight when your human wanders past him first, and her thoughts stay clear of the button prompts.

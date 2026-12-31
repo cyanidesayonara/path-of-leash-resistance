@@ -69,13 +69,12 @@ limit like every player-facing change.
    (3D, physics 3D, navigation) would cut it, but means building Godot in
    CI: Santtu's to decide. Next: the same first minute on real phones.
    From Santtu's play on 30 December: **pairs that stop or vanish** once she is
-   past them. Watched over 16 bot runs, none vanished on screen, and the
-   longest stop was 3.9 s: a grumpy dog's lunge (up to 4.5 s) and then the
-   leash still lying over theirs (1.5 s). They are freed 1200 px from the
-   camera, so one she walks back to can be gone. They reach the street door
-   on all 55 walks. Pairs popping in at the edge of the view is fixed (they
-   start 460 px out or not at all). Done when Santtu has said which walk it
-   was on, or not seen it again.
+   past them. Done (31 December 2026): two pairs meeting head-on in one lane
+   stood there for good, a dog called back could fail to return, and a walker
+   could stay in a dead end (`tests/test_pair_jams.gd`,
+   `tools/pair_audit.gd --meet` and `--park`). None was seen to vanish on
+   screen; pairs are freed 1200 px from the camera, so one she walks back to
+   can be gone.
 1. **A film when a walk is lost:** Done (PR for 2026-12-20,
    `intro/film_loss.gd`, `test_loss_film.gd`). Every loss cause plays a
    3.9 s side-on sting telling its card's joke before the card, an iris

@@ -200,12 +200,23 @@ func _park(game: Node, lvl: String) -> void:
 	m.phase = "home"
 	var lost := 0
 	var on_feet := 0
+	var skipped := 0
 	var bounds: Rect2 = m._pair_park_bounds()
 	for slot in range(m.PAIR_PARK_SPOTS.size()):
 		for k in range(9):
 			var from := bounds.position + bounds.size * Vector2(0.08 + 0.42 * float(k % 3), 0.12 + 0.36 * float(k / 3))
-			var p: Node2D = m._make_pair(Vector2(m.walk_cx, float(m.GATE_Y) - 120.0), Vector2.DOWN, false)
-			if p == null or not p.initialize_parked_departure(slot, m.pair_park_spot(slot), from, 1.0):
+			# their lane down the walk, from one side of it to the other
+			var lane: float = m.walk_cx + (float((k + slot) % 9) - 4.0) * 0.24 * (float(m.walk_half) - 30.0)
+			# (the nearest to it that a pair can have)
+			var p: Node2D = null
+			for off in range(0, 200, 8):
+				for s: float in [1.0, -1.0]:
+					if p == null:
+						p = m._make_pair(Vector2(lane + s * float(off), float(m.GATE_Y) - 120.0), Vector2.DOWN, false)
+			if p == null:
+				skipped += 1
+				continue
+			if not p.initialize_parked_departure(slot, m.pair_park_spot(slot), from, 1.0):
 				continue
 			m.add_child(p)
 			p.set_physics_process(false)
@@ -232,6 +243,6 @@ func _park(game: Node, lvl: String) -> void:
 					"the dog never got back" if int(p.pair_state) == 3 else "never got out of the gate (state %d)" % p.pair_state,
 					p.npc_owner.position.x, p.npc_owner.position.y, p.npc_dog.position.x, p.npc_dog.position.y, from.x, from.y])
 			p.queue_free()
-	print("PARK %s: %d never made it, %d on the feet" % [lvl, lost, on_feet])
+	print("PARK %s: %d never made it, %d on the feet, %d not tried" % [lvl, lost, on_feet, skipped])
 	m.queue_free()
 	await process_frame

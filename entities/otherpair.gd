@@ -465,7 +465,11 @@ func _physics_process(delta: float) -> void:
 		# its wander and its detour lead ignore benches: it stops short instead,
 		# but a towed dog follows the strap, or it would leap the bench once freed
 		npc_dog.position = dog_was
-	if pair_state == PairState.WALKING or pair_state == PairState.PARKED:
+	# but not while it crosses to their other side to go round something: the
+	# two moves were as strong as each other, and it never got over
+	var crossing := pair_state == PairState.WALKING and route != null \
+		and (bool(route.get("formation_transitioning")) or int(route.get("detour_side")) != 0)
+	if (pair_state == PairState.WALKING or pair_state == PairState.PARKED) and not crossing:
 		_off_feet(delta)
 	if not (pair_state == PairState.RECALLING and _recall_still > RECALL_HOP_S):
 		npc_dog.position = Solids.push_out(main, npc_dog.position, DOG_R)
@@ -1024,6 +1028,10 @@ func _tick_going_in(delta: float) -> void:
 			queue_free()
 
 
+const EXIT_STILL_S := 0.6
+var _exit_best := INF
+var _exit_still := 0.0
+
 func _tick_departing(delta: float) -> void:
 	var gate_exit := Vector2(walking_lane_x, park_gate_y + 80.0)
 	var before := npc_owner.position
@@ -1036,7 +1044,15 @@ func _tick_departing(delta: float) -> void:
 	_tick_leash(delta)
 	_sync_leash_taut()
 	_sample_rope()
-	if npc_owner.position.is_equal_approx(gate_exit):
+	# there, or out of the gate and no nearer: the spot can be inside something
+	# (Les Atraccions, El Metro), and they stood before it for good
+	var left := npc_owner.position.distance_to(gate_exit)
+	if left < _exit_best - 2.0:
+		_exit_best = left
+		_exit_still = 0.0
+	else:
+		_exit_still += delta
+	if npc_owner.position.is_equal_approx(gate_exit) or (_exit_still > EXIT_STILL_S and npc_owner.position.y > park_gate_y):
 		pair_state = PairState.WALKING
 		desired_vertical_speed = absf(desired_vertical_speed)
 		vel = Vector2(0.0, desired_vertical_speed)

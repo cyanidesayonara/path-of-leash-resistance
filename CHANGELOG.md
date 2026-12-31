@@ -19,7 +19,8 @@ Found by playing every walk with the bots before 1.90.
 - A dog called back in an off-leash space hops over what it cannot find a way
   round. On six walks there were spots it never came back from, and its
   owner stood there for good. No dog stands on its owner's feet: some walked
-  out of the park that way for seconds.
+  out of the park that way for seconds. On Les Atraccions and El Metro a pair
+  could stop just outside the gate for the whole walk home; they walk on.
 - El Drac wakes when either of you reaches him. With the dog held up at his
   steps your human could walk on past, and the walk had no boss: 5 times in 12
   for the bot, none now. El Mamut and La Lleona wake the same way.
