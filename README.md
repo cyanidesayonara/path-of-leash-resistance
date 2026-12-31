@@ -137,17 +137,18 @@ whatever you used last.
 |---|---|---|
 | Move | WASD or arrows | left stick |
 | Dig in (hold): brace against the leash | Space | A |
-| Mark a spot (hold) | Q | X |
-| Squat when nature calls (hold) | F | Y |
-| Pick up | G | LB |
+| Hop | V | X |
+| Mark a spot (hold) | Q | Y |
+| Squat when nature calls (hold) | X | RB |
+| Pick up | F | LB |
 | Bark: stops your human for a beat, scares off squirrels | E | B |
 | Run | Shift | RT |
 | Goals | Tab | d-pad up |
-| Pause | Esc | Back |
+| Pause | Esc (P in a browser) | Back |
 | Start again | R | Start |
 
-On a phone or tablet: a stick on the left, DIG, PEE, BARK and RUN on the
-right (PEE says POOP when nature calls, and GRAB comes up beside them when
+On a phone or tablet: a stick on the left, DIG, PEE, BARK, HOP and RUN on
+the right (PEE says POOP when nature calls, and GRAB comes up beside them when
 there is something to pick up), and MENU at the top.
 
 ## Building and running
