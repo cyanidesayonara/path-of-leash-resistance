@@ -427,7 +427,7 @@ changed since the icon was last generated, so the icon is as it was.
 
 As submitted, newest first. The current one is in "Current listing".
 
-### What's new in 1.90 (tagged 2026-12-31, submitted the same day)
+### What's new in 1.90 (tagged 2026-12-31, live the same day)
 
 ```
 - The leash hangs in curves, twangs when it snaps taut and stays in your human's hand. The other hand has the phone.

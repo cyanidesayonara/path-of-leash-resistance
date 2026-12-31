@@ -497,12 +497,12 @@ standard as the rest of the game.
 1. **v1.91 (2026-12-31):** Tagged on `b362bade`; the full run passed first
    time. The aimed whirl, the first minute, weight and the redrawn films
    (PR 954). On itch (both channels), GitHub Releases and the website
-   (`/play`). Not on CrazyGames. Santtu plays it from the Store and itch;
+   (`/play`), and submitted to the Store the same day (it goes live when
+   certified). Not on CrazyGames. Santtu plays it from the Store and itch;
    what they find goes here.
 1. **v1.90 (2026-12-31):** Tagged on `37b80564`; the full run passed first
    time. On itch (both channels), GitHub Releases and the website (`/play`).
-   Submitted to the Store the same day; it goes live when certified. Not on
-   CrazyGames.
+   Submitted to the Store and live there the same day. Not on CrazyGames.
 1. **v1.89 (2026-12-25):** Tagged on `5701687`; the full run passed first
    time. Published to itch (both channels), GitHub Releases and the website
    (`/play`), live on the Microsoft Store (1.89.0.0 MSIX + updated chase
