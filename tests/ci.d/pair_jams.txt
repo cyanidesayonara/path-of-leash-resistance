@@ -1,0 +1,2 @@
+# other people's pairs never stop for good: head-on, or a dog called back
+--headless --path . --script res://tests/test_pair_jams.gd

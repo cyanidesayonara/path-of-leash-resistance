@@ -743,7 +743,10 @@ func tick_state(delta: float) -> void:
 		State.IDLE:
 			# your human still short of him: a pair already past (a shot taken
 			# further up the walk) leaves him asleep
-			if dog_p.y < WAKE_Y and main.human.global_position.y > HOLD_Y - 120.0 \
+			# whichever of them gets that far first: a dog held up behind while
+			# your human walked on let them both by, and the walk had no boss
+			if minf(dog_p.y, main.human.global_position.y) < WAKE_Y \
+					and main.human.global_position.y > HOLD_Y - 120.0 \
 					and not bool(main.get("film_playing")):
 				if not film_shown and FilmPlayer.should_play(main) and ResourceLoader.exists(FILM):
 					film_shown = true

@@ -17,6 +17,22 @@ const GRASS := Color(0.30, 0.62, 0.26)
 const HURRY_RED := Color(1.0, 0.45, 0.38)
 const TREMBLE := 2.2           # px the bubble shakes when it is now or never
 
+const ROOM := Vector2(24.0, 25.0) # half the bubble, to keep a key prompt off it
+
+# the key prompt on screen (hud/context_prompt.gd), in the world, or empty
+static var prompt_box := Rect2()
+
+
+# How far the bubble over a dog at `at` moves to leave that prompt readable:
+# straight up over it, or out to the side when that is much the nearer.
+static func aside(at: Vector2) -> Vector2:
+	var mine := Rect2(at + AT - ROOM, ROOM * 2.0)
+	if not prompt_box.has_area() or not mine.intersects(prompt_box):
+		return Vector2.ZERO
+	var up := mine.end.y - prompt_box.position.y
+	var out := prompt_box.end.x - mine.position.x
+	return Vector2(out, 0.0) if out < up * 0.6 else Vector2(0.0, -up)
+
 
 # the bubble, `u` 0..1 how strong the mood still is: it shrinks as it passes
 static func bubble(b: ShapeBatch, mood: int, u: float, t: float) -> void:

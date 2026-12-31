@@ -1,6 +1,7 @@
 extends Node2D
 
 const UiKit := preload("res://hud/ui_kit.gd")
+const MoodSign := preload("res://hud/mood_sign.gd")
 const FreedomGames := preload("res://systems/freedom_games.gd")
 
 # The button to press, at the thing it works on: a key cap and a word over the
@@ -36,6 +37,20 @@ var _was_reach := false
 
 func _ready() -> void:
 	z_index = 101
+	MoodSign.prompt_box = Rect2()
+
+
+# where the cap and its word are, in the world, for her thought bubble to
+# keep off (hud/mood_sign.gd)
+func box() -> Rect2:
+	if _was_kind == "":
+		return Rect2()
+	var key := Prompts.key("pickup")
+	var word := I18n.t(verb)
+	var w := UiKit.keycap_w(key, CAP_PX)
+	if word != key:
+		w += UiKit.text_w(UiKit.display(), word, CAP_PX) + 6.0
+	return Rect2(at + Vector2(-w * 0.5, -LIFT - CAP_H), Vector2(w, CAP_H)).grow(3.0)
 
 
 func _process(delta: float) -> void:
@@ -54,6 +69,7 @@ func _process(delta: float) -> void:
 		at = pick.at
 		in_reach = _was_reach
 		verb = String(pick.verb)
+	MoodSign.prompt_box = box()
 	var want := 0.0 if _was_kind == "" else (1.0 if in_reach else 0.55)
 	var was := alpha
 	alpha = move_toward(alpha, want, delta / FADE_S)

@@ -88,6 +88,7 @@ const BANNER_Y := 42.0
 const BANNER_PX := 17
 const BANNER_PX_MIN := 12
 const FLASH_S := 2.6
+const TOAST_IN_S := 0.18
 const TOAST_S := 3.0
 const TOAST_W := 300.0
 const TOAST_H := 50.0
@@ -216,6 +217,13 @@ func flash(text: String) -> void:
 # cause: an optional middle row, why it happened ("A cat on the wall"), drawn
 # smaller and dimmer than the title above it and the hint below it
 func toast(side: String, title: String, text: String, col: Color, cause := "") -> void:
+	# the same thing again while it is still up: the one card stays longer, not
+	# two alike one over the other (a chase scared her twice in a row)
+	for tst: Dictionary in toasts:
+		if tst.side == side and tst.title == title and tst.text == text and tst.cause == cause:
+			tst.t = minf(float(tst.t), TOAST_IN_S)
+			queue_redraw()
+			return
 	toasts.append({"side": side, "title": title, "text": text, "col": col, "t": 0.0, "cause": cause})
 	var n := 0
 	for i in range(toasts.size() - 1, -1, -1):
@@ -469,7 +477,7 @@ func _draw_toasts(vs: Vector2) -> void:
 	for tst: Dictionary in toasts:
 		var side := String(tst.side)
 		var t: float = tst.t
-		var slide: float = clampf(t / 0.18, 0.0, 1.0)
+		var slide: float = clampf(t / TOAST_IN_S, 0.0, 1.0)
 		var a: float = clampf((TOAST_S - t) / 0.5, 0.0, 1.0)
 		var col: Color = tst.col
 		var i: int = by_side[side]

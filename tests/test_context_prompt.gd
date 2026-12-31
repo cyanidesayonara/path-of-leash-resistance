@@ -62,6 +62,23 @@ func _run() -> void:
 		CP.used["tug"] = CP.LEARNED
 		_check(CP.choose(m).is_empty(), "a kind done twice is no longer shown")
 		CP.used.clear()
+		# her thought bubble leaves the prompt readable, wherever she takes the
+		# rope from: the word stood across the picture
+		var MS: GDScript = load("res://hud/mood_sign.gd")
+		var cp: Node2D = null
+		for n: Node in m.get_children():
+			if n.get_script() == CP:
+				cp = n
+		for a in range(12):
+			m.dog.facing = Vector2.from_angle(TAU * float(a) / 12.0)
+			m.dog.global_position = fd.rope_end() - m.dog.facing * 32.0
+			cp._process(0.0)
+			var at: Vector2 = m.dog.global_position
+			var mine := Rect2(at + MS.aside(at) + MS.AT - MS.ROOM, MS.ROOM * 2.0)
+			_check(MS.prompt_box.has_area() and not mine.grow(-0.1).intersects(MS.prompt_box), "from %d degrees the bubble is off the prompt" % (a * 30))
+		stand.call(400.0)
+		cp._process(0.0)
+		_check(MS.aside(m.dog.global_position) == Vector2.ZERO, "with nothing to press it stays over her")
 	m.queue_free()
 	await process_frame
 	print("test_context_prompt: %d checks, %d failures" % [checks, failures.size()])

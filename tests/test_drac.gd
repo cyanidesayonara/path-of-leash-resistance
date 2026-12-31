@@ -63,6 +63,14 @@ func _run() -> void:
 	_ticks(m, 0.2)
 	_check(dr.spout_phase[0] == 0, "a tile does nothing while he sleeps")
 
+	# the dog held up at his steps and your human walking on past: he wakes
+	# for them too, or the pair went by and the walk had no boss
+	m.human.global_position = Vector2(860.0, BD.WAKE_Y - 10.0)
+	m.dog.global_position = Vector2(666.0, BD.WAKE_Y + 44.0)
+	_ticks(m, 0.1)
+	_check(dr.state == BD.State.AWAKEN, "wakes as your human passes with the dog behind")
+	dr.transition_to(BD.State.IDLE)
+
 	m.human.global_position = Vector2(640.0, BD.HOLD_Y + 120.0)
 	m.dog.global_position = Vector2(640.0, BD.WAKE_Y - 30.0)
 	_ticks(m, 0.1)

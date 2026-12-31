@@ -81,6 +81,8 @@ func _physics_process(delta: float) -> void:
 	# the other dog walkers and their dogs shove it aside too, instead of
 	# walking through it as if it were not there
 	for pr in main.pairs_cache:
+		if typeof(pr) == TYPE_OBJECT and not is_instance_valid(pr):
+			continue
 		var pv: Vector2 = pr.vel
 		if is_instance_valid(pr.npc_owner):
 			_kick_by(pr.npc_owner.global_position, pv, hit_r + 2.0)

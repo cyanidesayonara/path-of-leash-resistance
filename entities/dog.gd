@@ -585,7 +585,7 @@ func is_tumbling() -> bool:
 	return tumble_t > 0.0
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_tick_quirk()
 	queue_redraw()
 	# what is on her mind, over her head, and where it is, on the ground: the
@@ -601,12 +601,16 @@ func _process(_delta: float) -> void:
 		for n: Node2D in [_ground, _thought]:
 			n.rotation = -rotation
 			n.queue_redraw()
+		# and her bubble leaves a key prompt readable
+		_aside = _aside.move_toward(MoodSign.aside(global_position), ASIDE_PXPS * delta) if _ground_drawn else MoodSign.aside(global_position)
+		_thought.position = _aside.rotated(-rotation)
 	_ground_drawn = on
 
 
 var _ground: Node2D
 var _thought: Node2D
 var _ground_drawn := false
+var _aside := Vector2.ZERO
 
 
 func mood_sign_shown() -> bool:
@@ -831,6 +835,7 @@ const GALLOP_CADENCE := 0.72   # longer bounds, fewer of them
 const GALLOP_STRIDE := 1.35
 const GALLOP_SPLIT := 0.55     # one paw of a pair lands this much after the other
 const GALLOP_STRETCH := 0.10   # her back gathers and stretches by this much
+const ASIDE_PXPS := 260.0      # how fast her thought bubble gets off a key prompt
 const FACE_EASE := 20.0        # how fast her drawing turns to the way she faces
 
 
