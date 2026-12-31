@@ -2,6 +2,119 @@
 
 Append-only session history, newest first.
 
+## 2026-12-31 - Pairs that stood still, and a dragon that slept in
+
+Found by playing every walk with the bots before 1.90.
+
+- Two pairs of walkers coming at each other down one lane round a hedge, a
+  stall or a bench get by. Each used to push the other back off the spot, and
+  they stood there for as long as you watched: 14 times over La Rambla, 14
+  over the market and 13 over Camí de Ronda in the new check, none now on any
+  walk. The one coming down steps out a shoulder's width, and with no room to
+  step out they squeeze past.
+- Walkers get out of dead ends. A step that grazed a corner was undone and
+  taken again for good (Les Atraccions, between a table and a post), and one
+  turned back by something the plan had not been told of never counted as
+  stuck (Rambla del Raval).
+- A dog called back in an off-leash space hops over what it cannot find a way
+  round. On six walks there were spots it never came back from, and its
+  owner stood there for good. No dog stands on its owner's feet: some walked
+  out of the park that way for seconds.
+- El Drac wakes when either of you reaches him. With the dog held up at his
+  steps your human could walk on past, and the walk had no boss: 5 times in 12
+  for the bot, none now. El Mamut and La Lleona wake the same way.
+- Her thought bubble moves off a key prompt. The word TUG lay across it.
+- SCARED twice in a row is one card, not two alike.
+- Tools: `pair_audit.gd --meet` and `--park` walk pairs at each other and call
+  dogs back on every walk; the boss bot goes round to El Drac's nose; the
+  tutorial bot does the combo. New test `tests/test_pair_jams.gd`.
+
+## 2026-12-30 - Lessons that could not land, and jaws that would not open
+
+From Santtu playing the First Walk, La Rambla and the dog park by hand.
+
+- "Leave your mark." lands even if she marked its bollard before the card came
+  up: the bollard can be marked again, and a tank emptied on the way fills.
+- The lesson cards' "move on" button is back on screen. It had been missing on
+  desktop from every lesson since 18 November (`menu_screen` is visible all
+  walk long, and the button stood aside for it).
+- A leash still wound on the tetherball post when your human walks on to the
+  ledge is lifted off it. It pinned her there, out of reach of the lesson.
+- "Ride the ledge." says to run along it, and a hop straight across, which
+  never counted, now says why.
+- Nobody asks "Want a dare?" where no dare can be taken: not before dares open
+  on the third walk, nor on the way home. An offer a boss fight turned away is
+  made again after it.
+- A neighbor who packs up while she has their ball no longer leaves her jaws
+  shut on nothing, with no ball, frisbee or rope to be had for the rest of the
+  visit. They take it back on their way out.
+- Grab reaches from her nose as well as her middle, so a frisbee or ball under
+  her nose can be picked up, and a rope is in reach anywhere along it.
+- With a ball or the frisbee in her mouth she can still take the rope: Grab
+  puts the toy down for it. With a ball and the rope both in reach, Grab is for
+  the nearer. The prompt shows there, and over a neighbor's ball.
+- New test `tests/test_fetch_goes_on.gd`; `test_tutorial_flow.gd` and
+  `test_first_walks.gd` cover the rest.
+
+## 2026-12-30 - A shorter opening, a real trot and two hands
+
+- The First Walk's basics are five cards, not nine: walk, lead, hold them
+  back, mark, and nature calls. Digging in is taught where it is needed, at
+  your human's first bolt, and one bolt held passes it (it asked for two).
+  The poop lesson passes when it is in the bag; it waited six more seconds
+  for the walk to the bin.
+- Sniffing, the zoomies and hopping open the tricks. Whoever goes straight to
+  a real walk is told about each there, one at a time, in its first minute.
+- She trots: diagonal paws together, under her body, her back steady. The
+  paws on one side went together and her rump swung, a waddle. Flat out she
+  bounds, front paws reaching and hind paws gathering, and she turns through
+  a corner rather than snapping to it. Every dog you can walk, looks only.
+- Your human has two hands: one on the leash and one on the phone. The leash
+  hand is on the side the leash leaves from, whichever way they turn, and the
+  rope really ends in it. It hung off one fixed spot by their shoulder, so the
+  strap ran under them, both hands stayed on the phone, and a third arm came
+  out when she pulled. Bagging, hunting for a signal and the cheer had bare
+  sticks for arms, and are drawn arms now.
+- Nature calling is a picture in the thought bubble over her head, which
+  trembles and reddens as the time runs out, with grass under it on a good
+  spot. The four "go here" arrows are round the nearest grass or tree now.
+  They were round her own paws, and told nobody what she needed.
+- The ledge lesson has your human wait mid-path. Left where the tetherball
+  flung them, the far end of the ledge could be past the leash.
+- Other dog walkers start out of view. Near both ends of a walk a pair could
+  start at the edge of the screen, its dog already in it.
+- `test_freedom_games_live` clears the trees out of the lane it measures a tug
+  in: one there made a win 9 to 13 s and failed it now and then, on main too.
+
+## 2026-12-30 - A leash that hangs like a strap, and everybody walks
+
+- The leash curves where it is slack instead of folding into corners, and
+  shivers with a twang when it snaps taut. How it pulls, winds and whirls is
+  exactly as it was. Over eight walks its visible folds fell from 22.7 seconds
+  to 0.2.
+- Other walkers hold their leash in the hand on their dog's side, so it no
+  longer lies over their own head, and a hand is never inside a post.
+- When a yank spins your human round, the hand on the leash stays where it was.
+  It used to jump to their other side.
+- Everybody on two legs walks with one new walk cycle: a planted foot stays
+  with the ground, the other comes through, the shoulders turn against the
+  hips. Tourists step by how far they walk, turn round instead of flipping,
+  and have feet that show. So do the other dog walkers, whose feet were always
+  hidden, and whoever pushes the pram.
+- The vets, the airport's staff and the correfoc's devils run after her on
+  legs.
+- Other dogs take proper steps, and no longer bob up the screen. Two of them
+  had their legs stuck mid-stride.
+- Tails end round, not cut square: every dog, Tofu, squirrels and rats. The
+  duck's wing flash and the trees' and people's shadows lost their corners.
+
+## 2026-12-25 - 1.89 shipped
+
+- v1.89 tagged on `5701687`, published to itch (`html5` and `windows`) and
+  GitHub Releases, deployed to the website, live on the Microsoft Store
+  (1.89.0.0 MSIX) and uploaded to CrazyGames (47.17 MB initial load).
+- AGENTS.md names v1.89 as the last tag and v1.90 as the next.
+
 ## 2026-12-25 - A walk lets go of its trees when you leave it
 
 - What a walk keeps of its own places (rows of trees, blocks of roofs, a

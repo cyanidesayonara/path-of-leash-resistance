@@ -10,7 +10,7 @@ awaits acceptance.
 Each item says what done looks like. "Checks" are machine checks that must
 pass; "Feel" is what Santtu plays to accept it.
 
-Last updated 2026-12-30.
+Last updated 2026-12-31.
 
 ## Now: the look, to the next level (while CrazyGames reviews)
 
@@ -460,6 +460,15 @@ standard as the rest of the game.
 
 ## Next: finish and ship
 
+0. **v1.90, the polished build for CrazyGames' one restart of the Basic
+   Launch:** notes written (Store in three languages, itch, 31 December 2026)
+   and every walk played by the bots with a watcher on the pairs, five bosses
+   approached both ways, the off-leash spaces mashed, and the First Walk
+   played by keys and by touch. Left: merge, tag when Santtu says so, submit
+   to the Store, stage CrazyGames (`python tools/stage_crazygames.py v1.90`)
+   and restart the Basic Launch before 11 January 2027. Then the last tag in
+   AGENTS.md. After any change to other walkers run
+   `tools/pair_audit.gd --meet` and `--park`.
 1. **v1.89 (2026-12-25):** Tagged on `5701687`; the full run passed first
    time. Published to itch (both channels), GitHub Releases and the website
    (`/play`), live on the Microsoft Store (1.89.0.0 MSIX + updated chase
