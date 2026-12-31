@@ -11,6 +11,7 @@
 - The statues stand on their plinths. The mammoth was half off his: he turns,
   jumps and lands square on one that fits him. The lions turn to jump, the
   Drac's rock slopes as he lies, and every shadow falls on what is under it.
+  Somebody falling off the sea wall no longer takes their shadow along.
 - Redrawn: the Dimoni and Badalona's beach at night, Gràcia's dragon,
   the vet's corridor, every lost walk (holes with depth, a phone in a hand
   that holds it, the sea), trees, hedges, palms, clouds, smoke and lamplight.

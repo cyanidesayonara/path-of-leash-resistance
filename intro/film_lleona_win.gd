@@ -173,7 +173,9 @@ static func _dog(c: CanvasItem, t: float) -> void:
 		"tail": sin(t * 20.0) * 0.5 * maxf(maxf(glad, kiss), trot) + 0.3, "mouth": 0.6 * bark + 0.5 * glad,
 		"brow": 0.4 * glad,
 	}
-	IntroKit.millie(c, Vector2(mx, my), S * 1.02, -1.0, Anim.squash(1.0 + 0.14 * maxf(boop, kiss)), pose, my)
+	# her shadow is on the step she is over (F.column's), or the paving
+	var step := 46.0 if mx < COL_X + 296.0 else (23.0 if mx < COL_X + 362.0 else 0.0)
+	IntroKit.millie(c, Vector2(mx, my), S * 1.02, -1.0, Anim.squash(1.0 + 0.14 * maxf(boop, kiss)), pose, FEET - step if t >= STEPS_AT else FEET)
 
 
 # your human: in from the right on the phone, stops, and looks up from it

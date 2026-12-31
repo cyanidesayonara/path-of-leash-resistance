@@ -735,8 +735,8 @@ static func _edge_gag(c: CanvasItem, t: float, tr: float) -> Vector2:
 	var mfall := maxf(0.0, tr - slip_at)
 	var hfall := maxf(0.0, tr - yank_at)
 	var teeter := Anim.span(tr, GAG_AT + 0.05, GAG_AT + 0.3)
-	var mx: float = Anim.k(t, [[0.0, 600.0], [GAG_AT + 0.05, EDGE_X - 36.0], [slip_at, EDGE_X - 36.0]])
-	mx += mfall * 260.0
+	var mx: float = Anim.k(t, [[0.0, 600.0], [GAG_AT + 0.05, EDGE_X - 62.0], [slip_at, EDGE_X - 62.0]])
+	mx += mfall * 420.0
 	var my := FEET + 1500.0 * mfall * mfall
 	var hx: float = Anim.k(t, [[0.0, 360.0], [yank_at, 560.0], [yank_at + 0.22, EDGE_X - 10.0, "snap"]])
 	hx += hfall * 220.0
@@ -751,11 +751,11 @@ static func _edge_gag(c: CanvasItem, t: float, tr: float) -> Vector2:
 		hand = IntroKit.human(c, Vector2(hx, hy), S, 1.0, Vector2.ONE, IntroKit.dressed(c, {
 			"scroll": tr * 1.3, "stride": _strides(hx) + yank * tr * 14.0, "stride_amp": FilmKit.H_AMP + 0.6 * yank,
 			"phone": 1.0, "glow": 0.5, "reach": 0.4 + 0.6 * yank, "lean": 0.6 * yank, "lift": 0.7 * yank,
-			"flail": yank, "mouth": yank, "phone_jolt": yank}), rot, FEET if hy <= FEET else INF)
+			"flail": yank, "mouth": yank, "phone_jolt": yank, "floor_end": EDGE_X}), rot, FEET if hy <= FEET else INF)
 	var wob := sin(tr * 26.0) * teeter * (1.0 - Anim.span(tr, slip_at, slip_at + 0.05))
 	var pose := {"lean": 0.3 + 0.35 * wob + 0.7 * Anim.span(mfall, 0.0, 0.2), "reach": 0.4 * teeter + 0.4 * wob,
 		"push": -0.6 * teeter, "ear": 1.2 * teeter, "tail": 0.9 * wob, "mouth": 0.5 + 0.4 * teeter,
-		"brow": 1.0 * teeter}
+		"brow": 1.0 * teeter, "floor_end": EDGE_X}
 	if mfall <= 0.0:
 		pose["gait"] = 1.0 - teeter
 		pose["phase"] = _paces(c, mx)

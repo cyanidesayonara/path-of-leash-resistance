@@ -9,9 +9,24 @@ const INK := Color(0.05, 0.04, 0.06)
 const LEASH := Color(0.70, 0.16, 0.20)
 
 
+# a shadow on a floor that stops at `end`, cut off there
+static func _shade(c: CanvasItem, at: Vector2, half: Vector2, dark: float, end: float) -> void:
+	var pts := MillieSide.ellipse(at, half)
+	if at.x - half.x >= end - 1.0:
+		return
+	if at.x + half.x > end:
+		for i in range(pts.size()):
+			pts[i].x = minf(pts[i].x, end)
+		pts = Geometry2D.convex_hull(pts)
+		pts.remove_at(pts.size() - 1)
+	c.draw_colored_polygon(pts, Color(0.15, 0.12, 0.10, dark))
+
+
 # Millie at pos (her feet), facing +1 right or -1 left. Returns where her
 # collar ring and her mouth are on screen. `ground` is the floor's y: her
 # shadow stays on it when she jumps, smaller and fainter the higher she is.
+# Without it there is no floor under her and no shadow; where the floor stops
+# short, `floor_end` in the pose is the x it stops at.
 static func millie(c: CanvasItem, pos: Vector2, s: float, face: float, sq: Vector2, pose: Dictionary, ground := INF) -> Dictionary:
 	pose = pose.duplicate()
 	pose["no_shadow"] = true
@@ -22,11 +37,9 @@ static func millie(c: CanvasItem, pos: Vector2, s: float, face: float, sq: Vecto
 			pose["breed"] = str(g.dog)
 	var bid := MillieSide.breed_id_of(pose.get("breed", ""))
 	s *= MillieSide.breed_scale(bid)
-	var gy := pos.y if ground == INF else ground
-	var lift := maxf(0.0, gy - pos.y)
-	var k := clampf(1.0 - lift / 160.0, 0.35, 1.0)
-	c.draw_colored_polygon(MillieSide.ellipse(Vector2(pos.x + 4.0 * s, gy + 2.0 * s), Vector2(62, 7) * s * Vector2(k, 1.0)),
-		Color(0.15, 0.12, 0.10, 0.28 * k))
+	if ground != INF:
+		var k := clampf(1.0 - maxf(0.0, ground - pos.y) / 160.0, 0.35, 1.0)
+		_shade(c, Vector2(pos.x + 4.0 * s, ground + 2.0 * s), Vector2(62.0 * k, 7.0) * s, 0.28 * k, pose.get("floor_end", INF))
 	var xs := Vector2(face * s * sq.x, s * sq.y)
 	c.draw_set_transform(pos, 0.0, xs)
 	var ring_l: Vector2 = MillieSide.draw(c, Vector2.ZERO, 1.0, pose, "hybrid")
@@ -64,8 +77,7 @@ static func human(c: CanvasItem, pos: Vector2, s: float, face: float, sq: Vector
 		var lift := maxf(0.0, ground - pos.y)
 		var k := clampf(1.0 - lift / 220.0, 0.3, 1.0)
 		var w := 46.0 if pose.get("sit", 0.0) < 0.5 else 30.0
-		c.draw_colored_polygon(MillieSide.ellipse(Vector2(pos.x + 6.0 * s, ground + 2.0 * s), Vector2(w, 7) * s * Vector2(k, 1.0)),
-			Color(0.15, 0.12, 0.10, 0.26 * k))
+		_shade(c, Vector2(pos.x + 6.0 * s, ground + 2.0 * s), Vector2(w * k, 7.0) * s, 0.26 * k, pose.get("floor_end", INF))
 	var xs := Vector2(face * s * sq.x, s * sq.y)
 	c.draw_set_transform(pos, rot, xs)
 	var hand_l: Vector2 = HumanSide.draw(c, pose)

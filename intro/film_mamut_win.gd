@@ -78,11 +78,11 @@ static func camera(t: float) -> Array:
 	elif t < ON_PLINTH_AT:
 		# Pan back toward the plinth as he climbs
 		var f := Anim.span(t, STAND_AT, ON_PLINTH_AT)
-		return [Vector2(lerpf(620.0, 480.0, f), lerpf(460.0, 390.0, f)) + shake, lerpf(0.98, 0.88, f)]
+		return [Vector2(lerpf(620.0, 420.0, f), lerpf(460.0, 390.0, f)) + shake, lerpf(0.98, 0.88, f)]
 	else:
 		# Wide celebratory framing: plinth, tall fountain, lake rower, dog and human
 		var f := Anim.span(t, ON_PLINTH_AT, TITLE_AT)
-		return [Vector2(lerpf(480.0, 500.0, f), 390.0) + shake, lerpf(0.88, 0.85, f)]
+		return [Vector2(lerpf(420.0, 440.0, f), 390.0) + shake, lerpf(0.88, 0.85, f)]
 
 
 static func mamut_at(t: float) -> Vector2:
