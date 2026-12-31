@@ -67,6 +67,11 @@ static var _rebind_wait_axis := -1
 
 # --- which screen is up ---------------------------------------------------
 
+# Out on the walk, with no menu, card or question of its own screen up.
+static func walking(m: Node2D) -> bool:
+	return screen(m) == "walking"
+
+
 static func screen(m: Node2D) -> String:
 	if m.in_controls:
 		return "controls"

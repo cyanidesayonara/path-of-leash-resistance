@@ -1332,7 +1332,7 @@ static func _lawn_people(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void
 		_stander(b, dw, (sniff - dw).angle(), 0.4, Color(0.36, 0.40, 0.30), Color(0.40, 0.30, 0.22), Color(0.80, 0.62, 0.50))
 		b.line(dw + Vector2(6, 2), sniff, Color(0.82, 0.24, 0.20), 1.2)
 		var dd := Vector2.from_angle(t * 0.9 + 1.0)
-		DogLook.draw_dog(b, DogLook.get_profile("compact_point_ear"), sniff, dd, t * 3.0, t * 7.0)
+		DogLook.draw_dog(b, DogLook.get_profile("compact_point_ear"), sniff, dd, sin(t * 3.0) * 0.5, t * 7.0)
 	var pa: Vector2 = LevelBuild.PARK_PARENT
 	if pa.y > vt - 80.0 and pa.y < vb + 80.0:
 		var tod := pa + Vector2(36.0 + sin(t * 0.6) * 14.0, 6.0 + cos(t * 0.8) * 10.0)

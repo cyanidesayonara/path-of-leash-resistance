@@ -1,0 +1,2 @@
+# how people walk, how tails end, legs under the chasers
+--headless --path . --script res://tests/test_gait.gd

@@ -185,6 +185,7 @@ func _draw() -> void:
 # hands out ahead on the thing, the head with its cap or hair, and the eyes
 # over the mask, fixed on you
 func _draw_staff(b: ShapeBatch, pos: Vector2, cap: Color, coat: Color, capped: bool) -> void:
+	Look.legs(b, pos, rumble * Look.CADENCE + pos.x * 0.05, coat.darkened(0.18), Color(0.92, 0.93, 0.92))
 	Look.person(b, pos, coat, SKIN_TONE, GLOVES_BLUE, cap, "short", [Vector2(-8.0, 22.0), Vector2(8.0, 22.0)],
 		"baker" if capped else "", cap, Color.WHITE, _scrubs.bind(coat))
 	b.rigid(hash("vet's mask"), pos + Vector2(0.0, 18.5), Vector2.DOWN, _build_mask, true)

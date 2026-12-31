@@ -226,9 +226,8 @@ func _draw_shapes() -> void:
 				if left < 10.0 / float(main.POOP_URGE_S) and fmod(t / 250.0, 2.0) < 1.0:
 					pcol = Kit.BAD
 				var c := Vector2(PAD + 7.0, row + 9.0)
-				_b.draw_circle(c + Vector2(0.0, 2.0), 5.0, POOP_COL.darkened(0.2))
-				_b.draw_circle(c + Vector2(0.0, -1.5), 3.8, POOP_COL)
-				_b.draw_circle(c + Vector2(0.5, -4.5), 2.4, POOP_COL.lightened(0.12))
+				# the same picture as in the bubble over her head
+				MoodSign.poop(_b, c, 0.72)
 				_label(I18n.t("vitals_poop"), LABEL_X, row, pcol)
 				_bar(row, left, pcol)
 			"mood":

@@ -52,19 +52,17 @@ func _initialize() -> void:
 	_check_route(main, "out", true, -100.0, -560.0, Vector2.DOWN, "upper intermediate outbound oncoming")
 	_check_route(main, "out", false, -100.0, 360.0, Vector2.UP, "upper intermediate outbound same-direction")
 
-	_check_distance(main, 0.0, 360.0, "upper edge shortens to viewport edge")
-	_check_route(main, "out", true, 0.0, -360.0, Vector2.DOWN, "upper edge oncoming")
-	_check_route(main, "out", false, 0.0, 360.0, Vector2.UP, "upper edge same-direction")
-	_check_distance(main, 1.0, 0.0, "upper margin pauses spawning")
+	_check_distance(main, -99.0, 0.0, "upper margin pauses spawning: the dog would pop in on screen")
 
 	_check_distance(main, -4480.0, 460.0, "lower intermediate spawn distance")
 	_check_route(main, "home", true, -4480.0, -4020.0, Vector2.UP, "lower intermediate home oncoming")
 	_check_route(main, "home", false, -4480.0, -4940.0, Vector2.DOWN, "lower intermediate home same-direction")
 
-	_check_distance(main, -4580.0, 360.0, "lower edge shortens to viewport edge")
-	_check_route(main, "home", true, -4580.0, -4220.0, Vector2.UP, "lower edge oncoming")
-	_check_route(main, "home", false, -4580.0, -4940.0, Vector2.DOWN, "lower edge same-direction")
-	_check_distance(main, -4581.0, 0.0, "lower margin pauses spawning")
+	_check_distance(main, -4481.0, 0.0, "lower margin pauses spawning")
+
+	var lead := float((load("res://entities/otherpair.gd") as GDScript).get_script_constant_map()["DOG_LEAD"])
+	var half := float(ProjectSettings.get_setting("display/window/size/viewport_height")) * 0.5
+	_check(float(main.PAIR_MIN_SPAWN_DIST) >= half + lead + 25.0, "a pair and the dog in front of it both start out of view")
 
 	main.free()
 	_finish()

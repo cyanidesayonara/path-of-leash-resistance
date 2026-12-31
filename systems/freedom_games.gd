@@ -29,6 +29,44 @@ const NEAR_IN_FETCH := 140.0  # another game's banner shows during fetch from he
 const GRAB_R := 24.0          # her mouth to the rope's free end
 
 
+# How far a thing lying there is from her jaws: from her nose or her middle,
+# whichever is nearer. By her middle alone a frisbee under her nose was out of
+# reach, and Grab did nothing.
+static func jaw_gap(m: Node2D, at: Vector2) -> float:
+	return minf(at.distance_to(m.dog.mouth_point()), at.distance_to(m.dog.global_position))
+
+
+# The same to the rope another dog holds out: anywhere along it, not only the
+# free end, which is behind her once she is nose to nose with that dog.
+static func rope_gap(m: Node2D, fd: Node2D) -> float:
+	var a: Vector2 = fd.mouth_point()
+	var b: Vector2 = fd.rope_end()
+	return minf(jaw_gap(m, Geometry2D.get_closest_point_to_segment(m.dog.mouth_point(), a, b)),
+		jaw_gap(m, Geometry2D.get_closest_point_to_segment(m.dog.global_position, a, b)))
+
+
+# The ball or the frisbee in her mouth, or null. A ball is snatched on the
+# bounce without a press, so it must not lock her out of the rope: Grab there
+# puts it down and takes the rope instead.
+static func toy_held(m: Node2D) -> Node2D:
+	for toy in [m.ball, m.npc_ball, m.frisbee]:
+		if is_instance_valid(toy) and toy.is_carried():
+			return toy
+	return null
+
+
+# Whether a ball or the frisbee lies nearer her jaws than the rope, for what
+# each takes to reach: Grab is for that one then, as the prompt over it says
+# (hud/context_prompt.gd choose).
+static func toy_nearer(m: Node2D, fd: Node2D) -> bool:
+	var rope := rope_gap(m, fd) / (GRAB_R * 1.35)
+	for b in [m.ball, m.npc_ball]:
+		if is_instance_valid(b) and b.state == b.State.RESTING and jaw_gap(m, b.global_position) / b.PICK_R < minf(rope, 1.0):
+			return true
+	var f = m.frisbee
+	return is_instance_valid(f) and f.state == f.State.LANDED and jaw_gap(m, f.global_position) / f.PICK_R < minf(rope, 1.0)
+
+
 # The agility course stands only in El Barri's dog park, the one place to set
 # a best time; every other off-leash area is tug-of-war and frisbee.
 const AGILITY_WALKS: Array[String] = ["barri"]
@@ -309,8 +347,21 @@ static func _tick_tug(m: Node2D, delta: float) -> void:
 		# grabbing the free end starts it on explicit Grab press (or auto_walk),
 		# so walking past the tug dog never hijacks you into an unwanted tug
 		var grab_tug: bool = m.auto_walk or Input.is_action_pressed("pickup")
-		if fd.rope and not m.dog_carrying and (m.agility == null or not m.agility.running) \
-				and grab_tug and mouth.distance_to(fd.rope_end()) < GRAB_R * 1.35:
+		var toy := toy_held(m)
+		if toy != null:
+			# a press of its own: the one that took the toy is not for the rope,
+			# so Grab has to have been let go since
+			if not grab_tug:
+				m.toy_swap = true
+			grab_tug = grab_tug and bool(m.toy_swap)
+		elif grab_tug and toy_nearer(m, fd):
+			grab_tug = false
+		if toy == null:
+			m.toy_swap = false
+		if fd.rope and (not m.dog_carrying or toy != null) and (m.agility == null or not m.agility.running) \
+				and grab_tug and rope_gap(m, fd) < GRAB_R * 1.35:
+			if toy != null:
+				toy.put_down()
 			m.tug = RopeTug.new(m.dog.global_position, fd.global_position)
 			m.tug_prev = m.dog.global_position
 			m.tug_phase_was = m.tug.phase

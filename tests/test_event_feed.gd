@@ -62,6 +62,14 @@ func _initialize() -> void:
 	feed.banner = ""
 	var lay3: Array[Dictionary] = feed.layout(Vector2(1280, 720))
 	_check(is_equal_approx(float(lay3[0].y), 720.0 * 0.63), "without a banner the feed starts where it always did")
+	# the same card again while it is up is the one card, kept up longer
+	feed.toasts.clear()
+	feed.toast("mood", "SCARED!", "Hide by your human", Color.WHITE)
+	feed.toasts[0].t = 2.0
+	feed.toast("mood", "SCARED!", "Hide by your human", Color.WHITE)
+	_check(feed.toasts.size() == 1 and float(feed.toasts[0].t) < 0.5, "SCARED twice is one card, up again")
+	feed.toast("mood", "TIRED!", "Eat or rest", Color.WHITE)
+	_check(feed.toasts.size() == 2, "another mood is another card")
 	feed.free()
 	print("\n%d checks, %d failures" % [checks, failures.size()])
 	if failures.is_empty():

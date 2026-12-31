@@ -1,6 +1,8 @@
 extends CharacterBody2D
 
 const Solids := preload("res://systems/solids.gd")
+const Gait := preload("res://entities/gait.gd")
+const LeashHand := preload("res://entities/leash_hand.gd")
 const HumanLook := preload("res://entities/human_appearance.gd")
 const GroundSigns := preload("res://systems/ground_signs.gd")
 const SkyLook := preload("res://systems/sky.gd")
@@ -14,7 +16,17 @@ const WALK_SPEED := 92.0
 # the walk from above: how far each shoe swings ahead of and behind the hip,
 # how far the shoulders roll back against it, and how much of the body's
 # sway the head carries
-const STRIDE := 10.0
+const STRIDE := 12.0
+const GAIT_PX := 0.08          # radians of the walk cycle a pixel walked
+# One hand has the leash's reel and the other the phone. The leash hand is on
+# whichever side the leash leaves from, this far round from the way they face
+# (radians: clear of the phone in front, no further back than an arm goes), so
+# the strap never runs out under them. It is where the rope really ends
+# (leash.hand_offset), as the other dog walkers' is.
+const HAND_DRAG := 4.0         # px further out, hauled on
+const HAND_PICK := 6.0         # px further out, down with the bag
+const HAND_POST := 14.0        # px the hand keeps from a post's middle (leash.POLE_PAD and a bit)
+const BAG_WHITE := Color(0.9, 0.9, 0.92)
 # a fall from above: how long they lie there, how long the sprawl takes to
 # open out, and how long the dust they kick up hangs
 const FALL_TIME := 1.6
@@ -631,7 +643,7 @@ func tick(delta: float) -> void:
 	_track_drag(delta)
 	# face the direction of travel - except when deliberately walking
 	# backwards (filming, backing up for a selfie)
-	hgait += velocity.length() * delta * 0.06
+	hgait += velocity.length() * delta * GAIT_PX
 	if velocity.length() > 12.0:
 		var ft := velocity.normalized()
 		if state == HState.FILM or state == HState.SELFIE:
@@ -1820,6 +1832,41 @@ func bumped(dir: Vector2) -> void:
 	bubble.visible = false
 
 
+# the way they are drawn facing: hauled on, turned toward the pull
+func facing_drawn() -> Vector2:
+	return face_dir.slerp(drag_dir, drag_amt).normalized() if drag_amt > 0.01 else face_dir
+
+
+var leash_hand := WHIRL_HAND   # where the hand on the reel is, from their middle
+var hold_amt := 1.0            # 1 while that hand has the reel, 0 with the leash off
+var _grip := LeashHand.new()
+
+# Which hand has the leash and where it is, given to the rope as its end.
+func hold_leash(l: Node2D, delta: float) -> void:
+	var fd := facing_drawn()
+	hold_amt = move_toward(hold_amt, 0.0 if bool(l.detached) else 1.0, 5.0 * delta)
+	if state == HState.WHIRL:
+		# held out toward the post: the orbit turns all of them to it
+		leash_hand = WHIRL_HAND
+		_grip.put(fd, WHIRL_HAND)
+		l.hand_offset = leash_hand
+		return
+	var out := WHIRL_HAND.length() + HAND_DRAG * drag_amt
+	var way := INF
+	if state == HState.BAG:
+		way = LeashHand.FRONT * 0.5
+		out += HAND_PICK
+	leash_hand = _grip.tick(l, global_position, fd, delta, way) * move_toward(leash_hand.length(), out, 60.0 * delta)
+	# beside a post the hand stays outside where the rope can lie, or the
+	# strap spikes out of the post and back in to it
+	for k in range(l.near_poles.size()):
+		var post: Vector2 = l.near_poles[k] - global_position
+		var off := leash_hand - post
+		if off.length_squared() < HAND_POST * HAND_POST and post.length() > HAND_POST * 0.5:
+			leash_hand = post + (off.normalized() if off.length() > 0.5 else -post.normalized()) * HAND_POST
+	l.hand_offset = leash_hand
+
+
 func _track_drag(delta: float) -> void:
 	var off := velocity - walk_intent
 	var dragged := strain and off.length() > DRAG_MIN and not (state in [HState.WHIRL, HState.FALLEN])
@@ -1945,18 +1992,16 @@ func _draw_shapes() -> void:
 	var hair_col: Color = look.get("hair", HumanSide.HAIR)
 	var hair_style := String(look.get("hair_style", "short"))
 	var t := AnimClock.msec() / 1000.0
-	var fd := face_dir
 	# dragged: turned to face the pull
-	if drag_amt > 0.01:
-		fd = fd.slerp(drag_dir, drag_amt).normalized()
+	var fd := facing_drawn()
 	var side := fd.orthogonal()
 	# feet step along the walking direction; dragged, they are braced wide
 	# and forward and slide instead
 	var stepping := maxf(velocity.length(), presentation_speed) > 5.0 and drag_amt < 0.5
-	var sa := sin(hgait) * STRIDE if stepping else 0.0
 	# the shoulders roll against the stride: the shoulder over the foot in
 	# front swings back, so the walk shows above the waist, not only below it
 	var roll := sin(hgait) * SHOULDER_ROLL if stepping else 0.0
+	var chest := fd.rotated(Gait.shoulders(hgait)) if stepping else fd
 	var brace := side * (7.0 + 3.0 * drag_amt) + fd * 6.0 * drag_amt
 	var brace2 := -side * (7.0 + 3.0 * drag_amt) + fd * 6.0 * drag_amt
 	if drag_amt > 0.3 and velocity.length() > 40.0:
@@ -1984,25 +2029,30 @@ func _draw_shapes() -> void:
 	else:
 		# shoes, toes out in front
 		var shoe: Color = look.get("shoe", pants.darkened(0.4))
-		for fp: Vector2 in [brace + fd * sa, brace2 - fd * sa]:
+		for sg: float in [1.0, -1.0]:
+			var fp := brace if sg > 0.0 else brace2
+			if stepping:
+				fp += fd * Gait.foot(hgait, sg) * STRIDE - side * sg * 7.0 * Gait.PASS_IN * Gait.lift(hgait, sg)
 			HumanLook._draw_shoe(_b, fp + fd * 1.5, fd, 6.4, 4.2, shoe)
 		# body with a slight walking sway; dragged, leaning back against the pull
-		var step_sway := side * (sin(hgait * 0.5) * 1.2) if stepping else Vector2.ZERO
+		var step_sway := side * (Gait.sway(hgait) * 1.3) if stepping else Vector2.ZERO
 		var sway := step_sway - fd * 5.0 * drag_amt
 		var stum := clampf(state_t / STUMBLE_FADE, 0.0, 1.0) if state == HState.STUMBLE else 0.0
 		if stum > 0.0 and velocity.length() > 20.0:
 			sway += velocity.normalized() * STUMBLE_LURCH * stum
-		HumanLook.draw_torso(_b, sway, fd, Vector2(13.5, 17.0), shirt, bool(dress["coat"]), dress["scarf"])
-		if drag_amt > 0.05:
-			# the leash hand, stretched out to the retractable reel
-			var sh_side := 1.0 if WHIRL_HAND.dot(side) >= 0.0 else -1.0
-			var from := sway + side * (11.0 * sh_side)
-			HumanLook._draw_arm(_b, from, from.lerp(WHIRL_HAND, 0.45), WHIRL_HAND, 6.2, shirt, skin)
+		HumanLook.draw_torso(_b, sway, chest, Vector2(13.5, 17.0), shirt, bool(dress["coat"]), dress["scarf"])
 		# arms reaching forward to the phone, then the phone, at chest height:
 		# the head and its brim go over them
 		var sleeve := shirt.darkened(0.08)
 		var reach := fd * BRIM_REACH if String(dress["headwear"]) == "sunhat" else Vector2.ZERO
+		# one hand on the reel (hold_leash), the other on the phone; both on the
+		# phone with the leash off
+		var picking := state == HState.BAG
+		var aloft := state == HState.SIGNAL or state == HState.GOAL
+		var reel_sg := 1.0 if leash_hand.dot(side) >= 0.0 else -1.0
 		for sg: float in [-1.0, 1.0]:
+			if aloft and (sg != reel_sg or (state == HState.GOAL and hold_amt < 0.5)):
+				continue  # up over their head: drawn after it
 			var shoulder := sway + side * 10.0 * sg - fd * roll * sg
 			var elbow := side * 7.0 * sg + fd * 9.0 + (sway - fd * roll * sg) * 0.5
 			var hand := side * 4.0 * sg + fd * 17.5 + reach
@@ -2012,7 +2062,15 @@ func _draw_shapes() -> void:
 				var flail := shoulder + side * sg * 15.0 + fd * 4.0 + wheel
 				hand = hand.lerp(flail, stum)
 				elbow = elbow.lerp(shoulder.lerp(flail, 0.5) + side * sg * 3.0, stum)
-			if stum > 0.0:
+			var reeling := hold_amt > 0.0 and sg == reel_sg
+			if reeling:
+				hand = hand.lerp(leash_hand, hold_amt)
+				elbow = elbow.lerp(shoulder.lerp(leash_hand, 0.5) + side * sg * 3.0, hold_amt)
+				if picking:
+					# down to the evidence, the bag over that hand
+					_b.draw_circle(hand + fd * 3.0, 6.2, HumanLook.Form.INK)
+					_b.draw_circle(hand + fd * 3.0, 5.4, BAG_WHITE)
+			if stum > 0.0 or reeling:
 				HumanLook._draw_arm(_b, shoulder, elbow, hand, 6.4, sleeve, skin)
 			else:
 				HumanLook._draw_arm_kept(_b, fd, shoulder, elbow, hand, 6.4, sleeve, skin)
@@ -2026,6 +2084,8 @@ func _draw_shapes() -> void:
 			# juggled, not dropped
 			phone_at += side * sin(t * 17.0) * 5.0 * stum + fd * absf(sin(t * 11.0)) * 3.0 * stum
 			phone_rot += sin(t * 13.0) * 0.6 * stum
+		if aloft:
+			phone_sc = 0.0  # it is up in the air with the hand: drawn there
 		_draw_xf(phone_at, phone_rot, Vector2(phone_sc, phone_sc))
 		_b.draw_rect(Rect2(-6.8, -9.8, 13.6, 19.6), HumanLook.Form.INK)
 		_b.draw_rect(Rect2(-6, -9, 12, 18), Color(0.22, 0.23, 0.27))
@@ -2081,6 +2141,17 @@ func _draw_shapes() -> void:
 			for sg2: float in [-1.0, 1.0]:
 				_b.draw_circle(head + fd * 5.9 + side * 3.2 * sg2, 2.4, Color(0.08, 0.08, 0.10))
 			_b.draw_line(head + fd * 5.9 + side * 1.0, head + fd * 5.9 - side * 1.0, Color(0.08, 0.08, 0.10), 1.0)
+		if aloft:
+			# the phone thrust skyward, hunting for a bar that will not come,
+			# or both of them cheering
+			for sg: float in [-1.0, 1.0]:
+				if sg == reel_sg and (state == HState.SIGNAL or hold_amt >= 0.5):
+					continue
+				var from := sway + side * 10.0 * sg
+				var way := 1.0 if from.x >= 0.0 else -1.0
+				var up := head + (Vector2(15.0 * way, -19.0 + sin(t * 14.0 + sg) * 2.0) if state == HState.GOAL
+					else Vector2(6.0 * way, -24.0 + sin(t * 5.0) * 1.5))
+				_raised_arm(from, head, up, sleeve, skin, sg != reel_sg)
 		if Game.weather == "snow":
 			var hc := fposmod(t + 0.9, 2.7)
 			if hc < 0.95:
@@ -2102,23 +2173,12 @@ func _draw_shapes() -> void:
 		_b.draw_circle(so + Vector2(-2.6, -2.2), 2.0, Color(sc.r, sc.g, sc.b, 0.8))
 		_b.draw_circle(so + Vector2(2.6, -2.2), 2.0, Color(sc.r, sc.g, sc.b, 0.8))
 	if carrying_bag:
-		_b.draw_circle(side * 12.0 + fd * 2.0, 4.5, Color(0.9, 0.9, 0.92))
-	if state == HState.BAG:
-		# bent over the evidence, arm to the ground
-		_b.draw_line(fd * 10.0, fd * 26.0, skin, 4.0)
-		_b.draw_circle(fd * 26.0, 3.5, Color(0.9, 0.9, 0.92))
-	if state == HState.GOAL:
-		var up := head + Vector2(0.0, -16.0)
-		_b.draw_line(Vector2(-6.0, -2.0), up + Vector2(-8.0, 0.0), skin, 4.0)
-		_b.draw_line(Vector2(6.0, -2.0), up + Vector2(8.0, 0.0), skin, 4.0)
-		_b.draw_circle(up + Vector2(-8.0, -1.0), 3.2, skin)
-		_b.draw_circle(up + Vector2(8.0, -1.0), 3.2, skin)
+		# hung from the hand with the reel in it
+		_b.draw_circle(leash_hand * 0.8 - fd * 4.0, 5.3, HumanLook.Form.INK)
+		_b.draw_circle(leash_hand * 0.8 - fd * 4.0, 4.5, BAG_WHITE)
 	if state == HState.SIGNAL:
-		# the phone thrust skyward, hunting for a bar that will not come
-		var up := head + Vector2(0, -22)
-		_b.draw_line(head, up, skin, 4.0)
-		_b.draw_rect(Rect2(up.x - 5.0, up.y - 8.0, 10.0, 15.0), Color(0.1, 0.1, 0.12))
-		_b.draw_rect(Rect2(up.x - 3.5, up.y - 6.0, 7.0, 11.0), Color(0.7, 0.85, 1.0, 0.8))
+		# no bars, over the phone held up
+		var up := head + Vector2(6.0 if leash_hand.dot(side) * side.x <= 0.0 else -6.0, -26.0)
 		for b in range(3):
 			_b.draw_rect(Rect2(up.x - 5.0 + b * 3.0, up.y - 15.0 - b * 2.0, 2.0, 4.0 + b * 2.0), Color(0.6, 0.6, 0.65))
 		_b.draw_line(up + Vector2(-6, -18), up + Vector2(7, -6), Color(1, 0.4, 0.4), 2.0)
@@ -2170,6 +2230,22 @@ func _draw_shapes() -> void:
 			var o := side * (6.0 - 6.0 * float(k))
 			_b.draw_line(o, o + trail * (26.0 + 14.0 * float(k)) * amt,
 				Color(1.0, 0.97, 0.88, 0.40 * amt), 3.0 - 0.6 * float(k))
+
+
+# An arm thrown up over the head, on the screen's own up, `phone` in its fist.
+func _raised_arm(shoulder: Vector2, head: Vector2, hand: Vector2, sleeve: Color, skin: Color, phone: bool) -> void:
+	var sg := 1.0 if shoulder.x >= 0.0 else -1.0
+	var elbow := shoulder.lerp(hand, 0.5) + Vector2(3.0 * sg, 0.0)
+	# round the head, not across the face
+	if absf(elbow.x - head.x) < 12.0:
+		elbow.x = head.x + 12.0 * sg
+	if phone:
+		_draw_xf(hand + Vector2(0.0, -5.0), 0.12 * sg, Vector2(0.9, 0.9))
+		_b.draw_rect(Rect2(-6.8, -9.8, 13.6, 19.6), HumanLook.Form.INK)
+		_b.draw_rect(Rect2(-6, -9, 12, 18), Color(0.22, 0.23, 0.27))
+		_b.draw_rect(Rect2(-4.5, -7, 9, 14), Color(0.7, 0.85, 1.0, 0.8))
+		_draw_xf()
+	HumanLook._draw_arm(_b, shoulder, elbow, hand, 6.4, sleeve, skin)
 
 
 # how the top of the head is drawn for a hair style seen from above

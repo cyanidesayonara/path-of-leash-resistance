@@ -3,6 +3,7 @@ extends Node2D
 const Solids := preload("res://systems/solids.gd")
 const HumanLook := preload("res://entities/human_appearance.gd")
 const Things := preload("res://entities/things.gd")
+const Gait := preload("res://entities/gait.gd")
 
 # One of La Rambla's or El Mosaic's crowd: a tourist ambling up or down the
 # promenade, stopping now and then for a photo; or, at El Mosaic, standing in
@@ -230,9 +231,23 @@ const SKINS := [Color(0.92, 0.76, 0.62), Color(0.62, 0.44, 0.32), Color(0.82, 0.
 # how far past the view a tourist still redraws: their shadow and a selfie
 # stick reach this far
 const VIEW_MARGIN := 60.0
+const GAIT_PX := 0.13          # radians of the walk cycle a pixel walked
+const TURN_EASE := 9.0         # how quickly they are seen to turn round
+
+var walked := 0.0
+var walked_v := 0.0
+var _was_at := Vector2(INF, INF)
+var _face_a := INF
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	var gone := global_position.distance_to(_was_at) if _was_at.x < INF else 0.0
+	_was_at = global_position
+	# a jump is being put somewhere else, not a step
+	if gone < 20.0 and delta > 0.0:
+		walked += gone
+		walked_v = lerpf(walked_v, gone / delta, 1.0 - exp(-8.0 * delta))
+	_face_a = lerp_angle(_face_a, facing().angle(), 1.0 - exp(-TURN_EASE * delta)) if _face_a < INF else facing().angle()
 	# the crowd is kept well past both ends of the view; one out of sight
 	# keeps its last picture and redraws the frame it comes back into view
 	var cam: Camera2D = main.cam if main != null else null
@@ -246,11 +261,10 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	var t := AnimClock.msec() / 1000.0
-	var bob := 0.0 if photo_t > 0.0 or mode != "amble" else sin(t * 7.0 + lane_x) * 1.2
 	var b := ShapeBatch.new(self)
 	b.lod = true
 	b.circle(Vector2(3, 4), 11.0, Color(0, 0, 0, 0.18))
-	var fwd := facing()
+	var fwd := Vector2.from_angle(_face_a) if _face_a < INF else facing()
 	# drawn like every other person: from above, dressed for the weather,
 	# and a holiday look of their own (a cap or a sunhat, now and then)
 	var k := int(absf(lane_x) * 7.0) + int(col.r * 100.0)
@@ -264,15 +278,19 @@ func _draw() -> void:
 			[Color(0.92, 0.84, 0.62), Color(0.86, 0.30, 0.28), Color(0.25, 0.45, 0.70)][k % 3], "none")
 	var dress: Dictionary = _dress
 	var skin: Color = SKINS[k % SKINS.size()]
-	var c0 := Vector2(0, bob)
+	# walking, the feet go by the ground they cover, the weight over each in turn
+	var pace := clampf(walked_v / 20.0, 0.0, 1.0) if photo_t <= 0.0 else 0.0
+	var ph := walked * GAIT_PX + lane_x
+	var over := fwd.orthogonal()
+	var c0 := over * Gait.sway(ph) * 0.9 * pace
 	for sg: float in [-1.0, 1.0]:
-		var swing := sin(t * 7.0 + lane_x) * sg * 3.0 if photo_t <= 0.0 and mode == "amble" else 0.0
-		HumanLook._draw_shoe(b, c0 + fwd.orthogonal() * 4.6 * sg + fwd * (6.0 + swing), fwd, 4.8, 3.0, Color(0.30, 0.27, 0.28))
+		var ahead := lerpf(6.0, 1.4 + Gait.foot(ph, sg) * 9.5, pace)
+		HumanLook._draw_shoe(b, over * 4.8 * sg * (1.0 - Gait.PASS_IN * Gait.lift(ph, sg) * pace) + fwd * ahead, fwd, 4.8, 3.0, Color(0.30, 0.27, 0.28))
 	# everything over the feet moves as one: drawn once for each way they face
 	var up := photo_t > 0.0
 	if _upper_key[int(up)] == 0:
 		_upper_key[int(up)] = hash(["tourist", look, up, dress, skin, hair, k % 5])
-	b.rigid(_upper_key[int(up)], c0, fwd, _build_upper.bind(dress, skin, k, up), true)
+	b.rigid(_upper_key[int(up)], c0, fwd.rotated(Gait.shoulders(ph) * 0.8 * pace), _build_upper.bind(dress, skin, k, up), true)
 	var _ml := Engine.get_main_loop()
 	var _gm: Node = _ml.root.get_node_or_null("Game") if _ml != null and _ml is SceneTree else null
 	var flashes_on := true if _gm == null else bool(_gm.flashes)

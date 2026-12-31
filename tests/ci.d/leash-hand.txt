@@ -1,0 +1,2 @@
+# Your human holds the leash in the hand on its side, the phone in the other
+--headless --path . --script res://tests/test_leash_hand.gd

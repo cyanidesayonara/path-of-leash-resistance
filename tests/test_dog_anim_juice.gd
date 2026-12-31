@@ -157,6 +157,25 @@ func _run() -> void:
 	_check(main.ground_marks.size() > mark_cnt, "wading human footprints create water ripples")
 	main.human.wading = false
 
+	# 11. A trot, not a pace: diagonal paws swing together, at any point of the
+	# stride (one side's together is a waddle). The zoomies bound: front paws
+	# forward while the hind ones are back.
+	dog.gallop = 0.0
+	var trots := true
+	var bounds := true
+	for k in range(24):
+		dog.gait = TAU * float(k) / 24.0
+		trots = trots and is_equal_approx(dog._leg_swing(true, 1.0), dog._leg_swing(false, -1.0)) \
+			and is_equal_approx(dog._leg_swing(true, -1.0), dog._leg_swing(false, 1.0)) \
+			and dog._leg_swing(true, 1.0) * dog._leg_swing(true, -1.0) <= 0.001
+	dog.gallop = 1.0
+	dog.gait = PI * 0.5
+	for sg: float in [-1.0, 1.0]:
+		bounds = bounds and dog._leg_swing(true, sg) > 0.5 and dog._leg_swing(false, sg) < -0.5
+	dog.gallop = 0.0
+	_check(trots, "diagonal paws swing together at a trot")
+	_check(bounds, "front paws reach together in the zoomies, the hind ones behind")
+
 	main.free()
 	await process_frame
 

@@ -6,6 +6,7 @@ const Form := preload("res://entities/form.gd")
 
 const MAX_LOCAL_RADIUS := 40.0
 const MAX_BOB := 1.5
+const STEP := 0.36              # of her body, how far a paw goes each way
 # the walkers' and the park's dogs, one breed each, so a park full of them
 # reads as a park full of different dogs
 const PROFILE_IDS := [
@@ -501,7 +502,8 @@ static func draw_dog(
 		fwd = fwd.normalized()
 	var side := fwd.orthogonal()
 	var bob_c := clampf(bob, -MAX_BOB, MAX_BOB)
-	var o := origin + Vector2(0.0, bob_c)
+	# the body surges with the stride along its own line, never up the screen
+	var o := origin + fwd * bob_c * 0.4
 	var s: float = p["size_scale"]
 	var bs: Vector2 = p["body_size"] * s
 	var hr: float = p["head_radius"] * s
@@ -527,8 +529,8 @@ static func draw_dog(
 	var pr := clampf(bs.y * 0.30, 1.4, 2.8)
 	var paw_col: Color = look.get("paw", base.darkened(0.14))
 	var reach := bs.x * 0.58 + pr * maxf(0.0, legs - 1.0) * 1.6
-	var spread := bs.y * 0.70 + pr * 0.55 * legs
-	var swing := ph * bs.x * 0.16 * legs
+	var spread := bs.y * 0.74 + pr * 0.85 * legs
+	var swing := ph * bs.x * STEP * legs
 	for k in range(4):
 		var front := k < 2
 		var sd := 1.0 if k % 2 == 0 else -1.0
@@ -550,7 +552,7 @@ static func draw_dog(
 				var f := float(i) / 4.0
 				var bend := sin(wag_phase - f * 2.4) * f * tl * (0.22 if style == "whip" else 0.06)
 				keys.append([_pt(o, fwd, side, tail_base + tdir * (tl * f) + tperp * bend), tw * lerpf(0.60, 0.22, f), tail_col, tail_col.darkened(0.12)])
-			var rows := Form.smooth(keys, 2)
+			var rows := Form.rounded(Form.smooth(keys, 2))
 			Form.outline(canvas, rows, 0.6)
 			Form.tube(canvas, rows, 0.14, 0.4)
 		"plume":

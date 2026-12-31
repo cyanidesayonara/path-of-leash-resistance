@@ -13,6 +13,7 @@ const ShapeBatch := preload("res://systems/shape_batch.gd")
 enum K { HOLM, PINE, ALEPPO, OAK, FIR, SNOW_FIR, OLIVE, CYPRESS, TOWN, PLANE, CHESTNUT, ORANGE, SHRUB }
 const SHAPES := 4
 const INK := Color(0.05, 0.09, 0.08)
+const SHADOW_SIDES := 28        # a crown's shadow lies bare on the paving, where corners show
 
 # The clumps a crown is made of: how many round the outside, how far out and
 # how big (of 100), the points of leaf round each and how deep they cut, and
@@ -88,8 +89,8 @@ static func bush(c: Object, p: Vector2, r: float, k: int) -> void:
 
 
 # a disc of as few corners as it can be without showing them at this size
-static func _disc(b: ShapeBatch, p: Vector2, r: float, c: Color) -> void:
-	var n := 14 if r > 50.0 else (9 if r > 20.0 else 6)
+static func _disc(b: ShapeBatch, p: Vector2, r: float, c: Color, sides := 0) -> void:
+	var n := sides if sides > 0 else (14 if r > 50.0 else (9 if r > 20.0 else 6))
 	var pts := PackedVector2Array()
 	for i in range(n):
 		pts.append(p + Vector2.from_angle(TAU * (float(i) + 0.5) / float(n)) * r)
@@ -125,7 +126,7 @@ static func _clump_ink(b: ShapeBatch, p: Vector2, r: float, points: int, cut: fl
 static func _build(b: ShapeBatch, kind: int, v: int, far := false) -> void:
 	var up := -Shade.light.normalized()
 	var s := kind * 101 + v * 17
-	_disc(b, Shade.light * 34.0, 92.0, Color(0.03, 0.06, 0.05, 0.32))
+	_disc(b, Shade.light * 34.0, 92.0, Color(0.03, 0.06, 0.05, 0.32), SHADOW_SIDES)
 	match kind:
 		K.FIR, K.SNOW_FIR:
 			_build_fir(b, s, kind == K.SNOW_FIR)

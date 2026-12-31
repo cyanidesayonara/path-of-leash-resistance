@@ -49,6 +49,21 @@ func _run() -> void:
 	_check(m.tip_t > 0.0 and m.feed.banner_text() == m.tip_text if m.feed.has_method("banner_text") else m.tip_t > 0.0,
 		"it takes the banner")
 	_check(not T.show(m, "teeter"), "the same tip never shows twice")
+	# somebody who left the First Walk at its basics is told the rest on their
+	# first real walk, one at a time; a lesson already landed is not told again
+	m.tip_t = 0.0
+	T.learned("hop")
+	m.elapsed = 5.0
+	T.tick(m, 0.0)
+	_check(not game.tips_seen.has("turbo"), "nothing yet in the first seconds")
+	m.elapsed = 200.0
+	if game.walks_finished() == 0:
+		T.tick(m, 0.0)
+		_check(game.tips_seen.has("turbo") and not game.tips_seen.has("sniff"), "the zoomies first, and only them")
+		m.tip_t = 0.0
+		T.tick(m, 0.0)
+		_check(game.tips_seen.has("sniff"), "then the sniff: the hop was learned on the First Walk")
+	_check(T.show(m, "crack"), "and there is room for the next")
 	# a boss's name goes up: the tip gets out of its way, and keeps its time
 	var walk: Variant = m.walk_mod
 	var hush := GDScript.new()

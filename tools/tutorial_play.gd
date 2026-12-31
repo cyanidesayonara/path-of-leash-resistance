@@ -124,8 +124,6 @@ func _policy(id: String) -> Array:
 			var kl: Array = _toward(Vector2(r.x - 220.0, r.y - 20.0), 30.0)
 			# there, lean on it: keep pulling the way the ring is
 			return kl if not kl.is_empty() else ["move_left"]
-		"plant":
-			return ["plant"]
 		"hold":
 			var hh: Node2D = m.human
 			# a beginner digs in when the bubble goes up, not before
@@ -202,37 +200,28 @@ func _policy(id: String) -> Array:
 				if k5.is_empty():
 					phase = 1
 				return k5
-			if _dog().y < y0 - 170.0:
+			# just past the far end: any further can be past the leash
+			if _dog().y < y0 - TUT.LEDGE_HALF - 5.0:
 				phase = 0
 			return ["move_up"] + (["move_right"] if _dog().x < x - 6.0 else []) + _hop_at(x)
 		"combo":
 			var ps: Array = TUT.yard_poles(m)
 			var post2: Vector2 = ps[0]
 			var l: PackedVector2Array = TUT.yard_ledge(m)
-			# if dismounted east of the solid yard ledge, hop back west over it
-			if _dog().x > l[0].x + 6.0 and _dog().y < l[0].y + 20.0 and _dog().y > l[1].y - 20.0:
-				return ["move_left"] + (["hop"] if int(Engine.get_physics_frames()) % 2 == 0 else [])
-			if phase == 0:
-				var k6: Array = _toward(post2 + Vector2(70.0, 120.0), 30.0)
-				if k6.is_empty():
-					phase = 1
+			# over the top of the post and back the way she came, so the leash
+			# comes off it, then on to the ledge from its far end and down it
+			var route: Array[Vector2] = [post2 + Vector2(70.0, 80.0), post2 + Vector2(60.0, -60.0),
+				post2 + Vector2(-50.0, -60.0), post2 + Vector2(60.0, -60.0), l[1] + Vector2(-34.0, 20.0)]
+			if phase < route.size():
+				var k6: Array = _toward(route[phase], 26.0)
+				if k6.is_empty() or phase_t > 3.0:
+					phase += 1
 					phase_t = 0.0
-				return k6
-			if phase == 1:
-				if _dog().y < post2.y - 200.0 or (int(m.combo.tricks) > int(m.tut_base) and phase_t > 0.4) or phase_t > 2.5:
-					phase = 2
-					phase_t = 0.0
-				return ["turbo", "move_up"]
-			if phase == 2:
-				var k7: Array = _toward(l[0] + Vector2(-30.0, 20.0), 24.0)
-				if k7.is_empty():
-					phase = 3
-					phase_t = 0.0
-				return k7 + ["turbo"]
-			if _dog().y < l[1].y or phase_t > 4.0:
+				return k6 + ["turbo"]
+			if phase_t > 2.2 or _dog().y > l[0].y - 10.0:
 				phase = 0
 				phase_t = 0.0
-			return ["move_up"] + (["move_right"] if _dog().x < l[0].x - 6.0 else []) + _hop_at(l[0].x)
+			return ["move_down"] + (["move_right"] if _dog().x < l[0].x - 6.0 else []) + _hop_at(l[0].x)
 		"dare":
 			var kid: Vector2 = TUT.yard_kid(m)
 			if _dog().distance_to(kid) < 120.0:

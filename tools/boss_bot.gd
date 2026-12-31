@@ -241,6 +241,11 @@ func _fight(id: String, run: int) -> Dictionary:
 			if _has(DAZED_WORDS, st) and not st.contains("WRAPPED"):
 				# to his face, and bark
 				var face: Vector2 = circles[1][0] if circles.size() > 1 else c
+				if id == "drac":
+					# round to his nose, not up against his side
+					face = b.nose_tip()
+					if dog.y < b.pos.y + 40.0:
+						face = Vector2(b.pos.x + (130.0 if dog.x > b.pos.x else -130.0), b.pos.y + 90.0)
 				if b.get("snout_pos") != null and st == "TOPPLED":
 					face = b.snout_pos
 				if id == "lleons":

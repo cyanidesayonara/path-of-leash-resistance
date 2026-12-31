@@ -5,6 +5,7 @@ extends Node2D
 # crosses yours, the two ropes drape over each other and TANGLE - the
 # flagship dog-park mayhem, emergent from the shared rope physics.
 
+const LeashHand := preload("res://entities/leash_hand.gd")
 const Solids := preload("res://systems/solids.gd")
 const BypasserRouteScript := preload("res://systems/bypasser_route.gd")
 const Clay := preload("res://entities/clay.gd")
@@ -57,8 +58,7 @@ const LEASH_REEL_SPEED := 180.0
 const LEASH_TAUT := 1.04
 const LEASH_CAP := 118.0
 # the fist holding the strap: beside the phone, on the dog's side
-const HAND_FORWARD := 16.0
-const HAND_SIDE := 7.0
+const HAND_OUT := 19.0          # how far out they hold the leash
 const DOG_DETOUR_OFFSET := 12.0
 # share of DOG_LEAD the dog keeps ahead while the pair detours round something
 const DETOUR_LEAD := 0.7
@@ -75,6 +75,8 @@ const DOOR_REACH := 26.0
 const DOOR_FADE := 0.45
 const BLOCKED_PATIENCE := 0.8
 const THREAD_S := 2.0
+const SPOT_R := 14.0          # no further than this from one spot
+const SPOT_S := 2.0           # for this long: shut, whatever the plan says
 const THREAD_PACE := 0.75
 const THREAD_LOOK := 60.0     # how far on they aim
 const THREAD_FLIP := 1.6      # no headway for this long: the other way round, twice as long each time
@@ -189,6 +191,8 @@ var sampled: Array[Vector2] = []
 var route: RefCounted
 var desired_vertical_speed := 0.0
 var blocked_t := 0.0
+var _spot_at := Vector2(INF, INF)
+var _spot_t := 0.0
 var thread_t := 0.0
 var thread_side := 1.0
 var _thread_best := INF       # the least way left to go so far, and since when
@@ -216,6 +220,8 @@ var dog_pose_vel := Vector2.ZERO
 var owner_face := Vector2.DOWN
 var dog_face := Vector2.DOWN
 var owner_stride := 0.0
+const DOG_GAIT := 0.15             # and of the dog's, whose legs are shorter
+const OWNER_GAIT := 0.092          # radians of the walk cycle a pixel walked
 var dog_stride := 0.0
 var dog_speed_now := 0.0
 var sniff_t := 0.0
@@ -245,6 +251,7 @@ var _habit_rng := RandomNumberGenerator.new()
 var _greeted := false
 # which side of the line this dog walks on: +1 right, -1 left (in x)
 var dog_side := 1.0
+var _grip := LeashHand.new()
 # how far ahead of the dog's center its collar is drawn
 var collar_reach := 0.0
 # its own dice, so a sniff stop never moves the shared seed the rest of the
@@ -263,6 +270,7 @@ func setup(m: Node2D, mine: Node2D, poles: Array[Vector2], start: Vector2, direc
 	life_rng.seed = int(seed_o * 100000.0) + 7
 	# from the seed already rolled, so the shared dice are not moved
 	dog_side = 1.0 if int(seed_o * 1000.0) % 2 == 0 else -1.0
+	_grip.put(owner_face, Vector2(dog_side, owner_face.y))
 	sniff_gap = life_rng.randf_range(1.0, SNIFF_GAP_MAX)
 	dog_name = NAMES[life_rng.randi() % NAMES.size()]
 	grumpy = life_rng.randf() < GRUMPY_P
@@ -457,11 +465,31 @@ func _physics_process(delta: float) -> void:
 		# its wander and its detour lead ignore benches: it stops short instead,
 		# but a towed dog follows the strap, or it would leap the bench once freed
 		npc_dog.position = dog_was
-	npc_dog.position = Solids.push_out(main, npc_dog.position, DOG_R)
+	# but not while it crosses to their other side to go round something: the
+	# two moves were as strong as each other, and it never got over
+	var crossing := pair_state == PairState.WALKING and route != null \
+		and (bool(route.get("formation_transitioning")) or int(route.get("detour_side")) != 0)
+	if (pair_state == PairState.WALKING or pair_state == PairState.PARKED) and not crossing:
+		_off_feet(delta)
+	if not (pair_state == PairState.RECALLING and _recall_still > RECALL_HOP_S):
+		npc_dog.position = Solids.push_out(main, npc_dog.position, DOG_R)
 	_update_pose(owner_was, dog_was, delta)
 	# owner/dog move via transform every frame; redraw the pose at ~30fps
 	if Engine.get_physics_frames() % 2 == 0 and seen:
 		Redraw.later(self)
+
+
+# beside its owner or before them, never stood on their feet
+const FEET := 20.0
+const FEET_PXPS := 90.0
+
+func _off_feet(delta: float) -> void:
+	var off := npc_dog.position - npc_owner.position
+	var d := off.length()
+	if d >= FEET:
+		return
+	var out := off / d if d > 0.5 else Vector2(dog_side, 0.0)
+	npc_dog.position = npc_owner.position + out * minf(d + FEET_PXPS * delta, FEET)
 
 
 func _in_solid(p: Vector2) -> bool:
@@ -486,9 +514,18 @@ const PASS_GAP := 34.0         # shoulder to shoulder
 const PASS_SPEED := 46.0
 const PASS_BACK := 0.4         # the pace of one dropping back behind another
 var dropping_back := false     # both going round the same thing: this one waits
+# Two coming at each other down one lane round something: neither would leave
+# it, and each moved the other back off the spot, for as long as you watched.
+# The one coming down steps out of the lane until the other is by.
+var _oncoming_x := INF         # the lane somebody is coming up at this one, or INF
+const JAM_S := 1.0             # shoulder to shoulder this long with no room to step out
+const SQUEEZE_S := 1.5         # and they squeeze past
+var _jam_t := 0.0
+var _squeeze_t := 0.0
 
 func _keep_apart(delta: float) -> void:
 	dropping_back = false
+	_oncoming_x = INF
 	if route == null or main == null:
 		return
 	var round_it := thread_t > 0.0 or int(route.get("detour_side")) != 0
@@ -522,6 +559,8 @@ func _keep_apart(delta: float) -> void:
 		if round_it:
 			# no room to go aside: whoever is behind, going the same way
 			var ahead := (there.y - here.y) * way
+			if way > 0.0 and float(o.desired_vertical_speed) < 0.0 and ahead > -OWNER_R:
+				_oncoming_x = there.x
 			if way == signf(float(o.desired_vertical_speed)) and ahead < PASS_GAP + 12.0 \
 					and (ahead > 1.0 or (ahead > -1.0 and get_instance_id() < o.get_instance_id())):
 				dropping_back = true
@@ -539,18 +578,48 @@ func _keep_apart(delta: float) -> void:
 		clampf(lane, float(route.get("min_x")), float(route.get("max_x"))), PASS_SPEED * delta))
 
 
+func _give_way(before: Vector2, to: Vector2, delta: float) -> Vector2:
+	if _oncoming_x == INF:
+		return to
+	# away from what they are both going round, where there is room for it
+	var out := float(route.get("detour_side"))
+	if out == 0.0:
+		out = 1.0 if before.x > _oncoming_x else -1.0
+	for s: float in [out, -out]:
+		var x := _oncoming_x + s * PASS_GAP
+		if x < float(route.get("min_x")) or x > float(route.get("max_x")) \
+				or bool(route.call("in_reach", Vector2(x, before.y))) or Solids.blocked(main, Vector2(x, before.y), OWNER_R * 0.8):
+			continue
+		# out of the way first, then on
+		return Vector2(move_toward(before.x, x, PASS_SPEED * delta),
+			before.y if absf(before.x - x) > PASS_GAP * 0.4 else to.y)
+	return to
+
+
 # And if it comes to that, shoulder to shoulder: somebody comes at them too
 # fast or too much aslant to step aside for, and they are moved off the spot.
 const SHOULDERS := 25.0
 
-func _shoulder_aside() -> void:
+func _shoulder_aside(delta: float) -> void:
 	if main == null or route == null:
 		return
 	var others: Variant = main.get("pairs_cache")
+	var way := signf(desired_vertical_speed)
+	var jammed := false
+	_squeeze_t = maxf(0.0, _squeeze_t - delta)
 	if others is Array:
 		for o: Variant in others:
 			if is_instance_valid(o) and o is Node2D and o != self and is_instance_valid(o.get("npc_owner")):
-				_off_spot((o.npc_owner as Node2D).global_position)
+				var at: Vector2 = (o.npc_owner as Node2D).global_position
+				var facing := way * float(o.desired_vertical_speed) < 0.0 and (at.y - npc_owner.global_position.y) * way > 0.0
+				if facing and at.distance_to(npc_owner.global_position) < SHOULDERS + 4.0:
+					jammed = true
+				if _squeeze_t <= 0.0 or not facing:
+					_off_spot(at)
+	_jam_t = _jam_t + delta if jammed else 0.0
+	if _jam_t > JAM_S and _squeeze_t <= 0.0:
+		_squeeze_t = SQUEEZE_S
+		_jam_t = 0.0
 	# your human last: whoever else is about, nobody stands in them
 	var yours: Variant = main.get("human")
 	if is_instance_valid(yours) and yours is Node2D:
@@ -665,7 +734,15 @@ func _tick_walking(delta: float, _allow_arrival: bool) -> void:
 		# shut, or open by the plan and yet not a step taken
 		var held := absf(to.y - before.y) + absf(to.x - before.x) < 0.02 and _owner_pace() > 0.5
 		blocked_t = blocked_t + delta if bool(result.blocked) or held else 0.0
-		if blocked_t > BLOCKED_PATIENCE:
+		# or stepping, and turned back each time by something the plan was never
+		# told of: what counts is whether they have got anywhere
+		if before.distance_to(_spot_at) > SPOT_R:
+			_spot_at = before
+			_spot_t = 0.0
+		elif _owner_pace() > 0.5 and _oncoming_x == INF:
+			_spot_t += delta
+		if blocked_t > BLOCKED_PATIENCE or _spot_t > SPOT_S:
+			_spot_t = 0.0
 			if thread_t <= 0.0:
 				_thread_best = INF
 				_thread_still = 0.0
@@ -677,6 +754,7 @@ func _tick_walking(delta: float, _allow_arrival: bool) -> void:
 		if thread_t > 0.0:
 			thread_t -= delta
 			to = _thread(before, delta)
+		to = _give_way(before, to, delta)
 		# the route knows the big things; trees and odd furniture it was never
 		# told of (main.route_blockers) they go round as they meet them
 		npc_owner.position = to
@@ -685,7 +763,7 @@ func _tick_walking(delta: float, _allow_arrival: bool) -> void:
 				maxf(before.distance_to(to), absf(desired_vertical_speed) * delta), OWNER_R * 0.8)
 	elif route != null:
 		_make_way(delta)
-	_shoulder_aside()
+	_shoulder_aside(delta)
 	var detour_side := int(route.get("detour_side")) if route != null else 0
 	var route_blocked := bool(route.get("blocked")) if route != null else false
 	if thread_t > 0.0:
@@ -885,12 +963,29 @@ func _tick_parked(delta: float) -> void:
 		pair_state = PairState.RECALLING
 
 
+# called back and no nearer for this long, behind something it cannot find a
+# way round, a dog hops straight over it: its owner stood there for good
+const RECALL_HOP_S := 0.8
+var _recall_best := INF
+var _recall_still := 0.0
+
 func _tick_recalling(delta: float) -> void:
 	npc_owner.position = park_spot
 	_cancel_tangle()
 	_suspend_leash()
 	park_dog_vel = Vector2.ZERO
-	npc_dog.position = Solids.step_to(main, npc_dog.position, npc_owner.position, PARK_RECALL_SPEED * delta, DOG_R)
+	var off := npc_dog.position.distance_to(npc_owner.position)
+	if off < _recall_best - 4.0:
+		_recall_best = off
+		# over it, and only then back to minding what is in the way
+		if _recall_still <= RECALL_HOP_S or not Solids.blocked(main, npc_dog.position, DOG_R):
+			_recall_still = 0.0
+	else:
+		_recall_still += delta
+	if _recall_still > RECALL_HOP_S:
+		npc_dog.position = npc_dog.position.move_toward(npc_owner.position, PARK_RECALL_SPEED * delta)
+	else:
+		npc_dog.position = Solids.step_to(main, npc_dog.position, npc_owner.position, PARK_RECALL_SPEED * delta, DOG_R)
 	if npc_dog.position.distance_to(npc_owner.position) <= RELEASH_DISTANCE:
 		leash.detached = false
 		_cancel_tangle()
@@ -933,6 +1028,10 @@ func _tick_going_in(delta: float) -> void:
 			queue_free()
 
 
+const EXIT_STILL_S := 0.6
+var _exit_best := INF
+var _exit_still := 0.0
+
 func _tick_departing(delta: float) -> void:
 	var gate_exit := Vector2(walking_lane_x, park_gate_y + 80.0)
 	var before := npc_owner.position
@@ -940,11 +1039,20 @@ func _tick_departing(delta: float) -> void:
 	vel = (npc_owner.position - before) / delta if delta > 0.0 else Vector2.ZERO
 	var target := npc_owner.position + _lead_offset(gate_exit - npc_owner.position)
 	npc_dog.position = npc_dog.position.move_toward(target, DOG_SPEED * delta)
+	_off_feet(delta)
 	_cap_dog_to_owner()
 	_tick_leash(delta)
 	_sync_leash_taut()
 	_sample_rope()
-	if npc_owner.position.is_equal_approx(gate_exit):
+	# there, or out of the gate and no nearer: the spot can be inside something
+	# (Les Atraccions, El Metro), and they stood before it for good
+	var left := npc_owner.position.distance_to(gate_exit)
+	if left < _exit_best - 2.0:
+		_exit_best = left
+		_exit_still = 0.0
+	else:
+		_exit_still += delta
+	if npc_owner.position.is_equal_approx(gate_exit) or (_exit_still > EXIT_STILL_S and npc_owner.position.y > park_gate_y):
 		pair_state = PairState.WALKING
 		desired_vertical_speed = absf(desired_vertical_speed)
 		vel = Vector2(0.0, desired_vertical_speed)
@@ -1111,10 +1219,10 @@ func _hand_local() -> Vector2:
 	return npc_owner.position + leash.hand_offset
 
 
-# the strap's fist follows the way the owner faces, on the dog's side, and
+# the strap's fist is the owner's hand on the side it leaves from, and
 # the other end is clipped to the collar, wherever the dog faces
-func _place_hand() -> void:
-	leash.hand_offset = owner_face * HAND_FORWARD + Vector2(dog_side * HAND_SIDE, 0.0)
+func _place_hand(delta := 0.0) -> void:
+	leash.hand_offset = _grip.tick(leash, npc_owner.global_position, owner_face, delta) * HAND_OUT
 	leash.dog_offset = dog_face * collar_reach
 
 
@@ -1129,7 +1237,7 @@ func _leash_want() -> float:
 # solves. A leash caught on anything (a pole, furniture, your leash) is never
 # taken in: the wrap or the tangle keeps the rope it is using.
 func _tick_leash(delta: float) -> void:
-	_place_hand()
+	_place_hand(delta)
 	var want := _leash_want()
 	if want < leash.rest_len and (
 		leash.contacts > 0 or tangle_active or tangled_t > 0.0 or not leash.dynamic_obstacles.is_empty()
@@ -1221,7 +1329,9 @@ func _thread(from: Vector2, delta: float) -> Vector2:
 	for a: float in THREAD_TURNS:
 		for s: float in ([1.0] if a == 0.0 else [thread_side, -thread_side]):
 			var d := way.rotated(a * s)
-			if _thread_open(from, from + d * probe):
+			# the step as well as the look: one that grazed a corner was undone
+			# by _tick_walking, back and on again at it for good
+			if _thread_open(from, from + d * probe) and not Solids.blocked(main, from + d * dist, OWNER_R * 0.8):
 				return from + d * dist
 	return from
 
@@ -1417,7 +1527,7 @@ func _draw_shapes() -> void:
 		owner_appearance_profile,
 		npc_owner.position,
 		owner_forward,
-		owner_stride * 0.075 + seed_o,
+		owner_stride * OWNER_GAIT + seed_o,
 		owner_gait_amount,
 		owner_phone_glow,
 		"raised" if type_t > 0.0 else habit,
@@ -1432,7 +1542,7 @@ func _draw_shapes() -> void:
 	var dp: Vector2 = npc_dog.position
 	var facing := dog_face
 	var dspeed := clampf(dog_pose_vel.length() / 70.0, 0.0, 1.0)
-	var bob := sin(dog_stride * 0.09 + seed_o) * 1.5 * dspeed
+	var bob := sin(dog_stride * DOG_GAIT + seed_o) * 1.5 * dspeed
 	# a slow wag while sniffing, an ordinary one walking, a blur when your
 	# dog is right there
 	var near := my_dog.global_position.distance_to(npc_dog.global_position) < CURIOUS_R

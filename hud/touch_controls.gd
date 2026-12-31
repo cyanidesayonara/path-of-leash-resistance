@@ -283,11 +283,11 @@ func _grab_in_reach() -> bool:
 	# a find in her mouth: the same button puts it down
 	if main.GrabFinds.held(main) != null:
 		return true
-	if bool(main.dog_carrying):
-		return false
 	for c: Array in ContextPrompt.things(main):
 		if float(c[2]) < GRAB_REACH:
 			return true
+	if bool(main.dog_carrying):
+		return false
 	var at: Vector2 = main.dog.global_position
 	# untyped: the walk home frees the balls without clearing main's fields
 	for b in [main.ball, main.npc_ball]:

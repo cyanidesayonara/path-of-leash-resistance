@@ -1,0 +1,2 @@
+# The strap as drawn: folds rounded, plucked when it comes tight
+--headless --path . --script res://tests/test_leash_look.gd

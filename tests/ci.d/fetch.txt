@@ -1,0 +1,2 @@
+# Fetch, the frisbee and the rope: her jaws are never stuck, and reach what her nose is on
+--headless --path . --script res://tests/test_fetch_goes_on.gd

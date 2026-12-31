@@ -236,7 +236,7 @@ func draw(m: Node2D, b: ShapeBatch, vt: float, vb: float) -> void:
 			for q: Vector2 in [Vector2(-24.0, -4.0), Vector2(-27.0, 5.0), Vector2(-22.0, 10.0)]:
 				b.line(dp + q, dp + q + Vector2(9.0, 0.0), Color(0.92, 0.96, 0.95, 0.5), 1.2)
 		var who: Dictionary = DogLook.get_profile("compact_point_ear")
-		DogLook.draw_dog(b, who, dp, fwd, anim_time * 28.0 if running else 0.0, anim_time * (30.0 if running else 6.0))
+		DogLook.draw_dog(b, who, dp, fwd, sin(anim_time * 20.0) * 1.5 if running else 0.0, anim_time * (30.0 if running else 6.0))
 
 		# the cone of shame: buckled at the neck, flaring out past the nose,
 		# clear enough to see the face inside

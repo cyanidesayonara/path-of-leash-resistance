@@ -186,7 +186,9 @@ const LIVE_EVENT_BUMP_PATIENCE := 0.08
 const PAIR_SPAWN_DIST := 560.0
 const AUTOWALK_SEED := 0x5A17C0DE
 const AUTOWALK_MIN_FINISH_TIME := 120.0
-const PAIR_MIN_SPAWN_DIST := 360.0
+# never nearer than this: half the view (360), the dog well ahead of
+# its owner (otherpair.gd DOG_LEAD, 70) and the dog itself, or it pops in on screen
+const PAIR_MIN_SPAWN_DIST := 460.0
 const MAX_ACTIVE_PAIRS := 3
 # the walks with riders along the path (_vlane has a case for each)
 const VLANE_LEVELS := ["street", "park", "beach", "market"]
@@ -614,7 +616,6 @@ var tut_step := 0
 # lesson's "stand" puts them (systems/tutorial.gd)
 const TUT_HOLD_BACK := TutorialSteps.HOLD_BACK
 const TUT_STAND_IN := TutorialSteps.STAND_IN
-var tut_plant_t := 0.0
 var tut_flash := 0.0
 var tut_start_y := 0.0
 var tut_label: Label
@@ -636,12 +637,18 @@ var tut_leaving := false
 # and which step that was
 var tut_base := 0
 var tut_base_step := -1
+# the ledge lesson: whether she was up on it last frame, and the rides landed
+# when she got up (systems/tutorial.gd _tick_ledge)
+var tut_on_ledge := false
+var tut_ledge_rides := 0
 # how many the card has counted so far (systems/tutorial.gd says "once more")
 var tut_rep := 0
 # the hold lesson: the next "Ooh!" it stages, in this many seconds
 var tut_ooh_t := 0.0
 # the swing lesson: how long the leash has been caught round its post
 var tut_caught_t := 0.0
+# how long the leash has been left wound on the last lesson's post
+var tut_left_on_t := 0.0
 # counters the tutorial checks against
 var barks_done := 0
 var grinds_landed := 0
@@ -952,6 +959,9 @@ var frisbee_done := false
 var frisbee_air := 0
 var tug: RopeTug
 var tug_dog: Node2D
+# Grab let go since she took the toy in her mouth: the next press may swap it
+# for the rope (systems/freedom_games.gd)
+var toy_swap := false
 var tug_phase_was := -1         # RopeTug.P last frame, for its sounds
 var pigeon_game: RefCounted = null   # a plaça's pigeons (systems/pigeon_game.gd)
 var wave_game: RefCounted = null     # the dog beach's waves (systems/wave_game.gd)
@@ -1242,6 +1252,10 @@ var active_quests: Array[Dictionary] = []
 var poop_state := 0  # 0 not yet, 1 urge, 2 done, 3 forced telegraph, 4 forced squat
 var urge_y := -2000.0
 var urge_timer := 0.0
+# the good spot the arrows are round, and when to look for one again
+# (systems/nature_call.gd)
+var nature_spot := Vector2.INF
+var nature_look_at := 0.0
 # THE CALL OF NATURE. It comes at urge_y down the walk (a random point, set
 # by level_build), and what she does brings it on sooner: a dropped snack
 # moves it POOP_SNACK_PULL back up the walk, zoomies POOP_ZOOM_PULL a second.
@@ -6965,6 +6979,7 @@ func _physics_process(delta: float) -> void:
 	dog.tick(delta)
 	Hop.after_move(self)
 	human.tick(delta)
+	human.hold_leash(leash, delta)
 	_part_bodies()
 	_push_bosc_current(delta)
 	if stream_find != null:
@@ -8873,6 +8888,12 @@ func _leash_tug(delta: float) -> void:
 		Walks.of("park").tick_shore(self)
 	leash.walls_off = detour_active
 	leash.tick(delta)
+	# run out of slack at a pace, the strap is heard as well as seen
+	if leash.plucked > 0.0:
+		var hard := clampf((leash.plucked - 60.0) / 300.0, 0.0, 1.0)
+		leash.plucked = 0.0
+		if not human.is_whirling():
+			Sfx.play("intro_taut", lerpf(1.35, 1.0, hard), lerpf(-20.0, -10.0, hard))
 	# The whirl manages its own release (aimed at the dog); no early exit, or
 	# the launch direction would be random. `whirling` means the owner's
 	# motion is the orbit's to choreograph, and that includes the frame an
@@ -11816,8 +11837,7 @@ func _bodily(delta: float) -> void:
 		4:
 			if dog.squat_t <= 0.0:
 				_finish_business(false)
-	# the dog shows a good spot under her paws while nature calls, and only
-	# then: read after the state has moved on, so finishing clears it
+	# whether she stands on a good spot while nature calls, and only then: read after the state has moved on, so finishing clears it
 	if poop_state != 1 or under_pressure():
 		dog.poop_cue = 0
 	else:
@@ -12474,6 +12494,10 @@ func _neighbour_fetch() -> void:
 	# keep one neighbour ball in play, thrown by whichever pair is parked;
 	# the player can grab it and bring it back for a shared-fetch bonus
 	if is_instance_valid(npc_ball):
+		# theirs to take with them, but never out of her mouth: she can still
+		# bring it back to them on their way out
+		if is_instance_valid(npc_ball_pair) and npc_ball.is_carried():
+			return
 		if not is_instance_valid(npc_ball_pair) or not npc_ball_pair.is_parked():
 			npc_ball.queue_free()
 			npc_ball = null

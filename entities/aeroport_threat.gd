@@ -470,6 +470,7 @@ static func _belt(b: ShapeBatch, a: Vector2, c: Vector2) -> void:
 # hi-vis vest over some, both arms out ahead, a peaked cap with its badge,
 # mirrored glasses under the peak, a radio clipped on one shoulder
 static func _officer(b: ShapeBatch, pos: Vector2, skin: Color, vest: bool, whistling: bool, t: float) -> void:
+	Look.legs(b, pos, t * Look.CADENCE + pos.x * 0.05, UNIFORM_NAVY.darkened(0.2), Color(0.20, 0.19, 0.20))
 	Look.person(b, pos, HIVIS_YELLOW if vest else UNIFORM_NAVY, skin, skin, Color(0.16, 0.12, 0.10), "short",
 		[Vector2(-8.0, 22.0), Vector2(8.0, 22.0)], "pilot", UNIFORM_NAVY.lightened(0.06), Color(0.96, 0.82, 0.30), _uniform.bind(vest), UNIFORM_NAVY)
 	b.rigid(hash("mirrored glasses"), pos + Vector2(0.0, 25.2), Vector2.DOWN, _build_glasses, true)

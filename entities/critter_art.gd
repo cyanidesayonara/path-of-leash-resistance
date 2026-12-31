@@ -180,7 +180,7 @@ static func squirrel(b: ShapeBatch, at: Vector2, fwd: Vector2, run: float, up: b
 		p += (-fwd).rotated((1.9 * curl * u + flick * u) if k > 0 else 0.0) * float(lens[k])
 		var col := RUSSET.lerp(Color(0.97, 0.66, 0.36), u * 0.8)
 		keys.append([p, float(radii[k]) * (1.0 - run * 0.16), col, col.darkened(0.20)])
-	var tail := Form.smooth(keys, 3)
+	var tail := Form.rounded(Form.smooth(keys, 3))
 	Form.outline(b, tail, 0.9)
 	Form.tube(b, tail, 0.12, 0.34)
 	# the fur of it, combed back from the middle
@@ -248,7 +248,7 @@ static func rat(b: ShapeBatch, at: Vector2, fwd: Vector2, run: float, sway: floa
 	for k in range(6):
 		var u := float(k) / 5.0
 		keys.append([at - fwd * (4.6 + u * 13.0) + side * sin(sway + u * 3.0) * u * 3.6, lerpf(1.25, 0.35, u), PINK.darkened(0.10), PINK.darkened(0.24)])
-	var tail := Form.smooth(keys, 3)
+	var tail := Form.rounded(Form.smooth(keys, 3))
 	Form.outline(b, tail, 0.65)
 	Form.tube(b, tail, 0.2, 0.3)
 	var stride := sin(step) * 1.8 * run
@@ -323,8 +323,9 @@ static func _build_hen(b: ShapeBatch, fwd: Vector2) -> void:
 		Form.outline(b, wing, 0.6)
 		Form.tube(b, wing, 0.16, 0.36)
 		# the blue flash, edged in white
-		b.line(-fwd * 2.2 + o * 5.0, -fwd * 6.4 + o * 3.7, Color(0.97, 0.96, 0.92), 2.9)
-		b.line(-fwd * 2.6 + o * 4.9, -fwd * 6.0 + o * 3.8, Color(0.20, 0.38, 0.90), 1.9)
+		var flash := (-fwd * 4.2 - o * 1.1).normalized()
+		b.polygon(Things.oval(-fwd * 4.3 + o * 4.4, Vector2(2.9, 1.25), flash, 12), Color(0.93, 0.92, 0.88))
+		b.polygon(Things.oval(-fwd * 4.3 + o * 4.4, Vector2(2.3, 0.75), flash, 12), Color(0.24, 0.38, 0.72))
 	var hc := fwd * 9.4
 	_build_bill(b, hc + fwd * 2.4, fwd, 1.0)
 	b.polygon(Things.oval(hc, Vector2(4.6, 4.2), fwd, 16), Form.INK)

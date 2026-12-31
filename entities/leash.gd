@@ -55,6 +55,17 @@ const BEND_K := 0.6
 const BEND_BERTH := 120.0
 const BEND_NEAR := 70.0
 const BEND_TOUCH := 8.0
+# Run out of slack at speed, the strap is plucked: it rings across itself for a
+# moment (drawing alone) and main plays the creak. SLACK_S of slack first, so a
+# leash held tight, or worked back and forth at the edge of it, does not buzz.
+const PLUCK_SLACK_S := 0.35
+const PLUCK_FROM := 60.0       # px a second the ends are parting at, or nothing
+const PLUCK_PX := 0.022        # px of swing for each of those
+const PLUCK_MAX := 6.0
+const PLUCK_HZ := 9.0
+const PLUCK_FADE := 6.5
+const SNAG_WARM := 0.7          # and how much of its own colour that takes
+const SNAG_EASE := 7.0         # how fast the strap warms on another leash, a second
 # The pull tangent is the chord over this many segments, so one displaced
 # point next to the end cannot steer it; a contact within them falls back to
 # the first segment alone.
@@ -752,6 +763,7 @@ func tick(delta: float) -> void:
 			var da := wrapf(r1.angle() - r0.angle(), -PI, PI)
 			pts[i] = pl2 + Vector2.from_angle(r0.angle() + da * slip) * r1.length()
 		prev[i] = prev[i].lerp(pts[i], FRICTION)
+	_ring(delta)
 	# A taut rope touching nothing settles instead of swinging: its interior
 	# momentum is damped. A rope on anything keeps all its momentum, which is
 	# what winds a coil and slides it off.
@@ -808,6 +820,36 @@ func _keep_in() -> void:
 			continue
 		pts[i] = Vector2(x, p.y)
 		prev[i] = Vector2(x, prev[i].y)
+
+
+var plucked := 0.0              # how fast the ends parted as it came tight; main takes it
+var _pluck := 0.0               # px the middle swings
+var _pluck_t := 0.0
+var _slack_t := 0.0
+var _gap := 0.0
+var _snag := 0.0                # 0 its own colour, 1 warm, on another leash
+
+func _ring(delta: float) -> void:
+	_snag = move_toward(_snag, 1.0 if dynamic_contacts > 0 else 0.0, SNAG_EASE * delta)
+	var gap := pts[0].distance_to(pts[N - 1])
+	var parting := (gap - _gap) / maxf(delta, 0.001)
+	_gap = gap
+	_pluck_t += delta
+	# by the ends, not by its length: slack lies in curves as long as it is
+	if gap < rest_len * 0.97:
+		_slack_t += delta
+	elif gap >= rest_len:
+		if _slack_t >= PLUCK_SLACK_S and parting > PLUCK_FROM and contacts == 0:
+			plucked = parting
+			_pluck = minf(parting * PLUCK_PX, PLUCK_MAX)
+			_pluck_t = 0.0
+		_slack_t = 0.0
+
+
+# how far across itself the strap is swung at `u` of the way along
+func _ring_at(u: float) -> float:
+	return _pluck * exp(-PLUCK_FADE * _pluck_t) * (sin(PI * u) * cos(TAU * PLUCK_HZ * _pluck_t)
+		+ 0.35 * sin(TAU * u) * cos(TAU * PLUCK_HZ * 2.0 * _pluck_t))
 
 
 func _ensure_bend_obs() -> void:
@@ -1483,7 +1525,15 @@ var _b: ShapeBatch
 # Draw buffers, all 2N-1 samples long, sized once and overwritten by index
 # every frame: this runs on every rope on screen, so it must not reallocate.
 const VIS_N := 2 * N - 1
+# the player's own strap is drawn with a point more between each two of those,
+# so its curves are round close up
+# joints turning more than this (cosine: 37 degrees) are rounded, in this many passes
+const SOFT_COS := 0.8
+const SOFT_PASSES := 5
+const STRAP_N := 2 * VIS_N - 1
 var _vis := PackedVector2Array()
+var _strap := PackedVector2Array()
+var _soft: Array[Vector2] = []
 var _loc := PackedVector2Array()
 var _shade := PackedVector2Array()
 var _hi := PackedVector2Array()
@@ -1512,13 +1562,17 @@ const LEATHER := Color(0.55, 0.27, 0.23)
 # of an obstacle, so the drawn rope never cuts across what the solver
 # wrapped it round.
 func visible_path() -> PackedVector2Array:
+	return _curve(pts)
+
+
+func _curve(along: Array) -> PackedVector2Array:
 	if _vis.size() != VIS_N:
 		_vis.resize(VIS_N)
 	var has_touch := _touch.size() == N
 	var obs_n := _obs_pos.size() if has_touch else 0
 	for i in range(N - 1):
-		var a: Vector2 = pts[i]
-		var b: Vector2 = pts[i + 1]
+		var a: Vector2 = along[i]
+		var b: Vector2 = along[i + 1]
 		_vis[2 * i] = a
 		var chord := (a + b) * 0.5
 		_vis[2 * i + 1] = chord
@@ -1537,8 +1591,8 @@ func visible_path() -> PackedVector2Array:
 				if bis.length_squared() > 0.25:
 					_vis[2 * i + 1] = pl + bis.normalized() * (ra.length() + rb.length()) * 0.5
 			continue
-		var ta: Vector2 = pts[mini(i + 1, N - 1)] - pts[maxi(i - 1, 0)]
-		var tb: Vector2 = pts[mini(i + 2, N - 1)] - pts[i]
+		var ta: Vector2 = along[mini(i + 1, N - 1)] - along[maxi(i - 1, 0)]
+		var tb: Vector2 = along[mini(i + 2, N - 1)] - along[i]
 		var mid := chord + (ta - tb) * 0.0625
 		var clear := true
 		for oi in range(obs_n):
@@ -1559,7 +1613,7 @@ func visible_path() -> PackedVector2Array:
 					break
 		if clear:
 			_vis[2 * i + 1] = mid
-	_vis[VIS_N - 1] = pts[N - 1]
+	_vis[VIS_N - 1] = along[N - 1]
 	return _vis
 
 
@@ -1571,8 +1625,72 @@ func _draw() -> void:
 	_b.flush()
 
 
+# The rope with its folds rounded, for drawing alone: slack pushed together
+# beside a post stands in sharp corners the solver has to be left (BEND_MIN),
+# and a strap does not. The ends and whatever lies against something stay put,
+# and nothing is moved into what the rope keeps out of.
+func _soften() -> Array:
+	var sharp := false
+	for _pass in range(SOFT_PASSES):
+		var from: Array = _soft if sharp else pts
+		var a: Vector2 = from[0]
+		var b: Vector2 = from[1]
+		for i in range(1, N - 1):
+			var c: Vector2 = from[i + 1]
+			var u := b - a
+			var v := c - b
+			a = b
+			b = c
+			var uv := u.length_squared() * v.length_squared()
+			var dot := u.dot(v)
+			if uv < 0.01 or (dot > 0.0 and dot * dot > SOFT_COS * SOFT_COS * uv) or _touch.size() != N or _touch[i] >= 0:
+				continue
+			var turn := SOFT_COS - dot / sqrt(uv)
+			var to := a + (v - u) * 0.25 * minf(turn * 2.0, 1.0)
+			if _blocked(to):
+				continue
+			if not sharp:
+				sharp = true
+				_soft.assign(pts)
+				from = _soft
+			_soft[i] = to
+			a = to
+		if not sharp:
+			return pts
+	return _soft
+
+
+func _blocked(p: Vector2) -> bool:
+	for k in range(_obs_pos.size()):
+		var reach := _obs_rad[k] if _obs_custom_radius and k < _obs_rad.size() else POLE_PAD
+		if p.distance_squared_to(_obs_pos[k]) < reach * reach:
+			return true
+	for rect in _near_rects:
+		if rect.has_point(p):
+			return true
+	return false
+
+
+# The strap as drawn: that curve and, for the player's own, the points between, on the same curve. They stray from the
+# path by a pixel at the most, so what it clears they clear.
+func strap_path() -> PackedVector2Array:
+	var path := _curve(_soften())
+	if not hero:
+		return path
+	if _strap.size() != STRAP_N:
+		_strap.resize(STRAP_N)
+	for i in range(VIS_N - 1):
+		var a := path[i]
+		var b := path[i + 1]
+		_strap[2 * i] = a
+		var bow := ((b - path[maxi(i - 1, 0)]) - (path[mini(i + 2, VIS_N - 1)] - a)) * 0.0625
+		_strap[2 * i + 1] = (a + b) * 0.5 + bow.limit_length(1.0)
+	_strap[STRAP_N - 1] = path[VIS_N - 1]
+	return _strap
+
+
 func _draw_shapes() -> void:
-	var path := visible_path()
+	var path := strap_path()
 	var n := path.size()
 	if _loc.size() != n:
 		_loc.resize(n)
@@ -1580,10 +1698,13 @@ func _draw_shapes() -> void:
 		_hi.resize(n)
 	var end_a: Vector2 = path[0] + presentation_dog_offset if n > 0 else Vector2.ZERO
 	var end_z: Vector2 = path[n - 1] + presentation_human_offset if n > 0 else Vector2.ZERO
+	var ring := Vector2.ZERO
+	if contacts == 0 and _pluck > 0.0 and _pluck_t < 0.7:
+		ring = (end_z - end_a).orthogonal().normalized()
 	for i in range(n):
 		var u := float(i) / maxf(float(n - 1), 1.0)
 		var p := to_local(path[i] + presentation_dog_offset.lerp(
-			presentation_human_offset, u))
+			presentation_human_offset, u) + (ring * _ring_at(u) if ring != Vector2.ZERO else ring))
 		if presentation_straighten > 0.0:
 			var line := end_a.lerp(end_z, u) + Vector2(0.0, sin(PI * u) * PRESENT_SAG)
 			p = p.lerp(to_local(line), presentation_straighten)
@@ -1600,8 +1721,8 @@ func _draw_shapes() -> void:
 	if hero:
 		base = _collar_colour(AnimClock.msec())
 	var body := base.lerp(base.lightened(0.18), tight)
-	if dynamic_contacts > 0:
-		body = Color(0.72, 0.38, 0.22).lerp(Color(0.88, 0.42, 0.18), tight)
+	if _snag > 0.0:
+		body = body.lerp(Color(0.72, 0.38, 0.22).lerp(Color(0.88, 0.42, 0.18), tight), _snag * SNAG_WARM)
 	var wide := lerpf(4.2, 3.4, tight)
 	_b.draw_polyline(_shade, Color(0.05, 0.04, 0.06, 0.22), wide)
 	_b.draw_polyline(_loc, body.darkened(0.35), wide)

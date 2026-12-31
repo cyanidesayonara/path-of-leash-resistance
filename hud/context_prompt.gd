@@ -1,6 +1,7 @@
 extends Node2D
 
 const UiKit := preload("res://hud/ui_kit.gd")
+const MoodSign := preload("res://hud/mood_sign.gd")
 const FreedomGames := preload("res://systems/freedom_games.gd")
 
 # The button to press, at the thing it works on: a key cap and a word over the
@@ -36,6 +37,20 @@ var _was_reach := false
 
 func _ready() -> void:
 	z_index = 101
+	MoodSign.prompt_box = Rect2()
+
+
+# where the cap and its word are, in the world, for her thought bubble to
+# keep off (hud/mood_sign.gd)
+func box() -> Rect2:
+	if _was_kind == "":
+		return Rect2()
+	var key := Prompts.key("pickup")
+	var word := I18n.t(verb)
+	var w := UiKit.keycap_w(key, CAP_PX)
+	if word != key:
+		w += UiKit.text_w(UiKit.display(), word, CAP_PX) + 6.0
+	return Rect2(at + Vector2(-w * 0.5, -LIFT - CAP_H), Vector2(w, CAP_H)).grow(3.0)
 
 
 func _process(delta: float) -> void:
@@ -43,8 +58,9 @@ func _process(delta: float) -> void:
 		return
 	var pick := choose(m)
 	# done what it asked: she has it in her mouth (or the rope) now
+	# (a ball taken beside the rope is not a tug learned)
 	if _was_reach and _was_kind != "" and String(pick.get("kind", "")) != _was_kind \
-			and (bool(m.dog_carrying) or m.tug != null):
+			and (m.tug != null if _was_kind == "tug" else bool(m.dog_carrying) and m.tug == null):
 		used[_was_kind] = int(used.get(_was_kind, 0)) + 1
 	_was_kind = String(pick.get("kind", ""))
 	_was_reach = bool(pick.get("reach", false))
@@ -53,6 +69,7 @@ func _process(delta: float) -> void:
 		at = pick.at
 		in_reach = _was_reach
 		verb = String(pick.verb)
+	MoodSign.prompt_box = box()
 	var want := 0.0 if _was_kind == "" else (1.0 if in_reach else 0.55)
 	var was := alpha
 	alpha = move_toward(alpha, want, delta / FADE_S)
@@ -66,7 +83,7 @@ func _process(delta: float) -> void:
 # state, so a test can ask it directly.
 static func choose(m: Node2D) -> Dictionary:
 	if not Game.button_prompts or bool(m.auto_walk) or bool(m.finished) or bool(m.paused) \
-			or not bool(m.started) or bool(m.dog_carrying) or m.tug != null:
+			or not bool(m.started) or m.tug != null:
 		return {}
 	var best := {}
 	var best_d := INF
@@ -87,20 +104,27 @@ static func choose(m: Node2D) -> Dictionary:
 static func things(m: Node2D) -> Array:
 	var dog: Node2D = m.dog
 	var cands: Array = []
-	if bool(m.dog_carrying) or m.tug != null:
+	var toy := FreedomGames.toy_held(m)
+	if m.tug != null or (bool(m.dog_carrying) and toy == null):
 		return cands
 	# the other dog offering its rope
 	var fd: Node2D = m.tug_dog
 	if is_instance_valid(fd) and fd.rope and (m.agility == null or not m.agility.running):
-		var mouth: Vector2 = dog.global_position + dog.facing * 22.0
-		cands.append(["tug", fd.rope_end(), mouth.distance_to(fd.rope_end()),
+		cands.append(["tug", fd.rope_end(), FreedomGames.rope_gap(m, fd),
 			FreedomGames.GRAB_R * 1.35, "prompt_tug"])
+	# with a ball or the frisbee in her mouth, the rope is all she can swap it for
+	if toy != null:
+		return cands
 	if is_instance_valid(m.frisbee) and m.frisbee.state == m.frisbee.State.LANDED:
 		cands.append(["frisbee", m.frisbee.global_position,
-			m.frisbee.global_position.distance_to(dog.global_position), m.frisbee.PICK_R, "prompt_grab"])
+			FreedomGames.jaw_gap(m, m.frisbee.global_position), m.frisbee.PICK_R, "prompt_grab"])
 	if is_instance_valid(m.ball) and m.ball.state == m.ball.State.RESTING:
 		cands.append(["ball", m.ball.global_position,
-			m.ball.global_position.distance_to(dog.global_position), 28.0, "prompt_grab"])
+			FreedomGames.jaw_gap(m, m.ball.global_position), m.ball.PICK_R, "prompt_grab"])
+	# and a neighbor's, thrown for any dog who wants it
+	if is_instance_valid(m.npc_ball) and m.npc_ball.state == m.npc_ball.State.RESTING:
+		cands.append(["ball", m.npc_ball.global_position,
+			FreedomGames.jaw_gap(m, m.npc_ball.global_position), m.npc_ball.PICK_R, "prompt_grab"])
 	if m.carry_pickup.x < INF and int(m.carry_state) == 0 and m.GrabFinds.held(m) == null:
 		cands.append(["carry", m.carry_pickup, m.carry_pickup.distance_to(dog.global_position), 28.0, "prompt_grab"])
 	if m.phase != "freedom" and not m.grab_finds.is_empty():

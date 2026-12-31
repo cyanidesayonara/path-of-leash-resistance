@@ -14,6 +14,7 @@ extends RefCounted
 const HumanLook := preload("res://entities/human_appearance.gd")
 const Things := preload("res://entities/things.gd")
 const Form := preload("res://entities/form.gd")
+const Gait := preload("res://entities/gait.gd")
 const GameScript := preload("res://autoload/game.gd")
 const AnimClock := preload("res://systems/anim_clock.gd")
 const Solids := preload("res://systems/solids.gd")
@@ -41,12 +42,12 @@ static func hair_for(key: int) -> Color:
 	return GameScript.HUMAN_HAIRS[absi(key * 5 + 1) % GameScript.HUMAN_HAIRS.size()]
 
 
-static func _oval(c: Vector2, rx: float, ry: float, facing: Vector2) -> PackedVector2Array:
+static func _oval(c: Vector2, rx: float, ry: float, facing: Vector2, n := 12) -> PackedVector2Array:
 	var side := facing.orthogonal()
 	var pts := PackedVector2Array()
-	pts.resize(12)
-	for k in range(12):
-		var a := TAU * float(k) / 12.0
+	pts.resize(n)
+	for k in range(n):
+		var a := TAU * float(k) / float(n)
 		pts[k] = c + facing * cos(a) * rx + side * sin(a) * ry
 	return pts
 
@@ -89,9 +90,8 @@ static func _figure(c: ShapeBatch, at: Vector2, f: Vector2, key: int, stride: fl
 	var arms := int(o.get("arms", Arms.SIDE))
 	var step := float(o.get("step", 1.0))
 	var walking := stride >= 0.0
-	var sw := sin(stride) if walking else 0.0
 	# the shadow, cast along the light
-	c.draw_colored_polygon(_oval(at + Shade.light * 4.0 * size, 9.0 * size, 7.5 * size, f), SHADOW)
+	c.draw_colored_polygon(_oval(at + Shade.light * 4.0 * size, 9.0 * size, 7.5 * size, f, 22), SHADOW)
 	if bool(o.get("sit", false)):
 		# sat down: thighs out in front, the shoes beyond the knees
 		for s: float in [-1.0, 1.0]:
@@ -101,7 +101,16 @@ static func _figure(c: ShapeBatch, at: Vector2, f: Vector2, key: int, stride: fl
 			c.draw_line(at + side * s * 3.0 * size, knee, legs, 4.0 * size)
 			c.draw_line(at + side * s * 2.4 * size + f * 4.0 * size, knee - side * s * 0.8 * size, legs.lightened(0.10), 1.2 * size)
 	else:
-		_feet(c, at, f, side, size, legs, walking, sw, step)
+		_feet(c, at, f, side, size, legs, stride, step)
+	# above the hips: the weight over the foot that is down, the shoulders
+	# turned against the feet
+	var hips := at
+	var ahead := f
+	if walking:
+		var give := minf(step, 1.2)
+		at += side * Gait.sway(stride) * 0.55 * give * size
+		f = f.rotated(Gait.shoulders(stride) * give)
+		side = f.orthogonal()
 	# arms, under the shoulders' edge
 	var sh_half := 7.2 * size
 	var held: Array = o.get("hands", [])
@@ -120,7 +129,7 @@ static func _figure(c: ShapeBatch, at: Vector2, f: Vector2, key: int, stride: fl
 			Arms.THROW:
 				hand = at + (f * 9.0 + side * 3.0 * s) * size if s > 0.0 else at - f * 2.0 * size + side * s * 7.0 * size
 			_:
-				hand = shoulder + f * (-sw * s * 3.6 * size if walking else 0.4 * size) + side * s * 0.8 * size
+				hand = shoulder + f * ((Gait.arm(stride, s) * 4.6 + 0.8) * size if walking else 0.4 * size) + side * s * 0.8 * size
 		if held.size() == 2 and held[0 if s < 0.0 else 1] != Vector2.INF:
 			hand = held[0 if s < 0.0 else 1]
 		# put down by the hand, which may hold something; how far off its
@@ -149,7 +158,8 @@ static func _figure(c: ShapeBatch, at: Vector2, f: Vector2, key: int, stride: fl
 			c.draw_line(at + f * x * size - side * sh_half * 0.78, at + f * x * size + side * sh_half * 0.78, o["tape"], 1.1 * size)
 	if o.has("scarf"):
 		HumanLook._draw_scarf(c, at, f, Vector2(4.6 * size, sh_half), o["scarf"])
-	HumanLook.draw_head(c, at + f * 0.8 * size, f, 4.4 * size, skin, hair, style,
+	# the eyes stay on the way ahead, whatever the shoulders do
+	HumanLook.draw_head(c, hips.lerp(at, 0.5) + ahead * 0.8 * size, ahead, 4.4 * size, skin, hair, style,
 		String(o.get("headwear", "none")), o.get("headwear_col", Color.BLACK))
 
 
@@ -159,11 +169,15 @@ static func _build_arm(b: ShapeBatch, f: Vector2, up: Vector2, s: float, size: f
 	HumanLook._draw_arm(b, shoulder, shoulder * 0.5 + side * s * 0.7 * size, Vector2.ZERO, 3.1 * size, top, skin, 0.3)
 
 
-static func _feet(c: ShapeBatch, at: Vector2, f: Vector2, side: Vector2, size: float, legs: Color, walking: bool, sw: float, step: float) -> void:
+static func _feet(c: ShapeBatch, at: Vector2, f: Vector2, side: Vector2, size: float, legs: Color, stride: float, step: float) -> void:
 	# feet: stepping one ahead of the other, or stood side by side
 	for s: float in [-1.0, 1.0]:
-		var fwd := sw * s * 4.2 * step * size if walking else 0.6 * size
-		var foot := at + side * s * 3.0 * size + f * fwd
+		var fwd := 0.6 * size
+		var out := 3.0 * size
+		if stride >= 0.0:
+			fwd = Gait.foot(stride, s) * 5.0 * step * size
+			out *= 1.0 - Gait.PASS_IN * Gait.lift(stride, s)
+		var foot := at + side * s * out + f * fwd
 		HumanLook._draw_shoe(c, foot + f * 2.2 * size, f, 3.0 * size, 1.9 * size, SHOE)
 		c.draw_line(at + side * s * 2.6 * size, foot, Form.INK, 4.4 * size)
 		c.draw_line(at + side * s * 2.6 * size, foot, legs, 3.2 * size)
@@ -185,7 +199,7 @@ static func _build_panel(b: ShapeBatch, f: Vector2, half: Vector2, col: Color, i
 # thousand, drawn once for each of EXTRA_STEPS in a stride and put down again.
 # Options: top, legs, skin, hair, scarf, stripes, cap (Color), arms (SIDE, READY
 # or UP), size.
-const EXTRA_STEPS := 6
+const EXTRA_STEPS := 8
 
 
 static func extra(b: ShapeBatch, at: Vector2, face: Vector2, key: int, stride := -1.0, o := {}) -> void:
@@ -205,16 +219,19 @@ static func build_extra(b: ShapeBatch, f: Vector2, stride: float, o: Dictionary)
 	var sd := f.orthogonal()
 	var top: Color = o["top"]
 	var arms := int(o.get("arms", Arms.SIDE))
-	var sw := sin(stride) if stride >= 0.0 else 0.0
-	b.polygon(Things.oval(Shade.light * 6.0 * z, Vector2(8.0, 12.5) * z, f, 10), Color(0.04, 0.05, 0.07, 0.24))
+	var on := stride >= 0.0
+	var tw := Gait.shoulders(stride) if on else 0.0
+	var tf := f.rotated(tw)
+	var ts := tf.orthogonal()
+	b.polygon(Things.oval(Shade.light * 6.0 * z, Vector2(8.0, 12.5) * z, f, 18), Color(0.04, 0.05, 0.07, 0.24))
 	for s: float in [-1.0, 1.0]:
 		# a leg and its shoe, and the arm that swings against it
 		var hip := sd * s * 4.4 * z
-		var foot := hip + f * (sw * s * 7.0 + 1.0) * z
+		var foot := hip + f * ((Gait.foot(stride, s) * 7.6 if on else 0.0) + 1.0) * z
 		b.polygon(Things.oval(foot + f * 3.4 * z, Vector2(5.0, 3.4) * z, f, 8), Form.INK)
 		b.line(hip, foot + f * 2.0 * z, o["legs"], 5.2 * z)
-		var shoulder := sd * s * 9.4 * z
-		var hand := shoulder + (f * (-sw * s * 7.0) + sd * s * 1.2) * z
+		var shoulder := ts * s * 9.4 * z
+		var hand := shoulder + (f * (Gait.arm(stride, s) * 7.6 if on else 0.0) + sd * s * 1.2) * z
 		if arms == Arms.UP:
 			hand = (f * 7.0 + sd * s * 14.5) * z
 		elif arms == Arms.READY:
@@ -223,11 +240,11 @@ static func build_extra(b: ShapeBatch, f: Vector2, stride: float, o: Dictionary)
 		b.polygon(Things.oval(hand, Vector2.ONE * (2.6 * z + 0.9), f, 8), Form.INK)
 		b.line(shoulder, hand, top.darkened(0.12), 5.0 * z)
 		b.polygon(Things.oval(hand, Vector2(2.6, 2.6) * z, f, 8), o["skin"])
-	_round(b, Vector2.ZERO, Vector2(7.2, 11.6) * z, f, top, 14)
+	_round(b, Vector2.ZERO, Vector2(7.2, 11.6) * z, tf, top, 14)
 	if o.has("stripes"):
 		for y: float in [-0.74, -0.25, 0.25, 0.74]:
 			var deep := 7.0 * sqrt(1.0 - y * y) * z
-			b.line(sd * 11.6 * y * z - f * deep, sd * 11.6 * y * z + f * deep, o["stripes"], 2.8 * z)
+			b.line(ts * 11.6 * y * z - tf * deep, ts * 11.6 * y * z + tf * deep, o["stripes"], 2.8 * z)
 	if o.has("scarf"):
 		# round the neck, its end over one shoulder
 		b.line((f + sd * 5.0) * z, (sd * 7.4 - f * 7.6) * z, Form.INK, 3.4 * z + 1.4)

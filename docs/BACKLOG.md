@@ -10,7 +10,7 @@ awaits acceptance.
 Each item says what done looks like. "Checks" are machine checks that must
 pass; "Feel" is what Santtu plays to accept it.
 
-Last updated 2026-12-25.
+Last updated 2026-12-31.
 
 ## Now: the look, to the next level (while CrazyGames reviews)
 
@@ -68,6 +68,13 @@ limit like every player-facing change.
    of the 15 s. An export template built without what the game never uses
    (3D, physics 3D, navigation) would cut it, but means building Godot in
    CI: Santtu's to decide. Next: the same first minute on real phones.
+   From Santtu's play on 30 December: **pairs that stop or vanish** once she is
+   past them. Done (31 December 2026): two pairs meeting head-on in one lane
+   stood there for good, a dog called back could fail to return, and a walker
+   could stay in a dead end (`tests/test_pair_jams.gd`,
+   `tools/pair_audit.gd --meet` and `--park`). None was seen to vanish on
+   screen; pairs are freed 1200 px from the camera, so one she walks back to
+   can be gone.
 1. **A film when a walk is lost:** Done (PR for 2026-12-20,
    `intro/film_loss.gd`, `test_loss_film.gd`). Every loss cause plays a
    3.9 s side-on sting telling its card's joke before the card, an iris
@@ -97,6 +104,14 @@ limit like every player-facing change.
    cycle, tug, plant, whirl and fall judged in sequence captures
    (`tools/whirl_capture.gd`, playtest shots); secondary motion where
    it is missing (ears, tail, the leash hand, the phone's glow).
+   30 December 2026, a pass over everybody and everything on the model sheets:
+   one walk cycle for all on two legs (`entities/gait.gd`), the leash drawn
+   without its folds and held on the dog's side (`strap_path`,
+   `entities/leash_hand.gd`), legs under the chasers, round tails. The riders,
+   dare-givers, bosses, parked vehicles, trees and litter were looked over and
+   left as they were, but for shadows with corners. Measured over eight walks
+   with `tools/leash_watch.gd`: 0.2 s of folded strap, nothing else. Feel: the
+   leash slack beside your human, a tight whirl, a tourist walking past.
    Started December 2026 (`tools/pair_capture.gd`): your human's stride,
    shoulder roll and head sway. The dogs' trot, ears, tail, brace and dash
    already read. The start-of-walk and re-clip zigzag is fixed (the rope
@@ -444,6 +459,15 @@ standard as the rest of the game.
 
 ## Next: finish and ship
 
+0. **v1.90, the polished build for CrazyGames' one restart of the Basic
+   Launch:** notes written (Store in three languages, itch, 31 December 2026)
+   and every walk played by the bots with a watcher on the pairs, five bosses
+   approached both ways, the off-leash spaces mashed, and the First Walk
+   played by keys and by touch. Left: merge, tag when Santtu says so, submit
+   to the Store, stage CrazyGames (`python tools/stage_crazygames.py v1.90`)
+   and restart the Basic Launch before 11 January 2027. Then the last tag in
+   AGENTS.md. After any change to other walkers run
+   `tools/pair_audit.gd --meet` and `--park`.
 1. **v1.89 (2026-12-25):** Tagged on `5701687`; the full run passed first
    time. Published to itch (both channels), GitHub Releases and the website
    (`/play`), live on the Microsoft Store (1.89.0.0 MSIX + updated chase

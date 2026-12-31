@@ -240,9 +240,7 @@ func _draw() -> void:
 		# the fork, out ahead, and its fountain
 		var mace := dp + Vector2(-signf(u) * 7.0, 42.0)
 		b.rigid(hash("a devil's fork"), mace, (mace - dp).normalized(), _build_fork, true)
-		for e: float in [-1.0, 1.0]:
-			var foot := sin(t * 12.0 + float(i) * 1.3 + e * PI * 0.5) * 6.0
-			b.capsule(dp + Vector2(e * 8.0, 8.0), dp + Vector2(e * 8.5, 13.0 + foot), 5.0, ink)
+		Look.legs(b, dp, t * Look.CADENCE + float(i) * 1.3, DEVIL_RED.darkened(0.3), DEVIL_BLACK.lightened(0.06))
 		var grip := (mace - dp).normalized()
 		Look.person(b, dp, DEVIL_RED, Color(0.90, 0.72, 0.58), DEVIL_BLACK.lightened(0.10), DEVIL_BLACK, "short",
 			[grip * 13.0 + Vector2(-4.0, 0.0), grip * 22.0 + Vector2(4.0, 0.0)], "baker", DEVIL_RED.darkened(0.12), Color.WHITE, _cape)
