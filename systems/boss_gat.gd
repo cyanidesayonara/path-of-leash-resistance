@@ -1078,7 +1078,7 @@ func check_human_pummel() -> bool:
 
 func _pummel() -> void:
 	main.gat_human_pummeled = true
-	damage_boss(PUMMEL_DAMAGE)
+	damage_boss(PUMMEL_DAMAGE * main.human.fling_force())
 	Sfx.play("thud", 1.0, -3.0)
 	Sfx.play("gat_clang", 1.2, -5.0)
 	main.shake_t = 1.2

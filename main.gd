@@ -236,6 +236,7 @@ var whirl_rearm_t := 0.0
 # Each of those used to pull a flung human straight back to the post the rope
 # was still on: the fling died there (tools/leash_audit.gd, as PoLR 2 found).
 const FLING_FREE_T := 0.4
+const LET_GO_LIFT_S := 0.35
 var fling_free_t := 0.0
 # how much heavier a tutorial owner waiting at a lesson is in the tug of war
 const TUT_BRACE := 8.0
@@ -8860,14 +8861,23 @@ func _apply_leash(delta: float) -> void:
 			vault_recent = 0.0
 		Sfx.play("fling")
 		# the hardest thing on the leash, and paid like it, and said out loud
-		bones += 6
-		combo.add("FLING", 30)
-		feed.say(I18n.t("w_fling_30"), EventFeed.Tone.LOUD)
+		if human.super_whirl:
+			bones += 10
+			combo.add("SUPER WHIRL", 60)
+			feed.say(I18n.t("w_super_whirl_60"), EventFeed.Tone.LOUD)
+		else:
+			bones += 6
+			combo.add("FLING", 30)
+			feed.say(I18n.t("w_fling_30"), EventFeed.Tone.LOUD)
 		_slowmo()
 		if not leash.detached:
 			# a fresh fling must never be arrested by a residual wrap
 			leash.free_slip_t = 1.2
 			fling_free_t = FLING_FREE_T
+			# let go of early there is coil left on the post: it goes with them
+			if human.let_go:
+				leash.furniture_lift_t = maxf(float(leash.furniture_lift_t), LET_GO_LIFT_S)
+				leash.over_head = true
 
 
 func _leash_tug(delta: float) -> void:

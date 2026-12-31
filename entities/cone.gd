@@ -85,7 +85,7 @@ func _physics_process(delta: float) -> void:
 			vel *= 0.35
 			flung_t = 0.0
 	_kick_by(dog.global_position, dog.velocity, hit_r)
-	_kick_by(human.global_position, human.velocity, hit_r + 2.0)
+	_kick_by(human.global_position, human.sweep_vel(global_position), hit_r + 2.0 + human.sweep_reach())
 	for b in main.riders_cache:
 		_kick_by(b.global_position, b.vel, hit_r + 4.0)
 	# the other dog walkers and their dogs shove it aside too, instead of

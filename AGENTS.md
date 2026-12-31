@@ -223,6 +223,17 @@ explain every changed snapshot line; this does not relax the refactor rule.
   so the leash hand faces the pole and `_draw_whirl_body` draws her flying out
   flat behind her grip, batched with the rest of her; `tools/whirl_capture.gd`
   plays a whirl with real input and saves its frames.
+  **It can be aimed**: from `WHIRL_LET_GO` (0.35 turn) white chevrons on the
+  ground show the way they would fly this instant (`whirl_aim`), and a fresh
+  tap of plant lets go that way, the leash lifted off the post with them
+  (`main.LET_GO_LIFT_S`), or half of those throws stayed wound on it. Untapped,
+  the release above decides. `WHIRL_OMEGA_MAX` is 13 rad/s so the chevrons can
+  be read. `WHIRL_SUPER` (1.5 turns, two laps wound) is a SUPER WHIRL: they fly
+  off spinning, bowl over loose things to either side (`sweep_vel`) and hit a
+  statue half as hard again (`fling_force`). `leash_audit.gd --let-go=DEG`
+  measures it. The First Walk shows it with two ghosts
+  (`world/whirl_ghost.gd`) played from a recording: after a change to the whirl
+  run `tools/whirl_ghost_record.gd` again. Test: `test_whirl_aim.gd`.
   Tests: `test_whirl.gd` and `test_whirl_guided.gd` cover the pole, starting
   continuity, signed measure and reach, one-way progress, local budget,
   pull-dependent speed, pure and forced releases, refusal, real-pole guard,
@@ -332,7 +343,7 @@ explain every changed snapshot line; this does not relax the refactor rule.
 - **Ground signs** (`systems/ground_signs.gd`): four shapes, one meaning each.
   A red ring filling round your human is their patience running out (it closes
   with the "Hey!"); a white ring closing is something they are about to do,
-  with chevrons where a dash goes; four saffron arrows pointing in
+  with chevrons where a dash goes or a whirl would throw them; four saffron arrows pointing in
   (`GroundSigns.here`) mean go here; a thin dashed circle is the leash's next
   length. Red is trouble, white is news, saffron is somewhere to go, and
   nothing else gets a colour: Santtu forgot what the purple ring meant. Her

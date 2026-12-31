@@ -56,7 +56,9 @@ var whirl_r := WHIRL_R
 # as a pulley), and the pull fades over the frames after it stops.
 const WHIRL_SPIN_BASE := 7.0
 const WHIRL_SPIN_PER_PULL := 0.009
-const WHIRL_OMEGA_MAX := 20.0
+# slow enough round (half a second) that the way they will fly can be read off
+# the ground and let go at (WHIRL_LET_GO)
+const WHIRL_OMEGA_MAX := 13.0
 const WHIRL_PULL_DECAY := 0.9
 # how much faster than the orbit she spins on the spot, for the look of it
 # the omega an orbit starts at, whatever she came in with: slow enough that
@@ -65,7 +67,7 @@ const WHIRL_OMEGA_START := Vector2(5.0, 9.0)
 # a whoosh every time she comes round, higher the faster she goes
 const WHIRL_SWISH_PITCH := Vector2(0.75, 1.5)
 # the fling: px/s per rad/s of orbit, floored and capped
-const WHIRL_FLING_PER_OMEGA := 64.0
+const WHIRL_FLING_PER_OMEGA := 73.0
 const WHIRL_FLING_MIN := 360.0
 const WHIRL_FLING_MAX := 950.0
 # Release. The launch is the tangent, once it points within this cone of the
@@ -93,6 +95,21 @@ const WHIRL_LOSE_R := 140.0
 const WHIRL_BAIL_MIN := 60.0
 const WHIRL_BAIL_SPEED := 260.0
 const WHIRL_BAIL_STUMBLE := 0.7
+# The aimed whirl (PoLR 2's docs/specs/whirl.md). From WHIRL_LET_GO of a turn
+# the ground shows the way they would fly this instant, and a fresh tap of
+# "plant" lets them go that way; nobody tapping, the orbit above decides.
+# WHIRL_SUPER round and it is a super whirl: they leave spinning, arms out,
+# bowling over what they pass (sweep_vel, fling_force).
+const WHIRL_LET_GO := 0.35 * TAU
+const WHIRL_SUPER := 1.5 * TAU
+const SUPER_SPIN := 26.0          # rad/s at full tilt
+const SUPER_FORCE := 1.5          # what a statue feels of it, against a plain fling
+const SUPER_REACH := 24.0         # px further out loose things are caught
+const AIM_LEN := Vector2(110.0, 190.0)   # px the aim reaches, from first to super
+var let_go := false               # flung by her tap, not when the coil ran out
+var super_whirl := false
+var super_angle := 0.0
+var _super_chimed := false
 # how long she reads as stretched out along a fling after one. Cosmetic.
 const WHIRL_STRETCH_T := 0.35
 # where her hand is on the leash, as entities/leash.gd clips the rope to it
@@ -469,7 +486,13 @@ func tick(delta: float) -> void:
 		HState.STUMBLE:
 			velocity = velocity.move_toward(Vector2.ZERO, 550.0 * delta)
 			move_and_slide()
+			if super_whirl:
+				super_angle += whirl_dir * SUPER_SPIN * clampf(velocity.length() / 500.0, 0.25, 1.0) * delta
+				# still dizzy-round as they slow, then back to a stumble
+				if velocity.length() < 90.0:
+					_end_super()
 			if state_t <= 0.0:
+				_end_super()
 				state = HState.WALK
 		HState.STOPPED:
 			velocity = velocity.move_toward(Vector2.ZERO, 320.0 * delta)
@@ -611,6 +634,9 @@ func tick(delta: float) -> void:
 				# rope runs straight from her grip and her body flies out
 				# behind it (_draw_whirl_body)
 				rotation = (whirl_pole - global_position).angle() - WHIRL_HAND.angle()
+				if whirl_unwound >= WHIRL_SUPER and not _super_chimed:
+					_super_chimed = true
+					Sfx.play("star", 1.3, -6.0)
 				if absf(whirl_angle - _swish_at) >= PI:
 					_swish_at = whirl_angle
 					var f := clampf(whirl_omega / WHIRL_OMEGA_MAX, 0.0, 1.0)
@@ -623,7 +649,10 @@ func tick(delta: float) -> void:
 				# the launch. Only the launch the cap forces leans, and if even
 				# a full lean would throw her away from the dog there is no
 				# fling to be had and she staggers out instead.
-				if whirl_unwound >= whirl_turns - minf(WHIRL_EARLY_ARC, whirl_turns * WHIRL_EARLY_SHARE):
+				if can_let_go() and Input.is_action_just_pressed("plant") and not main.auto_walk:
+					let_go = true
+					release_whirl()
+				elif whirl_unwound >= whirl_turns - minf(WHIRL_EARLY_ARC, whirl_turns * WHIRL_EARLY_SHARE):
 					var tangent := Vector2.from_angle(whirl_angle + whirl_dir * PI / 2.0)
 					var aim := _aim_at_dog()
 					if aim != Vector2.ZERO and tangent.dot(aim) > WHIRL_AIM_COS:
@@ -755,12 +784,18 @@ static func hey_ring_radius(hey_t: float) -> float:
 # Whether anything is on the ground round them this frame.
 func has_ground_sign() -> bool:
 	if state == HState.WHIRL:
-		return false
+		return can_let_go()
 	return correct_t > 0.0 or telegraph_t > 0.0 or reel_pending_t > 0.0 or annoyance_of(patience) > 0.0
 
 
 func _draw_ground(gb: ShapeBatch) -> void:
 	if not has_ground_sign():
+		return
+	if state == HState.WHIRL:
+		# the way they would fly, let go of now: further the longer they go round
+		var charge := clampf(whirl_unwound / WHIRL_SUPER, 0.0, 1.0)
+		GroundSigns.chevrons(gb, Vector2.ZERO, whirl_aim().rotated(-rotation) * lerpf(AIM_LEN.x, AIM_LEN.y, charge),
+			ANNOY_R, charge, GroundSigns.PHONE)
 		return
 	var tc := AnimClock.msec() / 1000.0
 	var a0 := GroundSigns.top(rotation)
@@ -1609,6 +1644,9 @@ func start_whirl(pole: Vector2, dir: float, turns: float) -> void:
 	whirl_unwound = 0.0
 	whirl_pull = 0.0
 	whirl_bailed = false
+	super_whirl = false
+	let_go = false
+	_super_chimed = false
 	whirl_angle = (global_position - pole).angle()
 	# the orbit starts where they are and tightens in, rather than snapping
 	# them onto the 30 px circle on the first frame
@@ -1617,6 +1655,41 @@ func start_whirl(pole: Vector2, dir: float, turns: float) -> void:
 	_swish_at = whirl_angle
 	telegraph_t = 0.0
 	_show_bubble(I18n.t("w_wheee"))
+
+
+# Far enough round to be let go of.
+func can_let_go() -> bool:
+	return state == HState.WHIRL and whirl_unwound >= WHIRL_LET_GO
+
+
+# The way they would fly, let go of now.
+func whirl_aim() -> Vector2:
+	return Vector2.from_angle(whirl_angle + whirl_dir * PI / 2.0)
+
+
+# In the air off a super whirl, spinning.
+func super_flying() -> bool:
+	return super_whirl and state == HState.STUMBLE
+
+
+func _end_super() -> void:
+	if super_whirl:
+		super_whirl = false
+		face_dir = Vector2.from_angle(super_angle)
+
+
+# How hard they land on a statue, against a plain fling.
+func fling_force() -> float:
+	return SUPER_FORCE if super_flying() else 1.0
+
+
+# How fast they meet a loose thing at `p`: spinning, whichever side it is on.
+func sweep_vel(p: Vector2) -> Vector2:
+	return (p - global_position).normalized() * velocity.length() if super_flying() else velocity
+
+
+func sweep_reach() -> float:
+	return SUPER_REACH if super_flying() else 0.0
 
 
 # the orbit is only honest while the pole is still somewhere she could be
@@ -1686,6 +1759,8 @@ func release_whirl(lean := 0.0) -> void:
 	whirl_pull = 0.0
 	velocity = launch * clampf(whirl_omega * WHIRL_FLING_PER_OMEGA, WHIRL_FLING_MIN, WHIRL_FLING_MAX)
 	just_flung = true
+	super_whirl = whirl_unwound >= WHIRL_SUPER
+	super_angle = launch.angle()
 	whirl_flung_t = WHIRL_STRETCH_T
 	main.float_text(global_position, I18n.t("w_aaaah"), Color(1, 0.9, 0.6))
 	main.shake_t = maxf(float(main.shake_t), 0.35)
@@ -1824,6 +1899,7 @@ func bumped(dir: Vector2) -> void:
 	# a slow scooter kid is a shove, not a wipeout
 	if state in [HState.FALLEN, HState.WHIRL]:
 		return
+	_end_super()
 	state = HState.STUMBLE
 	state_t = 0.45
 	velocity = dir * 190.0
@@ -1834,6 +1910,8 @@ func bumped(dir: Vector2) -> void:
 
 # the way they are drawn facing: hauled on, turned toward the pull
 func facing_drawn() -> Vector2:
+	if super_flying():
+		return Vector2.from_angle(super_angle)
 	return face_dir.slerp(drag_dir, drag_amt).normalized() if drag_amt > 0.01 else face_dir
 
 
@@ -1849,6 +1927,11 @@ func hold_leash(l: Node2D, delta: float) -> void:
 		# held out toward the post: the orbit turns all of them to it
 		leash_hand = WHIRL_HAND
 		_grip.put(fd, WHIRL_HAND)
+		l.hand_offset = leash_hand
+		return
+	if super_flying():
+		# spinning on it: the leash runs to their middle, not round them
+		leash_hand = leash_hand.move_toward(Vector2.ZERO, 240.0 * delta)
 		l.hand_offset = leash_hand
 		return
 	var out := WHIRL_HAND.length() + HAND_DRAG * drag_amt
@@ -2062,7 +2145,11 @@ func _draw_shapes() -> void:
 				var flail := shoulder + side * sg * 15.0 + fd * 4.0 + wheel
 				hand = hand.lerp(flail, stum)
 				elbow = elbow.lerp(shoulder.lerp(flail, 0.5) + side * sg * 3.0, stum)
-			var reeling := hold_amt > 0.0 and sg == reel_sg
+			var reeling := hold_amt > 0.0 and sg == reel_sg and not super_flying()
+			if super_flying():
+				# arms straight out, spinning like a top
+				hand = shoulder + side * sg * 17.0
+				elbow = shoulder + side * sg * 8.5
 			if reeling:
 				hand = hand.lerp(leash_hand, hold_amt)
 				elbow = elbow.lerp(shoulder.lerp(leash_hand, 0.5) + side * sg * 3.0, hold_amt)
@@ -2222,6 +2309,12 @@ func _draw_shapes() -> void:
 	elif strain:
 		_b.draw_line(Vector2(16, -36), Vector2(16, -27), Color(1, 0.85, 0.3), 3.0)
 		_b.draw_circle(Vector2(16, -22), 2.0, Color(1, 0.85, 0.3))
+	if super_flying():
+		# the air going round with them
+		for k in range(2):
+			var a := super_angle + PI * float(k) - rotation
+			_b.draw_arc(Vector2.ZERO, 31.0, a - whirl_dir * 1.5, a, 12, Color(1.0, 0.97, 0.88, 0.5), 3.0)
+			_b.draw_arc(Vector2.ZERO, 37.0, a - whirl_dir * 1.0, a, 10, Color(1.0, 0.97, 0.88, 0.25), 2.0)
 	if whirl_flung_t > 0.0 and velocity.length() > 60.0:
 		# flung: stretched out along the launch, with the air she left behind
 		var amt := whirl_flung_t / WHIRL_STRETCH_T

@@ -620,7 +620,7 @@ func check_bowled() -> bool:
 
 func _bowl() -> void:
 	main.mamut_bowled = true
-	damage(BOWL_DAMAGE)
+	damage(BOWL_DAMAGE * main.human.fling_force())
 	Sfx.play("drum", 0.85, -2.0)
 	main.shake_t = 1.2
 	main.human.bumped((main.human.global_position - pos).normalized())

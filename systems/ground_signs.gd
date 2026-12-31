@@ -7,7 +7,8 @@ extends RefCounted
 #   a red ring FILLING     your human's patience running out: ease off. It
 #                          closes on them, flashing, with the "Hey!"
 #   a white ring CLOSING   your human is about to do something (a phone event,
-#                          0.8 s); white chevrons show where a dash will go
+#                          0.8 s); white chevrons show where a dash will go,
+#                          or a whirl let go of now
 #   arrows pointing IN     here: go to this spot (a critter to chase, your
 #                          human to hide by, shade to rest in, a good spot)
 #   a thin dashed circle   how long the leash is about to be
