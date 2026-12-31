@@ -42,9 +42,10 @@ func _run() -> void:
 	if is_instance_valid(fd):
 		var stand := func(gap: float) -> void:
 			fd.set_physics_process(false)
-			m.dog.facing = (fd.rope_end() - m.dog.global_position).normalized()
+			# straight out past the rope's end, whichever way he happens to
+			# face: from his side of it she is beside the rope, not short of it
+			m.dog.facing = (fd.mouth_point() - fd.rope_end()).normalized()
 			m.dog.global_position = fd.rope_end() - m.dog.facing * (22.0 + gap)
-			m.dog.facing = (fd.rope_end() - m.dog.global_position).normalized()
 		stand.call(400.0)
 		_check(CP.choose(m).is_empty(), "nothing shows far from the rope")
 		stand.call(40.0)
