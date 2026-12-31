@@ -382,7 +382,8 @@ CrazyGames portal build.
    covers + silent 17.6 s landscape/portrait previews rendered in `build/`.
    v1.84 staged with `python tools/stage_crazygames.py v1.84` (PR 862), every
    Basic launch and SDK check green in the QA Tool, and submitted for
-   CrazyGames review 2026-12-14 (Game ID 227168). Left: their review's
+   CrazyGames review 2026-12-14 (Game ID 227168). Turned down 2026-12-31 after
+   Basic Launch; see "Next: finish and ship", item 0. Left then: their review's
    feedback, then whether the Full launch carries ads (Santtu's call).
 
 ## Now: chases and bosses that live in their world
@@ -459,15 +460,37 @@ standard as the rest of the game.
 
 ## Next: finish and ship
 
-0. **v1.90, the polished build for CrazyGames' one restart of the Basic
-   Launch:** notes written (Store in three languages, itch, 31 December 2026)
-   and every walk played by the bots with a watcher on the pairs, five bosses
-   approached both ways, the off-leash spaces mashed, and the First Walk
-   played by keys and by touch. Left: merge, tag when Santtu says so, submit
-   to the Store, stage CrazyGames (`python tools/stage_crazygames.py v1.90`)
-   and restart the Basic Launch before 11 January 2027. Then the last tag in
-   AGENTS.md. After any change to other walkers run
-   `tools/pair_audit.gd --meet` and `--park`.
+0. **A super stable build for a second try at CrazyGames, in January 2027**
+   (Santtu, 2026-12-31). Basic Launch ended with 1.88 and 1.89 at 11 of 20 on
+   desktop and 9 on mobile, and 14 were needed (`docs/crazygames.md`, What the
+   first Basic Launch said). It goes back as a new game when their holiday
+   pause is over. Nothing new until then unless Santtu says so: bugs, weight,
+   looks, animation. In order:
+   1. *The first minute.* Of 606 who started, 427 were there after one minute.
+      Done: they wait for her first step, a phone shows a button when its
+      lesson comes up, the leash starts on the pavement. Next: play it from
+      the released files as a stranger, on a phone and with keys, up to the
+      end of the first real walk.
+   2. *Weight.* Done: junk and chalked names (`tests/test_kick_weight.gd`).
+      Next: what else gets knocked (chairs, A-stands, scooters, the wrecks of
+      a chase), looked at in motion.
+   3. *Every walk by the bots*, as every dog, keys and touch, with the walk
+      bot, `tools/pair_audit.gd`, `tools/leash_watch.gd` and
+      `tools/clip_audit.gd`, until a round finds nothing.
+   4. *Motion, looked at side by side:* her gait, your human's falls and
+      whirls, riders, chasers.
+   5. *The first loading screen* on a slow phone.
+   Then notes, a tag when Santtu says so, and the new submission.
+   *Not decided* (Santtu asked on 2026-12-31 what PoLR 2 has worth borrowing):
+   - The whirl among the first lessons, shown by the ghosts before it is asked
+     for (its `docs/specs/first-walk.md`). Here it is the ninth, after the
+     card that offers the first real walk, so most new players never see it.
+   - The aimed whirl: tap to let go, and a charged spin (its
+     `docs/specs/whirl.md`).
+1. **v1.90 (2026-12-31):** Tagged on `37b80564`; the full run passed first
+   time. On itch (both channels), GitHub Releases and the website (`/play`).
+   The Store draft is staged (package, notes and pictures in three languages)
+   and waits for Santtu's word to submit. Not on CrazyGames.
 1. **v1.89 (2026-12-25):** Tagged on `5701687`; the full run passed first
    time. Published to itch (both channels), GitHub Releases and the website
    (`/play`), live on the Microsoft Store (1.89.0.0 MSIX + updated chase
