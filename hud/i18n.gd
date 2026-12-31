@@ -2662,7 +2662,7 @@ const T := {
 	"w_tut_once_more": {"en": "NICE! ONCE MORE", "ca": "MOLT BÉ! UN COP MÉS", "es": "¡BIEN! UNA VEZ MÁS"},
 	"w_tut_learned_2": {"en": "learned! +2", "ca": "après! +2", "es": "¡aprendido! +2"},
 	"w_tetherball": {"en": "Tetherball.", "ca": "Cavallets.", "es": "El tiovivo."},
-	"w_again_and_aim": {"en": "Again, and aim: as they whirl, tap {plant} to let go where the arrows point.", "ca": "Un altre cop, i apunta: mentre gira, toca {plant} per deixar-lo anar cap on apunten les fletxes.", "es": "Otra vez, y apunta: mientras gira, pulsa {plant} para soltarlo hacia donde apuntan las flechas."},
+	"w_again_and_aim": {"en": "Again, and aim: as they whirl, tap {plant} to let go where the arrows point.", "ca": "Repeteix i apunta: toca {plant} mentre gira i volarà cap a les fletxes.", "es": "Repite y apunta: pulsa {plant} mientras gira y volará hacia las flechas."},
 	"w_your_human_is_waiting_by_the_post": {"en": "Your human is waiting by the post. Run around it twice to wind them up, then pull away.", "ca": "El teu humà t'espera al costat del pal. Fes-hi dues voltes per enrotllar-lo i després estira.", "es": "Tu humano espera junto al poste. Dale dos vueltas para enrollarlo y luego tira."},
 	"w_ride_the_ledge": {"en": "Ride the ledge.", "ca": "Per la vora.", "es": "Por el bordillo."},
 	"w_hold_and_run_along_the_stone_ledge": {"en": "Tap {hop} beside the ledge to hop up, and run along it. Steer against the wobble.", "ca": "Toca {hop} al costat de la vora per pujar-hi i corre-hi al llarg. Compensa quan trontollis.", "es": "Pulsa {hop} junto al bordillo para subirte y corre por él. Corrige el tambaleo."},
