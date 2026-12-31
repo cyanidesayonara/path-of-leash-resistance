@@ -101,20 +101,19 @@ dog walking
 ### What's new in this version
 
 ```
-- The leash hangs in curves, twangs when it snaps taut and stays in your human's hand. The other hand has the phone.
-- Your dog trots and bounds instead of waddling. People plant their feet, whoever chases you has legs that run and tails are round.
-- A shorter first walk: five lessons, not nine. The rest turn up as tips when you can use them.
-- When nature calls you see it: a picture over your dog's head and arrows round the nearest good spot.
-- Other people and their dogs no longer stop dead when two pairs meet, wait forever in the dog park or appear at the edge of the screen.
-- Grab works every time: balls, frisbees and ropes are in reach from your dog's nose, and she can swap a toy for the rope.
-- Lessons that could get stuck now land, and nobody offers a dare you cannot take.
-- El Drac no longer sleeps through his own fight when your human wanders past him first.
+- Aim the whirl. While your human swings round a post, arrows show where they would fly. Tap dig in to let go that way.
+- Wind them up two full laps for a SUPER WHIRL: they fly off spinning, bowl over loose things and hit a statue boss half as hard again.
+- The whirl is now the third thing the first walk teaches, and two chalk ghosts show you how.
+- Your human waits for your first step instead of walking off, and on a phone each button turns up with its own lesson.
+- Every film is redrawn: dogs walk on their feet, statues stand on their plinths, shadows fall on the ground and the places behind them are worth looking at.
+- Balls, tins and the letters of a walk's name have weight: they roll a little way and stop.
+- A leash wound round a lamppost in the first walk's yard no longer holds you there for good.
 ```
 
 ### Notes for certification
 
 ```
-Update 1.90: animation, leash drawing, a shorter tutorial and bug fixes only: every character walks with a new walk cycle, the leash is drawn in curves, the first walk teaches five things instead of nine, other walkers no longer get stuck, off-leash grab fixes and a boss that could stay asleep now wakes; no new walks (55 total). Update 1.89: performance, stability and polish only: faster startup, lighter scenery drawing across busy walks, smoother chases and boss films, atomic save files with backup, fix for the dog bouncing after a pole fling, off-leash frisbee/ball fixes, El Drac gallery exit fix and touch-screen layout polish; no new walks (55 total). Update 1.88: polish and bug fixes only: what looks solid is solid and nothing invisible blocks the way, spots where your human got stuck are fixed, the off-leash areas reach their fences, the tug of war can be won, weather stays outdoors and the touch controls and menus are tidied; no new walks (55 total). No change to capabilities, network use or data handling since 1.55.
+Update 1.91: polish and bug fixes only: a throw round a post can now be aimed and wound up further, the first walk teaches it earlier, the short films are redrawn, loose objects have weight and a new player is waited for at the start; no new walks (55 total). Update 1.90: animation, leash drawing, a shorter tutorial and bug fixes only: every character walks with a new walk cycle, the leash is drawn in curves, the first walk teaches five things instead of nine, other walkers no longer get stuck, off-leash grab fixes and a boss that could stay asleep now wakes; no new walks (55 total). Update 1.89: performance, stability and polish only: faster startup, lighter scenery drawing across busy walks, smoother chases and boss films, atomic save files with backup, fix for the dog bouncing after a pole fling, off-leash frisbee/ball fixes, El Drac gallery exit fix and touch-screen layout polish; no new walks (55 total). No change to capabilities, network use or data handling since 1.55.
 
 Path of Leash Resistance is a single-player Win32 desktop game built with the Godot engine (4.7), packaged as MSIX.
 
@@ -209,14 +208,13 @@ passejar gossos
 ### What's new in this version
 
 ```
-- La corretja penja en corbes, vibra quan es tensa de cop i no deixa la mà del teu humà. A l'altra hi té el mòbil.
-- El teu gos trota i galopa en lloc de balancejar-se. La gent planta els peus, qui et persegueix té cames que corren i les cues són rodones.
-- Un primer passeig més curt: cinc lliçons i no nou. La resta surten com a consells quan et serveixen.
-- Quan la natura crida, es veu: un dibuix damunt del cap del gos i fletxes al voltant del bon lloc més proper.
-- La resta de gent i els seus gossos ja no es queden clavats quan es troben dues parelles, ni esperen per sempre al parc, ni apareixen a la vora de la pantalla.
-- Agafar funciona sempre: pilotes, frisbis i cordes són a l'abast des del musell, i pots canviar una joguina per la corda.
-- Les lliçons que es podien encallar ara surten, i ningú t'ofereix un repte que no pots acceptar.
-- El Drac ja no s'adorm durant la seva pròpia lluita quan el teu humà passa primer.
+- Apunta el gir. Mentre el teu humà volta al voltant d'un pal, unes fletxes mostren cap on volaria. Toca plantar-se per deixar-lo anar cap allà.
+- Enrotlla'l dues voltes senceres i farà un SUPERGIR: surt giravoltant, tomba el que troba i colpeja una estàtua amb la meitat més de força.
+- El gir és ara la tercera cosa que ensenya el primer passeig, i dos fantasmes de guix et mostren com es fa.
+- El teu humà espera la teva primera passa en lloc de marxar, i al mòbil cada botó surt amb la seva lliçó.
+- Totes les pel·lícules, redibuixades: els gossos trepitgen de debò, les estàtues s'aguanten al pedestal, les ombres cauen on toca i els llocs del fons fan goig.
+- Les pilotes, les llaunes i les lletres del nom d'un passeig pesen: roden una mica i s'aturen.
+- Una corretja enrotllada en un fanal al pati del primer passeig ja no t'hi reté per sempre.
 ```
 
 ## Current listing (es-ES)
@@ -301,14 +299,13 @@ pasear perros
 ### What's new in this version
 
 ```
-- La correa cuelga en curvas, vibra al tensarse de golpe y no deja la mano de tu humano. En la otra lleva el móvil.
-- Tu perro trota y galopa en vez de balancearse. La gente planta los pies, quien te persigue tiene piernas que corren y las colas son redondas.
-- Un primer paseo más corto: cinco lecciones y no nueve. El resto salen como consejos cuando te sirven.
-- Cuando la naturaleza llama, se ve: un dibujo sobre la cabeza del perro y flechas alrededor del buen sitio más cercano.
-- Los demás paseantes y sus perros ya no se quedan clavados cuando se cruzan dos parejas, ni esperan para siempre en el parque, ni aparecen en el borde de la pantalla.
-- Agarrar funciona siempre: pelotas, frisbis y cuerdas quedan al alcance desde el hocico, y puedes cambiar un juguete por la cuerda.
-- Las lecciones que se podían atascar ahora salen, y nadie te ofrece un reto que no puedes aceptar.
-- El Drac ya no se duerme durante su propia pelea cuando tu humano pasa primero.
+- Apunta el giro. Mientras tu humano da vueltas alrededor de un poste, unas flechas muestran hacia dónde volaría. Pulsa plantarse para soltarlo hacia allí.
+- Enróllalo dos vueltas enteras y hará un SUPERGIRO: sale girando, tumba lo que encuentra y golpea a una estatua con la mitad más de fuerza.
+- El giro es ahora lo tercero que enseña el primer paseo, y dos fantasmas de tiza te muestran cómo se hace.
+- Tu humano espera tu primer paso en vez de irse, y en el móvil cada botón sale con su lección.
+- Todas las películas, redibujadas: los perros pisan de verdad, las estatuas se sostienen en su pedestal, las sombras caen donde deben y los lugares del fondo lucen.
+- Las pelotas, las latas y las letras del nombre de un paseo pesan: ruedan un poco y se paran.
+- Una correa enrollada en una farola en el patio del primer paseo ya no te retiene allí para siempre.
 ```
 
 ## Properties
@@ -429,6 +426,19 @@ changed since the icon was last generated, so the icon is as it was.
 ## Past What's new
 
 As submitted, newest first. The current one is in "Current listing".
+
+### What's new in 1.90 (tagged 2026-12-31, submitted the same day)
+
+```
+- The leash hangs in curves, twangs when it snaps taut and stays in your human's hand. The other hand has the phone.
+- Your dog trots and bounds instead of waddling. People plant their feet, whoever chases you has legs that run and tails are round.
+- A shorter first walk: five lessons, not nine. The rest turn up as tips when you can use them.
+- When nature calls you see it: a picture over your dog's head and arrows round the nearest good spot.
+- Other people and their dogs no longer stop dead when two pairs meet, wait forever in the dog park or appear at the edge of the screen.
+- Grab works every time: balls, frisbees and ropes are in reach from your dog's nose, and she can swap a toy for the rope.
+- Lessons that could get stuck now land, and nobody offers a dare you cannot take.
+- El Drac no longer sleeps through his own fight when your human wanders past him first.
+```
 
 ### What's new in 1.89 (tagged 2026-12-25, live the same day)
 
